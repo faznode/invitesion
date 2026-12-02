@@ -118,7 +118,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           </div>
         </header>
 
-        <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
             <dt className="text-xs font-medium text-muted-foreground">Undangan aktif</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{invitationRows.length}</dd>
@@ -127,7 +127,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             <dt className="text-xs font-medium text-muted-foreground">Tamu di semua undangan</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{totalGuests}</dd>
           </div>
-          <div className="rounded-xl border bg-white p-4 shadow-sm">
+          <div className="col-span-2 rounded-xl border bg-white p-4 shadow-sm sm:col-span-1">
             <dt className="text-xs font-medium text-muted-foreground">Total dibayar</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{rupiah(totalPaid)}</dd>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -161,20 +161,22 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                         {row.templateName ? ` · ${row.templateName}` : ''} · dibuat {dateFormat.format(row.createdAt)}
                       </p>
                     </div>
-                    <p className="text-xs tabular-nums text-slate-600">
-                      {tally ? `${tally.total} tamu · ${tally.confirmed} hadir` : 'Belum ada tamu'}
-                    </p>
-                    <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badge.tone}`}>{badge.label}</span>
-                    {row.status === 'PUBLISHED' && (
-                      <a
-                        href={invitationPath(row.slug)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-semibold text-brand-700 hover:underline"
-                      >
-                        Buka<span className="sr-only"> undangan /{row.slug}</span>
-                      </a>
-                    )}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <p className="text-xs tabular-nums text-slate-600">
+                        {tally ? `${tally.total} tamu · ${tally.confirmed} hadir` : 'Belum ada tamu'}
+                      </p>
+                      <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badge.tone}`}>{badge.label}</span>
+                      {row.status === 'PUBLISHED' && (
+                        <a
+                          href={invitationPath(row.slug)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-brand-700 hover:underline"
+                        >
+                          Buka<span className="sr-only"> undangan /{row.slug}</span>
+                        </a>
+                      )}
+                    </div>
                   </li>
                 );
               })}
@@ -206,8 +208,10 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                         {row.paidAt ? ` · lunas ${dateFormat.format(row.paidAt)}` : ''}
                       </p>
                     </div>
-                    <p className="text-sm font-medium tabular-nums text-slate-900">{rupiah(row.amount)}</p>
-                    <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${status.tone}`}>{status.label}</span>
+                    <div className="flex items-center gap-3">
+                      <p className="text-sm font-medium tabular-nums text-slate-900">{rupiah(row.amount)}</p>
+                      <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${status.tone}`}>{status.label}</span>
+                    </div>
                   </li>
                 );
               })}
