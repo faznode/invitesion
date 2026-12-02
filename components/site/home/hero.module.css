@@ -1,0 +1,200 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the homepage hero · signature: one living field that becomes each occasion in turn */
+/* critique: one idea on the first screen, shown rather than claimed. The field is a single large sheet set into the paper page; choosing an occasion recolours it to that occasion at full strength and grows that occasion's world in from nothing behind the words (lib/catalog/dna.ts → palette.hero, ambient). The headline, one sentence and the action sit on the left, above the fold at 1280 × 800; the fan of invitations is the one object, on the right. The picker is the real control; the fan and the field mirror it. */
+
+.hero {
+  --gap: clamp(8px, 1.1vw, 16px);
+  padding: 0 var(--gap) var(--gap);
+}
+
+.field {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: clamp(26px, 3vw, 44px);
+  background-color: var(--field);
+  color: var(--field-ink);
+  --ink: var(--field-ink);
+  --ink-2: var(--field-ink-2);
+  transition: background-color 1000ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (min-width: 1024px) {
+  .field { display: flex; align-items: center; min-height: min(calc(100svh - 76px - var(--gap)), 860px); }
+}
+
+/* Each occasion's world is its own layer; the incoming one fades in over the outgoing one, then that one is dropped. */
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1000ms ease;
+}
+.layer[data-on='true'] { opacity: 1; }
+
+.grid {
+  --pad: max(18px, calc(var(--gutter) - var(--gap)));
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--pad) * 2);
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 56px) var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'stage' 'picker';
+  gap: 28px;
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'copy stage' 'picker stage';
+    column-gap: clamp(32px, 4vw, 72px);
+    row-gap: clamp(28px, 4vh, 44px);
+  }
+  .copy { align-self: end; }
+  .picker { align-self: start; }
+}
+
+/* ── Copy ───────────────────────────────────────────────────────────── */
+.copy { grid-area: copy; display: flex; flex-direction: column; gap: 22px; }
+.title {
+  margin: 0;
+  font: 700 clamp(2.25rem, 4.6vw, 4rem) / 0.98 var(--font-display);
+  letter-spacing: -0.052em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  transition: color 700ms ease;
+}
+.lead { color: var(--ink); max-width: 34ch; transition: color 700ms ease; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 6px; }
+.field .primary { --btn-bg: var(--field-ink); --btn-fg: var(--field); transition: transform 220ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft), background-color 700ms ease, color 700ms ease; }
+.quiet {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent);
+  border-radius: 4px;
+  transition: text-decoration-color 180ms ease, color 700ms ease;
+}
+.quiet:hover { text-decoration-color: var(--ink); }
+.quiet:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ── The occasion picker ────────────────────────────────────────────── */
+.picker { grid-area: picker; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pickerHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.pickerLabel { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); transition: color 700ms ease; }
+.pause {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 160ms var(--ease-out-soft);
+}
+.pause:hover { background: color-mix(in oklab, var(--ink) 22%, transparent); }
+.pause:active { transform: scale(0.94); }
+.pause:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pause svg { width: 16px; height: 16px; }
+
+.options {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.options li { flex: none; scroll-snap-align: start; }
+@media (min-width: 1024px) {
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+}
+.option {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: 600 0.9375rem / 1.2 var(--font-display);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 260ms ease, color 260ms ease, transform 160ms var(--ease-out-soft);
+}
+/* Each option carries a swatch of the field it turns the page into. */
+.option::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--dot);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.option svg { flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  .option:hover { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+}
+.option:active { transform: scale(0.98); }
+.option[aria-pressed='true'] { background: var(--ink); color: var(--field); }
+.option[aria-pressed='true']::before { box-shadow: 0 0 0 2px var(--field); }
+.option:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.optionLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.optionRegister { font-size: 0.8125rem; font-weight: 500; opacity: 0.75; }
+@media (max-width: 1023px) { .optionRegister { display: none; } }
+
+/* ── The stage ──────────────────────────────────────────────────────── */
+.stageCol { grid-area: stage; display: flex; flex-direction: column; gap: 6px; min-width: 0; align-self: center; }
+.stage { width: 100%; aspect-ratio: 1 / 0.9; max-height: 560px; }
+@media (min-width: 1024px) { .stage { aspect-ratio: auto; height: min(56svh, 520px); max-height: none; } }
+
+.caption { display: flex; justify-content: center; min-height: 48px; }
+/* A label sewn onto the field: it carries its own ground, so it reads over whatever has grown behind it. */
+.upClose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--field);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 22%, transparent);
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+  transition: box-shadow 200ms ease, transform 160ms var(--ease-out-soft), background-color 1000ms ease, color 700ms ease;
+}
+.upClose svg { width: 16px; height: 16px; transition: transform 220ms var(--ease-out-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .upClose:hover { box-shadow: 0 0 0 2px var(--ink); }
+  .upClose:hover svg { transform: translateX(3px); }
+}
+.upClose:active { transform: scale(0.97); }
+.upClose:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The still fan, for the moment before 3D and for visitors who get none. */
+.poster { position: relative; width: 100%; height: 100%; }
+.posterCard { position: absolute; left: 50%; top: 50%; width: clamp(140px, 30%, 230px); box-shadow: var(--shadow-pop); border-radius: 18px; }
+.posterCentre { translate: -50% -48%; }
+.posterLeft { translate: -118% -42%; rotate: -11deg; }
+.posterRight { translate: 18% -42%; rotate: 11deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .field, .layer, .option, .pause, .quiet, .title, .lead, .upClose, .pickerLabel { transition: none; }
+}
