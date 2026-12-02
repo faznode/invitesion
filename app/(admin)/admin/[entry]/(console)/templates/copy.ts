@@ -25,6 +25,16 @@ type Copy = {
   invalidHeading: string;
   identityHeading: string;
   tableCaption: string;
+  filter: {
+    label: string;
+    all: string;
+    search: string;
+    placeholder: string;
+    submit: string;
+    reset: string;
+    empty: string;
+    showing: (shown: number, total: number) => string;
+  };
   columns: { theme: string; category: string; tier: string; palette: string; art: string; review: string; database: string; status: string };
   status: { valid: string; invalid: (problems: number) => string };
   review: Record<OwnerReviewStatus, string>;
@@ -136,6 +146,16 @@ export const CATALOG_ADMIN_COPY: Record<Locale, Copy> = {
     invalidHeading: 'Manifest yang ditolak',
     identityHeading: 'Masalah identitas katalog',
     tableCaption: 'Semua tema katalog dengan status manifestnya',
+    filter: {
+      label: 'Filter kategori template',
+      all: 'Semua',
+      search: 'Cari template',
+      placeholder: 'Nama atau slug…',
+      submit: 'Cari',
+      reset: 'Reset filter',
+      empty: 'Tidak ada template yang cocok dengan filter ini.',
+      showing: (shown, total) => `Menampilkan ${shown} dari ${total} template.`,
+    },
     columns: { theme: 'Tema', category: 'Kategori', tier: 'Tier → hak akses', palette: 'Palet', art: 'Seni', review: 'Tinjauan', database: 'Database', status: 'Status' },
     status: { valid: 'Valid', invalid: (problems) => `Tidak valid (${problems} masalah)` },
     review: { pending: 'Pemilik: tertunda', approved: 'Pemilik: disetujui', unrecorded: 'Tanpa catatan tinjauan', 'no-files': 'Tanpa berkas' },
@@ -250,6 +270,16 @@ export const CATALOG_ADMIN_COPY: Record<Locale, Copy> = {
     invalidHeading: 'Refused manifests',
     identityHeading: 'Catalog identity problems',
     tableCaption: 'Every catalog theme with its manifest status',
+    filter: {
+      label: 'Filter templates by category',
+      all: 'All',
+      search: 'Search templates',
+      placeholder: 'Name or slug…',
+      submit: 'Search',
+      reset: 'Reset filters',
+      empty: 'No templates match these filters.',
+      showing: (shown, total) => `Showing ${shown} of ${total} templates.`,
+    },
     columns: { theme: 'Theme', category: 'Category', tier: 'Tier → entitlement', palette: 'Palette', art: 'Art', review: 'Review', database: 'Database', status: 'Status' },
     status: { valid: 'Valid', invalid: (problems) => `Invalid (${problems} ${problems === 1 ? 'problem' : 'problems'})` },
     review: { pending: 'Owner: pending', approved: 'Owner: approved', unrecorded: 'No review record', 'no-files': 'No files' },

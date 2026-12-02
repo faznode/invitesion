@@ -7,6 +7,7 @@ import { getLocale } from '@/lib/locale-server';
 import { catalogManifestReport } from '@/lib/invitation/catalog-manifest';
 import { catalogAdminRows, catalogAdminSummary } from '@/lib/invitation/catalog-admin-view';
 import { templateCategoryLabels } from '@/lib/invitation/templates';
+import { ConsoleFilterBar, readConsoleQuery } from '@/components/admin/console-filter-bar';
 import { ReviewBadge, SeededLabel, StatusBadge, SwatchRow } from './catalog-admin-ui';
 import { CATALOG_ADMIN_COPY } from './copy';
 
@@ -19,7 +20,13 @@ const link =
  * G-062, read-only: every catalog template's manifest with its validation, entitlement, palette, art, review state and
  * seeded row. Checked here as well as in the console layout, because a page can be requested on its own.
  */
-export default async function CatalogAdminPage({ params }: { params: Promise<{ entry: string }> }) {
+export default async function CatalogAdminPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ entry: string }>;
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
   const { entry } = await params;
   assertPrivateAdminEntry(entry);
   assertAuthorizedAdmin(await getUser());
@@ -32,6 +39,23 @@ export default async function CatalogAdminPage({ params }: { params: Promise<{ e
   const summary = catalogAdminSummary(rows, report, seeded);
   const invalid = rows.filter((row) => !row.valid);
   const detailHref = (slug: string) => `/admin/${entry}/templates/${slug}`;
+
+  // The summary and the alerts above always describe the whole catalog; only the table narrows.
+  const query = await searchParams;
+  const categories = [...new Set(rows.map((row) => row.category))];
+  const category = categories.find((value) => value === query.category) ?? null;
+  const q = readConsoleQuery(query.q);
+  const needle = q.toLowerCase();
+  const searched = rows.filter((row) => !needle || row.name.toLowerCase().includes(needle) || row.slug.toLowerCase().includes(needle));
+  const visibleRows = searched.filter((row) => !category || row.category === category);
+  const chips = [
+    { value: null, label: copy.filter.all, count: searched.length },
+    ...categories.map((value) => ({
+      value,
+      label: templateCategoryLabels[value]?.[locale] ?? value,
+      count: searched.filter((row) => row.category === value).length,
+    })),
+  ];
 
   return (
     <section className="p-4 lg:p-8">
@@ -109,7 +133,29 @@ export default async function CatalogAdminPage({ params }: { params: Promise<{ e
 
         {/* `relative` makes the scroller the containing block of the swatches' absolutely positioned sr-only text, which
             otherwise escapes the clip and widens the page on phones (s46 R13). */}
-        <div className="relative mt-6 overflow-x-auto rounded-xl border bg-white shadow-sm">
+        <div className="mt-6 flex flex-col gap-2">
+          <ConsoleFilterBar
+            label={copy.filter.label}
+            param="category"
+            chips={chips}
+            active={category}
+            q={q}
+            searchId="template-q"
+            searchLabel={copy.filter.search}
+            searchPlaceholder={copy.filter.placeholder}
+            submitLabel={copy.filter.submit}
+          />
+          {(category || q) && (
+            <p className="text-xs text-slate-500">
+              {copy.filter.showing(visibleRows.length, rows.length)}{' '}
+              <Link href="?" className="font-semibold text-brand-700 hover:underline">
+                {copy.filter.reset}
+              </Link>
+            </p>
+          )}
+        </div>
+
+        <div className="relative mt-4 overflow-x-auto rounded-xl border bg-white shadow-sm">
           <table className="w-full min-w-[64rem] text-left text-sm">
             <caption className="sr-only">{copy.tableCaption}</caption>
             <thead className="border-b bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
@@ -125,7 +171,7 @@ export default async function CatalogAdminPage({ params }: { params: Promise<{ e
               </tr>
             </thead>
             <tbody className="divide-y">
-              {rows.map((row) => (
+              {visibleRows.map((row) => (
                 <tr key={row.slug} className={row.valid ? undefined : 'bg-rose-50/60'}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -177,6 +223,7 @@ export default async function CatalogAdminPage({ params }: { params: Promise<{ e
               ))}
             </tbody>
           </table>
+          {visibleRows.length === 0 && <p className="p-10 text-center text-sm text-slate-500">{copy.filter.empty}</p>}
         </div>
 
         {summary.orphanRows.length > 0 && (
