@@ -346,7 +346,12 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
                         <span className="sr-only">(opens the live invitation in a new tab)</span>
                       </a>
                     ) : (
-                      <div className="flex items-center gap-3 px-5 py-3">{body}</div>
+                      <Link
+                        href={`${base}/invitations?q=${encodeURIComponent(row.slug)}`}
+                        className="group flex items-center gap-3 px-5 py-3 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
+                      >
+                        {body}
+                      </Link>
                     )}
                   </li>
                 );
