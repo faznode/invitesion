@@ -301,10 +301,13 @@ test('guards: only the facade loads a roster writer, and no roster row or column
     if (file !== 'lib/invitation/roster.ts') {
       assert.doesNotMatch(text, /['"](?:@\/lib\/invitation\/|\.\/)roster-(?:next|api)['"]/, `${file} loads a roster writer`);
     }
-    if (file === 'lib/invitation/roster-next.ts') continue;
+    // The dev fixture seed fills a throwaway in-memory database before the app serves anything; it is pinned below.
+    if (file === 'lib/invitation/roster-next.ts' || file === 'lib/dev/fixture-seed.ts') continue;
     assert.doesNotMatch(text, /\.(?:insert|delete)\((?:guests|guestRegistrations|guestRegistrationLinks)\)/, `${file} writes roster rows`);
     assert.doesNotMatch(text, ROSTER_COLUMNS, `${file} writes roster columns`);
   }
+  const seedLoaders = files.filter((file) => /['"](?:@\/lib\/dev\/|\.\/)fixture-seed['"]/.test(source(file)));
+  assert.deepEqual(seedLoaders, ['lib/dev/fixture-db.ts'], 'only the fixture database loads the seed');
 });
 
 test('guards: each facade write picks one writer with no fallback, and every call site goes through the facade', () => {

@@ -1,10 +1,10 @@
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from '@/lib/db/schema';
 import { guestMessages, guests, invitations, orders, templates, users } from '@/lib/db/schema';
-import { newInvitationConfig } from '@/lib/invitation/new-invitation';
 import { catalogDefaultConfig } from '@/lib/invitation/template-defaults';
 import { resolveEventType } from '@/lib/invitation/template-event-types';
 import { getThemeArt } from '@/lib/invitation/theme-art';
+import { initialDraftConfig } from '@/lib/invitation/trial';
 import { invitationTemplates, type InvitationTemplate } from '@/lib/invitation/templates';
 import { fixtureUserId } from './fixture-mode';
 
@@ -137,7 +137,7 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
         templateId: templateId(tpl),
         slug: plan.slug,
         eventType,
-        config: newInvitationConfig(tpl.preset as Record<string, unknown>, eventType),
+        config: initialDraftConfig(catalogDefaultConfig(tpl), eventType, null).config,
         status: plan.status,
         createdAt: daysAgo(plan.createdDaysAgo),
         publishedAt: published ? daysAgo(plan.createdDaysAgo - 1) : null,
