@@ -32,7 +32,8 @@ workspace guest list printed raw `CONFIRMED`/`PENDING` codes; neither guest list
 - `console/customers/[id]/page.tsx` (new): customer detail. Breadcrumb, profile, three figures (live invitations, guests across them,
   total paid with "x dari y pesanan lunas"), live invitations with template, guest total and confirmed count, status and "Buka", and
   every order with its status pill, each linking to its filtered console list. `assertPrivateAdminEntry` + `assertAuthorizedAdmin`;
-  role must be `CUSTOMER`, otherwise 404. Linked from customer names, invitation owners and "Customer baru" activity events.
+  role must be `CUSTOMER`, otherwise 404. Linked from customer names, invitation owners, "Customer baru" activity events and the
+  overview's "Newest customers" rows (CUSTOMER-only query; `/customers/6` verified).
 - `console/activity/page.tsx`: `assertAuthorizedAdmin` (was sign-in only); a timeline merged from customer signups, invitations created,
   invitations published, orders placed and payments confirmed (25 per source, 60 shown), grouped by WIB day ("Hari ini", "Kemarin", date).
   Each event links relative to the page (`orders?q=<reference>`, `invitations?q=<slug>`, `customers?q=<email>`).
