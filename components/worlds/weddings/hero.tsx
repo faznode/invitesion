@@ -1,75 +1,64 @@
-'use client';
-
+import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
-import { InviteCard } from '@/components/site/invite-card';
+import { ArrowRight } from 'lucide-react';
 import { Note } from '@/components/site/marks';
 import s from '@/components/site/site.module.css';
-import v from '../shared/worlds.module.css';
+import { Stage } from '@/components/three/stage';
+import x from '../shared/heroes.module.css';
+import { WorldAmbient } from '../shared/world-ambient';
 
-/** The wedding world opens on its object: the seal lifts, the flap opens, the invitation rises and the suite fans out. */
+/**
+ * The wedding world is laid out like the card it sells: the names at the top, the rings in an arch at the centre with
+ * the reply card and the order of the day on either side, and the details underneath. The field is merah marun, and a
+ * garden grows round the altar as the page opens: roses and peonies unfold in the corners, jasmine strings hang from
+ * the top, vines climb the sides and petals drift across.
+ */
 export function WeddingsHero({ count }: { count: number }) {
-  const [round, setRound] = useState(0);
   return (
-    <section className={`${s.wrap} ${v.heroWrap}`} aria-labelledby="world-title">
-      <div className={`${v.heroField} ${s.fieldBlush} ${v.heroCenter}`}>
-        <div className={v.heroText}>
-          <h1 id="world-title" className={`${s.h1} ${v.heroTitle}`}>
-            Your wedding, in every guest’s hand.
-          </h1>
-          <p className={s.lead}>One page for akad and resepsi, with a reply card for everyone you invite.</p>
-          <div className={v.heroActions}>
-            <Link href="#designs" className={`${s.btn} ${s.btnLg}`}>
-              See {count} wedding designs <ArrowRight aria-hidden="true" />
-            </Link>
-            <Link href="/sign-up?event=wedding" className={s.btnQuiet}>
-              Start yours, free
-            </Link>
+    <section className={`${x.living} ${x.fill} ${x.wed}`} aria-labelledby="world-title">
+      <WorldAmbient world="weddings" layout="frame" className={x.ambient} />
+      <div className={`${s.wrap} ${x.inner} ${x.wedInner}`}>
+        <h1 id="world-title" className={`${s.h1} ${x.wedTitle}`}>
+          Your wedding, in every guest’s hand.
+        </h1>
+
+        <div className={`${x.altar} ${s.heroDrift}`}>
+          <div className={`${x.sideCard} ${x.sideLeft} ${x.paper}`} aria-hidden="true">
+            <b>Kindly reply</b>
+            <span>by Saturday 22 May</span>
+            <span className={x.sideChips}>
+              <i>Yes</i>
+              <i>Maybe</i>
+              <i>No</i>
+            </span>
+          </div>
+          <div className={x.arch}>
+            <Stage
+              scene="rings"
+              eager
+              interactive
+              className={x.archStage}
+              poster={<Image src="/site/stickers/rings.webp" alt="" width={240} height={240} className={x.posterImage} priority />}
+            />
+          </div>
+          <div className={`${x.sideCard} ${x.sideRight} ${x.paper}`} aria-hidden="true">
+            <b>Akad &amp; resepsi</b>
+            <span>Akad 08:00, Masjid Raya</span>
+            <span>Resepsi 11:00, Gedung Sate</span>
           </div>
         </div>
 
-        <div className={v.envStage}>
-          <button type="button" className={`${s.iconBtn} ${v.envReplay}`} onClick={() => setRound((n) => n + 1)} aria-label="Open the envelope again">
-            <RotateCcw aria-hidden="true" />
-          </button>
-          <div key={round} className={`${v.envelope} ${v.envPlay}`}>
-            <div className={v.envBack}>
-              <div className={v.envLiner} />
-            </div>
-            <div className={`${v.envSide} ${v.envSideLeft}`} aria-hidden="true">
-              <div className={v.sideCard}>
-                <b>Kindly reply</b>
-                <span>by Saturday 22 May</span>
-                <span className={v.sideChips}>
-                  <i>Yes</i>
-                  <i>Maybe</i>
-                  <i>No</i>
-                </span>
-              </div>
-            </div>
-            <div className={`${v.envSide} ${v.envSideRight}`} aria-hidden="true">
-              <div className={v.sideCard}>
-                <b>Akad &amp; resepsi</b>
-                <span>Akad 08:00, Masjid Raya</span>
-                <span>Resepsi 11:00, Gedung Sate</span>
-              </div>
-            </div>
-            <div className={v.envCard}>
-              <InviteCard
-                priority
-                sizes="290px"
-                data={{ photo: '/site/covers/wedding.webp', photoAlt: 'Hands holding jasmine and blush roses', eyebrow: 'The wedding of', names: 'Sari & Raka', date: 'Saturday 12 June 2027', place: 'Bandung' }}
-              />
-            </div>
-            <div className={v.envFront} aria-hidden="true" />
-            <div className={v.envFlap} aria-hidden="true">
-              <span className={v.seal}>S&amp;R</span>
-            </div>
-          </div>
+        <p className={`${s.lead} ${x.wedLead}`}>One page for akad and resepsi, with a reply card for everyone you invite.</p>
+        <div className={`${x.actions} ${x.wedActions}`}>
+          <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
+            See {count} wedding designs <ArrowRight aria-hidden="true" />
+          </Link>
+          <Link href="/sign-up?event=wedding" className={`${s.btnQuiet} ${x.fieldQuiet}`}>
+            Start yours, free
+          </Link>
         </div>
         <Note arrow="up-right" arrowFirst>
-          a sample suite, the names are made up
+          drag the rings to turn them
         </Note>
       </div>
     </section>

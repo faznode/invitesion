@@ -1,21 +1,13 @@
 import type { Metadata } from 'next';
-import { marketingPages } from '../marketing-registry';
-import { MarketingIndexPage } from '../marketing-public-page';
+import { RegistryIndex } from '@/components/site/registry/registry-pages';
 
 export const metadata: Metadata = {
-  title: 'Jenis acara — Invitesion',
-  description: 'Undangan digital, tautan personal, dan RSVP untuk pernikahan, acara keluarga, komunitas, dan bisnis.',
+  title: 'Event types',
+  description: 'Digital invitations, personal links and RSVP for weddings, birthdays, family, business and community events.',
+  alternates: { canonical: '/event-types' },
 };
 
-export default function Page() {
-  return (
-    <MarketingIndexPage
-      category="event-types"
-      eyebrow="JENIS ACARA"
-      title="Jenis acara untuk setiap momen."
-      intro="Pilih kebutuhan Anda dan temukan halaman khusus dengan alur yang relevan."
-      linkLabel="Pelajari"
-      pages={marketingPages['event-types']}
-    />
-  );
+/** Lists `discoverableMarketingPages('event-types')`: hidden categories (lib/catalog/discovery.ts) never appear here. */
+export default function EventTypesPage() {
+  return <RegistryIndex category="event-types" />;
 }

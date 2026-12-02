@@ -3,6 +3,7 @@ import postgres from 'postgres';
 import * as schema from './schema';
 import dotenv from 'dotenv';
 import { getPostgresUrl } from '@/lib/env';
+import { isFixtureMode } from '@/lib/dev/fixture-mode';
 
 // Only the standalone scripts (db:seed, db:setup, drizzle-kit) need this; under
 // Next.js the environment is already loaded and this is a no-op.
@@ -25,9 +26,19 @@ const globalForDb = globalThis as unknown as {
   __appSql?: ReturnType<typeof postgres>;
 };
 
+/**
+ * The owner-review fixture database (lib/dev/fixture-db.ts) is one PGlite session behind a socket that queues protocol
+ * messages from every connection into that session. Two pooled connections running queries at once (a `Promise.all`)
+ * interleave their unnamed prepared statements and fail with "bind message supplies N parameters". One connection
+ * keeps every Parse/Bind/Execute in order; postgres.js still pipelines over it. Never true in production.
+ */
+function poolSize(): number {
+  return isFixtureMode() ? 1 : Number(process.env.POSTGRES_POOL_MAX ?? 10);
+}
+
 function createClient() {
   return postgres(getPostgresUrl(), {
-    max: Number(process.env.POSTGRES_POOL_MAX ?? 10),
+    max: poolSize(),
     idle_timeout: 20,
     connect_timeout: 10,
   });

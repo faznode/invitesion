@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMarketingPage, marketingPageMetadata, marketingPages } from '../../marketing-registry';
-import { MarketingDetailPage } from '../../marketing-public-page';
+import { RegistryDetail } from '@/components/site/registry/registry-pages';
 
 export const dynamicParams = false;
 /** `help-center` has its own route (G-061, `app/resources/help-center`), which takes precedence over this segment. */
@@ -15,5 +15,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   const page = getMarketingPage('resources', slug);
   if (!page) notFound();
-  return <MarketingDetailPage page={page} />;
+  return <RegistryDetail page={page} />;
 }

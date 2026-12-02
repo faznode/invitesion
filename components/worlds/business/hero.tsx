@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import s from '@/components/site/site.module.css';
-import v from '../shared/worlds.module.css';
+import { Stage } from '@/components/three/stage';
+import x from '../shared/heroes.module.css';
 
 const GUESTS = [
   ['Rina Marlina', 'Bank Sejahtera'],
@@ -18,80 +19,107 @@ const GUESTS = [
   ['Bayu Saputra', 'Kopi Senja'],
 ] as const;
 
-const TOTAL = 120;
-const initials = (name: string) => name.split(' ').map((part) => part[0]).join('').slice(0, 2);
+/** The room's seats, as drawn by the seats scene (`components/three/scenes/seats.tsx`, 12 + 14 + 16 + 16 + 18 + 18 + 18). */
+const CAPACITY = 112;
+const START = 42;
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2);
 
-/** The business world opens on its working surface: guests arriving at the door, one row at a time. */
-export function BusinessHero({ count, checkInLabel }: { count: number; checkInLabel: string | null }) {
-  const [arrived, setArrived] = useState(42);
-  const [rows, setRows] = useState(() => GUESTS.slice(0, 4).map((guest, index) => ({ guest, time: `18:${String(52 - index * 3).padStart(2, '0')}`, id: index })));
+/**
+ * The business world opens on the organiser's view: the room from above, every seat lighting up as a guest checks in,
+ * front rows first, in step with the arrivals beside it. Exact, on the grid, no bounce. The field is cobalt, with
+ * satin ribbons turning over behind it like the one cut on launch night.
+ *
+ * `living` is the world's scene, rendered by the page so the DNA registry stays out of this client bundle.
+ */
+export function BusinessHero({ count, checkInLabel, living }: { count: number; checkInLabel: string | null; living: React.ReactNode }) {
+  const [arrived, setArrived] = useState(START);
+  const [rows, setRows] = useState(() => GUESTS.slice(0, 3).map((guest, index) => ({ guest, time: `18:${String(52 - index * 3).padStart(2, '0')}`, id: index })));
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let tick = 4;
+    let tick = 3;
     let minute = 53;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       const guest = GUESTS[tick % GUESTS.length];
       minute = minute >= 59 ? 0 : minute + 1;
       const time = `${minute === 0 ? 19 : 18}:${String(minute).padStart(2, '0')}`;
-      setRows((current) => [{ guest, time, id: tick }, ...current].slice(0, 4));
-      setArrived((n) => (n >= TOTAL - 1 ? 42 : n + 1));
+      setRows((current) => [{ guest, time, id: tick }, ...current].slice(0, 3));
+      setArrived((n) => (n >= CAPACITY - 4 ? START : n + 1));
       tick += 1;
-    }, 2200);
+    }, 1900);
     return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <section className={`${s.wrap} ${v.heroWrap}`} aria-labelledby="world-title">
-      <div className={`${v.heroField} ${s.fieldSky} ${v.heroSplit}`}>
-        <div className={v.heroText}>
-          <h1 id="world-title" className={`${s.h1} ${v.heroTitle}`}>
+    <section className={`${x.living} ${x.venue}`} aria-labelledby="world-title">
+      {living}
+      <div className={`${s.wrap} ${x.inner} ${x.venueGrid}`}>
+        <div className={x.venueText}>
+          <h1 id="world-title" className={`${s.h1} ${x.venueTitle}`}>
             Launch nights to boardrooms.
           </h1>
-          <p className={s.lead}>A programme, your own registration questions and a list of who’s coming.</p>
-          <div className={v.heroActions}>
-            <Link href="#designs" className={`${s.btn} ${s.btnLg}`}>
+          <p className={`${s.lead} ${x.venueLead}`}>A programme, your own registration questions and a live list of who’s in the room.</p>
+          <div className={x.actions}>
+            <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
               Compare {count} designs <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href="/sign-up?event=business" className={s.btnQuiet}>
+            <Link href="/sign-up?event=business" className={`${s.btnQuiet} ${x.fieldQuiet}`}>
               Set up your event
             </Link>
           </div>
+          <dl className={x.kpis} aria-label="Sample event at a glance">
+            <div className={x.kpi}>
+              <dt>Checked in</dt>
+              <dd aria-live="off">{arrived}</dd>
+            </div>
+            <div className={x.kpi}>
+              <dt>Seats</dt>
+              <dd>{CAPACITY}</dd>
+            </div>
+            <div className={x.kpi}>
+              <dt>Doors</dt>
+              <dd>18:30</dd>
+            </div>
+          </dl>
         </div>
-        <div className="relative">
-          <Image src="/site/stickers/ticket.webp" alt="" width={150} height={150} className={`${s.sticker} ${v.boardSticker}`} />
-          <div className={v.board} data-ui="">
-            <div className={v.boardHead}>
-              <span>
-                <b>Kopi Senja launch night</b>
-                <small>Thursday 22 April, doors 18:30</small>
-              </span>
-              <span className={`${s.tag} ${s.tagYes}`}>Doors open</span>
-            </div>
-            <div>
-              <p className={v.counter} aria-live="off">
-                <strong>{arrived}</strong>
-                <span>of {TOTAL} guests checked in</span>
-              </p>
-              <div className={v.bar} role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={arrived} aria-label="Guests checked in">
-                <div className={v.barFill} style={{ '--p': arrived / TOTAL } as React.CSSProperties} />
-              </div>
-            </div>
-            <ul className={v.arrivals} aria-label="Latest arrivals">
-              {rows.map((row) => (
-                <li key={row.id} className={v.arrival}>
-                  <span className={`${s.avatarDot} bg-sky`}>{initials(row.guest[0])}</span>
-                  <span>
-                    <b>{row.guest[0]}</b>
-                    <small>{row.guest[1]}</small>
-                  </span>
-                  <time>{row.time}</time>
-                </li>
-              ))}
-            </ul>
-            <p className={v.boardTrial}>Sample guests. Door check-in with QR passes{checkInLabel ? ` is in ${checkInLabel.toLowerCase()}` : ''}.</p>
+
+        <div className={`${x.venuePanel} ${x.paper}`} data-ui="">
+          <div className={x.venueHead}>
+            <span>
+              <b>Kopi Senja launch night</b>
+              <small>Thursday 22 April, doors 18:30</small>
+            </span>
+            <span className={`${s.tag} ${s.tagYes}`}>Doors open</span>
           </div>
+          <Stage
+            scene="seats"
+            eager
+            className={x.seatsStage}
+            props={{ filled: arrived }}
+            poster={<Image src="/site/stickers/badge.webp" alt="" width={200} height={200} className={x.posterImage} />}
+          />
+          <ul className={x.venueFoot} aria-label="Latest arrivals">
+            {rows.map((row) => (
+              <li key={row.id} className={x.arrival}>
+                <span className={x.initials} aria-hidden="true">
+                  {initials(row.guest[0])}
+                </span>
+                <span>
+                  <b>{row.guest[0]}</b>
+                  <small>
+                    {row.guest[1]}, {row.time}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className={x.trial}>Sample guests. Door check-in with QR passes{checkInLabel ? ` is in ${checkInLabel.toLowerCase()}` : ' is included'}.</p>
         </div>
       </div>
     </section>

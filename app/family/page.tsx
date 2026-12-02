@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
-import s from '@/components/site/site.module.css';
 import { FamilyHero } from '@/components/worlds/family/hero';
 import { FamilyLanguages } from '@/components/worlds/family/languages';
 import { FamilyReading } from '@/components/worlds/family/reading';
@@ -27,7 +26,7 @@ export default async function FamilyPage({ searchParams }: Query) {
   const items = toCatalogItems(worldTemplates('family-private'), locale);
   const bilingual = claimStatus(['guestPageBilingual']);
   return (
-    <SiteShell>
+    <SiteShell world="family-private">
       <WorldFrame world="family-private" fontClass={familyType.variable}>
         <FamilyHero count={items.length} />
         <WorldCatalog
@@ -43,8 +42,6 @@ export default async function FamilyPage({ searchParams }: Query) {
         <WorldCta
           title="Gather everyone, from Eyang to the newest cousin."
           lead="Start the draft now and share it once the date is settled."
-          tint={s.fieldMint}
-          sticker="/site/stickers/house.webp"
           event="family"
           action="Start a family invite"
         />

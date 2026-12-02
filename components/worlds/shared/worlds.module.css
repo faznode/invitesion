@@ -1,128 +1,6 @@
-/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the six world heroes and their stories */
-/* critique: every world opens on its own object and its own motion: an envelope that opens, candles you blow out, polaroids that drop, an arrivals board, a poster wall under string lights, a reply card that stamps. Same faces, same controls, different anatomy. */
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the worlds’ shared pieces and stories */
+/* critique: the heroes moved to heroes.module.css (one anatomy and one 3D object per world). What stays here is what a hero borrows (the poster wall, the reply card, the host panel) and every world’s stories and closing band. */
 
-.heroWrap { padding-top: clamp(12px, 2vw, 24px); }
-.heroField { position: relative; overflow: clip; border-radius: clamp(28px, 3vw, 44px); padding: clamp(32px, 5vw, 72px) clamp(20px, 4vw, 64px); }
-.heroCenter { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; }
-.heroSplit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
-@media (min-width: 960px) { .heroSplit { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; min-height: min(74svh, 680px); } }
-.heroText { display: flex; flex-direction: column; gap: 22px; }
-.heroCenter .heroText { align-items: center; }
-.heroTitle { font-size: clamp(2.5rem, 5.6vw, 5rem); max-width: 12em; }
-.heroSplit .heroTitle { font-size: clamp(2.5rem, 4.5vw, 4.25rem); }
-.heroActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.heroCenter .heroActions { justify-content: center; }
-.crumb { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 600; color: var(--ink); text-decoration: none; border-radius: 999px; padding: 6px 14px 6px 10px; background: color-mix(in oklab, var(--paper) 64%, transparent); }
-.crumb:hover { background: var(--paper); }
-.crumb:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.crumb svg { width: 16px; height: 16px; }
-
-/* ── Weddings: the envelope ─────────────────────────────────────────── */
-.envStage { position: relative; width: min(100%, 600px); aspect-ratio: 1.05; margin-top: 24px; perspective: 1400px; }
-.envelope { position: absolute; left: 50%; bottom: 4%; width: 82%; aspect-ratio: 1.5; translate: -50% 0; }
-.envBack { position: absolute; inset: 0; border-radius: 18px; background: var(--paper); box-shadow: var(--shadow-pop); }
-.envLiner { position: absolute; inset: 7% 7% 40%; border-radius: 10px; background: repeating-linear-gradient(-45deg, var(--butter) 0 10px, var(--janur) 10px 12px); opacity: 0.85; }
-.envCard { position: absolute; left: 50%; bottom: 10%; width: 52%; translate: -50% 0; z-index: 2; }
-.envSide { position: absolute; bottom: 18%; width: 38%; z-index: 5; opacity: 0; }
-.envSideLeft { left: 2%; }
-.envSideRight { right: 2%; }
-.sideCard { display: flex; flex-direction: column; justify-content: center; gap: 10px; aspect-ratio: 5 / 7; padding: 12%; border-radius: 18px; background: var(--paper); box-shadow: var(--shadow-float); text-align: center; }
-.sideCard b { font: italic 600 clamp(1.25rem, 2vw, 1.75rem)/1 var(--font-note); }
-.sideCard span { font-size: 0.8125rem; color: var(--ink-2); line-height: 1.35; }
-.sideChips { display: flex; justify-content: center; gap: 4px; }
-.sideChips i { font-style: normal; font-size: 0.75rem; font-weight: 600; padding: 5px 8px; border-radius: 99px; background: var(--mist); }
-.sideChips i:first-child { background: var(--ink); color: var(--paper); }
-.envFront { position: absolute; inset: 0; z-index: 3; border-radius: 18px; background: var(--paper); clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%); }
-.envFront::after { content: ''; position: absolute; inset: 0; background: color-mix(in oklab, var(--blush) 55%, var(--paper)); clip-path: polygon(0 100%, 50% 50%, 100% 100%); }
-.envFlap { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d; }
-.envFlap::before { content: ''; position: absolute; inset: 0; background: color-mix(in oklab, var(--blush) 70%, var(--paper)); clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 18px 18px 0 0; }
-.seal { position: absolute; left: 50%; top: 100%; width: 64px; height: 64px; translate: -50% -60%; display: grid; place-items: center; border-radius: 999px; background: var(--janur); color: var(--ink); font: italic 600 1.375rem/1 var(--font-note); box-shadow: 0 8px 18px -8px color-mix(in oklab, var(--ink) 50%, transparent); }
-@media (prefers-reduced-motion: no-preference) {
-  .envPlay .seal { animation: sealOff 520ms var(--ease-out-soft) 450ms both; }
-  .envPlay .envFlap { animation: flapOpen 900ms var(--ease-out-soft) 700ms both; }
-  .envPlay .envCard { animation: cardOut 1200ms var(--ease-spring) 1300ms both; }
-  .envPlay .envSideLeft { animation: fanLeft 900ms var(--ease-spring) 2100ms both; }
-  .envPlay .envSideRight { animation: fanRight 900ms var(--ease-spring) 2250ms both; }
-}
-@keyframes sealOff { to { opacity: 0; scale: 0.6; translate: -50% -140%; } }
-@keyframes flapOpen { 0% { transform: rotateX(0); z-index: 4; } 49% { z-index: 4; } 50% { z-index: 0; } 100% { transform: rotateX(178deg); z-index: 0; } }
-@keyframes cardOut { from { translate: -50% 38%; } to { translate: -50% -34%; } }
-@keyframes fanLeft { from { opacity: 0; transform: translate(50%, 20%) rotate(0deg) scale(0.9); } to { opacity: 1; transform: translate(-34%, -46%) rotate(-12deg); } }
-@keyframes fanRight { from { opacity: 0; transform: translate(-50%, 20%) rotate(0deg) scale(0.9); } to { opacity: 1; transform: translate(34%, -40%) rotate(11deg); } }
-/* Without motion, the envelope is shown already open. */
-@media (prefers-reduced-motion: reduce) {
-  .seal { opacity: 0; }
-  .envFlap { transform: rotateX(178deg); z-index: 0; }
-  .envCard { translate: -50% -34%; }
-  .envSideLeft { opacity: 1; transform: translate(-34%, -46%) rotate(-12deg); }
-  .envSideRight { opacity: 1; transform: translate(34%, -40%) rotate(11deg); }
-}
-.envReplay { position: absolute; right: 0; top: 0; z-index: 6; }
-
-/* ── Birthdays: make a wish ─────────────────────────────────────────── */
-.cakeStage { position: relative; display: grid; place-items: center; min-height: 520px; }
-.cakeCard { position: relative; width: min(74%, 330px); rotate: -4deg; box-shadow: var(--shadow-pop); border-radius: 20px; }
-@media (prefers-reduced-motion: no-preference) { .cakeCard { animation: bounceIn 1100ms var(--ease-spring) 200ms both; } }
-@keyframes bounceIn { from { opacity: 0; scale: 0.7; rotate: -16deg; } }
-.candles { position: absolute; left: 50%; top: -62px; display: flex; gap: 22px; translate: -50% 0; z-index: 3; }
-.candle { position: relative; width: 12px; height: 56px; border-radius: 6px; background: repeating-linear-gradient(-35deg, var(--paper) 0 6px, var(--blush) 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent); }
-.flame { position: absolute; left: 50%; bottom: calc(100% + 2px); width: 14px; height: 22px; translate: -50% 0; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--janur); box-shadow: 0 0 18px 6px color-mix(in oklab, var(--janur) 55%, transparent); transform-origin: 50% 100%; transition: scale 260ms ease, opacity 260ms ease; }
-.flame::after { content: ''; position: absolute; inset: 35% 30% 8%; border-radius: inherit; background: var(--paper); opacity: 0.8; }
-@media (prefers-reduced-motion: no-preference) { .flame { animation: flicker 1.4s ease-in-out infinite alternate; animation-delay: var(--d, 0s); } }
-@keyframes flicker { 0% { transform: rotate(-4deg) scaleY(1); } 50% { transform: rotate(3deg) scaleY(1.12); } 100% { transform: rotate(-2deg) scaleY(0.94); } }
-.out .flame { scale: 0.1; opacity: 0; animation: none; }
-.smoke { position: absolute; left: 50%; bottom: calc(100% + 6px); width: 8px; height: 8px; border-radius: 99px; background: var(--mist-2); opacity: 0; translate: -50% 0; }
-.out .smoke { animation: smoke 1400ms ease-out both; }
-@keyframes smoke { 0% { opacity: 0.9; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-46px) scale(3); } }
-.confetti { position: absolute; left: 50%; top: 18%; width: 0; height: 0; z-index: 4; pointer-events: none; }
-.confetti i { position: absolute; width: 10px; height: 14px; border-radius: 3px; background: var(--c); opacity: 0; }
-.burst .confetti i { animation: confetti 1500ms cubic-bezier(0.2, 0.6, 0.3, 1) both; animation-delay: var(--delay); }
-@keyframes confetti {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
-  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
-}
-.wishBtn { position: absolute; bottom: 0; left: 50%; translate: -50% 0; z-index: 5; }
-.balloonSticker { width: clamp(90px, 9vw, 130px); right: 4%; top: 2%; rotate: 8deg; }
-
-/* ── Family: the album ──────────────────────────────────────────────── */
-.albumStage { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(12px, 2vw, 28px); margin-top: 28px; padding-bottom: 12px; }
-.snap { position: relative; width: clamp(150px, 18vw, 230px); padding: 10px 10px 0; background: var(--paper); border-radius: 6px; box-shadow: var(--shadow-float); rotate: var(--r); }
-@media (prefers-reduced-motion: no-preference) { .snap { animation: drop 1000ms var(--ease-spring) both; animation-delay: calc(var(--i) * 180ms + 200ms); } }
-@keyframes drop { from { opacity: 0; transform: translateY(-90px) rotate(-18deg) scale(1.12); } }
-.snap:nth-child(even) { margin-top: 36px; }
-.snapPhoto { position: relative; display: block; aspect-ratio: 1; border-radius: 3px; overflow: hidden; }
-.snapCaption { display: block; padding: 12px 4px 16px; text-align: center; font: italic 600 1.375rem/1.05 var(--font-note); }
-.snapTape { position: absolute; left: 50%; top: -11px; width: 78px; height: 24px; translate: -50% 0; rotate: -4deg; background: color-mix(in oklab, var(--butter) 85%, transparent); border-radius: 2px; }
-
-/* ── Business: the arrivals board ───────────────────────────────────── */
-.board { position: relative; z-index: 1; border-radius: 28px; background: var(--paper); box-shadow: var(--shadow-pop); padding: 24px; display: flex; flex-direction: column; gap: 18px; }
-.boardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.boardHead b { display: block; font-size: 1.125rem; letter-spacing: -0.02em; }
-.boardHead small { display: block; color: var(--ink-2); font-size: 0.875rem; margin-top: 2px; }
-.counter { display: flex; align-items: baseline; gap: 10px; }
-.counter strong { font: 700 clamp(2.75rem, 5vw, 4rem)/1 var(--font-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.counter span { color: var(--ink-2); font-weight: 500; }
-.bar { height: 12px; border-radius: 99px; background: var(--mist); overflow: hidden; }
-.barFill { height: 100%; border-radius: inherit; background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--p)); transition: transform 900ms var(--ease-out-soft); }
-.arrivals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-height: 292px; }
-.arrival { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--mist); }
-@media (prefers-reduced-motion: no-preference) { .arrival:first-child { animation: arrive 700ms var(--ease-spring); } }
-@keyframes arrive { from { opacity: 0; transform: translateY(-16px) scale(0.98); } }
-.arrival b { display: block; font-size: 0.9375rem; }
-.arrival small { display: block; font-size: 0.8125rem; color: var(--ink-2); }
-.arrival time { font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.boardSticker { width: clamp(90px, 8.5vw, 130px); right: -5%; bottom: -12%; rotate: -12deg; z-index: 2; }
-.boardTrial { font-size: 0.8125rem; color: var(--ink-2); margin: 0; }
-
-/* ── Community: the poster wall ─────────────────────────────────────── */
-.lights { position: absolute; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; }
-.wire { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wire path { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0.55; }
-.bulb { position: absolute; width: 14px; height: 18px; border-radius: 50% 50% 46% 46%; background: var(--janur); translate: -50% 0; box-shadow: 0 0 16px 4px color-mix(in oklab, var(--janur) 60%, transparent); }
-.bulb:nth-child(3n) { background: var(--peach); box-shadow: 0 0 16px 4px color-mix(in oklab, var(--peach) 70%, transparent); }
-.bulb:nth-child(3n + 1) { background: var(--paper); box-shadow: 0 0 14px 3px color-mix(in oklab, var(--paper) 80%, transparent); }
-@media (prefers-reduced-motion: no-preference) { .bulb { animation: twinkle 2.6s ease-in-out infinite; animation-delay: var(--d); } }
-@keyframes twinkle { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.45; scale: 0.86; } }
 .wall { position: relative; min-height: 520px; display: grid; place-items: center; margin-top: 40px; }
 .posterBig { position: relative; width: min(70%, 340px); aspect-ratio: 3 / 4.2; border-radius: 26px; overflow: hidden; rotate: -3deg; box-shadow: var(--shadow-pop); }
 @media (prefers-reduced-motion: no-preference) { .posterBig { animation: pinUp 1000ms var(--ease-spring) 200ms both; } }
@@ -141,8 +19,6 @@
 @media (max-width: 959px) { .stubs { position: static; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 24px; } .wall { min-height: 0; } }
 
 /* ── RSVP: the reply card ───────────────────────────────────────────── */
-.replyStage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (min-width: 900px) { .replyStage { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .replyForm { position: relative; display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 3vw, 36px); border-radius: 30px; background: var(--paper); box-shadow: var(--shadow-pop); }
 .replyKicker { margin: 0; font: italic 600 1.5rem/1.1 var(--font-note); color: var(--ink-2); }
 .replyLegend { font-size: 0.9375rem; font-weight: 600; margin-bottom: 8px; }
@@ -165,8 +41,6 @@
 .stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 .stepper button:focus-visible { outline: 3px solid var(--janur); outline-offset: 1px; }
 .stepper svg { width: 16px; height: 16px; }
-.received { position: absolute; right: 22px; top: 22px; display: grid; place-items: center; width: 116px; aspect-ratio: 1; border-radius: 999px; background: var(--janur); font: italic 600 1.375rem/1.05 var(--font-note); text-align: center; rotate: -12deg; box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--ink) 55%, transparent); animation: stampIn 560ms var(--ease-spring) both; }
-@keyframes stampIn { from { opacity: 0; scale: 2; rotate: -34deg; } }
 .guestPanel { padding: 22px; border-radius: 28px; background: color-mix(in oklab, var(--paper) 70%, transparent); display: flex; flex-direction: column; gap: 14px; }
 .tallies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tally { padding: 12px; border-radius: 16px; background: var(--paper); }
@@ -174,7 +48,8 @@
 .tally span { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
 .guestRows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .guestRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--paper); font-size: 0.9375rem; }
-.guestRowNew { animation: arrive 700ms var(--ease-spring); }
+.guestRowNew { animation: arrive calc(700ms * var(--tempo, 1)) var(--ease-world, var(--ease-spring)); }
+@keyframes arrive { from { opacity: 0; transform: translateY(-16px) scale(0.98); } }
 
 /* ── Stories: one extra piece of stationery per world ───────────────── */
 .story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
@@ -213,15 +88,13 @@
 .anatomyRow small { display: block; font-size: 0.875rem; color: var(--ink-2); margin-top: 2px; font-weight: 500; }
 
 /* ── World CTA band ─────────────────────────────────────────────────── */
-.worldCta { position: relative; overflow: clip; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: clamp(36px, 5vw, 72px); border-radius: clamp(28px, 3vw, 44px); }
+.worldCta { position: relative; overflow: clip; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: clamp(36px, 5vw, 72px); border-radius: var(--r-field, clamp(28px, 3vw, 44px)); background: var(--world-field, var(--mist)); }
 @media (min-width: 900px) { .worldCta { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
 .worldCta h2 { max-width: 12em; }
-.ctaSticker { width: clamp(90px, 9vw, 130px); right: 4%; top: -4%; rotate: 12deg; }
-@media (max-width: 899px) { .ctaSticker { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .snap, .cakeCard, .posterBig, .stub, .bulb, .flame, .arrival:first-child, .guestRowNew, .received, .langText { animation: none; }
-  .barFill, .stub { transition: none; }
+  .posterBig, .stub, .guestRowNew, .langText { animation: none; }
+  .stub { transition: none; }
 }
 
 /* A story with its piece on the left and its words on the right, so neighbouring stories never mirror each other. */

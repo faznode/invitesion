@@ -1,78 +1,34 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
-import styles from '../home.module.css';
-import MarketingHeader from '../marketing-header';
-import MarketingFooter from '../marketing-footer';
-import { getMarketingCopy } from '../marketing-copy';
+import { ArrowRight } from 'lucide-react';
+import { FaqNotes } from '@/components/site/home/sections';
+import { PageHero } from '@/components/site/page-hero';
+import { PlanSheets, PriceTag } from '@/components/site/pricing/plan-sheets';
+import { SiteShell } from '@/components/site/site-shell';
+import s from '@/components/site/site.module.css';
 import { getLocale } from '@/lib/locale-server';
 import { tierPriceLabel } from '@/lib/pricing';
-import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Harga Invitesion — Bayar Sekali, Aktif 12 Bulan',
-  description: `Draf dan pratinjau gratis. Aktifkan undangan dengan Standard ${tierPriceLabel('standard', 'id')} atau Premium ${tierPriceLabel('premium', 'id')}: bayar sekali, aktif 12 bulan, tanpa biaya bulanan.`,
+  title: 'Pricing: pay once per invitation',
+  description: `Drafts and previews are free. Publish with Standard (${tierPriceLabel('standard', 'en')}) or Premium (${tierPriceLabel('premium', 'en')}): one payment, live for 12 months, no subscription.`,
+  alternates: { canonical: '/pricing' },
 };
 
 export default async function PricingPage() {
   const locale = await getLocale();
-  const copy = getMarketingCopy(locale);
   return (
-    <main className={styles.site}>
-      <MarketingHeader locale={locale} />
-      <section className={styles.simplePageHero}>
-        <small className={styles.eyebrow}>{copy.pricingEyebrow}</small>
-        <h1>{copy.pricingTitle}</h1>
-        <p>{copy.pricingBody}</p>
-
-        <div className={styles.pricingCards} style={{ marginTop: 0 }}>
-          {/* Draft & preview (not a plan: publishing needs Standard or Premium) */}
-          <div className={styles.pricingCard}>
-            <small>{copy.pricingBadge}</small>
-            <h3>{copy.pricingPlan}</h3>
-            <div className={styles.pricingPrice}>
-              <strong>{copy.pricingDraftPrice}</strong>
-            </div>
-            <p>{copy.pricingPlanBody}</p>
-            <ul>{copy.pricingIncluded.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul>
-            <Link href="/sign-up" className={styles.pricingCtaOutline}>
-              {copy.tierCtaFree} <ArrowRight size={15}/>
-            </Link>
-          </div>
-
-          {/* Standard */}
-          <div className={styles.pricingCard}>
-            <small>{copy.tierStandardLabel}</small>
-            <h3>{copy.tierStandardDesc}</h3>
-            <div className={styles.pricingPrice}>
-              <strong>{copy.tierStandardPrice}</strong>
-              <span>{copy.tierStandardPer}</span>
-            </div>
-            <ul>{copy.tierStandardItems.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul>
-            <Link href="/sign-up" className={styles.pricingCtaOutline}>
-              {copy.tierCta} <ArrowRight size={15}/>
-            </Link>
-          </div>
-
-          {/* Premium */}
-          <div className={`${styles.pricingCard} ${styles.pricingCardFeatured}`}>
-            <small>{copy.tierPremiumLabel}</small>
-            <h3>{copy.tierPremiumDesc}</h3>
-            <div className={styles.pricingPrice}>
-              <strong>{copy.tierPremiumPrice}</strong>
-              <span>{copy.tierPremiumPer}</span>
-            </div>
-            <ul>{copy.tierPremiumItems.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul>
-            <Link href="/sign-up" className={styles.pricingCtaPrimary}>
-              {copy.tierCta} <ArrowRight size={15}/>
-            </Link>
-          </div>
-        </div>
-
-        <p className={styles.pricingNote}>{copy.pricingNote}</p>
-      </section>
-      <div className={styles.frame}>
-        <MarketingFooter />
-      </div>
-    </main>
+    <SiteShell>
+      <PageHero title="Pay once, share for a year" lead="Drafts are free; you pay only when guests can open it." tint="butter" aside={<PriceTag locale={locale} />}>
+        <Link href="/sign-up" className={s.btn}>
+          Start a free draft <ArrowRight aria-hidden="true" />
+        </Link>
+        <Link href="/templates" className={s.btnQuiet}>
+          Browse templates
+        </Link>
+      </PageHero>
+      <PlanSheets locale={locale} />
+      <FaqNotes />
+    </SiteShell>
   );
 }

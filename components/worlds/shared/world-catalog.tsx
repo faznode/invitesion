@@ -10,15 +10,18 @@ import { Spark } from '@/components/site/marks';
 import s from '@/components/site/site.module.css';
 import w from './catalog.module.css';
 
-export type CatalogLayout = 'suite' | 'party' | 'album' | 'ledger' | 'posters' | 'replies';
+/** One presentation per world; `shelf` is the neutral one the global catalog at /templates uses. */
+export type CatalogLayout = 'suite' | 'party' | 'album' | 'ledger' | 'posters' | 'replies' | 'shelf';
 
 type Props = {
   title: string;
-  lead: string;
+  lead: React.ReactNode;
   items: CatalogItem[];
   layout: CatalogLayout;
   initialCategory?: string;
   initialStyle?: string;
+  /** Occasion chips; off where the items span so many categories that the chips would outnumber the designs. */
+  categoryFilter?: boolean;
 };
 
 /** Template sample copy is stored in display capitals for the legacy cards; the rebuilt catalog sets it in sentence case. */
@@ -31,7 +34,7 @@ function cardData(item: CatalogItem) {
   return { photo: item.art, photoAlt: '', eyebrow: tidy(item.sample.eyebrow), names: item.sample.names, date: tidy(item.sample.date) };
 }
 
-export function WorldCatalog({ title, lead, items, layout, initialCategory = 'all', initialStyle = 'all' }: Props) {
+export function WorldCatalog({ title, lead, items, layout, initialCategory = 'all', initialStyle = 'all', categoryFilter = true }: Props) {
   const [category, setCategory] = useState(initialCategory);
   const [style, setStyle] = useState(initialStyle);
   const [open, setOpen] = useState<CatalogItem | null>(null);
@@ -106,7 +109,7 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
         </div>
 
         <div className={w.filters}>
-          {categories.length > 1 ? (
+          {categoryFilter && categories.length > 1 ? (
             <div className={w.filterRow} role="group" aria-label="Occasion">
               <button type="button" className={s.chip} aria-pressed={category === 'all'} onClick={() => pickCategory('all')}>
                 All <small>{items.length}</small>
@@ -147,6 +150,21 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
                   <span className={`${s.tag} ${item.tier === 'free' ? '' : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
                 </div>
                 <p className={w.metaLine}>{item.tagline}</p>
+              </li>
+            ))}
+          </ul>
+        ) : layout === 'shelf' ? (
+          <ul className={w.shelf}>
+            {shown.map((item) => (
+              <li key={item.slug}>
+                <button type="button" className={`${w.cardHit} ${w.shelfStage}`} onClick={() => quickLook(item)} aria-label={`Quick look: ${item.name}`}>
+                  <InviteCard data={cardData(item)} sizes="(min-width: 1024px) 220px, 42vw" className={w.shelfCard} />
+                </button>
+                <div className={w.meta}>
+                  <span className={w.metaName}>{item.name}</span>
+                  <span className={`${s.tag} ${item.tier === 'free' ? w.shelfTag : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
+                </div>
+                <p className={w.metaLine}>{item.categoryLabel}</p>
               </li>
             ))}
           </ul>

@@ -210,8 +210,9 @@ test('the art stays template-owned: stored with the template defaults, dropped f
 });
 
 test('the catalog card loads the card cut, and no other source file builds an Unsplash URL', () => {
-  const catalog = readFileSync('app/templates/catalog-client.tsx', 'utf8');
-  assert.match(catalog, /src=\{art\.card \?\? art\.cover\}/);
+  // Every public catalog (the worlds and /templates) renders `CatalogItem.art`, built here.
+  const catalog = readFileSync('lib/catalog/catalog-items.ts', 'utf8');
+  assert.match(catalog, /art: art\.card \?\? art\.cover/);
   const builders = ['app', 'lib', 'components']
     .flatMap(sourceFiles)
     .filter((path) => /unsplash\.com/i.test(readFileSync(path, 'utf8')));
@@ -230,8 +231,10 @@ test('text over theme art keeps full-strength ink on a centred plate (card and p
   // Session 44 measured the served catalog (64 cards) and the 19 pool previews: at 70 % opacity on the vertical wash
   // alone, 110 of 192 card texts and 29 of 114 gate texts fell below 4.5:1 at the 5th percentile; with full-strength
   // labels and the plate every one cleared it. The browser harness proves the pixels; this guards the two rules.
+  // The rebuilt catalog card (components/site/invite-card.tsx) sets no text over the art: the photograph is tipped in
+  // above the names on the paper sheet. The old card and its tint (archive/templates.module.css,
+  // archive/catalog-ui.module.css) are retired, so only the preview gate still paints text over art.
   const surfaces = [
-    { styles: 'app/templates/templates.module.css', tint: 'app/templates/catalog-ui.module.css', tintRule: '.tint' },
     { styles: 'app/templates/[slug]/preview.module.css', tint: 'app/templates/[slug]/art.module.css', tintRule: '.artTint' },
   ];
   for (const { styles, tint, tintRule } of surfaces) {

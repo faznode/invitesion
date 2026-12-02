@@ -116,7 +116,16 @@
 .dialogActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .dialogClose { position: absolute; top: 16px; right: 16px; }
 
+/* Shelf: the global catalog. Every design stands straight on one mist shelf, so each world keeps its own signature. */
+.shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 40px 22px; }
+.shelfStage { padding: 22px 24px 26px; border-radius: 26px; background: var(--mist); transition: background-color 200ms ease; }
+.shelfStage:hover { background: var(--mist-2); }
+.shelfCard { transition: translate 420ms var(--ease-spring); }
+.shelfStage:hover .shelfCard, .shelfStage:focus-visible .shelfCard { translate: 0 -6px; }
+/* The paper tag would vanish on the paper page; on the shelf it takes the mist step instead. */
+.shelf .shelfTag { background: var(--mist); }
+
 @media (prefers-reduced-motion: reduce) {
-  .suiteItem .cardHit > div, .partyCard, .polaroid, .poster, .replyCard { transition: none; }
+  .suiteItem .cardHit > div, .partyCard, .polaroid, .poster, .replyCard, .shelfCard { transition: none; }
   .dialog[open] { animation: none; }
 }

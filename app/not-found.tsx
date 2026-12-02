@@ -1,8 +1,51 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { CircleIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { PageHero } from '@/components/site/page-hero';
+import p from '@/components/site/page.module.css';
+import { SiteShell } from '@/components/site/site-shell';
+import s from '@/components/site/site.module.css';
 import { getLocale } from '@/lib/locale-server';
 
+const COPY = {
+  en: {
+    title: 'This page went astray.',
+    lead: 'The link may have a typo, or the page has moved.',
+    home: 'Back to the homepage',
+    templates: 'Browse templates',
+    stamp: 'Return to sender',
+  },
+  id: {
+    title: 'Halaman ini tersesat.',
+    lead: 'Mungkin ada salah ketik di tautannya, atau halamannya sudah pindah.',
+    home: 'Kembali ke beranda',
+    templates: 'Lihat template',
+    stamp: 'Kembali ke pengirim',
+  },
+} as const;
+
 export default async function NotFound() {
-  const en = (await getLocale()) === 'en';
-  return <main className="flex min-h-[100dvh] items-center justify-center bg-slate-50 p-6"><section className="max-w-md text-center"><CircleIcon className="mx-auto h-10 w-10 text-brand-600" /><p className="mt-6 text-sm font-semibold text-brand-600">404</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{en ? 'Page not found' : 'Halaman tidak ditemukan'}</h1><p className="mt-3 text-sm leading-6 text-slate-500">{en ? 'The address may be incorrect or the page is no longer available.' : 'Alamat mungkin keliru atau halaman sudah tidak tersedia.'}</p><Link href="/" className="mt-7 inline-flex rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">{en ? 'Back to home' : 'Kembali ke beranda'}</Link></section></main>;
+  const copy = COPY[(await getLocale()) === 'id' ? 'id' : 'en'];
+  return (
+    <SiteShell>
+      <PageHero
+        title={copy.title}
+        lead={copy.lead}
+        tint="blush"
+        aside={
+          <div className={p.returned}>
+            <Image src="/site/stickers/envelope.webp" alt="" width={220} height={220} />
+            <span className={p.stamp}>{copy.stamp}</span>
+          </div>
+        }
+      >
+        <Link href="/" className={s.btn}>
+          {copy.home} <ArrowRight aria-hidden="true" />
+        </Link>
+        <Link href="/templates" className={s.btnQuiet}>
+          {copy.templates}
+        </Link>
+      </PageHero>
+    </SiteShell>
+  );
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
-import s from '@/components/site/site.module.css';
 import { BusinessHero } from '@/components/worlds/business/hero';
 import { BusinessAgenda, BusinessRegistrations, BusinessTeam } from '@/components/worlds/business/stories';
 import { WorldCta } from '@/components/worlds/shared/story';
+import { WorldAmbient } from '@/components/worlds/shared/world-ambient';
 import { WorldCatalog } from '@/components/worlds/shared/world-catalog';
 import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
@@ -24,9 +24,13 @@ export default async function BusinessPage({ searchParams }: Query) {
   const items = toCatalogItems(worldTemplates('business-organizations'), locale);
   const checkIn = claimStatus(['guestPass', 'checkInScanner']);
   return (
-    <SiteShell>
+    <SiteShell world="business-organizations">
       <WorldFrame world="business-organizations">
-        <BusinessHero count={items.length} checkInLabel={checkIn === 'available' ? null : STATUS_LABEL[checkIn].en} />
+        <BusinessHero
+          count={items.length}
+          checkInLabel={checkIn === 'available' ? null : STATUS_LABEL[checkIn].en}
+          living={<WorldAmbient world="business-organizations" layout="split" />}
+        />
         <WorldCatalog
           title="Compare the designs"
           lead="Every business design side by side: the occasion it suits, its style and what publishing costs."
@@ -40,8 +44,6 @@ export default async function BusinessPage({ searchParams }: Query) {
         <WorldCta
           title="Put the date in their calendars."
           lead="Set up the page, send the links and watch the list fill. One payment per event, no subscription."
-          tint={s.fieldSky}
-          sticker="/site/stickers/badge.webp"
           event="business"
           action="Set up your event"
         />

@@ -1,7 +1,8 @@
 /* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the per-world type voice */
 /* critique: one platform, six voices. Each world swaps only the heading face, weight, tracking and leading (and the card's note face), through tokens the shared heads already read; the header, footer, body text and controls stay in the platform's Plus Jakarta Sans. */
 
-.frame { display: block; }
+/* The whole world sits on its occasion's ground; cards and sheets keep the paper surface. */
+.frame { display: block; background-color: var(--world-ground, var(--paper)); }
 
 /* Weddings: Cormorant Garamond set whole in italic, the voice of an engraved card. Already loaded by the root layout. */
 .weddings {

@@ -29,9 +29,10 @@ const PREVIEW_ENV = `# Local owner-review preview only. Git-ignored (.env*.local
 INVITESION_FIXTURE_MODE=1
 
 # Disposable in-process fixture database (lib/dev/fixture-db.ts, started by instrumentation.ts in fixture mode only).
-# Loopback only, fictional data, recreated on every dev start.
+# Loopback only, fictional data, recreated on every dev start. lib/db/drizzle.ts uses one pooled connection in fixture
+# mode whatever POSTGRES_POOL_MAX says: the PGlite socket shares one session between connections.
 POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:54329/postgres
-POSTGRES_POOL_MAX=4
+POSTGRES_POOL_MAX=1
 
 # Private admin entry for the preview console: /admin/studio-preview-console
 ADMIN_ENTRY_PATH=studio-preview-console

@@ -11,16 +11,26 @@ import { OccasionIcon, type OccasionGlyph } from './occasion-icon';
 import h from './header.module.css';
 import s from './site.module.css';
 
-export type HeaderWorld = { id: OccasionGlyph; path: string; label: string; blurb: string; cover: string; tint: string; count: number };
-
-const TINT_BG: Record<string, string> = {
-  blush: 'bg-blush',
-  butter: 'bg-butter',
-  mint: 'bg-mint',
-  sky: 'bg-sky',
-  peach: 'bg-peach',
-  janur: 'bg-janur',
+export type HeaderCategory = { id: string; label: string; href: string; count: number };
+export type HeaderWorld = {
+  id: OccasionGlyph;
+  path: string;
+  label: string;
+  blurb: string;
+  cover: string;
+  count: number;
+  /** The occasion's DNA colours (`lib/catalog/dna.ts`), so each column of the menu already looks like its world. */
+  ground: string;
+  ink: string;
+  inkSoft: string;
+  categories: HeaderCategory[];
 };
+
+/** Categories shown per column before the rest fold into "+N more"; a family can grow without the menu growing. */
+const CATEGORIES_SHOWN = 4;
+
+const worldColours = (entry: HeaderWorld) =>
+  ({ '--col-ground': entry.ground, '--col-ink': entry.ink, '--col-ink-2': entry.inkSoft }) as React.CSSProperties;
 
 const LINKS = [
   { href: '/templates', label: 'Templates' },
@@ -190,26 +200,41 @@ export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; t
         <div className={s.wrap}>
           <div className={h.sheet}>
             <ul className={h.grid}>
-              {worlds.map((entry, index) => (
-                <li key={entry.id}>
-                  <Link
-                    href={entry.path}
-                    className={`${h.item} ${TINT_BG[entry.tint]}`}
-                    style={{ '--i': index } as React.CSSProperties}
-                    aria-current={pathname === entry.path ? 'page' : undefined}
-                  >
-                    <span className={h.itemThumb} aria-hidden="true">
-                      <Image src={entry.cover || '/placeholder.svg'} alt="" fill sizes="58px" className="object-cover" />
-                    </span>
-                    <OccasionIcon glyph={entry.id} size={28} className={h.itemGlyph} />
-                    <span>
-                      <span className={h.itemTitle}>{entry.label}</span>
-                      <span className={h.itemBlurb}>{entry.blurb}</span>
-                    </span>
-                    <span className={h.itemCount}>{entry.count} designs</span>
-                  </Link>
-                </li>
-              ))}
+              {worlds.map((entry, index) => {
+                const more = entry.categories.length - CATEGORIES_SHOWN;
+                return (
+                  <li key={entry.id} className={h.item} style={{ ...worldColours(entry), '--i': index } as React.CSSProperties}>
+                    <Link href={entry.path} className={h.itemHead} aria-current={pathname === entry.path ? 'page' : undefined}>
+                      <span className={h.itemThumb} aria-hidden="true">
+                        <Image src={entry.cover || '/placeholder.svg'} alt="" fill sizes="58px" className="object-cover" />
+                      </span>
+                      <OccasionIcon glyph={entry.id} size={26} className={h.itemGlyph} />
+                      <span>
+                        <span className={h.itemTitle}>{entry.label}</span>
+                        <span className={h.itemBlurb}>{entry.blurb}</span>
+                      </span>
+                      <span className={h.itemCount}>{entry.count} designs</span>
+                    </Link>
+                    {entry.categories.length > 0 ? (
+                      <ul className={h.cats} aria-label={`${entry.label}, by occasion`}>
+                        {entry.categories.slice(0, CATEGORIES_SHOWN).map((category) => (
+                          <li key={category.id}>
+                            <Link href={category.href}>
+                              {category.label}
+                              <small>{category.count}</small>
+                            </Link>
+                          </li>
+                        ))}
+                        {more > 0 ? (
+                          <li>
+                            <Link href={entry.path}>+{more} more</Link>
+                          </li>
+                        ) : null}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
             <div className={h.aside}>
               <div>
@@ -248,7 +273,7 @@ export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; t
           <ul className={h.phoneGrid}>
             {worlds.map((entry, index) => (
               <li key={entry.id}>
-                <Link href={entry.path} className={`${h.phoneTile} ${TINT_BG[entry.tint]}`} style={{ '--i': index } as React.CSSProperties}>
+                <Link href={entry.path} className={h.phoneTile} style={{ ...worldColours(entry), '--i': index } as React.CSSProperties}>
                   <OccasionIcon glyph={entry.id} size={26} />
                   <span>
                     <b>{entry.label}</b>
