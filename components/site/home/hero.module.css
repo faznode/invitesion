@@ -1,0 +1,205 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the homepage hero, the arc of invitations */
+/* critique: centred like the card it introduces; the arc pivots on one point far below the fold so every card sits on the same circle; motion is transform and opacity only, with a still fallback. */
+
+.hero {
+  --px: 0;
+  --py: 0;
+  --scroll: 0;
+  position: relative;
+  padding-top: clamp(28px, 5vw, 72px);
+  overflow-x: clip;
+  isolation: isolate;
+}
+.top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 26px;
+}
+.titleRow { position: relative; }
+.spark { position: absolute; left: -30px; top: -14px; width: 30px; height: 30px; }
+.title { font-size: clamp(2.5rem, 7vw, 6.1rem); max-width: 9.2em; margin-inline: auto; }
+.word { display: inline-block; white-space: pre; }
+.lead { margin-inline: auto; text-align: center; max-width: 40ch; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
+
+/* Stickers and pills: placed around the head, desktop only, each at its own depth. */
+.stickerEnvelope,
+.stickerPopper,
+.pillLeft,
+.pillRight { display: none; }
+@media (min-width: 1024px) {
+  .stickerEnvelope,
+  .stickerPopper,
+  .pillLeft,
+  .pillRight { display: block; }
+  .pillLeft, .pillRight { display: inline-flex; position: absolute; }
+  .stickerEnvelope {
+    left: 2%;
+    top: 10px;
+    width: 132px;
+    height: auto;
+    rotate: -12deg;
+    transform: translate(calc(var(--px) * -26px), calc(var(--py) * -18px + var(--scroll) * -0.18px));
+  }
+  .stickerPopper {
+    right: 3%;
+    top: 150px;
+    width: 104px;
+    height: auto;
+    rotate: 10deg;
+    transform: translate(calc(var(--px) * -34px), calc(var(--py) * -22px + var(--scroll) * -0.26px));
+  }
+  .pillLeft {
+    left: 4%;
+    top: 214px;
+    rotate: -7deg;
+    transform: translate(calc(var(--px) * -14px), calc(var(--py) * -10px));
+    animation: pillIn 900ms var(--ease-spring) 700ms both;
+  }
+  .pillRight {
+    right: 6%;
+    top: 34px;
+    rotate: 5deg;
+    transform: translate(calc(var(--px) * -18px), calc(var(--py) * -12px));
+    animation: pillIn 900ms var(--ease-spring) 900ms both;
+  }
+}
+.avatarStack { display: inline-flex; }
+.avatarStack > span { box-shadow: 0 0 0 2px var(--paper); }
+.avatarStack > span + span { margin-left: -9px; }
+
+@keyframes pillIn {
+  from { opacity: 0; scale: 0.6; translate: 0 18px; }
+}
+
+/* ── The arc ─────────────────────────────────────────────────────────── */
+.stage {
+  position: relative;
+  margin-top: clamp(36px, 5vw, 64px);
+  outline: none;
+}
+.arc {
+  --radius: 1180px;
+  position: relative;
+  height: clamp(300px, 36vw, 470px);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  transform: translateY(calc(var(--scroll) * -0.08px));
+}
+.arc:active { cursor: grabbing; }
+.slot {
+  --a: 0deg;
+  --o: 1;
+  --sc: 1;
+  --lift: 0px;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(150px, 17.5vw, 250px);
+  margin-left: calc(clamp(150px, 17.5vw, 250px) / -2);
+  transform-origin: 50% calc(100% + var(--radius));
+  transform: rotate(var(--a)) translateY(var(--lift)) scale(var(--sc));
+  opacity: var(--o);
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slot { animation: cardRise 1150ms var(--ease-spring) both; animation-delay: calc(var(--k, 0) * 90ms + 260ms); }
+}
+@keyframes cardRise {
+  from { translate: 0 220px; }
+}
+.card {
+  box-shadow: 0 2px 4px color-mix(in oklab, var(--ink) 8%, transparent), 0 26px 44px -22px color-mix(in oklab, var(--ink) 40%, transparent);
+  transition: box-shadow 400ms var(--ease-out-soft);
+}
+.slot[data-active] .card {
+  box-shadow: 0 2px 4px color-mix(in oklab, var(--ink) 10%, transparent), 0 40px 70px -26px color-mix(in oklab, var(--ink) 50%, transparent);
+}
+.cardTag {
+  position: absolute;
+  left: 9cqi;
+  top: 9cqi;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 650 max(13px, 4.6cqi)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.dot { width: 7px; height: 7px; border-radius: 99px; background: var(--yes); }
+.stamp {
+  position: absolute;
+  right: 6cqi;
+  top: 34%;
+  display: grid;
+  place-items: center;
+  width: 36cqi;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--janur);
+  color: var(--ink);
+  font: italic 600 max(15px, 7.4cqi)/1 var(--font-note);
+  text-align: center;
+  padding: 3cqi;
+  rotate: -14deg;
+  box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--ink) 50%, transparent);
+  animation: stamp 520ms var(--ease-spring) both;
+}
+.stamp[data-answer='maybe'] { background: var(--butter); }
+.stamp[data-answer='no'] { background: var(--blush); }
+@keyframes stamp {
+  from { opacity: 0; scale: 1.9; rotate: -30deg; }
+}
+
+/* ── The reply bar under the centre card ─────────────────────────────── */
+.reply {
+  position: relative;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: -6px;
+  padding-inline: var(--gutter);
+}
+.replyBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  max-width: 100%;
+}
+@media (min-width: 720px) {
+  .replyBar { flex-direction: row; gap: 18px; padding: 8px 8px 8px 24px; border-radius: 999px; }
+}
+.replyQuestion { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); text-align: center; min-height: 24px; }
+.replyQuestion strong { font-weight: 650; }
+.replyButtons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.saved { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--yes); animation: savedIn 400ms var(--ease-out-soft); }
+.saved svg { width: 18px; height: 18px; }
+@keyframes savedIn { from { opacity: 0; translate: 0 6px; } }
+.controls { display: flex; gap: 8px; }
+.sampleNote { margin-top: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .word, .slot, .pillLeft, .pillRight, .stamp, .saved { animation: none; }
+  .arc, .stickerEnvelope, .stickerPopper, .pillLeft, .pillRight { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .word { animation: wordIn 900ms var(--ease-out-soft) both; animation-delay: calc(var(--w) * 70ms + 60ms); }
+}
+@keyframes wordIn {
+  from { opacity: 0; translate: 0 0.42em; filter: blur(10px); }
+}

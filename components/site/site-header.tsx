@@ -1,0 +1,278 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import { Wordmark } from '@/components/brand/wordmark';
+import { useModalDrawer } from '@/hooks/use-modal-drawer';
+import { OccasionIcon, type OccasionGlyph } from './occasion-icon';
+import h from './header.module.css';
+import s from './site.module.css';
+
+export type HeaderWorld = { id: OccasionGlyph; path: string; label: string; blurb: string; cover: string; tint: string; count: number };
+
+const TINT_BG: Record<string, string> = {
+  blush: 'bg-blush',
+  butter: 'bg-butter',
+  mint: 'bg-mint',
+  sky: 'bg-sky',
+  peach: 'bg-peach',
+  janur: 'bg-janur',
+};
+
+const LINKS = [
+  { href: '/templates', label: 'Templates' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/resources/help-center', label: 'Help' },
+] as const;
+
+/** Inset of the marker from a link's padding, so it sits under the word rather than under the whole hit area. */
+const MARKER_INSET = 13;
+
+export type HeaderStyle = { id: string; label: string };
+
+export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; total: number; styles: HeaderStyle[] }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const menuId = useId();
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawer = useModalDrawer(sheetOpen, setSheetOpen);
+
+  const inWorld = worlds.some((entry) => pathname === entry.path);
+  const isCurrent = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setSheetOpen(false);
+  }, [pathname]);
+
+  // Shadow once the page moves; slide away while reading down, come back the moment the visitor scrolls up.
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let last = window.scrollY;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      const delta = y - last;
+      if (Math.abs(delta) > 6) {
+        setHidden(!reduced.matches && delta > 0 && y > 180);
+        last = y;
+      }
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // The marker: follows the pointer or keyboard focus, rests under the current page, hides when there is none.
+  const placeMarker = useCallback((target: HTMLElement | null) => {
+    const nav = navRef.current;
+    if (!nav) return;
+    if (!target) {
+      nav.style.setProperty('--mo', '0');
+      return;
+    }
+    nav.style.setProperty('--mx', `${target.offsetLeft + MARKER_INSET}px`);
+    nav.style.setProperty('--ms', `${Math.max(0.2, (target.offsetWidth - MARKER_INSET * 2) / 100)}`);
+    nav.style.setProperty('--mo', '1');
+  }, []);
+  const restMarker = useCallback(() => {
+    placeMarker(navRef.current?.querySelector<HTMLElement>('[data-nav][aria-current="page"]') ?? null);
+  }, [placeMarker]);
+
+  useEffect(() => {
+    restMarker();
+    const nav = navRef.current;
+    if (!nav || !('ResizeObserver' in window)) return;
+    // Web fonts swap in after first paint and change every link's width; re-measure when they do.
+    const observer = new ResizeObserver(() => restMarker());
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [pathname, restMarker]);
+
+  // The tray closes on Escape (focus returns to its trigger) and on a press anywhere outside the header.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      triggerRef.current?.focus();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
+  }, [menuOpen]);
+
+  const navProps = (current: boolean) => ({
+    'data-nav': '',
+    'aria-current': current ? ('page' as const) : undefined,
+    onPointerEnter: (event: React.PointerEvent<HTMLElement>) => placeMarker(event.currentTarget),
+    onFocus: (event: React.FocusEvent<HTMLElement>) => placeMarker(event.currentTarget),
+  });
+
+  return (
+    <header
+      ref={headerRef}
+      className={h.header}
+      data-scrolled={scrolled}
+      data-hidden={hidden && !menuOpen}
+      inert={sheetOpen}
+      style={{ viewTransitionName: 'site-header' }}
+    >
+      <div className={`${s.wrap} ${h.bar}`}>
+        <span className={h.brand}>
+          <Wordmark look="site" size="md" />
+        </span>
+
+        <nav aria-label="Main">
+          <div ref={navRef} className={h.nav} onPointerLeave={restMarker} onBlur={restMarker}>
+            <span className={h.marker} aria-hidden="true" />
+            <button
+              ref={triggerRef}
+              type="button"
+              className={h.navLink}
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              onClick={() => setMenuOpen((open) => !open)}
+              {...navProps(inWorld)}
+            >
+              Occasions <ChevronDown aria-hidden="true" />
+            </button>
+            {LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className={h.navLink} {...navProps(isCurrent(link.href))}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+
+        <div className={h.actions}>
+          <Link href="/sign-in" className={h.signIn}>
+            Sign in
+          </Link>
+          <Link href="/sign-up" className={`${s.btn} ${s.btnSm}`}>
+            Start free <ArrowRight aria-hidden="true" />
+          </Link>
+          <button
+            ref={drawer.triggerRef}
+            type="button"
+            className={`${s.iconBtn} ${h.menuBtn}`}
+            aria-label="Open menu"
+            aria-expanded={sheetOpen}
+            onClick={() => setSheetOpen(true)}
+          >
+            <Menu aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div id={menuId} className={h.panel} data-open={menuOpen} inert={!menuOpen}>
+        <div className={s.wrap}>
+          <div className={h.sheet}>
+            <ul className={h.grid}>
+              {worlds.map((entry, index) => (
+                <li key={entry.id}>
+                  <Link
+                    href={entry.path}
+                    className={`${h.item} ${TINT_BG[entry.tint]}`}
+                    style={{ '--i': index } as React.CSSProperties}
+                    aria-current={pathname === entry.path ? 'page' : undefined}
+                  >
+                    <span className={h.itemThumb} aria-hidden="true">
+                      <Image src={entry.cover || '/placeholder.svg'} alt="" fill sizes="58px" className="object-cover" />
+                    </span>
+                    <OccasionIcon glyph={entry.id} size={28} className={h.itemGlyph} />
+                    <span>
+                      <span className={h.itemTitle}>{entry.label}</span>
+                      <span className={h.itemBlurb}>{entry.blurb}</span>
+                    </span>
+                    <span className={h.itemCount}>{entry.count} designs</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className={h.aside}>
+              <div>
+                <p className={h.asideTitle}>Not sure where to start?</p>
+                <p className={h.asideText}>Every design in one place. Or start from a look you like:</p>
+              </div>
+              <ul className={h.styles} aria-label="Browse by style">
+                {styles.map((style) => (
+                  <li key={style.id}>
+                    <Link href={`/templates?style=${style.id}`}>{style.label}</Link>
+                  </li>
+                ))}
+              </ul>
+              <div className={h.asideLinks}>
+                <Link href="/templates" className={`${s.btn} ${s.btnSm}`}>
+                  See all {total} <ArrowRight aria-hidden="true" />
+                </Link>
+                <Link href="/pricing" className={s.link}>
+                  How pricing works
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {sheetOpen ? (
+        <div className={h.phone} role="dialog" aria-modal="true" aria-label="Menu">
+          <div className={h.phoneTop}>
+            <Wordmark look="site" size="md" />
+            <button ref={drawer.initialFocusRef} type="button" className={s.iconBtn} aria-label="Close menu" onClick={drawer.close}>
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          <p className={h.phoneLabel}>Occasions</p>
+          <ul className={h.phoneGrid}>
+            {worlds.map((entry, index) => (
+              <li key={entry.id}>
+                <Link href={entry.path} className={`${h.phoneTile} ${TINT_BG[entry.tint]}`} style={{ '--i': index } as React.CSSProperties}>
+                  <OccasionIcon glyph={entry.id} size={26} />
+                  <span>
+                    <b>{entry.label}</b>
+                    <small>{entry.count} designs</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <nav aria-label="Main" className={h.phoneLinks}>
+            {LINKS.map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label} <ArrowRight aria-hidden="true" />
+              </Link>
+            ))}
+            <Link href="/sign-in">
+              Sign in <ArrowRight aria-hidden="true" />
+            </Link>
+          </nav>
+          <Link href="/sign-up" className={`${s.btn} ${s.btnLg} mt-auto w-full`}>
+            Start your free draft
+          </Link>
+        </div>
+      ) : null}
+    </header>
+  );
+}

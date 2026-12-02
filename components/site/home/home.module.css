@@ -1,0 +1,288 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: homepage sections */
+/* critique: each section is a different piece of the same stationery (screens, a stub, a scalloped menu, a receipt slip, a price list, programme notes, an open dialog); neighbours never share a layout. Lines appear only as dot leaders and inside data-ui fragments. */
+
+/* ── Occasion band ───────────────────────────────────────────────────── */
+.band { padding-block: clamp(48px, 6vw, 88px) clamp(24px, 3vw, 40px); }
+.bandItem { display: inline-flex; align-items: center; gap: 18px; flex: none; }
+.bandPhoto { position: relative; width: clamp(46px, 4.6vw, 64px); aspect-ratio: 1; border-radius: 999px; overflow: hidden; flex: none; }
+.bandItem:nth-child(odd) .bandPhoto { rotate: -8deg; }
+.bandItem:nth-child(even) .bandPhoto { rotate: 7deg; border-radius: 16px; }
+.bandLabel { font: 650 clamp(1.75rem, 3.4vw, 3rem)/1 var(--font-display); letter-spacing: -0.04em; white-space: nowrap; color: var(--ink); }
+
+/* ── Personal links: three screens, no device frame ──────────────────── */
+.screens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  margin-top: clamp(48px, 6vw, 88px);
+}
+@media (min-width: 900px) {
+  .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 36px); align-items: end; }
+  .screenCol:nth-child(2) { translate: 0 -56px; }
+}
+.screenCol { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.screen {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 9 / 15;
+  border-radius: 40px;
+  padding: 18px;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .screenCol:nth-child(1) .screen { animation: tiltLeft linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    .screenCol:nth-child(3) .screen { animation: tiltRight linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+  }
+}
+@keyframes tiltLeft { from { rotate: -7deg; translate: 24px 40px; } to { rotate: -2deg; translate: 0 0; } }
+@keyframes tiltRight { from { rotate: 7deg; translate: -24px 40px; } to { rotate: 2deg; translate: 0 0; } }
+.screenCaption { text-align: center; display: flex; flex-direction: column; gap: 8px; max-width: 30ch; }
+.screenCaption p { margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+
+.chatHead { display: flex; align-items: center; gap: 10px; padding: 6px 4px 10px; font-weight: 650; font-size: 0.9375rem; }
+.chatHead small { display: block; font-weight: 500; font-size: 0.8125rem; color: var(--ink-2); }
+.bubble {
+  align-self: flex-end;
+  width: 88%;
+  padding: 10px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--paper);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.bubble p { margin: 2px 4px 8px; }
+.preview { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; border-radius: 14px; background: var(--mist); }
+.previewPhoto { position: relative; width: 56px; height: 64px; border-radius: 10px; overflow: hidden; }
+.preview b { display: block; font-size: 0.875rem; }
+.preview span { display: block; font-size: 0.8125rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.bubbleMeta { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; font-size: 0.75rem; color: var(--ink-2); }
+.screenFoot { margin-top: auto; display: flex; justify-content: center; }
+.systemLine { align-self: center; margin: 4px 0 0; padding: 6px 12px; border-radius: 999px; background: color-mix(in oklab, var(--paper) 60%, transparent); font-size: 0.8125rem; color: var(--ink-2); }
+.bubbleIn { align-self: flex-start; max-width: 80%; padding: 10px 14px; border-radius: 20px 20px 20px 6px; background: var(--paper); font-size: 0.875rem; line-height: 1.45; color: var(--ink); }
+
+.coverScreen { padding: 0; }
+.coverPhoto { position: absolute; inset: 0; }
+.coverPhoto img { object-fit: cover; }
+.coverCard {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 16px 16px;
+  border-radius: 26px;
+  background: var(--paper);
+  text-align: center;
+}
+.coverCard em { font: italic 500 1.125rem/1.2 var(--font-note); color: var(--ink-2); }
+.coverCard strong { font: italic 600 2.25rem/1 var(--font-note); color: var(--ink); }
+.coverDate { font-size: 0.8125rem; color: var(--ink-2); font-weight: 500; }
+
+.form { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 28px; background: var(--paper); margin-top: auto; }
+.form h3 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+.formRow { display: flex; flex-wrap: wrap; gap: 6px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--mist); font-size: 0.9375rem; font-weight: 500; }
+.stepper span { display: inline-flex; align-items: center; gap: 4px; }
+.stepper b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; background: var(--paper); font-weight: 600; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+.field { padding: 12px 14px; border-radius: 16px; background: var(--mist); font-size: 0.9375rem; color: var(--ink); }
+
+/* ── Showcase: square plate, spare text ──────────────────────────────── */
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding: clamp(16px, 2.6vw, 40px);
+  transition: background-color 600ms var(--ease-out-soft);
+}
+@media (min-width: 960px) { .showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; min-height: min(88svh, 760px); } }
+.plateWrap { position: relative; align-self: center; }
+/* The photo and its card travel together during the switcher's slide, so they share one positioned box. */
+.plateStack { position: relative; }
+.plate {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 26px;
+  overflow: clip;
+  background: var(--mist);
+}
+.plate img { object-fit: cover; transition: opacity 500ms ease, scale 900ms var(--ease-out-soft); }
+.plate img[data-leaving] { opacity: 0; scale: 1.04; }
+.plateCard { position: absolute; right: -4%; bottom: -6%; width: 38%; rotate: 6deg; box-shadow: var(--shadow-pop); border-radius: 20px; }
+@media (max-width: 959px) { .plateCard { right: 4%; width: 34%; } }
+.showcaseText { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-block: clamp(8px, 2vw, 24px); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs .tab { background: color-mix(in oklab, var(--paper) 70%, transparent); }
+.tabs .tab:hover { background: var(--paper); }
+.tabs .tab[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+.showTitle { display: flex; flex-direction: column; gap: 20px; }
+.showTitle h3 { margin: 0; font: 700 clamp(2rem, 3.6vw, 3rem)/1.02 var(--font-display); letter-spacing: -0.04em; }
+.cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 640px) { .cells { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 0 22px;
+  border-radius: 22px;
+  font-weight: 650;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 220ms var(--ease-out-soft), background-color 180ms ease;
+}
+.cell svg { width: 20px; height: 20px; transition: transform 220ms var(--ease-out-soft); }
+.cell:hover svg { transform: translateX(4px); }
+.cell:active { transform: scale(0.985); }
+.cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.cellInk { background: var(--ink); color: var(--paper); }
+.cellTone { background: color-mix(in oklab, var(--paper) 70%, transparent); color: var(--ink); }
+.cellTone:hover { background: var(--paper); }
+
+/* ── Capabilities as a menu ──────────────────────────────────────────── */
+.menuField { padding: clamp(72px, 9vw, 132px) var(--gutter); }
+.menuSheet {
+  position: relative;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: clamp(56px, 6vw, 80px) clamp(22px, 4vw, 56px);
+  background: var(--paper);
+}
+.menuSheet h2 { text-align: center; }
+.menuSheetLead { text-align: center; margin: 18px auto 0; }
+.menuGroup { margin-top: 44px; }
+.menuGroup h3 { margin: 0 0 18px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.menuItems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.menuRow { display: flex; align-items: baseline; gap: 10px; }
+.menuName { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
+.leader { flex: 1; min-width: 24px; border-bottom: 4px dotted var(--mist-2); translate: 0 -4px; }
+.menuValue { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.menuValue[data-status='conditional'] { color: var(--maybe); }
+.menuValue[data-status='roadmap'] { color: var(--ink-2); }
+.menuDesc { margin: 4px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); max-width: 40ch; }
+.menuStickerA { width: clamp(96px, 10vw, 140px); left: max(2%, calc(50% - 470px)); top: 16%; rotate: -10deg; }
+.menuStickerB { width: clamp(84px, 9vw, 124px); right: max(2%, calc(50% - 460px)); top: 46%; rotate: 9deg; }
+.menuStickerC { width: clamp(88px, 9vw, 128px); left: max(3%, calc(50% - 440px)); bottom: 12%; rotate: 6deg; }
+@media (max-width: 899px) { .menuStickerA, .menuStickerB, .menuStickerC { display: none; } }
+
+/* ── Itinerary on a slip ─────────────────────────────────────────────── */
+.itinerary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: start; padding: clamp(28px, 5vw, 80px) clamp(20px, 5vw, 80px) 0; }
+@media (min-width: 960px) { .itinerary { grid-template-columns: minmax(0, 5fr) minmax(0, 1fr) minmax(0, 5fr); } .slipWrap { grid-column: 3; } .itineraryText { padding-bottom: clamp(28px, 5vw, 80px); } }
+.itineraryText { display: flex; flex-direction: column; gap: 24px; }
+.slipWrap { position: relative; width: 100%; max-width: 500px; justify-self: center; padding-top: 10px; overflow: clip; border-radius: 16px 16px 0 0; }
+.slot { position: absolute; top: 0; left: 0; right: 0; height: 20px; border-radius: 999px; background: var(--ink); z-index: 2; }
+.slip {
+  position: relative;
+  max-width: 480px;
+  margin: 0 10px;
+  padding: 40px clamp(20px, 3vw, 34px) 56px;
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+  transition: transform 1400ms var(--ease-out-soft);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .slip:not([data-in]) { transform: translateY(-62%); animation: slipFailsafe 0.01s 3s forwards; }
+}
+@keyframes slipFailsafe { to { transform: none; } }
+.slip h3 { margin: 28px 0 12px; font-size: 1rem; font-weight: 700; }
+.slip h3:first-child { margin-top: 0; }
+.slipRows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.slipRow { display: flex; align-items: baseline; gap: 10px; font-size: 1rem; }
+.slipRow span:first-child { color: var(--ink); }
+.slipRow span:last-child { white-space: nowrap; color: var(--ink-2); font-weight: 500; }
+.slipTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 30px calc(-1 * clamp(20px, 3vw, 34px)) 0;
+  min-height: 52px;
+  padding: 0 clamp(20px, 3vw, 34px);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+}
+.slipNote { margin-top: 14px; }
+
+/* ── Prices like a menu ──────────────────────────────────────────────── */
+.prices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+@media (min-width: 960px) { .prices { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; } }
+.pricesAside { display: flex; flex-direction: column; gap: 28px; }
+.pricePhoto { position: relative; width: min(100%, 300px); aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; rotate: -3deg; }
+.priceCols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 64px; }
+@media (min-width: 760px) { .priceCols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.priceGroup { margin-bottom: 44px; }
+.priceGroup h3 { margin: 0 0 22px; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.025em; }
+.priceItem { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+.priceLine { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 1.1875rem; font-weight: 650; letter-spacing: -0.015em; }
+.priceLine span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.priceItem p { margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.5; max-width: 36ch; }
+.includes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+
+/* ── FAQ as reading text ─────────────────────────────────────────────── */
+.faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 960px) { .faq { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 8fr); } .faqText { grid-column: 3; } }
+.faqTitle { font-size: clamp(2rem, 3.4vw, 3rem); overflow-wrap: normal; hyphens: none; }
+.faqText { columns: 1; column-gap: 56px; }
+@media (min-width: 760px) { .faqText { columns: 2; } }
+.faqText p { break-inside: avoid; margin: 0 0 22px; font-size: 1.0625rem; line-height: 1.58; color: var(--ink-2); }
+.faqText strong { color: var(--ink); font-weight: 650; }
+
+/* ── CTA: the first step, already open ───────────────────────────────── */
+.cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding: clamp(28px, 4vw, 56px); min-height: min(86svh, 780px); }
+@media (min-width: 960px) { .cta { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: stretch; } }
+.ctaText { display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding-bottom: 8px; }
+.ctaTitle { font: 700 clamp(3rem, 7vw, 6.5rem)/0.94 var(--font-display); letter-spacing: -0.05em; margin: 0; color: var(--ink); max-width: 8ch; }
+.ctaText p { margin: 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink); max-width: 34ch; }
+.ctaStage { position: relative; display: grid; place-items: center; min-height: 460px; }
+.ctaPreview { position: absolute; width: min(56%, 250px); right: 2%; top: 4%; rotate: 8deg; box-shadow: var(--shadow-pop); border-radius: 20px; transition: rotate 500ms var(--ease-spring); }
+.ctaStage:focus-within .ctaPreview { rotate: 3deg; }
+.dialog {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 440px);
+  padding: 26px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 120px;
+}
+.dialog h3 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.025em; }
+.dialog label { font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+.input {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  font: 500 1rem var(--font-display);
+  color: var(--ink);
+  transition: border-color 160ms ease;
+}
+.input:hover { border-color: var(--mist-2); }
+.input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--butter); }
+.segment { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--mist); margin-top: 8px; }
+.segment button { flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: transparent; font: 600 0.9375rem var(--font-display); color: var(--ink); cursor: pointer; transition: background-color 160ms ease; }
+.segment button:hover { background: color-mix(in oklab, var(--paper) 60%, transparent); }
+.segment button[aria-pressed='true'] { background: var(--paper); box-shadow: 0 1px 3px color-mix(in oklab, var(--ink) 14%, transparent); }
+.segment button:focus-visible { outline: 3px solid var(--janur); outline-offset: 1px; }
+.ctaSticker { width: clamp(92px, 9vw, 132px); left: 4%; top: 6%; rotate: -14deg; }
+@media (max-width: 959px) { .ctaSticker { display: none; } .dialog { margin-top: 80px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase, .plate img, .cell, .cell svg, .slip, .ctaPreview { transition: none; }
+}
