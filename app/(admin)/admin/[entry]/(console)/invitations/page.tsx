@@ -34,8 +34,16 @@ function statusBadge(row: { status: string; deletedAt: Date | null; purgedAt: Da
   return { label: row.status, tone: 'bg-amber-50 text-amber-800 ring-amber-200' };
 }
 
-export default async function UndanganPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+export default async function UndanganPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ entry: string }>;
+  searchParams: Promise<{ status?: string; q?: string }>;
+}) {
   assertAuthorizedAdmin(await getUser());
+  const { entry } = await params;
+  const customerHref = (customerId: number) => `/admin/${entry}/customers/${customerId}`;
   const query = await searchParams;
   const filter = FILTERS.find((item) => item.value === query.status)?.value ?? null;
   const q = readConsoleQuery(query.q);
@@ -63,6 +71,7 @@ export default async function UndanganPage({ searchParams }: { searchParams: Pro
       publishedAt: invitations.publishedAt,
       deletedAt: invitations.deletedAt,
       purgedAt: invitations.purgedAt,
+      ownerId: users.id,
       ownerName: users.name,
       ownerEmail: users.email,
       templateName: templates.name,
@@ -188,7 +197,13 @@ export default async function UndanganPage({ searchParams }: { searchParams: Pro
                         </p>
                       </td>
                       <td className="px-5 py-4">
-                        <p className="font-medium text-slate-700">{row.ownerName || 'Tanpa nama'}</p>
+                        {row.ownerId ? (
+                          <Link href={customerHref(row.ownerId)} className="font-medium text-slate-700 hover:text-brand-700 hover:underline">
+                            {row.ownerName || 'Tanpa nama'}
+                          </Link>
+                        ) : (
+                          <p className="font-medium text-slate-700">Tanpa pemilik</p>
+                        )}
                         <p className="text-xs text-muted-foreground">{row.ownerEmail ?? '—'}</p>
                       </td>
                       <td className="hidden px-5 py-4 text-muted-foreground lg:table-cell">{row.templateName ?? '—'}</td>

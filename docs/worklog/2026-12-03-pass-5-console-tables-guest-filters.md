@@ -29,6 +29,10 @@ workspace guest list printed raw `CONFIRMED`/`PENDING` codes; neither guest list
   Still listed in B-031's `TS_UNGUARDED` (the administrator sees deleted rows).
 - `console/customers/page.tsx`: segments Semua / Sudah bayar / Belum bayar from one `exists (… orders … status = 'PAID')` expression
   (filter and counts); search by name, email or phone; per-customer live invitation count (B-031 guard) and paid orders with their total.
+- `console/customers/[id]/page.tsx` (new): customer detail. Breadcrumb, profile, three figures (live invitations, guests across them,
+  total paid with "x dari y pesanan lunas"), live invitations with template, guest total and confirmed count, status and "Buka", and
+  every order with its status pill, each linking to its filtered console list. `assertPrivateAdminEntry` + `assertAuthorizedAdmin`;
+  role must be `CUSTOMER`, otherwise 404. Linked from customer names, invitation owners and "Customer baru" activity events.
 - `console/activity/page.tsx`: `assertAuthorizedAdmin` (was sign-in only); a timeline merged from customer signups, invitations created,
   invitations published, orders placed and payments confirmed (25 per source, 60 shown), grouped by WIB day ("Hari ini", "Kemarin", date).
   Each event links relative to the page (`orders?q=<reference>`, `invitations?q=<slug>`, `customers?q=<email>`).
@@ -56,16 +60,18 @@ workspace guest list printed raw `CONFIRMED`/`PENDING` codes; neither guest list
   4. Templates: 64 rows, select of 27 categories + Semua; `?category=wedding&q=garden` → Sage Garden, Garden Rose, "Menampilkan 2 dari 64".
   5. `/dashboard/guests?invitation=1`: All 26 = 14 + 3 + 2 + 7; Confirmed → 14; + `q=kurnia` → Lia Kurniasih, "Showing 1 of 26 guests".
   6. `/dashboard/invitations/1/guests`: Semua 26, Hadir 14, Mungkin 3, Tidak hadir 2, Menunggu 7; "Menunggu" → 7 rows, pills "Menunggu".
+  7. Customer detail: Sari (`/customers/1`) 3 / 40 / Rp 597.000 "3 dari 4 pesanan lunas", guests 26 · 14 hadir and 14 · 9 hadir;
+     owner link "Kopi Senja Studio" on Invitations → `/customers/4` (1 / 18 / Rp 299.000); `/customers/999999` → console 404.
 
 ## Commits
 - `3be884b` console invitations, customers, activity; guest-list search and RSVP filters.
 - `3b802e9` console templates filter; compact select for long option lists.
-- this worklog.
+- `6fbc602` this worklog; then the customer detail page and its cross-links, committed with this update.
 
 ## Open (carried forward)
 - Owner dependencies, unchanged and deliberately untouched this pass: QRIS merchant string (`QRIS_STATIC_PAYLOAD`), Stripe keys, receipts.
 - Activity is derived from stored rows: it cannot say which admin pressed "Tandai lunas". Naming the actor needs an admin audit table.
-- Order and customer detail views: lists now filter down to one row; dedicated detail pages are still to build.
+- Order detail view: the Orders list filters down to one row; a dedicated order page is still to build (customer detail is done).
 - Error redirects from guest operations drop the active filter.
 - Hero realism for the wedding, birthday, business and community worlds; testimonials remain labelled placeholders.
 - B-019 should mock the database instead of assuming it is unreachable.

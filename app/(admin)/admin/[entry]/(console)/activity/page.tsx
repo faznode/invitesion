@@ -84,7 +84,7 @@ async function loadActivity(): Promise<ActivityEvent[]> {
       kind: 'signup' as const,
       title: row.name || row.email,
       detail: row.email,
-      href: listHref('customers', row.email),
+      href: `customers/${row.id}`,
     })),
     ...created.map((row) => ({
       key: `invitation-${row.id}`,

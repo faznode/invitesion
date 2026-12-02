@@ -17,8 +17,16 @@ const SEGMENTS = [
 const LIST_LIMIT = 200;
 const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
-export default async function CustomerPage({ searchParams }: { searchParams: Promise<{ segment?: string; q?: string }> }) {
+export default async function CustomerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ entry: string }>;
+  searchParams: Promise<{ segment?: string; q?: string }>;
+}) {
   assertAuthorizedAdmin(await getUser());
+  const { entry } = await params;
+  const detailHref = (customerId: number) => `/admin/${entry}/customers/${customerId}`;
   const query = await searchParams;
   const segment = SEGMENTS.find((item) => item.value === query.segment)?.value ?? null;
   const q = readConsoleQuery(query.q);
@@ -117,7 +125,9 @@ export default async function CustomerPage({ searchParams }: { searchParams: Pro
                       {(row.name || row.email).slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-900">{row.name || 'Tanpa nama'}</p>
+                      <Link href={detailHref(row.id)} className="font-medium text-slate-900 hover:text-brand-700 hover:underline">
+                        {row.name || 'Tanpa nama'}
+                      </Link>
                       <p className="mt-0.5 break-all text-xs text-muted-foreground">{row.email}</p>
                     </div>
                   </div>
@@ -163,7 +173,9 @@ export default async function CustomerPage({ searchParams }: { searchParams: Pro
                   return (
                     <tr key={row.id} className="hover:bg-slate-50">
                       <td className="px-5 py-4">
-                        <p className="font-medium">{row.name || 'Tanpa nama'}</p>
+                        <Link href={detailHref(row.id)} className="font-medium hover:text-brand-700 hover:underline">
+                          {row.name || 'Tanpa nama'}
+                        </Link>
                         <p className="text-xs text-muted-foreground">{row.email}</p>
                       </td>
                       <td className="px-5 py-4 text-muted-foreground">{row.phone || '—'}</td>
