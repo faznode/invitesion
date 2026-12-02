@@ -5,7 +5,9 @@ import { PageHero } from '@/components/site/page-hero';
 import p from '@/components/site/page.module.css';
 import { SiteShell } from '@/components/site/site-shell';
 import s from '@/components/site/site.module.css';
+import { occasionIndex } from '@/lib/catalog/dna';
 import { getLocale } from '@/lib/locale-server';
+import n from './not-found.module.css';
 
 const COPY = {
   en: {
@@ -14,6 +16,8 @@ const COPY = {
     home: 'Back to the homepage',
     templates: 'Browse templates',
     stamp: 'Return to sender',
+    elsewhere: 'Or start from an occasion',
+    designs: 'designs',
   },
   id: {
     title: 'Halaman ini tersesat.',
@@ -21,11 +25,14 @@ const COPY = {
     home: 'Kembali ke beranda',
     templates: 'Lihat template',
     stamp: 'Kembali ke pengirim',
+    elsewhere: 'Atau mulai dari acaranya',
+    designs: 'desain',
   },
 } as const;
 
 export default async function NotFound() {
-  const copy = COPY[(await getLocale()) === 'id' ? 'id' : 'en'];
+  const copy = COPY[(await getLocale()) === 'en' ? 'en' : 'id'];
+  const occasions = occasionIndex();
   return (
     <SiteShell>
       <PageHero
@@ -46,6 +53,38 @@ export default async function NotFound() {
           {copy.templates}
         </Link>
       </PageHero>
+      <section className={`${s.wrap} ${n.elsewhere}`} aria-labelledby="elsewhere-title">
+        <h2 id="elsewhere-title" className={n.title}>
+          {copy.elsewhere}
+        </h2>
+        <ul className={n.tiles}>
+          {occasions.map((entry) => (
+            <li key={entry.id}>
+              <Link
+                href={entry.path}
+                className={n.tile}
+                style={
+                  {
+                    '--tile-ground': entry.dna.palette.hero.ground,
+                    '--tile-ink': entry.dna.palette.hero.ink,
+                    '--tile-ink-2': entry.dna.palette.hero.inkSoft,
+                  } as React.CSSProperties
+                }
+              >
+                <span className={n.photo}>
+                  <Image src={entry.cover || '/placeholder.svg'} alt="" fill sizes="(min-width: 1080px) 220px, 45vw" className="object-cover" />
+                </span>
+                <span className={n.label}>
+                  <b>{entry.label}</b>
+                  <small>
+                    {entry.count} {copy.designs}
+                  </small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </SiteShell>
   );
 }

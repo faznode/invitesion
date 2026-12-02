@@ -12,7 +12,7 @@ import { worldTemplates } from '@/lib/catalog/worlds';
 import { getLocale } from '@/lib/locale-server';
 
 export const metadata: Metadata = {
-  title: 'RSVP-first invitations',
+  title: 'RSVP and guest list',
   description: 'Invitation designs that lead with the reply card, for reunions, mixers, brunches, workshops and kids’ parties.',
   alternates: { canonical: '/rsvp' },
 };

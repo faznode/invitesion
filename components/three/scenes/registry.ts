@@ -14,7 +14,6 @@ export type SceneProps = {
   fan: OccasionFanProps;
   rings: Record<string, never>;
   balloons: BalloonsProps;
-  mobile: Record<string, never>;
   seats: SeatsProps;
   festoon: Record<string, never>;
   stamp: StampProps;
@@ -28,7 +27,6 @@ export const SCENES: { [K in SceneName]: () => Promise<SceneModule<SceneProps[K]
   fan: () => import('./occasion-fan'),
   rings: () => import('./rings'),
   balloons: () => import('./balloons'),
-  mobile: () => import('./mobile'),
   seats: () => import('./seats'),
   festoon: () => import('./festoon'),
   stamp: () => import('./stamp'),

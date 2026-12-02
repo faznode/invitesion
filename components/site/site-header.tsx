@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
 import { useModalDrawer } from '@/hooks/use-modal-drawer';
@@ -26,8 +26,26 @@ export type HeaderWorld = {
   categories: HeaderCategory[];
 };
 
-/** Categories shown per column before the rest fold into "+N more"; a family can grow without the menu growing. */
-const CATEGORIES_SHOWN = 4;
+/** Shortcuts in the tray: each occasion's busiest category first, taken in turns so no single occasion crowds the rest. */
+const QUICK_SHOWN = 8;
+
+type QuickPick = HeaderCategory & { world: HeaderWorld };
+
+function quickPicks(worlds: HeaderWorld[]): QuickPick[] {
+  const ranked = worlds.map((entry) =>
+    entry.categories
+      .filter((category) => category.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .map((category) => ({ ...category, world: entry })),
+  );
+  const picks: QuickPick[] = [];
+  for (let round = 0; picks.length < QUICK_SHOWN && ranked.some((list) => list.length > round); round += 1) {
+    for (const list of ranked) {
+      if (list[round] && picks.length < QUICK_SHOWN) picks.push(list[round]);
+    }
+  }
+  return picks;
+}
 
 const worldColours = (entry: HeaderWorld) =>
   ({ '--col-ground': entry.ground, '--col-ink': entry.ink, '--col-ink-2': entry.inkSoft }) as React.CSSProperties;
@@ -54,6 +72,7 @@ export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; t
   const navRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const drawer = useModalDrawer(sheetOpen, setSheetOpen);
+  const quick = useMemo(() => quickPicks(worlds), [worlds]);
 
   const inWorld = worlds.some((entry) => pathname === entry.path);
   const isCurrent = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
@@ -199,63 +218,52 @@ export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; t
       <div id={menuId} className={h.panel} data-open={menuOpen} inert={!menuOpen}>
         <div className={s.wrap}>
           <div className={h.sheet}>
-            <ul className={h.grid}>
-              {worlds.map((entry, index) => {
-                const more = entry.categories.length - CATEGORIES_SHOWN;
-                return (
-                  <li key={entry.id} className={h.item} style={{ ...worldColours(entry), '--i': index } as React.CSSProperties}>
-                    <Link href={entry.path} className={h.itemHead} aria-current={pathname === entry.path ? 'page' : undefined}>
-                      <span className={h.itemThumb} aria-hidden="true">
-                        <Image src={entry.cover || '/placeholder.svg'} alt="" fill sizes="58px" className="object-cover" />
-                      </span>
-                      <OccasionIcon glyph={entry.id} size={26} className={h.itemGlyph} />
-                      <span>
-                        <span className={h.itemTitle}>{entry.label}</span>
-                        <span className={h.itemBlurb}>{entry.blurb}</span>
-                      </span>
-                      <span className={h.itemCount}>{entry.count} designs</span>
-                    </Link>
-                    {entry.categories.length > 0 ? (
-                      <ul className={h.cats} aria-label={`${entry.label}, by occasion`}>
-                        {entry.categories.slice(0, CATEGORIES_SHOWN).map((category) => (
-                          <li key={category.id}>
-                            <Link href={category.href}>
-                              {category.label}
-                              <small>{category.count}</small>
-                            </Link>
-                          </li>
-                        ))}
-                        {more > 0 ? (
-                          <li>
-                            <Link href={entry.path}>+{more} more</Link>
-                          </li>
-                        ) : null}
-                      </ul>
-                    ) : null}
-                  </li>
-                );
-              })}
+            <ul className={h.list} aria-label="Occasions">
+              {worlds.map((entry, index) => (
+                <li key={entry.id} className={h.item} style={{ ...worldColours(entry), '--i': index } as React.CSSProperties}>
+                  <Link href={entry.path} className={h.row} aria-current={pathname === entry.path ? 'page' : undefined}>
+                    <span className={h.rowThumb} aria-hidden="true">
+                      <Image src={entry.cover || '/placeholder.svg'} alt="" fill sizes="52px" className="object-cover" />
+                    </span>
+                    <span className={h.rowText}>
+                      <span className={h.rowTitle}>{entry.label}</span>
+                      <span className={h.rowBlurb}>{entry.blurb}</span>
+                    </span>
+                    <span className={h.rowCount}>{entry.count} designs</span>
+                    <ArrowRight aria-hidden="true" className={h.rowArrow} />
+                  </Link>
+                </li>
+              ))}
             </ul>
             <div className={h.aside}>
-              <div>
-                <p className={h.asideTitle}>Not sure where to start?</p>
-                <p className={h.asideText}>Every design in one place. Or start from a look you like:</p>
+              {quick.length > 0 ? (
+                <div className={h.asideGroup}>
+                  <p className={h.asideLabel}>Jump straight to</p>
+                  <ul className={h.quick} aria-label="Popular occasions">
+                    {quick.map((category) => (
+                      <li key={category.href}>
+                        <Link href={category.href} style={worldColours(category.world)}>
+                          <span className={h.quickDot} aria-hidden="true" />
+                          {category.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <div className={h.asideGroup}>
+                <p className={h.asideLabel}>Or start from a look</p>
+                <ul className={h.styles} aria-label="Browse by style">
+                  {styles.map((style) => (
+                    <li key={style.id}>
+                      <Link href={`/templates?style=${style.id}`}>{style.label}</Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className={h.styles} aria-label="Browse by style">
-                {styles.map((style) => (
-                  <li key={style.id}>
-                    <Link href={`/templates?style=${style.id}`}>{style.label}</Link>
-                  </li>
-                ))}
-              </ul>
-              <div className={h.asideLinks}>
-                <Link href="/templates" className={`${s.btn} ${s.btnSm}`}>
-                  See all {total} <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link href="/pricing" className={s.link}>
-                  How pricing works
-                </Link>
-              </div>
+              <Link href="/templates" className={`${s.btn} ${s.btnSm} ${h.asideCta}`}>
+                See all {total} designs <ArrowRight aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>

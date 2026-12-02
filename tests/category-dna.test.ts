@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CATEGORY_NOTES, dnaStyle, heroStyle, mix, occasionIndex, WORLD_DNA } from '@/lib/catalog/dna';
 import { HIDDEN_CATEGORIES, discoverableCategories, isDiscoverableCategory } from '@/lib/catalog/discovery';
-import { WORLDS } from '@/lib/catalog/worlds';
+import { OCCASION_WORLDS, WORLDS } from '@/lib/catalog/worlds';
 import { contrastRatio, WCAG_AA } from '@/lib/invitation/contrast';
 
 test('DNA: every world has one, and no two worlds share a register, a motif, a living scene, a shape or a tempo', () => {
@@ -34,14 +34,15 @@ test('DNA: text colours read at AA on the ground, the field and the hero; text o
   }
 });
 
-test('DNA: the occasion index lists every world and only discoverable categories, each in its own world', () => {
+test('DNA: the occasion index lists every occasion (never RSVP) and only discoverable categories, each in its own world', () => {
   const index = occasionIndex();
-  assert.deepEqual(index.map((entry) => entry.id), WORLDS.map((world) => world.id));
+  assert.deepEqual(index.map((entry) => entry.id), OCCASION_WORLDS.map((world) => world.id));
+  assert.ok(!index.some((entry) => entry.id === 'rsvp'), 'RSVP comes with every invitation, so it is a feature page, not an occasion');
   const listed = index.flatMap((entry) => entry.categories.map((category) => category.id));
   for (const hidden of HIDDEN_CATEGORIES) assert.ok(!listed.includes(hidden), `${hidden} stays out of every menu`);
   assert.ok(listed.every(isDiscoverableCategory));
   assert.equal(new Set(listed).size, listed.length, 'a category belongs to one world');
-  // RSVP-first crosses groups by design and lists no categories of its own; the five groups cover the rest.
+  // The five occasion groups cover every discoverable category between them.
   assert.deepEqual([...listed].sort(), [...discoverableCategories].sort());
   for (const entry of index) {
     for (const category of entry.categories) {

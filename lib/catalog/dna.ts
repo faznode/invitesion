@@ -1,5 +1,5 @@
 import { templateCategoryLabels, type TemplateCategory } from '@/lib/invitation/templates';
-import { WORLDS, worldCategories, worldTemplates, type World, type WorldId } from './worlds';
+import { OCCASION_WORLDS, WORLDS, worldCategories, worldTemplates, type World, type WorldId } from './worlds';
 
 /**
  * Category DNA: what each occasion *is*, and every visual and verbal decision that follows from it.
@@ -269,9 +269,9 @@ export function occasionCategories(world: World): OccasionCategory[] {
 
 export type OccasionEntry = World & { dna: WorldDna; count: number; categories: OccasionCategory[] };
 
-/** Every public world with its DNA, template count and categories: the one list menus and indexes are built from. */
+/** Every occasion with its DNA, template count and categories: the one list menus and indexes are built from. */
 export function occasionIndex(): OccasionEntry[] {
-  return WORLDS.map((world) => ({
+  return OCCASION_WORLDS.map((world) => ({
     ...world,
     dna: WORLD_DNA[world.id],
     count: worldTemplates(world.id).length,
