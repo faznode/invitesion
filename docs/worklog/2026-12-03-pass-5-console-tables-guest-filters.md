@@ -36,7 +36,9 @@ workspace guest list printed raw `CONFIRMED`/`PENDING` codes; neither guest list
   overview's "Newest customers" rows (CUSTOMER-only query; `/customers/6` verified).
 - `console/activity/page.tsx`: `assertAuthorizedAdmin` (was sign-in only); a timeline merged from customer signups, invitations created,
   invitations published, orders placed and payments confirmed (25 per source, 60 shown), grouped by WIB day ("Hari ini", "Kemarin", date).
-  Each event links relative to the page (`orders?q=<reference>`, `invitations?q=<slug>`, `customers?q=<email>`).
+  Each event links relative to the page (`orders?q=<reference>`, `invitations?q=<slug>`, signups → `customers/<id>`). Kind chips
+  (`?kind=signup|invitation|published|order|paid`) and a title/detail search filter before the 60-event cap; verified 29 = 5 + 7 + 5
+  + 7 + 5 and `?kind=paid` → 5 payment events.
 - `console/templates/page.tsx` + `copy.ts`: category select and name/slug search over the catalog table (both locales); the summary and
   the alerts above still describe the whole catalog; empty state and reset link.
 - `components/dashboard/guest-filters.tsx` (new): `readGuestFilter`, `filterGuests`, `rsvpTone`, and `GuestFilters` (search + RSVP chips

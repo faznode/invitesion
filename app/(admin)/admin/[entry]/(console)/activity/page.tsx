@@ -5,6 +5,7 @@ import { db } from '@/lib/db/drizzle';
 import { invitations, orders, users } from '@/lib/db/schema';
 import { assertAuthorizedAdmin } from '@/lib/auth/admin-access';
 import { rupiah } from '@/lib/invitation/host-logs';
+import { ConsoleFilterBar, readConsoleQuery } from '@/components/admin/console-filter-bar';
 
 export const dynamic = 'force-dynamic';
 
@@ -113,12 +114,25 @@ async function loadActivity(): Promise<ActivityEvent[]> {
         : [],
     ),
   ];
-  return events.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, FEED_LIMIT);
+  return events.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
 
-export default async function ActivityPage() {
+export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ kind?: string; q?: string }> }) {
   assertAuthorizedAdmin(await getUser());
-  const groups = groupByDay(await loadActivity(), new Date());
+  const query = await searchParams;
+  const events = await loadActivity();
+  const kinds = Object.keys(KIND) as (keyof typeof KIND)[];
+  const kind = kinds.find((value) => value === query.kind) ?? null;
+  const q = readConsoleQuery(query.q);
+  const needle = q.toLowerCase();
+  // Filter before the cap, so choosing one kind shows up to its own 25 latest events rather than what survived the merge.
+  const searched = events.filter((event) => !needle || event.title.toLowerCase().includes(needle) || event.detail.toLowerCase().includes(needle));
+  const visible = searched.filter((event) => !kind || event.kind === kind).slice(0, FEED_LIMIT);
+  const chips = [
+    { value: null, label: 'Semua', count: searched.length },
+    ...kinds.map((value) => ({ value, label: KIND[value].label, count: searched.filter((event) => event.kind === value).length })),
+  ];
+  const groups = groupByDay(visible, new Date());
 
   return (
     <section className="p-4 lg:p-8">
@@ -129,8 +143,23 @@ export default async function ActivityPage() {
           Peristiwa terbaru di seluruh sistem: pendaftaran customer, undangan, pesanan, dan pembayaran. Waktu dalam WIB.
         </p>
 
+        <div className="mt-6">
+          <ConsoleFilterBar
+            label="Filter jenis aktivitas"
+            param="kind"
+            chips={chips}
+            active={kind}
+            q={q}
+            searchId="activity-q"
+            searchLabel="Cari aktivitas"
+            searchPlaceholder="Slug, referensi, atau email…"
+          />
+        </div>
+
         {groups.length === 0 ? (
-          <p className="mt-8 rounded-xl border border-dashed bg-white p-10 text-center text-sm text-muted-foreground">Belum ada aktivitas.</p>
+          <p className="mt-8 rounded-xl border border-dashed bg-white p-10 text-center text-sm text-muted-foreground">
+            {kind || q ? 'Tidak ada aktivitas yang cocok dengan filter ini.' : 'Belum ada aktivitas.'}
+          </p>
         ) : (
           <div className="mt-8 flex flex-col gap-8">
             {groups.map((group) => (
@@ -163,7 +192,9 @@ export default async function ActivityPage() {
           </div>
         )}
 
-        <p className="mt-6 text-xs text-muted-foreground">Menampilkan hingga {FEED_LIMIT} peristiwa terbaru.</p>
+        <p className="mt-6 text-xs text-muted-foreground">
+          Setiap jenis memuat hingga {PER_SOURCE} peristiwa terbaru; tampil maksimal {FEED_LIMIT}.
+        </p>
       </div>
     </section>
   );
