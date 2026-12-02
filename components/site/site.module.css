@@ -277,10 +277,16 @@
     animation: revealFailsafe 0.01s 2.8s forwards;
   }
 }
-/* Paper settling onto a table: a quick lift of opacity, a longer glide that eases out late. */
+/*
+ * Paper settling onto a table: a quick lift of opacity, a longer glide that eases out late. Inside an occasion the
+ * glide takes that occasion's tempo and curve (components/site/dna.module.css): unhurried for a wedding, a little
+ * bounce for a birthday, crisp for a launch night.
+ */
 .reveal {
-  transition: opacity 640ms cubic-bezier(0.25, 0.8, 0.25, 1), transform 980ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--i, 0) * 70ms);
+  transition:
+    opacity calc(640ms * var(--tempo, 1)) cubic-bezier(0.25, 0.8, 0.25, 1),
+    transform calc(980ms * var(--tempo, 1)) var(--ease-world, cubic-bezier(0.16, 1, 0.3, 1));
+  transition-delay: calc(var(--i, 0) * 70ms * var(--tempo, 1));
 }
 @keyframes revealFailsafe { to { opacity: 1; transform: none; } }
 
@@ -308,6 +314,22 @@
   from { transform: translateY(48px) scale(0.965); }
   to { transform: none; }
 }
+/*
+ * The hand-off from a hero to the page: as the first screen scrolls away, its object sinks back a little slower than
+ * the words and steps down in scale and strength, so the next section arrives in front of it instead of beside it.
+ */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroDrift {
+      animation: heroDrift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 90vh;
+    }
+  }
+}
+@keyframes heroDrift {
+  to { transform: translateY(12vh) scale(0.94); opacity: 0.4; }
+}
 @keyframes drift {
   from { transform: translateY(-7%) scale(1.12); }
   to { transform: translateY(7%) scale(1.12); }
@@ -316,7 +338,7 @@
 /* ── Sections ────────────────────────────────────────────────────────── */
 .section { padding-block: var(--section); position: relative; }
 .sectionTight { padding-block: calc(var(--section) * 0.6); }
-.field { border-radius: clamp(28px, 3vw, 44px); position: relative; overflow: clip; }
+.field { border-radius: var(--r-field, clamp(28px, 3vw, 44px)); position: relative; overflow: clip; }
 .fieldBlush { background: var(--blush); }
 .fieldButter { background: var(--butter); }
 .fieldMint { background: var(--mint); }

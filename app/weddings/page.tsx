@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
-import s from '@/components/site/site.module.css';
 import { WorldCta } from '@/components/worlds/shared/story';
 import { WorldCatalog } from '@/components/worlds/shared/world-catalog';
 import { WorldFrame } from '@/components/worlds/shared/world-frame';
@@ -23,7 +22,7 @@ export default async function WeddingsPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
   const items = toCatalogItems(worldTemplates('weddings'), locale);
   return (
-    <SiteShell>
+    <SiteShell world="weddings">
       <WorldFrame world="weddings">
         <WeddingsHero count={items.length} />
         <WorldCatalog
@@ -39,8 +38,6 @@ export default async function WeddingsPage({ searchParams }: Query) {
         <WorldCta
           title="Your date is set. The reply cards are ready."
           lead="Draft it tonight and share it when it feels right. You only pay once guests can see it."
-          tint={s.fieldBlush}
-          sticker="/site/stickers/rings.webp"
           event="wedding"
           action="Start your wedding invite"
         />

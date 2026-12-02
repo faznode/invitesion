@@ -1,205 +1,144 @@
-/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the homepage hero, the arc of invitations */
-/* critique: centred like the card it introduces; the arc pivots on one point far below the fold so every card sits on the same circle; motion is transform and opacity only, with a still fallback. */
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the homepage hero · signature: the fan of invitations, one per occasion, each drawn in its own DNA */
+/* critique: one idea on the first screen. The headline, one sentence and the action sit on the left, all above the fold at 1280 × 800; the fan is the one picture, on the right, with nothing pinned around it. Choosing an occasion recolours the whole first screen (header included) to that occasion's ground, so the idea is shown rather than claimed. The picker is the real control; the fan mirrors it. */
 
 .hero {
-  --px: 0;
-  --py: 0;
-  --scroll: 0;
   position: relative;
-  padding-top: clamp(28px, 5vw, 72px);
-  overflow-x: clip;
-  isolation: isolate;
-}
-.top {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 26px;
-}
-.titleRow { position: relative; }
-.spark { position: absolute; left: -30px; top: -14px; width: 30px; height: 30px; }
-.title { font-size: clamp(2.5rem, 7vw, 6.1rem); max-width: 9.2em; margin-inline: auto; }
-.word { display: inline-block; white-space: pre; }
-.lead { margin-inline: auto; text-align: center; max-width: 40ch; }
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
-
-/* Stickers and pills: placed around the head, desktop only, each at its own depth. */
-.stickerEnvelope,
-.stickerPopper,
-.pillLeft,
-.pillRight { display: none; }
-@media (min-width: 1024px) {
-  .stickerEnvelope,
-  .stickerPopper,
-  .pillLeft,
-  .pillRight { display: block; }
-  .pillLeft, .pillRight { display: inline-flex; position: absolute; }
-  .stickerEnvelope {
-    left: 2%;
-    top: 10px;
-    width: 132px;
-    height: auto;
-    rotate: -12deg;
-    transform: translate(calc(var(--px) * -26px), calc(var(--py) * -18px + var(--scroll) * -0.18px));
-  }
-  .stickerPopper {
-    right: 3%;
-    top: 150px;
-    width: 104px;
-    height: auto;
-    rotate: 10deg;
-    transform: translate(calc(var(--px) * -34px), calc(var(--py) * -22px + var(--scroll) * -0.26px));
-  }
-  .pillLeft {
-    left: 4%;
-    top: 214px;
-    rotate: -7deg;
-    transform: translate(calc(var(--px) * -14px), calc(var(--py) * -10px));
-    animation: pillIn 900ms var(--ease-spring) 700ms both;
-  }
-  .pillRight {
-    right: 6%;
-    top: 34px;
-    rotate: 5deg;
-    transform: translate(calc(var(--px) * -18px), calc(var(--py) * -12px));
-    animation: pillIn 900ms var(--ease-spring) 900ms both;
-  }
-}
-.avatarStack { display: inline-flex; }
-.avatarStack > span { box-shadow: 0 0 0 2px var(--paper); }
-.avatarStack > span + span { margin-left: -9px; }
-
-@keyframes pillIn {
-  from { opacity: 0; scale: 0.6; translate: 0 18px; }
+  background-color: var(--hero-ground, var(--paper));
+  transition: background-color 900ms var(--ease-out-soft);
+  padding-block: clamp(12px, 2vw, 28px) clamp(44px, 5vw, 76px);
+  overflow: clip;
 }
 
-/* ── The arc ─────────────────────────────────────────────────────────── */
-.stage {
-  position: relative;
-  margin-top: clamp(36px, 5vw, 64px);
-  outline: none;
-}
-.arc {
-  --radius: 1180px;
-  position: relative;
-  height: clamp(300px, 36vw, 470px);
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
-  transform: translateY(calc(var(--scroll) * -0.08px));
-}
-.arc:active { cursor: grabbing; }
-.slot {
-  --a: 0deg;
-  --o: 1;
-  --sc: 1;
-  --lift: 0px;
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: clamp(150px, 17.5vw, 250px);
-  margin-left: calc(clamp(150px, 17.5vw, 250px) / -2);
-  transform-origin: 50% calc(100% + var(--radius));
-  transform: rotate(var(--a)) translateY(var(--lift)) scale(var(--sc));
-  opacity: var(--o);
-  will-change: transform, opacity;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .slot { animation: cardRise 1150ms var(--ease-spring) both; animation-delay: calc(var(--k, 0) * 90ms + 260ms); }
-}
-@keyframes cardRise {
-  from { translate: 0 220px; }
-}
-.card {
-  box-shadow: 0 2px 4px color-mix(in oklab, var(--ink) 8%, transparent), 0 26px 44px -22px color-mix(in oklab, var(--ink) 40%, transparent);
-  transition: box-shadow 400ms var(--ease-out-soft);
-}
-.slot[data-active] .card {
-  box-shadow: 0 2px 4px color-mix(in oklab, var(--ink) 10%, transparent), 0 40px 70px -26px color-mix(in oklab, var(--ink) 50%, transparent);
-}
-.cardTag {
-  position: absolute;
-  left: 9cqi;
-  top: 9cqi;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 11px 0 9px;
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 650 max(13px, 4.6cqi)/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-.dot { width: 7px; height: 7px; border-radius: 99px; background: var(--yes); }
-.stamp {
-  position: absolute;
-  right: 6cqi;
-  top: 34%;
+.grid {
   display: grid;
-  place-items: center;
-  width: 36cqi;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: var(--janur);
-  color: var(--ink);
-  font: italic 600 max(15px, 7.4cqi)/1 var(--font-note);
-  text-align: center;
-  padding: 3cqi;
-  rotate: -14deg;
-  box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--ink) 50%, transparent);
-  animation: stamp 520ms var(--ease-spring) both;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'stage' 'picker';
+  gap: 28px;
 }
-.stamp[data-answer='maybe'] { background: var(--butter); }
-.stamp[data-answer='no'] { background: var(--blush); }
-@keyframes stamp {
-  from { opacity: 0; scale: 1.9; rotate: -30deg; }
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'copy stage' 'picker stage';
+    column-gap: clamp(32px, 4vw, 72px);
+    row-gap: clamp(32px, 4vh, 48px);
+    min-height: min(calc(100svh - 150px), 720px);
+  }
+  .copy { align-self: end; }
+  .picker { align-self: start; }
 }
 
-/* ── The reply bar under the centre card ─────────────────────────────── */
-.reply {
-  position: relative;
-  z-index: 200;
+/* ── Copy ───────────────────────────────────────────────────────────── */
+.copy { grid-area: copy; display: flex; flex-direction: column; gap: 22px; padding-top: clamp(16px, 3vw, 40px); }
+.title {
+  margin: 0;
+  font: 700 clamp(2.125rem, 4.3vw, 3.75rem) / 1 var(--font-display);
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.lead { color: var(--ink); max-width: 34ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 6px; }
+.quiet {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
+  border-radius: 4px;
+  transition: text-decoration-color 180ms ease;
+}
+.quiet:hover { text-decoration-color: var(--ink); }
+.quiet:focus-visible { outline: 3px solid var(--janur); outline-offset: 3px; }
+
+/* ── The occasion picker ────────────────────────────────────────────── */
+.picker { grid-area: picker; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pickerHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.pickerLabel { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); }
+.pause {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 200ms var(--ease-out-soft);
+}
+.pause:hover { background: var(--paper); }
+.pause:active { transform: scale(0.94); }
+.pause:focus-visible { outline: 3px solid var(--janur); outline-offset: 2px; }
+.pause svg { width: 16px; height: 16px; }
+
+.options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin-top: -6px;
-  padding-inline: var(--gutter);
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
 }
-.replyBar {
+.options li { flex: none; scroll-snap-align: start; }
+@media (min-width: 1024px) {
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+}
+.option {
+  width: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 28px;
-  background: var(--paper);
-  box-shadow: var(--shadow-pop);
-  max-width: 100%;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--paper) 50%, transparent);
+  color: var(--ink);
+  font: 600 0.9375rem / 1.2 var(--font-display);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 220ms ease, color 220ms ease, transform 200ms var(--ease-out-soft);
 }
-@media (min-width: 720px) {
-  .replyBar { flex-direction: row; gap: 18px; padding: 8px 8px 8px 24px; border-radius: 999px; }
+.option svg { flex: none; }
+.option:hover { background: color-mix(in oklab, var(--paper) 82%, transparent); }
+.option:active { transform: scale(0.98); }
+.option[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.option:focus-visible { outline: 3px solid var(--janur); outline-offset: 2px; }
+.optionLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.optionRegister { font-size: 0.8125rem; font-weight: 500; opacity: 0.72; }
+@media (max-width: 1023px) { .optionRegister { display: none; } }
+
+/* ── The stage ──────────────────────────────────────────────────────── */
+.stageCol { grid-area: stage; display: flex; flex-direction: column; gap: 6px; min-width: 0; align-self: center; }
+.stage { width: 100%; aspect-ratio: 1 / 0.9; max-height: 560px; }
+@media (min-width: 1024px) { .stage { aspect-ratio: auto; height: min(54svh, 500px); max-height: none; } }
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 18px;
+  min-height: 3.4em;
+  text-align: center;
 }
-.replyQuestion { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); text-align: center; min-height: 24px; }
-.replyQuestion strong { font-weight: 650; }
-.replyButtons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.saved { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--yes); animation: savedIn 400ms var(--ease-out-soft); }
-.saved svg { width: 18px; height: 18px; }
-@keyframes savedIn { from { opacity: 0; translate: 0 6px; } }
-.controls { display: flex; gap: 8px; }
-.sampleNote { margin-top: 2px; }
+.mood { max-width: 42ch; justify-content: center; font-size: clamp(1.125rem, 1.4vw, 1.375rem); color: var(--ink); }
+
+/* The still fan, for the moment before 3D and for visitors who get none. */
+.poster { position: relative; width: 100%; height: 100%; }
+.posterCard { position: absolute; left: 50%; top: 50%; width: clamp(140px, 30%, 230px); box-shadow: var(--shadow-pop); border-radius: 18px; }
+.posterCentre { translate: -50% -48%; }
+.posterLeft { translate: -118% -42%; rotate: -11deg; }
+.posterRight { translate: 18% -42%; rotate: 11deg; }
 
 @media (prefers-reduced-motion: reduce) {
-  .word, .slot, .pillLeft, .pillRight, .stamp, .saved { animation: none; }
-  .arc, .stickerEnvelope, .stickerPopper, .pillLeft, .pillRight { transform: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .word { animation: wordIn 900ms var(--ease-out-soft) both; animation-delay: calc(var(--w) * 70ms + 60ms); }
-}
-@keyframes wordIn {
-  from { opacity: 0; translate: 0 0.42em; filter: blur(10px); }
+  .hero, .option, .pause, .quiet { transition: none; }
 }

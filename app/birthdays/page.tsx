@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
-import s from '@/components/site/site.module.css';
 import { BirthdaysHero } from '@/components/worlds/birthdays/hero';
 import { PartyMaker } from '@/components/worlds/birthdays/party-maker';
 import { BirthdayDetails } from '@/components/worlds/birthdays/stories';
@@ -24,7 +23,7 @@ export default async function BirthdaysPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
   const items = toCatalogItems(worldTemplates('birthdays'), locale);
   return (
-    <SiteShell>
+    <SiteShell world="birthdays">
       <WorldFrame world="birthdays" fontClass={birthdaysType.variable}>
         <BirthdaysHero count={items.length} />
         <PartyMaker />
@@ -39,8 +38,6 @@ export default async function BirthdaysPage({ searchParams }: Query) {
         <WorldCta
           title="Cake ordered? Send the invite."
           lead="Start tonight, share it tomorrow. Free until guests can see it."
-          tint={s.fieldPeach}
-          sticker="/site/stickers/balloons.webp"
           event="birthday"
           action="Make the party invite"
         />

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
-import s from '@/components/site/site.module.css';
 import { BusinessHero } from '@/components/worlds/business/hero';
 import { BusinessAgenda, BusinessRegistrations, BusinessTeam } from '@/components/worlds/business/stories';
 import { WorldCta } from '@/components/worlds/shared/story';
@@ -24,7 +23,7 @@ export default async function BusinessPage({ searchParams }: Query) {
   const items = toCatalogItems(worldTemplates('business-organizations'), locale);
   const checkIn = claimStatus(['guestPass', 'checkInScanner']);
   return (
-    <SiteShell>
+    <SiteShell world="business-organizations">
       <WorldFrame world="business-organizations">
         <BusinessHero count={items.length} checkInLabel={checkIn === 'available' ? null : STATUS_LABEL[checkIn].en} />
         <WorldCatalog
@@ -40,8 +39,6 @@ export default async function BusinessPage({ searchParams }: Query) {
         <WorldCta
           title="Put the date in their calendars."
           lead="Set up the page, send the links and watch the list fill. One payment per event, no subscription."
-          tint={s.fieldSky}
-          sticker="/site/stickers/badge.webp"
           event="business"
           action="Set up your event"
         />

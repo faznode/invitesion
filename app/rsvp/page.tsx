@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
-import s from '@/components/site/site.module.css';
 import { RsvpFollowUps } from '@/components/worlds/rsvp/follow-ups';
 import { RsvpHero } from '@/components/worlds/rsvp/hero';
 import { RsvpAnatomy, RsvpExport } from '@/components/worlds/rsvp/stories';
@@ -23,7 +22,7 @@ export default async function RsvpPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
   const items = toCatalogItems(worldTemplates('rsvp'), locale);
   return (
-    <SiteShell>
+    <SiteShell world="rsvp">
       <WorldFrame world="rsvp">
         <RsvpHero count={items.length} />
         <WorldCatalog
@@ -39,8 +38,6 @@ export default async function RsvpPage({ searchParams }: Query) {
         <WorldCta
           title="Ask once. Count everyone."
           lead="Send the links, then let the list do the chasing for you."
-          tint={s.fieldJanur}
-          sticker="/site/stickers/calendar.webp"
           event="rsvp"
           action="Start collecting replies"
         />

@@ -1,14 +1,6 @@
 /* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: homepage sections */
 /* critique: each section is a different piece of the same stationery (screens, a stub, a scalloped menu, a receipt slip, a price list, programme notes, an open dialog); neighbours never share a layout. Lines appear only as dot leaders and inside data-ui fragments. */
 
-/* ── Occasion band ───────────────────────────────────────────────────── */
-.band { padding-block: clamp(48px, 6vw, 88px) clamp(24px, 3vw, 40px); }
-.bandItem { display: inline-flex; align-items: center; gap: 18px; flex: none; }
-.bandPhoto { position: relative; width: clamp(46px, 4.6vw, 64px); aspect-ratio: 1; border-radius: 999px; overflow: hidden; flex: none; }
-.bandItem:nth-child(odd) .bandPhoto { rotate: -8deg; }
-.bandItem:nth-child(even) .bandPhoto { rotate: 7deg; border-radius: 16px; }
-.bandLabel { font: 650 clamp(1.75rem, 3.4vw, 3rem)/1 var(--font-display); letter-spacing: -0.04em; white-space: nowrap; color: var(--ink); }
-
 /* ── Personal links: three screens, no device frame ──────────────────── */
 .screens {
   display: grid;
@@ -95,59 +87,6 @@
 .stepper output { min-width: 28px; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
 .field { padding: 12px 14px; border-radius: 16px; background: var(--mist); font-size: 0.9375rem; color: var(--ink); }
 
-/* ── Showcase: square plate, spare text ──────────────────────────────── */
-.showcase {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  padding: clamp(16px, 2.6vw, 40px);
-  transition: background-color 600ms var(--ease-out-soft);
-}
-@media (min-width: 960px) { .showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; min-height: min(88svh, 760px); } }
-.plateWrap { position: relative; align-self: center; }
-/* The photo and its card travel together during the switcher's slide, so they share one positioned box. */
-.plateStack { position: relative; }
-.plate {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: 26px;
-  overflow: clip;
-  background: var(--mist);
-}
-.plate img { object-fit: cover; transition: opacity 500ms ease, scale 900ms var(--ease-out-soft); }
-.plate img[data-leaving] { opacity: 0; scale: 1.04; }
-.plateCard { position: absolute; right: -4%; bottom: -6%; width: 38%; rotate: 6deg; box-shadow: var(--shadow-pop); border-radius: 20px; }
-@media (max-width: 959px) { .plateCard { right: 4%; width: 34%; } }
-.showcaseText { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-block: clamp(8px, 2vw, 24px); }
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.tabs .tab { background: color-mix(in oklab, var(--paper) 70%, transparent); }
-.tabs .tab:hover { background: var(--paper); }
-.tabs .tab[aria-selected='true'] { background: var(--ink); color: var(--paper); }
-.showTitle { display: flex; flex-direction: column; gap: 20px; }
-.showTitle h3 { margin: 0; font: 700 clamp(2rem, 3.6vw, 3rem)/1.02 var(--font-display); letter-spacing: -0.04em; }
-.cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-@media (min-width: 640px) { .cells { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.cell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 72px;
-  padding: 0 22px;
-  border-radius: 22px;
-  font-weight: 650;
-  font-size: 1rem;
-  text-decoration: none;
-  transition: transform 220ms var(--ease-out-soft), background-color 180ms ease;
-}
-.cell svg { width: 20px; height: 20px; transition: transform 220ms var(--ease-out-soft); }
-.cell:hover svg { transform: translateX(4px); }
-.cell:active { transform: scale(0.985); }
-.cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.cellInk { background: var(--ink); color: var(--paper); }
-.cellTone { background: color-mix(in oklab, var(--paper) 70%, transparent); color: var(--ink); }
-.cellTone:hover { background: var(--paper); }
-
 /* ── Capabilities as a menu ──────────────────────────────────────────── */
 .menuField { padding: clamp(72px, 9vw, 132px) var(--gutter); }
 .menuSheet {
@@ -169,10 +108,6 @@
 .menuValue[data-status='conditional'] { color: var(--maybe); }
 .menuValue[data-status='roadmap'] { color: var(--ink-2); }
 .menuDesc { margin: 4px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); max-width: 40ch; }
-.menuStickerA { width: clamp(96px, 10vw, 140px); left: max(2%, calc(50% - 470px)); top: 16%; rotate: -10deg; }
-.menuStickerB { width: clamp(84px, 9vw, 124px); right: max(2%, calc(50% - 460px)); top: 46%; rotate: 9deg; }
-.menuStickerC { width: clamp(88px, 9vw, 128px); left: max(3%, calc(50% - 440px)); bottom: 12%; rotate: 6deg; }
-@media (max-width: 899px) { .menuStickerA, .menuStickerB, .menuStickerC { display: none; } }
 
 /* ── Itinerary on a slip ─────────────────────────────────────────────── */
 .itinerary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: start; padding: clamp(28px, 5vw, 80px) clamp(20px, 5vw, 80px) 0; }
@@ -280,9 +215,8 @@
 .segment button:hover { background: color-mix(in oklab, var(--paper) 60%, transparent); }
 .segment button[aria-pressed='true'] { background: var(--paper); box-shadow: 0 1px 3px color-mix(in oklab, var(--ink) 14%, transparent); }
 .segment button:focus-visible { outline: 3px solid var(--janur); outline-offset: 1px; }
-.ctaSticker { width: clamp(92px, 9vw, 132px); left: 4%; top: 6%; rotate: -14deg; }
-@media (max-width: 959px) { .ctaSticker { display: none; } .dialog { margin-top: 80px; } }
+@media (max-width: 959px) { .dialog { margin-top: 80px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .showcase, .plate img, .cell, .cell svg, .slip, .ctaPreview { transition: none; }
+  .slip, .ctaPreview { transition: none; }
 }

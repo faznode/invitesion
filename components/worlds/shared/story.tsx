@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { claimStatus, type CapabilityId, type ClaimStatus } from '@/lib/marketing/capabilities';
@@ -47,26 +46,14 @@ export function Story({
   );
 }
 
-/** Each world ends on its own invitation to start, in its own colour, with its own sticker and wording. */
-export function WorldCta({
-  title,
-  lead,
-  tint,
-  sticker,
-  event,
-  action,
-}: {
-  title: string;
-  lead: string;
-  tint: string;
-  sticker: string;
-  event: string;
-  action: string;
-}) {
+/**
+ * Each world ends on its own invitation to start, on its occasion's field and in its corner language (squared for a
+ * launch night, round for a party), with its own wording. No sticker: the occasion's object already greeted the visitor.
+ */
+export function WorldCta({ title, lead, event, action }: { title: string; lead: string; event: string; action: string }) {
   return (
     <section className={`${s.wrap} pb-[clamp(40px,5vw,72px)] pt-[clamp(56px,6.4vw,96px)]`} aria-labelledby="world-cta-title">
-      <div className={`${v.worldCta} ${s.settle} ${tint}`}>
-        <Image src={sticker || '/placeholder.svg'} alt="" width={130} height={130} className={`${s.sticker} ${v.ctaSticker}`} />
+      <div className={`${v.worldCta} ${s.settle}`}>
         <div className="flex flex-col gap-4">
           <h2 id="world-cta-title" className={s.h2}>
             {title}

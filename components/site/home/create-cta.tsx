@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useId, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { InviteCard } from '@/components/site/invite-card';
@@ -23,8 +22,7 @@ export function CreateCta() {
 
   return (
     <section className={s.wrap} aria-labelledby="cta-title">
-      <div className={`${s.field} ${s.fieldJanur} ${m.cta}`}>
-        <Image src="/site/stickers/popper.webp" alt="" width={132} height={180} className={`${s.sticker} ${m.ctaSticker}`} />
+      <div className={`${s.field} ${s.fieldJanur} ${s.settle} ${m.cta}`}>
         <div className={m.ctaText}>
           <h2 id="cta-title" className={m.ctaTitle}>
             Your date is set.

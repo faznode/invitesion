@@ -1,0 +1,133 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the occasions index (colour by chapter) */
+/* critique: six chapters, six characters, one composition that alternates sides so neighbours never mirror each other. Each chapter's head is set in its occasion's own face and its photograph is cut in its occasion's own shape (an arch, a bubble, a pebble, a square, a ticket, a card). The ground eases from one occasion to the next as you scroll; nothing fades into anything inside a screen. */
+
+.index {
+  position: relative;
+  padding-top: var(--section);
+  background-color: var(--chapter-ground, var(--paper));
+  transition: background-color 900ms var(--ease-out-soft);
+}
+/* The head answers itself across the width: the claim on the left, the sentence that explains it settled on the right. */
+.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: clamp(8px, 2vw, 24px); }
+@media (min-width: 960px) { .head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: end; } }
+.headTitle { max-width: 16ch; }
+
+/* Without script each chapter carries its own ground; with it, the section's ground does (ChapterGround). */
+.chapter { background-color: var(--world-ground); padding-block: clamp(44px, 5.5vw, 88px); }
+.index[data-live] .chapter { background-color: transparent; }
+
+.chapterGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
+@media (min-width: 960px) {
+  .chapterGrid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(48px, 6vw, 104px); min-height: min(74svh, 660px); }
+  .chapter[data-flip] .chapterGrid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .chapter[data-flip] .chapterText { order: 2; }
+}
+
+.chapterText { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; min-width: 0; }
+
+/* Each occasion's head in its own face. */
+.chapterTitle {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  line-height: 0.98;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.chapter[data-face='cormorant'] .chapterTitle { font-family: var(--font-cormorant); font-style: italic; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(3.25rem, 7.2vw, 6.25rem); line-height: 0.9; }
+.chapter[data-face='fredoka'] .chapterTitle { font-family: var(--face-fredoka, var(--font-display)); font-weight: 600; letter-spacing: -0.03em; }
+.chapter[data-face='fraunces'] .chapterTitle { font-family: var(--face-fraunces, var(--font-display)); font-weight: 560; font-variation-settings: 'SOFT' 100, 'opsz' 96; letter-spacing: -0.03em; }
+.chapter[data-face='jakarta'] .chapterTitle { font-family: var(--font-jakarta); font-weight: 760; letter-spacing: -0.055em; }
+.chapter[data-face='bricolage'] .chapterTitle { font-family: var(--face-bricolage, var(--font-display)); font-weight: 800; font-variation-settings: 'wdth' 75, 'opsz' 96; letter-spacing: -0.015em; line-height: 0.9; font-size: clamp(3rem, 6.6vw, 5.75rem); }
+.chapter[data-chapter='rsvp'] .chapterTitle { font-weight: 800; letter-spacing: -0.06em; }
+
+.mood { margin: 0; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.55; color: var(--ink-2); max-width: 44ch; text-wrap: pretty; }
+.mood strong { color: var(--ink); font-weight: 700; }
+.crossing { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--ink-2); max-width: 44ch; }
+
+.cats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; }
+.cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--mist);
+  color: var(--ink);
+  font: 600 0.9375rem / 1 var(--font-display);
+  text-decoration: none;
+  transition: background-color 180ms ease, transform calc(220ms * var(--tempo, 1)) var(--ease-world, var(--ease-out-soft));
+}
+.cat small { font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cat:hover { background: var(--mist-2); transform: translateY(-2px); }
+.cat:active { transform: scale(0.97); }
+.cat:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
+.count {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--world-accent, var(--janur));
+  border-radius: 4px;
+}
+.count:hover { text-decoration-color: var(--ink); }
+.count:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ── The photograph, cut in the occasion's shape, with a slip of its sample invitation ───────── */
+.figure { position: relative; margin: 0; width: min(100%, 480px); justify-self: center; }
+.media { position: relative; aspect-ratio: 4 / 5; overflow: clip; background: var(--mist); border-radius: var(--r-card, 24px); }
+.photo { object-fit: cover; transition: scale calc(1400ms * var(--tempo, 1)) var(--ease-out-soft); }
+.chapter:hover .photo { scale: 1.035; }
+
+.chapter[data-shape='arch'] .media { border-radius: 999px 999px 8px 8px; }
+.chapter[data-shape='bubble'] .media { border-radius: 56px; rotate: -2.5deg; }
+.chapter[data-shape='pebble'] .media { border-radius: 46% 54% 44% 56% / 54% 44% 56% 46%; }
+.chapter[data-shape='square'] .media { border-radius: 6px; aspect-ratio: 1; }
+.chapter[data-shape='ticket'] .media {
+  border-radius: 6px;
+  -webkit-mask: radial-gradient(22px at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(22px at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(22px at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(22px at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.chapter[data-shape='card'] .media { border-radius: 28px; }
+
+.slip {
+  position: absolute;
+  right: -14px;
+  bottom: -28px;
+  width: min(66%, 270px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--r-inner, 16px);
+  box-shadow: var(--shadow-pop);
+}
+.chapter[data-flip] .slip { right: auto; left: -14px; }
+.chapter[data-shape='bubble'] .slip { rotate: 4deg; }
+.chapter[data-shape='ticket'] .slip { rotate: -3deg; }
+.chapter[data-shape='arch'] .slip,
+.chapter[data-shape='pebble'] .slip { text-align: center; align-items: center; }
+.slipEyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.slipNames { font-size: 1.75rem; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: break-word; }
+.chapter[data-face='cormorant'] .slipNames { font-family: var(--font-cormorant); font-style: italic; font-weight: 600; font-size: 2.125rem; letter-spacing: -0.01em; }
+.chapter[data-face='fredoka'] .slipNames { font-family: var(--face-fredoka, var(--font-display)); font-weight: 600; }
+.chapter[data-face='fraunces'] .slipNames { font-family: var(--face-fraunces, var(--font-display)); font-weight: 560; font-variation-settings: 'SOFT' 100; }
+.chapter[data-face='bricolage'] .slipNames { font-family: var(--face-bricolage, var(--font-display)); font-weight: 800; font-variation-settings: 'wdth' 75; letter-spacing: -0.01em; }
+.slipDate { font-size: 0.875rem; color: var(--ink-2); }
+
+@media (max-width: 959px) {
+  .figure { width: min(100%, 420px); margin-bottom: 28px; }
+  .slip, .chapter[data-flip] .slip { right: 12px; left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index, .cat, .photo { transition: none; }
+  .chapter:hover .photo { scale: none; }
+}

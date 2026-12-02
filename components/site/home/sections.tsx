@@ -10,42 +10,6 @@ import m from './home.module.css';
 
 const reveal = (i = 0, className = '') => ({ className: `${className} ${s.reveal}`, 'data-reveal': '', style: { '--i': i } as React.CSSProperties });
 
-/* ── Occasion band ───────────────────────────────────────────────────── */
-const BAND = [
-  ['Weddings', '/site/covers/wedding.webp'],
-  ['Birthdays', '/site/covers/birthday.webp'],
-  ['Baby showers', '/site/covers/baby-shower.webp'],
-  ['Family lunches', '/site/covers/family.webp'],
-  ['Graduations', '/site/covers/graduation.webp'],
-  ['Product launches', '/site/covers/launch.webp'],
-  ['Anniversaries', '/site/covers/anniversary.webp'],
-  ['Festivals', '/site/covers/festival.webp'],
-  ['Galas', '/site/covers/gala.webp'],
-  ['Reunions', '/site/covers/reunion.webp'],
-  ['Conferences', '/site/covers/conference.webp'],
-] as const;
-
-export function OccasionBand() {
-  const items = BAND.map(([label, photo]) => (
-    <span key={label} className={m.bandItem}>
-      <span className={m.bandPhoto}>
-        <Image src={photo || '/placeholder.svg'} alt="" fill sizes="64px" className="object-cover" />
-      </span>
-      <span className={m.bandLabel}>{label}</span>
-    </span>
-  ));
-  return (
-    <section className={m.band} aria-label="Occasions with templates">
-      <div className={s.marquee}>
-        <div className={s.marqueeTrack}>{items}</div>
-        <div className={s.marqueeTrack} aria-hidden="true">
-          {items}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ── Personal links ──────────────────────────────────────────────────── */
 export function PersonalLinks() {
   return (
@@ -188,10 +152,7 @@ const STATUS_TEXT: Record<ClaimStatus, string> = {
 export function CapabilitiesMenu() {
   return (
     <section aria-labelledby="menu-title" className={`${s.wrap}`}>
-      <div className={`${s.field} ${s.fieldButter} ${m.menuField}`}>
-        <Image src="/site/stickers/gift.webp" alt="" width={140} height={140} className={`${s.sticker} ${m.menuStickerA}`} />
-        <Image src="/site/stickers/calendar.webp" alt="" width={124} height={124} className={`${s.sticker} ${m.menuStickerB}`} style={{ '--delay': '-1.8s' } as React.CSSProperties} />
-        <Image src="/site/stickers/ticket.webp" alt="" width={128} height={128} className={`${s.sticker} ${m.menuStickerC}`} style={{ '--delay': '-3.6s' } as React.CSSProperties} />
+      <div className={`${s.field} ${s.fieldButter} ${s.settle} ${m.menuField}`}>
         <div className={`${m.menuSheet} ${s.scalloped}`}>
           <h2 id="menu-title" {...reveal(0, s.h2)}>
             What’s in the envelope
