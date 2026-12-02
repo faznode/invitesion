@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Wordmark } from '@/components/brand/wordmark';
-import { WORLDS } from '@/lib/catalog/worlds';
+import { OCCASION_WORLDS } from '@/lib/catalog/worlds';
 import s from './site.module.css';
 
 /** The back of the stationery: the name first, at full width, then the ways to reach us and the links. */
@@ -23,7 +23,7 @@ export function SiteFooter() {
             <div>
               <h2>Occasions</h2>
               <ul>
-                {WORLDS.map((entry) => (
+                {OCCASION_WORLDS.map((entry) => (
                   <li key={entry.id}>
                     <Link href={entry.path}>{entry.label}</Link>
                   </li>
@@ -36,6 +36,7 @@ export function SiteFooter() {
                 <li><Link href="/templates">All templates</Link></li>
                 <li><Link href="/pricing">Pricing</Link></li>
                 <li><Link href="/features">Features</Link></li>
+                <li><Link href="/rsvp">RSVP and guest list</Link></li>
                 <li><Link href="/event-types">Event types</Link></li>
               </ul>
             </div>

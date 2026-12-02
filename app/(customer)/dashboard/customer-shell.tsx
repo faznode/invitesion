@@ -55,15 +55,16 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
   const nav = (
     <nav aria-label={en ? 'Main navigation' : 'Navigasi utama'} className="flex flex-col gap-1">
       {items.map(([href, Icon, label]) => {
-        const active = path === href;
+        // An invitation's editor, guests or check-in keep "My invitations" lit; Overview lights only on itself.
+        const active = href === '/dashboard' ? path === href : path === href || path.startsWith(`${href}/`);
         return (
           <Link
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`group flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${active ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-200' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'}`}
+            className={`group flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${active ? 'bg-brand-600 text-white dark:bg-brand-100 dark:text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'}`}
           >
-            <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-brand-600 dark:text-brand-300' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'}`} aria-hidden />
+            <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-brand-100 dark:text-brand-700' : 'text-slate-400 group-hover:text-brand-500 dark:text-slate-500 dark:group-hover:text-slate-300'}`} aria-hidden />
             {label}
           </Link>
         );

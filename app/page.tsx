@@ -4,6 +4,7 @@ import { CreateCta } from '@/components/site/home/create-cta';
 import { HomeHero, type HeroOccasion } from '@/components/site/home/hero';
 import { OccasionIndex } from '@/components/site/home/occasion-index';
 import { CapabilitiesMenu, FaqNotes, Itinerary, PersonalLinks, PricingMenu } from '@/components/site/home/sections';
+import { Testimonials } from '@/components/site/home/testimonials';
 import { SiteShell } from '@/components/site/site-shell';
 import type { FanCard } from '@/components/three/scenes/occasion-fan';
 import { discoverableTemplates } from '@/lib/catalog/discovery';
@@ -59,6 +60,7 @@ export default async function HomePage() {
         <CapabilitiesMenu />
       </div>
       <Itinerary locale={locale} />
+      <Testimonials />
       <PricingMenu locale={locale} />
       <FaqNotes />
       <div className="pb-[clamp(40px,5vw,72px)] pt-[clamp(56px,6.4vw,96px)]">

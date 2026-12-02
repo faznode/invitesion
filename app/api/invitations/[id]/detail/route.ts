@@ -4,6 +4,7 @@ import { getUser } from '@/lib/db/queries';
 import { apiError, parseId, validationError } from '@/lib/api/respond';
 import { loadEditorContent, saveInvitationContent } from '@/lib/invitation/content';
 import { detailConfigSchema } from '@/lib/invitation/detail-config';
+import { designLockViolations } from '@/lib/invitation/design-lock';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +51,12 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
   const parsed = detailConfigSchema.partial().safeParse(sections);
   if (!parsed.success) return validationError(parsed.error);
+
+  // Owner brief (2026-12-02): the template's layout, typography, colours and styling are locked; a save changes content.
+  const current = await loadEditorContent(id, user.id);
+  if (!current) return apiError(404, 'NOT_FOUND', 'Invitation not found');
+  const locked = designLockViolations(current.config, parsed.data);
+  if (locked.length) return apiError(422, 'DESIGN_LOCKED', 'The template design is locked; only its content can change', { paths: locked });
 
   let outcome;
   try {

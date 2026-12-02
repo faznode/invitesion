@@ -105,8 +105,35 @@
 .nurseryTitle { font-size: clamp(2.25rem, 4.1vw, 3.75rem); line-height: 1.02; }
 /* Elder-friendly: the family world reads a step larger. */
 .nurseryLead { font-size: clamp(1.125rem, 1.4vw, 1.3125rem); color: var(--ink); max-width: 40ch; }
-.mobileStage { order: -1; height: clamp(380px, 56svh, 520px); align-self: start; }
-@media (min-width: 960px) { .mobileStage { order: 0; height: min(calc(100svh - 110px), 720px); } }
+/* A window onto the table: the family's own photograph under a soft arch, with the tree growing round it. */
+.nurseryWindow {
+  position: relative;
+  order: -1;
+  justify-self: center;
+  width: min(100%, 400px);
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border: 8px solid var(--paper);
+  border-radius: 999px 999px 28px 28px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 2px 6px color-mix(in oklab, var(--ink) 14%, transparent),
+    0 44px 80px -40px color-mix(in oklab, var(--ink) 60%, transparent);
+}
+/* Daylight from the upper left and a little shade at the sill, so the photo sits behind glass rather than on top. */
+.nurseryWindow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 22% 8%, color-mix(in oklab, var(--paper) 30%, transparent), transparent 60%),
+    linear-gradient(to top, color-mix(in oklab, var(--ink) 24%, transparent), transparent 40%);
+}
+.nurseryPhoto { object-fit: cover; }
+@media (min-width: 960px) { .nurseryWindow { order: 0; align-self: center; width: min(100%, 460px); } }
 
 /* ── Business: the venue plan ───────────────────────────────────────── */
 .venue { padding-block: clamp(16px, 3vw, 40px) clamp(48px, 6vw, 88px); }

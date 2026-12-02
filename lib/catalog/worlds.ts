@@ -80,7 +80,7 @@ export const WORLDS: readonly World[] = [
   {
     id: 'rsvp',
     path: '/rsvp',
-    label: 'RSVP-first',
+    label: 'RSVP & guest list',
     short: 'RSVP',
     tint: 'janur',
     cover: '/site/covers/reunion.webp',
@@ -88,6 +88,9 @@ export const WORLDS: readonly World[] = [
     blurb: 'When the question is who’s coming',
   },
 ] as const;
+
+/** What people browse by. RSVP comes with every invitation, so /rsvp is a feature page and stays out of occasion menus. */
+export const OCCASION_WORLDS: readonly World[] = WORLDS.filter((entry) => entry.id !== 'rsvp');
 
 export function world(id: WorldId): World {
   return WORLDS.find((entry) => entry.id === id)!;

@@ -36,12 +36,27 @@ test('B-015: each signed-in route group wraps its pages in AuthProvider, which k
   assert.match(provider, /<ClerkProvider appearance=\{clerkAppearance\} localization=\{clerkLocalization\(locale\)\}>/);
 });
 
+// Shared by more than one signed-in group, so they live in components/auth; the next test pins who may import them.
+const SIGNED_IN_SHARED = ['components/auth/auth-provider.tsx', 'components/auth/sign-out-button.tsx'];
+
 test('B-015: every Clerk client import lives inside a signed-in route group (nothing relies on a root provider)', () => {
   const offenders = [...sourceFiles('app'), ...sourceFiles('components')]
     .map((path) => relative(root, join(root, path)))
     .filter((path) => CLIENT_CLERK_IMPORT.test(source(path)))
-    .filter((path) => path !== 'components/auth/auth-provider.tsx' && !AUTH_GROUPS.some((group) => path.startsWith(`${group}/`)));
+    .filter((path) => !SIGNED_IN_SHARED.includes(path) && !AUTH_GROUPS.some((group) => path.startsWith(`${group}/`)));
   assert.deepEqual(offenders, []);
+});
+
+test('B-015: the shared Clerk components are imported only from signed-in route groups', () => {
+  const files = [...sourceFiles('app'), ...sourceFiles('components'), ...sourceFiles('lib')].map((path) => relative(root, join(root, path)));
+  for (const shared of SIGNED_IN_SHARED) {
+    const specifier = `'@/${shared.replace(/\.tsx$/, '')}'`;
+    const importers = files.filter((path) => path !== shared && source(path).includes(specifier));
+    assert.ok(importers.length > 0, `${shared} is used`);
+    for (const path of importers) {
+      assert.ok(AUTH_GROUPS.some((group) => path.startsWith(`${group}/`)), `${path} imports ${shared} outside a signed-in group`);
+    }
+  }
 });
 
 test('B-015: guest pages, the owner preview and the invitation renderer import nothing from Clerk', () => {

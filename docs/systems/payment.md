@@ -139,6 +139,18 @@ yang sama (`lib/invitation/theme-entitlement.ts`, vektor `contracts/vectors/cont
 PATCH `/api/invitations/{id}/detail` menjawab `403 THEME_NOT_ENTITLED` berisi path dan alasan saja, tanpa nilai yang
 tersimpan. Penolakan tidak menulis apa pun: config dan riwayat versi tetap.
 
+## Kunci desain template (owner brief, 2026-12-02)
+Host hanya mengubah isi yang disediakan template (teks, tanggal, foto). Tata letak, tipografi, warna dan gaya template terkunci:
+- `lib/invitation/design-lock.ts` — `LOCKED_DESIGN_PATHS` (`theme.familyId`, `theme.sectionOrder`, `theme.fontPairing`,
+  `theme.paletteId`, `settings.fontFamily`, `gallery.layout`) dan `designLockViolations(stored, patch)`.
+- `PATCH /api/invitations/[id]/detail` menjawab `422 DESIGN_LOCKED` (`details.paths`) sebelum `saveInvitationContent` menulis.
+  Nilai yang tidak dikirim tidak dibandingkan (merge menyimpan kunci yang tidak ada di patch).
+- Ganti tema (B-036) tetap boleh dan membawa palet milik template tujuan; palet lain bersama ganti tema tetap ditolak.
+- Editor menampilkan desain read-only (`editor-design-lock.tsx`); test: `tests/design-lock.test.ts`.
+- Restore versi (G-046) ikut kunci yang sama: facade `restoreInvitationVersion` (`lib/invitation/content.ts`) menjalankan
+  `keepStoredDesign` setelah `prepareRestoreWrite`, jadi template dan semua `RESTORE_KEEPS` diambil dari config sekarang
+  (writer TypeScript maupun Rust); kata, tanggal dan foto versi lama tetap kembali (worklog 2026-12-02-pass-3).
+
 ## Environment
 
 ```
