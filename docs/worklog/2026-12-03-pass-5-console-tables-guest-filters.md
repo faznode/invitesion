@@ -50,7 +50,7 @@ workspace guest list printed raw `CONFIRMED`/`PENDING` codes; neither guest list
 ## Verification
 - `pnpm exec tsc --noEmit -p .` → exit 0, no output (after every slice).
 - Targeted suites (b018, b024, b027 ×2, b031, b034, e036, p0-guest-features, g062-catalog-admin) → **86 / 86**; g062 ×2 → 17 / 17.
-- Full suite after the first slice → **918 / 919** (72 s). The one failure, B-019 "generation is flagged and best-effort", asserts that the
+- Full suite after the first slice → **918 / 919** (72 s), and again on the final code → **918 / 919** (78 s). The one failure, B-019 "generation is flagged and best-effort", asserts that the
   test database is unreachable; this sandbox has a live database, so the enqueue really succeeds (`actual: true`). It reads no file of
   this pass; environment-dependent, recorded, not changed.
 - Browser, fixture mode, viewport 836 × 835 (the owner's preview), admin seat and host `Sari` in separate sessions:
@@ -62,11 +62,13 @@ workspace guest list printed raw `CONFIRMED`/`PENDING` codes; neither guest list
   6. `/dashboard/invitations/1/guests`: Semua 26, Hadir 14, Mungkin 3, Tidak hadir 2, Menunggu 7; "Menunggu" → 7 rows, pills "Menunggu".
   7. Customer detail: Sari (`/customers/1`) 3 / 40 / Rp 597.000 "3 dari 4 pesanan lunas", guests 26 · 14 hadir and 14 · 9 hadir;
      owner link "Kopi Senja Studio" on Invitations → `/customers/4` (1 / 18 / Rp 299.000); `/customers/999999` → console 404.
+  8. 390 × 844: customer detail and Invitations (7 cards) with no horizontal overflow; detail figures two-up, row meta on one line.
 
 ## Commits
 - `3be884b` console invitations, customers, activity; guest-list search and RSVP filters.
 - `3b802e9` console templates filter; compact select for long option lists.
-- `6fbc602` this worklog; then the customer detail page and its cross-links, committed with this update.
+- `6fbc602` this worklog.
+- `287c9e9` customer detail page and its cross-links; `b7d3905` its phone layout; then this worklog's final numbers.
 
 ## Open (carried forward)
 - Owner dependencies, unchanged and deliberately untouched this pass: QRIS merchant string (`QRIS_STATIC_PAYLOAD`), Stripe keys, receipts.
