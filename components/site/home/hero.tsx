@@ -3,17 +3,32 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
+import { Ambient } from '@/components/ambient/ambient';
 import { InviteCard } from '@/components/site/invite-card';
 import { OccasionIcon, type OccasionGlyph } from '@/components/site/occasion-icon';
 import s from '@/components/site/site.module.css';
 import type { FanCard } from '@/components/three/scenes/occasion-fan';
 import { Stage } from '@/components/three/stage';
 import { useReducedMotion } from '@/components/three/use-stage';
+import type { DnaAmbient, DnaPalette } from '@/lib/catalog/dna';
 import h from './hero.module.css';
 
-export type HeroOccasion = { id: OccasionGlyph; label: string; short: string; path: string; register: string; mood: string; ground: string; count: number };
+export type HeroOccasion = {
+  id: OccasionGlyph;
+  label: string;
+  short: string;
+  path: string;
+  register: string;
+  mood: string;
+  count: number;
+  hero: DnaPalette['hero'];
+  ambient: DnaAmbient;
+};
 
-const AUTOPLAY_MS = 5200;
+/** Long enough for a world to grow in and be looked at before the next one takes the field. */
+const AUTOPLAY_MS = 7400;
+/** How long the outgoing world stays mounted while the incoming one fades in over it. */
+const CROSSFADE_MS = 1100;
 
 /** The still fan: the chosen invitation in front, its neighbours tilted behind. Shown before and instead of 3D. */
 function FanPoster({ cards, active }: { cards: FanCard[]; active: number }) {
@@ -37,15 +52,17 @@ function FanPoster({ cards, active }: { cards: FanCard[]; active: number }) {
 }
 
 /**
- * The homepage opens on the idea the whole site is built on: every occasion has its own character. Pick one and the
- * fan of invitations turns to it, and the first screen (header included) takes that occasion's ground. Left alone it
- * leafs through them by itself, slowly, and stops for good the moment the visitor chooses.
+ * The homepage opens on the idea the whole site is built on: every occasion has its own character. The first screen
+ * is one living field. Pick an occasion and the field takes its colour, the fan of invitations turns to it, and its
+ * world grows in from nothing behind the words: roses open for a wedding, balloons rise for a birthday, a family tree
+ * leafs out, ribbons unfurl for a launch, lanterns go up over a night market, paper planes carry the replies. Left
+ * alone it leafs through them by itself, slowly, and stops for good the moment the visitor chooses.
  */
 export function HomeHero({ cards, occasions, total }: { cards: FanCard[]; occasions: HeroOccasion[]; total: number }) {
-  const heroRef = useRef<HTMLElement>(null);
   const hovering = useRef(false);
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
+  const [layers, setLayers] = useState<number[]>([0]);
   const [playing, setPlaying] = useState(true);
   const [chosen, setChosen] = useState(false);
   const current = occasions[active];
@@ -60,21 +77,27 @@ export function HomeHero({ cards, occasions, total }: { cards: FanCard[]; occasi
     return () => window.clearInterval(timer);
   }, [autoplay, occasions.length]);
 
-  // The sticky header sits on the same ground as the hero while the page is at the top.
+  // The outgoing world stays a moment under the incoming one, then leaves; only these two are ever drawn.
   useEffect(() => {
-    heroRef.current?.closest<HTMLElement>('[data-site-shell]')?.style.setProperty('--top-ground', current.ground);
-  }, [current.ground]);
+    setLayers((shown) => (shown[shown.length - 1] === active ? shown : [shown[shown.length - 1], active]));
+    const timer = window.setTimeout(() => setLayers([active]), CROSSFADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active]);
 
   const choose = (index: number) => {
     setActive(index);
     setChosen(true);
   };
 
+  const field = {
+    '--field': current.hero.ground,
+    '--field-ink': current.hero.ink,
+    '--field-ink-2': current.hero.inkSoft,
+  } as React.CSSProperties;
+
   return (
     <section
-      ref={heroRef}
       className={h.hero}
-      style={{ '--hero-ground': current.ground } as React.CSSProperties}
       aria-labelledby="hero-title"
       onPointerEnter={() => {
         hovering.current = true;
@@ -83,75 +106,90 @@ export function HomeHero({ cards, occasions, total }: { cards: FanCard[]; occasi
         hovering.current = false;
       }}
     >
-      <div className={`${s.wrap} ${h.grid}`}>
-        <div className={h.copy}>
-          <h1 id="hero-title" className={h.title}>
-            Invitations with a sense of occasion.
-          </h1>
-          <p className={`${s.lead} ${h.lead}`}>Design it, send each guest their own link, watch the replies land.</p>
-          <div className={h.actions}>
-            <Link href="/sign-up" className={`${s.btn} ${s.btnLg}`}>
-              Start a free draft <ArrowRight aria-hidden="true" />
-            </Link>
-            <Link href="/templates" className={h.quiet}>
-              Browse all {total} designs
-            </Link>
-          </div>
-        </div>
+      <div className={h.field} style={field} data-dark={current.hero.dark}>
+        {layers.map((index) => {
+          const occasion = occasions[index];
+          return (
+            <div key={occasion.id} className={h.layer} data-on={index === active}>
+              <Ambient scene={occasion.ambient.scene} colors={occasion.ambient.colors} layout="split" seed={index + 3} />
+            </div>
+          );
+        })}
 
-        <div className={h.picker}>
-          <div className={h.pickerHead}>
-            <p id="occasion-picker" className={h.pickerLabel}>
-              Try an occasion
-            </p>
-            {reduced ? null : (
-              <button
-                type="button"
-                className={h.pause}
-                onClick={() => {
-                  if (autoplay) setPlaying(false);
-                  else {
-                    setChosen(false);
-                    setPlaying(true);
-                  }
-                }}
-                aria-label={autoplay ? 'Pause the preview' : 'Play the preview'}
-              >
-                {autoplay ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-              </button>
-            )}
+        <div className={h.grid}>
+          <div className={h.copy}>
+            <h1 id="hero-title" className={h.title}>
+              Invitations with a sense of occasion.
+            </h1>
+            <p className={`${s.lead} ${h.lead}`}>Design it, send each guest their own link, watch the replies land.</p>
+            <div className={h.actions}>
+              <Link href="/sign-up" className={`${s.btn} ${s.btnLg} ${h.primary}`}>
+                Start a free draft <ArrowRight aria-hidden="true" />
+              </Link>
+              <Link href="/templates" className={h.quiet}>
+                Browse all {total} designs
+              </Link>
+            </div>
           </div>
-          <ul className={h.options} aria-labelledby="occasion-picker">
-            {occasions.map((occasion, index) => (
-              <li key={occasion.id}>
-                <button type="button" className={h.option} aria-pressed={index === active} onClick={() => choose(index)}>
-                  <OccasionIcon glyph={occasion.id} size={20} />
-                  <span className={h.optionLabel}>{occasion.short}</span>
-                  <span className={h.optionRegister}>{occasion.register}</span>
+
+          <div className={h.picker}>
+            <div className={h.pickerHead}>
+              <p id="occasion-picker" className={h.pickerLabel}>
+                Try an occasion
+              </p>
+              {reduced ? null : (
+                <button
+                  type="button"
+                  className={h.pause}
+                  onClick={() => {
+                    if (autoplay) setPlaying(false);
+                    else {
+                      setChosen(false);
+                      setPlaying(true);
+                    }
+                  }}
+                  aria-label={autoplay ? 'Pause the preview' : 'Play the preview'}
+                >
+                  {autoplay ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className={`${h.stageCol} ${s.heroDrift}`}>
-          <Stage
-            scene="fan"
-            eager
-            interactive
-            className={h.stage}
-            props={{ cards, active, onSelect: choose }}
-            poster={<FanPoster cards={cards} active={active} />}
-          />
-          <div className={h.caption}>
-            <p className={`${s.note} ${h.mood}`}>{current.mood}</p>
-            <Link href={current.path} className={s.link}>
-              {current.label}, up close
-            </Link>
+              )}
+            </div>
+            <ul className={h.options} aria-labelledby="occasion-picker">
+              {occasions.map((occasion, index) => (
+                <li key={occasion.id}>
+                  <button
+                    type="button"
+                    className={h.option}
+                    aria-pressed={index === active}
+                    onClick={() => choose(index)}
+                    style={{ '--dot': occasion.hero.ground } as React.CSSProperties}
+                  >
+                    <OccasionIcon glyph={occasion.id} size={20} />
+                    <span className={h.optionLabel}>{occasion.short}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="sr-only" role="status">
-            {chosen ? `${current.label}. ${current.mood}` : ''}
-          </p>
+
+          <div className={`${h.stageCol} ${s.heroDrift}`}>
+            <Stage
+              scene="fan"
+              eager
+              interactive
+              className={h.stage}
+              props={{ cards, active, onSelect: choose }}
+              poster={<FanPoster cards={cards} active={active} />}
+            />
+            <div className={h.caption}>
+              <Link href={current.path} className={h.upClose}>
+                {current.label}, up close <ArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="sr-only" role="status">
+              {chosen ? `${current.label}. ${current.mood}` : ''}
+            </p>
+          </div>
         </div>
       </div>
     </section>

@@ -6,16 +6,17 @@
   top: 0;
   z-index: 50;
   background-color: var(--paper);
-  transition: transform 460ms var(--ease-out-soft), box-shadow 260ms ease, background-color 900ms var(--ease-out-soft);
+  /* Short enough that the bar's ink (which switches at once) and its ground never disagree for long. */
+  transition: transform 460ms var(--ease-out-soft), box-shadow 260ms ease, background-color 320ms ease;
 }
 /* At the top of a page whose first screen has its own ground (an occasion), the bar sits on that ground. */
 .header[data-scrolled='false'] { background-color: var(--top-ground, var(--paper)); }
 .header[data-scrolled='true'] { box-shadow: 0 18px 34px -30px color-mix(in oklab, var(--ink) 55%, transparent); }
 /*
- * Over a night field the bar inverts until the page scrolls: light ink, the mark included (its colour reads --ink), and
- * the action as a light pill. Scoped to the bar, so the occasions tray below keeps its paper surface.
+ * Over a dark hero field the bar inverts until the page scrolls: light ink, the mark included (its colour reads --ink),
+ * and the action as a light pill. Scoped to the bar, so the occasions tray below keeps its paper surface.
  */
-[data-top='night'] .header[data-scrolled='false'] .bar {
+[data-top='dark'] .header[data-scrolled='false'] .bar {
   --ink: var(--top-ink);
   --ink-2: var(--top-ink-2);
   --paper: var(--top-ground);
@@ -23,8 +24,8 @@
   --mist-2: color-mix(in oklab, var(--top-ink) 24%, transparent);
   color: var(--top-ink);
 }
-/* Light letters on the janur highlighter would not read; on the night bar the marker becomes an underline. */
-[data-top='night'] .header[data-scrolled='false'] .marker { height: 4px; bottom: 6px; }
+/* Light letters on the janur highlighter would not read; on the dark bar the marker becomes an underline. */
+[data-top='dark'] .header[data-scrolled='false'] .marker { height: 4px; bottom: 6px; }
 .header[data-hidden='true'] { transform: translateY(-100%); }
 
 .bar { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); min-height: 76px; }
@@ -160,7 +161,8 @@
   overflow: clip;
   transition: background-color 200ms ease;
 }
-.itemHead:hover { background: color-mix(in oklab, var(--paper) 45%, transparent); }
+/* The columns sit on each occasion's full-strength field, light or dark, so every wash is drawn in the column's own ink. */
+.itemHead:hover { background: color-mix(in oklab, var(--col-ink) 10%, transparent); }
 .itemHead:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .cats { display: flex; flex-direction: column; margin: 0; padding: 0 0 4px; list-style: none; }
 .cats a {
@@ -177,7 +179,7 @@
   text-decoration: none;
   transition: background-color 160ms ease;
 }
-.cats a:hover { background: color-mix(in oklab, var(--paper) 55%, transparent); }
+.cats a:hover { background: color-mix(in oklab, var(--col-ink) 12%, transparent); }
 .cats a:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .cats small { font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 /* A sample card tucked into the tile's bottom corner like a card in a pocket; it slides up when the tile is pointed at. */
@@ -202,7 +204,7 @@
   align-self: flex-start;
   padding: 7px 11px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--paper) 72%, transparent);
+  background: color-mix(in oklab, var(--col-ink) 14%, transparent);
   font-size: 0.8125rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;

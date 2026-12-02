@@ -31,9 +31,12 @@ const initials = (name: string) =>
 
 /**
  * The business world opens on the organiser's view: the room from above, every seat lighting up as a guest checks in,
- * front rows first, in step with the arrivals beside it. Exact, on the grid, no bounce.
+ * front rows first, in step with the arrivals beside it. Exact, on the grid, no bounce. The field is cobalt, with
+ * satin ribbons turning over behind it like the one cut on launch night.
+ *
+ * `living` is the world's scene, rendered by the page so the DNA registry stays out of this client bundle.
  */
-export function BusinessHero({ count, checkInLabel }: { count: number; checkInLabel: string | null }) {
+export function BusinessHero({ count, checkInLabel, living }: { count: number; checkInLabel: string | null; living: React.ReactNode }) {
   const [arrived, setArrived] = useState(START);
   const [rows, setRows] = useState(() => GUESTS.slice(0, 3).map((guest, index) => ({ guest, time: `18:${String(52 - index * 3).padStart(2, '0')}`, id: index })));
 
@@ -54,18 +57,19 @@ export function BusinessHero({ count, checkInLabel }: { count: number; checkInLa
   }, []);
 
   return (
-    <section className={x.venue} aria-labelledby="world-title">
-      <div className={`${s.wrap} ${x.venueGrid}`}>
+    <section className={`${x.living} ${x.venue}`} aria-labelledby="world-title">
+      {living}
+      <div className={`${s.wrap} ${x.inner} ${x.venueGrid}`}>
         <div className={x.venueText}>
           <h1 id="world-title" className={`${s.h1} ${x.venueTitle}`}>
             Launch nights to boardrooms.
           </h1>
           <p className={`${s.lead} ${x.venueLead}`}>A programme, your own registration questions and a live list of who’s in the room.</p>
           <div className={x.actions}>
-            <Link href="#designs" className={`${s.btn} ${s.btnLg}`}>
+            <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
               Compare {count} designs <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href="/sign-up?event=business" className={s.btnQuiet}>
+            <Link href="/sign-up?event=business" className={`${s.btnQuiet} ${x.fieldQuiet}`}>
               Set up your event
             </Link>
           </div>
@@ -85,7 +89,7 @@ export function BusinessHero({ count, checkInLabel }: { count: number; checkInLa
           </dl>
         </div>
 
-        <div className={x.venuePanel} data-ui="">
+        <div className={`${x.venuePanel} ${x.paper}`} data-ui="">
           <div className={x.venueHead}>
             <span>
               <b>Kopi Senja launch night</b>

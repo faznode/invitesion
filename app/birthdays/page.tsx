@@ -5,6 +5,7 @@ import { PartyMaker } from '@/components/worlds/birthdays/party-maker';
 import { BirthdayDetails } from '@/components/worlds/birthdays/stories';
 import { birthdaysType } from '@/components/worlds/birthdays/type';
 import { WorldCta } from '@/components/worlds/shared/story';
+import { WorldAmbient } from '@/components/worlds/shared/world-ambient';
 import { WorldCatalog } from '@/components/worlds/shared/world-catalog';
 import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
@@ -25,7 +26,7 @@ export default async function BirthdaysPage({ searchParams }: Query) {
   return (
     <SiteShell world="birthdays">
       <WorldFrame world="birthdays" fontClass={birthdaysType.variable}>
-        <BirthdaysHero count={items.length} />
+        <BirthdaysHero count={items.length} living={<WorldAmbient world="birthdays" layout="split" variant="no-bunches" />} />
         <PartyMaker />
         <WorldCatalog
           title="Pick the party"

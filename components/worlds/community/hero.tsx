@@ -5,6 +5,7 @@ import s from '@/components/site/site.module.css';
 import { Stage } from '@/components/three/stage';
 import v from '../shared/worlds.module.css';
 import x from '../shared/heroes.module.css';
+import { WorldAmbient } from '../shared/world-ambient';
 
 const BULBS = 22;
 
@@ -24,14 +25,16 @@ function StillLights() {
 }
 
 /**
- * The community world happens after dark: a dusk field, festoon lights and bunting strung across the top, a poster
- * pinned up and ticket stubs swinging beside it. The bulbs come on one after another as the page opens.
+ * The community world happens after dark: a deep teal evening, festoon lights strung across the top, sky lanterns
+ * rising behind the words, fireworks opening over the far side, a poster pinned up and ticket stubs swinging beside it.
+ * The bulbs come on one after another as the page opens; a tap on the empty sky sends a firework up.
  */
 export function CommunityHero({ count }: { count: number }) {
   return (
-    <section className={x.night} aria-labelledby="world-title">
+    <section className={`${x.living} ${x.night}`} aria-labelledby="world-title">
+      <WorldAmbient world="community-entertainment" layout="split" variant="no-lights" />
       <Stage scene="festoon" eager className={`${x.festoonStage} ${s.heroDrift}`} poster={<StillLights />} />
-      <div className={`${s.wrap} ${x.nightGrid}`}>
+      <div className={`${s.wrap} ${x.inner} ${x.nightGrid}`}>
         <div className={x.nightText}>
           <h1 id="world-title" className={`${s.h1} ${x.nightTitle}`}>
             Fill the hall, the street.
@@ -41,12 +44,12 @@ export function CommunityHero({ count }: { count: number }) {
             <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.nightBtn}`}>
               See all {count} on the poster wall <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href="/sign-up?event=community" className={`${s.btnQuiet} ${x.nightQuiet}`}>
+            <Link href="/sign-up?event=community" className={`${s.btnQuiet} ${x.fieldQuiet}`}>
               Start a free page
             </Link>
           </div>
         </div>
-        <div className={v.wall}>
+        <div className={`${v.wall} ${x.paper}`}>
           <div className={v.posterBig}>
             <Image src="/site/covers/festival.webp" alt="String lights over a neighbourhood festival street" fill sizes="340px" className="object-cover" priority />
             <div className={v.posterBigSheet}>

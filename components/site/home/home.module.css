@@ -88,17 +88,20 @@
 .field { padding: 12px 14px; border-radius: 16px; background: var(--mist); font-size: 0.9375rem; color: var(--ink); }
 
 /* ── Capabilities as a menu ──────────────────────────────────────────── */
-.menuField { padding: clamp(72px, 9vw, 132px) var(--gutter); }
+.menuField { padding: clamp(48px, 6vw, 96px) var(--gutter); }
+/* A wide menu card: guests on the left page, hosts on the right, so the whole kit reads at a glance. */
 .menuSheet {
   position: relative;
-  max-width: 640px;
+  max-width: 1000px;
   margin-inline: auto;
-  padding: clamp(56px, 6vw, 80px) clamp(22px, 4vw, 56px);
+  padding: clamp(48px, 5vw, 72px) clamp(22px, 4vw, 64px);
   background: var(--paper);
 }
 .menuSheet h2 { text-align: center; }
 .menuSheetLead { text-align: center; margin: 18px auto 0; }
-.menuGroup { margin-top: 44px; }
+.menuGroups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 72px); }
+@media (min-width: 860px) { .menuGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.menuGroup { margin-top: 40px; }
 .menuGroup h3 { margin: 0 0 18px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .menuItems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
 .menuRow { display: flex; align-items: baseline; gap: 10px; }

@@ -10,25 +10,30 @@ import { Stage } from '@/components/three/stage';
 import x from '../shared/heroes.module.css';
 
 /**
- * The birthday world is a party poster: the loudest type on the site, and a bunch of balloons tied to the invitation.
- * Tap a balloon (or the button, from the keyboard) and it pops into confetti; a new one floats up a moment later.
+ * The birthday world is a party poster on a tangerine table: the loudest type on the site, a bunch of balloons tied to
+ * the invitation, streamers unrolling from the top and confetti in the air. Tap a balloon (or the button, from the
+ * keyboard) and it pops; tap the empty field and a party popper goes off there.
+ *
+ * `living` is the world's scene, rendered by the page (a server component) so the DNA registry stays out of this
+ * client bundle.
  */
-export function BirthdaysHero({ count }: { count: number }) {
+export function BirthdaysHero({ count, living }: { count: number; living: React.ReactNode }) {
   const [signal, setSignal] = useState(0);
   const [popped, setPopped] = useState(0);
   return (
-    <section className={x.party} aria-labelledby="world-title">
-      <div className={`${s.wrap} ${x.partyGrid}`}>
+    <section className={`${x.living} ${x.party}`} aria-labelledby="world-title">
+      {living}
+      <div className={`${s.wrap} ${x.inner} ${x.partyGrid}`}>
         <div className={x.partyText}>
           <h1 id="world-title" className={`${s.h1} ${x.partyTitle}`}>
             Parties with a headcount.
           </h1>
           <p className={`${s.lead} ${x.partyLead}`}>The time, the address and who’s coming, from first candles to seventeen.</p>
           <div className={x.actions}>
-            <Link href="#designs" className={`${s.btn} ${s.btnLg}`}>
+            <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
               See {count} party designs <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href="/sign-up?event=birthday" className={s.btnQuiet}>
+            <Link href="/sign-up?event=birthday" className={`${s.btnQuiet} ${x.fieldQuiet}`}>
               Make one now
             </Link>
           </div>
@@ -46,7 +51,7 @@ export function BirthdaysHero({ count }: { count: number }) {
           <InviteCard
             priority
             sizes="240px"
-            className={x.partyCard}
+            className={`${x.partyCard} ${x.paper}`}
             data={{ photo: '/site/covers/birthday.webp', photoAlt: 'A pastel birthday cake with lit candles', eyebrow: 'You’re invited', names: 'Raka turns 7', date: 'Sunday 14 March, 3 pm', place: 'Surabaya' }}
           />
           <button type="button" className={`${s.chip} ${x.popBtn}`} onClick={() => setSignal((n) => n + 1)}>

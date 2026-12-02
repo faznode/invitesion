@@ -158,28 +158,30 @@ export function CapabilitiesMenu() {
             What’s in the envelope
           </h2>
           <p className={`${s.lead} ${m.menuSheetLead}`}>The same kit for a wedding of four hundred and a birthday of fourteen.</p>
-          {MENU.map((group, groupIndex) => (
-            <div key={group.group} className={m.menuGroup}>
-              <h3>{group.group}</h3>
-              <ul className={m.menuItems}>
-                {group.items.map((item, index) => {
-                  const status = claimStatus(item.needs);
-                  return (
-                    <li key={item.name} {...reveal(groupIndex * 2 + index * 0.5)}>
-                      <div className={m.menuRow}>
-                        <span className={m.menuName}>{item.name}</span>
-                        <span className={m.leader} aria-hidden="true" />
-                        <span className={m.menuValue} data-status={status}>
-                          {STATUS_TEXT[status]}
-                        </span>
-                      </div>
-                      <p className={m.menuDesc}>{item.desc}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          <div className={m.menuGroups}>
+            {MENU.map((group, groupIndex) => (
+              <div key={group.group} className={m.menuGroup}>
+                <h3>{group.group}</h3>
+                <ul className={m.menuItems}>
+                  {group.items.map((item, index) => {
+                    const status = claimStatus(item.needs);
+                    return (
+                      <li key={item.name} {...reveal(groupIndex * 2 + index * 0.5)}>
+                        <div className={m.menuRow}>
+                          <span className={m.menuName}>{item.name}</span>
+                          <span className={m.leader} aria-hidden="true" />
+                          <span className={m.menuValue} data-status={status}>
+                            {STATUS_TEXT[status]}
+                          </span>
+                        </div>
+                        <p className={m.menuDesc}>{item.desc}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

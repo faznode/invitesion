@@ -100,12 +100,15 @@
   --janur: #f0b91f;
   --janur-ink: #6f5300;
 
-  /* One tint family, one per world, all at the same lightness. */
-  --blush: #fbe6ea;
-  --butter: #fcefc4;
-  --mint: #dcefe2;
-  --sky: #dfeaf6;
-  --peach: #fde4d3;
+  /*
+   * One tint family, all at the same lightness: strong enough to read as colour beside the paper (the 2026-12 living
+   * pass deepened it from near-white), light enough that ink and the reply colours stay at AA on every one of them.
+   */
+  --blush: #f8d3dc;
+  --butter: #fde39a;
+  --mint: #c9ead4;
+  --sky: #cadff5;
+  --peach: #fdd3b8;
 
   /* Reply states. Always paired with a word, never colour alone. */
   --yes: #1d6b45;

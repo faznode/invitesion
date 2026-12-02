@@ -23,8 +23,11 @@ const START = [
 /**
  * The RSVP world is a desk: the reply card on the left, the host's list on the right, and a rubber stamp between them.
  * Send the reply and the stamp comes down on the card in the answer's colour, the same colour the host's list shows.
+ * The desk is marigold, and replies are in the air over it: paper planes looping, envelopes opening, stamps landing.
+ *
+ * `living` is the world's scene, rendered by the page so the DNA registry stays out of this client bundle.
  */
-export function RsvpHero({ count }: { count: number }) {
+export function RsvpHero({ count, living }: { count: number; living: React.ReactNode }) {
   const id = useId();
   const [name, setName] = useState('Dewi Lestari');
   const [answer, setAnswer] = useState<Answer>('yes');
@@ -53,22 +56,23 @@ export function RsvpHero({ count }: { count: number }) {
   };
 
   return (
-    <section className={x.desk} aria-labelledby="world-title">
-      <div className={s.wrap}>
+    <section className={`${x.living} ${x.desk}`} aria-labelledby="world-title">
+      {living}
+      <div className={`${s.wrap} ${x.inner}`}>
         <div className={x.deskHead}>
           <h1 id="world-title" className={`${s.h1} ${x.deskTitle}`}>
             When the question is who’s coming.
           </h1>
           <div className={x.deskAside}>
             <p className={s.lead}>Designs that lead with the reply card, for reunions, mixers, brunches and workshops.</p>
-            <Link href="#designs" className={`${s.btn} ${s.btnLg}`}>
+            <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
               See {count} reply-first designs <ArrowRight aria-hidden="true" />
             </Link>
           </div>
         </div>
 
         <div className={x.deskGrid}>
-          <form className={v.replyForm} onSubmit={submit} noValidate aria-labelledby={`${id}-title`}>
+          <form className={`${v.replyForm} ${x.paper}`} onSubmit={submit} noValidate aria-labelledby={`${id}-title`}>
             <p className={v.replyKicker}>Ten years on, class of 2012</p>
             <h2 id={`${id}-title`} className={s.h3}>
               Kindly reply by Saturday 20 November
@@ -161,7 +165,7 @@ export function RsvpHero({ count }: { count: number }) {
               props={stamp}
               poster={<Image src="/site/stickers/calendar.webp" alt="" width={200} height={200} className={x.posterImage} />}
             />
-            <div className={v.guestPanel} data-ui="">
+            <div className={`${v.guestPanel} ${x.paper}`} data-ui="">
               <p className="m-0 text-[0.9375rem] font-semibold">What the host sees</p>
               <div className={v.tallies}>
                 <span className={v.tally}>

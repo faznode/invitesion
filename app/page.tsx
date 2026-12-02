@@ -43,12 +43,13 @@ export default async function HomePage() {
     path,
     register: REGISTER_LABEL[dna.register],
     mood: dna.mood,
-    ground: dna.palette.ground,
     count,
+    hero: dna.palette.hero,
+    ambient: dna.ambient,
   }));
 
   return (
-    <SiteShell ground={occasions[0].ground}>
+    <SiteShell>
       <div className={occasionFaces}>
         <HomeHero cards={cards} occasions={occasions} total={discoverableTemplates.length} />
         <OccasionIndex entries={entries} />

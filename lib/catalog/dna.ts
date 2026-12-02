@@ -34,7 +34,10 @@ export const REGISTER_LABEL: Record<Register, string> = {
 /**
  * The page's colours. `ink` and `inkSoft` are text colours and must read at 4.5:1 on both `ground` and `field`;
  * `accent` is for objects, highlights and fills, never for running text; `onAccent` is the text set on an accent fill.
- * `night` is an optional dark field (an evening hero) with its own text colour.
+ *
+ * `hero` is the occasion at full strength: the field of its first screen, its homepage tile and its closing band, rich
+ * enough to read as a colour rather than a tint, with text colours of its own. A `dark` hero takes light ink, and so
+ * does the header while it sits on that field.
  */
 export type DnaPalette = {
   ground: string;
@@ -43,10 +46,17 @@ export type DnaPalette = {
   inkSoft: string;
   accent: string;
   onAccent: string;
-  night?: { ground: string; ink: string; inkSoft: string };
+  hero: { ground: string; ink: string; inkSoft: string; dark: boolean };
   /** Colours the world's 3D object is made of, in the order its scene uses them. */
   objects: readonly string[];
 };
+
+/**
+ * The living layer behind a world's first screen (`components/ambient/`): a procedural scene drawn in code, one per
+ * world, never shared. `colors` are in the order the scene documents (see each painter's header).
+ */
+export type AmbientScene = 'bloom' | 'party' | 'grove' | 'ribbons' | 'lanterns' | 'planes';
+export type DnaAmbient = { scene: AmbientScene; colors: readonly string[] };
 
 /** Corner and edge language, mapped to radius tokens by the world frame (`frame.module.css`). */
 export type DnaShape = 'arch' | 'bubble' | 'pebble' | 'square' | 'ticket' | 'card';
@@ -65,6 +75,7 @@ export type WorldDna = {
   /** One sentence about the feel, the way a person would describe it. Used by menus and the homepage index. */
   mood: string;
   palette: DnaPalette;
+  ambient: DnaAmbient;
   shape: DnaShape;
   tempo: DnaTempo;
   motif: DnaMotif;
@@ -77,15 +88,19 @@ export const WORLD_DNA = {
   weddings: {
     register: 'ceremonial',
     mood: 'Quiet, symmetrical and a little formal, like a card you keep in a drawer for years.',
+    // Merah marun and melati: the wine of a Javanese pelaminan, jasmine strings, blush roses and a little gold.
     palette: {
-      ground: '#f8f1ee',
-      field: '#efe1dc',
-      ink: '#2a1a1f',
-      inkSoft: '#5e4a50',
-      accent: '#b48a4e',
-      onAccent: '#2a1a1f',
+      ground: '#f8e7e0',
+      field: '#f0d3c8',
+      ink: '#2c1118',
+      inkSoft: '#5f3a42',
+      accent: '#d4a24c',
+      onAccent: '#2c1118',
+      hero: { ground: '#5a1b2d', ink: '#fff3ea', inkSoft: '#f0cfc4', dark: true },
       objects: ['#e2b872', '#e8b4a0', '#f6f1ea'],
     },
+    // blush, rose, ivory, wine, gold, leaf, deep leaf, jasmine
+    ambient: { scene: 'bloom', colors: ['#f6bcb3', '#e46f88', '#fff3e8', '#b8324f', '#e9c06a', '#8fae7e', '#4f7049', '#fffaf3'] },
     shape: 'arch',
     tempo: 'slow',
     motif: 'rings',
@@ -95,15 +110,19 @@ export const WORLD_DNA = {
   birthdays: {
     register: 'festive',
     mood: 'Loud colour, round letters and something to pop on the way in.',
+    // A tangerine party table, with balloons in every colour that is not the table.
     palette: {
-      ground: '#ffe8db',
-      field: '#ffd5bf',
-      ink: '#2b1408',
-      inkSoft: '#6b3a22',
-      accent: '#ff5b3a',
-      onAccent: '#2b1408',
-      objects: ['#ff5b3a', '#ffc53d', '#5cc9a0', '#6ba8ff', '#ff8fb1'],
+      ground: '#ffe4d4',
+      field: '#ffcfb5',
+      ink: '#2a1006',
+      inkSoft: '#6a3016',
+      accent: '#ff5b36',
+      onAccent: '#2a1006',
+      hero: { ground: '#ff7a4d', ink: '#2a1006', inkSoft: '#4a1f0d', dark: false },
+      objects: ['#ffd23f', '#2ec4a6', '#5aa9ff', '#ff9ec4', '#fff6ea'],
     },
+    // sunshine, teal, sky, bubblegum, cream, navy
+    ambient: { scene: 'party', colors: ['#ffd23f', '#2ec4a6', '#5aa9ff', '#ff9ec4', '#fff6ea', '#1f2f7a'] },
     shape: 'bubble',
     tempo: 'bouncy',
     motif: 'balloons',
@@ -113,15 +132,19 @@ export const WORLD_DNA = {
   'family-private': {
     register: 'tender',
     mood: 'Soft, unhurried and easy for every generation at the table to read.',
+    // A garden in the morning: sage, new leaves, peach blossom, a butterfly or two.
     palette: {
-      ground: '#eef3ec',
-      field: '#dde8dc',
-      ink: '#1d2a22',
-      inkSoft: '#4b5b50',
-      accent: '#c9826b',
-      onAccent: '#1d2a22',
+      ground: '#eaf2e2',
+      field: '#d5e5c9',
+      ink: '#16261b',
+      inkSoft: '#43574a',
+      accent: '#d9805f',
+      onAccent: '#16261b',
+      hero: { ground: '#b7cfa9', ink: '#16261b', inkSoft: '#33493a', dark: false },
       objects: ['#f3d58a', '#c9826b', '#ffffff', '#e8a8a0', '#2b3a31'],
     },
+    // deep leaf, leaf, young leaf, branch, cream blossom, peach blossom, butter
+    ambient: { scene: 'grove', colors: ['#3f6b47', '#5f8f5e', '#8fb67f', '#6e5a43', '#fff6ec', '#f4a587', '#f6d27a'] },
     shape: 'pebble',
     tempo: 'calm',
     motif: 'mobile',
@@ -131,15 +154,19 @@ export const WORLD_DNA = {
   'business-organizations': {
     register: 'professional',
     mood: 'Exact, on the grid and always clear about who is in the room.',
+    // Cobalt and satin: the ribbon at a launch, the lanyard at a summit.
     palette: {
-      ground: '#f2f4f7',
-      field: '#e3e8ef',
-      ink: '#0d1726',
-      inkSoft: '#3f4b5c',
-      accent: '#1f5bd8',
+      ground: '#e8eefc',
+      field: '#d3def8',
+      ink: '#0b1630',
+      inkSoft: '#3a4a68',
+      accent: '#1d3fb0',
       onAccent: '#ffffff',
+      hero: { ground: '#1d3fb0', ink: '#f4f6ff', inkSoft: '#c9d4fb', dark: true },
       objects: ['#1f5bd8', '#cfd7e3', '#0d1726', '#ffffff'],
     },
+    // satin white, gold, sky, navy, sparkle
+    ambient: { scene: 'ribbons', colors: ['#f5f7ff', '#f2c14e', '#8fb0ff', '#0e2370', '#ffffff'] },
     shape: 'square',
     tempo: 'crisp',
     motif: 'seats',
@@ -149,16 +176,19 @@ export const WORLD_DNA = {
   'community-entertainment': {
     register: 'communal',
     mood: 'Poster-loud, lit up after dark and made to be passed around.',
+    // Pasar malam: a deep teal evening, warm bulbs, lanterns going up and the poster paper under them.
     palette: {
-      ground: '#fff4da',
-      field: '#fce5ab',
+      ground: '#fbefd9',
+      field: '#f6dfae',
       ink: '#1c1a14',
       inkSoft: '#4f4733',
-      accent: '#f0b91f',
+      accent: '#f2b822',
       onAccent: '#1c1a14',
-      night: { ground: '#18203a', ink: '#fff4da', inkSoft: '#d9d2bd' },
+      hero: { ground: '#0f3540', ink: '#fff1d6', inkSoft: '#d8cfb7', dark: true },
       objects: ['#ffd36b', '#ff6b4a', '#f0b91f', '#4fb8a8', '#f4f1e8'],
     },
+    // bulb, ember, coral, teal, starlight, janur
+    ambient: { scene: 'lanterns', colors: ['#ffcf6b', '#ff8a4c', '#ff6b4a', '#4fd1c5', '#fff4da', '#f2b822'] },
     shape: 'ticket',
     tempo: 'lively',
     motif: 'festoon',
@@ -168,15 +198,19 @@ export const WORLD_DNA = {
   rsvp: {
     register: 'practical',
     mood: 'One question, asked nicely and answered in a single tap.',
+    // A marigold desk: cream envelopes, paper planes and the green of a yes.
     palette: {
-      ground: '#fafaf5',
-      field: '#efede3',
-      ink: '#17161b',
-      inkSoft: '#4a4751',
+      ground: '#fff8e3',
+      field: '#fdeab0',
+      ink: '#1b1710',
+      inkSoft: '#4d4536',
       accent: '#1d6b45',
       onAccent: '#ffffff',
+      hero: { ground: '#ffc83a', ink: '#1b1710', inkSoft: '#4a3d1c', dark: false },
       objects: ['#8b5e3c', '#2b2930', '#fafaf5', '#1d6b45', '#835c00', '#a5281b'],
     },
+    // paper, paper shade, ink, yes, no, maybe
+    ambient: { scene: 'planes', colors: ['#fffdf6', '#efe4c8', '#1b1710', '#1d6b45', '#a5281b', '#835c00'] },
     shape: 'card',
     tempo: 'snappy',
     motif: 'stamp',
@@ -261,13 +295,26 @@ export function dnaStyle(dna: WorldDna): Record<`--${string}`, string> {
     '--line': mix(palette.field, palette.ink, 0.12),
     '--ink': palette.ink,
     '--ink-2': palette.inkSoft,
+    // Kept under their own names so a card printed on the hero field can take the page's ink back.
+    '--world-ink': palette.ink,
+    '--world-ink-2': palette.inkSoft,
     '--world-accent': palette.accent,
     '--world-on-accent': palette.onAccent,
     '--world-ground': palette.ground,
     '--world-field': palette.field,
-    ...(palette.night
-      ? { '--world-night': palette.night.ground, '--world-night-ink': palette.night.ink, '--world-night-ink-2': palette.night.inkSoft }
-      : {}),
+    '--world-hero': palette.hero.ground,
+    '--world-hero-ink': palette.hero.ink,
+    '--world-hero-ink-2': palette.hero.inkSoft,
+  };
+}
+
+/** The hero field as the tokens a section painted on it reads: its ground, and its inks as the section's own. */
+export function heroStyle(dna: WorldDna): Record<`--${string}`, string> {
+  const { hero } = dna.palette;
+  return {
+    '--field': hero.ground,
+    '--field-ink': hero.ink,
+    '--field-ink-2': hero.inkSoft,
   };
 }
 
