@@ -25,6 +25,31 @@ function field(config: unknown, path: string): unknown {
 
 const isUnset = (value: unknown) => value === undefined || value === null || value === '';
 
+/** What a version restore (G-046) keeps from the stored config: the template itself and every locked design field. */
+export const RESTORE_KEEPS = ['theme.templateId', ...LOCKED_DESIGN_PATHS] as const;
+
+/**
+ * A restore brings back the host's words, dates and photos, never an older look: each kept path takes the stored value,
+ * and a path the stored config leaves unset is cleared from the restored one. Everything else in a section is restored.
+ */
+export function keepStoredDesign(stored: unknown, restored: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...restored };
+  for (const path of RESTORE_KEEPS) {
+    const [section, key] = path.split('.');
+    const value = field(stored, path);
+    const current = result[section];
+    const next = current && typeof current === 'object' && !Array.isArray(current) ? { ...(current as Record<string, unknown>) } : {};
+    if (value === undefined) {
+      if (!(key in next)) continue;
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
+    result[section] = next;
+  }
+  return result;
+}
+
 export function templatePaletteId(templateId: number): string | undefined {
   return invitationTemplates.find((template) => template.id === templateId)?.paletteId;
 }

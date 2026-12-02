@@ -35,6 +35,8 @@
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
 - `docs/worklog/2026-12-01-ui-rebuild-foundation.md` — UI rebuild session 1 (English): fixture-mode proxy, catalog discovery groups and URL filters, new site design system, rebuilt homepage; open gates and next action
 - `docs/worklog/2026-12-02-design-pass-2.md` — design pass 2 (English): issued-invitation styles restored after the import, fixture pool fix, legacy public pages moved onto the site system, Syukuran leaks, English canonical routes
+- `docs/worklog/2026-12-02-pass-3-recovery-and-gates.md` — pass 3 (English): pass-2 work restored after a sandbox reset, the four contract failures fixed (fixture seed on the creation rule, B-015, B-018, roster guard), design lock extended to version restore, typecheck + full suite + build green
+- `docs/worklog/2026-12-02-site-and-dashboards-pass-2.md` — site and dashboards pass 2 (English): RSVP folded into features, calmer Occasions tray, Family window hero, testimonial postcards (placeholders), 404s for site, workspace and console, rebuilt customer and admin overviews; PARTIAL
 - `docs/worklog/2026-12-02-dashboards-pass-1.md` — dashboards pass 1 (English): template design lock in the editor and save handler (422 DESIGN_LOCKED), console Activity menu and grouped navigation, sections lit on detail pages; PARTIAL with next actions
 - `docs/worklog/2026-07-26-bug-audit-and-public-renderer.md` — audit bug admin+customer, jalur create invitation, renderer publik `/i/`, + OPEN ITEMS harga & event-blueprint
 - `docs/worklog/2026-07-27-audit-build-repair-and-publish-path.md` — compile blocker (`lib/storage/uploads` hilang), `AUTH_SECRET` tanpa validasi, XSS upload SVG, jalur publish/unpublish

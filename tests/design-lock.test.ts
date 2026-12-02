@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { designLockViolations, LOCKED_DESIGN_PATHS, templatePaletteId } from '../lib/invitation/design-lock';
+import { designLockViolations, keepStoredDesign, LOCKED_DESIGN_PATHS, RESTORE_KEEPS, templatePaletteId } from '../lib/invitation/design-lock';
 import { invitationTemplates } from '../lib/invitation/templates';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
@@ -49,4 +49,25 @@ test('the save handler refuses a locked change before it writes, and the editor 
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.doesNotMatch(editor, /<PaletteChoice|<LayoutChoices|familyId:x\|\|undefined/);
   assert.match(editor, /<DesignLockNote /);
+});
+
+test('Design lock: a version restore keeps today\u2019s template and design and brings back everything else', () => {
+  const at = (config: unknown, path: string) =>
+    path.split('.').reduce<unknown>((value, key) => (value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined), config);
+  const version = {
+    theme: { templateId: current.id + 1000, paletteId: 'rose', familyId: 'gapura', fontPairing: 'sans', sectionOrder: 'events-first', cover: { headline: 'Old headline' } },
+    settings: { title: 'Old title', fontFamily: 'Inter' },
+    gallery: { layout: 'masonry', photos: ['old.jpg'] },
+  };
+  const restored = keepStoredDesign(stored, version);
+  for (const path of RESTORE_KEEPS) assert.deepEqual(at(restored, path), at(stored, path), path);
+  assert.equal(at(restored, 'theme.cover.headline'), 'Old headline');
+  assert.equal(at(restored, 'settings.title'), 'Old title');
+  assert.deepEqual(at(restored, 'gallery.photos'), ['old.jpg']);
+
+  assert.deepEqual(keepStoredDesign({ theme: { templateId: 1 } }, { theme: { templateId: 2, paletteId: 'rose' } }), { theme: { templateId: 1 } });
+  assert.deepEqual(keepStoredDesign({}, { couple: { bride: 'Sari' } }), { couple: { bride: 'Sari' } }, 'no section is invented');
+
+  const facade = source('lib/invitation/content.ts');
+  assert.match(facade, /prepareRestoreWrite\(state\.config, row\.config\)[\s\S]*config = keepStoredDesign\(state\.config, config\)[\s\S]*writeContent\(caller/);
 });

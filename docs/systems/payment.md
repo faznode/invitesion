@@ -147,7 +147,9 @@ Host hanya mengubah isi yang disediakan template (teks, tanggal, foto). Tata let
   Nilai yang tidak dikirim tidak dibandingkan (merge menyimpan kunci yang tidak ada di patch).
 - Ganti tema (B-036) tetap boleh dan membawa palet milik template tujuan; palet lain bersama ganti tema tetap ditolak.
 - Editor menampilkan desain read-only (`editor-design-lock.tsx`); test: `tests/design-lock.test.ts`.
-- Belum: restore versi masih bisa mengembalikan palet/font sebelum kunci (worklog 2026-12-02-dashboards-pass-1).
+- Restore versi (G-046) ikut kunci yang sama: facade `restoreInvitationVersion` (`lib/invitation/content.ts`) menjalankan
+  `keepStoredDesign` setelah `prepareRestoreWrite`, jadi template dan semua `RESTORE_KEEPS` diambil dari config sekarang
+  (writer TypeScript maupun Rust); kata, tanggal dan foto versi lama tetap kembali (worklog 2026-12-02-pass-3).
 
 ## Environment
 
