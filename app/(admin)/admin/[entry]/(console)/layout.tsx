@@ -1,5 +1,6 @@
 import { getUser } from '@/lib/db/queries';
 import { assertAuthorizedAdmin, assertPrivateAdminEntry } from '@/lib/auth/admin-access';
+import { isFixtureMode } from '@/lib/dev/fixture-mode';
 import { AdminShell } from './admin-shell';
 import { getLocale } from '@/lib/locale-server';
 
@@ -14,5 +15,9 @@ export default async function AdminLayout({ children, params }: { children: Reac
   // configured private path first; a mismatch 404s before we get here.
   assertPrivateAdminEntry(entry);
   assertAuthorizedAdmin(await getUser());
-  return <AdminShell entry={entry} locale={await getLocale()}>{children}</AdminShell>;
+  return (
+    <AdminShell entry={entry} locale={await getLocale()} fixture={isFixtureMode()}>
+      {children}
+    </AdminShell>
+  );
 }

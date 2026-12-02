@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { Wordmark } from '@/components/brand/wordmark';
-import { useModalDrawer } from '@/components/dashboard/use-modal-drawer';
+import { useModalDrawer } from '@/hooks/use-modal-drawer';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Briefcase, FileText, LayoutDashboard, LogOut, Mail, Menu, Palette, ReceiptText, UserRound, Users, X, type LucideIcon } from 'lucide-react';
-import { useClerk } from '@clerk/nextjs';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import type { Locale } from '@/lib/i18n';
 
 
@@ -18,12 +18,13 @@ type CustomerShellProps = {
   receiptsEnabled?: boolean;
   /** G-052: `FLAG_WORKSPACES`, read on the server by the layout. */
   workspacesEnabled?: boolean;
+  /** Owner-review fixture mode (`isFixtureMode()`, read on the server): no Clerk provider is mounted. */
+  fixture?: boolean;
 };
 
-export function CustomerShell({ children, locale, user, receiptsEnabled = false, workspacesEnabled = false }: CustomerShellProps) {
+export function CustomerShell({ children, locale, user, receiptsEnabled = false, workspacesEnabled = false, fixture = false }: CustomerShellProps) {
   const path = usePathname();
   const router = useRouter();
-  const clerk = useClerk();
   const en = locale === 'en';
   const [open, setOpen] = useState(false);
 
@@ -84,15 +85,15 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
         </span>
         <UserRound className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
       </Link>
-      <button
-        // Clerk clears its own session and cookies; `redirectUrl` lets it finish
-        // teardown before navigating, which a manual router.push would race.
-        onClick={() => clerk.signOut({ redirectUrl: '/sign-in' })}
+      {/* Clerk clears its own session (`redirectUrl` lets it finish teardown); fixture mode clears the preview cookie. */}
+      <SignOutButton
+        fixture={fixture}
+        redirectUrl="/sign-in"
         className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         {en ? 'Sign out' : 'Keluar'}
-      </button>
+      </SignOutButton>
     </div>
   );
 

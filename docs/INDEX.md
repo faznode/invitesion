@@ -33,6 +33,7 @@
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
+- `docs/worklog/2026-12-01-ui-rebuild-foundation.md` — UI rebuild session 1 (English): fixture-mode proxy, catalog discovery groups and URL filters, new site design system, rebuilt homepage; open gates and next action
 - `docs/worklog/2026-07-26-bug-audit-and-public-renderer.md` — audit bug admin+customer, jalur create invitation, renderer publik `/i/`, + OPEN ITEMS harga & event-blueprint
 - `docs/worklog/2026-07-27-audit-build-repair-and-publish-path.md` — compile blocker (`lib/storage/uploads` hilang), `AUTH_SECRET` tanpa validasi, XSS upload SVG, jalur publish/unpublish
 - `docs/worklog/2026-07-27-storage-drivers-tests-and-ui-unification.md` — driver storage lokal+S3 (SigV4 diuji vektor AWS), 30 test pertama, rate limit sign-in, palet `brand-*`, dark mode di-scope

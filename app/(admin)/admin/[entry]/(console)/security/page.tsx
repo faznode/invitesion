@@ -2,6 +2,7 @@ import { UserProfile } from '@clerk/nextjs';
 import { ShieldCheck } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
 import { assertAuthorizedAdmin } from '@/lib/auth/admin-access';
+import { isFixtureMode } from '@/lib/dev/fixture-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,14 @@ export default async function SecurityPage() {
         </p>
 
         <div className="mt-6">
-          <UserProfile routing="hash" />
+          {isFixtureMode() ? (
+            <p className="rounded-2xl bg-butter px-4 py-3 text-sm leading-6">
+              Preview mode: there&apos;s no Clerk account behind this made-up admin, so password, two-step sign-in and
+              session controls only show on a real deployment.
+            </p>
+          ) : (
+            <UserProfile routing="hash" />
+          )}
         </div>
       </div>
     </section>

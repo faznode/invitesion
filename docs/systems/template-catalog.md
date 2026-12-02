@@ -5,7 +5,7 @@
 > OWNER: Operator
 > DEPS: design-agent.md, DATABASE_SCHEMA.md (templates)
 > GREP: template, katalog, filter, tag, galeri, occasion, style, color, swatch, pakai tema, wizard, buat, pratinjau, manifest, admin, G-062, memorial, tahlilan, countdown, corpus, B-032, I-11, language, bahasa, G-018, english, lang
-> UPDATED: 2026-11-11 (s49: guest page language ID / EN on the design families, the classic layout Indonesian, G-018; s48: memorial themes as an occasion with sober defaults, the countdown switch and corpus references, B-032 / I-11; s45: catalog manifests and the read-only admin console, G-062; s33: "Pakai tema" → wizard B-037 di balik `FLAG_CREATION_WIZARD`; sebelumnya 2026-07-15)
+> UPDATED: 2026-12-01 (ui-rebuild: discovery groups, hidden categories and URL filters, `lib/catalog/discovery.ts`; 2026-11-11 s49: guest page language ID / EN on the design families, the classic layout Indonesian, G-018; s48: memorial themes as an occasion with sober defaults, the countdown switch and corpus references, B-032 / I-11; s45: catalog manifests and the read-only admin console, G-062; s33: "Pakai tema" → wizard B-037 di balik `FLAG_CREATION_WIZARD`; sebelumnya 2026-07-15)
 
 ## Prinsip
 CUSTOMER yang milih template/vibe/warna. Sistem cuma nyajiin katalog + filter jelas. AI NOL peran di sini.
@@ -72,6 +72,14 @@ Aturan skala kecil: opsi filter langsung terlihat (jangan disembunyiin); multi-s
 - **404s:** a guest route that finds no invitation, guest or pass answers in the visitor's own locale (heading, title and `lang` once hydrated), because there is no invitation to speak for.
 - **Byte-identity:** an Indonesian family page carries no extra `lang` on its layout root (`view.contentLang` is set only for English), so unset, explicit `id` and flag-off pages are byte-identical to before G-018.
 - **Rollback:** `FLAG_GUEST_LANGUAGE=off` renders every page Indonesian and hides the editor's choice; the stored preference is neither read nor removed.
+
+## Discovery groups, hidden categories and shareable filters (ui-rebuild, 2026-12-01)
+- **One rule:** `lib/catalog/discovery.ts` decides what public discovery may list. `HIDDEN_CATEGORIES` (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`) are left out of the catalog, its counts, its curated picks and the homepage. Hidden is not deleted: the templates stay in the registry, `/templates/<slug>` still answers 200 and invitations created from them are untouched.
+- **Six groups, in this order:** All, Weddings, Birthdays, Family & Private Events, Business & Organizations, Community & Entertainment. Every discoverable category sits in exactly one group; `All` shows each eligible template once.
+- **Owner-reviewable placements:** `CONFIGURABLE_PLACEMENTS` holds `reunion` → Community & Entertainment, `retirement` → Business & Organizations, `gala` → Community & Entertainment, one editable line each, with the reasoning beside it.
+- **Filters live in the URL:** `/templates?group=<id>&category=<category>&style=<tag>`. `parseCatalogFilters` falls back to "all" for unknown, hidden or inconsistent values, so an outdated shared link still shows a catalog; `catalogHref` omits "all" so the plain URL stays canonical. Group tabs are real links; refresh and browser history keep the view.
+- **Tests:** `tests/catalog-discovery.test.ts` (eligibility, order and labels, one group per category, counts, placements, URL round trip, fallbacks).
+- **Not done yet:** `/event-types`, the legacy marketing menu and the sitemap do not read the rule yet; hidden direct URLs do not send `noindex` yet; dedicated routes such as `/weddings` and `/rsvp` are not built.
 
 ## Sumber (tervalidasi)
 - NN/G filter categories & mobile faceted tray, Prefixbox faceted filtering, Minted/Greenvelope/Canva taksonomi (occasion+style+color), Redis semantic-vs-keyword.

@@ -1,25 +1,27 @@
 import { SignIn } from '@clerk/nextjs';
-import { getLocale } from '@/lib/locale-server';
-import { AuthShell } from '../auth-shell';
+import { AuthShell } from '@/components/auth/auth-shell';
+import { PreviewAccessPanel } from '@/components/auth/preview-access-panel';
+import { isFixtureMode } from '@/lib/dev/fixture-mode';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SignInPage() {
-  const en = (await getLocale()) === 'en';
+export default function SignInPage() {
+  // Owner-review preview: there is no Clerk instance, so the door is the fictional-identity picker instead.
+  if (isFixtureMode()) {
+    return (
+      <AuthShell title="Welcome back." lead="This is a preview with made-up data, so there’s no password. Pick a seat.">
+        <PreviewAccessPanel />
+      </AuthShell>
+    );
+  }
 
   return (
-    <AuthShell en={en}>
+    <AuthShell title="Welcome back." lead="Sign in to pick up where you left off.">
       {/*
-        Clerk renders the form; appearance and copy come from the ClerkProvider in
-        the root layout so the hosted UI cannot drift from the rest of the product.
-        `routing="hash"` keeps every step — password reset, email code, MFA — on
-        this same styled page instead of bouncing to Clerk's own domain.
+        Clerk renders the form; appearance and copy come from the ClerkProvider in the (login) layout.
+        `routing="hash"` keeps every step (password reset, email code, MFA) on this same page.
       */}
-      <SignIn
-        routing="hash"
-        signUpUrl="/sign-up"
-        fallbackRedirectUrl="/dashboard"
-      />
+      <SignIn routing="hash" signUpUrl="/sign-up" fallbackRedirectUrl="/dashboard" />
     </AuthShell>
   );
 }

@@ -2,16 +2,27 @@
 
 import { useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Eye } from 'lucide-react';
 import {
-  invitationTemplates,
-  templateCategories,
   templateCategoryLabels,
   templateStyleTagLabels,
   type InvitationTemplate,
   type TemplateCategory,
   type TemplateStyleTag,
 } from '@/lib/invitation/templates';
+import {
+  ALL_GROUP_LABEL,
+  CATALOG_GROUPS,
+  catalogGroupCounts,
+  catalogHref,
+  categoriesForGroup,
+  discoverableTemplates,
+  filterCatalog,
+  parseCatalogFilters,
+  type CatalogFilters,
+} from '@/lib/catalog/discovery';
+import groups from './catalog-groups.module.css';
 import { getThemeArt } from '@/lib/invitation/theme-art';
 import { templateUseHref } from '@/lib/invitation/template-use-href';
 import styles from './templates.module.css';
@@ -82,14 +93,22 @@ const COPY: Record<
 
 /** `wizard`: B-037's `FLAG_CREATION_WIZARD`, read on the server; "Pakai tema" opens the wizard when on. */
 export default function CatalogClient({ locale = 'id', wizard = false }: { locale?: Locale; wizard?: boolean }) {
-  const [cat, setCat] = useState<TemplateCategory | 'all'>('all');
-  const [tag, setTag] = useState<TemplateStyleTag | 'all'>('all');
+  // Filters live in the URL, so a filtered catalog survives a refresh, the back button and being shared.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const filters = useMemo(() => parseCatalogFilters(searchParams), [searchParams]);
+  const { group, category: cat, style: tag } = filters;
+  const setFilters = (next: Partial<CatalogFilters>) =>
+    router.push(catalogHref({ ...filters, ...next }, pathname), { scroll: false });
+  const counts = useMemo(() => catalogGroupCounts(), []);
+  const groupCategories = categoriesForGroup(group);
   const [showAll, setShowAll] = useState(false);
   const t = COPY[locale];
 
   const styleTags = useMemo(() => {
     const seen = new Set<TemplateStyleTag>();
-    for (const tpl of invitationTemplates) {
+    for (const tpl of discoverableTemplates) {
       for (const styleTag of tpl.styleTags) seen.add(styleTag);
     }
     return Array.from(seen);
@@ -99,7 +118,7 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
   const curated = useMemo(() => {
     const seen = new Set<TemplateCategory>();
     const picks: InvitationTemplate[] = [];
-    for (const tpl of invitationTemplates) {
+    for (const tpl of discoverableTemplates) {
       if (!seen.has(tpl.category)) {
         seen.add(tpl.category);
         picks.push(tpl);
@@ -108,17 +127,9 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
     return picks;
   }, []);
 
-  const filtered = useMemo(
-    () =>
-      invitationTemplates.filter(
-        (tpl) =>
-          (cat === 'all' || tpl.category === cat) &&
-          (tag === 'all' || tpl.styleTags.includes(tag)),
-      ),
-    [cat, tag],
-  );
+  const filtered = useMemo(() => filterCatalog(filters), [filters]);
 
-  const hasFilter = cat !== 'all' || tag !== 'all';
+  const hasFilter = group !== 'all' || cat !== 'all' || tag !== 'all';
   const isCurated = !hasFilter && !showAll;
   const shown = isCurated ? curated : filtered;
 
@@ -126,7 +137,7 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
     <div className={styles.page}>
       <header className={styles.hero}>
         <p className={styles.kicker}>
-          {t.kicker} · {invitationTemplates.length} {locale === 'id' ? 'DESAIN' : 'DESIGNS'}
+          {t.kicker} · {discoverableTemplates.length} {locale === 'id' ? 'DESAIN' : 'DESIGNS'}
         </p>
         <h1 className={styles.title}>
           {locale === 'id' ? (
@@ -152,16 +163,33 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
         ))}
       </div>
 
+      <nav className={groups.tabs} aria-label={locale === 'id' ? 'Kelompok acara' : 'Event groups'}>
+        <Link href={pathname} scroll={false} className={groups.tab} aria-current={group === 'all' ? 'true' : undefined}>
+          {ALL_GROUP_LABEL[locale]} <span className={groups.count}>{counts.all}</span>
+        </Link>
+        {CATALOG_GROUPS.map((entry) => (
+          <Link
+            key={entry.id}
+            href={catalogHref({ group: entry.id }, pathname)}
+            scroll={false}
+            className={groups.tab}
+            aria-current={group === entry.id ? 'true' : undefined}
+          >
+            {entry.label[locale]} <span className={groups.count}>{counts[entry.id]}</span>
+          </Link>
+        ))}
+      </nav>
+
       <div className={ui.bar}>
         <label className={ui.field}>
           {t.filterCat}
           <select
             className={ui.select}
             value={cat}
-            onChange={(event) => setCat(event.target.value as TemplateCategory | 'all')}
+            onChange={(event) => setFilters({ category: event.target.value as TemplateCategory | 'all' })}
           >
             <option value="all">{t.all}</option>
-            {templateCategories.map((category) => (
+            {groupCategories.map((category) => (
               <option key={category} value={category}>
                 {templateCategoryLabels[category][locale]}
               </option>
@@ -173,7 +201,7 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
           <select
             className={ui.select}
             value={tag}
-            onChange={(event) => setTag(event.target.value as TemplateStyleTag | 'all')}
+            onChange={(event) => setFilters({ style: event.target.value as TemplateStyleTag | 'all' })}
           >
             <option value="all">{t.all}</option>
             {styleTags.map((styleTag) => (
@@ -191,10 +219,7 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
               <button
                 type="button"
                 className={ui.reset}
-                onClick={() => {
-                  setCat('all');
-                  setTag('all');
-                }}
+                onClick={() => router.push(pathname, { scroll: false })}
               >
                 {t.reset}
               </button>
@@ -269,7 +294,7 @@ export default function CatalogClient({ locale = 'id', wizard = false }: { local
       {isCurated ? (
         <div className={ui.moreWrap}>
           <button type="button" className={ui.moreBtn} onClick={() => setShowAll(true)}>
-            {t.more} ({invitationTemplates.length}) →
+            {t.more} ({discoverableTemplates.length}) →
           </button>
         </div>
       ) : null}

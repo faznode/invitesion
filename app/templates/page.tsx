@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import MarketingHeader from '../marketing-header';
 import MarketingFooter from '../marketing-footer';
@@ -17,7 +18,9 @@ export default async function TemplatesPage() {
   return (
     <div className={home.site}>
       <MarketingHeader locale={locale} />
-      <CatalogClient locale={locale} wizard={isFlagOn('CREATION_WIZARD')} />
+      <Suspense fallback={null}>
+        <CatalogClient locale={locale} wizard={isFlagOn('CREATION_WIZARD')} />
+      </Suspense>
       <MarketingFooter />
     </div>
   );

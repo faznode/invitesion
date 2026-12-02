@@ -2,23 +2,23 @@
 
 import Link from 'next/link';
 import { Wordmark } from '@/components/brand/wordmark';
-import { useModalDrawer } from '@/components/dashboard/use-modal-drawer';
+import { useModalDrawer } from '@/hooks/use-modal-drawer';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   FileText, LayoutDashboard, LogOut, Menu, Palette, ReceiptText,
   Settings, ShieldCheck, TicketPercent, UserRound, Users, X,
 } from 'lucide-react';
-import { useClerk } from '@clerk/nextjs';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import type { Locale } from '@/lib/i18n';
 
 
-type AdminShellProps = { entry: string; children: React.ReactNode; locale: Locale };
+/** `fixture`: owner-review fixture mode, read on the server; no Clerk provider is mounted there. */
+type AdminShellProps = { entry: string; children: React.ReactNode; locale: Locale; fixture?: boolean };
 
-export function AdminShell({ entry, children, locale }: AdminShellProps) {
+export function AdminShell({ entry, children, locale, fixture = false }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const clerk = useClerk();
   const [open, setOpen] = useState(false);
   const en = locale === 'en';
   const base = `/admin/${entry}`;
@@ -71,9 +71,9 @@ export function AdminShell({ entry, children, locale }: AdminShellProps) {
         <span className="min-w-0 flex-1"><span className="block truncate">Admin</span><span className="block truncate text-xs font-normal text-slate-500 dark:text-slate-400">{en ? 'Account settings' : 'Pengaturan akun'}</span></span>
         <UserRound className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
       </Link>
-      <button onClick={() => clerk.signOut({ redirectUrl: '/sign-in' })} className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500">
+      <SignOutButton fixture={fixture} redirectUrl="/sign-in" className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500">
         <LogOut className="h-4 w-4" aria-hidden />{en ? 'Sign out' : 'Keluar'}
-      </button>
+      </SignOutButton>
     </div>
   );
 

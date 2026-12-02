@@ -1,6 +1,7 @@
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { FIXTURE_ROLE_COOKIE, fixtureUserId, isFixtureMode, parseFixtureRole } from '@/lib/dev/fixture-mode';
 import { getAdminEntryPath } from '@/lib/env';
 import { resolveLocale } from '@/lib/i18n';
 import { GUEST_ROUTE_HEADER, guestRouteHeaderOf } from '@/lib/invitation/guest-route';
@@ -81,7 +82,9 @@ function isCustomerRoute(pathname: string) {
  * database role (see `lib/auth/clerk-user.ts`). Clerk decides *who you are*,
  * this application decides *what you may do*.
  */
-export default clerkMiddleware(async (getAuth, request) => {
+type SessionReader = () => Promise<{ userId: string | null }>;
+
+async function handleRequest(getAuth: SessionReader, request: NextRequest) {
   const { pathname } = request.nextUrl;
   // D-040: only Clerk's session is needed for protected media; the route sets its own private, sandboxed headers and
   // decides access itself, so no locale cookie, page CSP or redirect is added here.
@@ -199,7 +202,22 @@ export default clerkMiddleware(async (getAuth, request) => {
   }
 
   return res;
-});
+}
+
+const clerkProxy = clerkMiddleware(async (getAuth, request) =>
+  handleRequest(async () => ({ userId: (await getAuth()).userId }), request),
+);
+
+/**
+ * Owner-review fixture mode: the same handler without Clerk, reading a fictional identity from a cookie.
+ * `isFixtureMode()` is false in every production build and deployment, so this branch cannot be selected there.
+ */
+function fixtureProxy(request: NextRequest) {
+  const role = parseFixtureRole(request.cookies.get(FIXTURE_ROLE_COOKIE)?.value);
+  return handleRequest(async () => ({ userId: role ? fixtureUserId(role) : null }), request);
+}
+
+export default isFixtureMode() ? fixtureProxy : clerkProxy;
 
 export const config = {
   matcher: [
