@@ -63,6 +63,10 @@ next action pass 7: galeri + elemen undangan yang masih kosong per world, tanpa 
 - `pnpm exec tsc --noEmit -p tsconfig.json` — exit 0 (setelah pemulihan, setelah batch 1, setelah batch 2).
 - `pnpm exec tsx --test tests/b022-claims.test.ts` — 8 pass, 0 fail.
 - `pnpm test` — 919 pass, 0 fail.
+- Taste Skill lint pada sembilan file baru: 16 FAIL -> 0 FAIL, 12 WARN. Bayangan dibuang dari layar siaran, kartu
+  kalender, kartu lahir dan buku tabungan; garis daftar (track kaset, rute, slot siaran) diganti baris bertint atau
+  jarak. Yang disengaja diberi `taste-skill-ignore` dengan alasan: cincin mat lengkung, bayangan kaset, jari-jari dan
+  hub gulungan, kedalaman tumpukan foto, garis putus buku tabungan. WARN = border field/tombol, zero-padding jam lagu.
 - Browser 1335 px: tiap elemen diklik — galeri Next (scrollLeft 0 -> 302, bar ikut, Next nonaktif di ujung), kaset
   (data-playing + animasi reel, berhenti sendiri setelah ~11 dtk), denah (focus=stage, catatan berubah), nama
   (Pratama -> arti), `.ics` (tanpa error), tumpukan foto ("Photo 2 of 4", tanpa overflow).

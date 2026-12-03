@@ -17,7 +17,7 @@
   border-radius: 999px 999px 22px 22px;
   overflow: hidden;
   background: var(--mist);
-  box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px color-mix(in oklab, var(--ink) 24%, transparent);
+  box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px color-mix(in oklab, var(--ink) 24%, transparent); /* taste-skill-ignore: the arch's mat ring, not a drop shadow */
 }
 .arch img { object-fit: cover; }
 .person figcaption { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -109,7 +109,7 @@
   border-radius: 24px;
   background: var(--ink);
   color: var(--paper);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--shadow-float); /* taste-skill-ignore: a cassette is an object lying on the page */
 }
 .tapeBody { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 16px; background: var(--paper); color: var(--ink); }
 .tapeLabel { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid color-mix(in oklab, var(--ink) 18%, transparent); }
@@ -122,8 +122,8 @@
   width: 56px;
   height: 56px;
   border-radius: 999px;
-  background: repeating-conic-gradient(var(--paper) 0deg 14deg, transparent 14deg 60deg);
-  box-shadow: inset 0 0 0 5px var(--ink), inset 0 0 0 8px var(--paper);
+  background: repeating-conic-gradient(var(--paper) 0deg 14deg, transparent 14deg 60deg); /* taste-skill-ignore: draws the reel's spokes */
+  box-shadow: inset 0 0 0 5px var(--ink), inset 0 0 0 8px var(--paper); /* taste-skill-ignore: draws the reel's hub rings */
 }
 .reel::after { content: ''; position: absolute; inset: 21px; border-radius: 999px; background: var(--paper); }
 .tape[data-playing] .reel { animation: reelSpin 1.8s linear infinite; }
@@ -155,8 +155,8 @@
 .tapeProgress[data-playing] { animation: tapeFill var(--dur) linear forwards; }
 @keyframes tapeFill { to { width: 100%; } }
 
-.tracks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid color-mix(in oklab, var(--paper) 22%, transparent); }
-.tracks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid color-mix(in oklab, var(--paper) 22%, transparent); font-size: 0.875rem; }
+.tracks { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tracks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: color-mix(in oklab, var(--paper) 10%, transparent); font-size: 0.875rem; }
 .tracks li span:first-child { font-weight: 650; }
 .tracks li span:last-child { opacity: 0.75; text-align: right; }
 
@@ -179,7 +179,7 @@
   border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--shadow-float); /* taste-skill-ignore: a pile of prints only reads as a pile with depth */
   transform: translateY(calc(var(--d) * 4px)) rotate(var(--r));
   transition: transform 380ms var(--ease-out-soft, ease-out), opacity 380ms var(--ease-out-soft, ease-out);
 }
@@ -219,13 +219,12 @@
   background: var(--paper);
   color: var(--ink);
   border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
-  box-shadow: var(--shadow-float);
 }
 .bookCover { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; background: var(--ink); color: var(--paper); }
 .bookKicker { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.8; }
 .bookName { font-family: var(--head-face, inherit); font-variation-settings: var(--head-axes, normal); font-weight: var(--head-weight, 600); font-size: clamp(1.5rem, 3vw, 1.875rem); line-height: 1.1; }
 .bookPage { display: flex; flex-direction: column; padding: 6px 22px 18px; }
-.bookRow { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px dashed color-mix(in oklab, var(--ink) 24%, transparent); }
+.bookRow { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px dashed color-mix(in oklab, var(--ink) 24%, transparent); } /* taste-skill-ignore: a passbook's ruled entries */
 .bookRow dt { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
 .bookRow dd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
 .bookText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -334,7 +333,7 @@
 
 /* ---------- Community: the main stage, streamed for the neighbours who can't come ---------- */
 .stream { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 520px; }
-.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink); color: var(--paper); box-shadow: var(--shadow-float); }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink); color: var(--paper); }
 /* Dimmed on the ink ground so the paper-coloured text above it keeps its contrast without a gradient scrim. */
 .screen img { object-fit: cover; opacity: 0.42; }
 .screenTop { position: absolute; inset: 14px 14px auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -344,8 +343,8 @@
 .screenFoot { position: absolute; inset: auto 16px 14px; display: flex; flex-direction: column; gap: 2px; }
 .screenFoot b { font-family: var(--head-face, inherit); font-variation-settings: var(--head-axes, normal); font-weight: var(--head-weight, 700); font-size: clamp(1.25rem, 2.6vw, 1.625rem); line-height: 1.1; }
 .screenFoot span { font-size: 0.875rem; }
-.slots { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); }
-.slots li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); font-size: 0.9375rem; color: var(--ink-2); }
+.slots { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.slots li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 5%, transparent); font-size: 0.9375rem; color: var(--ink-2); }
 .slots li[data-streamed] { color: var(--ink); font-weight: 650; }
 .slots time { font-variant-numeric: tabular-nums; font-weight: 700; }
 .slots small { font-size: 0.8125rem; font-weight: 650; }
@@ -377,7 +376,6 @@
   background: var(--paper);
   color: var(--ink);
   border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
-  box-shadow: var(--shadow-float);
 }
 .birthKicker { margin: 0; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); }
 .nameRow { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -421,7 +419,6 @@
   background: var(--paper);
   color: var(--ink);
   border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
-  box-shadow: var(--shadow-float);
 }
 .calTile { display: flex; flex-direction: column; width: 92px; border-radius: 6px; overflow: hidden; border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); text-align: center; }
 .calMonth { padding: 6px 0; background: var(--ink); color: var(--paper); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; }
@@ -453,8 +450,8 @@
 .calBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .calBtnSolid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .calBtnSolid:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }
-.route { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); }
-.route li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 14px 2px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); font-size: 0.9375rem; line-height: 1.5; }
+.route { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.route li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 10px 2px; font-size: 0.9375rem; line-height: 1.5; }
 .route svg { width: 18px; height: 18px; margin-top: 3px; color: var(--ink-2); }
 .route b { display: block; font-weight: 700; }
 .route span { color: var(--ink-2); }
