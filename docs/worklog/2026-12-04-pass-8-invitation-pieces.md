@@ -78,6 +78,10 @@ next action pass 7: galeri + elemen undangan yang masih kosong per world, tanpa 
 - v0 mereset `.git` dan sebagian working tree di antara giliran; commit lokal hilang bila belum di-push. Riwayat
   percakapan dipakai untuk memulihkan. Commit pass 6-8 sekarang ada secara lokal di `invitesion-design`, belum di-push.
 - Peringatan `THREE.Clock` deprecated berasal dari scene three.js lama; tidak disentuh.
+- `pnpm build` TIDAK selesai: sandbox 4 GB kehabisan memori saat build berjalan berdampingan dengan dev server, dan
+  OOM killer mematikan keduanya (`dmesg`: "Out of memory: Killed process … next-server"). Dev server dinyalakan
+  ulang (`pnpm dev`), lima halaman kategori 200. Build perlu dijalankan di mesin/CI dengan memori lebih, atau di sini
+  dengan dev server dimatikan dulu.
 
 ## Next action (buat penerus)
 - Push branch begitu owner mengizinkan (paling penting: mencegah kehilangan kerja lagi).
