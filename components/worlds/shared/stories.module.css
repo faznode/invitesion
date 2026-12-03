@@ -155,7 +155,7 @@
 .swatch[aria-checked='true'] { box-shadow: 0 0 0 3px var(--mist), 0 0 0 6px var(--ink); }
 .swatch:focus-visible { outline: 3px solid var(--janur); outline-offset: 6px; }
 .makerStage { position: relative; display: grid; place-items: center; min-height: clamp(420px, 44vw, 520px); border-radius: 32px; background: var(--tile, var(--peach)); overflow: clip; transition: background-color 520ms ease; }
-.makerHat { position: absolute; right: 7%; top: 6%; width: clamp(80px, 9vw, 120px); rotate: 14deg; filter: drop-shadow(0 14px 18px color-mix(in oklab, var(--ink) 18%, transparent)); }
+.makerHat { position: absolute; right: 7%; top: 6%; width: clamp(80px, 9vw, 120px); height: auto; rotate: 14deg; filter: drop-shadow(0 14px 18px color-mix(in oklab, var(--ink) 18%, transparent)); }
 .makerCard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(76%, 320px); padding: 28px 24px 26px; border-radius: 26px; background: var(--paper); box-shadow: var(--shadow-pop); text-align: center; rotate: -3deg; }
 .balloon { position: relative; display: grid; place-items: center; width: 132px; aspect-ratio: 0.84; margin-bottom: 18px; border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%; background: var(--tile, var(--peach)); font: 700 4.25rem/1 var(--font-world, var(--font-display)); font-variant-numeric: tabular-nums; transition: background-color 520ms ease; }
 .balloon::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 16px; height: 12px; translate: -50% 0; background: inherit; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
