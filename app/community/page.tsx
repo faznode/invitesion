@@ -4,6 +4,7 @@ import { CommunityHero } from '@/components/worlds/community/hero';
 import { CommunityLineup } from '@/components/worlds/community/lineup';
 import { CommunitySignupSheet } from '@/components/worlds/community/signup';
 import { CommunityVenueMap } from '@/components/worlds/community/venue-map';
+import { CommunityLivestream } from '@/components/worlds/community/livestream';
 import { CommunityLinks, CommunityShare } from '@/components/worlds/community/stories';
 import { communityType } from '@/components/worlds/community/type';
 import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
@@ -62,6 +63,19 @@ export default async function CommunityPage({ searchParams }: Query) {
             A question of your own, like what each neighbour brings, with the answers counted: {statusWord(['rsvpQuestions', 'answerSummary'])}. Slots
             that close once they fill up: {statusWord(['registrationCapacity'])}.
           </p>
+        </Story>
+        <Story
+          id="stream-title"
+          title="For the neighbours who can’t come"
+          lead="Grandparents, the night shift, the cousin overseas. Put the stream on the invitation and mark which parts will be on screen."
+          note="the button waits for showtime"
+        >
+          <div className="flex flex-col gap-6">
+            <CommunityLivestream />
+            <p className={st.fine}>
+              A livestream button that opens your YouTube or Instagram Live link: {statusWord(['livestreamLink'])}.
+            </p>
+          </div>
         </Story>
         <CommunityLinks />
         <CommunityShare />

@@ -332,6 +332,39 @@
 .mapLink svg { width: 18px; height: 18px; }
 .mapLink:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* ---------- Community: the main stage, streamed for the neighbours who can't come ---------- */
+.stream { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 520px; }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink); color: var(--paper); box-shadow: var(--shadow-float); }
+/* Dimmed on the ink ground so the paper-coloured text above it keeps its contrast without a gradient scrim. */
+.screen img { object-fit: cover; opacity: 0.42; }
+.screenTop { position: absolute; inset: 14px 14px auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.livePill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.livePill::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+.screenTag { font-size: 0.8125rem; font-weight: 700; }
+.screenFoot { position: absolute; inset: auto 16px 14px; display: flex; flex-direction: column; gap: 2px; }
+.screenFoot b { font-family: var(--head-face, inherit); font-variation-settings: var(--head-axes, normal); font-weight: var(--head-weight, 700); font-size: clamp(1.25rem, 2.6vw, 1.625rem); line-height: 1.1; }
+.screenFoot span { font-size: 0.875rem; }
+.slots { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); }
+.slots li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); font-size: 0.9375rem; color: var(--ink-2); }
+.slots li[data-streamed] { color: var(--ink); font-weight: 650; }
+.slots time { font-variant-numeric: tabular-nums; font-weight: 700; }
+.slots small { font-size: 0.8125rem; font-weight: 650; }
+.watchBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in oklab, var(--ink) 40%, transparent);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 700;
+}
+.watchBtn svg { width: 18px; height: 18px; }
+
 /* ---------- Family: the birth announcement, with the name explained one word at a time ---------- */
 .birth {
   display: flex;

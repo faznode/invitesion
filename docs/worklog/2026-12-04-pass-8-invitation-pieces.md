@@ -30,6 +30,9 @@ next action pass 7: galeri + elemen undangan yang masih kosong per world, tanpa 
 - [x] Community — `CommunityVenueMap`: denah lapangan Kampung Fest (grid area CSS, bukan peta geografis), legenda
       sebagai kontrol (`aria-pressed`), zona menyala, catatan `aria-live`, tombol "Open in Maps".
       Status: `mapLink`, `gallery` (denah sendiri sebagai gambar).
+- [x] Community — `CommunityLivestream`: layar siaran dengan poster festival diredupkan (tanpa scrim gradien), daftar
+      acara mana yang tayang (selaras dengan lineup: banyan 16:00, panggung 19:30), tombol menunggu jam tayang seperti
+      undangan sungguhan sebelum hari H (tanpa tautan palsu). Status: `livestreamLink`.
 - [x] Family — `FamilyBirthCard`: "Telah lahir dengan selamat", nama Alana Putri Pratama per kata dengan artinya
       (putrī = anak perempuan, prathama = pertama; Sanskerta) + empat angka (lahir, jam, berat, panjang).
       Status: `loveStory` (blok cerita sendiri), `gallery`. `FamilySavingsBook`: tanda kasih sebagai buku tabungan
