@@ -26,7 +26,8 @@ next action pass 7: galeri + elemen undangan yang masih kosong per world, tanpa 
       Status: `coupleProfiles`, `gallery` (included).
 - [x] Birthdays — `BirthdayMixtape`: kaset dengan gulungan yang berputar hanya saat main; lagu "Happy Birthday"
       (domain publik) disintesis Web Audio, tanpa file. Status: `music`. `BirthdayPhotoStack`: tumpukan cetakan foto
-      pesta, foto teratas bergeser lalu masuk ke bawah (beda gesture dari rail wedding). Status: `gallery`.
+      pesta, foto teratas bergeser lalu masuk ke bawah (beda gesture dari rail wedding); geser ke samping (>40px) atau
+      ketuk tumpukan untuk foto berikut, `touch-action: pan-y` menjaga scroll vertikal. Status: `gallery`.
 - [x] Community — `CommunityVenueMap`: denah lapangan Kampung Fest (grid area CSS, bukan peta geografis), legenda
       sebagai kontrol (`aria-pressed`), zona menyala, catatan `aria-live`, tombol "Open in Maps".
       Status: `mapLink`, `gallery` (denah sendiri sebagai gambar).

@@ -23,7 +23,16 @@ export function BirthdayPhotoStack() {
   const [order, setOrder] = useState<number[]>(() => PHOTOS.map((_, index) => index));
   const [leaving, setLeaving] = useState<number | null>(null);
   const timer = useRef<number | null>(null);
+  const pressX = useRef<number | null>(null);
   const top = order[0];
+
+  // A sideways swipe or a plain tap both deal the next print; a small drag in between is treated as indecision.
+  const release = (clientX: number) => {
+    if (pressX.current === null) return;
+    const travel = Math.abs(clientX - pressX.current);
+    pressX.current = null;
+    if (travel > 40 || travel < 6) next();
+  };
 
   const next = () => {
     if (leaving !== null) return;
@@ -38,7 +47,12 @@ export function BirthdayPhotoStack() {
 
   return (
     <div className={d.stackWrap}>
-      <div className={d.stack}>
+      <div
+        className={d.stack}
+        onPointerDown={(event) => (pressX.current = event.clientX)}
+        onPointerUp={(event) => release(event.clientX)}
+        onPointerCancel={() => (pressX.current = null)}
+      >
         {PHOTOS.map((photo, index) => {
           const depth = order.indexOf(index);
           return (
