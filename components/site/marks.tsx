@@ -11,13 +11,14 @@ export function Spark({ className = '' }: { className?: string }) {
   );
 }
 
-type ArrowDirection = 'right' | 'left' | 'down' | 'up-right' | 'down-left';
+type ArrowDirection = 'right' | 'left' | 'down' | 'up-right' | 'up-left' | 'down-left';
 
 const ARROWS: Record<ArrowDirection, { d: string; head: string }> = {
   right: { d: 'M3 22 C 16 8, 34 30, 52 14', head: 'M44 11 L52 14 L47 21' },
   left: { d: 'M55 22 C 42 8, 24 30, 6 14', head: 'M14 11 L6 14 L11 21' },
   down: { d: 'M10 3 C 30 6, 36 18, 30 31', head: 'M24 26 L30 31 L34 24' },
   'up-right': { d: 'M4 30 C 14 30, 30 26, 50 6', head: 'M41 6 L50 6 L49 15' },
+  'up-left': { d: 'M54 30 C 44 30, 28 26, 8 6', head: 'M17 6 L8 6 L9 15' },
   'down-left': { d: 'M54 4 C 46 22, 30 30, 8 30', head: 'M15 24 L8 30 L16 33' },
 };
 

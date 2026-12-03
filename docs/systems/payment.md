@@ -330,6 +330,15 @@ Kupon G-053 dan kredit G-052 di bagian masing-masing.
 - **Belum:** pratinjau diskon sebelum order dibuat (diskon tampil di halaman order), mengganti kode order yang masih
   PENDING, baris diskon di kuitansi, komisi afiliasi (EXT), harga entry tier B-040 (EXT).
 
+## Perjalanan checkout (pass 4, 2026-12-02)
+
+- `lib/payment/checkout-journey.ts` (`checkoutJourney`) menurunkan panel aktivasi di halaman checkout dari baris tersimpan saja:
+  status undangan, order terakhir, nomor kuitansi. Tidak menerima input browser (`?paid=1` tetap bukan bukti pembayaran).
+- Sebelum ada order, harga yang tampil dihitung dengan `activationPrice` + `currencyForLocale` yang sama dengan `startCheckout`;
+  action tetap menghitung ulang sebelum `createOrder`.
+- Alasan rail untuk operator (mis. `QRIS_STATIC_PAYLOAD` belum diisi) tidak lagi tampil ke customer; tetap terlihat di halaman Orders konsol.
+- Worklog: `docs/worklog/2026-12-02-pass-4-checkout-journey.md`. Test: `tests/checkout-journey.test.ts`.
+
 ## Belum dikerjakan
 
 - Acquirer QRIS sungguhan (blokir: keputusan komersial).

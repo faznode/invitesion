@@ -1,5 +1,6 @@
-import { desc } from 'drizzle-orm';
+import { and, count, desc, eq, ilike } from 'drizzle-orm';
 import { CheckCircle2, QrCode, CreditCard, XCircle } from 'lucide-react';
+import Link from 'next/link';
 import { getUser } from '@/lib/db/queries';
 import { db } from '@/lib/db/drizzle';
 import { orders } from '@/lib/db/schema';
@@ -10,13 +11,32 @@ import { closeOrderUnpaid, confirmOrderPaid } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-type Search = { confirmed?: string; activated?: string; closed?: string; notice?: string; error?: string };
+type Search = { confirmed?: string; activated?: string; closed?: string; notice?: string; error?: string; status?: string; q?: string };
+
+const ORDER_FILTERS = [
+  { status: 'PENDING', label: 'Menunggu' },
+  { status: 'PAID', label: 'Lunas' },
+  { status: 'FAILED', label: 'Gagal' },
+  { status: 'EXPIRED', label: 'Kedaluwarsa' },
+] as const;
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Search> }) {
   assertAuthorizedAdmin(await getUser());
   const feedback = await searchParams;
 
-  const rows = await db.select().from(orders).orderBy(desc(orders.createdAt));
+  // Filters live in the URL (shareable, back-button friendly) and only narrow the query; both values are bound parameters.
+  const statusFilter = ORDER_FILTERS.find((filter) => filter.status === feedback.status)?.status ?? null;
+  const q = typeof feedback.q === 'string' ? feedback.q.trim().slice(0, 64) : '';
+  const rows = await db
+    .select()
+    .from(orders)
+    .where(and(statusFilter ? eq(orders.status, statusFilter) : undefined, q ? ilike(orders.reference, `%${q}%`) : undefined))
+    .orderBy(desc(orders.createdAt));
+  const counts = new Map(
+    (await db.select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status)).map((row) => [String(row.status), row.n]),
+  );
+  const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  const chips = [{ status: null, label: 'Semua', n: total }, ...ORDER_FILTERS.map((filter) => ({ ...filter, n: counts.get(filter.status) ?? 0 }))];
 
   // Surfaced rather than assumed: an operator needs to know whether QRIS orders
   // will settle on their own or are waiting on them.
@@ -38,6 +58,49 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </div>
 
         <Feedback feedback={feedback} />
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <nav aria-label="Filter status pesanan" className="flex flex-wrap gap-2">
+            {chips.map((chip) => {
+              const active = chip.status === statusFilter;
+              const params = new URLSearchParams();
+              if (chip.status) params.set('status', chip.status);
+              if (q) params.set('q', q);
+              const query = params.toString();
+              return (
+                <Link
+                  key={chip.label}
+                  href={query ? `?${query}` : '?'}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ring-1 transition ${
+                    active ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {chip.label}
+                  <span className={`tabular-nums ${active ? 'text-white/80' : 'text-slate-500'}`}>{chip.n}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          <form method="get" role="search" className="flex gap-2">
+            {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+            <label htmlFor="order-q" className="sr-only">
+              Cari referensi pesanan
+            </label>
+            <input
+              id="order-q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Cari referensi…"
+              maxLength={64}
+              className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:w-56"
+            />
+            <button type="submit" className="min-h-9 shrink-0 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700">
+              Cari
+            </button>
+          </form>
+        </div>
 
         <div className="mt-6 overflow-x-auto rounded-xl border bg-white shadow-sm">
           <table className="min-w-[56rem] w-full text-left text-sm">
@@ -116,6 +179,16 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   </tr>
                 );
               })}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-5 py-10 text-center text-sm text-muted-foreground">
+                    Tidak ada pesanan yang cocok.{' '}
+                    <Link href="?" className="font-semibold text-brand-700 underline underline-offset-2">
+                      Tampilkan semua
+                    </Link>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
           {rows.length === 0 && <p className="p-12 text-center text-sm text-muted-foreground">Belum ada order.</p>}

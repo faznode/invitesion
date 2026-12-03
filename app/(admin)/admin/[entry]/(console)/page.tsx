@@ -346,7 +346,12 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
                         <span className="sr-only">(opens the live invitation in a new tab)</span>
                       </a>
                     ) : (
-                      <div className="flex items-center gap-3 px-5 py-3">{body}</div>
+                      <Link
+                        href={`${base}/invitations?q=${encodeURIComponent(row.slug)}`}
+                        className="group flex items-center gap-3 px-5 py-3 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
+                      >
+                        {body}
+                      </Link>
                     )}
                   </li>
                 );
@@ -359,7 +364,7 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
             <div className="flex items-center justify-between border-b px-5 py-4">
               <div>
                 <h2 className="text-sm font-semibold">Newest customers</h2>
-                <p className="mt-1 text-[11px] text-muted-foreground">Most recent sign-ups first</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">Most recent sign-ups first; open one for their invitations and orders</p>
               </div>
               <Link href={`${base}/customers`} className="text-xs font-medium text-brand-600 hover:underline">
                 See all
@@ -367,15 +372,20 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
             </div>
             <ul className="divide-y">
               {recentUsers.map((row) => (
-                <li key={row.id} className="flex items-center gap-3 px-5 py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700" aria-hidden="true">
-                    {(row.name || row.email).slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-xs font-medium">{row.name || 'No name yet'}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">{row.email}</span>
-                  </span>
-                  <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">{shortDate(row.createdAt)}</span>
+                <li key={row.id}>
+                  <Link
+                    href={`${base}/customers/${row.id}`}
+                    className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700" aria-hidden="true">
+                      {(row.name || row.email).slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs font-medium">{row.name || 'No name yet'}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">{row.email}</span>
+                    </span>
+                    <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">{shortDate(row.createdAt)}</span>
+                  </Link>
                 </li>
               ))}
               {!recentUsers.length && <Empty text="No customers yet." />}

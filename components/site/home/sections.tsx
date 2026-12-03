@@ -2,10 +2,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, CheckCheck, Minus, Plus } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
-import { claimStatus, type CapabilityId, type ClaimStatus } from '@/lib/marketing/capabilities';
+import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
 import { tierPriceLabel } from '@/lib/pricing';
-import { Note, SectionHead, Spark } from '../marks';
+import { SectionHead, Spark } from '../marks';
 import s from '../site.module.css';
+import { EnvelopeSuite } from './envelope/envelope-suite';
+import { qrMatrix } from './envelope/qr';
+import { STATUS_TEXT, type PieceId } from './envelope/suite-data';
+import { FullHouse, type HousePhase } from './full-house/full-house';
 import m from './home.module.css';
 
 const reveal = (i = 0, className = '') => ({ className: `${className} ${s.reveal}`, 'data-reveal': '', style: { '--i': i } as React.CSSProperties });
@@ -114,123 +118,75 @@ export function PersonalLinks() {
   );
 }
 
-/* ── Capabilities as a menu ──────────────────────────────────────────── */
-type MenuItem = { name: string; desc: string; needs: readonly CapabilityId[] };
+/* ── What’s in the envelope: the suite a guest opens, beside the host’s clipboard ── */
+type SuiteEntry = { group: 'guests' | 'hosts'; name: string; needs: readonly CapabilityId[]; piece: PieceId };
 
-const MENU: { group: string; items: MenuItem[] }[] = [
-  {
-    group: 'For your guests',
-    items: [
-      { name: 'Invitation page', desc: 'Schedule, venue map, gallery and your story on one page.', needs: ['invitationPage', 'eventDetails', 'mapLink', 'gallery'] },
-      { name: 'Personal links', desc: 'Each guest’s name on their own copy.', needs: ['personalLinks'] },
-      { name: 'RSVP with plus-ones', desc: 'A headcount and a reply deadline.', needs: ['rsvp', 'rsvpDeadline'] },
-      { name: '“Maybe” as an answer', desc: 'For the guests who need a week.', needs: ['rsvpMaybe'] },
-      { name: 'Your own questions', desc: 'Meal choice, shuttle, song requests.', needs: ['rsvpQuestions'] },
-      { name: 'Wishes and gift details', desc: 'A guestbook wall and bank or QRIS accounts.', needs: ['wishes', 'giftAccounts'] },
-      { name: 'Indonesian or English', desc: 'Chosen per invitation on the newer designs.', needs: ['guestPageBilingual'] },
-    ],
-  },
-  {
-    group: 'For you',
-    items: [
-      { name: 'One live guest list', desc: 'Who opened, who answered, who still owes you one.', needs: ['guestList', 'followUpLists', 'openTracking'] },
-      { name: 'CSV export', desc: 'For the caterer, the venue, your mother.', needs: ['guestCsvExport'] },
-      { name: 'Event planner', desc: 'Your checklist next to your guest list.', needs: ['eventPlanner'] },
-      { name: 'Door check-in', desc: 'Guests show a QR pass, your team scans it.', needs: ['guestPass', 'checkInScanner'] },
-      { name: 'Co-hosts', desc: 'Let a partner or organiser help run it.', needs: ['teamAccess'] },
-    ],
-  },
+/* Each capability names the evidence it rests on, so a flag turned off relabels it here without a code change. */
+const SUITE: SuiteEntry[] = [
+  { group: 'guests', name: 'Invitation page', needs: ['invitationPage', 'eventDetails', 'mapLink', 'gallery'], piece: 'invite' },
+  { group: 'guests', name: 'Personal links', needs: ['personalLinks'], piece: 'invite' },
+  { group: 'guests', name: 'RSVP with plus-ones', needs: ['rsvp', 'rsvpDeadline'], piece: 'rsvp' },
+  { group: 'guests', name: '“Maybe” as an answer', needs: ['rsvpMaybe'], piece: 'rsvp' },
+  { group: 'guests', name: 'Your own questions', needs: ['rsvpQuestions'], piece: 'rsvp' },
+  { group: 'guests', name: 'Wishes and gift details', needs: ['wishes', 'giftAccounts'], piece: 'gift' },
+  { group: 'guests', name: 'Indonesian or English', needs: ['guestPageBilingual'], piece: 'invite' },
+  { group: 'hosts', name: 'One live guest list', needs: ['guestList', 'followUpLists', 'openTracking'], piece: 'clipboard' },
+  { group: 'hosts', name: 'CSV export', needs: ['guestCsvExport'], piece: 'csv' },
+  { group: 'hosts', name: 'Event planner', needs: ['eventPlanner'], piece: 'planner' },
+  { group: 'hosts', name: 'Door check-in', needs: ['guestPass', 'checkInScanner'], piece: 'pass' },
+  { group: 'hosts', name: 'Co-hosts', needs: ['teamAccess'], piece: 'clipboard' },
 ];
 
-const STATUS_TEXT: Record<ClaimStatus, string> = {
-  available: 'Included',
-  conditional: 'Limited trial',
-  roadmap: 'Planned',
-  unsupported: 'Not available',
-};
-
 export function CapabilitiesMenu() {
+  const items = SUITE.map(({ group, name, needs, piece }) => ({ group, name, piece, status: claimStatus(needs) })).filter(
+    (item) => item.status !== 'unsupported',
+  );
+  const bilingual = claimStatus(['guestPageBilingual']);
   return (
-    <section aria-labelledby="menu-title" className={`${s.wrap}`}>
-      <div className={`${s.field} ${s.fieldButter} ${s.settle} ${m.menuField}`}>
-        <div className={`${m.menuSheet} ${s.scalloped}`}>
-          <h2 id="menu-title" {...reveal(0, s.h2)}>
-            What’s in the envelope
-          </h2>
-          <p className={`${s.lead} ${m.menuSheetLead}`}>The same kit for a wedding of four hundred and a birthday of fourteen.</p>
-          <div className={m.menuGroups}>
-            {MENU.map((group, groupIndex) => (
-              <div key={group.group} className={m.menuGroup}>
-                <h3>{group.group}</h3>
-                <ul className={m.menuItems}>
-                  {group.items.map((item, index) => {
-                    const status = claimStatus(item.needs);
-                    return (
-                      <li key={item.name} {...reveal(groupIndex * 2 + index * 0.5)}>
-                        <div className={m.menuRow}>
-                          <span className={m.menuName}>{item.name}</span>
-                          <span className={m.leader} aria-hidden="true" />
-                          <span className={m.menuValue} data-status={status}>
-                            {STATUS_TEXT[status]}
-                          </span>
-                        </div>
-                        <p className={m.menuDesc}>{item.desc}</p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+    <EnvelopeSuite
+      guests={items.filter((item) => item.group === 'guests')}
+      hosts={items.filter((item) => item.group === 'hosts')}
+      giftQr={qrMatrix('https://invitesion.id/pricing')}
+      passQr={qrMatrix('https://invitesion.id')}
+      bilingual={bilingual === 'available' || bilingual === 'conditional'}
+    />
   );
 }
 
-/* ── Itinerary on a slip ─────────────────────────────────────────────── */
+/* ── From blank page to a full house: one evening, told in light ─────── */
+type HouseStep = { text: string; value: string; needs?: readonly CapabilityId[] };
+
 export function Itinerary({ locale }: { locale: Locale }) {
+  const note = (needs?: readonly CapabilityId[]) => {
+    if (!needs) return undefined;
+    const status = claimStatus(needs);
+    return status === 'available' ? undefined : STATUS_TEXT[status];
+  };
+  const phase = (id: HousePhase['id'], label: string, steps: HouseStep[]): HousePhase => ({
+    id,
+    label,
+    rows: steps.map(({ text, value, needs }) => ({ text, value, note: note(needs) })),
+  });
   return (
-    <section className={`${s.section} ${s.wrap}`} aria-labelledby="itinerary-title">
-      <div className={`${s.field} ${s.fieldMist} ${m.itinerary}`}>
-        <div className={m.itineraryText}>
-          <SectionHead
-            id="itinerary-title"
-            title="From blank page to a full house"
-            lead="Most hosts draft in an evening and share by the weekend. Nothing is charged until guests can see it."
-          />
-          <Note arrow="right" className="hidden lg:inline-flex">
-            the whole trip, start to door
-          </Note>
-        </div>
-        <div className={m.slipWrap}>
-          <span className={m.slot} aria-hidden="true" />
-          <div className={`${m.slip} ${s.zigzagBottom}`} data-reveal="">
-            <h3>Tonight</h3>
-            <ul className={m.slipRows}>
-              <li className={m.slipRow}><span>Pick a template</span><span className={m.leader} aria-hidden="true" /><span>a few minutes</span></li>
-              <li className={m.slipRow}><span>Add names, date and venue</span><span className={m.leader} aria-hidden="true" /><span>free</span></li>
-              <li className={m.slipRow}><span>Preview it as a guest</span><span className={m.leader} aria-hidden="true" /><span>free</span></li>
-            </ul>
-            <h3>This weekend</h3>
-            <ul className={m.slipRows}>
-              <li className={m.slipRow}><span>Pay once to publish</span><span className={m.leader} aria-hidden="true" /><span>from {tierPriceLabel('standard', locale)}</span></li>
-              <li className={m.slipRow}><span>Send personal links</span><span className={m.leader} aria-hidden="true" /><span>your WhatsApp</span></li>
-            </ul>
-            <h3>Until the day</h3>
-            <ul className={m.slipRows}>
-              <li className={m.slipRow}><span>Replies fill your guest list</span><span className={m.leader} aria-hidden="true" /><span>as they arrive</span></li>
-              <li className={m.slipRow}><span>Nudge whoever hasn’t opened</span><span className={m.leader} aria-hidden="true" /><span>one list</span></li>
-              <li className={m.slipRow}><span>Edit anything, anytime</span><span className={m.leader} aria-hidden="true" /><span>live</span></li>
-            </ul>
-            <p className={m.slipTotal}>
-              <span>A guest list that adds up</span>
-              <span>live 12 months</span>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <FullHouse
+      phases={[
+        phase('tonight', 'Tonight', [
+          { text: 'Pick a design', value: 'a few minutes', needs: ['themeCatalog'] },
+          { text: 'Add names, date and venue', value: 'free', needs: ['eventDetails'] },
+          { text: 'Preview it as a guest', value: 'free', needs: ['draftPreview'] },
+        ]),
+        phase('weekend', 'This weekend', [
+          { text: 'Pay once to publish', value: `from ${tierPriceLabel('standard', locale)}` },
+          { text: 'Send personal links', value: 'your WhatsApp', needs: ['personalLinks', 'whatsappLinks'] },
+        ]),
+        phase('day', 'Until the day', [
+          { text: 'Replies fill your guest list', value: 'as they arrive', needs: ['rsvp', 'guestList'] },
+          { text: 'Nudge whoever hasn’t opened', value: 'one list', needs: ['followUpLists', 'openTracking'] },
+          { text: 'Edit anything, anytime', value: 'live', needs: ['liveEdits'] },
+        ]),
+      ]}
+      result={{ text: 'A guest list that adds up', value: 'live 12 months' }}
+    />
   );
 }
 
