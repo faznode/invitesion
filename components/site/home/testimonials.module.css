@@ -6,6 +6,7 @@
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .board::-webkit-scrollbar { display: none; }

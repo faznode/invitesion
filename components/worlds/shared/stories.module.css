@@ -194,7 +194,7 @@
 .circleNames { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
 
 /* ── Business: the run of show ──────────────────────────────────────── */
-.agenda { margin-top: 44px; border-radius: 30px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); padding: clamp(12px, 2vw, 20px); overflow-x: auto; }
+.agenda { margin-top: 44px; border-radius: 30px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); padding: clamp(12px, 2vw, 20px); overflow-x: auto; overscroll-behavior-x: contain; }
 .agendaGrid { display: grid; grid-template-columns: 76px repeat(2, minmax(220px, 1fr)); gap: 10px; min-width: 560px; }
 .agendaHead { padding: 8px 14px; font-size: 0.9375rem; font-weight: 700; }
 .agendaTime { padding: 16px 6px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
@@ -271,7 +271,7 @@
 .nudge svg { width: 16px; height: 16px; }
 
 /* ── RSVP: hand it to the caterer ───────────────────────────────────── */
-.sheetWrap { overflow-x: auto; border-radius: 26px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); padding: 8px; }
+.sheetWrap { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 26px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); padding: 8px; }
 .sheet { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .sheet th { padding: 12px 14px; background: var(--mist); text-align: left; font-size: 0.875rem; font-weight: 650; color: var(--ink-2); }
 .sheet th:first-child { border-radius: 16px 0 0 16px; }

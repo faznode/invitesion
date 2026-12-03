@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Note } from '@/components/site/marks';
 import s from '@/components/site/site.module.css';
 import { Stage } from '@/components/three/stage';
 import x from '../shared/heroes.module.css';
@@ -36,15 +35,16 @@ export function WeddingsHero({ count }: { count: number }) {
             <Stage
               scene="rings"
               eager
-              interactive
               className={x.archStage}
               poster={<Image src="/site/stickers/rings.webp" alt="" width={240} height={240} className={x.posterImage} priority />}
             />
           </div>
           <div className={`${x.sideCard} ${x.sideRight} ${x.paper}`} aria-hidden="true">
             <b>Akad &amp; resepsi</b>
-            <span>Akad 08:00, Masjid Raya</span>
-            <span>Resepsi 11:00, Gedung Sate</span>
+            <span>Akad, 08.00 WIB</span>
+            <span>Masjid Raya Bandung</span>
+            <span>Resepsi, 11.00 WIB</span>
+            <span>Gedung Sate</span>
           </div>
         </div>
 
@@ -57,9 +57,6 @@ export function WeddingsHero({ count }: { count: number }) {
             Start yours, free
           </Link>
         </div>
-        <Note arrow="up-right" arrowFirst>
-          drag the rings to turn them
-        </Note>
       </div>
     </section>
   );

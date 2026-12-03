@@ -56,7 +56,7 @@
 .tape { position: absolute; left: 50%; top: -12px; width: 86px; height: 26px; translate: -50% 0; rotate: var(--tape-rot, 4deg); background: color-mix(in oklab, var(--butter) 82%, transparent); border-radius: 2px; z-index: 1; }
 
 /* Ledger: a real table, for planners comparing designs. */
-.ledgerWrap { overflow-x: auto; border-radius: 24px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); }
+.ledgerWrap { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 24px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); }
 .ledger { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.9375rem; }
 .ledger th { text-align: left; padding: 16px 18px; font-weight: 600; font-size: 0.875rem; color: var(--ink-2); background: var(--mist); }
 .ledger td { padding: 14px 18px; border-top: 1px solid var(--line); vertical-align: middle; color: var(--ink); }
@@ -75,7 +75,10 @@
 
 /* Posters: a rail you swipe, like flyers on a wall. */
 .railWrap { position: relative; }
-.rail { list-style: none; margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter) 24px; display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 320px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* scroll-padding matches the gutter so a snapped poster lands on the text column instead of the viewport edge;
+   contained overscroll keeps a sideways swipe from turning into a browser back gesture or a page jolt. */
+.rail { list-style: none; margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter) 24px; display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 320px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scroll-behavior: smooth; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { .rail { scroll-behavior: auto; } }
 .rail::-webkit-scrollbar { display: none; }
 .posterItem { scroll-snap-align: start; }
 .poster { position: relative; aspect-ratio: 3 / 4.3; border-radius: 26px; overflow: hidden; rotate: var(--tilt); transition: rotate 450ms var(--ease-spring); box-shadow: var(--shadow-float); }

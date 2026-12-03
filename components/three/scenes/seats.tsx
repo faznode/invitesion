@@ -51,8 +51,9 @@ function PlanCamera({ reduced }: { reduced: boolean }) {
   }, [camera, size]);
   useFrame((state) => {
     if (reduced) return;
-    const angle = 0.66 + Math.sin(state.clock.elapsedTime * 0.12) * 0.06 + state.pointer.x * 0.05;
-    camera.position.set(Math.sin(angle) * 11.4, 7.5 - state.pointer.y * 0.4, Math.cos(angle) * 11.4);
+    const time = state.clock.elapsedTime;
+    const angle = 0.66 + Math.sin(time * 0.12) * 0.06;
+    camera.position.set(Math.sin(angle) * 11.4, 7.5 + Math.sin(time * 0.09) * 0.18, Math.cos(angle) * 11.4);
     camera.lookAt(0, 0.2, 0.3);
   });
   return null;

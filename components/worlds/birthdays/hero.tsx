@@ -11,8 +11,9 @@ import x from '../shared/heroes.module.css';
 
 /**
  * The birthday world is a party poster on a tangerine table: the loudest type on the site, a bunch of balloons tied to
- * the invitation, streamers unrolling from the top and confetti in the air. Tap a balloon (or the button, from the
- * keyboard) and it pops; tap the empty field and a party popper goes off there.
+ * the invitation, streamers unrolling from the top and confetti in the air. The streamers and confetti behind play on
+ * their own like a looping backdrop (hovering never steers them); only a deliberate tap on a balloon (or the button,
+ * from the keyboard) pops one.
  *
  * `living` is the world's scene, rendered by the page (a server component) so the DNA registry stays out of this
  * client bundle.

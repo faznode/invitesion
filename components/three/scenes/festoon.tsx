@@ -19,8 +19,8 @@ function wire(x0: number, x1: number, y0: number, y1: number, sag: number, z: nu
 
 /**
  * The community world's object: a string of festoon lights and a line of bunting across the evening sky. The bulbs
- * come on one after another, left to right, like a pasar malam opening, then glow and flicker gently. They brighten
- * where the pointer passes.
+ * come on one after another, left to right, like a pasar malam opening, then glow and flicker gently while a slow warm
+ * swell runs along the line. It plays on its own clock; the cursor never steers it.
  */
 export default function Festoon() {
   const { reduced } = useStage();
@@ -86,8 +86,6 @@ export default function Festoon() {
 
   const sway = useRef<THREE.Group>(null);
   const opened = useRef(0);
-  const pointer = useRef(-10);
-  const gl = useThree((state) => state.gl);
   const scratch = useMemo(() => ({ object: new THREE.Object3D(), warm: new THREE.Color(BULB), off: new THREE.Color('#3a3324'), color: new THREE.Color() }), []);
 
   // A resize rebuilds the wires but must not restart the opening: the lights come on once per visit.
@@ -95,29 +93,19 @@ export default function Festoon() {
     invalidate();
   }, [scene, invalidate]);
 
-  // The stage lets every press through to the page under it, so the pointer is read from the window instead.
-  useEffect(() => {
-    const move = (event: PointerEvent) => {
-      const rect = gl.domElement.getBoundingClientRect();
-      const inside = event.clientY >= rect.top - 80 && event.clientY <= rect.bottom + 160;
-      pointer.current = inside ? ((event.clientX - rect.left) / rect.width) * 2 - 1 : -10;
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => window.removeEventListener('pointermove', move);
-  }, [gl]);
-
   useFrame((state, delta) => {
     const dt = step(delta);
     opened.current += dt;
     const time = reduced ? 10 : opened.current;
-    const pointerX = (pointer.current * viewport.width) / 2;
+    const elapsed = state.clock.elapsedTime;
     const colours = halos.geometry.getAttribute('color') as THREE.BufferAttribute;
     scene.bulbs.forEach((at, i) => {
       const since = time - (0.35 + i * 0.07);
       const ignite = since <= 0 ? 0 : since < 0.08 ? 0.6 : since < 0.14 ? 0.15 : Math.min(1, 0.4 + since * 2.5);
-      const flicker = reduced ? 1 : 0.86 + 0.14 * Math.sin(state.clock.elapsedTime * (1.3 + (i % 5) * 0.37) + i);
-      const near = Math.max(0, 1 - Math.abs(at.x - pointerX) / 0.9);
-      const level = ignite * flicker * (1 + near * 0.55);
+      const flicker = reduced ? 1 : 0.86 + 0.14 * Math.sin(elapsed * (1.3 + (i % 5) * 0.37) + i);
+      // A slow warm swell travels along the string on its own, the way a generator-fed line breathes at a night market.
+      const swell = reduced ? 0 : Math.max(0, Math.sin(elapsed * 0.45 - at.x * 0.6)) ** 6;
+      const level = ignite * flicker * (1 + swell * 0.35);
       bulbMesh.setColorAt(i, scratch.color.copy(scratch.off).lerp(scratch.warm, Math.min(1, level)));
       colours.setXYZ(i, 1 * level * 0.85, 0.82 * level * 0.85, 0.5 * level * 0.85);
     });

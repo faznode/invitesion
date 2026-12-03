@@ -364,9 +364,10 @@ export default function OccasionFan({ cards, active, onSelect }: OccasionFanProp
     place();
     const group = fan.current;
     if (!group) return;
-    group.rotation.y = damp(group.rotation.y, state.pointer.x * 0.14, 3, dt);
-    group.rotation.x = damp(group.rotation.x, -state.pointer.y * 0.07, 3, dt);
-    group.position.y = Math.sin(state.clock.elapsedTime * 0.7) * 0.035;
+    const time = state.clock.elapsedTime;
+    group.rotation.y = Math.sin(time * 0.23) * 0.06;
+    group.rotation.x = Math.sin(time * 0.17) * 0.025;
+    group.position.y = Math.sin(time * 0.7) * 0.035;
   });
 
   return (
