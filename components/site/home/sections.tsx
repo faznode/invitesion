@@ -4,11 +4,12 @@ import { ArrowRight, Check, CheckCheck, Minus, Plus } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
 import { tierPriceLabel } from '@/lib/pricing';
-import { Note, SectionHead, Spark } from '../marks';
+import { SectionHead, Spark } from '../marks';
 import s from '../site.module.css';
 import { EnvelopeSuite } from './envelope/envelope-suite';
 import { qrMatrix } from './envelope/qr';
-import type { PieceId } from './envelope/suite-data';
+import { STATUS_TEXT, type PieceId } from './envelope/suite-data';
+import { FullHouse, type HousePhase } from './full-house/full-house';
 import m from './home.module.css';
 
 const reveal = (i = 0, className = '') => ({ className: `${className} ${s.reveal}`, 'data-reveal': '', style: { '--i': i } as React.CSSProperties });
@@ -152,49 +153,40 @@ export function CapabilitiesMenu() {
   );
 }
 
-/* ── Itinerary on a slip ─────────────────────────────────────────────── */
+/* ── From blank page to a full house: one evening, told in light ─────── */
+type HouseStep = { text: string; value: string; needs?: readonly CapabilityId[] };
+
 export function Itinerary({ locale }: { locale: Locale }) {
+  const note = (needs?: readonly CapabilityId[]) => {
+    if (!needs) return undefined;
+    const status = claimStatus(needs);
+    return status === 'available' ? undefined : STATUS_TEXT[status];
+  };
+  const phase = (id: HousePhase['id'], label: string, steps: HouseStep[]): HousePhase => ({
+    id,
+    label,
+    rows: steps.map(({ text, value, needs }) => ({ text, value, note: note(needs) })),
+  });
   return (
-    <section className={`${s.section} ${s.wrap}`} aria-labelledby="itinerary-title">
-      <div className={`${s.field} ${s.fieldMist} ${m.itinerary}`}>
-        <div className={m.itineraryText}>
-          <SectionHead
-            id="itinerary-title"
-            title="From blank page to a full house"
-            lead="Most hosts draft in an evening and share by the weekend. Nothing is charged until guests can see it."
-          />
-          <Note arrow="right" className="hidden lg:inline-flex">
-            the whole trip, start to door
-          </Note>
-        </div>
-        <div className={m.slipWrap}>
-          <span className={m.slot} aria-hidden="true" />
-          <div className={`${m.slip} ${s.zigzagBottom}`} data-reveal="">
-            <h3>Tonight</h3>
-            <ul className={m.slipRows}>
-              <li className={m.slipRow}><span>Pick a template</span><span className={m.leader} aria-hidden="true" /><span>a few minutes</span></li>
-              <li className={m.slipRow}><span>Add names, date and venue</span><span className={m.leader} aria-hidden="true" /><span>free</span></li>
-              <li className={m.slipRow}><span>Preview it as a guest</span><span className={m.leader} aria-hidden="true" /><span>free</span></li>
-            </ul>
-            <h3>This weekend</h3>
-            <ul className={m.slipRows}>
-              <li className={m.slipRow}><span>Pay once to publish</span><span className={m.leader} aria-hidden="true" /><span>from {tierPriceLabel('standard', locale)}</span></li>
-              <li className={m.slipRow}><span>Send personal links</span><span className={m.leader} aria-hidden="true" /><span>your WhatsApp</span></li>
-            </ul>
-            <h3>Until the day</h3>
-            <ul className={m.slipRows}>
-              <li className={m.slipRow}><span>Replies fill your guest list</span><span className={m.leader} aria-hidden="true" /><span>as they arrive</span></li>
-              <li className={m.slipRow}><span>Nudge whoever hasn’t opened</span><span className={m.leader} aria-hidden="true" /><span>one list</span></li>
-              <li className={m.slipRow}><span>Edit anything, anytime</span><span className={m.leader} aria-hidden="true" /><span>live</span></li>
-            </ul>
-            <p className={m.slipTotal}>
-              <span>A guest list that adds up</span>
-              <span>live 12 months</span>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <FullHouse
+      phases={[
+        phase('tonight', 'Tonight', [
+          { text: 'Pick a design', value: 'a few minutes', needs: ['themeCatalog'] },
+          { text: 'Add names, date and venue', value: 'free', needs: ['eventDetails'] },
+          { text: 'Preview it as a guest', value: 'free', needs: ['draftPreview'] },
+        ]),
+        phase('weekend', 'This weekend', [
+          { text: 'Pay once to publish', value: `from ${tierPriceLabel('standard', locale)}` },
+          { text: 'Send personal links', value: 'your WhatsApp', needs: ['personalLinks', 'whatsappLinks'] },
+        ]),
+        phase('day', 'Until the day', [
+          { text: 'Replies fill your guest list', value: 'as they arrive', needs: ['rsvp', 'guestList'] },
+          { text: 'Nudge whoever hasn’t opened', value: 'one list', needs: ['followUpLists', 'openTracking'] },
+          { text: 'Edit anything, anytime', value: 'live', needs: ['liveEdits'] },
+        ]),
+      ]}
+      result={{ text: 'A guest list that adds up', value: 'live 12 months' }}
+    />
   );
 }
 
