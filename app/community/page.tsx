@@ -3,6 +3,7 @@ import { SiteShell } from '@/components/site/site-shell';
 import { CommunityHero } from '@/components/worlds/community/hero';
 import { CommunityLineup } from '@/components/worlds/community/lineup';
 import { CommunitySignupSheet } from '@/components/worlds/community/signup';
+import { CommunityVenueMap } from '@/components/worlds/community/venue-map';
 import { CommunityLinks, CommunityShare } from '@/components/worlds/community/stories';
 import { communityType } from '@/components/worlds/community/type';
 import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
@@ -36,6 +37,19 @@ export default async function CommunityPage({ searchParams }: Query) {
           {...initialFilters(items, query)}
         />
         <CommunityLineup />
+        <Story
+          id="venue-title"
+          title="Find the stage, the food and the quiet room"
+          lead="A festival field is easy to get lost on. Pin the plan to the invitation, and one button opens the way there."
+          note="tap a place"
+        >
+          <div className="flex flex-col gap-6">
+            <CommunityVenueMap />
+            <p className={st.fine}>
+              The Open in Maps button: {statusWord(['mapLink'])}. Your own site plan, added as a picture: {statusWord(['gallery'])}.
+            </p>
+          </div>
+        </Story>
         <Story
           id="signup-title"
           title="The sign-up sheet, minus the clipboard"

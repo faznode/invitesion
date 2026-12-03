@@ -7,6 +7,8 @@ import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { WeddingGifts } from '@/components/worlds/weddings/gifts';
 import { WeddingsHero } from '@/components/worlds/weddings/hero';
 import { WeddingReplyCard } from '@/components/worlds/weddings/reply';
+import { WeddingCouple } from '@/components/worlds/weddings/couple';
+import { Spread } from '@/components/worlds/shared/spread';
 import { WeddingDay, WeddingWishes } from '@/components/worlds/weddings/stories';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
 import { worldTemplates } from '@/lib/catalog/worlds';
@@ -34,6 +36,19 @@ export default async function WeddingsPage({ searchParams }: Query) {
           layout="suite"
           {...initialFilters(items, query)}
         />
+        <Spread
+          id="couple-title"
+          title="Two names, two families"
+          lead="Mempelai first, the way every invitation here opens: each of you in an arch, with your parents’ names beneath. Then the photos, one swipe at a time."
+          foot={
+            <>
+              Profiles with parents’ names: {statusWord(['coupleProfiles'])}. A swipeable gallery: {statusWord(['gallery'])}. These photos were
+              generated for this sample and the names are made up.
+            </>
+          }
+        >
+          <WeddingCouple />
+        </Spread>
         <WeddingDay />
         <Story
           id="reply-title"

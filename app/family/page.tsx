@@ -4,6 +4,8 @@ import { FamilyHero } from '@/components/worlds/family/hero';
 import { FamilyLanguages } from '@/components/worlds/family/languages';
 import { FamilyReading } from '@/components/worlds/family/reading';
 import { FamilyGreetingCard } from '@/components/worlds/family/greeting';
+import { FamilyBirthCard } from '@/components/worlds/family/birth-card';
+import { FamilySavingsBook } from '@/components/worlds/family/savings-book';
 import { FamilyCircles } from '@/components/worlds/family/stories';
 import { familyType } from '@/components/worlds/family/type';
 import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
@@ -38,9 +40,39 @@ export default async function FamilyPage({ searchParams }: Query) {
           layout="album"
           {...initialFilters(items, query)}
         />
+        <Story
+          id="birth-title"
+          title="Her name, and what it means"
+          lead="Aqiqah invitations open with the baby: the full name, what each word means, and the four numbers every relative asks for."
+          note="tap each name"
+          flip
+        >
+          <div className="flex flex-col gap-6">
+            <FamilyBirthCard />
+            <p className={st.fine}>
+              A section in your own words, like the meaning of her name: {statusWord(['loveStory'])}. Photos of the first weeks:{' '}
+              {statusWord(['gallery'])}.
+            </p>
+          </div>
+        </Story>
         <FamilyReading />
         <FamilyLanguages statusLabel={bilingual === 'available' ? null : STATUS_LABEL[bilingual].en} />
         <FamilyCircles />
+        <Story
+          id="gift-title"
+          title="Tanda kasih, without the awkward ask"
+          lead="Many families open a savings book for the baby. Put the account and the address for parcels on the card, each one copied with a tap."
+          note="every number is made up"
+          flip
+        >
+          <div className="flex flex-col gap-6">
+            <FamilySavingsBook />
+            <p className={st.fine}>
+              An account or an address for gifts: {statusWord(['giftAccounts'])}. Collecting money through Invitesion:{' '}
+              {statusWord(['cashlessCollection'])}; guests use their own bank.
+            </p>
+          </div>
+        </Story>
         <Story
           id="greeting-title"
           title="A card that opens like the real one"

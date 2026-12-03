@@ -9,7 +9,8 @@
 .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .points li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 1rem; line-height: 1.5; }
 .points svg { width: 20px; height: 20px; margin-top: 2px; }
-.fine { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); }
+/* No margin here: preflight already zeroes <p>, and an unlayered margin would beat the mt-* utilities callers add. */
+.fine { font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); }
 .sample { font-size: 0.8125rem; color: var(--ink-2); }
 
 /* ── Weddings: the day on a rail ────────────────────────────────────── */

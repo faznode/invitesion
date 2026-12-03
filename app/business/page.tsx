@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
 import { BusinessHero } from '@/components/worlds/business/hero';
 import { BusinessGuestPass } from '@/components/worlds/business/pass';
+import { BusinessSaveDate } from '@/components/worlds/business/save-date';
 import { BusinessAgenda, BusinessRegistrations, BusinessTeam } from '@/components/worlds/business/stories';
 import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
 import st from '@/components/worlds/shared/stories.module.css';
@@ -41,6 +42,19 @@ export default async function BusinessPage({ searchParams }: Query) {
           {...initialFilters(items, query)}
         />
         <BusinessAgenda />
+        <Story
+          id="save-title"
+          title="In their calendar before they close the tab"
+          lead="One tap to Google Calendar, a real file for Apple and Outlook, and the answers guests look for the night before."
+          note="the .ics file is real"
+        >
+          <div className="flex flex-col gap-6">
+            <BusinessSaveDate />
+            <p className={st.fine}>
+              Add to calendar, with an .ics file: {statusWord(['countdownCalendar'])}. Open in Maps: {statusWord(['mapLink'])}.
+            </p>
+          </div>
+        </Story>
         <BusinessRegistrations />
         <Story
           id="pass-title"
