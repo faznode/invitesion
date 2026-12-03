@@ -3,9 +3,11 @@ import { SiteShell } from '@/components/site/site-shell';
 import { FamilyHero } from '@/components/worlds/family/hero';
 import { FamilyLanguages } from '@/components/worlds/family/languages';
 import { FamilyReading } from '@/components/worlds/family/reading';
+import { FamilyGreetingCard } from '@/components/worlds/family/greeting';
 import { FamilyCircles } from '@/components/worlds/family/stories';
 import { familyType } from '@/components/worlds/family/type';
-import { WorldCta } from '@/components/worlds/shared/story';
+import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
+import st from '@/components/worlds/shared/stories.module.css';
 import { WorldCatalog } from '@/components/worlds/shared/world-catalog';
 import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
@@ -39,6 +41,18 @@ export default async function FamilyPage({ searchParams }: Query) {
         <FamilyReading />
         <FamilyLanguages statusLabel={bilingual === 'available' ? null : STATUS_LABEL[bilingual].en} />
         <FamilyCircles />
+        <Story
+          id="greeting-title"
+          title="A card that opens like the real one"
+          lead="Eyang taps once, the card unfolds, and one tap on a ready-made answer is her whole reply. No form to fill in."
+          note="a sample card, nothing is sent"
+        >
+          <FamilyGreetingCard />
+          <p className={`${st.fine} mt-6`}>
+            One-tap replies on the card: {statusWord(['rsvp'])}. Sending each link from your own WhatsApp: {statusWord(['whatsappLinks'])}.
+            Replies and thank-yous as WhatsApp messages: {statusWord(['whatsappAutomation'])}.
+          </p>
+        </Story>
         <WorldCta
           title="Gather everyone, from Eyang to the newest cousin."
           lead="Start the draft now and share it once the date is settled."

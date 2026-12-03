@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
 import { CommunityHero } from '@/components/worlds/community/hero';
 import { CommunityLineup } from '@/components/worlds/community/lineup';
+import { CommunitySignupSheet } from '@/components/worlds/community/signup';
 import { CommunityLinks, CommunityShare } from '@/components/worlds/community/stories';
 import { communityType } from '@/components/worlds/community/type';
-import { WorldCta } from '@/components/worlds/shared/story';
+import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
+import st from '@/components/worlds/shared/stories.module.css';
 import { WorldCatalog } from '@/components/worlds/shared/world-catalog';
 import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
@@ -34,6 +36,19 @@ export default async function CommunityPage({ searchParams }: Query) {
           {...initialFilters(items, query)}
         />
         <CommunityLineup />
+        <Story
+          id="signup-title"
+          title="The sign-up sheet, minus the clipboard"
+          lead="Tumpeng, chairs, the sound system, the clean-up crew: list what the fest needs and let neighbours claim a slot straight from the group chat."
+          note="a sample sheet, nothing is sent"
+          flip
+        >
+          <CommunitySignupSheet />
+          <p className={`${st.fine} mt-6`}>
+            A question of your own, like what each neighbour brings, with the answers counted: {statusWord(['rsvpQuestions', 'answerSummary'])}. Slots
+            that close once they fill up: {statusWord(['registrationCapacity'])}.
+          </p>
+        </Story>
         <CommunityLinks />
         <CommunityShare />
         <WorldCta

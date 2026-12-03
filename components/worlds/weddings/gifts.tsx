@@ -18,15 +18,20 @@ export function WeddingGifts() {
   const [copied, setCopied] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const sealRef = useRef<HTMLButtonElement>(null);
-  const firstRender = useRef(true);
+  // Focus follows only a toggle the visitor made. A "skip the first render" guard is not enough: Strict Mode runs
+  // mount effects twice, the second run focused the seal, and the browser scrolled the whole page down to it on load.
+  const toggled = useRef(false);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    (open ? closeRef : sealRef).current?.focus();
+    if (!toggled.current) return;
+    toggled.current = false;
+    (open ? closeRef : sealRef).current?.focus({ preventScroll: true });
   }, [open]);
+
+  const toggle = (next: boolean) => {
+    toggled.current = true;
+    setOpen(next);
+  };
 
   useEffect(() => {
     if (!copied) return;
@@ -93,13 +98,13 @@ export function WeddingGifts() {
               aria-expanded={open}
               aria-controls="gift-card"
               aria-label="Open the gift envelope"
-              onClick={() => setOpen(true)}
+              onClick={() => toggle(true)}
             >
               <Heart aria-hidden="true" />
             </button>
           </div>
           {open ? (
-            <button ref={closeRef} type="button" className={`${s.iconBtn} ${st.amplopClose}`} aria-label="Close the envelope" onClick={() => setOpen(false)}>
+            <button ref={closeRef} type="button" className={`${s.iconBtn} ${st.amplopClose}`} aria-label="Close the envelope" onClick={() => toggle(false)}>
               <X aria-hidden="true" />
             </button>
           ) : null}

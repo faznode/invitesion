@@ -300,7 +300,10 @@ function heartSprite(color: string, scale: number): Sprite {
 const bloom: PainterFactory = ({ width: w, height: h, colors, seed, layout, dpr, density, variant }) => {
   const [blush, rose, ivory, wine, gold, leafColor, deepLeaf, jasmine] = colors;
   const random = rng(seed * 7919 + 13);
-  const u = unitOf(w, h);
+  // On a phone the shared 0.42 floor left a few thumb-sized roses on a tall field. Portrait fields get bigger blooms and
+  // one more companion per cluster, so the hero still reads as a garden around the words.
+  const portrait = w < 720 && h > w * 1.15;
+  const u = portrait ? Math.max(unitOf(w, h), 0.62) : unitOf(w, h);
   const scale = Math.min(dpr * 1.3, 3);
   const tones = [blush, rose, ivory, wine];
   const outer = tones.map((tone) => petalSprite(tone, scale, false));
@@ -361,7 +364,7 @@ const bloom: PainterFactory = ({ width: w, height: h, colors, seed, layout, dpr,
       depth: 1,
       hover: 0,
     });
-    const companions = small ? 1 : 2 + Math.round(random());
+    const companions = small ? 1 : 2 + Math.round(random()) + (portrait ? 1 : 0);
     for (let i = 0; i < companions; i++) {
       const angle = inward + (i % 2 ? 1 : -1) * between(random, 0.55, 1.15) + (i > 1 ? 0.4 : 0);
       const distance = heroR * between(random, 1.05, 1.4);

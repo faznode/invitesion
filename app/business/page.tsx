@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/site/site-shell';
 import { BusinessHero } from '@/components/worlds/business/hero';
+import { BusinessGuestPass } from '@/components/worlds/business/pass';
 import { BusinessAgenda, BusinessRegistrations, BusinessTeam } from '@/components/worlds/business/stories';
-import { WorldCta } from '@/components/worlds/shared/story';
+import { statusWord, Story, WorldCta } from '@/components/worlds/shared/story';
+import st from '@/components/worlds/shared/stories.module.css';
 import { WorldAmbient } from '@/components/worlds/shared/world-ambient';
 import { WorldCatalog } from '@/components/worlds/shared/world-catalog';
 import { WorldFrame } from '@/components/worlds/shared/world-frame';
@@ -40,6 +42,18 @@ export default async function BusinessPage({ searchParams }: Query) {
         />
         <BusinessAgenda />
         <BusinessRegistrations />
+        <Story
+          id="pass-title"
+          title="A pass in every pocket, a fast line at the door"
+          lead="Each registered guest gets a pass with a code. Your door team scans it and the room count moves on its own."
+          note="a sample pass, the code is not scannable"
+          flip
+        >
+          <BusinessGuestPass />
+          <p className={`${st.fine} mt-6`}>
+            Guest passes and the door scanner: {statusWord(['guestPass', 'checkInScanner'])}.
+          </p>
+        </Story>
         <BusinessTeam />
         <WorldCta
           title="Put the date in their calendars."
