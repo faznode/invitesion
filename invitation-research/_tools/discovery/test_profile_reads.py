@@ -320,6 +320,18 @@ class FollowRules(unittest.TestCase):
         self.assertEqual(record["customer_showcase_dropped"], 3)
         self.assertEqual(follow, [A + "/harga", A + "/tema"])
 
+    def test_theme_preview_paths_are_counted_and_never_recorded(self):
+        # Fictional names. A preview can be named after the client it was made for (LK-40), so its address is not kept;
+        # a vendor's generic sample ("contoh-…") is a catalog fact and stays.
+        page = ('<a href="/harga">Harga</a><a href="/preview/acme-gathering">Acme</a><a href="/preview/rina-budi">Tema</a>'
+                '<a href="/preview/acme-gathering">Acme lagi</a><a href="/pratinjau/nusa-raya">Tema</a>'
+                '<a href="/preview/contoh-undangan-online-wisuda">Contoh wisuda</a><a href="/tema/aster/pratinjau">Aster</a>')
+        record, follow, _ = pr.facts(A + "/", A + "/", page, A)
+        self.assertEqual(record["internal_paths"], ["/harga", "/preview/contoh-undangan-online-wisuda", "/tema/aster/pratinjau"])
+        self.assertEqual(record["theme_preview_dropped"], 3)
+        self.assertEqual(record["customer_showcase_dropped"], 0)
+        self.assertEqual(follow, [A + "/harga"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

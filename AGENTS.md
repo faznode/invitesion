@@ -8,7 +8,9 @@
 > UPDATED: 2026-12-04 (payment untuk launch: Mayar; aturan teks religius tanpa korpus)
 
 ## Apa ini
-Platform SaaS undangan digital Indonesia (wedding/birthday/corporate/aqiqah) + AI agent ecosystem. One-time payment, bukan subscription. Detail keputusan: `docs/PROJECT_OVERVIEW.md`.
+Platform SaaS undangan digital Indonesia untuk semua jenis acara (pernikahan, ulang tahun, acara keluarga, bisnis, komunitas) + AI agent ecosystem. One-time payment, bukan subscription. Detail keputusan: `docs/PROJECT_OVERVIEW.md`.
+
+**Cakupan niche (keputusan owner, 2026-12-05):** semua niche yang dilayani kompetitor, **kecuali empat kategori tersembunyi** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`): tidak tampil di penemuan publik, tidak dipromosikan, tidak dikembangkan; undangan tersimpan dan tautan langsungnya tetap berfungsi. Model niche: `invitation-research/09-masterplan/08-template-system-and-harness.md`. Kebocoran yang diketahui: `invitation-research/09-masterplan/14-leak-register.md`.
 
 **JANGAN mulai kerja sebelum baca doc yang relevan lewat tabel router di bawah.**
 
@@ -32,7 +34,7 @@ Alur baku ada di `AGENT_WORKFLOW.md`. Koordinasi lintas-agent lewat Kanban board
 | Design Agent detail (intake/schema) | `docs/systems/design-agent.md` |
 | Katalog & filter template | `docs/systems/template-catalog.md` |
 | Memori customer / after-sales / recall | `docs/systems/customer-memory.md` |
-| Kirim WA / blast / Fonnte | `docs/systems/wa-delivery.md` |
+| Kirim WA (tautan `wa.me`; pengiriman otomatis menunggu keputusan owner Q-O18) | `docs/systems/wa-delivery.md` |
 | Guest / slug / RSVP / import | `docs/systems/guest-management.md` |
 | Skema database | `docs/DATABASE_SCHEMA.md` |
 | Arsitektur panel/template | `docs/PROJECT_OVERVIEW.md` |
@@ -67,8 +69,13 @@ vektor resmi. Detail & batasan: `docs/systems/payment.md`.
 **Payment untuk launch (keputusan owner, 2026-12-04):** **Mayar** untuk QRIS saat launch; gateway lain
 (termasuk Stripe) ditunda sampai owner memutuskan. Adapter Mayar **belum ada kodenya**; rail QRIS manual dan
 adapter Stripe tetap ada sebagai jalur kompatibilitas. Rencana dan sumber resmi:
-`invitation-research/09-masterplan/10-data-privacy-security-payments.md` §4. Urutan kerja menuju launch:
-`invitation-research/09-masterplan/06-backlog.md` ("Launch build sequence", L1–L6).
+`invitation-research/09-masterplan/10-data-privacy-security-payments.md` §4. Urutan kerja menuju launch
+(satu-satunya): `invitation-research/09-masterplan/06-backlog.md` §3, Fase A–F (masterplan v2, 2026-12-05).
+
+**Backend (keputusan owner, 2026-12-05):** **Rust tetap fondasi mesin backend** (`services/api`), dibangun untuk
+skala. Next.js menampilkan; mesin Rust memutuskan dan menulis; PostgreSQL menyimpan; drizzle-kit satu-satunya
+pemilik migrasi. Arsitektur dan urutan peralihan:
+`invitation-research/09-masterplan/09-backend-and-frontend-architecture.md`.
 
 **Auth (2026-07-27):** **Clerk** pegang kredensial/sesi/reset-password/MFA; tabel `users` lokal
 tetap identitas domain lewat `clerk_user_id`. **Role tetap di database, bukan di Clerk.**
@@ -76,8 +83,12 @@ Detail: `docs/systems/auth.md`.
 
 **Storage:** disk lokal (dev) atau S3-compatible (produksi), lewat `lib/storage/`.
 
-**Direncanakan, belum ada kodenya:** Redis + BullMQ · LangGraph (orkestrasi agent) ·
-Fonnte (WA). Tabel DB-nya sudah ada (`agent_tasks`, `wa_log`) tetapi belum ditulisi kode.
+**Job latar:** tabel `jobs` di PostgreSQL + runner Rust (`services/api/src/bin/jobs.rs`: varian gambar, purge,
+kuitansi). **Tanpa Redis / BullMQ.** Runner belum dijadwalkan di mana pun (LK-22).
+
+**Direncanakan, belum ada kodenya:** LangGraph (orkestrasi agent). Pengiriman WA otomatis adalah keputusan
+owner (Q-O18) dan hanya lewat platform resmi; gateway tidak resmi tidak dipakai. Tabel DB-nya sudah ada
+(`agent_tasks`, `wa_log`) tetapi belum ditulisi kode.
 
 > Blok ini sebelumnya menyebut Next 14 + Prisma + Midtrans dan mengirim agent ke arah yang
 > salah. Kalau menambah dependency, pindahkan barisnya dari "direncanakan" ke "terpasang"

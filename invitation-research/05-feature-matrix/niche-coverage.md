@@ -60,6 +60,8 @@
 - **What we may decide without inventing requirements:** sober defaults are a product choice we can make (no music, no gift, no countdown, no RSVP pax by default; neutral palette; host-written text only). Specific religious wording, prayers or verses stay **out** until an owner-approved corpus exists (ADR-O04, brief 03 §21.6).
 
 ## 6. Readings for the catalog roadmap (→ `../06-gap-analysis/template-catalog-roadmap.md`)
+> **Note, 2026-12-05 (LK-08).** Items 2 and 4 below are superseded by the owner's decision ADR-O15: `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` are out of public discovery and are not built further. They stay here as the November research record only. The niche model in force is `../09-masterplan/08-template-system-and-harness.md`; the scope is every other niche (ADR-O18).
+
 1. **Breadth is not our gap; depth is.** Our 27 categories already exceed SMO's 5 groups and every measured vendor except IDI's 50 SEO pages, and IDI serves all of them from one shared catalog (P, not T). The gap is that every niche renders the same layout and drops captured fields (F-006, F-036, F-040).
 2. **Islamic family events** (khitanan, aqiqah, walimatussafar) are where INVI.ID has real themes (T) and we have forms without a renderer: the cheapest credible niche win after weddings.
 3. **Faith and regional weddings** are evidenced only as IDI SEO pages and a few "Adat"/Javanese themes (SMO, WEV, IVT, KAT). Nobody in the reads shows Sundanese, Batak, Minang, Bugis or Betawi themes by name, so their section structures must come from owner or community input, not from this research.

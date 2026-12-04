@@ -33,6 +33,7 @@
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
+- `docs/worklog/2026-12-05-masterplan-v2.md` — masterplan v2 (English): the project at the workspace root, a system-level study of 17 competitors, chapters 00–14 rebuilt with one build sequence (Phases A–F), the leak register, and the unit suite green again
 - `docs/worklog/2026-12-04-backend-audit-cleanup-masterplan.md` — backend audit of `develop` = `18604d5` (English): baseline and what was run, defect and build-gap register (`invitation-research/_handoff/backend-audit-20261204.md`), religious-text corpus and unused UI primitives archived, masterplan 00–13 reviewed with the launch build sequence L1–L6 and the Mayar QRIS plan; next action L1.1
 - `docs/worklog/2026-12-01-ui-rebuild-foundation.md` — UI rebuild session 1 (English): fixture-mode proxy, catalog discovery groups and URL filters, new site design system, rebuilt homepage; open gates and next action
 - `docs/worklog/2026-12-02-design-pass-2.md` — design pass 2 (English): issued-invitation styles restored after the import, fixture pool fix, legacy public pages moved onto the site system, Syukuran leaks, English canonical routes

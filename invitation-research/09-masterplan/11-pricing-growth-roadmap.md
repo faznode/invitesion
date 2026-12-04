@@ -1,80 +1,77 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 11-pricing-growth-roadmap.md — packaging, growth / SEO, ideation highlights, sprint roadmap, 90-day sequence, KPIs, risks
-> WHAT: How the backlog turns into releases over 90 days, with entry / exit criteria, the pricing stance, growth levers and KPIs (definitions only; no invented baselines, ADR-O06).
-> STATUS: **s26 (2026-11-06): the s25 order in §4 is superseded by the upgrade order U1–U7 in `06-backlog.md` ("Upgrade order (s26)": guardrails → Rust foundation and guest interactions → guest experience → host operations → trust → commerce → template system v2), which starts only after both gates pass (ADR-O11); prices unchanged.** **s25 (2026-11-06): §4 brought to current code** (sprint states at s25 from the 06-backlog reconciliation; the s10 next-phase list is resolved item by item and replaced with the s25 order); §2 and §6 updated where B-012, B-015 and DA-01 moved; prices re-checked (`lib/pricing.ts` unchanged since `7a00a6d`: IDR 149,000 / 299,000). KPIs stay definitions only (ADR-O06). Earlier: verified s10 (v2 s09, v1 s08).
+# 11-pricing-growth-roadmap.md — prices, what the reference set teaches about charging, growth levers, the roadmap by phase, measures, risks
+> WHAT: The pricing stance and what may be tested after launch; the growth levers grounded in evidence; the roadmap as six phases with exit criteria (detail in `06-backlog.md`); the measures to watch once analytics exist; the risks.
+> STATUS: v2, 2026-12-05. Prices are read from `lib/pricing.ts`. The roadmap has no dates: no team size or calendar was given, and none is invented (ADR-O06). The 90-day sprint plan of version 1 is history (`_archive/v1-2026-12-04/11-pricing-growth-roadmap.md` §4).
 > OWNER: Research agent
-> DEPS: 06-backlog.md, ../06-gap-analysis/pricing-packaging.md, ../07-ideation/{README.md,top-10.md}, 12-decision-log.md, ../_handoff/IMPLEMENTATION-LOG.md
-> GREP: roadmap, 90-day, sprint, pricing, growth, seo, kpi, risk, next phase, status s25
-> UPDATED: 2026-12-04 (backend audit: reviewed; §4's sequences are superseded by 06's launch build sequence; payment direction Mayar, ADR-O14); 2026-11-06
+> DEPS: 06-backlog.md, 03-market-and-competitors.md, 12-decision-log.md, ../06-gap-analysis/pricing-packaging.md, ../07-ideation/{README.md,top-10.md}, ../03-teardowns/_systems/README.md, ../../lib/pricing.ts
+> GREP: pricing, packaging, price, experiment, growth, seo, partners, roadmap, phase, exit, kpi, measures, risk
+> UPDATED: 2026-12-05
 
-> **Reviewed 2026-12-04.** §1 (prices: Rp 149.000 and Rp 299.000 one-time, read again from `lib/pricing.ts`), §2, §3, §5 and §6 hold. **§4 is history:** the sprint table, the "order at s25" and the upgrade order it points to are replaced as the work list by the launch build sequence L1–L6 in `06-backlog.md`. Two launch points this chapter did not have: checkout must stay in IDR while only Mayar QRIS is live (BA-011, an owner decision on how other locales are quoted), and "automated payments" in §2's partner row now means Mayar (ADR-O14).
+## 1. Pricing stance
+| | |
+|---|---|
+| Prices | Rp 149,000 (Standard) and Rp 299,000 (Premium), once per invitation, 12 months active (`../../lib/pricing.ts`, ADR-O02) |
+| Free | drafting and preview; nothing is published without a paid order |
+| After publishing | unlimited edits; theme switching inside the paid tier |
+| Other currencies | USD prices exist in code (19 and 39). At launch every checkout stays in rupiah, because the only live rail is QRIS (LK-21; the owner's Q-O13) |
+| Never | permanent strikethrough anchors, public coupons as the real price, revision caps, an expiry counted from purchase, advertising on an invitation, a coin currency |
 
-## 1. Pricing and packaging stance (detail: `../06-gap-analysis/pricing-packaging.md`)
-- **Now:** prices stay Rp 149k / 299k one-time, 12 months (owner decision, ADR-O02); marketing shows them honestly (B-002, shipped s09); free = drafting and preview only.
-- **Next (after P0):** free theme switching within the tier (B-036); test an entry tier inside the Rp 69–100k band **or** a reverse trial behind a flag (B-040), never both at once, measured by publish conversion and refund rate.
-- **Never:** permanent strikethrough anchors, revision caps, expiry counted from purchase.
+## 2. What the reference set teaches about charging
+(`../03-teardowns/_systems/README.md` §6; prices as read on 2026-12-05.)
+| Observation | Consequence for us |
+|---|---|
+| The Indonesian norm is one payment per invitation; the entry is Rp 39k–100k, ours is Rp 149k | our entry is above the mass band; the answer is either value (speed, privacy, reply depth, day-of tools) or an entry tier. Testing an entry tier is B-040, after launch |
+| Where payment sits differs: before making (Sitemu, INVI.ID), at sharing (Indoinvite), after a published trial of five days (Enviory) | ours is at publishing. A published trial is the one variant worth testing, and only with write limits in place (they are) |
+| Internationally the entry is free, paid by advertising (Evite, Punchbowl) or by a share of ticket sales (Luma, RSVPify) | not followed: advertising costs speed and trust; ticketing needs a licence review |
+| In Indonesia the high prices are services on the day (IDR 1M–6.25M) | the day-of modules exist behind flags; a service offer is a business decision for the owner, not software |
+| Packs and partner programmes are common (Wevitation, INVI.ID, Satu Momen, Katsudoto) | the workspace and its credit ledger exist (D-067); selling credits needs the automated payment and published partner prices |
 
-## 2. Growth levers grounded in evidence
-| Lever | Evidence | Plan |
+**Rule for any price experiment:** one at a time, behind a flag, measured by publish conversion and refund rate, and never both an entry tier and a trial at once.
+
+## 3. Growth levers grounded in evidence
+| Lever | Evidence | State |
 |---|---|---|
-| WhatsApp is the distribution channel | every Indonesian vendor shares via WhatsApp; OG images on 6 vendors | OG card (B-010, shipped s09), editable per-guest messages (B-018), follow-up lists (I-06) |
-| Speed and accessibility as the promise | FM-156…163; own builds (RQ-OWN-02, s23r) | Publish budgets per template (I-02). B-012 now holds as manual gates (product byte budgets, rendered contrast), so I-02 can start once CI runs the gates (B-020) |
-| Programmatic SEO | ours ~90 pages; IDI 50 event pages; INV utility tools | keep; remove over-claims (B-022); add niche pages only with real templates |
-| Try-before-signup | ENV name-first preview | B-037 |
-| Partners | reseller credits at SMO / WEV / ENV / INV; affiliates 15–40 % | P2 after automated payments (B-039) and tenancy |
-| Trust | real-customer samples at IDI / SMO / IVT | fictional previews, privacy controls (I-18), verified religious text (I-11) |
+| WhatsApp is the channel | every Indonesian vendor shares by WhatsApp | the preview card, the editable per-guest message, the share image and follow-up lists are built |
+| Speed and accessibility as the promise | the November lab comparison | held by the harness budgets; a public statement needs field data first |
+| Occasion pages that are true | RSVPify has an engine behind 39 pages; ours copied 23 titles (LK-31) | Phase B and E: a page exists only where a profile backs it |
+| Try before signing up | Enviory's name-first preview | the wizard is built (flag off until acceptance) |
+| Things the guest takes away | Wevitation's pass and story asset | the pass, the story image and printable cards are built |
+| Trust | three vendors show real customers' events | fictional samples only; privacy controls; a claims map that ties each marketing claim to a shipped capability (D-062) |
+| Partners | reseller packs at four vendors | after launch |
 
-## 3. Ideation highlights in the roadmap
-Top-10 ideas mapped: I-06 → B-034 (sprint 4); I-02 → after B-012 (sprint 3); I-18 → B-026 + B-031 (sprints 3–5); I-03 → B-026 (sprint 3); I-11 → B-003 corpus scaffold (shipped s09, empty) + entries when the owner supplies them; I-13 → B-032 (sprint 3); I-16 → B-010 (shipped s09); I-15 → B-030 signature tier (sprint 5–6); I-05, I-28 → P2 after B-030 tokens.
+## 4. The roadmap: six phases
+Each phase starts when the one before meets its exit, except where `06-backlog.md` says two can run side by side. Detail, code areas, commands and rollback for every step are there.
+| Phase | Name | What it delivers | Exit |
+|---|---|---|---|
+| **A** | Baseline | the same green result everywhere: the unit suite (done), the pinned package manager, the workspace check, the Rust suite and the product gates on the current tree | all five release-check jobs exit 0 on one recorded tree |
+| **B** | Leaks and the occasion registry | one registry of occasions; hidden occasions out of every surface including the editor and showcase pieces; `robots.txt` and a sitemap; the design lock in the shared write path; production refuses to start without storage; checkout stays in rupiah | the leak sweep reports 0 in every class, as a release check; each row of `14-leak-register.md` marked Phase B has its acceptance |
+| **C** | Engine cutover | the engine and the jobs runner deployed privately; views, replies and wishes, the roster, then content, written by the engine in production; guest facts append their events | production refuses the TypeScript writer for each moved domain; a paid test order has its receipt |
+| **D** | Mayar QRIS | order to verified settlement to receipt, written once in the engine; expiry sweep; reconciliation; the administrator's view | every sandbox scenario of chapter 10 §4 passes and is recorded |
+| **E** | Niche profiles | five profiles replace six event types; each occasion asks its own questions and starts with its own modules; capacity and a waiting list for open events; audience pages only where a profile backs them | every discoverable occasion creates an invitation with its profile's form; the module table of chapter 08 §4 is data |
+| **F** | Trust, acceptance, launch | the guest notice and processor disclosure; opaque links decided; the content-security policy enforced; signed-in flows accepted with a real identity provider; the flag matrix; the runbook; one real payment; go or no-go | the checklist of `06-backlog.md` Phase F is complete and the owner says go |
 
-## 4. Recommended 90-day sequence (two-week sprints)
-| Sprint | Days | Scope | Entry criteria | Exit criteria | Status at s25 (s10 state in parentheses) |
-|---|---|---|---|---|---|
-| 1 | 1–14 | **Trust fixes:** B-001 presets, B-002 prices, B-003 scripture, B-004 time zones, B-005 preview link, B-006 CSV, B-007 allowance, B-017a atomic view dedupe (s09 spike finding) | baseline tests green | each item's tests pass; typecheck + test + build green; IMPLEMENTATION-LOG updated | **Done.** B-001…B-007 s09; B-017a s11 (E-012). (s10: B-017a open) |
-| 2 | 15–28 | **Guest table stakes I:** B-008 countdown + calendar, B-010 OG image, B-012 harness budgets, B-014 cached invitation-level render + one loader call (ADR-A1 lever; render ≈ 85–90 % of server CPU per page), B-015 Clerk off guest pages, B-016 contrast | sprint 1 exit | harness `check` green for the base template; spike rerun shows the product page's server CPU per view within 2× of the `next-min` level; Lighthouse ≥ 90 on the guest fixture with middleware once real keys exist | **Mostly done; two exit criteria unmet.** Done: B-008, B-010 (s09), B-015 (E-042), B-016 (E-015 / E-019; 2 legacy pages INCOMPLETE). B-012 runs as manual gates with no CI. B-014: step 1 done; whole-page cache not shipped (D-039). **Unmet:** the CPU criterion (22.2 ms per view, not ≤ 2 × `next-min`), and Lighthouse with middleware (real keys deferred, DA-01) |
-| 3 | 29–42 | **Guest table stakes II:** B-009 cover + music, B-023 profiles, B-026 gift block, B-029 captured blocks, B-032 memorial preset | B-012 live | budgets still met; a11y ≥ 95; reduced-motion run clean | **Partly done.** B-029 done (E-017, E-021, E-026, E-048, E-051). B-023 partial (parents and person photos render; no acceptance record). **B-009, B-026 and B-032 not started.** Chains written in s12 |
-| 4 | 43–56 | **Host tools:** B-011 opaque links (flag), B-013 rate limits, B-018 wa.me, B-033 import, B-034 analytics + follow-up lists | B-007 live | flag rollout plan; abuse tests pass | **Partly done.** B-011 done (flag **off**, owner decision). B-034 partial (RSVP counts, E-033). B-013, B-018 and B-033 open |
-| 5 | 57–70 | **Day-of + editor:** B-024 QR pass / scanner / greeting screen, B-035 live preview + autosave, B-036 free theme switching | B-011 on for new invitations | desk flow ≤ 3 s per guest in a test; no data loss on autosave | **Open.** The entry criterion still needs the owner to turn opaque links on for new invitations. B-041, which precedes B-036, is done (s26, E-054) |
-| 6 | 71–90 | **Catalog v2 + payments readiness:** B-030 template system v2 (three dogfood templates promoted), B-017 indexes, B-019 image pipeline, B-020 CI, B-039 PJP adapter if a contract exists, B-040 pricing experiment | owner decisions recorded | ≥ 3 templates pass every gate; CI green on every change | **Partly done.** B-030 partial (four product families, not manifest templates). B-017 partial (analytics index only). B-020 partial (311 tests, no CI). B-019, B-039 (EXT) and B-040 open |
-| — | (s14–s24) | **Out of the original order under ADR-O08:** RSVP depth (B-027), the children's-photo access contract (D-040), the design families' review findings | — | — | **Done** (E-020…E-051) |
+**The shortest safe path to launch** is A → B → C → D → F, with E's capacity item beside D. Phase E's form work can follow launch for occasions whose current form is merely generic, but not for the occasions that today use a hidden category's form (`08-template-system-and-harness.md` §3): those are fixed before their pages are promoted.
 
-s09 implemented items from sprints 1, 2 and 4 out of the original order; the table keeps the plan and shows the state beside it.
+## 5. After launch (ordered)
+1. Re-curate the feature matrix's own column against accepted behaviour.
+2. The remaining profile depth and theme depth per occasion (the themes are the owner's separate work).
+3. A price experiment (B-040).
+4. An official messaging channel and automatic, state-aware reminders (Q-O18).
+5. Reseller credits and published partner prices.
+6. Custom domains.
+7. Polls, sign-up lists, automatic seating.
 
-**Order at s25** (`06-backlog.md`, "State at s25"; LATEST §4 item 6):
-1. **B-041**, the server-side theme entitlement (S; a revenue and authorization defect). **Done s26 (E-054).**
-2. **B-009**, cover and music on all five layouts. It needs a licensed audio file, the harness budgets, and playback verified on a device (opening ≠ playback).
-3. **B-026 with G-021**: copy buttons, the host's QRIS, and accounts on personal links only (personal data).
-4. **B-020**: CI for typecheck, tests and the harness `check`, so the B-012 gates run unattended.
-5. **B-013 / B-028**: rate limits and moderation, before any free-publish experiment (B-040).
+## 6. Measures (defined now, measured once analytics exist)
+Publish conversion (drafts to published); time from sign-up to first share; share of guests who open; reply rate three days before the event; wishes per invitation; check-in rate where the desk is used; refund rate; support requests per 100 invitations; guest-page largest paint and weight in the field at the 75th percentile; engine p95 and error rate per endpoint; reconciliation differences per day.
 
-**s10's next-phase list, resolved:**
-1. RQ-OWN-02 verified in s23r.
-2. B-012 delivered as manual gates; CI is item 4 above.
-3. B-017a done (s11).
-4. B-009 is item 2 above.
-5. B-015 done; B-014 step 1 done, step 2 not shipped (D-039).
-6. B-016 done.
-
-The original list follows, for history.
-
-**Next-phase order (s10 handoff; chains in `06-backlog.md`):**
-1. Compare our guest page across builds on one host (RQ-OWN-02): s13 measured the current build `0b5eb1b` (C-INV-006…015), but on a slower, variable host, so B-012's internal budgets move off `22ed99e` only after interleaved same-host runs of both builds (D-033).
-2. **B-012** finish: run the product guest page through the harness budgets and gates, and add CI for `check`.
-3. **B-017a** atomic view dedupe (small, data integrity of host analytics).
-4. **B-009** cover + music (largest remaining table-stakes gap; needs B-012).
-5. **B-015** then **B-014** (remove clerk-js from guest pages, then the measured render lever).
-6. **B-016** contrast-safe palettes.
-Sprint-3 items (B-023, B-026, B-029, B-032) get their acceptance, verification and rollback written before they start (RQ-MP-06).
-
-## 5. KPIs (defined now, measured once analytics exist)
-Publish conversion (drafts → published), time to first share, share of guests who open, RSVP answer rate by D-3, wishes per invitation, refund rate, support tickets per 100 invitations, guest-page p75 LCP and weight in the field, accessibility score per template (harness), template gate pass rate.
-
-## 6. Risks
+## 7. Risks
 | Risk | Mitigation |
 |---|---|
-| New guest features erode the speed lead | B-012 budgets block merges; lazy islands; music `preload="none"` |
-| Opaque links break published invitations | flag + legacy slugs keep working (B-011) |
-| Owner decisions stall payments and pricing | P0 avoids them; B-039 / B-040 wait for decisions |
-| WhatsApp policy or ban risk | official API only; wa.me until then |
-| Religious or cultural missteps | verified corpus only; reviewed playbooks; sober memorial defaults |
-| Production differs from lab (middleware, clerk-js, real keys) | B-015 done (no clerk-js on guest pages); B-014 step 1. Re-measuring with real keys (P-INV-010) is deferred with the signed-in acceptance (DA-01, owner, s25) |
+| The engine cutover delays launch | each domain has parity vectors and a flag; the order starts with the lowest risk; the owner can stop after any step (Q-O17) |
+| Mayar behaves differently from its documentation | every unknown is PENDING and answered in the sandbox before production; manual confirmation is the rollback |
+| New guest features erode the speed lead | harness budgets gate every template and the product pages |
+| Hidden occasions resurface | the sweep as a release check; the registry's build-time rules |
+| The hosting sandbox replaces ignore rules or loses history | the commit guard before every push; a bundle and a patch every session (LK-41, LK-42) |
+| Owner decisions stall the sequence | each open question names the phase it blocks and a recommended default (`../_open-questions.md`) |
+| Legal texts are late | the affected features stay behind their flags; launch does not need them except the guest notice and processor disclosure (LK-12, LK-17) |
+| Production differs from the sandbox | Phase F runs every signed-in flow on staging with real accounts before launch |

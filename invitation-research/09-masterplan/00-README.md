@@ -1,143 +1,87 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 00-README.md — Invitesion masterplan: index, reading order, status, evidence rules
-> WHAT: Entry point to the 14 masterplan chapters (00–13): what each answers, how confident it is, where its evidence lives, and whether the plan is complete.
-> STATUS: **s26 (2026-11-06): FINAL as one implementation specification (≈ 16:50Z)**. The research gate passed as qualified after the owner's ADR-O12 (RQ-COMP-04 / -05 qualified by availability, strict 13 / 21 and 4 / 15 kept); before that the plan was reconciled but not FINAL (ADR-O11). FINAL covers the plan only, not any implementation or deployment acceptance. Contents: target architecture ADR-A2 / ADR-F1 (09 §8), the executable upgrade order U1–U7 with chains (06), the template / content contract and taste process (08 §8–§9), D-041, the own column switched to `2a6015f` (05), RQ-BENCH-05 closed; `../_handoff/masterplan-gate-s26.md` has the gate evaluation. **s25 (2026-11-06): chapter bodies 01–13 brought from `7a00a6d` to the current code and evidence**, one unit at a time with a checkpoint each (session 25 file, Task 4); this index, the completion list and the implementation map refreshed with them. **Completion OPEN, not FINAL:** criterion 1 is open on RQ-COMP-04, RQ-COMP-05 and RQ-BENCH-05, and the legacy contrast INCOMPLETE pages stay explicit (`../_handoff/acceptance-matrix.md` §9). Earlier: verified s10 against `7a00a6d`; v1 s09 (baseline `64678cf`).
-> OWNER: Research agent (Architect role)
-> DEPS: every file in this folder; ../_evidence-index.md; ../_handoff/acceptance-matrix.md; ../_handoff/LATEST.md
-> GREP: masterplan, index, reading order, chapters, confidence, evidence classes, completion, s25
-> UPDATED: 2026-12-04 (backend audit: "Start here" added, chapters 00–13 reviewed against `develop` = `18604d5`, launch build sequence in 06, Mayar QRIS in 10 §4); 2026-11-06
+# 00-README.md — Invitesion masterplan v2: start here
+> WHAT: The entry point to the fifteen chapters (00–14): where the product is, what the owner decided, the plan in six phases, what each chapter answers, and how to read them by role.
+> STATUS: **v2, rebuilt 2026-12-05** from a re-audit of version 1, the backend audit of 2026-12-04 and a new research pass on how 17 competitors are built as systems. It is one implementation plan with one build sequence. Version 1 is archived unchanged in `_archive/v1-2026-12-04/`. Evidence is code and fixture runs only: nothing here has been accepted with real accounts or deployed.
+> OWNER: The product owner; the architect role maintains it
+> DEPS: 01-executive-summary.md, 06-backlog.md, 12-decision-log.md, 14-leak-register.md, ../_handoff/LATEST.md, ../_open-questions.md, ../03-teardowns/_systems/README.md
+> GREP: masterplan, start here, index, reading order, phases, version 2, owner decisions, chapters
+> UPDATED: 2026-12-05
 
-## Start here (2026-12-04)
-This section is the entry point for whoever builds next. Everything below it is the research record it was built on.
+## 1. Where the product is
+Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit without limit for 12 months. The feature surface is close to complete and the unit suite is green (947 of 947). It is not launched: there is no automated payment, every domain still has two writers, the signed-in flows have never run against real accounts, and nothing is deployed (`04-current-state.md`).
 
-**Where the product is.** `develop` = `18604d5` (tree `0f3ae0f`) is one Next.js 16.4.5 application on PostgreSQL through Drizzle, with a Rust domain API (`services/api`) that is built and tested but not deployed; every domain is written by the Next.js writer unless its `BACKEND_<DOMAIN>` flag says otherwise. Free drafting, pay to publish, 12 months active. The verified state, with what was run and what was not, is `04-current-state.md` §0 and `../_handoff/backend-audit-20261204.md`.
+## 2. What the owner decided
+All of these are in force and win over any older text (`12-decision-log.md`).
+| Decision | Id |
+|---|---|
+| Invitesion serves every invitation niche its competitors serve, except four hidden occasions | ADR-O18, ADR-O15 |
+| The four hidden occasions (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`) stay out of public discovery; their stored invitations and direct links keep working | ADR-O15 |
+| Rust is the foundation of the backend, and the system is built to scale | ADR-O19 |
+| One masterplan; leaks are recorded and resolved during the rebuild; no feature exists twice | ADR-O20 |
+| The project lives at the workspace root and the owner pushes it by hand | ADR-O21 |
+| The owner builds the frontend design and the final themes separately; hosts edit content, the design is locked | ADR-O16 |
+| Mayar is the provider for launch QRIS | ADR-O14 |
+| RSVP is a feature, not an occasion | ADR-O15 |
 
-**The owner's current decisions** (recorded as ADR-O14 to ADR-O17 in `12-decision-log.md`; they supersede older text wherever the two differ):
-- `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` stay out of public discovery; their stored records, issued invitations and direct links keep working, and their pages stay out of indexing.
-- RSVP is a product feature with its own page (`/rsvp`); it is not an entry in the Occasions taxonomy.
-- The frontend design and the final invitation themes are the owner's separate work. This plan covers their backend contracts, data fields, permissions, states and integration points.
-- Hosts edit content (words, dates, images). A template's visual design is locked.
-- Mayar is the provider for launch QRIS. Other gateways wait for an owner decision; the existing manual QRIS and Stripe adapters stay as compatibility paths.
-- Facts, prices and payment behaviour come from verified sources; local verification uses labelled fictional fixtures; credentials and real customer or guest data never enter a commit or a report.
+## 3. What the research found, in three sentences
+Every multi-niche competitor is **one engine with one taxonomy**: a niche only selects designs, fields and default modules (`03-market-and-competitors.md` §3). Their modules stay in sync because every one of them reads **one record of each guest's state** (`07-canonical-flows.md` §3). Invitesion has the engine and nearly all the modules, but describes its occasions in four lists and its guest state in several screens, and that is where today's confusion and leaks come from (`14-leak-register.md`).
 
-**The one build sequence** is `06-backlog.md`, "Launch build sequence": six steps, L1 to L6, each with what already works, what to build or fix, code areas and contracts, dependencies, commands, exit criteria and rollback. Older orders in this folder (the 90-day sprints in 11, U1–U7 in 06, the supervisor's waves) are history or feed into it; where they disagree, L1–L6 wins.
-
-**First task:** L1.1, make the unit suite green again on `develop` (BA-001 and BA-002: four failing tests from the `invitesion-design` merge). It is small, it needs no decision, and every later gate reads that suite.
-
-**Shortest safe path to launch:** stay on the Next.js writers, close L1 and L2, build the Mayar QRIS adapter (L4) while L3's two defects are fixed, schedule the jobs runner only for receipts (L5), then run L6. The Rust writers' rollouts, Stripe, the route renaming, pricing experiments and the template system v2 do not block launch.
-
-**How to read the rest.**
-| # | Chapter | State at the 2026-12-04 review |
+## 4. The plan: one sequence, six phases
+Detail: `06-backlog.md` §3. A phase starts when the one before meets its exit.
+| Phase | Name | In one line |
 |---|---|---|
-| 00 | this file | "Start here" added; the research status below is unchanged |
-| 01 | `01-executive-summary.md` | reviewed; payment dependency line updated; the 90-day plan is history |
-| 02 | `02-evidence-coverage.md` | reviewed, holds (research evidence; no change) |
-| 03 | `03-market-and-competitors.md` | reviewed, holds (no new research) |
-| 04 | `04-current-state.md` | §0 added: the verified state; §1–§7 kept as the s25 record |
-| 05 | `05-feature-matrix-and-gaps.md` | reviewed, holds; hidden categories noted |
-| 06 | `06-backlog.md` | **"Launch build sequence" added on top: the authoritative order** |
-| 07 | `07-canonical-flows.md` | reviewed; step 7 now targets Mayar QRIS |
-| 08 | `08-template-system-and-harness.md` | reviewed; religious-text rows updated (no corpus ships) |
-| 09 | `09-backend-and-frontend-architecture.md` | reviewed; writer map and deployment state in the audit file |
-| 10 | `10-data-privacy-security-payments.md` | **§4 rewritten for Mayar QRIS; §6 rewritten** |
-| 11 | `11-pricing-growth-roadmap.md` | reviewed; its sequences are superseded by L1–L6 |
-| 12 | `12-decision-log.md` | ADR-O14 to ADR-O17, D-074 and D-075 added |
-| 13 | `13-appendix.md` | reviewed; index entries updated |
+| **A** | Baseline | the same green checks everywhere (the unit suite is done; four steps left) |
+| **B** | Leaks and the occasion registry | one list of occasions; hidden occasions out of every surface; the design lock in the shared path |
+| **C** | Engine cutover | the Rust engine becomes the only writer in production, domain by domain |
+| **D** | Mayar QRIS | order to verified settlement to receipt, written once in the engine |
+| **E** | Niche profiles | five profiles give every occasion its own form and defaults; capacity for open events |
+| **F** | Trust, acceptance, launch | legal texts, real accounts, the flag matrix, one real payment, go or no-go |
 
-## Completion status (research gate; unchanged since s26)
-The masterplan is **verified but not complete**. Open required criteria, each with its unblock path in the acceptance matrix:
-- **RQ-COMP-02 VERIFIED:** Sitemu (Tier A rank 10) has a v1 dossier since s12 (level C), read after the robots applicability audit replaced D-026 with D-030 (verified s13). Q-O08 keeps only a residual (Canva, undocumented legacy-name mapping).
-- **RQ-DEMO-01 QUALIFIED BY AVAILABILITY** (owner, ADR-O10, s14):
-  - Strict Wave 1 (≥ 3 valid demos for each of the top-8 Indonesian competitors) is **4 / 8 unconditional** (5 / 8 if the provisional Enviory captures are admitted, D-031 / Q-O09).
-  - Indoinvite, PALEO and Satu Momen have no safely usable public demo.
-  - The strict counts and the lower confidence stay reported. ADR-W1 let planning proceed; it is not that evidence.
-- **RQ-COMP-04 / RQ-COMP-05 PARTIAL:**
-  - **Tier B:** 13 of 21 one-pagers are substantive (s12). Sonett has been partial since s23r's rendered read (S-SNT-003), which found no prices on the page. The rest are exhausted or blocked by access controls.
-  - **Public reviews:** every Tier-A dossier's §10 names its source (s14):
-    - Wevitation, Indoinvite, PALEO and Partiful: paraphrased themes from the reviews each store listing shows first (not a representative sample).
-    - The other 11: the checked sources were unreadable or absent.
-  - **Forum and blog sources are blocked on tooling.** The search tool returns synthesized summaries without source URLs (one pilot each in s23r, s24 and s25, recorded in the acceptance-matrix row). The way forward is a search client that returns URLs, or owner-supplied threads.
-- **RQ-OWN-02 VERIFIED (s23r):**
-  - `22ed99e`, `9bbd813` (= `0b5eb1b`) and the s23r tree on one host, interleaved, 6 Lighthouse runs each.
-  - The s23r page paints ≈ 0.67–0.82 s earlier and transfers ≈ 67–69 KB less than both older builds. LCP, TBT and score are not established (`../04-template-benchmarks/own-builds/own-build-comparison-s23r.md`).
-  - Since s25, chapters 01, 02, 04 and 09 cite it **beside** the competitor comparison, which still uses `22ed99e` (C-INV-005): separate populations, never pooled.
-- **Legacy contrast findings stay explicit:** 2 pages INCOMPLETE on the s23r / s24 fixture (3 on the s21 fixture). Both are the legacy headline over a cover photo. **Decided in s26 (D-041):**
-  - they stay INCOMPLETE in every report, never PASS;
-  - legacy is frozen as a compatibility layout;
-  - new invitations will default to a family that passes the gate (F-02, U3).
-- **s26 research attempts (RQ-COMP-04 / -05):**
-  - one more URL-less search pilot;
-  - Apple's review feeds are robots-disallowed;
-  - G2 and Product Hunt refuse our reader (403);
-  - Wikipedia gives company facts only for Canva and Minted.
-  Both rows stayed PARTIAL until the owner qualified them by availability (ADR-O12, ≈ 16:50Z). The strict counts stay at 13 / 21 and 4 / 15, and the conclusions in `../_handoff/research-closure-s26.md` §7 remain unsupported. The **research gate passed as qualified** (§8.1 there).
-- **Deferred acceptance (owner, s25):** DA-01 (real-Clerk signed-in flows) and DA-02 (the children's-photo migration in real environments). Not gate criteria, NOT RUN, never reported as passed (`../_handoff/deferred-acceptance.md`).
-- **RQ-BENCH-05 VERIFIED (s26, explicit limits, the row's own criterion).** Earlier text here said only 412 × 915 was measured, which was wrong:
-  - Protocol v2 measured `v2-412`, `v2-360`, `v2-390` and `v2-412-rm` (reduced motion) for 21 competitor themes (WEV 6, VID 6, INV 6, BRN 3) and our build (`queue-v2-s13.tsv` 94 / 94, espresso 4 / 4; `../04-template-benchmarks/benchmark-pack.md` §7).
-  - Remaining limits, stated rather than measured:
-    - Invitato and Katsudoto not re-capturable (tokenized URLs, D-019);
-    - Enviory provisional (Q-O09);
-    - Indoinvite, PALEO and Satu Momen without safe demos (ADR-O10);
-    - physical in-app browsers, real audio and field INP (EXT).
-- **RQ-MP-06 / RQ-MP-15** — no longer partial: s12 wrote acceptance, verification and rollback for the remaining 26 P1 and 26 P2 items, s13 added rollout, and the s14 table scan found every cell filled.
-- Independent Guardian review (RQ-VER-03) has not happened; its scope is in `../_handoff/review-request-s14.md`. Owner decision ADR-O09 authorizes self-review, labelled as such; it is not that review.
+**First open tasks:** A.2 and A.3. **What waits for the owner:** eight questions and three legal texts, each with a recommended default where one exists (`06-backlog.md` §6).
 
-## Implementation since the plan (refreshed s25)
-Implementation proceeds alongside the open research (ADR-O08).
-
-**Current code:** `ce6efd1`, the s23r tree as transferred by the owner (typecheck 0, 301 / 301), plus:
-- s24's E-051 (S23r-P1 phone covers) and E-052 (census reporting).
-- s25's E-053 (Q-O11 resolved as Q-D17; harness only).
-
-In the exported project folder: typecheck 0, **311 / 311**.
-
-The full reconciliation of all 42 backlog items is in `06-backlog.md` ("State at s25": 15 DONE, 7 PARTIAL, 20 OPEN); per item: `../_handoff/IMPLEMENTATION-LOG.md`.
-| Backlog item | State at s25 | Where |
+## 5. The chapters
+| # | Chapter | It answers |
 |---|---|---|
-| B-001…B-008, B-010, B-017a, content contract | Shipped | IMPLEMENTATION-LOG (s09–s11) |
-| B-011 opaque guest links | Shipped behind `FLAG_OPAQUE_GUEST_LINKS`, **off** by default | `lib/flags.ts` |
-| B-014 render cost | Step 1 shipped; step 2 (cached shell) evaluated and not shipped; the CPU target is not met | D-039 |
-| B-015 no Clerk on guest pages | Shipped (E-042); real-Clerk signed-in acceptance deferred out of the rebuild phase (owner, s25; DA-01, not run) | E-042, `../_handoff/deferred-acceptance.md` |
-| B-016 palettes | Tokens and photo bound shipped; rendered sweep INCOMPLETE on the legacy headline over a cover (3 pages on the s21 fixture of 211, 2 on the s23r / s24 fixture of 56; run 12 re-measured E-051's 13 pages) | `../_handoff/contrast-sweep-20261104-s16.md` |
-| B-012 × B-030 harness on product pages | Family byte budgets (E-044), programme fixture and relative figure (E-049), family budget on design bytes with host uploads in the page totals (E-052 measured; E-053 decided Q-O11 as Q-D17), cover fold, design acceptance | E-044, E-049, E-052, E-053, family review §13–§15 |
-| B-027 RSVP | "Maybe", custom questions, an answer per event, invite-only events (flags on) | D-034–D-037 |
-| B-029 corporate and ceremonies | Programme, organiser mark, ceremony profiles; corporate covers (E-048) and their 360 px phone cases (E-051; S23r-P1 closed) | E-048, E-051 |
-| B-030 design families | Four families, opt-in per invitation; the classic layout stays the default | family review |
-| Person and children's photos | Person photos (D-038); children's photos behind an access contract with a byte-verified migration (D-040); owner read with real keys deferred (DA-01); running the migration in real environments belongs to deployment (DA-02) | E-039, E-047 |
-| B-009 cover gate with music | Not started (music is stored, not rendered); **the one open P0, unblocked** now that B-012 runs as manual gates | 06-backlog |
-| B-041 theme entitlement | **Open, re-checked s25:** the config PATCH stores any positive `theme.templateId` and palette; only publishing checks orders. First in the reconciled order | 06-backlog ("State at s25") |
-| RQ-OWN-02 own build vs baseline | Measured on one host (s23r): FCP 950 vs 1,624 / 1,772 ms, transfer −67 / −69 KB against `22ed99e` / `9bbd813`; LCP not established | `../04-template-benchmarks/own-builds/` |
+| 00 | this file | where to start |
+| 01 | `01-executive-summary.md` | the whole plan on two pages, in English and Indonesian |
+| 02 | `02-evidence-coverage.md` | how far each conclusion can be trusted |
+| 03 | `03-market-and-competitors.md` | who the 17 references are and how multi-niche platforms are built |
+| 04 | `04-current-state.md` | what exists, what was run, what is open |
+| 05 | `05-feature-matrix-and-gaps.md` | every module and its state; which things exist twice; the gaps and what happens to each |
+| 06 | `06-backlog.md` | **the build sequence**, the state of every item, the item register |
+| 07 | `07-canonical-flows.md` | the invitation process step by step, and the guest-state model |
+| 08 | `08-template-system-and-harness.md` | the niche model (one registry, five profiles) and the template contract |
+| 09 | `09-backend-and-frontend-architecture.md` | Rust engine and Next.js frontend: ownership, cutover, scaling |
+| 10 | `10-data-privacy-security-payments.md` | personal data, abuse, roles, Mayar QRIS, messaging |
+| 11 | `11-pricing-growth-roadmap.md` | prices, growth levers, the roadmap by phase, risks |
+| 12 | `12-decision-log.md` | every decision in force |
+| 13 | `13-appendix.md` | vocabulary, id families, where everything is, commands |
+| 14 | `14-leak-register.md` | every known leak, its fix and the phase that closes it |
 
-## Reading order (verified s10)
-1. `01-executive-summary.md` — the decision in two pages, in English and Bahasa Indonesia.
-2. `02-evidence-coverage.md` — what the evidence can and cannot carry (read before trusting any number).
-3. `04-current-state.md` — the product today, baseline vs the P0 already shipped.
-4. `06-backlog.md` — what to build next: "State at s25" (every item reconciled against code) first, then the chains.
-5. `08-template-system-and-harness.md` and `09-backend-and-frontend-architecture.md` — the template contract and the measured stack verdict.
-6. The rest as needed; `../_handoff/acceptance-matrix.md` for the per-requirement verification.
+## 6. Reading order by role
+| You are | Read |
+|---|---|
+| The owner | 01, then `06-backlog.md` §2 and §6, then 14 |
+| Building the backend | 04, 09, `06-backlog.md` §3, 14, then the chapter of the phase in hand (08 for B and E, 10 for D) |
+| Building the frontend or themes | 08 §5 and §6 (the contracts that are frozen for that work), 07, `05-feature-matrix-and-gaps.md` §2 |
+| Continuing the research | 02, 03, `../03-teardowns/_systems/README.md` |
+| Starting a new session | `../_handoff/LATEST.md` first, then this file |
 
-| # | Chapter | Answers | Status (s25; s10 verification kept) | Confidence |
-|---|---|---|---|---|
-| 00 | this file | where things are, completion status | refreshed s25 | — |
-| 01 | `01-executive-summary.md` | thesis, top decisions, 90-day plan with progress (EN + ID) | body updated s25 | medium (planning under ADR-W1 and ADR-O10, not literal Wave 1) |
-| 02 | `02-evidence-coverage.md` | what the evidence covers, gates, exclusions, assumptions, gaps | states updated s25 | high on what is missing |
-| 03 | `03-market-and-competitors.md` | landscape, 15 Tier-A profiles (Sitemu v1 since s12), Tier-B summary (13 / 21), insights | states updated s25; no new research | medium; level-C competitors rest on public claims; Enviory guest-page numbers provisional (D-031) |
-| 04 | `04-current-state.md` | our product today: architecture, strengths, defects at s25, debt, posture | body rewritten s25 | high for code; competitor comparisons use the pre-P0 numbers; the current page appears only in RQ-OWN-02 and the harness census |
-| 05 | `05-feature-matrix-and-gaps.md` | 187-row matrix, 68-row upgrade map, delta at s25 | delta updated s25; matrix column still the baseline (open data task) | medium–high |
-| 06 | `06-backlog.md` | prioritized backlog B-001… with P0 ≤ 12; "State at s25" | **reconciled s25** (15 / 7 / 20) | high for P0 and next-phase items; P1 / P2 states from code search |
-| 07 | `07-canonical-flows.md` | creator, guest, host, reseller, post-event journeys | "today" updated s25 | medium (proposed flows on mostly claimed competitor evidence beyond the guest page) |
-| 08 | `08-template-system-and-harness.md` | template manifest v1, budgets, gates, CLI, dogfood; product gates (§4a) | body updated s25 | high for the contract; budgets are internal |
-| 09 | `09-backend-and-frontend-architecture.md` | architecture, measured Next.js vs Rust verdict and its outcome, deployment, operations | body updated s25 | medium (lab spike and own-build measurements on one host) |
-| 10 | `10-data-privacy-security-payments.md` | data, abuse, tenancy, payments, WhatsApp, religious text | body updated s25 | medium; legal review pending |
-| 11 | `11-pricing-growth-roadmap.md` | packaging, growth, 90-day sequence with s25 state, KPIs | §4 updated s25 | medium; no traffic or revenue data |
-| 12 | `12-decision-log.md` | ADRs (W1, O01…O10, A1) with revisit triggers; D-034…D-040, Q-D17 | extended s25 | per ADR |
-| 13 | `13-appendix.md` | evidence and dossier index, skills, glossary | updated s25 | — |
+## 7. What changed from version 1
+1. **One sequence.** Phases A to F replace the launch steps L1–L6, the upgrade order U1–U7, the 90-day sprints and the supervisor's waves; each older order is mapped in `06-backlog.md` §5.
+2. **Engine first.** The Rust cutover moves from "after launch" to Phase C, because the owner confirmed Rust as the foundation and because moving a writer is cheapest before there are customers (D-081).
+3. **Every niche.** The niche model (chapter 08) is new: one occasion registry and five profiles (D-080).
+4. **A leak register.** Chapter 14 is new: 29 rows, four closed, 25 open with a phase each.
+5. **No feature twice.** `05-feature-matrix-and-gaps.md` §3 lists fifteen duplicates and the one home of each.
+6. **A guest-state model** (D-082) so that every module reads the same facts.
+7. **Seventeen references** instead of fifteen dossiers read alone: a system-level study across them.
+8. **Present tense.** Each chapter says what is true now; session-by-session history stays in the archive and in `../_handoff/`.
 
-## Evidence rules used throughout
-- Claim classes: **OBSERVED** (we saw it: code, capture, page read), **CLAIMED** (a vendor or source says so), **INFERRED** (reasoned from observed facts), **ESTIMATE** (a computed range with stated inputs), **ASSUMPTION** (a working premise with a revisit trigger), **UNKNOWN**.
-- IDs: `S-` sources, `C-` captures (`C-INV-0xx` = our Invitesion, `C-INV-1xx` = INVI.ID), `D-` decisions, `F-` our features, `FM-` matrix rows, `G-` gaps, `QA-` audit findings, `M-` modules, `B-` backlog items, `E-` implementation entries, `ADR-` decisions in chapter 12, `RQ-` requirements in the acceptance matrix.
-- Benchmarks honour `../04-template-benchmarks/benchmark-exclusions.csv`; Lighthouse cold-load and post-visit CDP numbers are never mixed; TBT is not INP; a click is not an opening and an opening is not audio playback. Competitor tier aggregates (`../04-template-benchmarks/benchmark-pack.md`) support no parity threshold.
-- Strict Wave 1 is **not met** (Indoinvite, PALEO and Satu Momen have no eligible guest-page captures). Planning proceeds under **ADR-W1**, a reduced-confidence exception that is not itself evidence.
-- Our own guest-page numbers (C-INV-001…005) describe the `22ed99e` build, before the s09 P0 changes. They remain the population for competitor comparisons. The current page appears only in the own-build comparison (RQ-OWN-02, s23r) and the harness byte census (review fixture). Each is its own population, never pooled with captures.
-- No traffic, revenue, latency baseline, price decision or production access is invented (ADR-O06). Unavailable inputs are listed as owner dependencies.
-- Reference integrity: `python3 -B invitation-research/_tools/safety/check-references.py` (IDs, links and quoted paths) must exit 0 after any chapter change.
+Nothing was lost: every backlog id, decision id, evidence id and register row of version 1 still resolves.
+
+## 8. Rules that hold in every chapter
+- A number without evidence is not written. Traffic, revenue and conversion are not established (ADR-O06).
+- Competitor facts are their own claims unless marked observed.
+- "Built" means in code with tests in the sandbox. It never means accepted or deployed.
+- Hidden occasions gain nothing new.
+- Fictional data only; no credential in a commit; no agent pushes.

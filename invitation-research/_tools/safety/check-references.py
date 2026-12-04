@@ -35,6 +35,7 @@ LIVING = [
     '02-competitor-discovery/*.md',
     '09-masterplan/*.md', '05-feature-matrix/*.md', '06-gap-analysis/*.md', '07-ideation/*.md', '08-backend-rust-plan/README.md',
     '08-backend-rust-plan/spike/README.md', '03-teardowns/*/dossier.md', '03-teardowns/tier-b-profiles.md', '03-teardowns/_flows/*.md',
+    '03-teardowns/_systems/*.md',
     '04-template-benchmarks/*.md', '01-codebase-audit/*.md', '_handoff/LATEST.md', '_handoff/acceptance-matrix.md',
     '_handoff/IMPLEMENTATION-LOG.md', 'README.md',
 ]

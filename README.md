@@ -7,7 +7,8 @@
 
 <p align="center">
   <a href="invitation-research/09-masterplan/00-README.md">Masterplan</a> ·
-  <a href="invitation-research/09-masterplan/06-backlog.md">Launch build sequence</a> ·
+  <a href="invitation-research/09-masterplan/06-backlog.md">Build sequence (Phases A–F)</a> ·
+  <a href="invitation-research/09-masterplan/14-leak-register.md">Leak register</a> ·
   <a href="invitation-research/README.md">Research</a> ·
   <a href="docs/INDEX.md">Product docs</a> ·
   <a href="AGENTS.md">Agent rules</a> ·
@@ -40,7 +41,7 @@
 
 What was run, what was not, and every open defect: [`invitation-research/_handoff/backend-audit-20261204.md`](invitation-research/_handoff/backend-audit-20261204.md).
 
-**Start building here:** [`invitation-research/09-masterplan/00-README.md`](invitation-research/09-masterplan/00-README.md), then step **L1.1** in the [launch build sequence](invitation-research/09-masterplan/06-backlog.md).
+**Start building here:** [`invitation-research/09-masterplan/00-README.md`](invitation-research/09-masterplan/00-README.md) (masterplan v2, 2026-12-05), then **Phase A** in the [build sequence](invitation-research/09-masterplan/06-backlog.md): step A.1 is done (the unit suite is green), A.2 and A.3 are next. Known leaks and the phase that closes each: [`14-leak-register.md`](invitation-research/09-masterplan/14-leak-register.md).
 
 ## What it does
 
@@ -159,12 +160,12 @@ On a 4 GB machine stop the dev server before `pnpm build`, or build in a separat
 - **Direction (owner, 2026-12-04):** Mayar for launch QRIS. Other gateways, Stripe included, wait for an owner decision.
 - **Today:** the QRIS rail issues a QR from the merchant's own QRIS string and an operator confirms each payment; a Stripe adapter exists and has never run against a live account. Both stay as compatibility paths.
 - **Rule that does not change:** an order becomes paid only through a verified settlement. A browser redirect never marks an order paid.
-- **Plan:** [`invitation-research/09-masterplan/10-data-privacy-security-payments.md`](invitation-research/09-masterplan/10-data-privacy-security-payments.md) §4, built in step L4. The Mayar account, its keys, live charges and activation are owner steps.
+- **Plan:** [`invitation-research/09-masterplan/10-data-privacy-security-payments.md`](invitation-research/09-masterplan/10-data-privacy-security-payments.md) §4, built in Phase D, once, in the Rust engine. The Mayar account, its keys, live charges and activation are owner steps.
 - Prices come from `lib/pricing.ts`: Rp 149.000 standard and Rp 299.000 premium, one-time.
 
 ## Masterplan
 
-[`invitation-research/09-masterplan/00-README.md`](invitation-research/09-masterplan/00-README.md) is the entry point: the owner's current decisions, the six-step launch build sequence (L1 reproduce and green baseline · L2 launch-blocking defects and foundations · L3 draft to publish and guest management · L4 Mayar QRIS to settlement and receipt · L5 admin operations, jobs and contracts · L6 staging acceptance and go or no-go), and the research it rests on. The research status is **verified, not complete**; its open rows are tracked in [`acceptance-matrix.md`](invitation-research/_handoff/acceptance-matrix.md).
+[`invitation-research/09-masterplan/00-README.md`](invitation-research/09-masterplan/00-README.md) is the entry point to masterplan v2 (rebuilt 2026-12-05; version 1 is archived beside it): the owner's decisions (every invitation niche except four hidden occasions; Rust as the foundation of the backend; one plan with no duplicate feature), one build sequence in six phases (A baseline · B leaks and the occasion registry · C engine cutover · D Mayar QRIS · E niche profiles · F trust, acceptance and launch), the leak register, and the research it rests on, including a system-level study of 17 competitors ([`_systems/README.md`](invitation-research/03-teardowns/_systems/README.md)). The research status is **verified, not complete**; its open rows are tracked in [`acceptance-matrix.md`](invitation-research/_handoff/acceptance-matrix.md).
 
 ## License and asset provenance
 

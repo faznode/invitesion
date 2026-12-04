@@ -1,118 +1,106 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 01-executive-summary.md — Invitesion masterplan in two pages (English + Bahasa Indonesia)
-> WHAT: Thesis, evidence confidence, key findings, decisions, P0, 90-day sequence and owner dependencies; the same content in English and Bahasa Indonesia.
-> STATUS: **s26 (2026-11-06): target architecture (ADR-A2 / ADR-F1) and the research rows updated in both languages; the plan is FINAL after ADR-O12 (≈ 16:50Z; research gate passed as qualified).** **s25 (2026-11-06): brought to current code and evidence in both languages** (own-build comparison, owner decisions ADR-O08–O10, defects fixed since the audit, the architecture outcome D-039, P0 status, progress against the 90 days, DA-01); **completion open** (`../_handoff/acceptance-matrix.md` §9; not FINAL). Earlier: verified s10 against `7a00a6d`; v1 s09 (baseline `64678cf`). Implementation progress: `../_handoff/IMPLEMENTATION-LOG.md`.
-> OWNER: Research agent (Architect role)
-> DEPS: 02–13 in this folder; ../07-ideation/README.md (thesis); ../08-backend-rust-plan/README.md (verdict)
-> GREP: executive summary, ringkasan eksekutif, thesis, P0, 90 days, decisions, dependencies, status s25, progress
-> UPDATED: 2026-12-04 (backend audit: reviewed; payment dependency updated to Mayar, ADR-O14; the 90-day plan is history, the order is 06's launch build sequence); 2026-11-06
-
-> **Reviewed 2026-12-04.** The thesis and the top decisions hold. Three things changed since this summary was written: the backend now has a Rust domain API beside the Next.js writers (ADR-A2; built, not deployed), the owner chose Mayar for launch QRIS (ADR-O14), and the work order is the launch build sequence L1–L6 in `06-backlog.md`, which replaces the 90-day plan below as the list to execute. The verified state is `04-current-state.md` §0.
+# 01-executive-summary.md — masterplan v2 on two pages (English, then Bahasa Indonesia)
+> WHAT: The whole plan for a reader with ten minutes: the position, what the research found, what is confusing today and its fix, the six phases, the leaks, and what waits for the owner.
+> STATUS: v2, 2026-12-05. A summary of chapters 02 to 14; where it differs from a chapter, the chapter is right. Evidence is code and fixture runs only.
+> OWNER: The product owner; the architect role maintains it
+> DEPS: 00-README.md, 03-market-and-competitors.md, 04-current-state.md, 05-feature-matrix-and-gaps.md, 06-backlog.md, 08-template-system-and-harness.md, 09-backend-and-frontend-architecture.md, 14-leak-register.md, ../_open-questions.md
+> GREP: executive summary, ringkasan, position, phases, fase, leaks, kebocoran, owner decisions, keputusan
+> UPDATED: 2026-12-05
 
 ## English
 
-**Thesis.** Invitesion should be the invitation every guest can open and every family can trust: light on any phone, honest about prices and religious text, private by default, and complete through the event day. Competitors win on catalog volume, done-for-you service or art direction; none of the measured ones matches our guest-page weight and speed in the lab (311 KiB vs competitor tier medians of 3,407–4,461 KiB at cold load, 37 themes from 7 vendors including Enviory's six provisional themes, D-031; C-INV-005 limits apply: lab only, no middleware, measured before the s09 changes). The current page is lighter still against our own older builds (RQ-OWN-02, s23r, one host): ≈ 67–69 KB less transfer, and first paint ≈ 0.7–0.8 s earlier.
+### Position
+Invitesion is a web-invitation platform for every occasion: weddings, birthdays, family events, business and community events. A host drafts free, pays once to publish, and edits without limit for 12 months. Guests open a personal link, answer, leave a wish and bring a pass on the day. The product competes on a light and private guest page, depth of the reply, and tools for the day of the event, with no advertising and with the design locked to the template.
 
-**Confidence.** All 15 Tier-A competitors have dossiers (Sitemu v1 since s12, after the robots applicability audit D-030; level C). Substantive profiles: 17 Indonesian and 11 international (Tier-A dossiers + 13 of 21 Tier-B one-pagers; 16 Indonesian in the most conservative count). Strict Wave 1 is **not met**: Indoinvite, PALEO and Satu Momen have no eligible guest-page captures (no safe public demo); Enviory's six themes are **provisional** while owner question Q-O09 is open (D-031), so the unconditional count is 4 of 8 vendors with ≥ 3 valid demo themes (5 of 8 with Enviory; Viding raised to 6 in s10). Planning proceeds under **ADR-W1**, a reduced-confidence exception that is not itself evidence. Feature conclusions for level-C competitors rest on public claims. No traffic, revenue or production data exists; none is assumed. The masterplan is verified but **not complete**: open items are listed in the acceptance matrix.
+### What the research found
+Seventeen platforms were studied as systems: Evite, RSVPify, Paperless Post, Punchbowl, Partiful, Luma and Joy, and the ten largest Indonesian platforms.
+1. **All of them are one engine with one taxonomy.** A niche changes three things only: the designs offered, the fields asked, the modules switched on. Punchbowl drives 57 categories, RSVPify 39 use-case pages and Indoinvite 32 event types from a single system.
+2. **Their modules stay in sync through the guest.** A reply changes the next reminder, replies reaching capacity close the form, a check-in updates the count. Every such rule is a change on one guest's state with consumers.
+3. **In Indonesia the money is in the day of the event** (sending, desk staff, streaming at IDR 1M–6.25M), while invitations themselves sell at IDR 39k–129k.
+4. **Privacy and honesty are weak across the market**: real customers shown as samples, permanent strikethrough prices, advertising on free tiers.
 
-Since s14 three owner decisions apply:
-- RQ-DEMO-01 is qualified by availability (ADR-O10).
-- Implementation proceeds alongside the open research (ADR-O08).
-- Review is a self-review under owner authority, not a Guardian review (ADR-O09).
+### What is confusing today, and the fix
+| Confusion | Fix | Phase |
+|---|---|---|
+| Occasions are described in four lists that disagree; hidden occasions slip through the gaps | one occasion registry that everything is derived from | B |
+| Seven occasions ask the host another occasion's questions | five profiles (Couple, Celebrant, Family arrival, Organisation, Community) | E |
+| Every backend domain has two writers, TypeScript and Rust | the Rust engine becomes the only writer in production, before launch | C |
+| Each screen works out guest status for itself | one set of guest facts, written once, read by all | C |
+| Three payment paths, none automated | Mayar QRIS, written once in the engine | D |
+| Four build orders and several registers | one sequence, Phases A to F | done |
 
-At s26, RQ-COMP-04 and RQ-COMP-05 had no permitted route left. The owner qualified both by availability (ADR-O12): the strict counts stay at 13 / 21 profiles and 4 / 15 complaint sections, and complaint themes or price comparisons for the missing vendors are not claimed. RQ-BENCH-05 closed in s26 on its own criterion (explicit limits). The research gate passed as qualified, so under ADR-O11 this masterplan is **FINAL** and the upgrade starts at U1.
+### What exists
+The feature surface is close to complete: cover and music, replies per event with custom questions, wishes with moderation, gift details, import and self-registration, follow-up lists, a QR pass with a scanner that works offline, co-host and usher roles, seating and gift logs, a wishes book, deletion with a restore window, receipts and coupons. Thirteen of thirty feature flags are off, waiting for acceptance or a decision. The unit suite passes (947 tests). Nothing is deployed, and no real identity, payment or storage account has answered yet.
 
-**What we found in our product (code-verified at `64678cf`).** Strong basics (escaped guest data, ownership checks, payment engineering, light guest page), but trust-breaking defects: invitations created from the catalog start empty (strict schema rejects template `art`); marketing shows "Rp0 / GRATIS" while checkout charges Rp 149k / 299k; three presets carry Qur'an translations of unknown provenance; times print in the server's zone with a hard-coded "WIB"; the editor's preview link is a 404; CSV export allows formula injection; an RSVP overwrites the host's seat allowance; unknown guest links answer 200; view counts double under concurrency. **All of these were fixed in s09–s11**, except that the guessable slug stays the default guest credential by the owner's choice (opaque links exist behind a flag). Still open at s25: the theme entitlement on save (B-041), rate limits (B-013), gift accounts on personal links only (G-021), and two legacy pages whose contrast is INCOMPLETE (`04-current-state.md` §3).
+### The plan
+| Phase | Delivers | Exit |
+|---|---|---|
+| A Baseline | the same green checks everywhere | five release-check jobs pass on one tree |
+| B Leaks and the occasion registry | one taxonomy; hidden occasions out of every surface; the design lock everywhere | the leak sweep is zero and runs as a release check |
+| C Engine cutover | Rust as the only writer in production | production refuses the TypeScript writers |
+| D Mayar QRIS | an order becomes paid only after the server verifies it with Mayar | every sandbox scenario passes |
+| E Niche profiles | every occasion gets its own form; capacity for open events | every discoverable occasion creates a correct invitation |
+| F Trust, acceptance, launch | legal texts, real accounts, the flag matrix, one real payment | the owner says go |
 
-**Target architecture (s26, ADR-A2 / ADR-F1).** Rust becomes the authoritative backend for domain rules and writes, one data domain at a time behind flags, with drizzle-kit the single migration owner. Next.js stays the presentation layer. Speed is not the reason: ADR-A1's finding below stands. The reasons are the owner's direction, one writer per domain behind typed contracts, and the planned non-React workloads. An isolated experiment matched the TypeScript writer on our schema (17 / 17; `09-…architecture.md` §8).
+### Leaks
+Twenty-nine are registered: four are closed, 25 are open (16 must close before launch). A crawl of 175 public pages in each language found **no** link to a hidden template or occasion, none of their names, and no indexable hidden page; the open leaks are in places a list rule cannot see (a showcase piece, one auto-generated page, a few words in editorial text, the editor's theme tab) and in data, money and repository hygiene (`14-leak-register.md`).
 
-**Architecture verdict, s09 history (measured, ADR-A1).** Keep Next.js; no Rust service now. In a matched lab spike (two rounds) the product page costs ≈ 27–30 ms server CPU per view; the same server with one data load and minimal HTML needs ≈ 4 ms (≈ 6.7–7× the throughput). Loading the data once instead of twice cuts database CPU per view by about a third but leaves server CPU unchanged, so ≈ 85–90 % of the cost is rendering the full template. Rust is cheaper still (≈ 0.3 ms) but then Postgres is the bottleneck, and it cannot render our React templates. The fix is caching the invitation-level render inside Next.js plus one data load (B-014), and atomic view tracking (B-017a).
-
-**Outcome since then:**
-- One data load and atomic views shipped.
-- The whole-page cache was built and measured, then not shipped: it saved ≈ 1 ms of ≈ 29.6 ms (D-039).
-- Removing Clerk from guest pages and sharing date formatters cut server CPU from 28.5 to 22.2 ms per view on one host.
-- The ≤ 2 × `next-min` target is still unmet. ADR-A1 stands.
-
-**P0 (12 items, dependency order).** B-001 catalog presets survive · B-002 prices from one source · B-003 no unverified religious text + verified corpus scaffold · B-004 event time zones (WIB/WITA/WIT) · B-005 editor preview link · B-006 CSV formula neutralisation · B-007 RSVP keeps the allowance · B-008 countdown + add-to-calendar · B-009 cover + music + pause · B-010 per-invitation OG image · B-011 opaque guest links + 404 for unknown guests · B-012 template harness with tier budgets. **Status at s25:**
-- B-001…B-008, B-010 and B-011 shipped in s09 with tests. Opaque guest links stay off by default, per the owner's decision to keep slug links.
-- B-012 runs as manual gates on product guest pages (contrast, byte budgets, cover fold, design acceptance); no CI runs them.
-- **B-009 is not started: it is the one open P0, now unblocked.**
-
-(At `7a00a6d`: B-009 not started; B-012 partial.)
-
-**90 days (two-week sprints).** 1 trust fixes (B-001…B-007, B-017a) → 2 guest table stakes I (B-008, B-010, B-012, B-014, B-015, B-016) → 3 cover, music, profiles, gift block, memorial preset → 4 host tools (opaque links, rate limits, wa.me, import, follow-up lists) → 5 day-of QR pass and greeting screen, live preview → 6 template system v2 with the three dogfood templates, indexes, image pipeline, CI, payments readiness.
-
-**Progress at s25** (`06-backlog.md`, "State at s25": 15 DONE, 7 PARTIAL, 20 OPEN):
-- **Sprints 1–2 are essentially done.** B-014 is partial (step 1 shipped, target unmet).
-- **Built ahead of order** under ADR-O08:
-  - RSVP depth (B-027).
-  - Programme and ceremonies (B-029).
-  - Four design families (B-030, partial).
-  - The children's-photo access contract (D-040).
-- **Not started:** cover and music, the gift increments, the memorial preset, host import, rate limits and follow-up lists, the day-of QR flow, live preview, the image pipeline, and CI.
-- **Next:** B-041 → B-009 → B-026 with G-021 → B-020 CI → B-013 / B-028.
-
-**What the owner must supply (never invented here):**
-- Hosting and database regions and plans.
-- Real Clerk keys: signed-in acceptance is deferred out of this rebuild phase (DA-01).
-- Traffic or analytics access.
-- Final prices or a free-tier decision.
-- A PJP (payment) contract. **2026-12-04:** the owner chose Mayar for launch QRIS (ADR-O14); the account, its keys and activation remain owner steps.
-- An approved, sourced religious-text corpus.
-- Legal review of retention, privacy notice and gift money.
-- A decision on the two legacy pages whose contrast is INCOMPLETE.
+### Waiting for the owner
+1. Engine first: confirm the cutover before launch and its order (Q-O17).
+2. Where the engine and its jobs run (Q-O15).
+3. A Mayar sandbox account and keys (Q-O14).
+4. How visitors outside Indonesia are charged at launch (Q-O13; recommended: rupiah for everyone).
+5. Three scope answers on hidden occasions (Q-O16).
+6. The package-manager version (Q-O12).
+7. An official channel for automatic messages, or none (Q-O18; recommended: none at launch).
+8. Whether the repository that is pushed starts fresh, without the old research history (Q-O07; recommended: yes).
+9. Legal texts: the guest notice, the payment-processor disclosure, the retention window.
 
 ## Bahasa Indonesia
 
-**Tesis.** Invitesion harus menjadi undangan yang bisa dibuka setiap tamu dan dipercaya setiap keluarga: ringan di ponsel apa pun, jujur soal harga dan teks keagamaan, menjaga privasi sejak awal, dan tuntas sampai hari-H. Kompetitor unggul di jumlah katalog, layanan "dibuatkan admin", atau arah seni; tidak satu pun yang terukur menyamai bobot dan kecepatan halaman tamu kita di lab (311 KiB vs median per tier kompetitor 3.407–4.461 KiB saat muat awal, 37 tema dari 7 vendor termasuk enam tema Enviory yang masih sementara, D-031; batasan C-INV-005 berlaku: hanya lab, tanpa middleware, diukur sebelum perubahan sesi 09). Dibanding build lama kita sendiri, halaman saat ini lebih ringan lagi (RQ-OWN-02, sesi 23r, satu host): transfer ≈ 67–69 KB lebih kecil dan tampilan pertama ≈ 0,7–0,8 detik lebih cepat.
+### Posisi
+Invitesion adalah platform undangan web untuk semua jenis acara: pernikahan, ulang tahun, acara keluarga, acara bisnis dan komunitas. Tuan rumah membuat draf gratis, membayar sekali untuk menerbitkan, lalu bebas mengedit selama 12 bulan. Tamu membuka tautan pribadi, mengisi kehadiran, menulis ucapan, dan membawa pass pada hari acara. Keunggulan yang dikejar: halaman tamu yang ringan dan menjaga privasi, konfirmasi kehadiran yang mendalam, serta alat untuk hari acara, tanpa iklan dan dengan desain yang terkunci pada templatnya.
 
-**Tingkat keyakinan.** Ke-15 kompetitor Tier-A sudah punya dosir (dosir Sitemu v1 sejak sesi 12, setelah audit penerapan robots D-030; level C). Profil substantif: 17 Indonesia dan 11 internasional (dosir Tier-A + 13 dari 21 profil satu halaman Tier-B; 16 Indonesia pada hitungan paling konservatif). Wave 1 versi ketat **belum terpenuhi**: Indoinvite, PALEO, dan Satu Momen tidak punya tangkapan halaman tamu yang memenuhi syarat (tidak ada demo publik yang aman); enam tema Enviory berstatus **sementara (provisional)** selama pertanyaan pemilik Q-O09 belum dijawab (D-031), sehingga hitungan tanpa syarat adalah 4 dari 8 vendor dengan ≥ 3 tema demo valid (5 dari 8 jika Enviory disertakan; Viding naik menjadi 6 di sesi 10). Perencanaan berjalan dengan **ADR-W1**, pengecualian dengan keyakinan lebih rendah yang bukan bukti itu sendiri. Kesimpulan fitur untuk kompetitor level C bersandar pada klaim publik. Tidak ada data trafik, pendapatan, atau produksi; tidak ada yang diasumsikan. Masterplan sudah diverifikasi tetapi **belum lengkap**: butir yang masih terbuka tercantum di matriks penerimaan (acceptance matrix).
+### Temuan riset
+Tujuh belas platform dipelajari sebagai sistem: Evite, RSVPify, Paperless Post, Punchbowl, Partiful, Luma dan Joy, serta sepuluh platform terbesar di Indonesia.
+1. **Semuanya satu mesin dengan satu taksonomi.** Sebuah niche hanya mengubah tiga hal: desain yang ditawarkan, isian yang ditanyakan, dan modul yang aktif sejak awal. Punchbowl menjalankan 57 kategori, RSVPify 39 halaman kegunaan, dan Indoinvite 32 jenis acara dari satu sistem.
+2. **Modul mereka sinkron lewat data tamu.** Jawaban tamu mengubah pengingat berikutnya, kuota penuh menutup formulir, check-in memperbarui jumlah hadir. Setiap aturan itu adalah perubahan status satu tamu yang dibaca modul lain.
+3. **Di Indonesia, uangnya ada di hari acara** (pengiriman, petugas meja tamu, siaran langsung seharga Rp 1 juta sampai Rp 6,25 juta), sedangkan undangannya sendiri dijual Rp 39 ribu sampai Rp 129 ribu.
+4. **Privasi dan kejujuran lemah di seluruh pasar**: acara pelanggan asli dijadikan contoh, harga coret permanen, iklan di paket gratis.
 
-Sejak sesi 14 berlaku tiga keputusan pemilik:
-- RQ-DEMO-01 dinyatakan dibatasi ketersediaan (ADR-O10).
-- Implementasi berjalan bersamaan dengan riset yang masih terbuka (ADR-O08).
-- Tinjauan adalah tinjauan mandiri atas wewenang pemilik, bukan tinjauan Guardian (ADR-O09).
+### Yang membingungkan saat ini dan perbaikannya
+| Kebingungan | Perbaikan | Fase |
+|---|---|---|
+| Jenis acara ditulis dalam empat daftar yang tidak selalu cocok; kategori tersembunyi lolos lewat celahnya | satu registri acara, semua daftar lain diturunkan darinya | B |
+| Tujuh jenis acara memakai formulir milik acara lain | lima profil (Pasangan, Yang Dirayakan, Kelahiran, Organisasi, Komunitas) | E |
+| Setiap domain backend punya dua penulis, TypeScript dan Rust | mesin Rust menjadi satu-satunya penulis di produksi, sebelum peluncuran | C |
+| Setiap layar menghitung status tamu sendiri-sendiri | satu kumpulan fakta tamu, ditulis sekali, dibaca semua | C |
+| Tiga jalur pembayaran, belum ada yang otomatis | QRIS Mayar, ditulis sekali di mesin | D |
+| Empat urutan kerja dan beberapa register | satu urutan, Fase A sampai F | selesai |
 
-Per s26, RQ-COMP-04 dan RQ-COMP-05 tidak punya jalur yang diizinkan lagi. Pemilik mengkualifikasi keduanya berdasarkan ketersediaan (ADR-O12): hitungan ketat tetap 13 / 21 profil dan 4 / 15 bagian keluhan, dan tema keluhan atau perbandingan harga untuk vendor yang tidak tersedia tidak diklaim. RQ-BENCH-05 ditutup di s26 sesuai kriterianya sendiri (batasan dinyatakan eksplisit). Gerbang riset lolos dengan kualifikasi, jadi menurut ADR-O11 masterplan ini **FINAL** dan upgrade dimulai dari U1.
+### Yang sudah ada
+Fiturnya hampir lengkap: sampul dan musik, konfirmasi per acara dengan pertanyaan khusus, ucapan dengan moderasi, info hadiah, impor tamu dan pendaftaran mandiri, daftar tindak lanjut, pass QR dengan pemindai yang tetap bekerja tanpa sinyal, peran co-host dan penerima tamu, catatan meja dan hadiah, buku ucapan, penghapusan dengan masa pemulihan, kuitansi dan kupon. Tiga belas dari tiga puluh flag fitur masih mati, menunggu uji terima atau keputusan. Seluruh 947 tes unit lulus. Belum ada yang di-deploy, dan belum ada akun identitas, pembayaran atau penyimpanan sungguhan yang pernah dipakai.
 
-**Arsitektur target (s26, ADR-A2 / ADR-F1).** Rust menjadi backend otoritatif untuk aturan domain dan penulisan data, satu domain demi satu domain di balik flag, dengan drizzle-kit tetap satu-satunya pemilik migrasi. Next.js tetap menjadi lapisan presentasi. Alasannya bukan kecepatan: temuan ADR-A1 (biaya utama ada di render React) tetap berlaku. Urutan upgrade U1–U7 ada di `06-backlog.md`.
+### Rencana
+| Fase | Hasil | Syarat selesai |
+|---|---|---|
+| A Dasar | hasil pemeriksaan yang sama di mana pun | lima pekerjaan pemeriksaan rilis lulus pada satu tree |
+| B Kebocoran dan registri acara | satu taksonomi; kategori tersembunyi hilang dari semua permukaan; kunci desain di semua jalur | pemindaian kebocoran nol dan menjadi pemeriksaan rilis |
+| C Peralihan ke mesin | Rust satu-satunya penulis di produksi | produksi menolak penulis TypeScript |
+| D QRIS Mayar | pesanan lunas hanya setelah server memverifikasi ke Mayar | semua skenario sandbox lulus |
+| E Profil niche | setiap acara punya formulirnya sendiri; kuota untuk acara terbuka | setiap acara yang tampil menghasilkan undangan yang benar |
+| F Kepercayaan, uji terima, peluncuran | teks hukum, akun sungguhan, matriks flag, satu pembayaran nyata | pemilik menyatakan siap |
 
-**Temuan pada produk kita (diverifikasi di kode `64678cf`).** Fondasinya kuat (data tamu di-escape, cek kepemilikan, rekayasa pembayaran, halaman tamu ringan), tetapi ada cacat yang merusak kepercayaan: undangan yang dibuat dari katalog mulai kosong (skema ketat menolak `art` milik template); halaman pemasaran menampilkan "Rp0 / GRATIS" padahal checkout menagih Rp149 rb / 299 rb; tiga preset memuat terjemahan Al-Qur'an tanpa sumber jelas; jam acara dicetak dengan zona waktu server dan label "WIB" yang di-hardcode; tautan pratinjau di editor 404; ekspor CSV membuka celah injeksi rumus; RSVP menimpa jatah kursi yang ditetapkan tuan rumah; tautan tamu yang tidak dikenal tetap menjawab 200; hitungan "dibuka" bisa ganda saat akses bersamaan. **Semuanya sudah diperbaiki di sesi 09–11**, kecuali slug yang mudah ditebak tetap menjadi kredensial tamu bawaan atas pilihan pemilik (tautan acak tersedia di balik flag). Yang masih terbuka di s25: pemeriksaan hak tema saat menyimpan (B-041), batas laju (B-013), rekening hadiah hanya di tautan pribadi (G-021), dan dua halaman legacy yang kontrasnya INCOMPLETE (`04-current-state.md` §3).
+### Kebocoran
+Ada 29 yang tercatat: empat sudah ditutup, 25 masih terbuka (16 harus ditutup sebelum peluncuran). Penelusuran 175 halaman publik di tiap bahasa **tidak** menemukan tautan ke templat atau kategori tersembunyi, tidak menemukan namanya, dan tidak ada halaman tersembunyi yang bisa diindeks; kebocoran yang tersisa ada di tempat yang tidak terjangkau aturan daftar (satu karya contoh, satu halaman otomatis, beberapa kata dalam teks editorial, tab tema di editor) serta di area data, uang dan kebersihan repositori (`14-leak-register.md`).
 
-**Putusan arsitektur (terukur, ADR-A1).** Tetap di Next.js; belum perlu layanan Rust. Dalam uji beban lab yang setara (dua putaran), halaman produk butuh ≈ 27–30 ms CPU server per kunjungan; server yang sama dengan satu kali muat data dan HTML minimal hanya ≈ 4 ms (throughput ≈ 6,7–7×). Memuat data sekali, bukan dua kali, memangkas CPU database per kunjungan sekitar sepertiga tetapi tidak mengubah CPU server, jadi ≈ 85–90 % biayanya ada pada perenderan template secara penuh. Rust lebih hemat lagi (≈ 0,3 ms), tetapi lalu Postgres yang menjadi leher botol, dan Rust tidak bisa merender template React kita. Solusinya meng-cache hasil render tingkat undangan di dalam Next.js ditambah satu kali muat data (B-014), serta pencatatan kunjungan yang atomik (B-017a).
-
-**Hasil sejak itu:**
-- Satu kali muat data dan pencatatan kunjungan yang atomik sudah dikirim.
-- Cache seluruh halaman dibangun dan diukur, lalu tidak dikirim: penghematannya hanya ≈ 1 ms dari ≈ 29,6 ms (D-039).
-- Mengeluarkan Clerk dari halaman tamu dan memakai formatter tanggal bersama memangkas CPU server dari 28,5 menjadi 22,2 ms per kunjungan di satu host.
-- Target ≤ 2 × `next-min` belum tercapai. ADR-A1 tetap berlaku.
-
-**P0 (12 butir, urut dependensi).** B-001 preset katalog tetap terbawa · B-002 harga dari satu sumber · B-003 tanpa teks keagamaan yang belum terverifikasi + kerangka korpus terverifikasi · B-004 zona waktu acara (WIB/WITA/WIT) · B-005 tautan pratinjau editor · B-006 netralisasi rumus di CSV · B-007 RSVP tidak menimpa jatah kursi · B-008 hitung mundur + simpan ke kalender · B-009 sampul + musik + tombol jeda · B-010 gambar OG per undangan · B-011 tautan tamu acak + 404 untuk tamu tak dikenal · B-012 harness template dengan anggaran per tier. **Status di s25:**
-- B-001…B-008, B-010, dan B-011 sudah dikirim di sesi 09 lengkap dengan tes. Tautan tamu acak tetap nonaktif secara bawaan, sesuai keputusan pemilik untuk mempertahankan tautan slug.
-- B-012 berjalan sebagai gerbang manual pada halaman tamu produk (kontras, anggaran byte, lipatan sampul, penerimaan desain); belum ada CI yang menjalankannya.
-- **B-009 belum dimulai: satu-satunya P0 yang masih terbuka, dan kini tidak terblokir lagi.**
-
-(Di `7a00a6d`: B-009 belum dimulai; B-012 baru sebagian.)
-
-**90 hari (sprint dua minggu).** 1 perbaikan kepercayaan (B-001…B-007, B-017a) → 2 kebutuhan dasar tamu I (B-008, B-010, B-012, B-014, B-015, B-016) → 3 sampul, musik, profil, blok hadiah, preset duka → 4 alat tuan rumah (tautan acak, batas laju, wa.me, impor, daftar tindak lanjut) → 5 QR tamu dan layar sapa hari-H, pratinjau langsung → 6 sistem template v2 dengan tiga template dogfood, indeks, pipeline gambar, CI, kesiapan pembayaran.
-
-**Kemajuan di s25** (`06-backlog.md`, "State at s25": 15 selesai, 7 sebagian, 20 terbuka):
-- **Sprint 1–2 praktis selesai.** B-014 baru sebagian (langkah 1 sudah dikirim, target belum tercapai).
-- **Dibangun lebih awal dari urutan** di bawah ADR-O08:
-  - Kedalaman RSVP (B-027).
-  - Program dan upacara (B-029).
-  - Empat keluarga desain (B-030, sebagian).
-  - Kontrak akses foto anak (D-040).
-- **Belum dimulai:** sampul dan musik, tambahan blok hadiah, preset duka, impor tamu, batas laju dan daftar tindak lanjut, alur QR hari-H, pratinjau langsung, pipeline gambar, dan CI.
-- **Berikutnya:** B-041 → B-009 → B-026 bersama G-021 → CI B-020 → B-013 / B-028.
-
-**Yang harus disediakan pemilik (tidak dikarang di sini):**
-- Region dan paket hosting serta database.
-- Kunci Clerk asli: penerimaan alur login ditunda dari fase pembangunan ulang ini (DA-01).
-- Akses trafik atau analitik.
-- Harga final atau keputusan tier gratis.
-- Kontrak PJP (pembayaran). **2026-12-04:** pemilik memilih Mayar untuk QRIS saat peluncuran (ADR-O14); akun, kunci API dan aktivasinya tetap langkah pemilik.
-- Korpus teks keagamaan yang disetujui dan bersumber.
-- Tinjauan hukum soal retensi data, pemberitahuan privasi, dan dana hadiah.
-- Keputusan soal dua halaman legacy yang kontrasnya INCOMPLETE.
+### Menunggu keputusan pemilik
+1. Mesin dulu: setujui peralihan sebelum peluncuran beserta urutannya (Q-O17).
+2. Di mana mesin dan pekerjaannya dijalankan (Q-O15).
+3. Akun sandbox Mayar dan kuncinya (Q-O14).
+4. Cara menagih pengunjung dari luar Indonesia saat peluncuran (Q-O13; saran: rupiah untuk semua).
+5. Tiga jawaban cakupan untuk kategori tersembunyi (Q-O16).
+6. Versi package manager (Q-O12).
+7. Kanal resmi untuk pesan otomatis, atau tidak sama sekali (Q-O18; saran: belum ada saat peluncuran).
+8. Apakah repositori yang di-push dimulai bersih, tanpa riwayat riset lama (Q-O07; saran: ya).
+9. Teks hukum: pemberitahuan untuk tamu, pengungkapan pemroses pembayaran, masa retensi.

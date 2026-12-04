@@ -1,74 +1,109 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 07-canonical-flows.md — proposed creator, guest, host day-of, reseller and post-event journeys
-> WHAT: Our target journeys with step counts and targets, derived from current flows (`../01-codebase-audit/flows.md`) and the comparative flow library (`../03-teardowns/_flows/`). Every target here is **PROPOSED**: a design target, not a measured baseline.
-> STATUS: **s25 (2026-11-06): "today" brought to current code** in §1–§4 (design families in the creator flow; RSVP depth, couple and parents, and the gift list in the guest flow; host counts, answers and the invite-only panel; manual check-in); every target stays PROPOSED and the competitor columns are unchanged (s10 flow library, OBSERVED / CLAIMED / UNKNOWN). Host day-of, reseller and post-event comparisons rest mostly on CLAIMED evidence. Earlier: verified s10 (v1 s08).
+# 07-canonical-flows.md — the invitation process end to end, and the one guest-state model every module reads
+> WHAT: How an invitation is made, paid, shared, answered, run on the day and closed, step by step; the guest-state model that keeps the modules in sync (D-082); how the flows differ per occasion profile. Each step says what works today and what gates it.
+> STATUS: v2, 2026-12-05. "Today" is code and fixture evidence only; no signed-in step has been accepted with a real identity provider (DA-01). §3 is PROPOSED design that reuses columns and events that already exist. Competitor steps are their own claims (`../03-teardowns/_systems/README.md` §4). The step-by-step history of how each flow was built is `_archive/v1-2026-12-04/07-canonical-flows.md`.
 > OWNER: Research agent
-> DEPS: ../01-codebase-audit/flows.md, ../03-teardowns/_flows/, ../03-teardowns/*/dossier.md §2, 06-backlog.md, ../07-ideation/top-10.md
-> GREP: flow, journey, creator, guest, host, reseller, post-event, steps, observed, claimed, proposed, today s25
-> UPDATED: 2026-12-04 (backend audit: reviewed; §1 step 7 targets Mayar QRIS, ADR-O14; note below); 2026-11-10 (s39: §1 step 7, checkout keys and settlement through one writer, B-039; s36: §6 the wishes book, I-22; §4 gifts by family, I-04; s34: the day-of check-in, B-024; s33: §1 steps 2–3, the creation wizard; s32: §1 steps 4–6)
+> DEPS: ../01-codebase-audit/flows.md, ../03-teardowns/_flows/, ../03-teardowns/_systems/README.md, 05-feature-matrix-and-gaps.md, 06-backlog.md, 08-template-system-and-harness.md, 09-backend-and-frontend-architecture.md, 10-data-privacy-security-payments.md
+> GREP: flow, journey, process, creator, guest, host, day of, after the event, guest state, state model, outbox, sync, reminder, profile
+> UPDATED: 2026-12-05
 
-> **Reviewed 2026-12-04.** The journeys hold. Read these on top of the tables:
-> - **§1 step 7 (pay):** the target is Mayar QRIS (ADR-O14): the order creates one payment request, the customer pays on Mayar's page, and the order becomes paid only after the server has verified the transaction with Mayar; returning to the site proves nothing (`10-data-privacy-security-payments.md` §4). Manual confirmation stays as the fallback. Stripe is not part of launch.
-> - **§1 steps 4–6 (edit):** content is editable, the template's design is locked, also on a version restore (ADR-O16). The lock's remaining gap is BA-007.
-> - **§1 step 1 (browse):** four categories are hidden from discovery (ADR-O15). The editor's theme tab still offers their themes to other invitations of the same event type (BA-006).
-> - **§2–§4:** the "today (s25)" lines are history where a later "since sNN" line follows them; rate limits and moderation exist (D-071, D-044). Signed-in acceptance with real Clerk is still DA-01, NOT RUN.
+## 1. The process on one line
+```
+choose an occasion and a theme → type names and date → sign in → edit content → pay once → publish
+   → add guests → send each a personal link → guests open, answer, wish → host follows up
+   → the day: pass, scan, greet, seat → afterwards: thanks, wishes book, deletion
+```
+This is the **personal-link** family every Indonesian platform uses (`03-market-and-competitors.md` §1), with two things the others do not have: content is edited freely while the design stays the template's (ADR-O16), and the host pays once at publishing with no advertising (ADR-O02). A step is one screen or one deliberate action.
 
-Step = one screen or one deliberate action. Vocabulary as in `../03-teardowns/_flows/README.md`: OBSERVED (seen on a public page or capture), CLAIMED (vendor's own description), PROPOSED (our target), UNKNOWN. Competitor step counts are CLAIMED unless a capture ID is given (ENV 4 steps to a shareable link, PLO 5 steps "under 5 minutes", IDI "5 menit").
-
-## 1. Creator: from catalog to shared link (comparison: `../03-teardowns/_flows/creator.md`)
-| # | Today (s25; `flows.md` + changes since s09) | Target (PROPOSED) | Backlog |
+## 2. Creator: from the catalog to a shareable link
+| # | Step | Today | Gate before launch |
 |---|---|---|---|
-| 1 | Browse catalog (filters) | same | — |
-| 2 | Sign up / log in. **Since s33 (B-037, E-073, D-055), behind `FLAG_CREATION_WIZARD` (off):** "Pakai tema" opens the wizard (`/buat/<tema>`): names, date and theme, rendered by the real guest renderer as the visitor types, with nothing stored (the typed content stays in the visitor's own cookie) | **Type names + date on a template → instant preview** (no account yet) (**done in the sandbox**, s33; the signed-in round trip with real keys is DA-01 item 6) | B-037 |
-| 3 | Create from template (preset kept since s09; baseline lost it, QA-001). **Since s33:** the save asks for sign-in or sign-up and comes back to `/buat/simpan` with the typed draft kept; one tap creates the draft (one per wizard, whatever the taps or retries) and opens the editor. Every creation goes through one facade (`BACKEND_CONTENT`, Rust writer built) | Save → account creation (Clerk) with the draft kept | B-001 (done), B-037 |
-| 4–6 | Form editor with manual save; preview via the owner route `/preview/[id]` (baseline: 404, QA-011). **Since s14:** an optional design family per invitation (`theme.familyId`; classic layout by default). The host can also edit RSVP questions (E-031), invite-only events (E-038), and person and child photos (E-039, E-047). **Since s32 (B-035, E-071, D-053):** every save carries the version the editor loaded and a stale one is refused with a choice (load the latest, or keep this tab's edits), never overwritten; behind `FLAG_EDITOR_AUTOSAVE` (off) the editor saves by itself shortly after the host stops typing and shows the owner preview beside the fields; content writes through `BACKEND_CONTENT` (`next`, Rust writer built). **Since s32 turn 3 (B-036, E-072, D-054):** the theme tab lists the event type's catalog themes; a switch within the entitled tier stores the catalog id and its palette, keeps the content and never invokes checkout (`invitations.template_id`, the purchased theme, is untouched); Premium themes below the entitlement are shown locked and refused by both writers | Editor with live preview + autosave; theme switch free within tier (**done in the sandbox**, s32; the upgrade to a higher tier is U6) | B-005 (done), B-030 (partial), B-035, B-036, B-041 |
-| 7 | Pay (QRIS manual confirmation / Stripe) at the prices in `lib/pricing.ts`. **Since s39 (B-039 provider-neutral, D-064):** a double tap or a resubmitted checkout page reaches one order (a key bound to the server's price and theme; a changed price shows a notice and writes nothing); Stripe customers pay on Stripe's hosted page; every settlement (webhook or the administrator's confirmation) goes through one writer per call (`BACKEND_PAYMENT`) and records the entitlement outbox row with the payment | Pay at publish (published prices); automated confirmation once a PJP exists | B-002 (done), B-039 (provider-neutral part done s39; PJP EXT) |
-| 8 | Publish; the link preview shows names and date (s09) | Publish → share screen with per-guest WhatsApp links and an OG preview | B-010 (done), B-018 |
-**Target:** ≤ 6 steps to a shareable link for a basic template (ENV claims 4, PLO 5; both CLAIMED).
+| 1 | Browse the catalog by occasion | Built. Hidden occasions are in no list (measured, P-INV-011) | Phase B: lists come from the occasion registry; a sitemap exists |
+| 2 | Type names and a date on a theme and see the real invitation, before any account | Built behind `FLAG_CREATION_WIZARD` (off); nothing is stored until sign-in | Phase E: the wizard asks the profile's first fields. Phase F: accepted with a real sign-in round trip |
+| 3 | Sign in or sign up; the typed draft is kept; one draft is created whatever the retries | Built | Phase F (DA-01) |
+| 4 | Edit content with the invitation beside the fields | Built; autosave behind `FLAG_EDITOR_AUTOSAVE` (off). A stale tab is refused with a choice, never overwritten. A change to a locked design field is refused (422) | Phase B: the lock moves into the shared write path (LK-20) |
+| 5 | Switch theme inside the paid tier, keeping the content | Built; a Premium theme below the entitlement is refused (403) | Phase B: only discoverable themes of the invitation's own profile (LK-03) |
+| 6 | Pay | Built up to the provider: the server's price, one order per checkout key, one settlement writer. The customer cannot yet pay automatically | Phase D: Mayar QRIS. The order becomes paid only after the server has verified the transaction with Mayar; returning to the site proves nothing (`10-data-privacy-security-payments.md` §4) |
+| 7 | Publish; the share screen shows the link and its preview image | Built; publishing is refused without a paid order and writes no configuration | — |
 
-## 2. Guest: open → respond (comparison: `../03-teardowns/_flows/guest.md`, OBSERVED on measured demos)
-1. Tap the WhatsApp link (OG card shows names and date, B-010, shipped s09) → 2. cover with the guest's name and a labelled "Buka Undangan" button (B-009) → 3. music starts on the tap, pause control visible (B-009) → 4. scroll: couple and parents (B-023), events in the correct zone with add-to-calendar and countdown (B-004, B-008, shipped s09), gallery (B-025), gifts with copy buttons (B-026) → 5. RSVP with party size kept (B-007, shipped s09) → 6. wish.
-**Targets:** first-load weight within the tier budget (B-012); RSVP in ≤ 2 actions after the cover; works without JavaScript for RSVP and wishes (server actions already do); elder mode and low-data mode as later options (ideas I-05, I-28).
+**Target:** six steps or fewer from the catalog to a shareable link for a basic theme. Enviory claims three steps to a shared trial and Indoinvite a draft in two; both take payment later than we do (after a published trial, or at sharing). Moving our payment step is a pricing experiment (B-040), not launch work.
 
-**Today (s25), step by step:**
-1. **Shipped:** the OG card (B-010).
-2. **Not yet:** the cover gate (B-009, not started). The page opens on the layout's cover, which keeps the guest's name in the first viewport on 360 px phones (E-048, E-051).
-3. **Not yet:** music. `config.music` is stored and never rendered (B-009).
-4. **Partly shipped:**
-   - Couple and parents lines and person photos render (via B-029 and D-038; B-023 partial).
-   - Events show the event's zone, add-to-calendar and countdown.
-   - Corporate programme, organiser mark, dress code and hashtag render (B-029).
-   - The gallery has no lightbox (B-025).
-   - The gift account list renders without copy buttons or a QRIS image, and is not limited to personal links (B-026).
-5. **Shipped, and deeper than planned (B-027):** RSVP keeps the party size, with "maybe", a deadline, custom questions, an answer per event, and events a guest is not invited to hidden from that guest.
-6. **Shipped:** wishes (hidden wishes filtered).
+## 3. The guest-state model (D-082, PROPOSED)
+**Why.** Every rule by which competitors keep their modules in sync is the same shape: something changes on one guest, and other parts react (`../03-teardowns/_systems/README.md` §3). Invitesion already stores most of those facts, but each screen works its own status out of them. One model, written once, removes the drift (duplicate 8 in `05-feature-matrix-and-gaps.md` §3).
 
-The page's weight is held to the harness budgets by hand, with no CI (B-012, B-020).
+**The facts about one guest of one invitation.** They are timestamps, not a single status, because a guest can be opened, reminded and answered at once.
+| Fact | Meaning | Stored today | Written by |
+|---|---|---|---|
+| invited | the guest is on the list | the guest row | roster writer |
+| delivered | the host sent or marked the personal link as sent | `guests.sent_at` | roster writer |
+| opened | the guest opened the invitation; how often | `guests.opened_at`, `opened_count`; a `VIEW` event | views writer |
+| answered | the reply, the party size, and the reply per event | `guests.rsvp_status`, `attending_count`, the answer columns; an `RSVP` event | RSVP writer |
+| wished | the guest left a wish | `guest_messages`; a `GUESTBOOK` event | wishes writer |
+| reminded | a reminder was sent after delivery; when and how many | **not stored** | to add: roster writer |
+| arrived | the guest was checked in | `guests.checked_in_at`; a `CHECKIN` event | roster writer (desk or manual) |
+| thanked | the post-event message reached this guest | **not stored** | to add, with the post-event module |
 
-## 3. Host before the event
-Import guests (B-033) → groups → send personal links (wa.me with an editable message, B-018) → follow up the unopened / unanswered lists (idea I-06, B-034) → watch totals by group and event (B-034).
-**Target:** every guest reachable in one tap; no unofficial WhatsApp gateway.
-**Today (s25):**
-- **Guest import and self-registration (s31, B-033 / D-052, sandbox):** paste or CSV → preview by the live writer → one atomic, undoable batch; a self-registration link fills a queue the host approves (`FLAG_SELF_REGISTRATION` off until B-021's notice). Every roster write goes through `BACKEND_ROSTER` (Next.js or the Rust API). The dashboard steps need a signed-in host (DA-01).
-- **Personal links:** wa.me links use `toWhatsAppNumber` normalisation (baseline); the editable message is not available everywhere (B-018).
-- **RSVP:** the host sees RSVP counts on the dashboards (E-033) and each guest's answers on the guest page (E-036), and sets invite-only events per guest with an RSVP override (E-038).
-- ~~**Not built:** unopened or unanswered follow-up lists (B-034 partial).~~ **Built s31 (E-069, D-051):** `/dashboard/invitations/<id>/insights` lists who has not opened and who opened without answering, each with a one-tap B-018 reminder and a CSV export; totals by group and event, opens over the last 14 days, and a counts-only digest to forward on WhatsApp (I-29). Signed-in acceptance is DA-01 (NOT RUN).
-- **Personal links (s29):** one builder with the host's editable message on both guest lists (B-018, E-066).
+**Rules.**
+1. **One writer per fact**, in the engine (`09-backend-and-frontend-architecture.md` §3). No screen writes a fact directly.
+2. **Every change appends one event** in the same transaction as the fact. The event log is the existing `analytics_events` table, which already carries `VIEW`, `RSVP`, `GUESTBOOK` and `CHECKIN`; two kinds are added (`REMINDED`, `THANKED`) and `SENT` is recorded where today only the column changes.
+3. **Everything else is a consumer.** It reads facts or events and writes nothing back to them.
 
-## 4. Host on the day (comparison: `../03-teardowns/_flows/host-day-of.md`, CLAIMED only)
-Ushers open the scanner on a phone (B-024; co-host / usher roles G-044) → scan the guest's QR pass or search the name (manual fallback, already present) → greeting screen shows the name (B-024) → attendance count updates.
-**Target:** ≤ 3 s per guest at the desk; works with a weak signal (idea I-27 as a later option).
-**Today (s25):** manual arrival tracking only. The manage centre states that "QR scanner flow remains a roadmap item". There is no QR pass, scanner, greeting screen or usher role (B-024, G-044 open).
-**s34 (sandbox; `FLAG_GUEST_PASS` off):** B-024 + I-01 / I-27 are implemented (E-074, D-056, ADR-A3). The guest opens their pass from their personal link. The host's scanner reads it by camera or handheld scanner, or finds the name; scans wait on the device without a signal and keep their own time; the greeting shows the name; a guest arrives once whichever desk or path records them. The host scans as the owner until G-044's usher roles. The desk target is not yet measured on a device (EXT).
+| Consumer | Reads | Exists today |
+|---|---|---|
+| The host's follow-up lists (not opened; opened without an answer) | delivered, opened, answered | yes (D-051), computed in its own module |
+| Totals by group and by event; the forwarded digest | answered, arrived | yes |
+| The reminder message the host sends with one tap | the guest's list, which decides the wording | yes; the reminder itself is not recorded |
+| The desk: counts, the greeting screen | arrived | yes, behind a flag |
+| Exports | all | yes |
+| Capacity: closing replies or opening a waiting list | answered, summed per event | no (Phase E) |
+| Automatic reminders through an official channel | delivered, opened, answered, reminded | no; waits for Q-O18. When built, it is a job that reads events, never a second status |
+| The post-event message and photo request | arrived or answered yes | built behind a flag (D-070); becomes a consumer |
 
-**s35 (sandbox; `FLAG_TEAM_ACCESS` off):** G-044 is implemented (E-075, D-057). The owner invites a co-host or an usher from the team page with a one-time link (shown once, seven days); the person accepts it signed in, or signs in or up and returns to `/gabung/terima`. Ushers open the desk from their dashboard by a full page load and see names and arrival times only; co-hosts also run the guest list, wishes and insights. Content, theme, the team, checkout and publication stay the owner's. A revoked member is refused from the next request, a stored desk batch included. Real-Clerk acceptance is DA-01 item 8 (NOT RUN).
+**Stages for display.** Where a single word is needed (a badge on the guest list), it is derived, never stored: *invited → delivered → opened → answered (yes, no, maybe) → arrived → thanked*, with *reminded* shown as a count beside it.
 
-**s35 (sandbox; `FLAG_HOST_LOGS` off):** G-045 is implemented (E-076, D-058). On the day, the owner opens "Seating, souvenirs & gifts" from the control center: creates tables (or copies the ones planned there), picks each guest's table and seat, marks a souvenir as it is handed over (the first time is kept), and notes envelopes, presents and transfers with an optional amount. Both lists download as CSV without phone numbers. Co-hosts, ushers, guests and the check-in desk never see any of it. Real-Clerk acceptance is DA-01 item 9 (NOT RUN).
+**Compatibility.** No stored column is renamed. The two missing facts are additive columns with their event kinds. Screens move to the shared read one at a time; until then they keep working as now.
 
-## 5. Reseller (later, G-052; comparison: `../03-teardowns/_flows/reseller.md`, CLAIMED)
-Buy credits → create invitations for clients or give clients edit access → own branding → resale floor. Depends on the tenant model and automated payments.
+## 4. Guest: open, answer, take part
+1. Tap the personal link in WhatsApp. The preview card shows the names and the date.
+2. The cover greets the guest by name; "Buka Undangan" opens it and starts the music, with a visible pause control.
+3. Read: the people, the events in their own time zone with a countdown and add-to-calendar, the story and gallery, the map after a tap.
+4. Answer: attending, not attending or maybe, the party size within the host's allowance, any custom questions, an answer per event. Events the guest is not invited to are not shown to that guest.
+5. Leave a wish (moderated if the host chose so).
+6. See gift details when the link is personal: accounts with copy buttons and the host's own QRIS image.
+7. Optional: share the invitation link or a story image; switch to large text; open the pass for the day.
 
-## 6. After the event (comparison: `../03-teardowns/_flows/post-event.md`, CLAIMED)
-Read-only page stays up for the active period (present) → thank-you message and guest photos (idea I-21) → wishes book export (idea I-22) → deletion on request or at expiry (B-031).
+**Today:** all seven are built; step 7's pass is behind `FLAG_GUEST_PASS` (off). Replies and wishes are limited per link and per address and replayed safely on a double submit (D-071, D-072). A guest needs no account at any step.
+**Targets:** an answer in two actions after the cover; the page within the harness budgets; replies and wishes work without client scripts.
 
-**s36 (sandbox; `FLAG_WISHES_BOOK` off):** I-22 is implemented (E-078, D-060). From the wishes page the owner downloads "Buku ucapan", a PDF of the wishes whose status is VISIBLE, oldest first with the host's replies, also after the guestbook is closed or kept hosts-only; pending and hidden wishes, phones and links never appear. The cover says how many wishes it holds and what the standard fonts could not print. Co-hosts moderate on the same page without the download. On the day (§4), I-04 (E-077, D-059) lets the owner attribute each gift to the bride's or the groom's family on a wedding, with totals per family and a `Pihak` column in the export.
+## 5. Host before the event
+| Step | Today |
+|---|---|
+| Add guests: by hand, by paste or CSV as one undoable batch, or by a self-registration link whose requests the host approves | Built; self-registration behind `FLAG_SELF_REGISTRATION` (off until the notice text is approved) |
+| Group guests; choose which events each guest is invited to; set the allowance | Built |
+| Send each guest a personal link from the host's own WhatsApp, with an editable message | Built (one link builder, D-050). Nothing is sent automatically |
+| Follow up: who has not opened, who opened without answering; one tap sends a reminder; a CSV export | Built (D-051) |
+| Watch totals by group and event; forward a counts-only digest | Built |
+| Invite a co-host or an usher with a one-time link | Built behind `FLAG_TEAM_ACCESS` (off until DA-01) |
+
+**Target:** every guest reachable in one tap; no unofficial WhatsApp gateway (Q-O18 decides any automatic channel).
+
+## 6. Host on the day
+Ushers open the scanner on a phone → scan the guest's pass by camera or handheld scanner, or find the name → the greeting screen shows the name → the count updates. Scans wait on the device without a signal and keep their own time. A guest arrives once, whichever desk or path records them.
+- **Today:** built behind `FLAG_GUEST_PASS` (off); each invitation also opts in. Seating, souvenirs and a gift log with totals per family are built behind `FLAG_HOST_LOGS` (off), owner only.
+- **Target:** three seconds or less per guest at the desk. Not yet measured on a device.
+
+## 7. After the event
+The invitation stays readable for its active period → the host posts a thank-you and, if they allow it, guests share photos the host approves → the host downloads the wishes book → the host may delete the invitation, restore it during a window, and it is purged after.
+- **Today:** the thank-you with photos (`FLAG_POST_EVENT_MEMORY`), the wishes book (`FLAG_WISHES_BOOK`) and deletion (`FLAG_INVITATION_DELETION`) are built and off. The first waits for the guest-photo notice, the last for the retention window (both need the owner and legal text, LK-12).
+
+## 8. How the flow changes per profile
+The steps above are the Couple profile's. The others use the same engine with different defaults (`08-template-system-and-harness.md` §3 and §4).
+| Profile | What differs |
+|---|---|
+| Celebrant (birthday, graduation, retirement) | one honoured person; a reply per event is offered, not on; gifts are offered, not on |
+| Family arrival (baby shower, gender reveal) | the parents and the expected child lead; no programme block |
+| Organisation (corporate and professional events) | the organiser's mark and the programme lead; custom questions are on; the pass and the desk are on; gifts are not offered; **capacity** applies |
+| Community (community events, reunions, shows) | **self-registration is the default way in**; an open reply; the desk is on; **capacity and a waiting list** apply |
+
+## 9. Reseller workspace (after launch)
+A reseller creates a workspace, assigns their own invitations to it as client invitations and invites staff as manager or desk. Built behind `FLAG_WORKSPACES` (off) with the credit ledger's mechanics only (D-067). Selling credits needs the automated payment (Phase D) and published partner prices (owner).

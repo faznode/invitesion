@@ -23,7 +23,7 @@ const dotRelativeHrefs = (files: Record<string, string>) =>
 function overviewProblems(text: string): string[] {
   const found: string[] = [];
   const body = text.slice(Math.max(0, text.indexOf('export default')));
-  if (!/export default async function DasborPage\(\{ params \}: \{ params: Promise<\{ entry: string \}> \}\)/.test(text)) found.push('the page takes no entry param');
+  if (!/export default async function AdminOverviewPage\(\{ params \}: \{ params: Promise<\{ entry: string \}> \}\)/.test(text)) found.push('the page takes no entry param');
   const order = ['assertAuthorizedAdmin(await getUser());', 'const { entry } = await params;', 'assertPrivateAdminEntry(entry);', 'const base = `/admin/${entry}`;'].map((needle) => body.indexOf(needle));
   if (!order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1]))) found.push(`the check, the param and the entry check out of order (${order.join(', ')})`);
   for (const target of ['invitations', 'customers']) {
@@ -48,7 +48,7 @@ test('mutation controls: a reverted link or a dropped param fails', () => {
   assert.notEqual(reverted, text, 'the mutation target exists');
   assert.deepEqual(overviewProblems(reverted), ['the customers link does not carry the entry']);
   assert.deepEqual(dotRelativeHrefs({ [OVERVIEW]: reverted }).length, 1);
-  const noParams = text.replace('DasborPage({ params }: { params: Promise<{ entry: string }> })', 'DasborPage()');
+  const noParams = text.replace('AdminOverviewPage({ params }: { params: Promise<{ entry: string }> })', 'AdminOverviewPage()');
   assert.notEqual(noParams, text, 'the mutation target exists');
   assert.deepEqual(overviewProblems(noParams), ['the page takes no entry param']);
 });

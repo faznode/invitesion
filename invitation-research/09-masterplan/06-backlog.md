@@ -1,95 +1,195 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 06-backlog.md — prioritized backlog B-001… (P0 / P1 / P2)
-> WHAT: Every item with problem, evidence, module/path mapping, solution, acceptance criteria, tests, impact, effort, risk, dependencies, rollback. P0 is capped at 12 (brief 03 §19).
-> STATUS: **s26 (2026-11-06): "Upgrade order (s26)" added**: phases U1–U7 built from `../06-gap-analysis/dispositions-s26.csv`, with an exit criterion per phase and full chains for the new items R-01…R-04 (Rust slices, ADR-A2), F-01 (stable Next.js line, ADR-F1) and F-02 (family default, D-041). Both gates passed ≈ 16:50Z (ADR-O12), so the order is executable (ADR-O11). Item states change only as U-phase work lands; see the implementation log. **s25 (2026-11-06): reconciled against code and records** ("State at s25": 15 DONE, 7 PARTIAL, 20 OPEN of 42; B-009 is the open P0, unblocked; B-041 re-checked open; P2 none started; one record defect, the QA-026 collision). Chains below keep their wording, with status lines updated for B-009, B-012, B-015 and B-016. s12 (2026-11-04; verified s10, v2 s09, v1 s08). The 12 P0 items and the four next-phase P1 items (B-014, B-015, B-016, B-017a) carry the full chain inline. **s12:** the other 26 P1 items and the 26 P2 gaps now have proposed behaviour, acceptance, verification and rollback in "Chains for the remaining P1 and P2 items" below, which completes their chain together with `upgrade-map.csv` (RQ-MP-06 / RQ-MP-15). Checks needing real Clerk keys, a PJP sandbox or legal review are marked EXT. (Earlier status text follows.) The other P1 / P2 items have evidence, modules / paths, effort / risk and dependencies (through `../06-gap-analysis/upgrade-map.csv`) but no acceptance, verification or rollback yet; write them before an item enters a sprint (RQ-MP-06 in `../_handoff/acceptance-matrix.md`). Implementation status per item: `../_handoff/IMPLEMENTATION-LOG.md`.
-> OWNER: Research agent (autonomous, brief 05 §16)
-> DEPS: ../06-gap-analysis/{upgrade-map.csv,must-have-p0.md}, ../05-feature-matrix/feature-matrix.csv, 12-decision-log.md, ../01-codebase-audit/{quality-audit.md,revalidation-s10.md}, ../08-backend-rust-plan/spike/results/s09-20261103-r1/summary.md
-> GREP: backlog, B-0, P0, P1, P2, acceptance, rollback, reconciled, state at s25, upgrade order, U1, R-01, F-01, F-02, I-04, I-22, wishes book, U4 exit, E-099, modal drawer
-> UPDATED: 2026-11-18 (s55: B-013's state, W1.1 limits on the default RSVP and wish writers, E-100 / D-071; W1.2 their form-key replay in one transaction, E-101 / D-072); 2026-11-17 (s54: E-099, the dashboard accessibility fixes (the phone menu's modal focus, small brand text on `brand-700`, the editor's `h1`), accepted on HEAD `9359d2d`: the five jobs exit 0, served run 2 104 / 104; frozen with its records as F3); 2026-11-11 (s53: the U7 tail's freeze is F2 `a4fcf74` / `953fd62` (research, app, database and rust in s52; product-gates in s53 on the reconstruction `890b731` of the same tree; served run 5 249 / 249; receipt in E-098); E-098 one `main` landmark per dashboard page accepted on it; s51: the U7 tail G-036 / I-05, G-055 / I-30, G-029 (E-094), G-046 (E-095), G-047 (E-096, D-069) and I-21 (E-097, D-070) done in the sandbox under one freeze [a pre-freeze only; corrected s53]; s50: U7 G-035 / I-16 guest sharing and the Status / Story image done in the sandbox (E-093); s49: U7 G-018 / I-31 guest language ID / EN done in the sandbox, the classic layout Indonesian per D-041 (E-092); s48: U7 B-032 / I-13 and I-11 done in the sandbox, corpus still empty (E-091, D-068); earlier 2026-11-10, s42: U6 G-052 / I-25 reseller workspaces done in the sandbox, the credit ledger's mechanics only (E-085, D-067); s41: U6 G-053 coupons and affiliate attribution, records reconciled and the combined tree gated (E-084, D-066); s40: U6 G-050 receipts done in the sandbox (E-083, D-065); B-040 still waits for the owner; s39: U5 final-tree gates PASS; U6 B-039's provider-neutral part done (E-082, D-064), its PJP adapter EXT; s38: U5 in the sandbox: B-038, B-022 done and B-031's mechanics done (its policy EXT), the settlement guard for deleted invitations; U6 starts with B-039's writer inventory; s36: I-04 closed and I-22 done in the sandbox, U4 sandbox items complete; s35: G-044 and G-045; s34: B-024 + I-01 / I-27 done in the sandbox (guest pass, scanner and offline outbox through both roster writers, ADR-A3 exposure), five gates on `3268105`; s33: s32's checks closed on `d265524`, B-037 + I-08 done in the sandbox (creation facade under `BACKEND_CONTENT`, wizard behind `FLAG_CREATION_WIZARD`); s32: B-035, B-036; s31: B-019 and B-025 verified, U3 reconciled (exit not held), B-034 + I-06 / I-29 and B-033 (roster domain, `BACKEND_ROSTER`) done in the sandbox; s29: B-009 reconciled, E-062 host replay isolation; B-013 / B-017 / B-028 rows carry s28's results; B-026, F-02, B-023, B-018 done in the sandbox)
+# 06-backlog.md — the one build sequence (Phases A to F) and the item register B-001…
+> WHAT: The only work list of this project. §2 and §3 are the sequence: six phases, each with what already works, what to build or fix, code areas, owner decisions, commands, exit and rollback. §4 is the state of every backlog item. §5 maps every older order onto the phases. §10 is the item register: each item's full record, unchanged.
+> STATUS: v2, 2026-12-05. Rebuilt for the owner's decisions of 2026-12-05 (ADR-O18 every niche, ADR-O19 Rust as the foundation, ADR-O20 one plan with leaks recorded and no duplicate feature). It replaces the launch build sequence L1–L6 of 2026-12-04, whose text is kept in `_archive/v1-2026-12-04/06-backlog.md`. Phase A's first step is done (the unit suite is green). Everything "already works" is CODE or FIXTURE evidence (`02-evidence-coverage.md` §1).
+> OWNER: Architect role; the product owner for every decision in §6
+> DEPS: 04-current-state.md, 05-feature-matrix-and-gaps.md, 08-template-system-and-harness.md, 09-backend-and-frontend-architecture.md, 10-data-privacy-security-payments.md, 12-decision-log.md, 14-leak-register.md, ../_handoff/backend-audit-20261204.md, ../_open-questions.md, ../06-gap-analysis/{upgrade-map.csv,must-have-p0.md}, ../../scripts/ci/local.sh
+> GREP: backlog, build sequence, phase a, phase b, phase c, phase d, phase e, phase f, baseline, registry, cutover, mayar, profiles, launch, exit, rollback, item state, B-0, register
+> UPDATED: 2026-12-05
 
-Scales: impact 1–5; effort S ≤ 2 dev-days, M ≤ 2 weeks, L > 2 weeks; risk L/M/H (breakage of published invitations, payments, authorization, or irreversible data change). Every P0 is **revalidated against current code before coding**. Product code at `64678cf` is identical to `2c94140` and, for the renderer, editor, analytics route, `lib/invitation/` and `app/i/`, to the audited `22ed99e` (s09 git diff). Re-verified live in s09: QA-005 (allowance 2 → 1 on every spike arm), QA-003's 200 for unknown guests, B-002's "Rp0", B-003's three quotes, B-005's `/${slug}` link and `addons.theme` gate.
+## 1. How to use this file
+- **Follow §3 in order.** A phase starts when the one before meets its exit, except where a line says two can run side by side.
+- **Ids never change.** `B-NNN` (backlog), `G-NNN` (gap), `I-NN` (idea), `BA-NNN` (audit), `LK-NN` (leak), `QA-NNN` (first audit) all stay valid. A phase step is written `B.3`: Phase B, step 3.
+- **Evidence words:** CODE (read), FIXTURE (run with fictional data), SANDBOX (a provider's test environment), PRODUCTION.
+- **Before coding an item:** re-read its code, write the failing test, keep the rollback named in its phase, record the result in `../_handoff/IMPLEMENTATION-LOG.md`.
 
-## Launch build sequence (2026-12-04; the one authoritative order)
-Written by the backend audit of `develop` = `18604d5` (`../_handoff/backend-audit-20261204.md`, ids BA-NNN). It replaces every earlier order in this folder as the work list; "State at s25", the upgrade order U1–U7 and the chains below stay as the record of what each item is. A step starts when the one before it meets its exit criteria, except where a line says it can run in parallel. Evidence words: CODE (read), FIXTURE (run with fictional data), SANDBOX (the provider's test environment), PRODUCTION.
+## 2. The sequence at a glance
+| Phase | Name | Why it is here | Closes | Owner decisions it needs | Exit |
+|---|---|---|---|---|---|
+| **A** | Baseline | every later gate reads the same green checks | BA-001, BA-002 (done), BA-004, BA-005, BA-010 | Q-O12 | the five release-check jobs exit 0 on one recorded tree |
+| **B** | Leaks and the occasion registry | the confusion and the leaks have one root: four lists of occasions | LK-01 to LK-07, LK-14, LK-20, LK-21, LK-30 | Q-O13, Q-O16 | the leak sweep is 0 in every class and runs as a release check |
+| **C** | Engine cutover | one writer per domain, moved before there are customers | LK-22, LK-32 | Q-O15, Q-O17 | production refuses the TypeScript writer for views, replies, wishes, the roster and content |
+| **D** | Mayar QRIS | launch needs an automated payment, written once | B-039, LK-23, LK-33 | Q-O14 | every sandbox scenario of chapter 10 §4 is recorded as passed |
+| **E** | Niche profiles | every niche gets its own form and defaults from one engine | LK-31, duplicate 13 of chapter 05 §3 | Q-O16 | every discoverable occasion creates an invitation with its profile's form |
+| **F** | Trust, acceptance, launch | real accounts, legal texts, flags, one real payment | LK-10 to LK-13, LK-15, LK-17, DA-01, DA-02 | Q-O07, legal texts, go or no-go | the launch checklist is complete |
 
-**First task: L1.1.** **Shortest safe path:** L1 → L2 → L4 (with L3's two fixes beside it) → L5 → L6, on the Next.js writers throughout.
+**First open tasks: A.2 and A.3** (A.1 is done). **Shortest safe path to launch:** A → B → C → D → F, with E's capacity step beside D; the rest of E before the affected occasions are promoted (`11-pricing-growth-roadmap.md` §4).
 
-### L1 — Reproduce the environment and establish a green baseline
-- **Already works (FIXTURE, this audit):** clone, install (exit 0 on pnpm 10.34), `pnpm dev` in fixture mode with four public routes answering 200, `pnpm typecheck` exit 0, the production build, both harness manifest checks, migrations from empty and the drift check on a disposable database, every database check except the workspace one, and the restored ignore rules (BA-016).
+## 3. The phases
+
+### Phase A — Baseline
+- **Already works (FIXTURE):** clone and install (exit 0 on pnpm 10.34); the preview in fixture mode; `pnpm typecheck` exit 0; `pnpm test` 947 of 947; the production build, both harness manifest checks, migrations from empty and the drift check on a disposable database (2026-12-04); the ignore rules.
 - **Build or fix:**
-  1. **L1.1 (BA-001, BA-002):** the four failing unit tests. Add the page-level administrator check to the console's catch-all page; update the overview pin to the rebuilt page's name, keeping its mutation controls.
-  2. **L1.2 (BA-004):** pin the package manager and record which dependency build scripts are allowed, so the install behaves the same everywhere (today it exits 0 with a warning on pnpm 10.34 and exits 1 on pnpm 12). Owner decides the pnpm version.
-  3. **L1.3 (BA-005):** `scripts/verify-workspaces.ts` must load outside a Next.js build again.
-  4. **L1.4 (BA-010):** install the Rust toolchain and the browser tools, then run the two jobs this audit could not.
-- **Code areas:** `app/(admin)/admin/[entry]/(console)/[...missing]/page.tsx`, `tests/w13-admin-page-asserts.test.ts`, `tests/w16-admin-overview-links.test.ts`, `package.json`, a new `pnpm-workspace.yaml`, `scripts/verify-workspaces.ts`, `scripts/ci/local.sh`.
-- **Dependencies:** none for L1.1 and L1.3; one owner answer for L1.2.
+  1. **A.1 (BA-001, BA-002): done 2026-12-05 (E-108).** The console's catch-all page checks the administrator itself; the overview pin names the rebuilt page. Both mutation controls still fail as designed.
+  2. **A.2 (BA-004):** pin the package manager and record which dependency build scripts may run, so the install behaves the same everywhere (owner: Q-O12).
+  3. **A.3 (BA-005):** `scripts/verify-workspaces.ts` loads outside a Next.js build again.
+  4. **A.4 (BA-010):** install the Rust toolchain and the browser tools; run the `rust` and `product-gates` jobs.
+  5. **A.5:** run all five jobs on one tree and record its id.
+- **Code areas:** `package.json`, a new `pnpm-workspace.yaml`, `scripts/verify-workspaces.ts`, `scripts/ci/local.sh`.
 - **Commands:** `CI=true pnpm install --frozen-lockfile` · `pnpm typecheck && pnpm test` · `bash invitation-research/_tools/ops/local-stack.sh pg` · `bash scripts/ci/local.sh research app database` · `bash scripts/ci/local.sh rust product-gates`.
-- **Exit:** install exit 0; `pnpm test` with 0 failures; the five jobs exit 0 on one tree, with that tree's id recorded.
-- **Rollback:** revert the commits; nothing here changes the schema or stored data.
+- **Exit:** install exit 0; 0 failing tests; five jobs exit 0 on one tree with its id recorded.
+- **Rollback:** revert the commits; nothing here touches the schema or stored data.
 
-### L2 — Launch-blocking defects and the foundations (auth, ownership, database, migrations, storage)
-- **Already works (CODE, FIXTURE):** roles from the database; administrator checks in every admin action; fixture mode impossible in production; ownership checks in the route handlers and actions read by the audit; 32 additive migrations with a consistent journal; storage keys validated, no SVG, a protected prefix for children's photos.
+### Phase B — Leaks and the occasion registry
+- **Already works (FIXTURE):** no hidden template or occasion is linked, named or indexable on any of 175 public pages per language (P-INV-011; the remaining matches are ordinary words in editorial text, LK-01, LK-02, LK-05); the design lock refuses a locked field in the editor's route; storage keys are validated.
 - **Build or fix:**
-  1. **BA-007:** move the design lock into the shared content write path, with vectors both writers run.
-  2. **BA-006:** the theme switcher reads the discovery rule.
-  3. **BA-013:** production fails closed without object storage.
-  4. **W2.2 (AM-011):** a robots file and a sitemap from one registry; hidden categories and private paths never listed.
-  5. **BA-011:** a launch switch that keeps every checkout in IDR (owner decides the behaviour for other locales).
-- **Code areas and contracts:** `lib/invitation/content.ts`, `lib/invitation/design-lock.ts`, `contracts/vectors/content-rules.json`, `lib/invitation/theme-switch.ts`, `lib/catalog/discovery.ts`, `lib/storage/index.ts`, a new `app/robots.ts` and a new `app/sitemap.ts`, `lib/payment/types.ts`, `lib/pricing.ts`.
-- **Dependencies:** L1 green. BA-011 needs the owner's answer.
-- **Test scenarios:** a locked field through every caller of the facade is refused; a discoverable invitation is offered no hidden theme and a hidden-category invitation keeps its own; a production start without `S3_*` is refused; the sitemap holds no hidden category, no guest, dashboard, API or admin path.
-- **Exit:** each item has a failing-then-passing test in the suite and the `app` job is green.
-- **Rollback:** code only; BA-007 keeps the route's check until the facade's is proven, so reverting restores today's behaviour.
+  1. **B.1 The occasion registry (D-080, LK-30).** A new `lib/occasions/registry.ts`, one entry per occasion with `id`, `group`, `discoverable`, `profile`, `labels`, `defaults`, `pages` (`08-template-system-and-harness.md` §2). The category list, the label table, the group placement, the hidden set and the event-type page table become computed from it. Today's 27 category ids are kept.
+  2. **B.2 Build-time rules.** Every `/event-types` page belongs to exactly one occasion or the build fails (LK-02); a showcase piece declares its occasion and a hidden one fails the build (LK-01); the owner's answers to Q-O16 decide LK-02, LK-05 and LK-07.
+  3. **B.3 The theme switcher** offers only discoverable themes plus the invitation's own (LK-03, BA-006).
+  4. **B.4 Clean-up:** delete the four unused strings (LK-04); the Family and Private Events showcase is rebuilt around a discoverable occasion (the rule and its test are backend work; the replacement piece is content the owner approves).
+  5. **B.5 `robots.txt` and a sitemap** generated from the registry, listing no hidden or private path; catalog cards get server-rendered links (LK-06).
+  6. **B.6 The design lock in the shared write path**, with lock cases in `contracts/vectors/content-rules.json` that both writers run (LK-20, BA-007). Required before step C4.
+  7. **B.7 Production refuses to start without object storage** (LK-14, BA-013).
+  8. **B.8 A launch switch keeps every checkout in rupiah** (LK-21, BA-011; owner: Q-O13).
+  9. **B.9 The leak sweep becomes a release check** (D-083): its five counted classes must be 0 and its reviewed word list is pinned.
+- **Code areas:** a new `lib/occasions/registry.ts`, `lib/catalog/discovery.ts`, `lib/catalog/worlds.ts`, `lib/invitation/template-event-types.ts`, `lib/invitation/templates.ts`, `app/marketing-registry.ts`, `lib/invitation/theme-switch.ts`, `app/family/page.tsx`, `app/marketing-copy.ts`, a new `app/robots.ts`, a new `app/sitemap.ts`, `lib/invitation/content.ts`, `lib/invitation/design-lock.ts`, `lib/storage/index.ts`, `lib/payment/types.ts`, `scripts/ci/app.sh`, `invitation-research/_tools/safety/discovery-leak-sweep.ts`.
+- **Tests:** a registry test iterating every occasion, page and template; a locked field refused through every caller; a discoverable invitation offered no hidden theme and a hidden one keeping its own; a production start without storage refused; the sitemap holding no hidden, guest, dashboard, API or administrator path.
+- **Exit:** the sweep reports 0 links, names, payload entries, indexable pages and listings; every step has a failing-then-passing test; the `app` job is green.
+- **Rollback:** code only. The route keeps its lock check until the shared one is proven. The registry is introduced beside the old lists and they are removed only when the derived values are proven equal by a test.
 
-### L3 — Draft to publish, and guest management
-- **Already works (CODE, FIXTURE):** draft creation from a catalog theme with its design; version-checked saves with a refused stale base; theme entitlement in both writers; restore that keeps the stored design; owner preview; publish refused without a paid order; guest roster with import, undo and self-registration behind their flags; RSVP and wishes with limits and form-key replay; check-in with a signed guest pass behind its flag; team grants behind their flag.
-- **Build or fix:** nothing new beyond L2's BA-006 and BA-007. This step is acceptance: run each flow end to end on staging with a real Clerk instance (DA-01), decide the launch value of every feature flag in `lib/flags.ts`, and write that matrix into `docs/PROJECT_OVERVIEW.md`.
-- **Contracts the separate frontend and template work builds on (do not change without a version note):** the config schema `lib/invitation/detail-config.ts`; what a guest page renders, `lib/invitation/content-contract.ts`; the locked design paths and the 422 `DESIGN_LOCKED` answer of `PATCH /api/invitations/[id]/detail`; the version conflict answer (409 with the current version); the theme entitlement answer (403 `THEME_NOT_ENTITLED`); the template manifest schema in `tools/template-harness/`; the discovery rule in `lib/catalog/discovery.ts`.
-- **Dependencies:** L2; a Clerk instance for staging (owner).
-- **Exit:** DA-01's items recorded with their results; the flag matrix written.
-- **Rollback:** each feature flag off; `BACKEND_<DOMAIN>=next` is already the default.
-
-### L4 — Mayar QRIS: order to verified settlement to receipt, in the sandbox
-The design, the sources and every item still waiting for Mayar's confirmation are in `10-data-privacy-security-payments.md` §4 (D-074). Can start as soon as L1 is green; needs a Mayar sandbox account and API keys from the owner.
-- **Already works (CODE, FIXTURE):** the server price, the checkout key, one order per key, the settlement writer with amount and rail equality and two idempotency layers, activation under the row lock, the entitlement outbox, receipts by the runner, the admin's confirm and close actions.
-- **Build (M1–M9):**
-  1. **M1** an additive migration for what the order must remember about the provider's payment request (its id, its transaction id, its hosted link).
-  2. **M2** a Mayar acquirer behind `QrisAcquirer`, selected by `QRIS_ACQUIRER=mayar`: create a single payment request restricted to QRIS, with the order's amount and an expiry.
-  3. **M3** the checkout handle carries the hosted link; the checkout page sends the customer there and shows the stored order state on return. The redirect never marks anything paid.
-  4. **M4** the webhook path treats the provider's notification as a hint: it finds the order by the stored ids, asks Mayar for the transaction with the server's key, and only then builds the settlement event. The event id is derived from the verified transaction, so repeats and late deliveries are no-ops.
-  5. **M5 (BA-014)** an expiry sweep: for a pending order past its window, ask Mayar first; paid becomes paid, otherwise the order closes and the payment request is closed at the provider.
-  6. **M6** reconciliation: a script that compares Mayar's paid transactions and webhook history for a period with the stored payments, and lists every difference.
-  7. **M7** admin visibility: the provider's ids and last verified state on the order row, a "check with Mayar" action, and a list of payments that arrived for a closed order.
-  8. **M8** vectors and fixtures: labelled fictional provider answers for every mapping, in both the unit suite and `contracts/vectors/`.
-  9. **M9** configuration: the new variables in `.env.example` and `docs/systems/payment.md`, the launch switch from BA-011.
-- **Code areas:** a new `lib/payment/mayar-acquirer.ts`, `lib/payment/registry.ts`, `lib/payment/qris-provider.ts`, `lib/payment/types.ts`, `lib/payment/service.ts`, `app/api/payments/[rail]/webhook/route.ts`, the checkout page and action, the admin orders page and actions, `lib/db/schema.ts` with its generated migration, a new `scripts/verify-mayar.ts`, a new `scripts/reconcile-mayar.ts`.
-- **Exit (SANDBOX):** every sandbox scenario in 10 §4 passes and is recorded with its date; `scripts/verify-payment.ts` and the unit suite stay green; the manual acquirer still works when selected.
-- **Rollback:** `QRIS_ACQUIRER=manual` returns to operator confirmation at once; the migration is additive and stays.
-
-### L5 — Admin operations, job processing, and the contracts for the separate frontend and template work
-- **Already works (CODE):** the admin console's orders, coupons, customers, invitations, templates and activity pages; the Rust jobs runner with image variants, the purge and the receipt issue; the contracts listed in L3.
+### Phase C — Engine cutover (ADR-O19, D-081)
+The order, the gate of each step and what happens to the TypeScript writers are specified in `09-backend-and-frontend-architecture.md` §4.
+- **Already works (CODE, earlier sandboxes):** the engine's six writers and the jobs runner; fourteen shared vector files; one flag per domain.
 - **Build or fix:**
-  1. **BA-012:** build `invitesion-jobs`, schedule it against the same database and storage as the application, migration `0028` first; rehearse the roll-forward statement in `../../services/api/README.md`. If the owner launches before the runner exists, `FLAG_RECEIPTS` stays off and receipts are issued later by that statement.
-  2. The admin runbook: confirming, closing, checking with Mayar, a payment for a closed order, an amount mismatch, a webhook outage.
-  3. Freeze the contracts in L3 for the frontend and template work and publish their change rule.
-- **Dependencies:** L4 for the Mayar parts; where the runner runs (owner).
-- **Exit:** a paid sandbox order has its receipt; the runbook is in `docs/systems/payment.md`; the contract list is linked from the root README.
-- **Rollback:** stop the runner (rows wait, nothing is lost); `FLAG_RECEIPTS` off.
+  1. **C0** Deploy the engine and the jobs runner privately beside the database, first on staging: health and readiness, the service signature, telemetry and alerts; schedule the runner (LK-22, BA-012). Image variants, purges and receipts start to exist.
+  2. **C1** Views. **C2** Replies and wishes. **C3** The roster with the desk check-in. **C4** Content and creation (after B.6).
+  3. **C6 Guest facts (D-082):** an additive migration for "reminded" and "thanked"; the roster writer records `SENT` and `REMINDED` events, the post-event module `THANKED`; the insights lists become the first consumer of the shared read (`07-canonical-flows.md` §3).
+  4. **C7** A test pins that a production configuration refuses `BACKEND_<DOMAIN>=next` for each moved domain, while the preview may still use it.
+- (**C5**, settlement, moves with Phase D.)
+- **Backlog items whose rollout this is:** R-01 to R-04 (foundation, views, replies, wishes), B-033 (roster), B-035 and B-037 (content, creation), B-019 and B-031 (the runner's jobs).
+- **Owner decisions:** engine first and its order, and the preview stand-in (Q-O17); where the engine and the runner run (Q-O15).
+- **Exit:** for each of the five domains the gate's four points are recorded; a paid staging order (manual acquirer) has its receipt; an uploaded image has its variants.
+- **Rollback:** the domain's flag until production refuses it; after that, redeploy the previous release. No step changes the schema except C6's additive columns.
 
-### L6 — Staging acceptance, rehearsals, reconciliation, monitoring, go or no-go
-- **Run on staging, with fictional or the owner's own test data:**
-  1. The five release-check jobs on the release candidate's exact tree.
-  2. DA-01 (signed-in flows with real Clerk) and DA-02 (the children's-photo migration, after confirming the bucket has no public reads).
-  3. A migration rehearsal on a copy of the target database: apply, run the application on the previous release against the new schema, roll forward. Every migration is additive, so rollback is redeploying the previous code.
-  4. One real, small Mayar payment end to end (owner), its receipt, its reconciliation line, and a refund through Mayar's dashboard.
-  5. Monitoring: an alert for webhook answers of 400, 409 and 500, for settlements that stay unconfirmed, for jobs at their last attempt, and for the reconciliation's differences.
-- **Go or no-go checklist:** suite and five jobs green on the release tree · no P0 or P1 row open in the register · Mayar production key, webhook address and QRIS channel confirmed by the owner · object storage configured · the launch flag matrix applied · the admin runbook read by whoever operates launch day · a rollback owner named.
+### Phase D — Mayar QRIS, written once in the engine (ADR-O14, D-074)
+Design, sources, status mapping and every PENDING item: `10-data-privacy-security-payments.md` §4. Needs a Mayar sandbox account and keys from the owner (Q-O14). Can start beside Phase C once C0 exists.
+- **Already works (CODE, FIXTURE):** the server price, the checkout key, one order per key, the settlement writer with amount and rail equality and two idempotency layers, activation under the row lock, the entitlement outbox, receipts by the runner, the administrator's confirm and close actions.
+- **Build (M1 to M9):**
+  1. **M1** An additive migration for what the order remembers about the provider's payment request (its id, the transaction id, the hosted link).
+  2. **M2** The Mayar client and acquirer in the engine: create one QRIS-only payment request with the order's amount and expiry; resume it on a repeated submit. The engine owns every call to Mayar.
+  3. **M3** Checkout: Next.js asks the engine to create or resume the request, sends the customer to the hosted link, and shows the stored order state on return. The return never marks anything paid.
+  4. **M4** The webhook: Next.js keeps the public address, checks its token and forwards the notification as a hint; the engine finds the order by the stored ids, asks Mayar for the transaction, and only then settles. The event id comes from the verified transaction.
+  5. **M5 (LK-23, BA-014)** The expiry sweep as a job: ask Mayar first; paid becomes paid, otherwise the order closes, the request is closed at Mayar and the coupon is released.
+  6. **M6** Reconciliation: Mayar's paid transactions and webhook history for a period against the stored payments and events; every difference listed.
+  7. **M7** The administrator's view: the provider's ids and last verified state on the order, "check with Mayar", payments that arrived for a closed order.
+  8. **M8** Vectors and fixtures: labelled fictional provider answers for every mapping, in `contracts/vectors/` and in both suites.
+  9. **M9** Configuration: the new variables in `.env.example` and `docs/systems/payment.md`; Stripe unreachable while the launch switch is on (LK-33).
+  10. **C5** The settlement domain is written by the engine in production.
+- **Code areas:** `services/api/src/payment/`, `services/api/src/jobs.rs`, `lib/db/schema.ts` with its generated migration, `app/api/payments/[rail]/webhook/route.ts`, the checkout page and action, the administrator's orders page and actions, `lib/payment/registry.ts`, a new `scripts/verify-mayar.ts`, `docs/systems/payment.md`.
+- **Exit (SANDBOX):** every sandbox scenario of chapter 10 §4 passes and is recorded with its date; each PENDING item is answered and written back; `scripts/verify-payment.ts` and both suites stay green; the manual acquirer still works when selected.
+- **Rollback:** `QRIS_ACQUIRER=manual` returns to the administrator's confirmation at once; the migration is additive and stays.
+
+### Phase E — Niche profiles (ADR-O18)
+- **Already works (CODE):** every module of `08-template-system-and-harness.md` §4; ceremony, programme and organiser blocks; 53 discoverable templates in 23 occasions.
+- **Build:**
+  1. **E.1 Profiles in the registry:** Couple, Celebrant, Family arrival, Organisation, Community, each with its fields and its module `defaults` as data. The four hidden occasions keep their current forms.
+  2. **E.2 Storage and compatibility:** a new invitation stores its occasion id; its profile comes from the registry; stored invitations and the old event-type values keep working unchanged.
+  3. **E.3 Forms per profile:** an anniversary gets the couple's form; a graduation gets graduate fields; retirements, reunions and shows leave the corporate form; baby showers and gender reveals leave the thanksgiving form. The editor reads `defaults`, not event-type names.
+  4. **E.4 Capacity and a waiting list** for Organisation and Community occasions: a limit per event; a reply beyond it is refused or queued by the host's choice; the host promotes from the queue. An additive migration, a rule in the reply writer, shared vectors.
+  5. **E.5 Self-registration as the default entry** for the Community profile (its public notice text comes from Phase F).
+  6. **E.6 Audience pages (LK-31):** each of the 23 pages is attached to an occasion and profile that backs its claims, or leaves the index until one does.
+  7. **E.7 The wizard** asks the profile's first fields.
+- **Behind:** a new `FLAG_OCCASION_PROFILES`; off, every occasion uses today's event type.
+- **Exit:** a test iterates the registry and creates an invitation for every discoverable occasion with its profile's form; the module table is data; the sweep is still 0.
+- **Rollback:** the flag. Stored occasion ids are additive.
+- **Not in this phase:** the number of themes per occasion, which is the owner's separate work; the registry tells that work which occasions are thinnest (`08-template-system-and-harness.md` §7).
+
+### Phase F — Trust, acceptance, launch
+- **Already works (CODE, FIXTURE):** every flow of `07-canonical-flows.md`, most behind flags; the content-security policy in report-only; deletion mechanics; the administrator console.
+- **Do:**
+  1. **F.1 Legal texts (owner and counsel):** the guest notice and host disclosure for tracked opens (LK-12, B-021), the payment processor in the privacy notice (LK-17), the retention window (B-031).
+  2. **F.2 Guest links:** decide opaque links for new invitations (LK-10) and the backfill of gift details on stored invitations (LK-11).
+  3. **F.3 Enforce the content-security policy** after a clean report-only period on staging (LK-13, B-038).
+  4. **F.4 Acceptance with real accounts on staging:** every signed-in flow, on the engine's writers (DA-01); the children's-photo migration after confirming the bucket has no public reads (DA-02, LK-15).
+  5. **F.5 The flag matrix:** a launch value for each of the 30 flags, written into `docs/PROJECT_OVERVIEW.md`.
+  6. **F.6 One table list** for seating (duplicate 6 of chapter 05 §3).
+  7. **F.7 The administrator's runbook** in `docs/systems/payment.md`: confirming, closing, checking with Mayar, a payment for a closed order, an amount mismatch, a webhook outage.
+  8. **F.8 Rehearsals:** a migration rehearsal on a copy of the target database; the alerts of chapter 09 §8 firing in a drill.
+  9. **F.9 One real, small Mayar payment** by the owner: its receipt, its reconciliation line, a refund in Mayar's dashboard.
+- **Launch checklist:** the suite and five jobs green on the release tree · no P1 row open in `14-leak-register.md` · production refuses the TypeScript writers · Mayar's production key, webhook address and QRIS channel confirmed by the owner · object storage configured · the flag matrix applied · the runbook read by whoever operates launch day · a rollback owner named.
 - **Rollback:** redeploy the previous release; `QRIS_ACQUIRER=manual`; feature flags off.
 
-### Later work that does not block launch
-The Rust writers' rollouts (R-01 to R-04, B-033, B-035, B-037, B-039's writer), Stripe and other gateways, the supervisor's W2.3–W2.6 and W7, pricing experiments (B-040), reseller credits, the AI and WhatsApp layer, template system v2 and the final themes (the owner's separate work), and the open research rows.
+## 4. The state of every backlog item
+"Built" means in code with tests, in the sandbox. The full record of each item is in §10.
+| Item | What | State | What remains, and where |
+|---|---|---|---|
+| B-001 to B-008, B-010 | the first trust fixes: presets, honest prices, no unverified religious text, time zones, editor preview, CSV safety, allowance, countdown and calendar, link preview | Built | — |
+| B-009 | cover, music, pause | Built, flag on | playback on real devices (external) |
+| B-011 | opaque guest links | Built, flag off | owner's decision (F.2) |
+| B-012, B-020 | harness budgets; tests and release checks | Built | Phase A runs them on the current tree |
+| B-013, B-028 | write limits; wish moderation and replies | Built | — |
+| B-014 | render cost | Partial: one loader call; the page cache was measured and not shipped (D-039) | not pursued without a new signal (chapter 09 §6) |
+| B-015, B-016 | no identity script on guest pages; contrast-safe palettes | Built | two legacy pages incomplete by design |
+| B-017, B-017a | indexes; atomic open counts | Partial; built | remaining indexes on a slow-query signal |
+| B-018, B-034 | one WhatsApp link builder; insights and follow-up lists | Built | consumer of the guest facts (C6) |
+| B-019 | image variants | Built | the runner must run (C0) |
+| B-021 | guest privacy notice | **Open**, blocked on legal text | F.1 |
+| B-022 | marketing claims tied to capabilities | Built | audience pages (E.6) |
+| B-023, B-025, B-026, B-027, B-029, B-032 | profiles of the couple, gallery, gift block, reply depth, ceremony and programme blocks, the sober memorial preset | Built | gift details on stored invitations (F.2) |
+| B-024 | guest pass and scanner | Built, flag off | F.4, F.5 |
+| B-030 | design families | Built | the legacy layout stays frozen |
+| B-031 | deletion and retention | Mechanics built, flag off | the window (F.1) |
+| B-033 | import and self-registration | Built; self-registration flag off | C3; notice text (F.1) |
+| B-035, B-036, B-037 | version-checked saves and autosave; theme switching; the wizard | Built; two flags off | B.3; C4; F.4 |
+| B-038 | content-security policy | Built, report-only | F.3 |
+| B-039 | automated payment | Provider-neutral part built | **Phase D** |
+| B-040 | entry-tier or trial experiment | **Open**, owner | after launch |
+| B-041 | theme entitlement on save | Built | — |
+| R-01 to R-04, F-01, F-02 | engine foundation, views, replies, wishes; the stable Next.js line; the family default | Built | Phase C rolls the engine out |
+| New: occasion registry, profiles, capacity and waiting list, guest facts | D-080, D-082 | **Not built** | B.1, E.1 to E.4, C6 |
 
-## State at s25 (reconciled against code and records, 2026-11-06)
+## 5. How the older orders map onto the phases
+| Older order | Where it went |
+|---|---|
+| Launch build sequence L1–L6 (2026-12-04) | L1 → A. L2 → B. L3 (acceptance) → F. L4 → D. L5 (runner) → C0, (runbook, contracts) → F. L6 → F. Its line "the Rust rollouts do not block launch" is superseded by ADR-O19: they are Phase C |
+| Upgrade order U1–U7 (session 26) | every phase of it is built in the sandbox (sessions 27 to 56); what remains is rollout (C) and acceptance (F) |
+| The 90-day sprints (version 1, chapter 11) | history |
+| The supervisor's waves | W1 and W2.1 are done (sessions 55 and 56); W2.2 is B.5; W2.3 to W2.6 and W7 are after launch unless a register row needs one |
+| The P0, P1, P2 lists | priorities of the research phase; kept in §10 as each item's record |
+
+## 6. Owner decisions, by the phase each one gates
+| Question | Gates | Recommended default |
+|---|---|---|
+| Q-O12 the pnpm version and allowed build scripts | A.2 | pin the version the README names |
+| Q-O16 are company holiday parties, the word "syukuran" as an ordinary word, and the religious-organisations audience page in scope | B.2 | treat all three as hidden until answered |
+| Q-O13 how visitors outside the Indonesian locale are charged | B.8 | rupiah for everyone |
+| Q-O17 engine first: the order of the cutover, and the preview stand-in | C | as proposed in chapter 09 §4 |
+| Q-O15 where the engine and the runner run; receipts on launch day | C0 | beside the database; receipts on |
+| Q-O14 a Mayar sandbox account and keys | D | — |
+| Q-O18 an official channel for automatic messages | after launch | none at launch; links from the host's own WhatsApp |
+| Q-O07 the old research history | F | start the pushed repository fresh (LK-16) |
+| Legal texts: guest notice, processor disclosure, retention window | F.1 | the affected features stay off until the text exists |
+
+## 7. Rules for every item
+1. Revalidate against the current code before coding; an item's record in §10 may be older than the code.
+2. One writer per fact; a new rule that both sides need gets vectors first (chapter 09 §3).
+3. A new behaviour ships behind a flag whose "off" is today's behaviour.
+4. Schema changes are additive and generated by drizzle-kit.
+5. No new list of occasions, no second store for an existing thing (chapter 05 §3).
+6. Hidden occasions gain nothing new: no theme, no page, no promotion (ADR-O15).
+7. Fictional data only; no credential in a commit; the commit guard before every commit.
+8. The owner pushes; no agent pushes or rewrites history.
+
+## 8. Scales used in the register
+Impact 1–5; effort S (two developer-days or less), M (two weeks or less), L (more); risk L, M, H (breakage of published invitations, payments, authorization, or an irreversible data change).
+
+## 9. After launch
+In order: re-curate the feature matrix's own column; theme and form depth per occasion; one price experiment (B-040); an official messaging channel with state-aware reminders (Q-O18); reseller credits; custom domains; polls, sign-up lists and automatic seating; the remaining supervisor waves. Stripe and other gateways wait for an owner decision.
+
+## 10. Item register (records of sessions 8 to 56; ids and text unchanged)
+Everything below this line is the record of each item as it was written and updated while it was built: problem, evidence, solution, acceptance, tests, rollback, and the state lines of each session. Where a state line below differs from §4, §4 is current. The older orders named in these records (U1–U7, sprints) are mapped in §5.
+
+### State at s25 (reconciled against code and records, 2026-11-06)
 **Basis:**
 - Code: the platform's commit `a60a46b` (s24's final tree) plus s25's E-053 (harness only).
 - Records: IMPLEMENTATION-LOG E-001…E-053, D-034…D-040, Q-D17.
@@ -196,7 +296,7 @@ The Rust writers' rollouts (R-01 to R-04, B-033, B-035, B-037, B-039's writer), 
 5. B-013 / B-028.
 6. The rest by impact.
 
-## Upgrade order (s26; both gates passed ≈ 16:50Z after ADR-O12, so executable under ADR-O11)
+### Upgrade order (s26; both gates passed ≈ 16:50Z after ADR-O12, so executable under ADR-O11)
 
 **Owner update, 2026-11-07 (ADR-O13):** the agent sandbox is the required location for release checks before transfer; GitHub workflow files and their directory are removed and must not be recreated. Existing acceptance criteria and thresholds remain in force. Historical references to automatic GitHub runs are superseded by this policy.
 Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps, B-041, 32 ideas). It is the gate-time snapshot of dispositions: progress is recorded in the state table above and in `../_handoff/IMPLEMENTATION-LOG.md`, not in that file. `check-dispositions.py` (run by CI) keeps it in agreement with this table. Existing B-items keep their chains below. New items get their full chain here. A phase starts when its predecessor's exit criterion holds; items inside a phase follow the listed order.
@@ -214,7 +314,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 | Investigate | G-008 remainder (RSC payload), G-038, G-048, G-054, G-056 / I-23, G-063 / I-19, I-09, I-12, I-14, I-26, I-32 | A measured or owner-decided reason to adopt |
 | Rejected (this horizon) | G-057 / I-17 video, G-064 native host app, I-24 AI wishes digest | — |
 
-### Chains for the new items (s26)
+#### Chains for the new items (s26)
 | Item | Evidence → problem | Behaviour | Modules / contracts | Acceptance | Verification | Priority / deps | Rollout | Rollback |
 |---|---|---|---|---|---|---|---|---|
 | **R-01** API foundation | ADR-A2; `../08-backend-rust-plan/feasibility-s26/` (17 / 17) → no service, contract pipeline or telemetry exists | A Rust service in new `services/api/` with health, problem errors, the service signature, owner-token verification, OpenAPI generation, JSON logs and traces; no domain endpoint live | new `services/api/` (axum, sqlx); `openapi.json`; generated client under `lib/api/`; `INTERNAL_API_SECRET`; Vercel Rust function in `sin1` | CI builds and tests it on a migrated Postgres; OpenAPI drift check fails on change; preview deploy answers health within SLO; cold start recorded | CI job; preview probe; trace visible | P1 · after B-020 | Preview only | Remove the function; nothing calls it |
@@ -224,10 +324,10 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 | **F-01** stable Next.js line | ADR-F1; the app runs `15.6.0-canary.59`; `middleware` → `proxy` deprecation (LATEST §6) → canary builds carry unsupported behaviour | Upgrade on a branch; gates and the RQ-OWN-02 method compare before and after | `package.json`, `middleware.ts` → `proxy.ts`, `next.config.ts` | Typecheck, tests, build, harness gates and payment / view-dedupe checks pass; no guest-page regression beyond run variation | CI plus the same-host interleaved bench | Investigate in U1 → adopt in U2 if it holds | Branch → production | Revert the upgrade commit |
 | **F-02** family default | D-041; contrast 54 / 0 / 2 with both INCOMPLETE on legacy → new invitations start on the only layout that cannot be measured over a photo | New invitations default to a design family chosen by event type; legacy stays selectable; existing invitations untouched | `lib/invitation/create.ts`, template defaults, editor theme tab | New invitations of each type render a family; contrast gate 0 FAIL / 0 INCOMPLETE on them; legacy pages byte-identical | Unit tests; rendered contrast run on new-invitation fixtures | P1 · U3 | Flag `DEFAULT_FAMILY` | Flag off; created invitations keep their choice |
 
-## P0 (dependency order)
+### P0 (dependency order)
 **Status at s25** (the table above): B-001…B-008, B-010 and B-011 are done (E-001…E-011). B-012 is delivered as manual gates on harness templates and product pages, but no CI runs them. B-009 is open and now unblocked. (At `7a00a6d`: done s09 B-001…B-008, B-010, B-011; open B-009 and B-012.)
 
-### B-001 Catalog templates keep their preset (G-001, QA-001, ADR-O01)
+#### B-001 Catalog templates keep their preset (G-001, QA-001, ADR-O01)
 - **Problem:** `template-sync.ts` stores `{ ...preset, art }`; the strict schema rejects `art`; `create.ts` falls back to `{}` → every catalog invitation starts empty.
 - **Evidence:** runtime check `unrecognized_keys: ["art"]` (ADR-O01); probe 64/64 (QA-001).
 - **Modules / paths:** M-008, M-009, M-010, M-023 · `lib/invitation/create.ts`, `lib/invitation/templates.ts`, `lib/invitation/template-sync.ts`.
@@ -236,7 +336,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** unit test over the whole registry + a negative case.
 - **Impact 5 · Effort S · Risk L · Depends: — · Rollback:** revert the commit (no data change; existing invitations untouched).
 
-### B-002 Prices on marketing pages come from `lib/pricing.ts` (G-003, ADR-O02)
+#### B-002 Prices on marketing pages come from `lib/pricing.ts` (G-003, ADR-O02)
 - **Problem:** homepage and `/pricing` advertise "Rp0 / GRATIS"; checkout charges Rp 149k / 299k.
 - **Evidence:** ADR-O02 code facts; FM-122.
 - **Modules / paths:** M-001, M-003 · `app/page.tsx`, `app/pricing/page.tsx`, `app/marketing-copy.ts`, `lib/pricing.ts`.
@@ -245,7 +345,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** unit test on the helper; text assertions on the copy module (no "Rp0" / "GRATIS" plan).
 - **Impact 5 · Effort S · Risk L · Depends: — · Rollback:** revert.
 
-### B-003 No unverified religious text in presets; verified corpus scaffold (G-004, QA-015, ADR-O04)
+#### B-003 No unverified religious text in presets; verified corpus scaffold (G-004, QA-015, ADR-O04)
 - **Problem:** three presets ship Qur'an translations of unknown provenance into new invitations.
 - **Evidence:** `lib/invitation/templates.ts` quote blocks attributed to QS. Az-Zariyat 49, QS. Ibrahim 40, QS. Al-Hasyr 10 (re-verified at `64678cf`, s09); no source, edition or permission recorded anywhere (QA-015, F-029, ADR-O04).
 - **Modules / paths:** M-006 · `lib/invitation/templates.ts`, new `content/verified-religious-texts/{README.md,corpus.json}`, `lib/invitation/religious-text.ts`.
@@ -254,7 +354,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** registry-wide unit test; corpus schema test.
 - **Impact 4 · Effort S · Risk L · Depends: — · Rollback:** revert; re-enable entries once verified.
 
-### B-004 Event times in the event's own time zone (G-002, QA-002)
+#### B-004 Event times in the event's own time zone (G-002, QA-002)
 - **Problem:** times formatted in the server zone with a hard-coded "WIB": 08:00 WIB renders "01.00 WIB" on UTC servers; WITA events shown as WIB.
 - **Evidence:** QA-002 (code audit at `22ed99e`); `components/invitation/public-renderer.tsx` is byte-identical at `64678cf` (s09 `git diff 22ed99e 64678cf` empty for the renderer, editor, analytics route, `lib/invitation/` and `app/i/`); server-side rendering on a UTC host (the Vercel function default, ADR-O06) turns the hard-coded label into a wrong time.
 - **Modules / paths:** M-013 · `components/invitation/public-renderer.tsx` (`formatTime` and date helpers) → new `lib/invitation/event-time.ts`.
@@ -263,7 +363,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** unit tests for the three zones and DST-free offsets, run under `TZ=UTC`.
 - **Impact 5 · Effort S · Risk L · Depends: — · Rollback:** revert.
 
-### B-005 Editor preview opens the real guest page; theme tab reachable (G-013, QA-011)
+#### B-005 Editor preview opens the real guest page; theme tab reachable (G-013, QA-011)
 - **Problem:** "Pratinjau" links to `/${slug}` (404); the theme tab is gated on `config.addons.theme`, a key the strict schema forbids.
 - **Evidence:** QA-011 (code audit; route table has no `/[slug]` page, guest pages live under `/i/`); `detailConfigSchema` top level is `.strict()` without `addons.theme` (ADR-O01 context).
 - **Modules / paths:** M-018 · `app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`, `lib/invitation/public-url.ts`.
@@ -272,7 +372,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** unit test of the link builder; source assertion that the editor no longer builds `/${slug}`.
 - **Impact 4 · Effort S · Risk L · Depends: B-001 · Rollback:** revert.
 
-### B-006 CSV export neutralises spreadsheet formulas (G-014, QA-012)
+#### B-006 CSV export neutralises spreadsheet formulas (G-014, QA-012)
 - **Problem:** the guest/RSVP CSV export quotes values but leaves leading `= + - @` intact, so a guest name or wish can run as a formula when the host opens the file (CSV injection); guest names come from hosts' imports and wishes from anyone with a link.
 - **Evidence:** QA-012 (code audit, `analytics/route.ts`); FM-068; competitors export spreadsheets too (S-ENV-001, S-INV-002), so hosts will open these files in Excel / Sheets.
 - **Modules / paths:** M-020 · `app/(customer)/dashboard/invitations/[id]/analytics/route.ts` → `lib/csv.ts`.
@@ -281,7 +381,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** unit tests with hostile names.
 - **Impact 3 · Effort S · Risk L · Depends: — · Rollback:** revert.
 
-### B-007 RSVP keeps the host's allowance (G-006, QA-005)
+#### B-007 RSVP keeps the host's allowance (G-006, QA-005)
 - **Problem:** the answer overwrites `guest_count`, so decline → 0 → re-confirm caps at 1 (re-verified s08).
 - **Modules / paths:** M-014, M-035 · `app/i/[slug]/actions.ts`, `lib/db/schema.ts`, new additive migration.
 - **Solution:** additive nullable column `attending_count`; RSVP writes it and leaves `guest_count` (allowance) alone; readers use `attending_count ?? guest_count` for totals; backfill not needed (null = legacy).
@@ -289,7 +389,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** pure rule test (`rsvpAttendance()`), migration file reviewed as additive.
 - **Impact 4 · Effort S · Risk L · Depends: — · Rollback:** revert code; the extra column is harmless and can be dropped later.
 
-### B-008 Countdown and add-to-calendar (G-025)
+#### B-008 Countdown and add-to-calendar (G-025)
 - **Problem:** guests cannot save the date or see time remaining; both are table stakes on Indonesian guest pages.
 - **Evidence:** neither exists in the renderer (F-005, F-012); present on 8 of 9 Indonesian vendors per the upgrade map (G-025: C-WEV-104, C-VID-103, C-IVT-104; FM-008 countdown, FM-021 add-to-calendar).
 - **Modules / paths:** M-013 · renderer + `app/i/[slug]/calendar.ics/route.ts` (ICS, built on `lib/invitation/calendar.ts`) + client island `components/invitation/countdown.tsx` (paths as shipped in E-008; the s08 plan named a `calendar` route without the `.ics` segment).
@@ -297,7 +397,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** ICS builder unit tests; CLS gate in the harness.
 - **Impact 4 · Effort S · Risk L · Depends: B-004 · Rollback:** feature flag off.
 
-### B-009 Cover gate, background music, pause control (G-024)
+#### B-009 Cover gate, background music, pause control (G-024)
 - **Problem:** no cover / "Buka Undangan" moment and `config.music` is never rendered, so the most expected Indonesian guest-page ritual (open → music) is missing.
 - **Evidence:** renderer has no cover or `<audio>` (F-003, F-004, F-072; C-INV-001 `musicControl=false`); cover + music on 8–9 of 9 Indonesian vendors (C-ENV-122, C-INV-111, C-WEV-104, S-IDI-006). Opening ≠ playback (D-016), so playback is verified only on devices.
 - **Modules / paths:** M-013, M-009, M-027 · `components/invitation/public-renderer.tsx`, new client island `components/invitation/cover-audio.tsx`, `lib/invitation/detail-config.ts` (existing `music` block).
@@ -306,7 +406,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Impact 5 · Effort M · Risk M · Depends: B-012 · Rollback:** flag off.
 - **Status (s25): not started.** `config.music` is stored and never rendered. The B-012 dependency is met for product pages (byte budgets E-044 / E-053, design acceptance with reduced motion E-050); run them by hand until CI exists (B-020). The cover now hosts a family layout (B-030), so the gate must work on all five layouts. The audio file needs a declared licence (harness manifest rule).
 
-### B-010 Per-invitation OG image (G-011, QA-009)
+#### B-010 Per-invitation OG image (G-011, QA-009)
 - **Problem:** WhatsApp link previews show no image (only `og:title`), on the channel through which every invitation is distributed.
 - **Evidence:** QA-009, F-032; og:image present on WEV / VID / ENV / IVT / INV / KAT demos (C-WEV-104, C-VID-101, C-ENV-111; FM-047).
 - **Modules / paths:** M-012 · `app/i/[slug]/[guestSlug]/page.tsx` (metadata), `app/i/[slug]/og.png/route.tsx` with `lib/invitation/preview-image.ts` (paths as shipped in E-010; the s08 plan named `opengraph-image.tsx`).
@@ -314,7 +414,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** route test; metadata test.
 - **Impact 4 · Effort M · Risk L · Depends: — · Rollback:** revert.
 
-### B-011 Opaque guest links behind a flag; legacy links keep working (G-005, QA-003)
+#### B-011 Opaque guest links behind a flag; legacy links keep working (G-005, QA-003)
 - **Problem:** the guest slug (slugified name) is the only credential, so anyone with one link can guess another guest's link and answer or post as them; unknown guests get a 200 page.
 - **Evidence:** QA-003; s09 smoke test at `64678cf`: `/i/budi-sari/tamu-999` answers **200** on the product page (the spike's minimal routes answer 404); IVT uses an opaque code (C-IVT-101), INV / IDI put names in clear text (S-INV-001, S-IDI-002).
 - **Modules / paths:** M-014, M-015, M-019 · `lib/invitation/slug.ts`, `app/i/[slug]/[guestSlug]/page.tsx`, `app/i/[slug]/actions.ts`, `lib/db/schema.ts` (additive `guests.link_token`), new migration.
@@ -322,7 +422,7 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Tests:** token generation (entropy, URL-safe), lookup precedence, 404 status.
 - **Impact 4 · Effort M · Risk M · Depends: B-007 (same table) · Rollback:** flag off; tokens are additive.
 
-### B-012 Guest-page budgets enforced by the template harness (G-065)
+#### B-012 Guest-page budgets enforced by the template harness (G-065)
 - **Problem:** our one measured advantage (guest-page speed and weight) has no guard; motion, music and 3D (B-009, B-030) can erase it, and nothing records asset licenses.
 - **Evidence:** lab lead Perf 94 / LCP 2.53 s / 311 KiB vs eligible competitor medians Perf 28–55, LCP 12.6–23.1 s, 3,084–7,192 KiB (unconditional population, s13; 2,404–7,192 KiB with the provisional Enviory themes, D-031) (C-INV-005 limits; FM-156/157/160); no license or byte record for any template asset (template-system audit §5).
 - **Modules / paths:** new `tools/template-harness/`, `templates/_harness-samples/`, `content/verified-religious-texts/`, `tests/template-harness.test.ts`; contract in `08-template-system-and-harness.md`.
@@ -338,10 +438,10 @@ Source of every disposition: `../06-gap-analysis/dispositions-s26.csv` (68 gaps,
 - **Status (s10):** partly delivered. `tools/template-harness/` CLI, self-tests (`tests/template-harness.test.ts`, 9 / 9 after the s10 report-validity fix) and three sample reports with valid Lighthouse results (`templates/_harness-samples/*/GENERATION-REPORT.md`, all PASS) exist. Open: the product renderer is not a harness template, so no product guest page is gated yet, and no CI runs the gates (RQ-ORIG-02).
 - **Impact 5 · Effort M · Risk L · Depends: — · Rollback:** not product code.
 
-## P1 for the next phase: full chain (s10)
+### P1 for the next phase: full chain (s10)
 These four items are the next implementation step after B-009 / B-012 (`11-pricing-growth-roadmap.md` §4). Paths were checked against `7a00a6d`. **s25:** B-015, B-016 and B-017a are done and B-014 is partial (status lines below). They were built before B-009, under ADR-O08's dependency-led order.
 
-### B-014 Cached invitation-level render, single loader call, no locale cookie on `/i/*` (G-008, QA-006, ADR-A1)
+#### B-014 Cached invitation-level render, single loader call, no locale cookie on `/i/*` (G-008, QA-006, ADR-A1)
 - **Problem:** every guest open is a full uncached server render (`force-dynamic`, `private, no-store`, a `Set-Cookie: locale` on each response) and the loader runs twice (in `generateMetadata` and in the page), so server cost grows linearly with guests opening links at the same moment (wedding-day bursts).
 - **Evidence:** s09 spike, lab, no middleware: the product page costs ≈ 27–30 ms server CPU per view vs ≈ 4 ms for the same server with one loader call and minimal HTML; one loader call with the full render still costs ≈ 25–31 ms, so the render is the cost; wrapping the loader in `cache()` leaves server CPU unchanged and cuts Postgres CPU by ≈ 1/3 (`../08-backend-rust-plan/spike/results/s09-20261103-r1/`, `…-cache/`, `…-cache-r2/`; ADR-A1). Code: `generateMetadata` and the page both call `loadPublicInvitation()` in `app/i/[slug]/[guestSlug]/page.tsx` and `app/i/[slug]/page.tsx`; `middleware.ts` sets the `locale` cookie on every matched response.
 - **Modules / paths:** M-012, M-032 · `app/i/[slug]/page.tsx`, `app/i/[slug]/[guestSlug]/page.tsx`, `lib/invitation/public.ts`, `middleware.ts`, `lib/flags.ts` (new flag).
@@ -351,7 +451,7 @@ These four items are the next implementation step after B-009 / B-012 (`11-prici
 - **Impact 4 · Effort M · Risk M** (cross-guest leakage, stale pages after edits) · **Depends:** ADR-A1 (done); pairs with B-015 · **Rollback:** flag off returns to the current per-request render; no data change.
 - **Status: step 1 DONE s11 (E-013):** loader in `cache()` (one load per request, measured: 2 → 1 invitation lookups per guest open) and no `locale` cookie on `/i/*` (unit-tested; not observable in middleware-less measurement builds). **Step 2 open:** cacheable invitation-level shell behind a flag, the cross-guest leakage test and the spike CPU target. **s21 (D-039): step 2 evaluated, no shell cache shipped.** On Next.js 15.6.0-canary.59, `'use cache'` reuses rendered work in the guest route (45 / 45 hits), but caching the whole page saved ≈ 1 ms of ≈ 29.6 ms server CPU per view, because Next still replays and SSR still parses the cached Flight stream; the profile's levers shipped instead (E-042 = B-015, E-043 shared formatters): 28.5 → 22.2 ms per view, same host. The CPU target (≤ 2 × `next-min`) is still not met.
 
-### B-015 ClerkProvider scoped to authenticated route groups (G-009, QA-007)
+#### B-015 ClerkProvider scoped to authenticated route groups (G-009, QA-007)
 - **Problem:** `ClerkProvider` wraps the root layout, so anonymous guests on `/i/*` download clerk-js they never use (+70.7 KB brotli, 325 KB parsed), on the cheap phones and in-app browsers where guests open invitations.
 - **Evidence:** QA-007 (H-INV-004); `app/layout.tsx` imports `ClerkProvider` and is the only file outside the route groups that imports `@clerk/nextjs`; ENV guest pages carry no third-party scripts besides fonts (C-ENV-111). C-INV-005 omitted middleware and real keys, so this cost is **not** in our lab numbers.
 - **Modules / paths:** M-030, M-032 · `app/layout.tsx` → layouts of `app/(customer)/`, `app/(admin)/`, `app/(login)/`.
@@ -361,7 +461,7 @@ These four items are the next implementation step after B-009 / B-012 (`11-prici
 - **Impact 4 · Effort S · Risk M** (a page that silently relied on the root provider breaks) · **Depends:** — · **Rollback:** revert the layout move.
 - **Status: DONE s21 (E-042) except the EXT smoke.** Provider in the three group layouts; scan test `tests/b015-clerk-scope.test.ts`; guest, public and home pages carry no Clerk bootstrap and load no Clerk chunk (50 / 50, before vs after on the same data); guest page 125 → 50 KB; server CPU per view 28.5 → 24.9 ms. Signed-in pages with real keys remain unverified (P-INV-010). The owner deferred that acceptance out of the rebuild phase (s25): DA-01 in `../_handoff/deferred-acceptance.md`, not run and never counted as passed.
 
-### B-016 Contrast-safe palette tokens (G-010, G-066, QA-008)
+#### B-016 Contrast-safe palette tokens (G-010, G-066, QA-008)
 - **Problem:** guest-page text fails WCAG AA contrast on several palettes, which hurts older relatives and outdoor reading and erodes our accessibility lead.
 - **Evidence:** QA-008 (C-INV-001/002 Lighthouse `color-contrast`): 11 nodes at 3.86:1 (ivory accent `#a1743c` on `#faf7f2`) and 16 nodes at 1.64:1 (light ink on `bg-white/70` cards on dark palettes); FM-163: our 96 vs competitor medians 77–86, ENV 100.
 - **Modules / paths:** M-013, M-036 · `lib/invitation/palettes.ts` (palettes moved here in E-010), `components/invitation/public-renderer.tsx`.
@@ -371,7 +471,7 @@ These four items are the next implementation step after B-009 / B-012 (`11-prici
 - **Impact 3 · Effort S · Risk L** · **Depends:** — · **Rollback:** revert the palette values.
 - **Status: DONE (E-015, s14–s15; rendered gate E-019, s16).** Per-palette token pairs and a photo bound. The rendered sweep (runs 1–12, `../_handoff/contrast-sweep-20261104-s16.md`) gives 0 FAIL on every fixture. **INCOMPLETE remains** on the legacy headline over a cover photo: 2 pages on the s23r / s24 fixture of 56, 3 on the s21 fixture of 211. The photo bound never turns an INCOMPLETE into a PASS. Moving legacy's text off the photo, or accepting INCOMPLETE as the documented fallback, is an owner decision (LATEST §4).
 
-### B-017a Atomic view dedupe (G-012, s09 spike)
+#### B-017a Atomic view dedupe (G-012, s09 spike)
 - **Problem:** `trackInvitationView()` reads for a recent VIEW and then inserts; two near-simultaneous first opens both pass the check, so hosts see inflated "opened" counts and duplicate events.
 - **Evidence:** s09 spike round 1, 300 guests, 30-minute window: duplicate VIEW events for 8 guests on the product page and 1 each on the minimal and Rust arms, with `opened_count` inflated to match (`../08-backend-rust-plan/spike/results/s09-20261103-r1/summary.md`); code `lib/invitation/public.ts` (`trackInvitationView`, select-then-insert-then-update); QA-010 (no index for the dedupe scan).
 - **Modules / paths:** M-012, M-035 · `lib/invitation/public.ts`, `lib/db/schema.ts`, new additive migration after `lib/db/migrations/0010_guest_link_token.sql`.
@@ -381,7 +481,7 @@ These four items are the next implementation step after B-009 / B-012 (`11-prici
 - **Impact 3 · Effort S · Risk L** · **Depends:** — (the index overlaps B-017) · **Rollback:** revert the code; index and constraint are additive and can be dropped.
 - **Status: DONE s11 (E-012).** A per-guest advisory transaction lock was used instead of a uniqueness rule, because a 30-minute window cannot be expressed as a unique key. Migration `0011`; `scripts/verify-view-dedupe.ts` passes, while the old sequence wrote 19 rows for 20 concurrent opens.
 
-## P1 (next; one line each, full mapping in `../06-gap-analysis/upgrade-map.csv`)
+### P1 (next; one line each, full mapping in `../06-gap-analysis/upgrade-map.csv`)
 | ID | Item | Gap | Effort / risk | Depends |
 |---|---|---|---|---|
 | B-013 | Rate limits + moderation flag honoured on RSVP / wishes | G-007 | M / L | B-011 |
@@ -415,10 +515,10 @@ These four items are the next implementation step after B-009 / B-012 (`11-prici
 | B-040 | Entry-tier / reverse-trial experiment | G-051 | S / M | owner decision, B-013 |
 | B-041 | Server-side entitlement check on theme changes: the config PATCH accepts any `theme.templateId` / `paletteId` from the owner, so a Standard invitation can take a Premium look while checkout prices the DB template (QA-026 (s09), found while doing B-005; not the quality audit's QA-026; still open at s25) | G-042 | S / M | — (precedes B-036) |
 
-## P2 (later)
+### P2 (later)
 G-016 licensed self-hosted art · G-018 guest UI i18n · G-020 observability · G-029 map facade · G-035 share button + story image · G-036 elder mode (idea I-05; promote if the B-030 tokens make it S) · G-038 WhatsApp API blast · G-041 section order / font / colour · G-044 co-hosts and ushers · G-045 seating / souvenir / gift logging · G-046 version history UI · G-047 passcode · G-048 custom slug / domain · G-050 receipts · G-052 reseller workspace · G-053 coupons / affiliate · G-054 assisted setup · G-055 print / e-card export · G-056 AI copy with safeguards · G-057 video invitations · G-061 help centre · G-062 admin CMS via manifests · G-063 audience variants · G-064 host PWA · G-021 accounts only on personal links (delivered with B-026) · G-068 PROTECT unlimited editing, 12-month period, free drafting (keep; no code change). *(s13: G-021 and G-068 were missing from this list although `upgrade-map.csv` marks them P2 and the chain table below covers them; 26 P2 items in total.)*
 
-## Chains for the remaining P1 and P2 items (s12, RQ-MP-06 / RQ-MP-15)
+### Chains for the remaining P1 and P2 items (s12, RQ-MP-06 / RQ-MP-15)
 Each row completes the chain for an item that had evidence, problem, modules and paths, effort, risk and dependencies, but no acceptance, verification or rollback:
 - **Evidence and problem:** `../06-gap-analysis/upgrade-map.csv` columns `competitor_evidence`, `qa_ids`, `current_behavior`, under the same gap ID.
 - **Modules / paths:** `module_ids`, `paths` in the same file; all 99 cited paths resolved in s10.
@@ -502,7 +602,7 @@ Rules that apply to every row:
 
 Content was not rewritten: acceptance, verification and rollback cells are s12's text.
 
-### P1
+#### P1
 | Item (gap) | Proposed behaviour | Acceptance | Verification | Rollback |
 |---|---|---|---|---|
 | B-013 (G-007, QA-004) | Per-guest and per-IP limits on RSVP and wishes; `guestbook.moderation` honoured | Within the window, the N+1th write returns a typed "too many requests" result and writes nothing. With moderation on, a new wish is stored hidden and absent from the guest payload until approved; off, behaviour unchanged | Limiter unit tests with an injected clock; action tests; DB check that hidden wishes never reach the guest page payload | Flag in `lib/flags.ts` off; enforcement per invitation can be disabled; uses the existing `is_hidden`, no schema change |
@@ -532,7 +632,7 @@ Content was not rewritten: acceptance, verification and rollback cells are s12's
 | B-040 (G-051) | Entry tier / reverse trial (owner decision) | Only the owner-approved option, behind a flag, prices from `lib/pricing.ts`; events defined before launch; existing paid invitations untouched | Pricing tests; copy from `priceFor()`; off by default; decision **EXT** | Flag off |
 | B-041 (G-042, QA-026) | Server-side entitlement check on theme changes in the config PATCH | Changing `theme.templateId` / `paletteId` beyond the paid tier is rejected for paid invitations; checkout price matches the stored template | API tests: owner, non-owner, tier up / down; QA-026 regression test | Revert only if it blocks legitimate edits (security fix) |
 
-### P2
+#### P2
 | Gap | Proposed behaviour | Acceptance | Verification | Rollback |
 |---|---|---|---|---|
 | G-016 | Licensed, self-hosted theme art | No runtime request to third-party image endpoints; every asset has a licence record | Grep + CDP request list on fixture pages; licence register check | Keep old URLs as fallback until assets ship |

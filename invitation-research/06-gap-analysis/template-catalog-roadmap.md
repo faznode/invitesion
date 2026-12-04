@@ -7,6 +7,8 @@
 > GREP: catalog, template, tier, basic, premium, signature, niche, manifest, harness, cadence
 > UPDATED: 2026-11-03
 
+> **Note, 2026-12-05 (LK-08).** This roadmap is the November research record. Wherever it recommends themes or forms for `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` or `syukuran`, the owner's decision ADR-O15 supersedes it: those four occasions are out of public discovery and are not built further. The catalog's current counts per occasion and the niche model in force are in `../09-masterplan/08-template-system-and-harness.md` §7 and §2; the final themes are the owner's separate work (ADR-O16).
+
 ## 1. Where we are (code at `2c94140`)
 64 templates in `lib/invitation/templates.ts` (27 categories, 12 motifs, 18 palettes, standard / premium tier flags) → **one renderer** (`components/invitation/public-renderer.tsx`) where the palette is the only variable (F-036). The richest design work lives in the marketing preview mock (`app/templates/[slug]/preview-client.tsx`, M-005), not in what guests receive. Catalog creation is broken by QA-001 (G-001). Theme art hot-links Unsplash (G-016).
 

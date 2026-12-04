@@ -1,76 +1,112 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 02-evidence-coverage.md — evidence quality, confidence, gaps, assumptions, exclusions, addenda
-> WHAT: How much each conclusion of this masterplan can be trusted, per competitor and per conclusion type.
-> STATUS: **s26 (2026-11-06): gate row (ADR-O11, criterion 1 open on RQ-COMP-04 / -05), the protocol-v2 row (done; RQ-BENCH-05 closed) and the s26 review-source attempts (pass D: G2 / Product Hunt 403, Apple feeds disallowed).** **s25 (2026-11-06): states brought to the current evidence** (gates with ADR-O08 / ADR-O10; Sitemu v1, Tier-B 13 / 21, Enviory provisional; own product re-read at s25 and RQ-OWN-02 verified; §6 research items with their s25 state, RQ-COMP-05 still blocked on tooling, its s25 pilot recorded once) · earlier: verified s10 (v2 s09, v1 s08), evidence cutoff s10 + s09 spike · planning gate met through ADR-W1 (not literally) · open items in §6 and `../_handoff/acceptance-matrix.md`
+# 02-evidence-coverage.md — what this plan rests on, and how far each conclusion can be trusted
+> WHAT: The bodies of evidence behind masterplan v2, the confidence of each kind of conclusion, the limits that were honoured, and what is not established. Read this before quoting any number from the other chapters.
+> STATUS: v2, 2026-12-05. Adds the system-and-sync research pass of 2026-12-05 (17 platforms) and this session's runs on the product. The November research gates are unchanged and summarised in §6; their full record is `_archive/v1-2026-12-04/02-evidence-coverage.md`.
 > OWNER: Research agent
-> DEPS: ../_evidence-index.md, ../04-template-benchmarks/{captures-summary.csv,benchmark-exclusions.csv,protocol.md,benchmark-pack.md}, ../03-teardowns/*/dossier.md, ../03-teardowns/tier-b-profiles.md, 12-decision-log.md (ADR-W1)
-> GREP: evidence, confidence, coverage, ADR-W1, ADR-O10, exclusions, addenda, assumptions, RQ-COMP-05, tooling
-> UPDATED: 2026-12-04 (backend audit: reviewed, no change to the research evidence); 2026-11-06
+> DEPS: ../_evidence-index.md, ../03-teardowns/_systems/README.md, ../03-teardowns/tier-b-profiles.md, ../04-template-benchmarks/{captures-summary.csv,benchmark-exclusions.csv,protocol.md,benchmark-pack.md}, ../_handoff/backend-audit-20261204.md, ../raw/invitesion/discovery-leak-sweep-2026-12-05.json, 12-decision-log.md
+> GREP: evidence, confidence, coverage, observed, claimed, code, fixture, sandbox, production, limits, exclusions, gates, not established
+> UPDATED: 2026-12-05
 
-> **Reviewed 2026-12-04.** This chapter describes what the competitor research can carry, and it holds as written: the audit added no research. One addition for readers of the build plan: evidence about our own backend now has its own classes (code read, fixture run, sandbox, production), defined and applied in `../_handoff/backend-audit-20261204.md`; none of the backend claims there rests on a real integration or a production rollout.
+## 1. Evidence words used in every chapter
+| About competitors | Meaning |
+|---|---|
+| OBSERVED | seen on a public page or in a capture made by this research |
+| CLAIMED | the vendor's own description; not verified from inside the product |
+| INFERRED | derived from a bundle or a pattern; low confidence unless stated |
+| UNKNOWN | not found; never filled in from memory |
 
-## 1. Gates (reported separately, never merged)
-| Gate | Status | Basis |
-|---|---|---|
-| Strict Wave 1 (dossier + ≥ 3 valid demos for each top-8 Indonesian vendor; 5 international dossiers) | **NOT MET** | IDI, PLO, SMO have 0 valid demos (ADR-W1) |
-| Revised demo obligation (≥ 6 valid demos for the top-6 Indonesian vendors where safely available) | **met where available; strict 2 / 6 unconditional** (3 / 6 with provisional evidence) | WEV 6, VID 6 (s10); ENV 6 only in the sensitivity population (provisional, D-031, Q-O09); IDI, PLO, SMO unavailable (`../04-template-benchmarks/benchmark-pack.md` §6) |
-| Profile coverage (≥ 12 Indonesian, ≥ 10 international substantive profiles) | **MET** (17 / 11; most conservative 16 / 11) | 10 Tier-A dossiers (Sitemu v1 since s12) + 7 substantive Indonesian Tier-B one-pagers; 5 + 6 international (`../03-teardowns/tier-b-profiles.md`). The most conservative count leaves out Enviory, whose guest-page section rests on provisional captures (D-031); its marketing sections rest on S-ENV-001, which G2 does not touch |
-| Tier-A dossiers (10 Indonesian + 5 international) | **15 / 15** (s12) | Sitemu v1 written after the D-030 applicability audit (level C: marketing, pricing, catalog; no guest-page measurement). Enviory §4 is provisional (D-031) |
-| Planning gate | **MET through ADR-W1** (2026-11-03T16:54Z) — reduced-confidence exception, not evidence | all seven fallback items met (12-decision-log.md) |
-| Strict demo coverage, owner qualification (s14) | **QUALIFIED BY AVAILABILITY** (ADR-O10): strict counts and lower confidence are kept and reported (RQ-DEMO-01: 5 / 8; 4 / 8 without the provisional Enviory evidence) | `12-decision-log.md` ADR-O10; acceptance matrix §2 |
-| Masterplan completion gate | **PASSED, qualified** (s26, ≈ 16:50Z). Criterion 1 holds after the owner qualified RQ-COMP-04 and RQ-COMP-05 by availability (ADR-O12; strict 13 / 21 and 4 / 15 kept; the unsupported conclusions are listed in `../_handoff/research-closure-s26.md` §7). Earlier in s26 it was NOT PASSED on those two rows. RQ-BENCH-05 closed in s26 (explicit limits). Under ADR-O11 (s26) the research and final-masterplan gates precede any new feature or migration; ADR-O08's earlier permission is historical. Self-review under owner authority (ADR-O09); `../_handoff/research-closure-s26.md`, `../_handoff/masterplan-gate-s26.md` | `../_handoff/acceptance-matrix.md` §9 |
+| About Invitesion | Meaning |
+|---|---|
+| CODE | read in the repository |
+| FIXTURE | run locally with labelled fictional data |
+| SANDBOX | run against a provider's test environment |
+| PRODUCTION | observed in the live service |
 
-## 2. Evidence per competitor
-| Code | Dossier level | Valid guest-page captures (cold-load / structure, unique themes) | Other evidence | Confidence for guest-page conclusions |
-|---|---|---|---|---|
-| WEV Wevitation | A/B (v1 s07) | 6 / 6 | S-WEV-001…005 | medium-high |
-| ENV Enviory | A (v2 s07) | 13 captures, 6 themes / 6, **provisional since s13** (D-031, Q-O09); used only in the sensitivity population | S-ENV-001/002, B-ENV-001/002 | high if admitted; excluded from the unconditional aggregates until Q-O09 is answered |
-| INV INVI.ID | B (v1 s06) | 6 / 6 | S-INV-001…003 | medium-high (pre-D-016 click) |
-| KAT Katsudoto | B (v1 s06) | 6 / 6 | S-KAT-001…004 | medium (opening unverified) |
-| IVT Invitato | B (v1 s07) | 4 / 2 | S-IVT-001…005 | medium |
-| VID Viding | B (v1.1 s10) | 6 / 6 (C-VID-101…103, 107…109) | S-VID-001…006 | medium-high (opening verified on 2 of 6; C-VID-104…106 excluded, D-022) |
-| BRN Barunson | B (v1 s08) | 3 / 3 | S-BRN-001…005 | medium (Korean read by hand) |
-| IDI Indoinvite | C (v1 s08) | 0 (catalog captures excluded, D-020) | S-IDI-001…006, D-IDI, Play | **low** |
-| SMO Satu Momen | C (v1 s08) | 0 (previews carry personal data, D-008) | S-SMO-001…006 | **low** |
-| PLO PALEO | C (v1 s08) | 0 (app-only) | S-PLO-001…003 | **low** |
-| PPO / RSV / JOY / PTF | C (v1 s08) | 0 | one or two reads each; RSV pricing behind bot protection, never bypassed | **low** (claims) |
-| STM Sitemu | C (v1 s12, after the D-030 robots applicability audit replaced D-026) | 0 | marketing, pricing, catalog reads | low (claims; no guest-page measurement) |
-| Tier-B (21 vendors) | C (s10 one-pagers, s12 re-reads) | 0 | S-UVR-001 … S-BHP-002 (homepage + ≤ 2 pricing / feature pages each) | low (claims). **13 substantive** (s12). Sonett has been partial since s23r's rendered read found no prices (S-SNT-003). The rest are thin, blocked or unreadable. RSVPify has no rendered finding: its origin denied our reader, and no other client is used after a denial |
+Nothing in this plan has SANDBOX or PRODUCTION evidence. No real Clerk, Mayar, Stripe or object-storage account has answered, and the repository records no production rollout.
 
-## 3. Confidence per conclusion type
+## 2. The four bodies of evidence
+| Body | Date | What it is | What it supports |
+|---|---|---|---|
+| **The code and this session's runs** | 2026-12-05 | `develop` plus this session's changes: unit suite 947 of 947 pass after the two admin pins were repaired (E-108); `pnpm typecheck` exit 0; the discovery leak sweep over 175 public pages in each language (P-INV-011); the reference checker and the commit guard | chapters 04, 08, 09, 14 |
+| **The backend audit** | 2026-12-04 | `../_handoff/backend-audit-20261204.md`: every backend domain traced from entry point to persistence; 16 register rows (BA-001 to BA-016); migrations, seeds, the database checks and the production build run on disposable copies | chapters 04, 06, 09, 10, 14 |
+| **The November research** | 2026-10-28 to 2026-11-20 | 15 Tier-A dossiers, 21 Tier-B profiles, the 187-row feature matrix, the benchmark pack of guest-page captures, the flow library, 56 sessions of implementation records | chapters 03, 05, 07, 11 |
+| **The system-and-sync pass** | 2026-12-05 | `../03-teardowns/_systems/README.md`: 17 platforms read at their public pages, nine homepages captured with REA 6.8.0 (re-verified in this sandbox, V-REA-008) | chapters 03, 05, 07, 08 |
+
+## 3. Evidence per competitor
+| Code | Vendor | November evidence | Added 2026-12-05 | Confidence for product facts | Confidence for guest-page speed |
+|---|---|---|---|---|---|
+| WEV | Wevitation | dossier A/B, 6 valid guest-page captures | home and price pages (S-WEV-006) | medium-high | medium-high |
+| ENV | Enviory | dossier A; 13 captures, provisional (D-031, Q-O09) | home and catalog (S-ENV-006) | medium-high for marketing facts | provisional |
+| INV | INVI.ID | dossier B, 6 captures | home, catalog, wedding section (S-INV-005) | medium-high | medium-high |
+| KAT | Katsudoto | dossier B, 6 captures | home (S-KAT-006) | medium | medium |
+| IVT | Invitato | dossier B, 4 captures | home unreadable (S-IVT-006) | medium (November only) | medium |
+| VID | Viding | dossier B, 6 captures | home and designs (S-VID-008), C-VID-001 | medium-high | medium-high |
+| IDI | Indoinvite | dossier C, no valid demo | home, prices, themes (S-IDI-009) | low-medium (claims) | not measured |
+| SMO | Satu Momen | dossier C, no valid demo | home, themes, prices (S-SMO-008), C-SMO-001 | low-medium (claims) | not measured |
+| PLO | PALEO | dossier C, app only | home (S-PLO-006), C-PLO-001 | low | not measured |
+| STM | Sitemu | dossier C | home and products (S-STM-011), C-STM-001 | low-medium (claims) | not measured |
+| PPO | Paperless Post | dossier C | home, features, design services (S-PPO-005), C-PPO-001 | low-medium (claims) | not measured |
+| RSV | RSVPify | dossier C; pages blocked | its robots.txt fact sheet only (S-RSV-007) | low-medium (one vendor document) | not measured |
+| JOY | Joy | dossier C | home and two product pages (S-JOY-004) | low-medium (claims) | not measured |
+| PTF | Partiful | dossier C | home (S-PTF-005), C-PTF-001 | low-medium (claims) | not measured |
+| BRN | Barunson | dossier B, 3 captures | — | medium | medium |
+| EVT | Evite | Tier-B profile (S-EVT-001) | home, upload-your-own and features pages (S-EVT-003), C-EVT-001 | low-medium (claims; the richest feature page of the set) | not measured |
+| PBW | Punchbowl | longlist entry only | home and two category pages (S-PBW-001), C-PBW-001 | low-medium (claims) | not measured |
+| LMA | Luma | none; added to the longlist on 2026-12-05 | home and pricing (S-LMA-001), C-LMA-001 | low-medium (claims) | not measured |
+| 21 Tier-B vendors | | one-page profiles; 13 substantive | — | low (claims) | not measured |
+
+Evite, Punchbowl and Luma are **system references**: they were read to understand how multi-niche platforms are organised. They have no curated column in the feature matrix, and none of the matrix's counts changed.
+
+## 4. Confidence per kind of conclusion
 | Conclusion | Confidence | Why |
 |---|---|---|
-| Our own product (features, defects, architecture) | high | code read at `2c94140`, identical product code at `64678cf`; runtime checks for QA-001, QA-005 (s08 + s09) and QA-003's 200 (s09); revalidated at `7a00a6d` with the shipped P0 separated (`../01-codebase-audit/revalidation-s10.md`). Re-read against the s25 code for chapters 04 and 06 ("State at s25"); every implementation since s11 is in IMPLEMENTATION-LOG E-012…E-053 with its own tests |
-| Guest-page performance comparison | medium (lab only) | Eligible captures, Lighthouse 12.8.2 mobile; TBT ≠ INP. C-INV-005 omits middleware and clerk-js and predates the s09 P0 changes. Our current page has been measured against our own older builds since s23r (RQ-OWN-02: one host, FCP / TTI / transfer, LCP not established). That is a separate population, so the competitor comparison still uses C-INV-005 |
-| "Typical Indonesian premium / DIY guest page" | medium | 4 of the top 8 measured unconditionally, 5 with the provisional Enviory themes (ADR-W1, D-031); unconditional tier aggregates: premium 20 themes / 4 vendors (high), signature 8 / 2 (medium), basic 3 / 1 (low); sensitivity premium 26 / 5 (high) |
-| Mass-market DIY leaders (IDI, PLO) guest pages | low | unmeasured |
-| Feature presence for level-C vendors | low-medium | vendor claims and structure-only observations |
-| Prices and packaging | high | public pages read on dated visits |
-| Market size, traffic, conversion | not established | no analytics access (ADR-O06); Tranco and install bands are coarse estimates |
-| Backend capacity (spike) | medium for relative comparison, low for absolute capacity | s09 matched rerun of three arms in two rounds with validity rules (`../08-backend-rust-plan/spike/`); 2-vCPU sandbox, load generator and Postgres on the same host, platform dev server measured idle; fake data; no middleware; s08 Next-only files are historical and not compared; see 09 and ADR-A1 |
+| What Invitesion's code does | high | read at the current tree, with the unit suite green and the audit's traces |
+| That a flagged or engine-side feature works in production | **not established** | built and tested in the sandbox only; no signed-in acceptance with a real identity provider (DA-01), no deployment |
+| Hidden categories do not appear in any public list | high for the 175 pages crawled in fixture mode | P-INV-011; signed-in screens were not crawled (LK-03 is from code) |
+| How competitors' systems are organised (subsystems, sync rules, process families) | medium | consistent across 17 vendors' own descriptions; nothing seen from inside an account |
+| How competitors cover many niches | medium-high | the taxonomies are public pages (OBSERVED) |
+| Competitor prices and packaging | high on the day read | public pages, dated; re-read before any pricing decision |
+| Guest-page speed against Indonesian competitors | medium, lab only | November captures; our own figures predate later work and are a separate population |
+| Marketing-homepage weight and third parties (2026-12-05) | low, single loads | not benchmarks; never pooled with guest-page captures |
+| Market size, traffic, conversion, revenue | **not established** | no analytics access; nothing is invented (ADR-O06) |
+| Mayar's behaviour | documentation only | every point its pages do not state is PENDING in `10-data-privacy-security-payments.md` §4 |
+| Backend capacity | medium for relative comparison, low for absolute numbers | the session-9 spike on one two-core host with fictional data |
 
-## 4. Exclusions honoured (`04-template-benchmarks/benchmark-exclusions.csv`, 26 rows)
-Wrappers (C-ENV-101…106, C-INV-101), closed-cover structure rows (incl. C-IVT-102/103), Indoinvite catalog pages (C-IDI-101…107), Viding Studio captures (C-VID-104…106: robots.txt answered 500 → disallow, D-022). `eligibility.py` enforces them for every aggregate; the feature-matrix builder and dossier digests use it.
+## 5. Limits and exclusions honoured
+- **Robots and access controls.** robots.txt is read before any page of an origin; a 403 or a challenge stops that origin and no other client is tried (D-030). RSVPify's pages and four Tier-B vendors remain unread for this reason.
+- **No accounts, no forms, no payments** at any competitor. Editors and dashboards are therefore unseen.
+- **No real customers.** Demo pages that show real people are not captured (D-008). On 2026-12-05 the read tool was changed to drop customers' result-page addresses at collection; four more addresses were removed by hand, and a second reading removed 42 further addresses (client-named theme previews and one possible customer event) before the commit (LK-40, D-078; one residual in the workspace's own snapshot history, LK-41).
+- **Benchmark exclusions** stay as listed in `../04-template-benchmarks/benchmark-exclusions.csv` (26 rows); the 2026-12-05 captures are marketing pages and enter no aggregate.
+- **Originality.** Structure and measurements are learned from competitors; no competitor markup, style, image, font, audio or copy enters the repository.
+- **Fictional data only** in every local run; credentials never enter a commit or a report.
 
-## 5. Assumptions (each with a revisit trigger)
-- Hosting is Vercel functions in `sin1` near the database (ADR-O06) → revisit when the owner states regions.
-- Prices observed on one date are current → revisit before any pricing decision (re-read the price pages).
-- Keyword-detected features are present when detected; absence is Unknown → per-vendor reading for new rows.
-- Vendor demos are placeholders only where verified (D-008, D-019, D-021).
+## 6. The November research gates (unchanged; summary)
+| Gate | Result |
+|---|---|
+| Tier-A dossiers | 15 of 15 |
+| Profile coverage (at least 12 Indonesian and 10 international substantive profiles) | met: 17 and 11 |
+| Strict demo coverage for the top Indonesian vendors | not met; qualified by availability by the owner (ADR-O10; RQ-DEMO-01) |
+| Tier-B profiles | 13 of 21 substantive; the rest exhausted or blocked (RQ-COMP-04) |
+| Public complaints per vendor | partial; blocked on tooling that returns no source addresses (RQ-COMP-05) |
+| Masterplan completion gate | passed as qualified on 2026-11-06 (ADR-O12) |
+| Our own guest page against our older builds | measured on one host: first paint and transfer established, largest paint not (RQ-OWN-02) |
 
-## 6. Research items: done in s10 and still open
-These were "addenda that do not block planning" until s10. They are required deliverables, so the open ones keep the masterplan's completion status open (`../_handoff/acceptance-matrix.md`).
+Research planning proceeded with lower confidence where a vendor has no safe public demo (ADR-W1). That limit still applies to every guest-page statement about IDI, SMO and PLO.
 
-| Item | State | Where / what would close it |
-|---|---|---|
-| `_flows/` normalized competitor flows | **done s10** | `../03-teardowns/_flows/` (observed / claimed / proposed) |
-| Tier-B one-pagers (21 vendors) | **partial**: 13 substantive since s12; Sonett partial since s23r (S-SNT-003); the rest exhausted or blocked by access controls | `../03-teardowns/tier-b-profiles.md` (RQ-COMP-04) |
-| Sample blueprints, tier classification, per-tier aggregates | **done s10** | `../04-template-benchmarks/benchmark-pack.md` |
-| Viding to six valid demos | **done s10** (C-VID-107…109) | Viding dossier §4 |
-| Sitemu dossier (rank 10) | **done s12** (v1, level C), after D-030 replaced D-026; Q-O08 keeps only a residual | Sitemu dossier (RQ-COMP-02 VERIFIED) |
-| Public complaints per dossier (§10) | **partial** (s14): themes for WEV, IDI, PLO, PTF from store listings (first-shown reviews only, low confidence); the other 11 dossiers name the source checked and why it was unreadable. **Blocked on tooling:** the search tool in s23r, s24 and s25 (one pilot each, recorded in the acceptance-matrix row) returns synthesized summaries with citation markers and no source URL, so nothing is citable | A search client that returns source URLs under an owner-approved identity, or owner-supplied thread URLs; then robots-checked reads through `profile-reads.py`. Trustpilot after Q-O08 (RQ-COMP-05) |
-| Protocol-v2 captures (360×800, 390×844, reduced motion) | **done** (s13–s15) for 21 competitor themes and our build; RQ-BENCH-05 VERIFIED in s26 with explicit limits (Invitato / Katsudoto not re-capturable, Enviory provisional, IDI / PLO / SMO without demos; in-app browsers, audio and field INP EXT). This row said "open" until s26 | `../04-template-benchmarks/benchmark-pack.md` §7; `../_handoff/research-closure-s26.md` §3.2 |
-| In-app browsers, audio playback, INP | **open** (external) | device lab or field data |
-| Our current guest page after P0 | **done s23r** (RQ-OWN-02 VERIFIED): three builds on one host, interleaved, 6 runs each; FCP, TTI and transfer established; LCP, TBT and score not | `../04-template-benchmarks/own-builds/own-build-comparison-s23r.md`; a new run only for a new question |
-| Placeholder demos for IDI / SMO / PLO / PPO / JOY | **external** | only if a vendor publishes one (ADR-W1 revisit trigger) |
-| Viding Studio generation | **external** | once `studio.viding.co` serves robots.txt with 2xx / 4xx |
+## 7. Assumptions, each with the event that reopens it
+| Assumption | Reopen when |
+|---|---|
+| Hosting is in Singapore beside the database (ADR-O06) | the owner states regions and plans |
+| A price read on one date is current | before any pricing decision: re-read the page |
+| A feature a vendor describes exists as described | an account-level review is ever authorised |
+| Mayar behaves as its public documentation says | the sandbox answers (Q-O14) |
+| The engine's sandbox results carry to a deployment | the first domain passes its cutover gate on staging (chapter 09 §4) |
+
+## 8. Open research items
+| Item | State |
+|---|---|
+| In-app browsers, audio playback and field responsiveness on real devices | external: needs a device lab or field data |
+| Guest-page captures for IDI, SMO, PLO | external: only if a vendor publishes a placeholder demo |
+| Enviory's guest-page evidence | provisional until the owner answers Q-O09 |
+| Complaint themes per vendor | blocked on tooling (RQ-COMP-05) |
+| A feature-matrix column for Evite, Punchbowl and Luma | not planned: they are system references; a column would need account-level evidence this research does not gather |
