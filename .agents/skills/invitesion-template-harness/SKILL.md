@@ -71,9 +71,9 @@ Precedence: `AGENTS.md` > this skill > third-party skills. Third-party design sk
 ```bash
 pnpm typecheck && pnpm test                     # rendered tests iterate legacy + every family automatically
 pnpm harness families && pnpm harness catalog   # B-030 family manifests; G-062 catalog manifests + art files
-bash invitation-research/_tools/ops/bootstrap-sandbox.sh tools   # Chrome for Testing, Lighthouse (background)
-bash invitation-research/_tools/ops/local-stack.sh up            # Postgres + snapshot build without middleware
-bash invitation-research/_tools/ops/local-stack.sh start         # background; :3100
+bash scripts/dev/bootstrap-sandbox.sh tools   # Chrome for Testing, Lighthouse (background)
+bash scripts/dev/local-stack.sh up            # Postgres + snapshot build without middleware
+bash scripts/dev/local-stack.sh start         # background; :3100
 (cd /vercel/share/work/app && npx tsx invitation-research/_tools/setup/seed-family-review.ts \
    --cover-url http://127.0.0.1:3100/review/cover.png --palettes)   # copy a fictional cover into $APP/public/review/
 source /vercel/share/work/tools/env.sh

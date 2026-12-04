@@ -8,7 +8,7 @@ Digital invitations for every kind of event: weddings, birthdays, family occasio
 
 ## Run it
 
-Needs Node.js 24 and pnpm 10.34.
+Needs Node.js 24 and pnpm 10.34.3. The version is pinned in `package.json`; `corepack enable` selects it.
 
 ```bash
 CI=true pnpm install --frozen-lockfile
@@ -22,7 +22,7 @@ pnpm typecheck && pnpm test         # 947 unit tests
 node scripts/check-docs-links.mjs   # the build guide resolves on its own
 ```
 
-Database, engine and browser checks run in a disposable copy through `bash scripts/ci/local.sh <job>`; see [acceptance gates](docs/build/acceptance-gates.md). On pnpm 12 the install stops on unapproved dependency build scripts; use 10.34 until the version is pinned ([build step A.2](docs/build/phases.md)).
+Database, engine and browser checks run in a disposable copy through `bash scripts/ci/local.sh <job>`; see [acceptance gates](docs/build/acceptance-gates.md). The two dependency build scripts that may run at install are named in `pnpm-workspace.yaml` ([build step A.2](docs/build/phases.md)).
 
 ## How it is built
 

@@ -3188,6 +3188,1904 @@
      }
     }
    ]
+  },
+  {
+   "id": "F-SIT-01",
+   "platform": "sitemu",
+   "actor": "host (visitor)",
+   "flow": "host setup",
+   "tracedAt": "2026-12-04T22:18:37.105Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "no \"start creating\" control",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "id"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/auth/me",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "analytics.google.com",
+       "type": "Fetch",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/product",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-digital-gratis",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-custom",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/blog",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/faq",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/login",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Font": 1,
+      "Image": 7,
+      "Stylesheet": 3,
+      "Script": 21,
+      "Fetch": 10,
+      "XHR": 1,
+      "Other": 1
+     },
+     "thirdParties": [
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "hotjar.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 1207
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_ad6eaab3fc0704e7…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "press a control (catalog)",
+     "screen": {
+      "path": "/product",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "id"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/product",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/auth/me",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-digital-gratis",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-custom",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/blog",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/faq",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/product/:slug",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/login",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Font": 1,
+      "Image": 14,
+      "Stylesheet": 3,
+      "Script": 22,
+      "XHR": 1,
+      "Fetch": 13
+     },
+     "thirdParties": [
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "hotjar.com"
+     ],
+     "forms": [],
+     "looseFields": [
+      "?:select-one"
+     ],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 595
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_a3101fa0b4a770b2…"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "host (visitor)",
+     "action": "look for \"start creating\"",
+     "result": {
+      "found": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-PAL-01",
+   "platform": "paleo",
+   "actor": "host (visitor)",
+   "flow": "host setup",
+   "tracedAt": "2026-12-04T22:18:53.666Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "no \"catalog\" control",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": ""
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "www.google-analytics.com",
+       "type": "Fetch",
+       "status": 204
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Stylesheet": 8,
+      "Script": 13,
+      "Image": 12,
+      "Font": 3,
+      "Other": 1,
+      "Fetch": 1
+     },
+     "thirdParties": [
+      "google-analytics.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "unsplash.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 271
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_938cf7b8430f644a…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "look for \"catalog\"",
+     "result": {
+      "found": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-WEV-01",
+   "platform": "wevitation",
+   "actor": "host (visitor)",
+   "flow": "host setup",
+   "tracedAt": "2026-12-04T22:19:02.513Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "sign-in wall",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "analytics.google.com",
+       "type": "Fetch",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Other": 3,
+      "Image": 15,
+      "Stylesheet": 7,
+      "Script": 11,
+      "Manifest": 1,
+      "Font": 2,
+      "Fetch": 1,
+      "Ping": 1,
+      "XHR": 1
+     },
+     "thirdParties": [
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 908
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_4fa240072c40e9ea…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "press a control (catalog)",
+     "screen": {
+      "path": "/login",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/login",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Other": 3,
+      "Stylesheet": 3,
+      "Image": 3,
+      "Script": 6,
+      "Manifest": 1,
+      "Font": 3,
+      "XHR": 1
+     },
+     "thirdParties": [
+      "cloudflareinsights.com",
+      "googletagmanager.com"
+     ],
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": [
+        "email:email",
+        "password:password"
+       ]
+      },
+      {
+       "method": "post",
+       "action": "/login/:slug",
+       "fields": [
+        "_token:hidden",
+        "access_code:text"
+       ]
+      },
+      {
+       "method": "post",
+       "action": "/logout",
+       "fields": [
+        "_token:hidden"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": true,
+      "domNodes": 106
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_75bbf773363f2fa9…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-EVT-02",
+   "platform": "evite",
+   "actor": "host (visitor)",
+   "flow": "payment and activation",
+   "tracedAt": "2026-12-04T22:19:15.723Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "end of plan",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "ad.doubleclick.net",
+       "type": "Fetch",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/metrics/ag/g/c",
+       "params": [
+        "_eu",
+        "_gsid",
+        "_p",
+        "_s",
+        "_uip",
+        "cid",
+        "dl",
+        "dma"
+       ],
+       "type": "Fetch",
+       "status": 204,
+       "mime": "text/plain"
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "app.humblytics.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "pixel.quantserve.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "bat.bing.com",
+       "type": "XHR",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      }
+     ],
+     "requestCounts": {
+      "Document": 2,
+      "Script": 77,
+      "Stylesheet": 4,
+      "Font": 7,
+      "Image": 44,
+      "Ping": 2,
+      "Fetch": 9,
+      "Other": 1,
+      "XHR": 10
+     },
+     "thirdParties": [
+      "agkn.com",
+      "bing.com",
+      "cloudflare.com",
+      "cloudflareinsights.com",
+      "cloudfront.net",
+      "doubleclick.net",
+      "evitecdn.com",
+      "facebook.net",
+      "google.com",
+      "hotjar.com",
+      "humblytics.com",
+      "nr-data.net",
+      "pinimg.com",
+      "pinterest.com",
+      "privacy-center.org",
+      "quantcount.com",
+      "quantserve.com",
+      "website-files.com",
+      "wslqob32asi.com"
+     ],
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": []
+      },
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": [
+        "City:text"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 939
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_4c510338c71a3805…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "press a control (pricing)",
+     "screen": {
+      "path": "/pro",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/pro",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/metrics/ag/g/c",
+       "params": [
+        "_eu",
+        "_gsid",
+        "_p",
+        "_s",
+        "_uip",
+        "cid",
+        "dl",
+        "dma"
+       ],
+       "type": "Fetch",
+       "status": 204,
+       "mime": "text/plain"
+      },
+      {
+       "method": "POST",
+       "host": "app.humblytics.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "pixel.quantserve.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "bat.bing.com",
+       "type": "XHR",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "bam.nr-data.net",
+       "type": "XHR",
+       "status": 200
+      }
+     ],
+     "requestCounts": {
+      "Document": 2,
+      "Font": 8,
+      "Script": 76,
+      "Stylesheet": 3,
+      "Image": 13,
+      "Ping": 1,
+      "Fetch": 7,
+      "XHR": 10,
+      "Other": 1
+     },
+     "thirdParties": [
+      "agkn.com",
+      "bing.com",
+      "cloudflareinsights.com",
+      "cloudfront.net",
+      "doubleclick.net",
+      "evitecdn.com",
+      "facebook.net",
+      "google.com",
+      "hotjar.com",
+      "humblytics.com",
+      "nr-data.net",
+      "pinimg.com",
+      "pinterest.com",
+      "privacy-center.org",
+      "quantcount.com",
+      "quantserve.com",
+      "website-files.com",
+      "wslqob32asi.com"
+     ],
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": []
+      },
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": [
+        "City:text"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 427
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_e0893f7642aa9c04…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-RSV-02",
+   "platform": "rsvpify",
+   "actor": "host (visitor)",
+   "flow": "payment and activation",
+   "tracedAt": "2026-12-04T22:19:32.794Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "no \"pricing\" control",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en-us"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 403,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/:slug/h/g/fo/:id",
+       "type": "XHR",
+       "status": 200,
+       "mime": "text/plain"
+      }
+     ],
+     "requestCounts": {
+      "Document": 2,
+      "Script": 2,
+      "Image": 1,
+      "XHR": 1,
+      "Other": 1
+     },
+     "thirdParties": [
+      "cloudflare.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": 403,
+      "signInWall": false,
+      "domNodes": 47
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_eca02e482a932f15…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "look for \"pricing\"",
+     "result": {
+      "found": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-PPO-02",
+   "platform": "paperlesspost",
+   "actor": "host (visitor)",
+   "flow": "payment and activation",
+   "tracedAt": "2026-12-04T22:19:39.290Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "end of plan",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "sessions.bugsnag.com",
+       "type": "XHR",
+       "status": 202
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/flyer/api/graphql",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "bodyFields": [
+        "operationName",
+        "variables",
+        "query"
+       ],
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "trk.ppassets.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/v1/experiments",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "[]",
+        "feature_id",
+        "feature_slug",
+        "user_type",
+        "percentage",
+        "is_edge",
+        "variants"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "trk.ppassets.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "ad.doubleclick.net",
+       "type": "Fetch",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "analytics.google.com",
+       "type": "Fetch",
+       "status": 204
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "iteratehq.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "content.hotjar.io",
+       "type": "XHR",
+       "status": 200
+      }
+     ],
+     "requestCounts": {
+      "Document": 2,
+      "Stylesheet": 7,
+      "Script": 66,
+      "Image": 92,
+      "Font": 4,
+      "Media": 6,
+      "XHR": 10,
+      "Fetch": 23,
+      "Other": 6
+     },
+     "thirdParties": [
+      "bugsnag.com",
+      "builder.io",
+      "cnstrc.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googletagmanager.com",
+      "hotjar.com",
+      "hotjar.io",
+      "iteratehq.com",
+      "pinimg.com",
+      "pinterest.com",
+      "ppassets.com"
+     ],
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": []
+      }
+     ],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 3733
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_36417560008cf090…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "press a control (pricing)",
+     "screen": {
+      "path": "/pricing",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/pricing",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "sessions.bugsnag.com",
+       "type": "XHR",
+       "status": 202
+      },
+      {
+       "method": "GET",
+       "host": "cdn.builder.io",
+       "type": "Fetch",
+       "status": 404
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/flyer/api/graphql",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "bodyFields": [
+        "operationName",
+        "variables",
+        "query"
+       ],
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "trk.ppassets.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/v1/experiments",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "[]",
+        "feature_id",
+        "feature_slug",
+        "user_type",
+        "percentage",
+        "is_edge",
+        "variants"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "ct.pinterest.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "content.hotjar.io",
+       "type": "XHR",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "iteratehq.com",
+       "type": "Fetch",
+       "status": 200
+      }
+     ],
+     "requestCounts": {
+      "Document": 2,
+      "Stylesheet": 7,
+      "Script": 80,
+      "Image": 41,
+      "Font": 5,
+      "Media": 3,
+      "XHR": 9,
+      "Fetch": 8,
+      "Other": 6
+     },
+     "thirdParties": [
+      "bugsnag.com",
+      "builder.io",
+      "cnstrc.com",
+      "facebook.net",
+      "google.com",
+      "googletagmanager.com",
+      "hotjar.com",
+      "hotjar.io",
+      "iteratehq.com",
+      "pinimg.com",
+      "pinterest.com",
+      "ppassets.com"
+     ],
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": []
+      }
+     ],
+     "looseFields": [
+      "?:number"
+     ],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 2641
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_c48fd4fb2b2c1d99…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-VID-02",
+   "platform": "viding",
+   "actor": "host (visitor)",
+   "flow": "payment and activation",
+   "tracedAt": "2026-12-04T22:19:57.423Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "no \"pricing\" control",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/session-auth-check",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "status",
+        "redirect_url"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/:slug/:slug",
+       "type": "XHR",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "code",
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/id/categories",
+       "params": [
+        "locale"
+       ],
+       "type": "XHR",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/id/features",
+       "params": [
+        "locale"
+       ],
+       "type": "XHR",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/id/products",
+       "params": [
+        "locale"
+       ],
+       "type": "XHR",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/faqs",
+       "params": [
+        "category",
+        "locale",
+        "region"
+       ],
+       "type": "XHR",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "success",
+        "message",
+        "data",
+        "meta"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/live-streaming",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/buku-tamu-digital",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-digital",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/blog",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "POST",
+       "host": "cloudflareinsights.com",
+       "type": "XHR",
+       "status": null
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/utils/region",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "status",
+        "continent",
+        "continentCode",
+        "country",
+        "countryCode",
+        "region",
+        "regionName",
+        "city",
+        "zip",
+        "lat",
+        "lon",
+        "timezone",
+        "offset",
+        "currency"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/template-design",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/co-planner",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Other": 1,
+      "Image": 15,
+      "Script": 21,
+      "Font": 2,
+      "Fetch": 17,
+      "XHR": 7
+     },
+     "thirdParties": [
+      "cloudflareinsights.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": null,
+      "signInWall": false,
+      "domNodes": 1731
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_4339ac5e1b5033fe…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "look for \"pricing\"",
+     "result": {
+      "found": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-STM-02",
+   "platform": "satumomen",
+   "actor": "host (visitor)",
+   "flow": "payment and activation",
+   "tracedAt": "2026-12-04T22:20:03.862Z",
+   "robots": "robots.txt 403: no rules",
+   "stoppedBy": "no \"pricing\" control",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "en-us"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 403,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/:slug/h/g/fo/:id",
+       "type": "XHR",
+       "status": 200,
+       "mime": "text/plain"
+      }
+     ],
+     "requestCounts": {
+      "Document": 2,
+      "Script": 2,
+      "Image": 1,
+      "XHR": 1,
+      "Other": 1
+     },
+     "thirdParties": [
+      "cloudflare.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": 403,
+      "signInWall": false,
+      "domNodes": 47
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_b74ecb0016484992…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "look for \"pricing\"",
+     "result": {
+      "found": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-SIT-02",
+   "platform": "sitemu",
+   "actor": "host (visitor)",
+   "flow": "payment and activation",
+   "tracedAt": "2026-12-04T22:39:11.765Z",
+   "robots": "robots.txt 200",
+   "stoppedBy": "no \"pricing\" control",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host (visitor)",
+     "action": "open /",
+     "screen": {
+      "path": "/",
+      "title": "(not kept: competitor copy)",
+      "heading": "(not kept: competitor copy)",
+      "lang": "id"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/",
+       "type": "Document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "host": "(first-party)",
+       "path": "/cdn-cgi/rum",
+       "type": "XHR",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/api/auth/me",
+       "type": "Fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "POST",
+       "host": "analytics.google.com",
+       "type": "Fetch",
+       "status": 204
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "POST",
+       "host": "www.google.com",
+       "type": "Fetch",
+       "status": 200
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/product",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-digital-gratis",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/undangan-custom",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/blog",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/faq",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      },
+      {
+       "method": "GET",
+       "host": "(first-party)",
+       "path": "/login",
+       "params": [
+        "_rsc"
+       ],
+       "type": "Fetch",
+       "status": 200,
+       "mime": "text/x-component"
+      }
+     ],
+     "requestCounts": {
+      "Document": 1,
+      "Font": 1,
+      "Image": 7,
+      "Stylesheet": 3,
+      "Script": 21,
+      "XHR": 1,
+      "Fetch": 10
+     },
+     "thirdParties": [
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "hotjar.com"
+     ],
+     "forms": [],
+     "looseFields": [],
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 1208
+     },
+     "rea": {
+      "exit": 0,
+      "evidence": "ev_14adcde6127ed685…"
+     }
+    },
+    {
+     "n": 2,
+     "actor": "host (visitor)",
+     "action": "look for \"pricing\"",
+     "result": {
+      "found": false
+     }
+    }
+   ]
   }
  ]
 }

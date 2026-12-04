@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # phases.md — the one build sequence, Phases A to F, step by step
 > WHAT: The single authoritative order of work from a clean clone to production. For every step: what to do, prerequisites, the files or services to change, the command or scenario that verifies it, the expected result, the exit condition and the rollback.
-> STATUS: MAINTAINED. A.1 and A.3 are done; A.2 waits for the owner (Q-O12); A.4 and A.5 are open. Phases B to F are specified and not started. Step ids are stable: a new step gets a new id, an old id is never reused.
+> STATUS: MAINTAINED. A.1, A.2, A.3 and A.6 are done. A.4 is done for the Rust toolchain and the engine's suite; job `rust` fails at its `content end to end` step (AUD-25) and job `product-gates` fails its first byte budget (AUD-26), so A.5, Phase A's gate, is open. Phases B to F are specified and not started. Step ids are stable: a new step gets a new id, an old id is never reused.
 > OWNER: Architect; the owner decides every line marked OWNER
 > DEPS: README.md, verification-register.md, acceptance-gates.md, contracts.md, open-questions.md, leak-register.md, decisions.md, competitor-workflows.md, production-runbook.md
 > GREP: phase a, phase b, phase c, phase d, phase e, phase f, build sequence, A.2, A.3, B.1, C0, M1, E.1, F.9, exit, rollback, prerequisites
@@ -16,7 +16,7 @@
 ## The sequence at a glance
 | Phase | Name | Closes | Owner or provider dependency | Gate |
 |---|---|---|---|---|
-| **A** | Baseline | BA-001, BA-002, BA-004, BA-005, BA-010 | Q-O12 | the release jobs exit 0 on one recorded tree |
+| **A** | Baseline | BA-001, BA-002, BA-004, BA-005, BA-010 | none open (Q-O12 closed) | the release jobs exit 0 on one recorded tree |
 | **B** | Leaks and the occasion registry | LK-01 to LK-07, LK-14, LK-20, LK-21, LK-30 | Q-O13, Q-O16 | the leak sweep is 0 in every class and runs as a release check |
 | **C** | Engine cutover | LK-22, LK-32 | Q-O15, Q-O17 | production refuses the TypeScript writer for five domains |
 | **D** | Mayar QRIS | B-039, LK-23, LK-33 | Q-O14 (PROVIDER) | every sandbox scenario recorded as passed |
@@ -27,21 +27,22 @@
 
 ## Phase A — Baseline
 **Goal:** the same green checks everywhere, on one tree, so every later gate means something.
-**Already true (verified 2026-12-05, `verification-register.md`):** clean install exit 0 on pnpm 10.34.3; `pnpm typecheck` exit 0; `pnpm test` 947 of 947; job `database` PASS; the preview serves the checkout in fixture mode.
+**Already true (verified 2026-12-05, `verification-register.md`):** clean install exit 0 on the pinned pnpm 10.34.3; `pnpm typecheck` exit 0; `pnpm test` 947 of 947; jobs `app` (production build included) and `database` PASS on tree `4d4bc2f` in a copy without `invitation-research/`; the preview serves the checkout in fixture mode.
 
 ### A.1 Administrator catch-all checks the role — DONE (BA-001, BA-002)
 - **Evidence:** `app/(admin)/admin/[entry]/(console)/[...missing]/page.tsx` calls `assertAuthorizedAdmin(await getUser())` before `notFound()`; unit suite 947 of 947 (AUD-01, AUD-03).
 
-### A.2 Package-manager policy — OWNER (Q-O12), BA-004
-- **Why:** `package.json` has no `packageManager` field and no build-script policy. The install result depends on which pnpm the machine happens to have: exit 0 with a warning on 10.34.3, exit 1 (`ERR_PNPM_IGNORED_BUILDS`) on 12.x.
-- **Recommended default:** pin the version the README names and that passed here.
-- **Prerequisites:** the owner's answer, or the owner's acceptance of the default.
+### A.2 Package-manager policy — DONE 2026-12-05 (Q-O12 closed, D-084), BA-004
+- **Why:** `package.json` had no `packageManager` field and no build-script policy. The install result depended on which pnpm the machine happened to have: exit 0 with a warning on 10.34.3, exit 1 (`ERR_PNPM_IGNORED_BUILDS`) on 12.x.
+- **Decision:** the owner delegated the choice. pnpm is pinned at 10.34.3, the version the README named and that passed here.
+- **Build scripts that may run:** `@tailwindcss/oxide` and `esbuild`, the only packages in the lockfile that declare one. Each is a postinstall step that places a native binary. Neither was required on this platform: typecheck and the unit suite passed in the first session with both ignored. They are allowed so the install is quiet on 10.x and does not stop on a stricter pnpm.
 - **Files:** `package.json` (add `"packageManager": "pnpm@10.34.3"`); a new tracked `pnpm-workspace.yaml` (or the `pnpm` block of `package.json`) with `onlyBuiltDependencies: ["@tailwindcss/oxide", "esbuild"]`, the two packages whose build scripts pnpm reported as ignored; `README.md` install note.
 - **Verify:** in a fresh clone, `corepack enable && CI=true pnpm install --frozen-lockfile && pnpm -v`.
 - **Expected:** exit 0; no "Ignored build scripts" box; `pnpm -v` prints the pinned version on a machine whose default pnpm differs.
-- **Exit:** the same command exits 0 in the workspace and in a disposable copy.
+- **Result:** in a new copy with no `node_modules` (tree `4d4bc2f`): `CI=true pnpm install --frozen-lockfile` exit 0 in 10 s on pnpm 10.34.3; postinstall ran for `@tailwindcss/oxide` and for three `esbuild` versions; no "Ignored build scripts" box; then `pnpm typecheck` exit 0 and `pnpm test` 947 of 947.
+- **Not verified:** a machine whose default pnpm differs (the sandbox's is already 10.34.3), and the hosting platform's own build.
 - **Rollback:** revert the commit. No schema or data is touched.
-- **Sandbox note:** the hosting sandbox leaves its own untracked `pnpm-workspace.yaml` at the root (ignored locally through `.git/info/exclude`). A tracked file replaces it; do not commit the sandbox's.
+- **Sandbox note:** the hosting sandbox's scaffold carries its own `pnpm-workspace.yaml` (`pmOnFail: ignore` and a release-age exclusion for `next`). The tracked file replaces it. If the sandbox puts its file back, restore the tracked one with `git checkout -- pnpm-workspace.yaml`.
 
 ### A.3 The workspace database check loads outside a Next.js build — DONE 2026-12-05 (BA-005)
 - **Root cause found:** `scripts/verify-workspaces.ts` loads real dashboard pages; those pages now import `components/brand/wordmark.tsx`, which calls `next/font/google` at module scope. Outside the Next.js compiler that export is not a function, so the script died at import (`Manrope is not a function`) and stopped the `database` job.
@@ -51,12 +52,13 @@
 - **Rollback:** revert the commit; the job fails at the same line again.
 - **Follow-up for whoever adds a page-loading check:** stub `next/font/*` from the same helper.
 
-### A.4 Rust toolchain and browser tools; run jobs `rust` and `product-gates` — OPEN (BA-010)
+### A.4 Rust toolchain and browser tools; run jobs `rust` and `product-gates` — PARTLY DONE 2026-12-05 (BA-010)
 - **Prerequisites:** Postgres 16 on `127.0.0.1:5433`; rustup under `$WORK/rust` with the toolchain `services/api/Cargo.toml` names (`rust-version = "1.99"`; no `rust-toolchain` file is tracked, so the version is not pinned for a fresh machine); Chrome for Testing and Lighthouse 12.8.2.
 - **Files:** none expected. If the toolchain needs pinning, add `services/api/rust-toolchain.toml`.
 - **Verify:** `bash scripts/ci/local.sh rust product-gates`.
 - **Expected:** both jobs print `PASS`; the Rust job builds with `SQLX_OFFLINE=true` from the committed query metadata and runs the engine's tests (146 `#[test]` functions counted in the tree) against a database migrated by drizzle-kit.
-- **State today:** browser tools restored and working in the sandbox; **the Rust toolchain was not installed, so neither job has run on this tree** (AUD-06).
+- **State today (tree `4d4bc2f`, copy without the research folder):** Rust 1.100.1 with rustfmt and clippy is installed under `$WORK/rust`; stable satisfies the 1.99 that `Cargo.toml` names, so no pin was added. Job `rust` passed toolchain, format, lints (`-D warnings`), the engine's suite (146 of 146) and the contract artifacts. Eight end-to-end steps passed; **`content end to end` fails** (23 of 104 assertions, the same through both writers: AUD-25) and stops the job before its last seven steps. Job `product-gates` passed nine steps, then **failed `product bytes: wedding`**: the shell weighs 899.5 KiB decoded against a budget of 640 (AUD-26), and eight steps behind it did not run (`verification-register.md` §2). A cold dependency build takes about three minutes on the sandbox's two cores.
+- **Memory:** stop the dev server before a job that builds. The sandbox has 4 GB and the production build does not fit beside it.
 - **Watch:** the bootstrap fetched Chrome for Testing build 159; earlier gate results were recorded on build 156. Record the browser build with every `product-gates` result, or pin it, so a metric change is not mistaken for a product change.
 - **Rollback:** nothing to roll back; tooling only.
 
@@ -64,13 +66,16 @@
 - **Prerequisites:** A.2 decided, A.3, A.4.
 - **Verify:** `bash scripts/ci/local.sh all`, then `git rev-parse 'HEAD^{tree}'`.
 - **Expected:** every job `PASS`; the tree id written into `verification-register.md` §2 next to the five results.
+- **State today:** on tree `4d4bc2f` the install, `app`, `database` and `rust` up to its contract check pass. Failing on that tree: `rust` at `content end to end` (AUD-25) and `product-gates` at `product bytes: wedding` (AUD-26). No result yet: the seven `rust` steps and the eight gate steps behind them.
+- **Next:** AUD-25 is explained at code level: the content check predates the design lock (ADR-O16). Make `scripts/verify-content-api.ts` assert the locked behaviour, then re-run `rust` so its last seven steps run. Once the engine binary is built the step reproduces in about ten seconds, by running `scripts/ci/rust.sh` with only its `migrate`, `toolchain`, `api binary` and `content end to end` steps against a scratch database. AUD-26 still needs its cause: which change put the shell over its byte budget.
 - **Exit:** this is Phase A's gate.
 
-### A.6 Documentation and release checks no longer depend on `invitation-research/` — OPEN (new 2026-12-05)
-- **Why:** the owner removes that folder by hand. The build guide now lives here, but four job scripts and several tests still read files inside it (`verification-register.md` §4 lists each caller).
-- **Do:** move what the product jobs need to permanent homes (`tools/research/` for tooling, `scripts/` for seeds and fixtures); retire the `research` job with the folder; update the callers.
-- **Verify:** in a disposable copy without the folder: `pnpm typecheck && pnpm test && node scripts/check-docs-links.mjs`, then the product jobs.
+### A.6 Documentation and release checks no longer depend on `invitation-research/` — DONE 2026-12-05 (D-085)
+- **Why:** the owner removes that folder by hand. The build guide lives here; four job scripts and several tests used to read files inside the folder (`verification-register.md` §4 lists each caller and where its file lives now).
+- **Done:** seeds and the leak sweep moved to `scripts/`, the Postgres and tool bootstrap to `scripts/dev/`, the tracer, its evidence export and the REA smoke to `tools/research/`; the `research` job and the frozen s26 Rust experiment run only while the folder exists; callers and the guide updated (D-085). The originals inside the folder are untouched.
+- **Verify:** `CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh <job>` makes the disposable copy without the folder. Run `app`, `database`, `rust`, `product-gates`, and `node scripts/check-docs-links.mjs` inside the copy.
 - **Expected:** all exit 0 with the folder absent.
+- **Result:** without the folder, the clean install, typecheck, 947 unit tests, both manifest checks, the production build, the docs link check, job `database`, and job `rust` up to and including eight end-to-end steps pass. Job `rust` then fails at `content end to end`, and fails the same way with the folder present, so that failure is not this step's (AUD-25). The removal verdict is in `verification-register.md` §4.
 - **Exit:** the owner can delete the folder with no red check.
 
 ---

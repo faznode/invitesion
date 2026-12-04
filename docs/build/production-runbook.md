@@ -32,7 +32,7 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 ## 2. Fixture and database verification
 ```bash
 pnpm typecheck && pnpm test                         # 947 tests, 0 failing
-bash invitation-research/_tools/ops/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433 (moves to tools/ in step A.6)
+bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433 (moves to tools/ in step A.6)
 bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
 bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
 bash scripts/ci/local.sh rust product-gates         # needs rustup and the browser tools (step A.4)

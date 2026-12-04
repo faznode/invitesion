@@ -51,7 +51,7 @@
 ## C. Questions from the 2026-12-04 backend audit (only the owner can answer)
 | ID | Question | Why it is needed | Blocks |
 |---|---|---|---|
-| Q-O12 | Which pnpm version does the repository pin, and which dependency build scripts may run at install (`@tailwindcss/oxide`, `esbuild`)? | On pnpm 12 the documented install exits 1 because no policy is recorded (BA-004) | Phase A, step A.2 (was L1.2). Recommended: the version the README names |
+| Q-O12 | Which pnpm version does the repository pin, and which dependency build scripts may run at install (`@tailwindcss/oxide`, `esbuild`)? | On pnpm 12 the documented install exits 1 because no policy is recorded (BA-004) | **Closed 2026-12-05 (D-084):** the owner delegated the choice. pnpm 10.34.3 is pinned; build scripts run for those two packages only (step A.2) |
 | Q-O13 | While Mayar QRIS is the only live rail, how are visitors outside the Indonesian locale quoted and charged: IDR for everyone, or no checkout outside IDR? | Today they are quoted USD and sent to the deferred Stripe rail (BA-011, LK-21) | Phase B, step B.8 (was L2, L4). Recommended: rupiah for everyone |
 | Q-O14 | A Mayar sandbox account and API keys for the builder, and Mayar's answers to the points its public pages leave open (masterplan 10 §4, every PENDING) | The adapter cannot be accepted against documentation alone (D-074) | Phase D (was L4) |
 | Q-O15 | Where do the engine and the jobs runner run, and are receipts part of launch day or issued afterwards? | Only the runner issues receipts, makes image variants and purges, and it is scheduled nowhere (BA-012, LK-22) | Phase C, step C0 (was L5). Recommended: beside the database; receipts on |

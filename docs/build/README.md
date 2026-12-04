@@ -11,10 +11,10 @@ Invitesion is one Next.js application on PostgreSQL with a Rust domain engine be
 
 | Fact | State | Evidence |
 |---|---|---|
-| Checkpoint | `develop` at `7f7dbec`, tree `70bddf6`; the workspace root is the real checkout and tracks `origin/develop` | `verification-register.md` AUD-01, AUD-02 |
-| Types and unit suite | `pnpm typecheck` exit 0; `pnpm test` 947 of 947 | AUD-03 |
+| Checkpoint | remote `develop` at `7f7dbec`, tree `70bddf6`. Local `develop` is ahead of it and not pushed. The hosting platform owns `.git` at the workspace root, so the history is kept outside it and handed over as a verified bundle (D-086) | `verification-register.md` AUD-01, AUD-02, AUD-23 |
+| Install, types, unit suite, build | pnpm pinned at 10.34.3; clean install exit 0; `pnpm typecheck` exit 0; `pnpm test` 947 of 947; production build ok (job `app` PASS on tree `4d4bc2f`, in a copy without `invitation-research/`) | AUD-03, AUD-04, `verification-register.md` §2 |
 | Database | 35 tables, 32 migrations; job `database` PASS (migrate from empty, no drift, 15 checks) | AUD-05, AUD-17 |
-| Engine | 23 routes, six domain writers behind `BACKEND_<DOMAIN>` flags, default `next`; **not deployed; its suite has not run on this tree** | AUD-06, AUD-16 |
+| Engine | 23 routes, six domain writers behind `BACKEND_<DOMAIN>` flags, default `next`; **not deployed**. On tree `4d4bc2f` its format, lint and contract checks pass and its suite passes 146 of 146; job `rust` then **fails at its `content end to end` step** | AUD-06, AUD-16, AUD-25 |
 | Payment | manual QRIS confirmation works in fixture; **no Mayar code exists** | AUD-11 |
 | Accounts | no signed-in flow has run against a real account | `leak-register.md`, DA-01 |
 
@@ -23,7 +23,7 @@ Detail, per step, with prerequisites, files, verification, exit and rollback: **
 
 | Phase | Name | State | Next action |
 |---|---|---|---|
-| **A** | Baseline | A.1 and A.3 done; A.2 waits for the owner; A.4, A.5, A.6 open | A.4: install the Rust toolchain, run jobs `rust` and `product-gates` |
+| **A** | Baseline | A.1, A.2, A.3, A.6 done; A.4 partly; A.5 open | Explain and fix the two red steps: `content end to end` in job `rust` (AUD-25) and the first byte budget in `product-gates` (AUD-26); then run both jobs to the end on one tree |
 | **B** | Leaks and the occasion registry | specified | B.1, the registry, beside the old lists |
 | **C** | Engine cutover | specified; proposal D-081 waits for Q-O17 | C0 after Phase A and Q-O15 |
 | **D** | Mayar QRIS | specified; needs sandbox keys (Q-O14) | M1 once keys exist |

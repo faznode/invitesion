@@ -4,8 +4,8 @@
 # alone, keep its contract artifacts current, and serve its slices end to end through the Next.js call sites: views
 # (R-02), RSVP (R-03) and wishes (R-04), with host idempotency keys bound to their owner (s29, D-046); the jobs binary
 # carries B-031's purge, dry run and retention sweep across both languages, and delivers B-039's entitlement outbox after
-# settlement through both writers, issuing G-050's receipts. The s26 feasibility experiment is frozen research and only
-# has to keep passing.
+# settlement through both writers, issuing G-050's receipts. The s26 feasibility experiment is frozen research inside the
+# research archive: it only has to keep passing, and only while that folder exists (A.6).
 #   POSTGRES_URL=postgres://…/scratch bash scripts/ci/rust.sh        # locally: bash scripts/ci/local.sh rust
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -229,4 +229,8 @@ if [ -f "$SERVICE/Cargo.toml" ]; then
   step "receipts end to end (G-050, outbox delivery, gapless numbers, owner reads)" receipts_end_to_end
   step "coupons end to end (G-053, discounted orders through both writers)" coupons_end_to_end
 fi
-step "test ($EXPERIMENT)" cargo test --manifest-path "$EXPERIMENT/Cargo.toml" --locked
+if [ -f "$EXPERIMENT/Cargo.toml" ]; then
+  step "test ($EXPERIMENT)" cargo test --manifest-path "$EXPERIMENT/Cargo.toml" --locked
+else
+  echo "ci: research archive absent; the frozen s26 experiment is skipped (A.6)"
+fi
