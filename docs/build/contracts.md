@@ -74,6 +74,8 @@ Frozen for that work; a change needs a note here first.
 5. **A theme may style a module; it may not add one.** The module table per profile is in `reference/08-template-system-and-harness.md` §4.
 6. **Religious quotations:** an unavailable or unapproved quotation is omitted, never replaced (`lib/invitation/religious-text.ts`, ADR-O17).
 7. **Hidden occasions** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`) receive no new theme, page or theme choice. Issued links and stored records keep rendering.
+8. **Every route pays for what the root imports.** Whatever `app/layout.tsx`, `app/not-found.tsx` and `app/global-error.tsx` import is sent with every page, the guest page included: their stylesheets and scripts are linked on every route, and the not-found screen's markup is serialized into every document. The guest page's budgets are fixed in `tools/template-harness/policy.ts` (shell 640 KiB, a family's design 80 KiB, a page 720 KiB decoded and 320 KiB as served) and are not relaxed for a design. So the three root files import nothing from `components/site/`, `components/worlds/` or the dashboards, and a font is preloaded only on the routes that draw it.
+   *Known breach (AUD-26, step A.7, Q-O19):* today `app/not-found.tsx` renders the site's shell, which costs every guest page 192.7 KiB of styles, 59.9 KiB of scripts and about 14 KiB of markup, and the root layout preloads the site's display font (26.6 KiB) on guest pages that never draw it. Measured on tree `4ca3ac8`; the remedy was measured in a scratch copy (`verification-register.md` §2).
 
 ## 6. The public guest surface
 | Route | What it serves | Gate |
@@ -87,15 +89,32 @@ Frozen for that work; a change needs a note here first.
 ## 7. Payment contract: Mayar QRIS (PROPOSED design; nothing built, nothing called)
 Decision ADR-O14 makes Mayar the launch rail. No Mayar code exists in `app/`, `lib/`, `services/` or `.env.example` (verified 2026-12-05). Design detail and every PENDING point: `reference/10-data-privacy-security-payments.md` §4. Build steps M1–M9: `phases.md` Phase D.
 
-| Moment | Contract |
-|---|---|
-| Order | The server computes the price (`lib/pricing.ts`); one order per checkout key |
-| Payment request | The engine creates one QRIS-only request per order with the order's amount and expiry, and resumes it on a repeated submit |
-| Return from the hosted page | Shows the stored order state. **A return never marks anything paid** |
-| Webhook | Next.js keeps the public address, checks the token, forwards the notification as a hint. The engine looks the transaction up at the provider and only then settles |
-| Settlement | Amount and rail must equal the order's; idempotent; activation under the row lock; an outbox row triggers the receipt |
-| Expiry | A job asks the provider first: paid becomes paid; otherwise the order closes and the coupon is released |
-| Fallback | `QRIS_ACQUIRER=manual` returns to the administrator's confirmation at once |
+Mayar's addresses below are **vendor-documented** (read 2026-12-05, `competitor-workflows.md` §7.4); none has been called. Only V2 is used: V1 ended on 1 October 2026.
+
+| Moment | Contract | Mayar call (vendor-documented) |
+|---|---|---|
+| Order | The server computes the price (`lib/pricing.ts`); one order per checkout key | none |
+| Payment request | The engine creates one request per order with the order's amount, expiry and the `qris` method, stores the request id, the transaction id and the hosted link, and resumes the stored request on a repeated submit. A 409 or 429 answer is "outcome unknown": the stored ids decide | `POST /hl/v2/payments/create`; read back with `GET /hl/v2/payments/{id}` |
+| Channels | The hosted page offers every channel enabled in the account, whatever the request restricts. The engine reads the enabled channels at start and refuses the Mayar acquirer when anything but QRIS is enabled (Q-O20) | `GET /hl/v2/payment-channels` |
+| Return from the hosted page | Shows the stored order state. **A return never marks anything paid** | none |
+| Webhook | Next.js keeps the public address, checks the token, forwards the notification as a hint. Mayar documents no signature, so the engine reads the transaction itself and only then settles | registered with `POST /hl/v2/webhooks/update`; verified with `GET /hl/v2/transactions/{id}` |
+| Settlement | Only a transaction that is paid, for the order's exact amount, on the stored request, by QRIS; idempotent; activation under the row lock; an outbox row triggers the receipt. A payment by another method is held for the administrator | none |
+| Expiry | A job asks the provider first: paid becomes paid; otherwise the order closes, the request is closed at Mayar and the coupon is released | `POST /hl/v2/payments/{id}/{action}` |
+| Reconciliation | Mayar's paid transactions and webhook history for a period against stored payments and events; cursor paging, at most 50 a page | `GET /hl/v2/transactions`, `GET /hl/v2/webhooks/history` |
+| Sandbox | A payment is simulated; the call answers 403 in production. Its body is not documented and is confirmed in the sandbox | `POST /hl/v2/payments/simulate` |
+| Limits | 50 requests a minute per key; a 429 carries a wait time; calls back off | every call |
+| Fallback | `QRIS_ACQUIRER=manual` returns to the administrator's confirmation at once | none |
 
 ## 8. Guest-state contract (D-082, PROPOSED)
-One small state machine per guest and event that every module reads: `invited → delivered → opened → answered → reminded → arrived → thanked`. Each change is written once by the domain's writer with an event row. Competitor evidence for why: `competitor-workflows.md` §5; model: `reference/07-canonical-flows.md` §3. Built in step C6.
+One record per guest that every module reads, as **one reply status and one timestamp per fact**. The `guests` table already stores most of it (read 2026-12-05): `sent_at`, `opened_at` with `opened_count`, `rsvp_status` with the party size and the answers, `checked_in_at`. Step C6 adds `reminded_at` with a count and `thanked_at`.
+
+| Fact | Column | Written by | Read by |
+|---|---|---|---|
+| sent | `sent_at` | the roster writer, when the host uses the share action for that guest | the "not yet sent" list, reminder audiences |
+| opened | `opened_at`, `opened_count` | the view writer | insights, reminder audiences |
+| answered | `rsvp_status`, `guest_count`, `attending_count`, `rsvp_answers`, `rsvp_event_answers` | the reply writer; the host's override writes the same fact and never notifies | roster, insights, desk, exports, capacity (E.4) |
+| reminded | `reminded_at` and a count (planned, C6) | the roster writer, on a reminder press | reminder lists |
+| arrived | `checked_in_at` | the roster writer's desk check-in | desk, insights, roster |
+| thanked | `thanked_at` (planned, C6) | the post-event module | the post-event list |
+
+Rules: a fact is written once by its domain's writer with an outbox event named after it; the stage a screen shows is derived from the facts and never stored, because the facts are independent (a guest can arrive without having answered); there is no "delivered" fact while invitations are sent from the host's own WhatsApp. The earlier linear list (`invited → delivered → opened → answered → reminded → arrived → thanked`) is replaced by this table (CW-08). Evidence: `competitor-workflows.md` §5 and §7; our own chain in §8; model: `reference/07-canonical-flows.md` §3. Built in step C6.

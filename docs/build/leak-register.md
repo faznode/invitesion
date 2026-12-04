@@ -60,7 +60,7 @@ So the shared rule in `lib/catalog/discovery.ts` holds everywhere a **list** is 
 ## 4. Class C — entitlement and money
 | ID | Sev. | State | What can go wrong | Where | Fix | Phase | Acceptance |
 |---|---|---|---|---|---|---|---|
-| LK-20 | P1 | OPEN | The design lock is checked in one route, not in the shared write path: any other caller, and the Rust content writer, would store a changed design (= BA-007) | `app/api/invitations/[id]/detail/route.ts`; `lib/invitation/content.ts` | Move the check into the shared path with contract vectors that both writers run. **Must close before any writer cutover** | B | A locked field is refused through every caller and through both writers |
+| LK-20 | P1 | OPEN, **reproduced 2026-12-05** (FIXTURE) | The design lock is checked in one route, not in the shared write path: any other caller, and the Rust content writer, stores a changed design (= BA-007). Reproduction: `saveInvitationContent` asked for a new `theme.sectionOrder` on a fresh invitation answers "saved" and stores it, through the TypeScript writer and through the engine alike. The editor's route itself refuses the same change with 422 `DESIGN_LOCKED` | `app/api/invitations/[id]/detail/route.ts`; `lib/invitation/content.ts`; the two `OPEN  … LK-20` lines of `scripts/verify-content-api.ts` in job `rust` | Move the check into the shared path with contract vectors that both writers run. **Must close before any writer cutover** | B (step B.6) | A locked field is refused through every caller and through both writers: the two lines read `CLOSED` and become a check |
 | LK-21 | P1 | OWNER (Q-O13) | An English-language visitor is quoted USD and sent to the Stripe rail, which is deferred and unconfigured (= BA-011) | `lib/payment/types.ts` | A launch switch that keeps every checkout in IDR | B | No checkout reaches a rail other than QRIS |
 | LK-22 | P1 | OPEN | Receipts, image variants and purges are written only by the jobs runner, which runs nowhere: a paid order would have no receipt (= BA-012) | `services/api/src/bin/jobs.rs` | Schedule the runner with the engine | C | A paid sandbox order has its receipt |
 | LK-23 | P1 | OPEN | A pending order never expires by itself and keeps holding its coupon redemption (= BA-014) | the order's expiry column | The expiry sweep of the payment plan | D | An unpaid order past its window is closed and its coupon is free again |
@@ -86,7 +86,8 @@ Duplicates are leaks waiting to happen: LK-03 and LK-20 both exist because a rul
 ## 7. Reproduce
 ```bash
 pnpm dev                                                                  # fixture mode, fictional data
-npx tsx invitation-research/_tools/safety/discovery-leak-sweep.ts --out /tmp/sweep.json
-bash invitation-research/_tools/safety/commit-guard.sh                    # class E
+npx tsx scripts/discovery-leak-sweep.ts --out /tmp/sweep.json             # class A; the sweep left the research folder in step A.6
+CI_ONLY='migrate|toolchain|api binary|content end to end' bash scripts/ci/local.sh rust   # LK-20: read the two OPEN lines
+CI_KEEP_GOING=1 CI_ONLY='migrate|seed|fixture|build|serve|product bytes' bash scripts/ci/local.sh product-gates   # LK-36, LK-37
 ```
-The sweep refuses any host that is not this machine. It exits 1 while any LINK, TEXT, PAYLOAD, INDEXING or LISTING finding exists; WORD matches alone exit 0 because each needs a person's reading.
+The sweep refuses any host that is not this machine. It exits 1 while any LINK, TEXT, PAYLOAD, INDEXING or LISTING finding exists; WORD matches alone exit 0 because each needs a person's reading. The commit guard for class E lives in the research archive and leaves with it; step B.9 gives the product its own check.

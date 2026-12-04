@@ -4,6 +4,7 @@
 # project folder (served by the platform's dev server from its own .next) and the working database are never touched.
 #   bash scripts/ci/local.sh research|app|database|product-gates|rust|all
 #   CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh app     # the copy leaves invitation-research/ out (A.6)
+#   CI_ONLY='migrate|toolchain|api binary|content end to end' bash scripts/ci/local.sh rust   # one step with its needs
 # Needs: Postgres on 127.0.0.1:$PGPORT (scripts/dev/local-stack.sh pg), the tools from scripts/dev/bootstrap-sandbox.sh
 # (Chrome, Lighthouse) and, for the Rust job, rustup under $WORK/rust. Logs: $WORK/logs/ci-<job>.log.
 set -euo pipefail
@@ -61,7 +62,10 @@ run_job() {
     *) echo "usage: $0 research|app|database|product-gates|rust|all" >&2; return 2 ;;
   esac
   grep '^ci: ' "$log" || true
-  printf 'job %-14s %s in %ss (log %s)\n' "$job" "$([ "$code" = 0 ] && echo PASS || echo "FAIL ($code)")" $((SECONDS - started)) "$log"
+  # A run filtered with CI_ONLY (scripts/ci/lib.sh) proves only the steps it ran: it is never reported as PASS.
+  local verdict=PASS
+  if [ "$code" != 0 ]; then verdict="FAIL ($code)"; elif [ -n "${CI_ONLY:-}" ]; then verdict="PARTIAL (CI_ONLY: only the steps not marked skipped ran)"; fi
+  printf 'job %-14s %s in %ss (log %s)\n' "$job" "$verdict" $((SECONDS - started)) "$log"
   return "$code"
 }
 

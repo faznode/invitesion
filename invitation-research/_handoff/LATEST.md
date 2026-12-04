@@ -1,5 +1,7 @@
 # LATEST: single entry point for resuming the Invitesion mission
 
+> **FROZEN since 2026-12-05. Resume from [`docs/build/README.md`](../../docs/build/README.md)** and the newest file in `docs/worklog/`. The state of every check is in `docs/build/verification-register.md`; the next step is in `docs/build/phases.md`. Everything below is history.
+
 ## Masterplan v2 resume point (2026-12-05)
 
 > **Where the project is.** The project's files sit at the workspace root `/vercel/share/v0-project` (D-076, ADR-O21). The repository with the project's real history is outside it (`/vercel/share/work/invitesion.git`, work tree = the root, branch `develop`); the platform's own snapshot repository is the `.git` inside the root and is what the owner pushes from the workspace. No agent pushes. Run `bash invitation-research/_tools/safety/commit-guard.sh` before every commit: the sandbox has replaced `.gitignore` twice (LK-41).

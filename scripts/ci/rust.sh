@@ -234,3 +234,4 @@ if [ -f "$EXPERIMENT/Cargo.toml" ]; then
 else
   echo "ci: research archive absent; the frozen s26 experiment is skipped (A.6)"
 fi
+ci_finish

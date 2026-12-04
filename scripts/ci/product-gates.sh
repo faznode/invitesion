@@ -161,3 +161,4 @@ step "rendered contrast (Lighthouse)" contrast
 step "rendered contrast: new invitations (F-02)" contrast_new
 step "cover gate and music (B-009)" gate
 step "gallery: layouts, lightbox and video facades (B-025)" gallery
+ci_finish

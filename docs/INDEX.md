@@ -5,19 +5,24 @@
 > OWNER: Architect
 > DEPS: semua doc
 > GREP: index, toc, daftar, docs, map
-> UPDATED: 2026-07-14
+> UPDATED: 2026-12-05 (panduan build `docs/build/` jadi satu-satunya pintu masuk; baris pembayaran dan WhatsApp disesuaikan dengan keputusan owner)
 
 ## Build guide (start here)
+The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
+
 | Doc | Isi |
 |---|---|
-| `docs/build/README.md` | Entry point: where the product is, the one build sequence, decisions in force |
-| `docs/build/phases.md` | Phases A–F step by step: prerequisites, files, verification, exit, rollback |
-| `docs/build/verification-register.md` | What was checked on the current tree and what was not |
+| `docs/build/README.md` | **Entry point:** where the product is, the one build sequence, decisions in force |
+| `docs/build/phases.md` | **The one build order**, Phases A–F step by step: what to change, where, prerequisites, verification, rollback, through production |
+| `docs/build/verification-register.md` | What was checked on which tree, and what was not |
 | `docs/build/acceptance-gates.md` | Evidence levels, release checks, the gate of each phase |
-| `docs/build/contracts.md` | Next.js, Rust engine and PostgreSQL; the frontend and theme contract |
-| `docs/build/production-runbook.md` | Clean setup to production, go or no-go, rollback |
+| `docs/build/contracts.md` | Next.js, Rust engine and PostgreSQL; the frontend and theme contract; the payment and guest-state contracts |
+| `docs/build/production-runbook.md` | Clean setup to production, rehearsals, go or no-go, smoke checks, monitoring, rollback |
 | `docs/build/decisions.md`, `docs/build/open-questions.md`, `docs/build/leak-register.md` | Decisions, owner questions, leaks |
-| `docs/build/competitor-workflows.md` | Competitor workflows traced with REA, coverage matrix, adopted findings |
+| `docs/build/competitor-workflows.md` | Competitor workflows traced with REA, the vendors' own documentation, our own fixture chain, the coverage matrix, adopted findings |
+| `docs/build/evidence/` | Sanitized trace records: competitor flows and the own-fixture flows |
+| `docs/build/reference/` | The carried chapters behind the plan: flows, niche model, architecture, privacy and payments, the item register, the systems study, the backend audit |
+| `tools/research/` | The flow tracers, their plans, the evidence export, the REA smoke |
 
 ## Root
 - `README.md` — ringkasan repo: produk, stack, cara menjalankan, peta folder
@@ -33,8 +38,8 @@
 - `docs/specs/invitation-detail-backend-v1.md` — spesifikasi backend detail undangan v1
 
 ## Sistem (baca sesuai task)
-- `docs/systems/payment.md` — **QRIS (lokal) + Stripe (internasional)**, webhook idempotent, gate bayar. Midtrans dibatalkan 2026-07-27
-- `docs/systems/wa-delivery.md` — Fonnte, blast, provider abstraction
+- `docs/systems/payment.md` — rail QRIS dan Stripe yang ada di kode, webhook idempotent, gate bayar. **Untuk launch: Mayar QRIS** (keputusan owner; rencana di `docs/build/phases.md` Fase D); gateway lain ditunda. Midtrans dibatalkan 2026-07-27
+- `docs/systems/wa-delivery.md` — pengiriman WhatsApp. Yang berlaku: tautan `wa.me` yang dikirim host sendiri; pengiriman otomatis menunggu keputusan owner (Q-O18) dan hanya lewat platform resmi
 - `docs/systems/ai-agents.md` — Design Agent + Revisi Agent, tool-calling, versioning
 - `docs/systems/design-agent.md` — spec lengkap Design Agent (intake+assembler, slot-filling, schema per acara)
 - `docs/systems/template-catalog.md` — katalog & filter template (customer-driven)

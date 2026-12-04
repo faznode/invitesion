@@ -32,9 +32,9 @@ One Next.js application (App Router, React 19, Tailwind CSS 4) on PostgreSQL wit
 
 The interface is built from a small set of tokens and components, so a page inherits its look instead of restating it.
 
-- **Tokens:** [`app/globals.css`](app/globals.css) defines the theme in one `@theme inline` block: the brand scale (gold on ink), surface and text colors, radii, and the type roles `--font-display` and `--font-note`.
-- **Type:** faces are loaded once in [`app/layout.tsx`](app/layout.tsx): Plus Jakarta Sans for display, Manrope for interface text, Instrument Serif and Cormorant Garamond for editorial notes.
-- **Components:** primitives in [`components/ui`](components/ui), the wordmark in [`components/brand`](components/brand), marketing sections in [`components/site`](components/site), one visual world per audience in [`components/worlds`](components/worlds), and the host and administrator surfaces in [`components/dashboard`](components/dashboard) and [`components/admin`](components/admin).
+- **Tokens:** [`app/globals.css`](app/globals.css) holds the palette in `:root`: paper and ink, one accent (janur, the yellow of the young coconut leaf), five tints of equal lightness, and three reply colors that always appear with a word. One `@theme inline` block maps them to Tailwind names, with the radii and the two type roles `--font-display` and `--font-note`.
+- **Type:** faces are loaded once in [`app/layout.tsx`](app/layout.tsx): Plus Jakarta Sans for everything the platform says, Cormorant Garamond italic for handwritten notes and invitation cards, Manrope and Instrument Serif for issued invitations.
+- **Components:** primitives in [`components/ui`](components/ui), the wordmark in [`components/brand`](components/brand), marketing sections in [`components/site`](components/site), one visual world per audience in [`components/worlds`](components/worlds), the host and administrator surfaces in [`components/dashboard`](components/dashboard) and [`components/admin`](components/admin), and the guest page's renderer in [`components/invitation`](components/invitation).
 - **Invitation themes** are separate from the product interface: each ships a manifest checked by the [template harness](tools/template-harness). Hosts edit content; a theme's design is locked ([contract](docs/build/contracts.md)).
 
 ## Where to go next

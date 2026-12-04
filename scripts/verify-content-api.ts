@@ -10,18 +10,30 @@
  *
  * It proves, through each writer: a save stores the config and the next version, and the editor's reload reads both back;
  * two saves from one version store one and refuse the other with the stored version; a stale edit writes nothing; a
- * protected image of another invitation and a Premium palette on a Standard invitation are refused; B-036: a switch to a
- * Standard catalog theme is stored with the content kept and `invitations.template_id` untouched, a Premium one is
- * refused; another customer, an administrator and a signed-out request are refused; a page loaded before B-035 (no
- * version sent) still saves. G-041: a family's section order and font pairing are stored, and returning to the defaults
- * (sent as their own ids since session 44) is stored and read back; choices outside the contract are refused with nothing
- * written; an unchanged retired order does not block another change; a family switch keeps the choices; a Standard
- * invitation's Premium palette is refused whole and a paid Premium one stores it; a config-only restore keeps every event
- * id and the guests' RSVP rows. G-046 through the restore route: an older version is stored whole as one new live version
- * and undone by restoring the version it replaced; only the config and its version rows change; a stale page, the current,
- * an unknown or malformed version, flag off, another customer, an administrator, a signed-out request, an unreadable
- * version, another invitation's protected image (D-040) and a Premium palette (B-041) write nothing; a repeated number
- * restores its latest row; the history pages through every version once. Across
+ * protected image of another invitation is refused; B-036: a switch to a Standard catalog theme is stored with the
+ * content kept and `invitations.template_id` untouched, a Premium one is refused on a Standard invitation and stored,
+ * with its own palette, once a Premium order is paid; another customer, an administrator and a signed-out request are
+ * refused; a page loaded before B-035 (no version sent) still saves.
+ *
+ * The design lock (owner brief 2026-12-02, ADR-O16; `lib/invitation/design-lock.ts`): the family, its section order,
+ * its font pairing and the palette are the template's design. A save that changes one of them is refused with 422
+ * DESIGN_LOCKED naming the paths, before either writer, before the writers' own theme rules and before B-041's
+ * entitlement check, and writes nothing; content inside the theme (the cover's headline) saves, an echo of the stored
+ * design passes, a choice a save leaves out is kept, and an unchanged retired value does not block a content save. Until
+ * 2026-12-02 this script expected G-041's layout choices and a paid Premium palette to be stored by a save; those
+ * expectations are retired with the lock (docs/build/verification-register.md, AUD-25). A config-only restore keeps
+ * every event id and the guests' RSVP rows.
+ *
+ * G-046 through the restore route: an older version is stored as one new live version and undone by restoring the
+ * version it replaced; only the config and its version rows change; a stale page, the current, an unknown or malformed
+ * version, flag off, another customer, an administrator, a signed-out request, an unreadable version and another
+ * invitation's protected image (D-040) write nothing; an older version with another look is restored as content only,
+ * so its Premium palette reaches no row (`keepStoredDesign`); a repeated number restores its latest row; the history
+ * pages through every version once.
+ *
+ * Reported, not asserted (LK-20, BA-007): what the shared write path below the route does with a changed locked path.
+ * The line starts with OPEN while a writer stores it; step B.6 moves the lock there and turns the report into a check.
+ * Across
  * writers: the same answers and the same stored rows. For the Rust writer: a lost answer is retried under its key and
  * replayed, written once and never reported as a conflict; two lost answers report "unconfirmed" and the next save from
  * the old version meets the conflict. Exactly one writer per call: with the API down under `rust` nothing is written,
@@ -66,6 +78,8 @@ const HEX = '0123456789abcdef01234567';
 
 let failures = 0;
 let passes = 0;
+/** Writers that still store a changed locked path below the route (LK-20): reported at the end, never a failure here. */
+const openLeaks: string[] = [];
 function check(label: string, ok: boolean, detail = '') {
   if (ok) passes++;
   else failures++;
@@ -119,7 +133,8 @@ async function main() {
   const { client: sql } = await import('../lib/db/drizzle');
   const route = await import('../app/api/invitations/[id]/detail/route');
   const restoreRoute = await import('../app/api/invitations/[id]/versions/[versionNo]/restore/route');
-  const { loadVersionHistory } = await import('../lib/invitation/content');
+  const { loadVersionHistory, saveInvitationContent } = await import('../lib/invitation/content');
+  const { ownerSessionToken } = await import('../lib/auth/clerk-user');
   const { createInvitation } = await import('../lib/invitation/create');
   const jose = await import('jose');
 
@@ -252,9 +267,12 @@ async function main() {
       const invalid = record(await call(backend, 'PATCH', id, { quote: { enabled: 'ya' }, expectedVersion: 4 }));
       check(`${backend}: an invalid section is refused before any writer`, invalid.status === 422 && (await state(id)).versions.length === 4);
 
+      // The palette is the template's design (ADR-O16): sent alone it is a design change, refused by the lock before
+      // either writer and before B-041's entitlement check, so a Premium palette cannot reach a Standard invitation here.
       const premium = record(await call(backend, 'PATCH', id, { theme: { paletteId: 'midnight' }, expectedVersion: 4 }));
-      check(`${backend}: a Premium palette on a Standard invitation is refused (B-041)`,
-        premium.status === 403 && premium.body.error.code === 'THEME_NOT_ENTITLED' && same(premium.body.error.details, [{ path: 'theme.paletteId', reason: 'premium-palette' }]) && (await state(id)).versions.length === 4);
+      check(`${backend}: a Premium palette sent alone is refused by the design lock, before the entitlement check, and writes nothing (ADR-O16, B-041)`,
+        premium.status === 422 && premium.body.error.code === 'DESIGN_LOCKED' && same(premium.body.error.details, { paths: ['theme.paletteId'] }) && (await state(id)).versions.length === 4,
+        `${premium.status} ${premium.body?.error?.code}`);
 
       // B-036 (D-054): catalog ids (103 Sage Garden is free; 102 Rose Gold Romance is premium on a Standard palette).
       const switched = record(await call(backend, 'PATCH', id, { theme: { templateId: 103, paletteId: 'sage' }, expectedVersion: 4 }));
@@ -275,8 +293,12 @@ async function main() {
       check(`${backend}: another invitation's protected photo is refused, this invitation's is stored (D-040)`,
         foreign.status === 400 && foreign.body.error.code === 'INVALID_MEDIA' && own.status === 200 && own.body.version === 2);
 
-      // G-041: layout choices through the editor's real save. `call` serialises the body as `sendDetailSave` does, so an
-      // `undefined` key is dropped exactly as in the browser. A separate invitation keeps the version arithmetic above.
+      // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
+      // order, its font pairing or the palette is refused with 422 DESIGN_LOCKED naming the paths, before either writer
+      // and before the writers' own theme rules, and writes nothing. `call` serialises the body as `sendDetailSave` does,
+      // so an `undefined` key is dropped exactly as in the browser. A separate invitation keeps the version arithmetic above.
+      const lockedPaths = (answer: Answer): string[] | null =>
+        answer.status === 422 && answer.body?.error?.code === 'DESIGN_LOCKED' ? [...((answer.body.error.details?.paths as string[] | undefined) ?? [])].sort() : null;
       const g = await invitation(owner.id, `g041-${backend}`);
       let gv = 1;
       const themeOf = async () => ({ ...((await state(g)).config as { theme?: Record<string, unknown> }).theme });
@@ -286,59 +308,85 @@ async function main() {
         if (answer.status === 200) gv = answer.body.version;
         return answer;
       };
-      const chosen = await saveTheme({ ...(await themeOf()), familyId: 'gapura', sectionOrder: 'story-first', fontPairing: 'sans' });
-      const afterChoice = await themeOf();
-      check(`${backend}: G-041 a family with its section order and font pairing is stored`,
-        chosen.status === 200 && afterChoice.familyId === 'gapura' && afterChoice.sectionOrder === 'story-first' && afterChoice.fontPairing === 'sans', `${chosen.status}`);
+      const asCreated = await themeOf();
+      const beforeLocked = await state(g);
+      const chosen = await saveTheme({ ...asCreated, familyId: asCreated.familyId === 'kartu' ? 'riang' : 'kartu', sectionOrder: 'story-first', fontPairing: 'sans' });
+      check(`${backend}: G-041 under the design lock a family, a section order and a font pairing are refused together, each path named, nothing written`,
+        same(lockedPaths(chosen), ['theme.familyId', 'theme.fontPairing', 'theme.sectionOrder']) && same(await state(g), beforeLocked),
+        `${chosen.status} ${JSON.stringify(chosen.body?.error?.details ?? null)}`);
 
-      const reset = await saveTheme({ ...afterChoice, sectionOrder: 'standard', fontPairing: 'serif-display' });
-      const resetReload = record(await call(backend, 'GET', g));
-      const afterReset = await state(g);
-      check(`${backend}: G-041 returning to the defaults is stored, read back by the editor's reload, one live version`,
-        reset.status === 200 && (afterReset.config as any).theme.sectionOrder === 'standard' && (afterReset.config as any).theme.fontPairing === 'serif-display'
-          && resetReload.body.data.theme.sectionOrder === 'standard' && resetReload.body.data.theme.fontPairing === 'serif-display' && coherent(afterReset),
-        `${reset.status} ${JSON.stringify(resetReload.body?.data?.theme)}`);
+      const outside = await saveTheme({ ...asCreated, sectionOrder: 'acak', fontPairing: 'Comic Sans' });
+      check(`${backend}: G-041 an order and a pairing outside the contract are refused by the lock, before the writers' own rules, and nothing is written`,
+        same(lockedPaths(outside), ['theme.fontPairing', 'theme.sectionOrder']) && same(await state(g), beforeLocked),
+        `${outside.status} ${outside.body?.error?.code}`);
 
-      await saveTheme({ ...(await themeOf()), sectionOrder: 'photos-last' });
-      const omitted = await saveTheme({ ...(await themeOf()), sectionOrder: undefined });
-      check(`${backend}: G-041 a theme save that leaves a choice out keeps it (how the pre-fix editor sent a default, so it never reached storage)`,
-        omitted.status === 200 && (await themeOf()).sectionOrder === 'photos-last');
+      const standardPalette = await saveTheme({ ...asCreated, paletteId: 'sand' });
+      const premiumPalette = await saveTheme({ ...asCreated, sectionOrder: 'photos-last', paletteId: 'midnight' });
+      check(`${backend}: G-041 a palette is refused by the lock whatever its tier: a Standard one alone, and a Premium one whole with the order sent beside it`,
+        same(lockedPaths(standardPalette), ['theme.paletteId']) && same(lockedPaths(premiumPalette), ['theme.paletteId', 'theme.sectionOrder']) && same(await state(g), beforeLocked),
+        `${standardPalette.status}/${premiumPalette.status}`);
 
-      const beforeUnknown = await state(g);
-      const unknown = await saveTheme({ ...(await themeOf()), sectionOrder: 'acak', fontPairing: 'Comic Sans' });
-      check(`${backend}: G-041 an order and a pairing outside the contract are refused and nothing is written`,
-        unknown.status === 403 && unknown.body.error.code === 'THEME_NOT_ENTITLED'
-          && same(unknown.body.error.details, [{ path: 'theme.sectionOrder', reason: 'unknown-section-order' }, { path: 'theme.fontPairing', reason: 'unknown-font-pairing' }])
-          && same(await state(g), beforeUnknown),
-        `${unknown.status}`);
+      const coverOf = (theme: Record<string, unknown>) => (theme.cover as { headline?: string } | undefined)?.headline;
+      const headline = await saveTheme({ ...asCreated, cover: { headline: 'Sampai jumpa di hari bahagia kami (fiktif)' } });
+      const afterHeadline = await themeOf();
+      check(`${backend}: G-041 a theme save that echoes the stored design and changes the cover's headline is stored: content inside the theme stays editable`,
+        headline.status === 200 && coverOf(afterHeadline) === 'Sampai jumpa di hari bahagia kami (fiktif)' && afterHeadline.familyId === asCreated.familyId
+          && afterHeadline.sectionOrder === undefined && afterHeadline.fontPairing === undefined && coherent(await state(g)),
+        `${headline.status}`);
 
-      // A value an older release stored (written past the writers, in the config and its live version alike).
-      await sql`update invitations set config = jsonb_set(config, '{theme,sectionOrder}', '"lama"'::jsonb) where id = ${g}`;
-      await sql`update invitation_versions set config = jsonb_set(config, '{theme,sectionOrder}', '"lama"'::jsonb) where invitation_id = ${g} and is_live`;
-      const keptRetired = await saveTheme({ ...(await themeOf()), paletteId: 'sand' });
-      const afterRetired = await themeOf();
-      const replaced = await saveTheme({ ...afterRetired, sectionOrder: 'story-first' });
-      check(`${backend}: G-041 an unchanged retired order does not block another theme change, and a valid order replaces it`,
-        keptRetired.status === 200 && afterRetired.sectionOrder === 'lama' && afterRetired.paletteId === 'sand' && replaced.status === 200 && (await themeOf()).sectionOrder === 'story-first',
-        `${keptRetired.status}/${replaced.status}`);
+      // Choices written past the writers, in the config and its live version alike: what a template's design or an older
+      // release stored. One is a valid pairing, one a retired order no contract lists any more.
+      await sql`update invitations set config = jsonb_set(jsonb_set(config, '{theme,sectionOrder}', '"lama"'::jsonb), '{theme,fontPairing}', '"sans"'::jsonb) where id = ${g}`;
+      await sql`update invitation_versions set config = jsonb_set(jsonb_set(config, '{theme,sectionOrder}', '"lama"'::jsonb), '{theme,fontPairing}', '"sans"'::jsonb) where invitation_id = ${g} and is_live`;
+      const omitted = await saveTheme({ ...(await themeOf()), sectionOrder: undefined, fontPairing: undefined, cover: { headline: 'Tanpa pilihan (fiktif)' } });
+      const afterOmitted = await themeOf();
+      check(`${backend}: G-041 a theme save that leaves the stored choices out keeps them`,
+        omitted.status === 200 && afterOmitted.sectionOrder === 'lama' && afterOmitted.fontPairing === 'sans' && coverOf(afterOmitted) === 'Tanpa pilihan (fiktif)',
+        `${omitted.status} ${JSON.stringify(afterOmitted)}`);
 
-      const switchedFamily = await saveTheme({ ...(await themeOf()), familyId: 'kartu' });
-      const afterFamily = await themeOf();
-      check(`${backend}: G-041 a family switch keeps the choices, which every family declares`,
-        switchedFamily.status === 200 && afterFamily.familyId === 'kartu' && afterFamily.sectionOrder === 'story-first' && afterFamily.fontPairing === 'serif-display');
+      const echoed = await saveTheme({ ...afterOmitted, cover: { headline: 'Dengan pilihan lama (fiktif)' } });
+      const afterEchoed = await themeOf();
+      const replaced = await saveTheme({ ...afterEchoed, sectionOrder: 'story-first' });
+      check(`${backend}: G-041 an unchanged retired order does not block a content save, and replacing it is a design change the lock refuses`,
+        echoed.status === 200 && afterEchoed.sectionOrder === 'lama' && coverOf(afterEchoed) === 'Dengan pilihan lama (fiktif)'
+          && same(lockedPaths(replaced), ['theme.sectionOrder']) && (await themeOf()).sectionOrder === 'lama',
+        `${echoed.status}/${replaced.status}`);
 
-      const beforePremium = await state(g);
-      const premiumChoice = await saveTheme({ ...afterFamily, sectionOrder: 'photos-last', paletteId: 'midnight' });
-      check(`${backend}: G-041 a Standard invitation's save with a Premium palette is refused whole, its valid order included`,
-        premiumChoice.status === 403 && same(premiumChoice.body.error.details, [{ path: 'theme.paletteId', reason: 'premium-palette' }]) && same(await state(g), beforePremium));
+      // The one way to another look is a switch to another catalog theme, which brings that theme's own palette (B-036).
+      // 104 Midnight Gala is a Signature theme on the Premium palette `midnight`: refused on this Standard invitation,
+      // stored once a Premium order is PAID, while a palette sent alone stays locked for a paid invitation too.
+      const beforeSwitch = await state(g);
+      const unpaidSwitch = await saveTheme({ ...(await themeOf()), templateId: 104, paletteId: 'midnight' });
+      check(`${backend}: G-041 a switch to a Premium catalog theme with its own Premium palette is refused on a Standard invitation and writes nothing (B-036, B-041)`,
+        unpaidSwitch.status === 403 && unpaidSwitch.body.error.code === 'THEME_NOT_ENTITLED'
+          && same(unpaidSwitch.body.error.details, [{ path: 'theme.templateId', reason: 'premium-template' }, { path: 'theme.paletteId', reason: 'premium-palette' }])
+          && same(await state(g), beforeSwitch),
+        `${unpaidSwitch.status} ${JSON.stringify(unpaidSwitch.body?.error?.details ?? null)}`);
 
       const [paid] = await sql`insert into orders (user_id, invitation_id, tier, amount, currency, rail, reference, status, paid_at)
         values (${owner.id}, ${g}, 'premium', 249000, 'IDR', 'qris', ${`vne_g041_${backend}_${tag}`}, 'PAID', now() at time zone 'utc') returning id`;
       created.orders.push(paid.id);
-      const paidChoice = await saveTheme({ ...afterFamily, sectionOrder: 'photos-last', fontPairing: 'sans', paletteId: 'midnight' });
+      const paidPalette = await saveTheme({ ...(await themeOf()), paletteId: 'midnight' });
+      const paidSwitch = await saveTheme({ ...(await themeOf()), templateId: 104, paletteId: 'midnight' });
       const afterPaid = await themeOf();
-      check(`${backend}: G-041 a paid Premium invitation stores a valid change with a Premium palette`,
-        paidChoice.status === 200 && afterPaid.sectionOrder === 'photos-last' && afterPaid.fontPairing === 'sans' && afterPaid.paletteId === 'midnight', `${paidChoice.status}`);
+      check(`${backend}: G-041 a paid Premium invitation is still refused a palette sent alone, and its switch to a Premium catalog theme stores that theme with its own palette, the stored choices kept`,
+        same(lockedPaths(paidPalette), ['theme.paletteId']) && paidSwitch.status === 200 && afterPaid.templateId === 104 && afterPaid.paletteId === 'midnight'
+          && afterPaid.sectionOrder === 'lama' && afterPaid.fontPairing === 'sans' && coherent(await state(g)),
+        `${paidPalette.status}/${paidSwitch.status} ${JSON.stringify(afterPaid)}`);
+
+      // LK-20 (BA-007, step B.6), reported and not asserted: the lock above lives in the route. Below it, the shared write
+      // path that every other caller reaches is asked for a locked-path change, on its own invitation.
+      const lk = await invitation(owner.id, `lk20-${backend}`);
+      env.BACKEND_CONTENT = backend;
+      let below: string;
+      try {
+        below = (await saveInvitationContent({ userId: owner.id, ownerToken: ownerSessionToken }, { invitationId: lk, patch: { theme: { sectionOrder: 'story-first' } }, expectedVersion: 1 })).kind;
+      } finally {
+        delete env.BACKEND_CONTENT;
+      }
+      const storedBelow = ((await state(lk)).config as { theme?: { sectionOrder?: string } }).theme?.sectionOrder === 'story-first';
+      if (storedBelow) openLeaks.push(`${backend} writer`);
+      console.log(`${storedBelow ? 'OPEN' : 'CLOSED'}  ${backend}: LK-20 below the route, the shared write path answered "${below}" to a changed locked path (theme.sectionOrder)${storedBelow ? ' and stored it' : ' and stored nothing'}`);
 
       // A config-only restore (what G-046 will send): an earlier version's theme and events saved back. Event ids are random
       // per run, so these answers stay out of the cross-writer comparison; the check compares within the writer.
@@ -355,13 +403,14 @@ async function main() {
         values (${g}, 'Budi Tamu (fiktif)', ${`budi-tamu-${backend}-${tag}`}, 'CONFIRMED', ${JSON.stringify(answers)}::text::jsonb) returning id`;
       const guestRow = async () => (await sql`select rsvp_status, rsvp_event_answers, rsvp_answers, guest_count from guests where id = ${guest.id}`)[0];
       const guestBefore = await guestRow();
-      await saveTheme({ ...savedConfig.theme, sectionOrder: 'standard', fontPairing: 'serif-display' }, false);
+      // The change to undo is content inside the theme (the lock refuses any other): the restore brings the headline back.
+      const interim = await saveTheme({ ...savedConfig.theme, cover: { headline: 'Judul sementara (fiktif)' } }, false);
       const restored = await call(backend, 'PATCH', g, { theme: savedConfig.theme, events: savedConfig.events, expectedVersion: gv });
       gv = restored.body?.version ?? gv;
       const afterRestore = await state(g);
       const restoredConfig = afterRestore.config as typeof savedConfig;
       check(`${backend}: G-041 restoring a saved version's theme and events keeps every event id and leaves the guest's RSVP untouched`,
-        withEvents.status === 200 && eventIds.length === 2 && restored.status === 200 && same(restoredConfig.theme, savedConfig.theme)
+        withEvents.status === 200 && eventIds.length === 2 && interim.status === 200 && restored.status === 200 && same(restoredConfig.theme, savedConfig.theme)
           && same(restoredConfig.events.map((event) => event.id), eventIds) && same(await guestRow(), guestBefore) && coherent(afterRestore),
         `${withEvents.status}/${restored.status}`);
       results[backend].states.push({ config: { theme: restoredConfig.theme }, versions: afterRestore.versions, live: [] });
@@ -707,9 +756,9 @@ async function main() {
         passcodeRow.guest_passcode_hash === passcodeH && passcodeRow.guest_passcode_set_at !== null, String(passcodeRow.guest_passcode_hash).slice(0, 12));
 
       // G-046 on versions written under earlier rules, added as rows under version A's number (rows written before B-035's
-      // lock could repeat a number): a restore reads the latest row of a number. A restore replaces every section, so the
-      // strict schema (422), D-040 (another invitation's protected image) and B-041 (a Premium palette on this Standard
-      // invitation) judge all of them, and each refusal writes nothing.
+      // lock could repeat a number): a restore reads the latest row of a number. A restore replaces every content section,
+      // so the strict schema (422) and D-040 (another invitation's protected image) judge all of them, and each refusal
+      // writes nothing.
       const liveAfterUndo = undo.body?.version as number;
       const legacyRow = async (config: Record<string, unknown>) => {
         await sql`insert into invitation_versions (invitation_id, version_no, config, created_by, is_live)
@@ -723,23 +772,38 @@ async function main() {
       };
       const unrestorable = await refusedLegacy({ ...configA, gift: 'tidak sah (fiktif)' });
       const foreignMedia = await refusedLegacy({ ...configA, gift: { ...(configA.gift ?? {}), enabled: true, qrisImageUrl: `/media/protected/${id}/${HEX}.png` } });
-      const premiumTheme = await refusedLegacy({ ...configA, theme: { ...(configA.theme ?? {}), paletteId: 'midnight' } });
-      check(`${backend}: G-046 an older version today's rules refuse is never restored and nothing is written: an unreadable section (422), another invitation's protected image (D-040) and a Premium palette on this Standard invitation (B-041)`,
+      check(`${backend}: G-046 an older version today's rules refuse is never restored and nothing is written: an unreadable section (422) and another invitation's protected image (D-040)`,
         unrestorable.answer.status === 422 && unrestorable.answer.body.error.code === 'UNRESTORABLE' && unrestorable.unchanged
-          && foreignMedia.answer.status === 400 && foreignMedia.answer.body.error.code === 'INVALID_MEDIA' && foreignMedia.unchanged
-          && premiumTheme.answer.status === 403 && premiumTheme.answer.body.error.code === 'THEME_NOT_ENTITLED'
-          && same(premiumTheme.answer.body.error.details, [{ path: 'theme.paletteId', reason: 'premium-palette' }]) && premiumTheme.unchanged,
-        [unrestorable, foreignMedia, premiumTheme].map((r) => `${r.answer.status} ${r.answer.body?.error?.code}${r.unchanged ? '' : ' WROTE'}`).join(', '));
+          && foreignMedia.answer.status === 400 && foreignMedia.answer.body.error.code === 'INVALID_MEDIA' && foreignMedia.unchanged,
+        [unrestorable, foreignMedia].map((r) => `${r.answer.status} ${r.answer.body?.error?.code}${r.unchanged ? '' : ' WROTE'}`).join(', '));
+
+      // ADR-O16: a restore brings back words, dates and photos, never an older look (`keepStoredDesign`). An older row
+      // that names a Premium palette and another font pairing is restored as content with today's design: both are
+      // dropped, not judged, so the palette reaches no Standard invitation and B-041 has nothing left to refuse. Until
+      // the lock this restore answered 403 THEME_NOT_ENTITLED. Its answer carries event ids (random per run), so only its
+      // outcome joins the cross-writer comparison.
+      await legacyRow({ ...configA, settings: { ...(configA.settings ?? {}), title: 'Baris dengan tampilan lain (fiktif)' }, theme: { ...(configA.theme ?? {}), paletteId: 'midnight', fontPairing: 'sans' } });
+      const othersBeforeLook = await others();
+      const designBeforeLook = ((await state(hv)).config as { theme?: Record<string, unknown> }).theme;
+      const olderLook = await restoreH(versionA, liveAfterUndo);
+      const afterLook = await state(hv);
+      const lookConfig = afterLook.config as { theme?: Record<string, unknown>; settings?: { title?: string } };
+      check(`${backend}: G-046 an older version with another look is restored as content only: its words return, the stored design stays, and its Premium palette and font pairing reach no row (ADR-O16)`,
+        olderLook.status === 200 && olderLook.body.version === liveAfterUndo + 1 && lookConfig.settings?.title === 'Baris dengan tampilan lain (fiktif)'
+          && same(lookConfig.theme, designBeforeLook) && !JSON.stringify(afterLook.config).includes('midnight') && coherent(afterLook) && same(await others(), othersBeforeLook),
+        `${olderLook.status} ${JSON.stringify(olderLook.body?.error ?? lookConfig.theme ?? null)}`);
+      results[backend].answers.push(JSON.stringify({ status: olderLook.status, restoredFrom: olderLook.body?.restoredFrom === versionA, next: olderLook.body?.version === liveAfterUndo + 1 }));
+      const liveAfterLook = (olderLook.body?.version as number | undefined) ?? liveAfterUndo;
 
       // The latest row of a repeated number is that version: restoring A now stores it as one new live version, and the
       // history, in keyset pages of two, lists every number once, newest first, by that row, down to version 1.
       const latestA = { ...configA, settings: { ...(configA.settings ?? {}), title: 'Baris terakhir versi A (fiktif)' } };
       await legacyRow(latestA);
       const othersBeforeLatest = await others();
-      const restoredLatest = await restoreH(versionA, liveAfterUndo);
+      const restoredLatest = await restoreH(versionA, liveAfterLook);
       const afterLatest = await state(hv);
       check(`${backend}: G-046 a version number written more than once restores its latest row as one new live version, and the kept event keeps its id`,
-        restoredLatest.status === 200 && restoredLatest.body.version === liveAfterUndo + 1 && (afterLatest.config as any).settings?.title === latestA.settings.title
+        restoredLatest.status === 200 && restoredLatest.body.version === liveAfterLook + 1 && (afterLatest.config as any).settings?.title === latestA.settings.title
           && same((afterLatest.config as any).events.map((event: { id: string }) => event.id), [akadId]) && coherent(afterLatest) && same(await others(), othersBeforeLatest),
         `${restoredLatest.status} ${JSON.stringify(restoredLatest.body?.error ?? restoredLatest.body?.version)}`);
       const pages: number[][] = [];
@@ -834,6 +898,7 @@ async function main() {
     for (const server of servers) server.close();
     await sql.end();
   }
+  if (openLeaks.length) console.log(`verify-content-api: LK-20 is open, the shared write path stores a locked design field through the ${openLeaks.join(' and the ')} (reported, not a failure of this check; step B.6)`);
   console.log(failures ? `verify-content-api: ${failures} FAILED, ${passes} passed` : `verify-content-api: all ${passes} checks passed`);
   process.exit(failures ? 1 : 0);
 }

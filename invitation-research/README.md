@@ -1,5 +1,7 @@
 # invitation-research/
 
+> **FROZEN since 2026-12-05. Start at [`docs/build/README.md`](../docs/build/README.md).** The maintained build guide, the one build sequence (`docs/build/phases.md`), the decisions, the owner's questions, the leak register and the competitor workflows live under `docs/build/`. The tools a build or a release check needs live under `scripts/` and `tools/research/`. Nothing outside this folder reads it any more, and the owner removes it by hand; do not update anything here.
+
 Competitor research, benchmarks, analysis and the masterplan for Invitesion, plus the tooling that produced them.
 **Resume from `_handoff/LATEST.md`.** Per-requirement verification: `_handoff/acceptance-matrix.md`. Masterplan entry point: `09-masterplan/00-README.md`. The owner supplies agent instructions and raw response transcripts outside this repository; they are never stored here.
 

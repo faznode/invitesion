@@ -24,3 +24,4 @@ step "benchmark pack reproduces" python3 -B "$R/_tools/capture/benchmark-pack.py
 for test in "$R"/_tools/*/test_*.py; do
   step "unit: ${test#"$R"/_tools/}" python3 -B "$test"
 done
+ci_finish
