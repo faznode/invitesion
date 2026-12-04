@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { isDiscoverableCategory } from '@/lib/catalog/discovery';
+import type { TemplateCategory } from '@/lib/invitation/templates';
 import { claimStatus, type CapabilityId, type ClaimStatus } from '@/lib/marketing/capabilities';
 
 export type MarketingCategory = 'event-types' | 'features' | 'resources';
@@ -682,11 +684,62 @@ export function buildMarketingPages(env: Record<string, string | undefined> = pr
 export const marketingPages = buildMarketingPages();
 export function getMarketingPage(category: MarketingCategory, slug: string) { return marketingPages[category].find(page => page.slug === slug); }
 
-/** B-022: the page's title and summary as metadata; only pages whose claims are available are offered to search engines. */
+/**
+ * The template category an event-type page describes, where there is one. Discovery follows the shared rule in
+ * `lib/catalog/discovery.ts`: a hidden category's page is left out of every index and asks search engines not to list
+ * it, while its URL keeps resolving so a link someone already shared still opens.
+ */
+export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = {
+  'client-and-vip-events': 'client-vip',
+  'employee-appreciation': 'employee-appreciation',
+  'product-launches': 'product-launch',
+  conferences: 'conference',
+  'tradeshows-and-expos': 'tradeshow',
+  'sales-kickoffs': 'sales-kickoff',
+  'workshops-and-classes': 'workshop',
+  'networking-events': 'networking',
+  'team-building-and-offsites': 'team-building',
+  'investor-and-shareholder': 'investor-meeting',
+  'galas-and-benefit-dinners': 'gala',
+  'shows-and-performances': 'shows',
+  'community-events': 'community-event',
+  weddings: 'wedding',
+  'wedding-anniversaries': 'anniversary',
+  'bridal-showers': 'bridal-shower',
+  birthdays: 'birthday',
+  'anniversary-parties': 'anniversary',
+  reunions: 'reunion',
+  graduations: 'graduation',
+  'aqiqah-and-khitanan': 'aqiqah-khitanan',
+  syukuran: 'syukuran',
+  'baby-showers': 'baby-shower',
+  'gender-reveals': 'gender-reveal',
+  'holiday-gatherings': 'holiday-gathering',
+  'retirement-parties': 'retirement',
+  'celebrations-of-life': 'tahlilan',
+};
+
+export function isDiscoverableMarketingPage(page: Pick<MarketingPage, 'category' | 'slug'>): boolean {
+  if (page.category !== 'event-types') return true;
+  const category = EVENT_TYPE_CATEGORY[page.slug];
+  return category === undefined || isDiscoverableCategory(category);
+}
+
+/** The pages an index lists: every page of the category except event types whose category is hidden from discovery. */
+export function discoverableMarketingPages(category: MarketingCategory): readonly MarketingPage[] {
+  return marketingPages[category].filter(isDiscoverableMarketingPage);
+}
+
+/**
+ * B-022: the page's title and summary as metadata; only pages whose claims are available, and whose event type is
+ * discoverable, are offered to search engines.
+ */
 export function marketingPageMetadata(page: MarketingPage): Metadata {
+  const listed = page.status === 'available' && isDiscoverableMarketingPage(page);
   return {
-    title: `${page.title} — Invitesion`,
+    // The root layout's title template adds the brand.
+    title: page.title,
     description: page.summary,
-    robots: page.status === 'available' ? undefined : { index: false, follow: true },
+    robots: listed ? undefined : { index: false, follow: true },
   };
 }

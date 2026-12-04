@@ -139,6 +139,18 @@ yang sama (`lib/invitation/theme-entitlement.ts`, vektor `contracts/vectors/cont
 PATCH `/api/invitations/{id}/detail` menjawab `403 THEME_NOT_ENTITLED` berisi path dan alasan saja, tanpa nilai yang
 tersimpan. Penolakan tidak menulis apa pun: config dan riwayat versi tetap.
 
+## Kunci desain template (owner brief, 2026-12-02)
+Host hanya mengubah isi yang disediakan template (teks, tanggal, foto). Tata letak, tipografi, warna dan gaya template terkunci:
+- `lib/invitation/design-lock.ts` — `LOCKED_DESIGN_PATHS` (`theme.familyId`, `theme.sectionOrder`, `theme.fontPairing`,
+  `theme.paletteId`, `settings.fontFamily`, `gallery.layout`) dan `designLockViolations(stored, patch)`.
+- `PATCH /api/invitations/[id]/detail` menjawab `422 DESIGN_LOCKED` (`details.paths`) sebelum `saveInvitationContent` menulis.
+  Nilai yang tidak dikirim tidak dibandingkan (merge menyimpan kunci yang tidak ada di patch).
+- Ganti tema (B-036) tetap boleh dan membawa palet milik template tujuan; palet lain bersama ganti tema tetap ditolak.
+- Editor menampilkan desain read-only (`editor-design-lock.tsx`); test: `tests/design-lock.test.ts`.
+- Restore versi (G-046) ikut kunci yang sama: facade `restoreInvitationVersion` (`lib/invitation/content.ts`) menjalankan
+  `keepStoredDesign` setelah `prepareRestoreWrite`, jadi template dan semua `RESTORE_KEEPS` diambil dari config sekarang
+  (writer TypeScript maupun Rust); kata, tanggal dan foto versi lama tetap kembali (worklog 2026-12-02-pass-3).
+
 ## Environment
 
 ```
@@ -317,6 +329,15 @@ Kupon G-053 dan kredit G-052 di bagian masing-masing.
   produksi dengan Clerk di-stub 33 / 33 (uji ber-Clerk sungguhan: DA-01 item 12).
 - **Belum:** pratinjau diskon sebelum order dibuat (diskon tampil di halaman order), mengganti kode order yang masih
   PENDING, baris diskon di kuitansi, komisi afiliasi (EXT), harga entry tier B-040 (EXT).
+
+## Perjalanan checkout (pass 4, 2026-12-02)
+
+- `lib/payment/checkout-journey.ts` (`checkoutJourney`) menurunkan panel aktivasi di halaman checkout dari baris tersimpan saja:
+  status undangan, order terakhir, nomor kuitansi. Tidak menerima input browser (`?paid=1` tetap bukan bukti pembayaran).
+- Sebelum ada order, harga yang tampil dihitung dengan `activationPrice` + `currencyForLocale` yang sama dengan `startCheckout`;
+  action tetap menghitung ulang sebelum `createOrder`.
+- Alasan rail untuk operator (mis. `QRIS_STATIC_PAYLOAD` belum diisi) tidak lagi tampil ke customer; tetap terlihat di halaman Orders konsol.
+- Worklog: `docs/worklog/2026-12-02-pass-4-checkout-journey.md`. Test: `tests/checkout-journey.test.ts`.
 
 ## Belum dikerjakan
 

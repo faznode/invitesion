@@ -1,19 +1,24 @@
 import { SignUp } from '@clerk/nextjs';
-import { getLocale } from '@/lib/locale-server';
-import { AuthShell } from '../auth-shell';
+import { AuthShell } from '@/components/auth/auth-shell';
+import { PreviewAccessPanel } from '@/components/auth/preview-access-panel';
+import { isFixtureMode } from '@/lib/dev/fixture-mode';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SignUpPage() {
-  const en = (await getLocale()) === 'en';
+export default function SignUpPage() {
+  if (isFixtureMode()) {
+    return (
+      <AuthShell title="Start your first invitation." lead="This preview skips sign-up. Hop into a made-up host account and try everything.">
+        <PreviewAccessPanel />
+      </AuthShell>
+    );
+  }
 
   return (
-    <AuthShell en={en}>
+    <AuthShell title="Start your first invitation." lead="Free to draft. You only pay when you’re ready to share.">
       {/*
-        Name is collected by Clerk (enable "Name" under user & authentication in
-        the Clerk dashboard) and copied onto the local user row on first sight.
-        That closes the gap where a new account landed on a profile page which
-        refused to save until they filled in a field nobody had asked them for.
+        Name is collected by Clerk (enable "Name" under user & authentication in the Clerk dashboard) and copied onto the
+        local user row on first sight, so a new account never lands on a profile form nobody asked them to fill in.
       */}
       <SignUp routing="hash" signInUrl="/sign-in" fallbackRedirectUrl="/dashboard" />
     </AuthShell>

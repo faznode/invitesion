@@ -80,7 +80,7 @@ export const CAPABILITIES = {
   giftLog: { built: 'yes', evidence: 'app/(customer)/dashboard/invitations/[id]/logs/page.tsx', flag: 'HOST_LOGS', rollout: 'DA-01 item 9 with real sign-in' },
   teamAccess: { built: 'yes', evidence: 'app/(customer)/dashboard/invitations/[id]/team/page.tsx', flag: 'TEAM_ACCESS', rollout: 'DA-01 item 8 with real sign-in' },
   wishesBook: { built: 'yes', evidence: 'app/(customer)/dashboard/invitations/[id]/wishes/book/route.ts', flag: 'WISHES_BOOK', rollout: 'DA-01 item 10 with real sign-in' },
-  supportEmail: { built: 'yes', evidence: 'app/marketing-footer.tsx' },
+  supportEmail: { built: 'yes', evidence: 'components/site/site-footer.tsx' },
   resellerWorkspace: { built: 'yes', evidence: 'app/(customer)/dashboard/workspace/page.tsx', flag: 'WORKSPACES', rollout: 'DA-01 item 13 with real sign-in' },
   receipts: { built: 'yes', evidence: 'app/(customer)/dashboard/receipts/page.tsx', flag: 'RECEIPTS', rollout: 'DA-01 item 12 (G-050 extension) with real sign-in' },
   coupons: { built: 'yes', evidence: 'app/(customer)/dashboard/invitations/[id]/checkout/page.tsx', flag: 'COUPONS', rollout: 'DA-01 item 12 (G-053 extension) with real sign-in' },

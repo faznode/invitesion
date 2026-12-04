@@ -10,7 +10,8 @@ import * as next from './content-next';
 import { normalizeStoredConfig, prepareConfigWrite, prepareRestoreWrite } from './content-read';
 import type { Tier } from '@/lib/pricing';
 import type { ContentWriteOutcome, ContentWriteRequest } from './content-rules';
-import type { DetailConfig } from './detail-config';
+import { keepStoredDesign } from './design-lock';
+import { detailConfigSchema, type DetailConfig } from './detail-config';
 
 /**
  * B-035: the one entry for the editor's content writes. `BACKEND_CONTENT` (default `next`) selects exactly one writer
@@ -145,6 +146,12 @@ export async function restoreInvitationVersion(
     throw error;
   }
   if (!config) return { kind: 'unrestorable' };
+  // Owner brief (2026-12-02): a restore keeps today's template and its locked design, for either writer.
+  config = keepStoredDesign(state.config, config) as DetailConfig;
+  const designSections = ['theme', 'settings', 'gallery'] as const;
+  if (designSections.some((section) => config[section] !== undefined && !detailConfigSchema.shape[section].safeParse(config[section]).success)) {
+    return { kind: 'unrestorable' };
+  }
   const touchedSections = [...new Set([...Object.keys(config), ...Object.keys(state.config)])].filter((key) => key !== 'schemaVersion');
   return writeContent(caller, { invitationId: input.invitationId, baseVersion: state.version, config, touchedSections }, env);
 }

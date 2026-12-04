@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   // `next dev` in Next 16 otherwise writes its own instruction block into AGENTS.md, which the owner authors and which
   // governs agents in this repository (seen in s27 at the first dev start). With `false` it also removes such a block.
   agentRules: false,
+  // The owner-review fixture database (`lib/dev/fixture-db.ts`, dev only) loads its WASM files relative to its own module.
+  serverExternalPackages: ['@electric-sql/pglite', '@electric-sql/pglite-socket'],
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

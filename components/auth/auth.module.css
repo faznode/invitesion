@@ -1,0 +1,162 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: sign-in, sign-up and the preview entry */
+/* critique: one job per screen. The form side is plain paper with one heading; the art side is one flat butter field carrying real stationery. No gradient, no glass, no icon tiles. */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+@media (min-width: 1024px) {
+  .page { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+}
+
+.formSide {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: clamp(20px, 4vw, 48px);
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.back:hover { background: var(--mist-2); }
+.back:focus-visible { outline: 3px solid var(--janur); outline-offset: 3px; }
+.back svg { width: 16px; height: 16px; }
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  animation: rise 700ms var(--ease-out-soft) both;
+}
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.lead { margin: 0; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.fine { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); }
+
+/* The art side: a butter field with a fan of sample cards and three plain lines. */
+.art { display: none; }
+@media (min-width: 1024px) {
+  .art {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    margin: 16px;
+    padding: clamp(40px, 4vw, 64px);
+    border-radius: 40px;
+    background: var(--butter);
+    overflow: clip;
+  }
+}
+.artTitle {
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.fan { position: relative; height: clamp(300px, 34vw, 400px); }
+.fanCard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(150px, 15vw, 210px);
+  translate: -50% -50%;
+  filter: drop-shadow(0 22px 30px color-mix(in oklab, var(--ink) 18%, transparent));
+  animation: deal 900ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 200ms);
+}
+.fanCard:nth-child(1) { rotate: -12deg; margin-left: -34%; }
+.fanCard:nth-child(2) { rotate: 2deg; z-index: 2; }
+.fanCard:nth-child(3) { rotate: 13deg; margin-left: 34%; }
+.points { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.points li { display: flex; align-items: baseline; gap: 12px; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+.points li::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--ink);
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+
+/* Preview access: two big choices, each a real submit button. */
+.choices { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.choice {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 18px 14px 14px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--mist);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 240ms var(--ease-out-soft), background-color 180ms ease;
+}
+.choice:hover { background: var(--mist-2); transform: translateY(-2px); }
+.choice:active { transform: translateY(1px) scale(0.99); }
+.choice:focus-visible { outline: 3px solid var(--janur); outline-offset: 3px; }
+.choiceArt { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; }
+.choice[data-tone='host'] .choiceArt { background: var(--blush); }
+.choice[data-tone='admin'] .choiceArt { background: var(--sky); }
+.choiceArt img { transition: transform 360ms var(--ease-spring); }
+.choice:hover .choiceArt img { transform: rotate(-8deg) scale(1.08); }
+.choiceTitle { display: block; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
+.choiceText { display: block; margin-top: 2px; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.choiceGo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--ink); color: var(--paper); transition: transform 240ms var(--ease-out-soft); }
+.choice:hover .choiceGo { transform: translateX(3px); }
+.choiceGo svg { width: 18px; height: 18px; }
+
+.notice {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--butter);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes deal { from { opacity: 0; transform: translateY(60px) rotate(-6deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slot, .fanCard { animation: none; }
+  .choice, .choiceArt img, .choiceGo { transition: none; }
+}

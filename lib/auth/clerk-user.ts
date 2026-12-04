@@ -2,8 +2,26 @@ import 'server-only';
 
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, eq, isNull } from 'drizzle-orm';
+import { cookies } from 'next/headers';
 import { db } from '@/lib/db/drizzle';
 import { users, type User } from '@/lib/db/schema';
+import { FIXTURE_ROLE_COOKIE, fixtureUserId, isFixtureMode, parseFixtureRole } from '@/lib/dev/fixture-mode';
+
+/**
+ * Owner-review fixture mode only (never true in production): the identity is the fictional row seeded for the role in
+ * the cookie. Nothing is provisioned; an unknown or missing role is nobody. Roles and ownership are then enforced by the
+ * same checks as a Clerk session, because callers receive the same local `User`.
+ */
+async function resolveFixtureUser(): Promise<User | null> {
+  const role = parseFixtureRole((await cookies()).get(FIXTURE_ROLE_COOKIE)?.value);
+  if (!role) return null;
+  const [row] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.clerkUserId, fixtureUserId(role)), isNull(users.deletedAt)))
+    .limit(1);
+  return row ?? null;
+}
 
 /**
  * The only bridge between Clerk and this application's identity.
@@ -32,6 +50,7 @@ import { users, type User } from '@/lib/db/schema';
  * Returns null when nobody is signed in.
  */
 export async function resolveLocalUser(): Promise<User | null> {
+  if (isFixtureMode()) return resolveFixtureUser();
   const { userId: clerkUserId } = await auth();
   if (!clerkUserId) return null;
 
@@ -110,6 +129,7 @@ async function provision(clerkUserId: string): Promise<User | null> {
  * nobody is signed in.
  */
 export async function ownerSessionToken(): Promise<string | null> {
+  if (isFixtureMode()) return null;
   const { getToken } = await auth();
   return getToken();
 }

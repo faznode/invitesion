@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { isDiscoverableTemplate } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
 import { getTemplateBySlug } from '@/lib/invitation/templates';
 import { getLocale } from '@/lib/locale-server';
@@ -19,9 +20,13 @@ type PageProps = {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const template = getTemplateBySlug(slug);
+  if (!template) return { title: 'Design preview' };
   return {
-    title: template ? `${template.name} — Preview Tema | Invitesion` : 'Preview Tema | Invitesion',
-    description: template?.tagline.id,
+    // The root layout's title template adds the brand.
+    title: `${template.name}, a design preview`,
+    description: template.tagline.en,
+    // A hidden category's design keeps its URL for links already shared, but search engines are asked not to list it.
+    robots: isDiscoverableTemplate(template) ? undefined : { index: false, follow: true },
   };
 }
 

@@ -4,18 +4,9 @@
 /*
  * Dark mode is class-based, not media-based.
  *
- * The panel shells and the shadcn primitives carry 65 `dark:` variants, but no
- * dark theme was ever defined — no `prefers-color-scheme` block, no dark token
- * set, no toggle. With Tailwind's default media strategy those variants fired
- * for every visitor whose OS is in dark mode, producing a broken hybrid: a dark
- * sidebar and dark inputs sitting on a light page, with the active navigation
- * item rendering near-black instead of brand rose.
- *
- * Scoping the variant to a `.dark` ancestor makes that existing work inert
- * until a real dark theme exists, rather than throwing it away. To build one:
- * define dark values for the tokens in `:root` under `.dark`, then put the
- * class on <html>. The public invitation renderer is deliberately paper-light
- * and must stay opted out.
+ * The panel shells and the shadcn primitives carry `dark:` variants, but no dark theme is defined. Scoping the variant
+ * to a `.dark` ancestor keeps that work inert until a real dark theme exists. The public invitation renderer is
+ * deliberately paper-light and must stay opted out.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -43,35 +34,46 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  /*
-   * Brand scale — the single source of truth for Invitesion rose.
-   *
-   * Use `brand-*` in markup. Do not write the hex values inline: 53 hardcoded
-   * `#e80053` / `#be0045` literals were previously spread across components,
-   * which is how a "change the brand colour" task becomes an archaeology
-   * project.
-   */
-  --color-brand-50: #fff0f5;
-  --color-brand-100: #ffe0ea;
-  --color-brand-200: #ffc1d5;
-  --color-brand-300: #ff94ba;
-  --color-brand-400: #fb5c91;
-  --color-brand-500: #f22d70;
-  --color-brand-600: #e80053;
-  --color-brand-700: #be0045;
-  --color-brand-800: #9a0038;
-  --color-brand-900: #74002a;
-  /* Dark-mode surface tint for active navigation. */
-  --color-brand-950: #4a001b;
+
+  /* Platform palette (2026-12 rebuild). Every rebuilt surface reads these names; see components/site/site.module.css. */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mist: var(--mist);
+  --color-mist-2: var(--mist-2);
+  --color-line: var(--line);
+  --color-janur: var(--janur);
+  --color-janur-ink: var(--janur-ink);
+  --color-blush: var(--blush);
+  --color-butter: var(--butter);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-peach: var(--peach);
+  --color-yes: var(--yes);
+  --color-maybe: var(--maybe);
+  --color-no: var(--no);
+
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-note: var(--font-cormorant), ui-serif, Georgia, serif;
 
   /*
-   * DEPRECATED alias, kept so nothing breaks mid-migration.
-   *
-   * Tailwind's `orange-*` was redefined to these rose values, which meant a
-   * class literally named `orange-600` rendered pink. Every reader of the admin
-   * panel was misled, and a genuine orange was impossible to express. Prefer
-   * `brand-*`; this block should be deleted once no `orange-*` remains.
+   * `brand-*` predates the rebuild and is used across the workspace. It now resolves to the new system: tints are the
+   * janur-leaf yellow family, 600 and up are the ink, so a `bg-brand-600` action is the ink pill and `bg-brand-50` is a
+   * butter wash. The retired rose lives only inside the wordmark asset itself.
    */
+  --color-brand-50: #fff9e6;
+  --color-brand-100: #fdf0c4;
+  --color-brand-200: #f8df8e;
+  --color-brand-300: #f3cb55;
+  --color-brand-400: #f0b91f;
+  --color-brand-500: #a87600;
+  --color-brand-600: #17161b;
+  --color-brand-700: #2b2930;
+  --color-brand-800: #111014;
+  --color-brand-900: #0b0a0d;
+  --color-brand-950: #3a2e07;
+
+  /* DEPRECATED alias, kept so nothing breaks mid-migration. Prefer `brand-*`. */
   --color-orange-50: var(--color-brand-50);
   --color-orange-100: var(--color-brand-100);
   --color-orange-200: var(--color-brand-200);
@@ -80,32 +82,60 @@
   --color-orange-500: var(--color-brand-500);
   --color-orange-600: var(--color-brand-600);
   --color-orange-700: var(--color-brand-700);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 :root {
-  /* Keep native controls, scrollbars and form widgets light too, so a
-     dark-preference OS does not repaint half the chrome on its own. */
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #18121d;
-  --card: #ffffff;
-  --card-foreground: #18121d;
-  --popover: #ffffff;
-  --popover-foreground: #18121d;
-  --primary: #e80053;
-  --primary-foreground: #ffffff;
-  --secondary: #f4efff;
-  --secondary-foreground: #241334;
-  --muted: #f4efff;
-  --muted-foreground: #695d72;
-  --accent: #fff0f5;
-  --accent-foreground: #241334;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #eadfeb;
-  --input: #eadfeb;
-  --ring: #e80053;
-  --radius: 0.6rem;
+
+  /* Ground, ink and the one accent: janur, the young coconut leaf that arches over an Indonesian celebration. */
+  --paper: #ffffff;
+  --ink: #17161b;
+  --ink-2: #4a4751;
+  --mist: #f3f2ef;
+  --mist-2: #e8e6e1;
+  --line: #e4e2dc;
+  --janur: #f0b91f;
+  --janur-ink: #6f5300;
+
+  /*
+   * One tint family, all at the same lightness: strong enough to read as colour beside the paper (the 2026-12 living
+   * pass deepened it from near-white), light enough that ink and the reply colours stay at AA on every one of them.
+   */
+  --blush: #f8d3dc;
+  --butter: #fde39a;
+  --mint: #c9ead4;
+  --sky: #cadff5;
+  --peach: #fdd3b8;
+
+  /* Reply states. Always paired with a word, never colour alone. */
+  --yes: #1d6b45;
+  --maybe: #835c00;
+  --no: #a5281b;
+
+  /* shadcn roles, mapped onto the platform palette so workspace primitives follow it. */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--mist);
+  --secondary-foreground: var(--ink);
+  --muted: var(--mist);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--butter);
+  --accent-foreground: var(--ink);
+  --destructive: #b42318;
+  --destructive-foreground: var(--paper);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--ink);
+  --radius: 0.875rem;
 }
 
 @layer base {
@@ -115,28 +145,30 @@
   html, body { overflow-x: clip; }
   body {
     margin: 0;
-    font-family: "Manrope", Arial, Helvetica, sans-serif;
+    font-family: var(--font-display);
     background-color: var(--background);
     color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
   }
-  /* s43 R9: `VariantImage` wraps an image in `<picture class="contents">`, so the picture's children are laid out by its
-   * parent. A <source> must never take a grid cell or a flex slot of its own (it pushed Lontar's cover photo under the
-   * date band at 1280 px); the browser still reads it to choose the file. */
+  /* Issued invitations keep the faces their templates were designed in (H7): Manrope text, Instrument Serif heads. */
+  [data-invitation-renderer] { font-family: var(--font-sans); }
+  /* s43 R9: a <source> must never take a grid cell or a flex slot of its own. */
   picture > source { display: none; }
   /* G-041: the `sans` font pairing sets a family page's headings in its text face (Manrope); no other font file. */
   [data-font-pairing='sans'] { --font-serif: var(--font-sans); }
-  }
+  ::selection { background: var(--janur); color: var(--ink); }
+}
 
-/* App-shell utility compatibility; invitation renderer remains opt-out. */
-[data-app-shell] :is(.bg-white, .bg-white\/95):not([data-invitation-renderer], [data-invitation-renderer] *) { background-color: #fff; }
-[data-app-shell] :is(.bg-slate-50, .bg-slate-50\/70):not([data-invitation-renderer], [data-invitation-renderer] *) { background-color: #f8fafc; }
-[data-app-shell] :is(.text-slate-900, .text-slate-800, .text-slate-700):not([data-invitation-renderer], [data-invitation-renderer] *) { color: #0f172a; }
-[data-app-shell] :is(.text-slate-600, .text-slate-500, .text-slate-400):not([data-invitation-renderer], [data-invitation-renderer] *) { color: #475569; }
-[data-app-shell] :is(.border-slate-100, .border-slate-200):not([data-invitation-renderer], [data-invitation-renderer] *) { border-color: #e2e8f0; }
+/* App-shell utility compatibility, re-pointed at the platform palette; the invitation renderer remains opt-out. */
+[data-app-shell] :is(.bg-white, .bg-white\/95):not([data-invitation-renderer], [data-invitation-renderer] *) { background-color: var(--paper); }
+[data-app-shell] :is(.bg-slate-50, .bg-slate-50\/70):not([data-invitation-renderer], [data-invitation-renderer] *) { background-color: var(--mist); }
+[data-app-shell] :is(.text-slate-900, .text-slate-800, .text-slate-700):not([data-invitation-renderer], [data-invitation-renderer] *) { color: var(--ink); }
+[data-app-shell] :is(.text-slate-600, .text-slate-500, .text-slate-400):not([data-invitation-renderer], [data-invitation-renderer] *) { color: var(--ink-2); }
+[data-app-shell] :is(.border-slate-100, .border-slate-200):not([data-invitation-renderer], [data-invitation-renderer] *) { border-color: var(--line); }
+[data-app-shell] :is(.rounded-xl, .rounded-2xl):not([data-invitation-renderer], [data-invitation-renderer] *) { border-radius: 1.25rem; }
+[data-app-shell] .shadow-sm:not([data-invitation-renderer], [data-invitation-renderer] *) { box-shadow: none; }
 
 button, a { -webkit-tap-highlight-color: transparent; }
-/* S18-E1: no unlayered `img` rule. Tailwind's preflight (`@layer base`) already caps images at 100% wide, and an
- * unlayered rule outranks every layered utility, which silently disabled `max-w-*` on every <img>. */
 
 /*
  * Entrance motion of the design families with motion level 1 (B-030, `lib/invitation/families.ts`): ornaments, the

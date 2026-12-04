@@ -15,7 +15,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const SHELLS = ['app/(customer)/dashboard/customer-shell.tsx', 'app/(admin)/admin/[entry]/(console)/admin-shell.tsx'];
 
 test('the drawer hook moves focus in on open, hands it back after a user close and closes at the desktop breakpoint', () => {
-  const hook = read('components/dashboard/use-modal-drawer.ts');
+  const hook = read('hooks/use-modal-drawer.ts');
   assert.match(hook, /initialFocusRef\.current\?\.focus\(\)/, 'focus moves into the open drawer');
   assert.match(hook, /triggerRef\.current\?\.focus\(\)/, 'focus returns to the menu button');
   assert.match(hook, /event\.key !== 'Escape'\) return;\s*returnFocus\.current = true;\s*setOpen\(false\);/, 'Escape is a user close');

@@ -98,7 +98,8 @@ test('F-02: only invitation creation applies the defaults; stored invitations an
   const callers = ['app', 'components', 'lib'].flatMap(files).filter((path) => /\bnewInvitationConfig\(|\bwithDefaultFamily\(/.test(source(path)));
   assert.deepEqual(callers.sort(), ['lib/invitation/new-invitation.ts', 'lib/invitation/trial.ts']);
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
-  assert.match(editor, /placeholder="Klasik \(tata letak saat ini\)" options=\{FAMILY_IDS\.map/, 'legacy stays selectable');
-  assert.match(editor, /familyId:x\|\|undefined/, 'choosing it clears the family');
+  // Owner brief (2026-12-02): the layout belongs to the template's locked design, so the editor shows it read-only and the
+  // save handler refuses a family change (tests/design-lock.test.ts); a stored invitation keeps the family it has.
+  assert.match(editor, /<DesignLockNote layout=\{familyOf\(v\.familyId\)\?\.name \?\? 'Classic'\}/, 'the layout reads as locked');
   assert.equal(familyOf(undefined), null, 'a stored invitation without a family renders legacy');
 });

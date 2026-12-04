@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   buildMarketingPages,
+  isDiscoverableMarketingPage,
   marketingPageCopy,
   marketingPageMetadata,
   marketingTitles,
@@ -186,17 +187,25 @@ test('B-022: homepage lists claim only what ships; the roadmap lists only what h
   }
 });
 
+// The live chrome is the site shell (components/site). The pre-redesign marketing header and footer are archived
+// (archive/README.md); their per-page menus gave way to the occasion tray and the three index pages.
 test('B-022: navigation links only to shipped features, and every marketing link resolves', () => {
   const defaults = pagesBy(ENVS.defaults);
-  const header = source('app/marketing-header.tsx');
-  const navLinks = [...header.matchAll(/href: '\/(event-types|features|resources)\/([a-z0-9-]+)'/g)].map(([, category, slug]) => [category as MarketingCategory, slug] as const);
-  assert.ok(navLinks.length >= 25, 'the header lists its marketing links');
-  for (const [category, slug] of navLinks) assert.equal(find(defaults, category, slug).status, 'available', `nav link ${category}/${slug}`);
-  const footer = source('app/marketing-footer.tsx');
-  for (const [, slug] of footer.matchAll(/href="\/resources\/([a-z0-9-]+)"/g)) assert.equal(find(defaults, 'resources', slug).status, 'available', `footer link ${slug}`);
-  for (const [, slug] of source('app/marketing-copy.ts').matchAll(/href: '\/features\/([a-z0-9-]+)'/g)) assert.equal(find(defaults, 'features', slug).status, 'available', `homepage card ${slug}`);
+  const chromeFiles = ['components/site/site-header.tsx', 'components/site/site-footer.tsx'];
+  const chrome = chromeFiles.map(source).join('\n');
+  for (const path of ['/templates', '/pricing', '/resources/help-center', '/features', '/event-types', '/resources']) {
+    assert.ok(chrome.includes(`'${path}'`) || chrome.includes(`"${path}"`), `the header or footer links to ${path}`);
+  }
+  const links = [...chromeFiles, 'app/marketing-copy.ts']
+    .flatMap((path) => [...source(path).matchAll(/['"`]\/(event-types|features|resources)\/([a-z0-9-]+)['"`]/g)])
+    .map(([, category, slug]) => [category as MarketingCategory, slug] as const)
+    // The help centre has its own route (G-061, app/resources/help-center).
+    .filter(([category, slug]) => !(category === 'resources' && slug === 'help-center'));
+  for (const [category, slug] of links) assert.equal(find(defaults, category, slug).status, 'available', `link ${category}/${slug}`);
 });
 
+// Owner decision D3 (2026-12): an event type whose template category is hidden from discovery keeps its URL but is
+// not offered to search engines either, whatever its claims say.
 test('B-022: every URL is kept, and only pages whose claims are available are offered to search engines', () => {
   const pages = pagesBy(ENVS.defaults);
   assert.deepEqual(CATEGORIES.map((category) => pages[category].length), [50, 28, 14]);
@@ -205,7 +214,7 @@ test('B-022: every URL is kept, and only pages whose claims are available are of
     for (const page of pages[category]) {
       const metadata = marketingPageMetadata(page);
       assert.equal(metadata.description, page.summary);
-      if (page.status === 'available') assert.equal(metadata.robots, undefined, `${page.slug} indexable`);
+      if (page.status === 'available' && isDiscoverableMarketingPage(page)) assert.equal(metadata.robots, undefined, `${page.slug} indexable`);
       else assert.deepEqual(metadata.robots, { index: false, follow: true }, `${page.slug} kept out of search`);
     }
   }

@@ -108,8 +108,10 @@ test('B-018: both guest lists use the one builder with the host\u2019s template 
       entry.isDirectory() ? files(`${dir}/${entry.name}`) : /\.tsx?$/.test(entry.name) ? [`${dir}/${entry.name}`] : [],
     );
   const builders = ['app', 'components', 'lib'].flatMap(files).filter((path) => /wa\.me\/|api\.whatsapp\.com/.test(source(path)));
-  // The landing page's fixed business contact is a constant, not a guest link (B-022 audits marketing copy).
-  assert.deepEqual(builders.sort(), ['app/page.tsx', 'lib/invitation/whatsapp.ts']);
-  assert.match(source('app/page.tsx'), /href="https:\/\/wa\.me\/\d+"/);
+  // The landing page may carry a fixed business contact (a constant, not a guest link; B-022 audits marketing copy). The
+  // 2026-12 redesign dropped the old placeholder number, and none returns until the owner supplies a real one.
+  assert.ok(builders.includes('lib/invitation/whatsapp.ts'), 'the one guest-link builder');
+  assert.deepEqual(builders.filter((path) => path !== 'app/page.tsx' && path !== 'lib/invitation/whatsapp.ts'), []);
+  if (builders.includes('app/page.tsx')) assert.match(source('app/page.tsx'), /href="https:\/\/wa\.me\/\d+"/);
   assert.ok(!source('lib/invitation/public-url.ts').includes('toWhatsAppNumber'), 'the old normaliser is gone');
 });

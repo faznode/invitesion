@@ -1,21 +1,12 @@
 import type { Metadata } from 'next';
-import { marketingPages } from '../marketing-registry';
-import { MarketingIndexPage } from '../marketing-public-page';
+import { RegistryIndex } from '@/components/site/registry/registry-pages';
 
 export const metadata: Metadata = {
-  title: 'Fitur — Invitesion',
-  description: 'Fitur Invitesion yang tersedia hari ini, yang sedang diuji terbatas, dan yang belum tersedia.',
+  title: 'Features',
+  description: 'What Invitesion does today, what is in a limited trial, and what it does not do.',
+  alternates: { canonical: '/features' },
 };
 
-export default function Page() {
-  return (
-    <MarketingIndexPage
-      category="features"
-      eyebrow="FITUR INVITESION"
-      title="Semua fitur dalam satu alur."
-      intro="Fitur yang tersedia tampil lebih dulu. Fitur yang masih diuji terbatas atau belum tersedia diberi label supaya kamu tahu persis apa yang bisa dipakai hari ini."
-      linkLabel="Pelajari"
-      pages={marketingPages.features}
-    />
-  );
+export default function FeaturesPage() {
+  return <RegistryIndex category="features" />;
 }
