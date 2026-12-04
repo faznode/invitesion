@@ -10,7 +10,15 @@ import { csvCell, csvRow } from '../lib/csv';
 import { detailConfigSchema } from '../lib/invitation/detail-config';
 import { formatEventDate, formatEventTime } from '../lib/invitation/event-time';
 import { guestPath, invitationPath, ownerPreviewPath } from '../lib/invitation/public-path';
-import { corpusSchema, findUnverifiedReligiousText, isVerifiedReligiousText, loadCorpus, looksReligious } from '../lib/invitation/religious-text';
+import {
+  approvedCorpusOptions,
+  corpusSchema,
+  findUnverifiedReligiousText,
+  isVerifiedReligiousText,
+  loadCorpus,
+  looksReligious,
+  verifiedBlockFor,
+} from '../lib/invitation/religious-text';
 import { isRsvpStatus, rsvpAttendance, rsvpDefaultCount } from '../lib/invitation/rsvp-rules';
 import { catalogDefaultConfig, presetConfigFromTemplateDefaults } from '../lib/invitation/template-defaults';
 import { invitationTemplates } from '../lib/invitation/templates';
@@ -95,6 +103,14 @@ test('B-003: the verified corpus validates and starts empty', () => {
   const corpus = loadCorpus();
   assert.equal(corpus.entries.length, 0);
   assert.equal(isVerifiedReligiousText('any text', corpus), false);
+});
+
+test('ADR-O17: no corpus folder ships, the module bundles no corpus file, and a corpus reference resolves to nothing', () => {
+  const moduleText = readFileSync(join(process.cwd(), 'lib/invitation/religious-text.ts'), 'utf8');
+  assert.doesNotMatch(moduleText, /^import .*corpus\.json/m, 'no bundled corpus file');
+  assert.throws(() => readFileSync(join(process.cwd(), 'content/verified-religious-texts/corpus.json')), /ENOENT/, 'the corpus folder left the active tree');
+  assert.equal(verifiedBlockFor('any-entry-id'), null, 'a reference renders nothing, never other text in its place');
+  assert.deepEqual(approvedCorpusOptions(), [], 'the editor offers no entry');
 });
 
 test('B-003: corpus schema refuses incomplete provenance, duplicates and unapproved use', () => {

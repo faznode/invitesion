@@ -1,198 +1,117 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 08-template-system-and-harness.md — template contract (manifest v1), tier budgets, quality gates, harness CLI, dogfood plan
-> WHAT: How a template is declared, checked and shipped: the machine-readable manifest, budgets with their provenance, every gate and its honest limit, the CLI, the verified-religious-text rule, and the path from today's palette-only renderer to template system v2 (B-030).
-> STATUS: **s26 (2026-11-06): §8 template and content contract and §9 taste process added** (owner / template split, editable-field map, version compatibility, family capabilities, media, generation workflow; reference → validated principle with T1 / T3; gates separate from visual approval, D-041). **s25 (2026-11-06): body brought to current code.** §1 has today's five layouts; new §4a covers the product guest-page gates (contrast, byte census on the Q-D17 basis, cover fold, design acceptance, page review), run by hand with no CI (B-012 delivered as manual gates); §6's sample reports are still s10's; §7 records the path taken (four families behind `theme.familyId`, not manifests; B-030 partial). The manifest contract (§2–§5) is unchanged; budgets stay internal, not competitor parity. Earlier: verified s10 (v1 s09).
-> OWNER: Research agent (Architect role)
-> DEPS: ../01-codebase-audit/template-system.md, ../06-gap-analysis/template-catalog-roadmap.md, ../05-feature-matrix/feature-matrix.csv, ../04-template-benchmarks/benchmark-pack.md, 06-backlog.md (B-003, B-009, B-012, B-030), 12-decision-log.md (ADR-O04, ADR-O05), C-INV-001…005
-> GREP: template, manifest, harness, budget, gate, reduced motion, 3D, fallback, license, originality, religious, snapshot, dogfood, product gates, design families, Q-D17
-> UPDATED: 2026-11-11 (s48: §8 lists the B-032 / I-11 content fields `settings.occasion`, `settings.countdown`, `quote.corpusId`; earlier 2026-11-06)
+# 08-template-system-and-harness.md — the niche model (one occasion registry, profiles) and the template contract
+> WHAT: How Invitesion serves many niches with one engine: the occasion registry everything is derived from, the profiles that replace today's six internal event types, the modules each profile uses, the content-versus-design contract the owner's separate theme work builds on, and where each niche stands today.
+> STATUS: v2, 2026-12-05. §2 to §4 are the target (D-080, PROPOSED; built in Phase B and Phase E of `06-backlog.md`). §5 and §6 describe contracts that exist in code today. §7 is counted from `lib/invitation/templates.ts` on 2026-12-05. The harness's budgets, gates and commands are unchanged from version 1 (`_archive/v1-2026-12-04/08-template-system-and-harness.md` §2 to §7), which stays the reference for their detail.
+> OWNER: Architect role; the owner for the final themes and the frontend design (ADR-O16)
+> DEPS: 03-market-and-competitors.md, 06-backlog.md, 12-decision-log.md, 14-leak-register.md, ../03-teardowns/_systems/README.md, ../../lib/catalog/discovery.ts, ../../lib/invitation/template-event-types.ts, ../../lib/invitation/templates.ts, ../../app/marketing-registry.ts, ../../tools/template-harness/
+> GREP: niche, occasion, registry, profile, event type, category, group, discoverable, hidden, template contract, design lock, manifest, family, harness, theme switch, catalog depth
+> UPDATED: 2026-12-05
 
-## 1. Today (audit baseline `64678cf`; s09 changes marked)
-A template is a data row in `lib/invitation/templates.ts` (64 entries; tiers free 34 / premium 24 / signature 6; 18 palettes, now in `lib/invitation/palettes.ts` since E-010; 27 categories). Guests see **one layout for every template**: `components/invitation/public-renderer.tsx` varies only the palette. Theme art is hot-linked Unsplash; fonts are Manrope + Instrument Serif self-hosted by `next/font`; no audio element, no motion, no 3D, no per-template assets, licenses or budgets. At the baseline, catalog-created invitations lost their preset and three presets carried Qur'an translations of unknown provenance; both were fixed in s09 (B-001, B-003; the verified corpus `content/verified-religious-texts/` is empty).
+## 1. The idea in one paragraph
+Every competitor that serves many niches does it with **one engine and a taxonomy**, not with one product per niche (`03-market-and-competitors.md` §3). A niche is a node in the taxonomy that selects three things: which designs are offered, which fields and sections the invitation has, and which modules are switched on by default. Invitesion already has the engine. What it lacks is a single definition of its niches: today four overlapping lists describe them, and the gaps between those lists are where the leaks are (LK-02, LK-03, LK-30).
 
-**Today (s25):** the 64 registry entries and 18 palettes are unchanged.
-- **Layouts:** guests see one of **five layouts**. The classic renderer stays the default and is byte-identical by design. Four design families — Gapura, Kartu, Riang, Lontar — are chosen per invitation through `theme.familyId` (B-030; E-016, E-018 and their revisions; briefs in `../../templates/_briefs/`; review record `../_handoff/family-review-20261104-s16.md` §1–§15).
-- **What the families share:** the data path and the blocks (content contract E-014), the shell's fonts and stylesheet, and the palette tokens. Since B-016 / E-015 those tokens are contrast-safe pairs with a photo bound.
-- **What differs per family:** composition and ornament only. A family's own bytes are its document plus the few files only it loads (§4a).
-- **Still absent:** no audio element (B-009) and no 3D. Motion is limited to what the design-acceptance gate checks under reduced motion. No per-template manifest exists for the product yet.
-- **Corpus:** the verified corpus still has 0 entries (ADR-O04). Since I-11 (s47–s48, E-091, D-068) an invitation's quote can reference an entry by `quote.corpusId`; with no approved entry nothing renders from it.
-
-## 2. Contract: `template.manifest.json` (schema v1)
-Machine-readable, validated by `tools/template-harness/schema.ts` (zod, strict: unknown keys fail). Every template directory holds the manifest, its own files (`template.html`, `template.css`, optional `template.js`), and an `assets/` folder.
-
-| Block | Fields (required unless marked optional) | Why |
-|---|---|---|
-| Identity | `schemaVersion: 1`, `id` (kebab slug), `name`, `version` (semver), `niche` (wedding, islamic-wedding, birthday, aqiqah, khitanan, corporate, memorial, …), `tier` (`basic` / `premium` / `signature`), `locales` (≥ 1 of `id`, `en`), `defaultLocale` | catalog, routing, budgets |
-| Sections | ordered list of `{ id, required, slots: [{ key, kind: text / richtext / image / datetime / list, maxLength?, localized? }] }` from the canonical set cover, couple, events, countdown, gallery, gift, rsvp, wishes, quote, closing | editor shows only what the template renders (audit §9.4) |
-| Design tokens | `colors` (`background`, `surface`, `text`, `mutedText`, `accent`, `onAccent`), `typography` (`display`, `body` → font asset ids), `radius`, `spacingScale` | one source of truth, contrast gate |
-| Motion | `level` 0–3 (0 none, 1 fades, 2 choreographed reveals, 3 scroll-linked / 3D), `durationsMs`, `easing`, `reducedMotion: "none" / "fade-only"` | reduced-motion gate |
-| 3D (optional) | `{ asset, fallbackImage, lazy: true, trigger: "interaction" / "visible", maxBytes }` | lazy 3D with fallback gate |
-| Audio (optional) | `{ asset, preload: "none", startsOn: "open-gesture", control: true }` | autoplay policy, pause control |
-| Assets | `[{ id, path, kind: image / font / audio / model / og, bytes, width?, height?, license, source, author, provenance: own-work / licensed / generated, deferred: bool }]` | budgets, licensing, originality |
-| Personalization | `guestName: { slot, maxLength, dir: "auto" }`, `allowedSources: ["guests-table"]` (never a free-text `?to=`) | sanitization gate |
-| Accessibility | `minContrast` (≥ 4.5 body, ≥ 3 large), `lang`, `focusVisible: true` | a11y gate |
-| Budgets | tier defaults (§3); a template may only tighten them | performance gate |
-| Localization | `strings: { key: { id: "…", en: "…" } }` | completeness gate |
-| Religious text (optional) | `quotes: [{ section, corpusId }]` only; text comes from `content/verified-religious-texts/corpus.json` | ADR-O04 |
-| Originality | `originality: { statement, references: [] }` (references = own moodboards; never competitor URLs) | originality gate |
-| OG | `og: { asset }` (1200×630) | OG gate |
-| External scripts | `externalScripts: []` (must be ⊆ the harness allowlist, empty by default) | allowlist gate |
-
-## 3. Tier budgets and their provenance
-**No competitor-parity threshold is set.** The s10 benchmark pack (`../04-template-benchmarks/benchmark-pack.md`, D-027) now classifies 31 competitor themes into basic 3 (Barunson only, low confidence), premium 20 and signature 8 in the unconditional population (s13, D-031; 37 with premium 26 when the provisional Enviory themes are admitted), and its §5 forbids reading the aggregates as parity thresholds. Budgets therefore stay **internal**, anchored on our own pre-P0 lab page C-INV-005 (311 KiB cold load, LCP 2.53 s, a11y 96; limits: lab, no middleware, placeholder Clerk) with headroom per tier [ASSUMPTION; revisit when the basic and signature tiers reach high confidence or field data arrives].
-
-| Budget (bytes on disk of the template's own files and non-deferred assets) | basic | premium | signature |
+## 2. One occasion registry (D-080)
+**Today, four lists:**
+| List | Where | Size | Used by |
 |---|---|---|---|
-| Cold-load total (HTML + CSS + JS + fonts + non-deferred images) | ≤ 320 KiB | ≤ 380 KiB | ≤ 420 KiB |
-| Template JS (non-deferred) | ≤ 8 KiB | ≤ 20 KiB | ≤ 40 KiB |
-| Fonts (≤ 2 families) | ≤ 120 KiB | ≤ 160 KiB | ≤ 160 KiB |
-| Any single image | ≤ 200 KiB | ≤ 250 KiB | ≤ 250 KiB |
-| Deferred audio (after the open gesture) | none | ≤ 1.5 MiB | ≤ 1.5 MiB |
-| Deferred 3D model (after interaction / visible) | none | none | ≤ 900 KiB, fallback image ≤ 120 KiB |
-| Motion level allowed | ≤ 1 | ≤ 2 | ≤ 3 |
+| Catalog categories | `lib/invitation/templates.ts` | 27 | templates, catalog filters |
+| Internal event types | `lib/invitation/template-event-types.ts` | 6 (`wedding`, `birthday`, `aqiqah`, `tasyakuran`, `khitanan`, `corporate`) | the creation pipeline, the editor's forms, publish rules, the theme switcher |
+| Event-type pages | `app/marketing-registry.ts` | 50 pages; 27 joined to a category by a hand-kept table, 23 audience pages joined to nothing | the event-types index, search metadata |
+| Groups | `lib/catalog/discovery.ts`, `lib/catalog/worlds.ts` | 5, plus the RSVP feature page | menus, group pages |
 
-Measured from files, not from manifest claims: a declared `bytes` that differs from the file fails `check`. `bench` adds a Lighthouse cold-load run of the generated preview when Chrome and Lighthouse 12.8.2 are installed (`bootstrap-sandbox.sh tools`); otherwise it reports "Lighthouse not run" and never invents a score.
-
-## 4. Gates (`check` = static, `bench` / `snapshot` = browser)
-| Gate | How it is checked | Honest limit |
+**Target, one list.** A new `lib/occasions/registry.ts` holds one entry per occasion. Nothing else in the product names occasions; every other list is computed from it.
+| Field | Meaning | Replaces |
 |---|---|---|
-| Schema | zod strict parse | — |
-| Tier budgets + correct asset measurement | file sizes, PNG/JPEG/WebP headers for dimensions, declared vs actual bytes | transfer size after compression is measured only by `bench` |
-| Lighthouse (performance, accessibility) | `bench`: Lighthouse 12.8.2 mobile on the generated `preview.html` (`$TMPDIR/invitesion-harness/<id>/`, outside the repo); a run with a runtime error, no performance score or no LCP is reported as **no valid result**, never as a score (s10 fix) | lab only; TBT is not INP |
-| Contrast | WCAG 2.2 ratio of text / muted / accent pairs from tokens | computed on tokens, not on rendered pixels over images |
-| Reduced motion | motion level > 0 ⇒ CSS has `@media (prefers-reduced-motion: reduce)` and the manifest declares the fallback | static; behaviour confirmed in `snapshot` with emulated reduced motion |
-| Lazy 3D + fallback | model declared `deferred`, `lazy: true`, fallback image present, model path absent from initial HTML | real-device frame rate not measured |
-| Long names, RTL/Arabic, emoji, timezone labels | preview rendered with fixtures (long Indonesian name, Arabic name, emoji name, hostile markup) into isolated `dir="auto"` / `<bdi>` slots; event times via `Intl` in the event zone with WIB / WITA / WIT labels | visual overflow judged in snapshots |
-| Personalization sanitization (our own pages) | hostile fixture must appear escaped; no raw `<script` / `on*=` from guest data | harness renderer, not the product renderer (product: H-INV-003) |
-| Browser / audio behaviour | `<audio preload="none">`, no `autoplay`, starts on the open gesture, pause control with `aria-pressed` | playback itself is not verified without a device (opening ≠ playback) |
-| Visual snapshots 360×800, 390×844, 412×915 | `snapshot`: headless Chrome screenshots, hashes in the report | images are not committed (git-ignored); hashes and sizes are |
-| Localization completeness | every `strings` key has every declared locale | — |
-| External-script allowlist | no `<script src>` / `@import` / `url(http…)` outside the allowlist (empty) | — |
-| OG image | `og.asset` exists, 1200×630 | — |
-| Asset licensing | every asset has license + source + author; license ∈ allowlist (OFL-1.1, Apache-2.0, MIT, CC0-1.0, CC-BY-4.0, own-work); fonts must be OFL-1.1 / Apache-2.0 | declaration is trusted; provenance review stays human |
-| Originality | no competitor brand, domain or asset reference (list from the research shortlist) in any template file or asset source | cannot prove visual dissimilarity; reviewer sign-off in the report |
-| Religious text | quotes only by `corpusId` present in the corpus with source, edition, permission, verifier, date; inline religious text fails | the corpus starts empty: no quote blocks until the owner approves entries |
+| `id` | the stable id. Today's 27 category ids are kept, so stored templates and invitations resolve unchanged | the category list |
+| `group` | one of the five groups, or none | the placement tables in the discovery module |
+| `discoverable` | false for the four occasions of ADR-O15 | `HIDDEN_CATEGORIES` |
+| `profile` | which fields and sections the invitation has (§3) | the category → event-type table |
+| `labels` | Indonesian and English names | the label table |
+| `defaults` | which modules start on or off (§4) | per-event-type conditions spread through the editor |
+| `pages` | the event-type page and any audience pages that describe this occasion | the hand-kept page table |
 
-## 4a. Product guest-page gates (s16–s25)
-The product renderer is still not a harness template, so the manifest gates of §4 do not apply to it. Since s16, standalone tools in `tools/template-harness/` gate the product's rendered guest pages instead.
-- **How they run:** on the review fixture, by hand, against a D-012 build (no middleware). There is no CI (B-020).
-- **Content:** the review fixture renders the same content through every layout, plus stress guests and variants. Only fictional data, generated outside the repo.
-- **Ownership:** the skill `invitesion-template-harness` owns how to run the tools and how to read their verdicts.
+**Rules the registry enforces at build time:**
+1. A page under `/event-types` belongs to exactly one occasion, or the build fails. This closes LK-02: no page can be discoverable merely because nobody listed it.
+2. A hidden occasion appears in no menu, list, filter, count, theme option, wizard choice or sitemap, and its pages send `noindex`. Its templates, its stored invitations and its direct links keep working.
+3. A showcase piece on a group page declares the occasion it portrays; a piece for a hidden occasion fails the build (LK-01).
+4. The sitemap and `robots.txt` are generated from the registry (LK-06).
 
-| Tool | What it decides | Since | Honest limit |
-|---|---|---|---|
-| `rendered-contrast.ts` | Lighthouse `color-contrast` on rendered pages. A page passes only when every node was judged: a node over a photo is INCOMPLETE, never PASS | E-019 (s16); runs 1–12 | The legacy headline over a cover photo stays INCOMPLETE (2 pages on the s23r / s24 fixture). The photo bound never turns INCOMPLETE into PASS |
-| `product-bytes.ts` | Byte census per layout: the shared shell once, each family's own bytes, each page's total. Budgets `PRODUCT_PAGE_BUDGETS` (shell ≤ 640, family ≤ 80, page ≤ 720 KiB decoded and ≤ 320 KiB served). **The family budget judges design bytes** (family minus host uploads; `FAMILY_BUDGET_BASIS`, Q-D17). Host uploads stay in both page totals and are reported per layout; every run stores the other basis's verdict | E-044 (s21), E-049, E-052, E-053 | Budgets are internal, anchored on build `NqzpKCeG8LELJLqtDZ24K` with ≈ 5 % headroom on the shell and ≈ 30 % on the largest family [ASSUMPTION]. Lab bytes, not speed. Decoded bytes judge; transfer is recorded |
-| `cover-fold.ts` | Whether the guest's name ends inside the first viewport with every cover image loaded, per page × guest × viewport | E-048 (s23r), E-051 (s24): 105 / 105 | Emulated viewports, one font environment. Gapura's three-line name has 16 px of margin at 360 × 800 |
-| `design-acceptance.ts` | Phone rhythm (T3), stress names, reduced motion, and icons in forced colours and print | E-050 (s23r): 144 / 144 and 80 / 80; on E-051's changed pages 78 / 78 | Headless Chrome, not a device or an in-app browser |
-| `page-review.ts` | Full-page screenshots and horizontal overflow for review contact sheets | s16 | Screenshots stay outside the repo; a human review judges taste (ADR-O09 self-review) |
+## 3. Profiles replace the six internal event types
+**The problem today.** The six event types were named after the first niches built, and 27 categories were folded into them. Three of the six (`aqiqah`, `khitanan`, `tasyakuran`) belong to hidden occasions, and `tasyakuran` (a thanksgiving gathering) is also the form used by baby showers, gender reveals, graduations, anniversaries and community events. Reunions, retirements, galas and shows use the corporate form. Two results: the theme switcher offers hidden themes to discoverable invitations (LK-03), and several niches ask their hosts the wrong questions (an anniversary gets a single-honouree form; a graduation has no graduate fields).
 
-**Verdict style:** PASS / FAIL / INCOMPLETE as in §5. An INCOMPLETE is never relabelled. Every census verdict names its family-budget basis.
+**Target: five profiles for the discoverable occasions.** A profile says who is honoured, who hosts, and what the page leads with.
+| Profile | Occasions (discoverable) | Honoured | Leads with | Today's event type |
+|---|---|---|---|---|
+| **Couple** | wedding, anniversary, bridal shower | two people; parents and families optional | names, date, ceremony and reception as separate events | `wedding`; anniversary wrongly `tasyakuran` |
+| **Celebrant** | birthday, graduation, retirement | one person (age, class or years of service) | the person and the party | `birthday`; graduation `tasyakuran`; retirement `corporate` |
+| **Family arrival** | baby shower, gender reveal | the parents and the expected child | the announcement and the gathering | `tasyakuran` |
+| **Organisation** | corporate, product launch, conference, tradeshow, sales kickoff, workshop, networking, team building, investor meeting, client and VIP, employee appreciation, gala | an organiser with its mark | the programme, the speakers or hosts, the reply with a head count | `corporate` |
+| **Community** | community event, reunion, shows | a committee or a group | the programme and an open reply | `tasyakuran` or `corporate` |
 
-## 5. CLI (`pnpm harness <command>`, implemented in `tools/template-harness/`)
-`new <dir> --tier --niche --locale` (scaffold that passes `check`), `check <dir>` (all static gates, exit 1 on failure, JSON + text), `bench <dir>` (budgets + Lighthouse when available), `preview <dir>` (`preview.html` + fixture variants in `$TMPDIR/invitesion-harness/<id>/`), `snapshot <dir>` (three viewports + four fixtures + reduced motion when Chrome is available), `report <dir>` (writes `GENERATION-REPORT.md`; STATUS is PASS only when static gates, proofs, a valid Lighthouse result and every planned snapshot are present, INCOMPLETE when a browser check is missing or invalid, FAIL otherwise; exit 0 / 3 / 1). Self-tests in `tests/template-harness.test.ts` prove the happy path and the deliberate failures: oversized asset, unlicensed font, missing reduced motion, unsafe guest input, unverified religious text, external script.
+The four hidden occasions keep the forms they have today (`aqiqah`, `khitanan`, `tasyakuran`, and the memorial setting in `lib/invitation/occasion.ts`), so every stored invitation renders as before.
 
-## 6. Dogfood (original work, `templates/_harness-samples/`)
-1. **Basic wedding** — level-1 motion, no audio, two self-hosted fonts.
-2. **Premium Islamic wedding** — audio after the open gesture, Bismillah-free layout; **no quotation block** (corpus empty, ADR-O04).
-3. **Signature 3D / motion** — level-3 motion with reduced-motion fallback, a lazily loaded 3D scene behind an interaction, fallback image.
-Assets are generated or drawn for this repository (`provenance: own-work` / `generated`), fonts only OFL with the license file alongside. Each has a generation report with pass evidence and the deliberate-failure proofs.
+**Compatibility.** A new invitation stores its occasion id; its profile comes from the registry. A stored invitation without one gets its occasion from its template's category, as today. The engine accepts the old event-type values wherever they are stored. No stored field is renamed or removed.
 
-**Reports at s10, not regenerated since** (the three reports were generated 2026-11-04 01:35–01:36Z; `templates/_harness-samples/*/GENERATION-REPORT.md`, regenerated 2026-11-04 with Chrome for Testing 156.0.8078.4 and Lighthouse 12.8.2 after the validity fix; the s09 basic report that said PASS with performance 0 / LCP 0 ms was invalid and is superseded):
+## 4. Which modules each profile uses
+One engine, the same modules; the profile only decides the defaults. "On" = switched on at creation, "Offered" = available in the editor and off at creation, "—" = not offered for this profile.
+| Module | Couple | Celebrant | Family arrival | Organisation | Community |
+|---|---|---|---|---|---|
+| Cover with the guest's name, music | On | On | On | Offered | Offered |
+| Countdown and add-to-calendar | On | On | On | On | On |
+| Reply with party size | On | On | On | On | On |
+| A reply per event, invite-only events | On | Offered | Offered | Offered (sessions) | Offered |
+| Custom questions (meal, size, session) | Offered | Offered | Offered | On | Offered |
+| Wishes | On | On | On | Offered | Offered |
+| Gift details and the host's QRIS image | On | Offered | On | — | — |
+| Story, gallery, person photos | On | On | On | Offered (gallery) | Offered (gallery) |
+| Programme, organiser mark, dress code | Offered | Offered | — | On | On |
+| Self-registration link | — | — | — | Offered | On |
+| Guest pass, desk scanner, greeting | Offered | Offered | — | On | On |
+| Seating, souvenir and gift logs | Offered | — | — | Offered | — |
+| Co-host and usher roles | Offered | Offered | Offered | On | On |
 
-| Sample | Status | Lighthouse perf / a11y | LCP | CLS | Transfer | Snapshots |
-|---|---|---|---|---|---|---|
-| basic-wedding-melati | PASS | 100 / 100 | 1,351 ms | 0 | 48.6 KiB | 8 / 8 |
-| premium-islamic-zamrud | PASS | 100 / 100 | 1,358 ms | 0 | 83 KiB | 8 / 8 |
-| signature-cincin-3d | PASS (first report for this sample) | 100 / 95 | 1,203 ms | 0.013 | 40.7 KiB | 8 / 8 |
+Every module in this table exists in code today (`05-feature-matrix-and-gaps.md` §2 gives each one's state). What does not exist is this table as data: the conditions are spread through the editor as comparisons against event-type names.
 
-Limits: one lab run each on the harness's static server (no CDN, no compression), sample pages rather than product guest pages, no device or field data.
-
-## 7. Path into the product (B-030, template system v2)
-1. Generate manifests for the 64 registry entries from `templates.ts` (identity, tier, palette → tokens) so the catalog and the harness share one source; drop the hand-synced palette table in the renderer.
-2. Section components per template family behind the manifest's section list; `DetailConfig` stays the per-invitation content schema (strict; ADR-O01 keeps template-owned keys such as `art` out of it).
-3. `check` in CI for every changed template; `bench` on a nightly runner with Chrome.
-4. Rollback: the manifest is additive; the current renderer stays the fallback for templates without section components.
-
-**State at s25 (B-030 PARTIAL):**
-- **Step 2 happened in a different form:** layout components per design family, behind `theme.familyId`, over the shared blocks and the strict `DetailConfig`. A retired family id falls back to the legacy layout (`.catch`).
-- **Step 1 has not started:** there are no manifests for the 64 registry entries, and the palettes still live in `lib/invitation/palettes.ts`.
-
-**State at s42 (B-030 DONE in the sandbox for the families, E-087):** the §8 family manifest exists for the four design families (`lib/invitation/family-manifest.ts`, validated by `validateFamilyManifest` and `pnpm harness families`). It is the source of each family's section order (`composeSections` in `components/invitation/family-sections.tsx`), of the shared fallback for a section a family does not draw (`sharedSections`) and of the motion tier (`motionClasses`: tier 0 still, tier 1 `inv-rise` entrance only). Each section root carries `data-section`, which `tests/b030-family-manifest.test.ts` reads on every review page. **State at s46 (G-062 read-only slice DONE in the sandbox, E-090):** step 1 above is met for the 64 catalog entries by derived manifests (`lib/invitation/catalog-manifest.ts`, data only, validated with their art files by `pnpm harness catalog` in the sandbox app job) and a read-only admin console; reviewed publishing waits for a recorded owner review.
-- **Step 3 has not started:** there is no CI. The product-page gates of §4a run by hand.
-- **Rollback stays per family:** an invitation without `theme.familyId` renders the classic layout.
-
-Next steps from the reconciled backlog: B-020's CI, so §4a runs unattended, then manifests for the families before any motion tier, so that B-009's audio and any motion are declared with licences and budgets.
-
-## 8. Template and content contract (s26 specification; implemented by U3 and U7, `06-backlog.md` "Upgrade order (s26)")
-
-**Two owners, never mixed:**
-- The **template** (family plus manifest) owns layout, ornament, motion tier, fonts, palettes and art, each with a licence (ADR-O01).
-- The **invitation** owns content in `DetailConfig` (strict zod schema, `CONTENT_SCHEMA_VERSION = 2`).
-- Nothing template-owned enters the invitation config, and nothing invitation-owned is hard-coded in a template.
-
-**Editable fields:**
-- `RENDER_CAPABILITIES` in `lib/invitation/content-contract.ts` is the single map. For each section it lists:
-  - `rendered`: what the guest page shows;
-  - `storedOnly`: stored, and labelled in the editor as "not on the invitation yet";
-  - `hostOnly`: never guest-facing;
-  - `caveat`.
-- A test keeps the map and the renderer in agreement. A field moves from `storedOnly` to `rendered` in the change that renders it.
-- **B-032 / I-11 fields (s47–s48, E-091, D-068), all `rendered`, optional, absent in every config stored before them:**
-  - `settings.occasion` (`'memorial'` only, `lib/invitation/occasion.ts`): set by the `tahlilan` preset on a `tasyakuran` invitation; the product's own words read it, pricing and the writers read the event type. Absent = the event type's own occasion, so a stored invitation renders as before.
-  - `settings.countdown` (boolean): `false` hides the countdown and nothing else (the calendar links stay); absent or `true` = shown. The editor always sends a boolean.
-  - `quote.corpusId` (`''` or a kebab id ≤ 120): names an entry of `content/verified-religious-texts/corpus.json`. The design families render an **approved** entry's text, citation and provenance line, and nothing for any other id, never the typed `quote.text` in its place; `''` clears a reference (the merge keeps a key a save leaves out). **D-041:** the frozen legacy layout keeps rendering the typed quote only.
-  - Both content writers store and refuse these alike: the facade validates and merges, the Rust writer stores the prepared config opaquely (`verify-content-api`, `verify-creation-api`).
-- From U2, the map plus the zod schema are exported as JSON Schema for the Rust validators, so both sides reject the same input.
-
-**Version compatibility:**
-- The content version only rises with a reader migration (`content-read.ts`, lenient read path) and, where stored rows change, a backfill migration. Version 2 = durable event ids (D-036, migration 0013).
-- Saved versions are never rewritten. A restore goes through `rekeyRestoredEvents` so answers keyed by event id survive.
-- A template change never requires a content change: a family must render every version-2 config, including empty optional sections.
-
-**Family capabilities (manifest, U7 step 1):** each family declares:
-- the sections it renders and their order rules;
-- supported event types;
-- photo slots (cover, couple, person, gallery) with aspect windows;
-- logo frames;
-- motion tier;
-- whether it can render music and the cover gate (B-009);
-- palettes as tokens (B-016);
-- byte budget (Q-D17).
-
-The harness validates the manifest. A family without a section degrades to the shared block, never to a blank.
-
-**Media:**
-- Uploads stay host-owned.
-- Derivatives come from Rust jobs (U3): fixed widths, AVIF / WebP, and Save-Data variants (I-28).
-- Children's photos follow D-040 (protected namespace, personal-link route, ownership at save, render and delivery).
-- Audio (B-009) only from licensed files with a recorded licence. It never autoplays before the guest's tap.
-
-**Design-generation workflow:**
-1. Brief (`templates/_briefs/`).
-2. Family component over the shared blocks.
-3. Manifest.
-4. Gates: contrast, bytes, cover fold, design acceptance, page review.
-5. Rendered review against the taste principles.
-6. Fix.
-7. Promote a principle only after evidence on at least two families.
-
-No competitor HTML, CSS, assets or copy at any step (`AGENTS.md`).
-
-## 9. Taste process (s26)
-Invitesion's taste is emerging. Its record, in order:
-
-| Step | What it is | Where |
+## 5. The template contract: content is editable, design is locked (ADR-O16)
+| Part | What it is | Where |
 |---|---|---|
-| Reference | Owner-supplied directions and our own measured pages; competitors only as principle-level observations | Owner: the **modern, elegant direction he associates with RSVPify** is an owner reference, not an observation (no rendered RSVPify finding exists, `../_handoff/research-closure-s26.md` §4) |
-| Principles | Candidate rules phrased as testable statements | skill `invitesion-template-harness` (emerging taste) |
-| Directions | Two or three concrete directions per brief | `templates/_briefs/` |
-| Prototype | A family component on fictional fixtures | `components/invitation/families/` |
-| Rendered critique | Screenshots at 360 / 390 / 412 / 1280 px with the gates' figures; findings with ids (S16-…, S23r-P1) | `../_handoff/family-review-20261104-s16.md` §1–§15 |
-| Refinement | Fixes with before / after evidence | IMPLEMENTATION-LOG (E-027, E-028, E-032, E-040, E-045, E-048, E-051) |
-| Validated principle | Promoted only with evidence on two or more families | **T1** "frame the photo, never fade it behind text" (s18); **T3** "one rhythm on phones, no screen-high gaps" (s23r). Candidates: T5 (organiser's mark as one row), T6 (greeting before a decorative photo on phones) |
+| Content | words, names, dates, events, photos, answers a host may edit | the configuration schema `lib/invitation/detail-config.ts`; what a guest page renders, `lib/invitation/content-contract.ts` |
+| Design | layout, palette, fonts, motion, art. Owned by the template, never by the invitation (ADR-O01) | the template registry; the locked paths in `lib/invitation/design-lock.ts` |
+| The lock | a save that changes a locked path is refused (422 `DESIGN_LOCKED`); restoring an old version brings back words, dates and photos and keeps the stored design; publishing writes no configuration | today in one route; it moves into the shared write path (LK-20) |
+| Switching theme | free inside the paid tier; the target theme brings its own palette; content is kept; a Premium theme below the entitlement is refused (403 `THEME_NOT_ENTITLED`) (D-054, D-042) | `lib/invitation/theme-switch.ts`. After LK-03: only discoverable themes of the invitation's own profile, plus the theme it already has |
+| Layouts | four design families chosen per invitation, and the legacy layout, frozen for invitations that already use it (D-041) | `lib/invitation/families.ts`, `lib/invitation/family-manifest.ts` |
+| Manifests | one validated manifest per catalog template and per family | `lib/invitation/catalog-manifest.ts`; `pnpm harness catalog` (64) and `pnpm harness families` (4) |
+| Gates | manifest schema, declared assets with licences, byte budgets, rendered contrast, cover fold, no religious text in a manifest | `tools/template-harness/`; samples in `templates/_harness-samples/` |
+| Originality | structure and measurements may be learned from competitors; no competitor markup, styles, images, fonts, audio or copy enters the repository | `AGENTS.md` |
 
-**Technical gates are separate from visual approval.**
-- A page can pass every gate and still be rejected in the rendered critique.
-- A visual approval never overrides a FAIL or INCOMPLETE gate verdict (D-041).
-- Licensed assets, accessibility (contrast, forced colours, reduced motion), responsive behaviour and the Q-D17 byte budgets are preconditions of any visual approval.
+## 6. What the owner's separate frontend and theme work can rely on
+These contracts are frozen for that work. A change to any of them needs a version note in this chapter first.
+1. The configuration schema and the content contract (§5).
+2. The locked design paths and the three refusals: 422 `DESIGN_LOCKED`, 409 with the current version on a stale save, 403 `THEME_NOT_ENTITLED`.
+3. The template manifest schema and the harness gates.
+4. The occasion registry's fields (§2), once Phase B has built it. Until then: `lib/catalog/discovery.ts`.
+5. The profile table (§3) and the module table (§4): a theme may style a module, it may not add a module of its own.
+
+## 7. Where each niche stands (counted 2026-12-05)
+64 templates; 53 discoverable in 23 occasions; 11 hidden in 4 occasions.
+| Group | Occasion | Themes | Profile today → target | Depth gap |
+|---|---|---|---|---|
+| Weddings | wedding | 15 | wedding → Couple | none in the form; the deepest catalog |
+| | anniversary | 4 | tasyakuran → Couple | wrong form today |
+| | bridal shower | 2 | wedding → Couple | thin catalog |
+| Birthdays | birthday | 6 | birthday → Celebrant | none in the form |
+| Family & private | baby shower | 3 | tasyakuran → Family arrival | thanksgiving form today |
+| | gender reveal | 1 | tasyakuran → Family arrival | one theme |
+| | graduation | 2 | tasyakuran → Celebrant | no graduate fields |
+| Business & organisations | corporate | 3 | corporate → Organisation | — |
+| | product launch | 2 | corporate → Organisation | thin catalog |
+| | conference, tradeshow, sales kickoff, workshop, networking, team building, investor meeting, client and VIP, employee appreciation | 1 each | corporate → Organisation | one theme each |
+| | retirement | 1 | corporate → Celebrant | corporate form today |
+| Community & entertainment | reunion | 2 | corporate → Community | corporate form today |
+| | gala, shows, community event | 1 each | corporate or tasyakuran → Organisation or Community | one theme each |
+| Hidden (ADR-O15) | aqiqah-khitanan 3, syukuran 3, holiday-gathering 4, tahlilan 1 | 11 | unchanged | not built further |
+
+**Reading:** breadth exists (23 discoverable occasions), depth does not: 14 occasions have exactly one theme, and seven use a form made for another occasion. The profile work (Phase B and Phase E) fixes the forms in the backend. The theme counts are the owner's separate work; the registry tells that work which occasions are thinnest.
+
+## 8. Harness, in brief
+`pnpm harness <command>` validates manifests and runs the gates; the release check `product-gates` runs the byte budgets, design acceptance, cover fold and rendered contrast on the product's guest pages. Budgets, their provenance, the gate list and the dogfood samples are unchanged and are specified in `_archive/v1-2026-12-04/08-template-system-and-harness.md` §2 to §7. That job was last recorded green at session 56 and has not been run on the current tree (Phase A).

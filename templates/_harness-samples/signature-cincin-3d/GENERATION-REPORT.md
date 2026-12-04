@@ -73,7 +73,7 @@ Each proof copies the template to a temporary directory, breaks one rule and mus
 | unsafe-guest-markup | personalization | yes | raw triple-brace placeholder in template.html |
 | guest-name-from-url | personalization | yes | template.js uses insertAdjacentHTML, URLSearchParams, location.search (guest data comes from the guests table only, never from the URL or as markup) |
 | unverified-religious-text | religious-text | yes | t.injectedCitation.id looks like religious text: "QS. Ar-Rum: 21" |
-| quote-not-in-corpus | religious-text | yes | quote unapproved-entry is not an approved entry of content/verified-religious-texts/corpus.json |
+| quote-not-in-corpus | religious-text | yes | quote unapproved-entry is not an approved religious-text entry (no corpus ships; lib/invitation/religious-text.ts) |
 | external-script | external-scripts | yes | template.html: external load "<script src="https://cdn.example.com/tracker.js" |
 | declared-bytes-mismatch | files | yes | italiana: declared 10101 bytes, file has 10100 |
 | og-wrong-size | og-image | yes | og image is 800×400, expected 1200×630 |

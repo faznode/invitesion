@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Drop customer-showcase links from committed discovery files (Q-O07, decided in session 04).
 
-    python3 invitation-research/_tools/safety/redact-discovery.py           # rewrite raw/*/discovery-*.json in place
+    python3 invitation-research/_tools/safety/redact-discovery.py           # rewrite the files below in place
     python3 .../redact-discovery.py --check                                        # exit 1 if any file still holds such links
 
 Vendor "result"/showcase pages (e.g. Indoinvite /hasil/<id>?contoh=1) may be real customers' invitations.
 They are never captured (R1), so their URLs and labels are not kept either: only a count remains
 (`customerShowcaseDropped`, R3 minimization). Same rule as CUSTOMER_SHOWCASE in discover-demos.mjs. Idempotent.
+
+Files covered:
+  raw/*/discovery-*.json        demo discovery (`demos`, `catalogCandidates`)
+  raw/_discovery/*.jsonl        profile reads: the `internal_paths` a page links to (added 2026-12-05, when a homepage
+                                read of Indoinvite listed 15 such paths; profile-reads.py now drops them at collection,
+                                and this check keeps older or hand-written files honest)
 """
 import argparse
 import glob
@@ -49,6 +55,40 @@ def main():
         with open(path, 'w') as fh:
             json.dump(data, fh, ensure_ascii=False, indent=1)
         print(f'{os.path.relpath(path, RESEARCH)}: dropped {found} ({len(drop_demos)} demos, {len(drop_candidates)} catalog candidates)')
+    for path in sorted(glob.glob(os.path.join(RESEARCH, 'raw', '_discovery', '*.jsonl'))):
+        with open(path, encoding='utf-8') as fh:
+            lines = fh.read().split('\n')
+        found, out = 0, []
+        for line in lines:
+            try:
+                record = json.loads(line) if line.strip() else None
+            except ValueError:
+                record = None
+            pages = record.get('pages') if isinstance(record, dict) else None
+            hits = 0
+            for page in pages if isinstance(pages, list) else []:
+                paths = page.get('internal_paths') if isinstance(page, dict) else None
+                if not isinstance(paths, list):
+                    continue
+                drop = [p for p in paths if CUSTOMER_SHOWCASE.search(str(p))]
+                if not drop:
+                    continue
+                hits += len(drop)
+                if not a.check:
+                    page['internal_paths'] = [p for p in paths if p not in drop]
+                    page['customer_showcase_dropped'] = int(page.get('customer_showcase_dropped') or 0) + len(drop)
+            found += hits
+            # Untouched lines keep their bytes, so a re-run changes nothing.
+            out.append(json.dumps(record, ensure_ascii=False) if hits and not a.check else line)
+        if not found:
+            continue
+        leftover += found
+        if a.check:
+            print(f'{os.path.relpath(path, RESEARCH)}: {found} customer-showcase paths')
+            continue
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write('\n'.join(out))
+        print(f'{os.path.relpath(path, RESEARCH)}: dropped {found} customer-showcase paths')
     if a.check and leftover:
         sys.exit(1)
     if not leftover:

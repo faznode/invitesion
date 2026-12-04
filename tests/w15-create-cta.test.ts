@@ -52,7 +52,7 @@ test('no creation draft in localStorage and no link to the retired route anywher
   assert.ok(Object.keys(customer).length > 20, 'the scan reads the customer area');
   assert.deepEqual(localStorageWriters(customer), []);
   for (const path of DEVICE_LOCAL_STORES) assert.ok(customer[path]?.includes('localStorage.setItem('), `${path} still holds its offline queue`);
-  assert.deepEqual(blueprintLinks(read(['app', 'components', 'lib', 'content'])), []);
+  assert.deepEqual(blueprintLinks(read(['app', 'components', 'lib'])), []);
 });
 
 test('mutation controls: the old href, a new local draft and a link back to the picker each fail', () => {

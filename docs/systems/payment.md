@@ -5,11 +5,43 @@
 > OWNER: Operator
 > DEPS: DATABASE_SCHEMA.md (orders, payments, payment_events, jobs), lib/payment/*, lib/invitation/theme-entitlement.ts, services/api/src/payment/, contracts/vectors/payment-settlement.json
 > GREP: payment, qris, stripe, webhook, idempotent, signature, order, rail, currency, entitlement, palette, B-041, B-036, template_id, B-039, BACKEND_PAYMENT, settle, outbox, payment_settled, checkout_key, checkout_intent, idempotency key, D-064, receipts, kuitansi, receipt_counters, FLAG_RECEIPTS, G-050, D-065, coupons, kupon, order_coupons, list_amount, FLAG_COUPONS, closeUnpaid, afiliasi, G-053, D-066
-> UPDATED: 2026-11-10
+> UPDATED: 2026-12-04 (keputusan owner: Mayar untuk QRIS saat launch; rencana, belum ada kodenya); 2026-11-10
 
 > **Perubahan keputusan (2026-07-27, whyme):** Midtrans **tidak dipakai**. Pembayaran lokal
 > lewat **QRIS**, internasional lewat **Stripe**. Dokumen ini menggantikan seluruh rancangan
 > Midtrans Snap sebelumnya. Kolom `orders.midtrans_order_id` sudah dihapus (migrasi 0004/0005).
+
+> **Keputusan owner (2026-12-04): Mayar untuk QRIS saat launch.** Gateway lain, termasuk Stripe, ditunda sampai
+> owner memutuskan. Adapter Mayar **belum ada kodenya**: yang berjalan hari ini tetap `ManualQrisAcquirer`
+> (konfirmasi admin) dan adapter Stripe, keduanya dipertahankan sebagai jalur kompatibilitas, begitu juga order lama
+> di kedua rail. Rencana lengkap, sumber resmi dan hal yang masih menunggu konfirmasi Mayar:
+> `invitation-research/09-masterplan/10-data-privacy-security-payments.md` §4 (D-074); langkah kerja M1–M9:
+> `invitation-research/09-masterplan/06-backlog.md`, L4.
+
+## Mayar QRIS untuk launch (rencana; belum diimplementasi)
+Ringkasan untuk yang mengerjakan kode di folder `lib/payment/`. Semua poin berasal dari dokumentasi publik Mayar yang
+dibaca 2026-12-04; belum ada satu pun panggilan ke Mayar.
+
+- **Tetap satu rail `qris`.** Mayar masuk sebagai acquirer baru di balik `QrisAcquirer`, dipilih dengan
+  `QRIS_ACQUIRER=mayar`. `QRIS_ACQUIRER=manual` adalah rollback.
+- **Alur yang dipakai: single payment request** (Headless API V2), satu per order, dibatasi ke QRIS, dengan nominal
+  order dan waktu kedaluwarsa. Endpoint dynamic QR **tidak dipakai**: ia hanya menerima nominal dan tidak mengembalikan
+  id, referensi atau kedaluwarsa, sehingga dua order senilai sama tidak bisa dibedakan.
+- **Yang disimpan di order:** id payment request, id transaksi dan tautan halaman bayar Mayar (migrasi aditif).
+  Kedua id itu satu-satunya kunci korelasi.
+- **Webhook Mayar hanya petunjuk.** Halaman webhook Mayar tidak mendokumentasikan signature atau secret. Jadi handler
+  mencari order dari id tersimpan, **bertanya ke Mayar** dengan API key server, dan baru membuat event settlement
+  bila transaksinya lunas dengan nominal persis dan milik payment request yang tersimpan. Id event diturunkan dari
+  transaksi terverifikasi, sehingga kiriman ulang dan kiriman terlambat tidak menulis apa pun.
+- **Redirect browser tidak pernah melunasi order** (prinsip inti di bawah tidak berubah).
+- **Kedaluwarsa:** sapuan order `PENDING` yang lewat waktunya bertanya dulu ke Mayar, lalu menutup order dan menutup
+  payment request di Mayar.
+- **Nominal tidak cocok:** order tetap `PENDING`, tidak ada yang disimpan, admin diberi tahu (aturan yang sama dengan
+  hari ini).
+- **Rekonsiliasi dan panel admin:** daftar transaksi lunas dan riwayat webhook Mayar dibandingkan dengan pembayaran
+  tersimpan; di baris order tampil id provider, status terakhir yang diverifikasi, dan aksi "cek ke Mayar".
+- **Yang tetap milik owner:** akun dan verifikasi bisnis Mayar, API key sandbox dan produksi, pendaftaran alamat
+  webhook, kanal QRIS, transaksi sungguhan dan aktivasi.
 
 ## Prinsip inti
 

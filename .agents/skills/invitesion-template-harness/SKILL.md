@@ -22,7 +22,7 @@ Precedence: `AGENTS.md` > this skill > third-party skills. Third-party design sk
   observation of it (S-RSV-002: 403 to non-browser clients; no guest page identified). Do not describe its look.
 - **Technical PASS ≠ visual approval.** Tests, overflow and contrast checks are gates; taste is a separate,
   written review. Never invent a score ("AI-slop score", "taste score") as proof of quality or originality.
-- **Religious text** only from `content/verified-religious-texts/` (empty today → no quotation, no prayer text).
+- **Religious text:** no corpus ships. The owner removed `content/verified-religious-texts/` from the active tree on 2026-12-04 (ADR-O17; rules in `lib/invitation/religious-text.ts`), so no quotation and no prayer text; a manifest quote fails the `religious-text` gate, and a page omits the block rather than showing other text.
 - **Fake data only** in fixtures and screenshots (UU PDP); stress guests come from the fixtures below.
 
 ## The loop

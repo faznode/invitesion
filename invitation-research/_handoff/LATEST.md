@@ -1,5 +1,42 @@
 # LATEST: single entry point for resuming the Invitesion mission
 
+## Masterplan v2 resume point (2026-12-05)
+
+> **Where the project is.** The project's files sit at the workspace root `/vercel/share/v0-project` (D-076, ADR-O21). The repository with the project's real history is outside it (`/vercel/share/work/invitesion.git`, work tree = the root, branch `develop`); the platform's own snapshot repository is the `.git` inside the root and is what the owner pushes from the workspace. No agent pushes. Run `bash invitation-research/_tools/safety/commit-guard.sh` before every commit: the sandbox has replaced `.gitignore` twice (LK-41).
+>
+> **What this pass was.** (1) the move to the root; (2) REA 6.8.0 re-verified (V-REA-008) and a system-and-sync research pass over 17 platforms: Evite, RSVPify, Paperless Post, Punchbowl, Partiful, Luma, Joy and the Indonesian top ten (`../03-teardowns/_systems/README.md`); (3) a re-audit and a rebuild of the masterplan as **version 2**: chapters 00 to 14, one build sequence (Phases A to F), a niche model (one occasion registry, five profiles), the engine-first cutover, a guest-state model, a "no feature twice" map and a leak register; (4) Phase A's first step: the unit suite is green again (E-108).
+>
+> **The owner's decisions of 2026-12-05** (`../09-masterplan/12-decision-log.md`): ADR-O18 every invitation niche except the four hidden occasions; ADR-O19 Rust remains the foundation of the backend, built to scale; ADR-O20 one masterplan, leaks recorded and resolved during the rebuild, no feature twice; ADR-O21 the project at the workspace root, pushed by the owner.
+>
+> **Leaks** (`../09-masterplan/14-leak-register.md`): 29 rows, 4 closed, 25 open, each with its phase. Measured on 175 public pages per language: no link to, and no name of, a hidden template or occasion, and no indexable hidden page (P-INV-011); the open class-A rows are a showcase piece, one auto-generated page, a few words in editorial text, and the editor's theme tab. One leak was found and closed in the research tooling itself before any commit (LK-40).
+>
+> **Checks run (fixture and local only):** `pnpm typecheck` exit 0; `pnpm test` 947 of 947; the reference checker and the commit guard exit 0; the research job's reproducibility steps pass. **Not run:** the Rust suite, the database job and the product gates (no toolchain here, BA-010); anything with real Clerk, Mayar, Stripe or object-storage credentials. DA-01 and DA-02 stay NOT RUN.
+>
+> **Resume here: Phase A, steps A.2 and A.3** in `../09-masterplan/06-backlog.md` §3 (pin the package manager, Q-O12; make `scripts/verify-workspaces.ts` load outside a Next.js build), then A.4 and A.5, then Phase B. Start reading at `../09-masterplan/00-README.md`.
+>
+> **Owner questions:** Q-O12 to Q-O18 and Q-O07 in `../_open-questions.md`, listed with the phase each one gates and a recommended default in `../09-masterplan/06-backlog.md` §6. D-080 to D-083 are PROPOSED and wait for those answers.
+>
+> **Session record:** `../../docs/worklog/2026-12-05-masterplan-v2.md`.
+
+## Backend audit resume point (2026-12-04)
+
+> *Superseded as the resume point by the block above. Its launch build sequence L1–L6 is mapped onto Phases A to F in `../09-masterplan/06-backlog.md` §5; "launch stays on the Next.js writers" is replaced by ADR-O19 and D-081.*
+
+
+> **Baseline:** `develop` = `18604d5` (tree `0f3ae0f`), the merge of `invitesion-design` (design passes 1–8, `docs/worklog/2026-12-0*`) into the line that holds sessions 54–56 and the S6 supervisor records. Cloned from the public repository into a scaffold-only sandbox, installed from the lockfile and run in fixture mode. Worksheet: `../../docs/worklog/2026-12-04-backend-audit-cleanup-masterplan.md`.
+>
+> **What this pass was:** an audit, a cleanup and a reconciliation of the records. No feature was built.
+>
+> **Found (register: `backend-audit-20261204.md`, ids BA-NNN):** the unit suite is red on the merged tree, 942 of 946, on two admin-console pins (BA-001, BA-002); the merge had replaced `.gitignore` with a 15-line sandbox rewrite that no longer ignored `.env`, `storage/`, `.clerk/` or the private research folder (BA-016, restored in this pass; nothing sensitive was tracked); no package manager is pinned, so the install exits 0 on pnpm 10.34 and 1 on pnpm 12 (BA-004); `scripts/verify-workspaces.ts` no longer loads, which stops the database job (BA-005); the editor's theme switcher offers hidden-category themes (BA-006); the design lock is enforced in the route, not in the shared write path (BA-007); no Mayar code exists (B-039); non-IDR checkout goes to the deferred Stripe rail (BA-011); the jobs runner that issues receipts is scheduled nowhere (BA-012). Migrations apply from empty with no drift, and the payment, checkout-key and coupon checks pass on a disposable database.
+>
+> **Done (E-107):** the religious-text corpus folder and five unused UI primitives archived, with the runtime import removed and the omit-rather-than-substitute behaviour pinned (ADR-O17, D-075); masterplan 00–13 reviewed, with the launch build sequence L1–L6 on top of `../09-masterplan/06-backlog.md` and the Mayar QRIS plan in `../09-masterplan/10-data-privacy-security-payments.md` §4 (ADR-O14, D-074); the owner's decisions recorded as ADR-O14 to ADR-O17; the reference checker back to exit 0.
+>
+> **Not run:** the Rust suite and the product gates (BA-010); anything with real Clerk, Mayar, Stripe or S3 credentials. DA-01 and DA-02 stay deferred, NOT RUN.
+>
+> **Resume here: L1.1** in the launch build sequence: add the page-level administrator check to the console's catch-all page and update the overview pin, so `pnpm test` has no failure. Then L1.2 to L1.4. The supervisor's open waves (W2.0b, W2.2 to W2.6, F5, W7) are not lost: W2.2 is in L2, the rest are listed under "later work" there.
+>
+> **Owner questions:** Q-O12 to Q-O15 in `../_open-questions.md` §C.
+
 ## Session 56 resume point (2026-11-20)
 
 > **Baseline:** `develop` = `ba0049c` / tree `14c450f` (2,346 paths), the owner's import of session 55's W1 work onto `main` = `4e36e20`, cloned anonymously from the public repository into a scaffold-only sandbox and proven by tree with a throw-away index (2,346 paths, 21 symlinks, 3 executables, 11 g018 files); research git `/vercel/share/work/invitesion.git` on the work branch `agent/s56-w2`, work tree the v0 project. Worksheet: `sessions/session-56-20261120-0034.md`. Build prompt: the owner's Supervisor continuation prompt S4, stored unchanged and untracked in the Supervisor folder as invitesion-prompt-s4.md (the owner publishes it). Its two companions (the progress file and the audit map) were absent at `ba0049c` and on every branch. By the owner's instruction of 2026-11-20, session 56 reconstructed both from repository evidence in the Supervisor folder (invitesion-progress.md and invitesion-auditmap.md), merged the s54 and s55 report changes into them, and marked the audit ids no record describes as UNRESOLVED instead of inventing them.

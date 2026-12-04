@@ -1,10 +1,12 @@
 import { z } from 'zod';
-import corpusFile from '@/content/verified-religious-texts/corpus.json';
 
 /**
- * Access to the owner-approved religious-text corpus (ADR-O04, B-003). Nothing in the product may show scripture
- * or a religious quotation unless its text is an approved entry here; with an empty corpus nothing qualifies, so
- * presets ship without quotation blocks. Rules and fields: content/verified-religious-texts/README.md.
+ * Religious-text rules (ADR-O04, B-003). Nothing in the product may show scripture or a religious quotation unless its
+ * text is an approved corpus entry. No corpus ships: the owner removed the `content/verified-religious-texts/` folder
+ * from the active tree on 2026-12-04 (ADR-O17; it is kept unchanged under `archive/content/`). So nothing qualifies,
+ * presets ship without quotation blocks, and a quote that names a corpus id renders nothing: never the host's typed
+ * text or any other text in its place. Stored configs keep their `quote.corpusId`. Bringing a corpus back is an owner
+ * decision, not a code default.
  */
 
 const entrySchema = z
@@ -42,7 +44,13 @@ export const corpusSchema = z
 export type ReligiousTextCorpus = z.infer<typeof corpusSchema>;
 export type ReligiousTextEntry = z.infer<typeof entrySchema>;
 
-export function loadCorpus(raw: unknown = corpusFile): ReligiousTextCorpus {
+/**
+ * The corpus the product loads: empty, and meant to stay empty (see the header). Tests extend it inside their own
+ * process to prove the omit-or-approved behaviour end to end and restore it afterwards; product code never writes to it.
+ */
+export const SHIPPED_CORPUS: ReligiousTextCorpus = { schemaVersion: 1, entries: [] };
+
+export function loadCorpus(raw: unknown = SHIPPED_CORPUS): ReligiousTextCorpus {
   return corpusSchema.parse(raw);
 }
 

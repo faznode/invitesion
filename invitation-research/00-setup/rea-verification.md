@@ -132,3 +132,10 @@ Batch A (s06) checks the revised flow on competitor demos: `driver` should read 
 - MCP-only conveniences (guided prompts, retained evidence views) are unused: CLI only.
 - Own-page captures use a build without `middleware.ts` (P-INV-010): no CSP header, `locale` cookie or Clerk headers; the page payload is unchanged.
 - TBT noise: the platform's `next dev` competes for CPU during captures (recorded per batch).
+
+## 7. Re-verification in the 2026-12-05 workspace sandbox (V-REA-008)
+The project moved to the workspace root in a new sandbox, so the instrument was checked again before any competitor page was visited.
+- **Version.** REA 6.8.0 from the local install, the version every earlier capture used. Newer releases exist (6.9.0, 6.10.1, 7.0.0); none is adopted until the checks of §2 to §4 are repeated on it (D-077).
+- **Smoke run** against our own home page in fixture mode (`../raw/_setup/rea-smoke-own-home-20261205.json`; the tool outputs stay in the private directory): `list-browser-targets`, `capture-browser-scenario`, `inspect-web-page`, `analyze-web-bundle` and `capture-web-screenshot` exit 0. The scenario reports `incomplete`, the inspection `policy_filtered` and the bundle analysis `partial`, as in §6. `doctor` exits 1 because the environment is not fully provisioned; the five web commands the pipeline uses are unaffected.
+- **Use in this pass.** Nine marketing homepages (`../04-template-benchmarks/queues/queue-system-2026-12-05.tsv`), one navigation each, robots.txt checked by `capture.mjs` first, no lab metrics. RSVPify was left out (its origin answered 403 or a challenge before) and Enviory too (Q-O09 is open).
+- **Limit.** These captures say how a marketing page is built, not how a product's backend works; a `policy_filtered` result is recorded as what REA kept, never as "nothing else exists".

@@ -60,3 +60,18 @@ Across history: 63 distinct Katsudoto subdomain labels and 22 distinct `/hasil/â
 
 ## 5. Session 08 audit (2026-11-03): name pairs outside the page title
 The D-017/D-021 rule derives name words from the page title only. A scan of every in-scope committed summary for "X & Y" pairs in section headings and button lists found **7 captures**: C-ENV-122/123 ("QRIS & Kado", "Kirim konfirmasi & Ucapan"), C-IVT-102 (two package names) and C-VID-101/102/103/106. The first three are structural labels, so a naive heading rule would over-redact. The Viding pair is a brand-derived placeholder couple repeated on four different themes across both Viding hosts, beside a generic title ("Wanita & Pria") and a vendor-authored sample wish: vendor placeholder [INFERRED, high], not personal data. **No change to files or tools**; the Viding dossier does not repeat the pair. Revisit if a heading pair appears that is not repeated across themes or contradicts a generic title.
+
+## 6. Addresses of customers' own pages in read outputs (2026-12-05, LK-40, D-078)
+**What happened.** `_tools/discovery/profile-reads.py` records the internal paths a page links to. On 2026-12-05 one vendor's homepage linked 15 result pages of its customers (26 occurrences), and two other homepages linked four customers' event pages. The addresses were in the read output before any commit; none was committed.
+
+**Rules, in force from this date.**
+1. **A read tool never records the address of a customer's own page.** `profile-reads.py` drops result-page addresses at collection and keeps only their count; a test pins it. It treats theme-preview addresses (`/preview/<name>`, `/pratinjau/<name>`) the same way, because a preview is often named after the client or couple it was made for; a vendor's generic samples (`contoh-â€¦`) stay. It never requests an address containing "preview" or "pratinjau".
+2. **The commit guard covers read outputs.** `_tools/safety/redact-discovery.py` checks the read files, and `_tools/safety/commit-guard.sh` runs it.
+3. **A person reads every new path list before it is committed.** Some customer pages match no general rule (a short slug on a vendor's own domain looks like any other path). The reader removes what looks like a customer's page and records only the count. This step cannot be automated and is part of the commit checklist.
+4. **Page text never enters the repository.** It stays in the private directory outside the project (`INVITESION_PRIVATE_DIR`).
+
+**Second reading, same day.** Before the commit the lists were read again. Removed, with counts kept in the file: 41 theme-preview addresses of one vendor, because its corporate previews are named after its clients and a general rule cannot tell those from design names; and one more possible customer event address of another vendor. Lesson for rule 3: when a vendor names previews after clients, drop that vendor's whole preview list rather than judging slug by slug.
+
+**Residual.** The workspace's own snapshot repository committed the read file between the two readings, so one snapshot commit holds those 42 addresses. They are public catalog addresses on the vendors' own sites; none is a result page or a personal page. The repository with the project's history never held them. Rewriting history is not an agent's action (ADR-O07); the owner's options are in masterplan chapter 14, row LK-41.
+
+**Check.** `bash invitation-research/_tools/safety/commit-guard.sh` exits 0; `python3 -B -m unittest discover -s invitation-research/_tools/discovery -p 'test_*.py'` passes.

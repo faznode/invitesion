@@ -20,6 +20,7 @@ import {
   loadCorpus,
   looksReligious,
   provenanceLine,
+  SHIPPED_CORPUS,
   verifiedBlockFor,
   type ReligiousTextEntry,
 } from '../lib/invitation/religious-text';
@@ -271,8 +272,9 @@ test('I-11: on the families a reference shows the approved entry with its proven
     assert.match(own, /Kata-kata tuan rumah/, `${label}: without a reference the host's own words show`);
     assert.doesNotMatch(own, /Sumber:/, `${label}: no provenance line for the host's words`);
   }
-  // The corpus file as the product loads it, extended inside this process only and restored afterwards.
-  const shipped = require('../content/verified-religious-texts/corpus.json') as { entries: ReligiousTextEntry[] };
+  // The corpus as the product loads it (no corpus file ships since 2026-12-04, ADR-O17), extended inside this process
+  // only and restored afterwards.
+  const shipped = SHIPPED_CORPUS;
   shipped.entries.push(ENTRY, PENDING);
   try {
     for (const { label, familyId } of families) {
@@ -291,7 +293,7 @@ test('I-11: on the families a reference shows the approved entry with its proven
 });
 
 test('I-11 / D-041: the frozen legacy layout keeps showing the typed quote, never an entry, and the editor promises the entry on a family only', () => {
-  const shipped = require('../content/verified-religious-texts/corpus.json') as { entries: ReligiousTextEntry[] };
+  const shipped = SHIPPED_CORPUS;
   shipped.entries.push(ENTRY);
   try {
     const page = renderGuestPage({ config: withFamily({ quote: { enabled: true, corpusId: 'contoh-teks-satu', text: 'Kata-kata tuan rumah', author: 'Tuan rumah' } }), guest: fixtureGuest() });

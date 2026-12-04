@@ -1,75 +1,99 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 03-market-and-competitors.md — landscape and compact Tier-A profiles
-> WHAT: Archetypes in the Indonesian digital-invitation market, one compact profile per Tier-A competitor (positioning, pricing, features, technology, strengths, weaknesses, lessons) and the Tier-B summary. Detail: `../03-teardowns/<vendor>/dossier.md`, `../03-teardowns/tier-b-profiles.md`.
-> STATUS: **s26 (2026-11-06): Tier-B split unchanged at 13 / 4 / 4** after pass D (Wikipedia: company facts only for Canva and Minted, no article for WedMeGood or Greenvelope; G2 and Product Hunt 403); RSVPify still has no rendered finding (its direction is an owner reference in 08 §9, not an observation). **s25 (2026-11-06): states brought to the current evidence:** Sitemu's Tier-A row filled from its v1 dossier (level C, s12; §5), Tier-B coverage at 13 / 21 with Sonett partial (s23r) and the blocked set re-stated (§4). **Open:** RQ-COMP-04 PARTIAL (13 / 21; the rest exhausted or blocked by access controls); RQ-COMP-05 PARTIAL and blocked on tooling (store-listing themes for four vendors; the search tool returns no source URLs, s23r–s25); `../_handoff/acceptance-matrix.md`. No new competitor research in s25. Earlier: verified s10 (v1 s08).
+# 03-market-and-competitors.md — the market, the reference set, and how multi-niche platforms are built
+> WHAT: Who Invitesion competes with and learns from: the Indonesian top ten, seven international platforms, and the one pattern they share for serving many niches. Detail: `../03-teardowns/_systems/README.md` (systems), `../03-teardowns/<vendor>/dossier.md` (each vendor), `../03-teardowns/tier-b-profiles.md`.
+> STATUS: v2, 2026-12-05. §2 and §3 are new, from the system-and-sync pass of 2026-12-05. §4 keeps the November profiles and adds what the public pages showed on 2026-12-05. Product facts about other vendors are their own claims unless a row says OBSERVED (`02-evidence-coverage.md`).
 > OWNER: Research agent
-> DEPS: ../02-competitor-discovery/{shortlist.md,competitor-longlist.csv}, ../03-teardowns/*/dossier.md, ../03-teardowns/tier-b-profiles.md, ../04-template-benchmarks/benchmark-pack.md, ../05-feature-matrix/, ../06-gap-analysis/pricing-packaging.md
-> GREP: market, competitor, archetype, profile, positioning, lessons, tier b, sitemu
-> UPDATED: 2026-11-06
+> DEPS: ../02-competitor-discovery/{shortlist.md,competitor-longlist.csv}, ../03-teardowns/_systems/README.md, ../03-teardowns/*/dossier.md, ../03-teardowns/tier-b-profiles.md, ../04-template-benchmarks/benchmark-pack.md, ../05-feature-matrix/, ../06-gap-analysis/pricing-packaging.md, 02-evidence-coverage.md, 08-template-system-and-harness.md
+> GREP: market, competitor, reference set, evite, rsvpify, top ten, archetype, process family, taxonomy, niche, lessons, tier b
+> UPDATED: 2026-12-05
 
-## 1. Landscape (52-candidate longlist, weighted rubric, `../02-competitor-discovery/shortlist.md`)
-| Archetype | Vendors | What they sell | Price band (IDR) |
+## 1. The market in one view
+| Archetype | Vendors | What they sell | How they charge |
 |---|---|---|---|
-| Mass-market DIY + app | Indoinvite, PALEO, Wevitation | cheap invitations, apps, huge catalogs or ecosystems | 39k–129k |
-| DIY → custom ladder | Satu Momen; Sitemu (done for you after payment, bespoke from Rp 300k; §5) | self-edit to custom design and corporate | 79k–850k |
-| Platform + guest operations | Viding, Invitato, Katsudoto | invitation + check-in, WhatsApp, seating, staff | 100k–6.25M |
-| Premium design / motion | Enviory, Katsudoto | art-directed themes, motion | 75k–700k |
-| Website-as-a-service + resellers | INVI.ID | cheap packs under resellers' brands | 13k–45k per invitation to resellers |
-| International lessons | Paperless Post (craft), RSVPify (operations), Joy (free all-in-one), Partiful (virality), Barunson (Korean format twin) | — | — |
+| Indonesian mass-market, do it yourself | Indoinvite, PALEO, Wevitation | cheap personal-link invitations, large catalogs, apps | once per invitation, IDR 39k–129k |
+| Indonesian self-serve to done-for-you ladder | Satu Momen, Sitemu | the same invitation, priced by who builds it and how long it stays live | once, IDR 50k–850k |
+| Indonesian platform plus day-of services | Viding, Invitato, Katsudoto | invitation, WhatsApp sending, QR check-in, staff, streaming | invitation IDR 100k–850k, services IDR 1M–6.25M |
+| Indonesian premium design | Enviory | art-directed themes with motion | once, IDR 75k–125k, after a published trial |
+| Indonesian website-as-a-service for resellers | INVI.ID | packs under a reseller's brand | per pack |
+| International card first | Evite, Punchbowl, Paperless Post | a designed card for any occasion, sent by the platform | free with advertising; premium by guest count, coins or subscription |
+| International page first | Partiful, Luma | one event page and one link; guests add themselves | free; a share of ticket sales; a subscription |
+| International form first | RSVPify | registration, ticketing, check-in for organisations | plans by size; a fee per ticket |
+| International website first | Joy | a wedding site with registry | free; revenue from commerce |
 
-## 2. Compact Tier-A profiles
-| Vendor | Positioning | Pricing | Notable features | Technology (guest page) | Strengths | Weaknesses | Lesson for us |
-|---|---|---|---|---|---|---|---|
-| **Indoinvite** (IDI) | everything for every life event, built for you | 39k–119k one-time, no expiry; 400k/month subscription | 50 event SEO pages, 493 themes, QR check-in, gift commerce, paid stickers, AI copy, video | jQuery, AOS, GSAP (one real page) | price, breadth, payments, app (500K+) | real customers' events as samples; 2.36 MB catalog page | charge at sharing; free theme switching; never use real events as samples |
-| **PALEO** (PLO) | app-first web invitations | [UNKNOWN] | 5-step wizard, prewedding video, guest book | app (500K+, 4.5★), no web catalog | shortest guided creation | no web presence, stale app | wizard into our editor |
-| **Satu Momen** (SMO) | same features on every tier, pay for service and time | 79k (7 days) … 850k corporate; reseller credits | page-based editor, Check In System with greeting screen and head count, prints, 3D video | [UNKNOWN] | reseller packaging, day-of ops | previews show personal data; 7-day Basic | greeting screen + head count; published reseller prices |
-| **Wevitation** (WEV) | ecosystem: invitation + registry + planner + AI + reception service | 69k forever; packs; reception 1.69–4.99M | QR pass on the page, IG story template, Android scanner, Wegiftry registry | Laravel Livewire, jQuery, AOS; GTM on guest pages | breadth on a cheap invitation | Perf 40, 3,448 KiB, `lang="en"` | guest-side take-aways (QR pass, story asset) |
-| **Viding** (VID) | wedding digitalization platform | 300k–850k; services 2.1–6.25M | split invitations, AutoBlast, staffed E-Guest Book, livestream, Studio canvas | jQuery, GSAP, Bootstrap | operations bundle | zoom blocked, 3,084 KiB (six-theme median), English-first | split invitations via guest groups |
-| **Enviory** (ENV) | premium art-directed weddings, instant | 75k / 125k (anchored); reseller quota; 35 % referral | reverse trial, try-with-your-names, QR check-in, variants, click-to-load map | first-party scripts only, a11y 100 | craft + accessibility | 13.9 s LCP behind long intros, weddings only | reverse trial; accessible but rich motion |
-| **Invitato** (IVT) | done-for-you + RSVP assistance + guestbook staff | from 400k; services from 1M / 2M | opaque guest codes, one-time QR pass, strict / flexi check-in, envelope labels | heavy video, 7,192 KiB | end-to-end operations | weight, no self-serve, demos tied to real couples | opaque guest links; desk workflows |
-| **INVI.ID** (INV) | cheap website invitations + reseller business | 198k / 298k list (149k with a public coupon); packs 13–45k | multi-niche themes (khitan, aqiqah, walimatussafar), exports, white label | WordPress + Elementor, GTM | niche themes, reseller economics | 760 KB JS, TBT 3.7 s, commercial fonts unverified | Islamic family-event themes; exports |
-| **Katsudoto** (KAT) | invitation + guestbook + planner | Lite 100k; 300k–700k + 24 add-ons; WA Rp 1k/message | selfie check-in, auto thank-you, tables, souvenirs, planner | jQuery, AOS, Video.js; zoom blocked | wedding ops suite | 5,984 KiB, TBT 4.2 s | ops features inside the price; Lite fighter tier |
-| **Sitemu** (STM) | Low-price themed invitations; **paid invitations are done for you after payment** (level C, v1 s12, §5) | Free lane for 3 months (RSVP, envelope, music as paid add-ons); Rp 50k–100k per theme one-time, against permanent-looking 50 % anchors; bespoke from Rp 300k (wedding) / 450k (corporate) | a no-photo ("Tanpa Foto") variant priced above the photo variant; QR check-in in the corporate bespoke ladder; numbered, unnamed themes | [UNKNOWN] (no guest page measured) | Price floor; a service promise | Anchor pricing; numbered themes | "No-photo" as a design capability of the content contract; honest one-time prices (ADR-O02); named design families (now B-030) |
-| **Barunson** (BRN) | Korean mobile invitations from a paper brand | free for members; licensed 9,900 KRW | per-side card gift money with automatic payout, paper ↔ QR, per-area editing | jQuery, Kakao SDK; TBT 0 | closest foreign format | 4,461 KiB fonts, no OG | per-side gifts; printed QR to the live page |
-| **Paperless Post** (PPO) | designer digital stationery | coins; Plus unlock; Pro subscription | multi-channel sends, reminders per channel, co-hosts, surveys, password | unmeasured | craft, delivery | opaque coin pricing | channel-aware reminders; co-hosts |
-| **RSVPify** (RSV) | event operations | free ≤ 100; plans [UNKNOWN] | forms, ticketing, seating, QR check-in with badges, MCP | unmeasured | ops depth, trust signals | pricing behind bot protection | check-in as a first-class app |
-| **Joy** (JOY) | free wedding website + registry | free core | magic-link address collection, cash funds, hotel blocks | unmeasured | whole journey free | US-centric | self-registration link |
-| **Partiful** (PTF) | casual mobile-first events | free | RSVP without an app, text blasts, comments | unmeasured | lowest friction | casual events | one-link RSVP stays account-free |
+## 2. The reference set (owner, 2026-12-05)
+The owner named the research material: internationally Evite, RSVPify "and others"; in Indonesia the top ten platforms. This plan uses 17 platforms as its references and follows their lead where §3 and `../03-teardowns/_systems/README.md` §8 say so.
+- **International (7):** Evite, RSVPify, Paperless Post, Punchbowl, Partiful, Luma, Joy.
+- **Indonesia (10):** Indoinvite, PALEO, Satu Momen, Wevitation, Viding, Enviory, Invitato, INVI.ID, Katsudoto, Sitemu (the Tier-A ten of `../02-competitor-discovery/shortlist.md`).
+- Barunson (Korea) stays in the Tier-A set as the closest foreign format; it was not re-read.
 
-## 3. Top-10 competitor insights
-1. **Every measured competitor guest page is heavy and slow in the lab** (per-vendor medians over unique cold-load themes, 6 vendors in the unconditional population: Lighthouse performance 27.5–55, LCP 12.6–23.1 s, transfer 3,084–7,192 KiB; with the provisional Enviory themes, D-031: 7 vendors, transfer 2,404–7,192 KiB, the other ranges unchanged; Lighthouse 12.8.2 mobile, simulated Slow 4G + 4× CPU, 412×915; `../04-template-benchmarks/benchmark-pack.md`), so speed is an open positioning space (FM-156…160). Our own figures (C-INV-001…005) predate the P0 changes and are not re-measured yet (RQ-OWN-02).
-2. **Day-of operations, not the page, carry the high prices** (VID, IVT, WEV, KAT services 1M–6.25M).
-3. **Table stakes are uniform:** cover gate, music, countdown, calendar, gallery, RSVP, wishes, gifts appear at 8–9 of 9 Indonesian vendors.
-4. **Price floor is low:** one-time entry tiers at 39k–100k; our 149k entry is above all of them.
-5. **Resellers are a real channel** (SMO, WEV, ENV, INV credits and white label).
-6. **Privacy is weak:** three vendors expose real customers' events as public samples (IDI, SMO, IVT).
-7. **Honesty gaps are common:** permanent strikethrough anchors (VID, ENV, WEV), public coupons (INV), contradictory claims (KAT, SMO).
-8. **Accessibility is mediocre except ENV (100):** zoom blocked at VID and KAT; `lang="en"` on Indonesian pages at WEV, VID, KAT.
-9. **Niche depth exists only where vendors built real themes** (INV Islamic family events); faith and regional coverage elsewhere is SEO pages or a filter tag.
-10. **Conversion patterns worth testing:** charge at sharing (IDI), reverse trial after publish (ENV), try-with-your-names (ENV), free theme switching (IDI, WEV, ENV).
+## 3. How multi-niche platforms work: one engine and a taxonomy
+**Finding.** None of the 17 builds a product per niche. Each is one machine made of the same nine subsystems (catalog, event and content, guest list, delivery, response, tracking and reminders, the day of the event, money from guests, after the event), and a niche is an entry in a taxonomy that changes three things only:
 
-## 4. Tier-B summary (`../03-teardowns/tier-b-profiles.md`, session 10, evidence level C)
-Public marketing and pricing pages only (robots first, ≥ 3 s per origin, no demos, forms or logins); no guest page was measured, so nothing here changes the speed findings in §3.
-
-**Coverage at s25** (acceptance matrix RQ-COMP-04, **PARTIAL**: 13 / 21; s10's split is kept in the line under the table):
-
-| Coverage | Vendors |
+| A niche changes | Example |
 |---|---|
-| Substantive, Indonesia (7) | Undangan Virtual (UVR), Janiva (JNV), Sannubari (SAN), sangmempelai.id (SMP), PunyaAcara (PAC), Wedew (WDW); **Harikita (HRK, added s12** after D-030 replaced D-026) |
-| Substantive, international (6) | Invitee (INE, MY), Zola (ZOL, US), The Knot (TKN, US), Evite (EVT, US), Biihappy (BHP, VN); **Eqxiu (EQX, CN, added s12)** |
-| Thin or partial (4) | WebNikah (WNK: no further page reachable from static HTML); Bridestory (BRS: two more pages in s12, no prices); MEMO Wedding (MMO: "Coming Soon", nothing else exists); **Sonett (SNT, partial since s23r**: a rendered read profiled positioning and product, with no prices on the page; S-SNT-003) |
-| Blocked (4) | WedMeGood (WMG), Greenvelope (GRV), Minted (MTD): HTTP 403, no route without bypass; Canva (CNV): D-030 uncertain class (Q-O08). No access-control bypass and no alternate reader are used |
+| which designs are offered | every vendor with more than one occasion |
+| which fields and wording the invitation has | Indoinvite's event-type selector over shared themes; RSVPify's form templates |
+| which modules start switched on | Evite suggests registries for showers and weddings, sign-up lists for potlucks, a children's count for children's birthdays |
 
-*s10 split, superseded:* 11 substantive, 3 thin, 7 blocked or unreadable. In s10, HRK and SNT counted as blocked under D-026, and EQX had an undecodable body.
+| Vendor | Size of the taxonomy on the pages read | Driven from |
+|---|---|---|
+| Punchbowl | 57 categories | one design catalog |
+| Evite | 8 top entries with sub-themes, plus event pages and cards | one guest and reply system |
+| RSVPify | 39 use-case pages (16 business, 14 industry, 9 personal) | one form, list and check-in engine |
+| Indoinvite | 32 sample event types | one selector; every theme serves every type |
+| Joy | 3 verticals | one guest list and registry |
 
-**What Tier B adds to the Tier-A picture**
-1. **Free publishing is common at the bottom of the market** (Wedew free forever, Invitee RM 0, Biihappy free, Zola and The Knot free websites); paid value moves to messaging, check-in devices, events / languages or services. Our "free drafting, paid publish" stance (ADR-O02) is a deliberate choice, not the market default.
-2. **Packaging axes differ by vendor:** guest quota with identical features (UVR 79k / 99k / 149k), art direction (JNV 79k / 149k / 249k), turnaround time (SAN), number of events and languages (INE), metered messages and reception devices (WDW). Only Invitee withholds RSVP below a paid tier.
-3. **QR check-in already sells at low prices** (SMP at 49k, INE Plus, WDW packages), which supports pulling B-024 forward once B-011 is decided.
-4. **National QR gifts** (Malaysia's DuitNow, Vietnamese bank QR) mirror the QRIS gift opportunity (idea I-03, B-026).
-5. **Honesty and privacy gaps recur:** 78–86 % strikethrough anchors (SMP), customers' couple names and dates on a homepage (WNK), wrong `lang` (SMP); these are patterns to avoid (B-002, B-016).
+**How their parts stay in sync.** Vendors do not describe integrations between modules. They describe a change on a guest and what reacts to it: a reply changes the next reminder, a preferred channel chooses how it is sent, replies reaching capacity close the form, a reply with a party size feeds seating and meal counts, a check-in updates the count and triggers a thank-you. Thirteen such rules are listed in the systems study (§3 there), and all have one shape: *a state change on one guest for one event, and consumers of it*.
 
-## 5. Sitemu (`../03-teardowns/sitemu/dossier.md`, v1 since s12, level C)
-- **Access (D-030):** the legacy Anthropic tokens appear only in Cloudflare's managed "Training crawlers" section of `sitemu.id/robots.txt`, a documented training opt-out; the site's own section explicitly allows AI assistants. Read in s12 with `profile-reads.py` (S-STM-007…009; robots re-verified byte-identical in s13, S-STM-010). Before D-030 it was blocked (s10–s11, D-026); nothing from the deleted s10 reads is used.
-- **Findings (marketing, pricing, catalog, ordering; no guest page measured):** a time-boxed free lane (3 months, RSVP / envelope / music as paid add-ons); per-theme one-time prices Rp 50k–100k shown against permanent-looking 50 % anchors; a no-photo ("Tanpa Foto") variant priced above the photo variant; paid invitations are **done for you** after payment (the inverse of our self-serve editor); a bespoke ladder from Rp 300k (wedding) and Rp 450k (corporate / institutional, with QR check-in); numbered, unnamed themes.
-- **Effect:** Tier-A coverage 15 / 15, Indonesian Tier-A 10 / 10 (RQ-COMP-02). New masterplan inputs: "no-photo" as a design capability of the content contract; honest one-time prices (ADR-O02) against anchor pricing; named design families instead of numbered themes (harness workstream). Sitemu's matrix column is still empty (no curated cells yet).
+**What this means here.** Invitesion already has the engine and most of the nine subsystems (`05-feature-matrix-and-gaps.md` §2). It lacks the two things the broad vendors have: a single taxonomy (`08-template-system-and-harness.md` §2) and a single guest-state model that every module reads (`07-canonical-flows.md` §3).
+
+## 4. The Indonesian top ten
+Prices are in rupiah. "Nov" is the November dossier; "Dec" is what the public page showed on 2026-12-05.
+| Vendor | Sells | Price as read | Process | Strong at | Weak at | Lesson for us |
+|---|---|---|---|---|---|---|
+| **Indoinvite** (IDI) | every life event, built by you or for you | Nov: 39k–119k once, no expiry; a 400k monthly subscription. Dec: activation from 39k, 69k quoted in the creation dialog | free draft in "5 minutes"; **pay when sharing**; an administrator can build it and is paid on acceptance | price, breadth (32 sample event types, one engine), an app | real customers' events used as samples; a 2.36 MB catalog page | the event type is a field set, not a product; never use real events as samples |
+| **PALEO** (PLO) | app-first web invitations | UNKNOWN | a five-step wizard (Nov); "100+ themes" (Dec) | the shortest guided creation | almost no web presence | a wizard into our editor (built, D-055) |
+| **Satu Momen** (SMO) | the same features on every tier; you pay for service and time | Nov: 79k to 850k corporate. Dec: tiers by who builds it and by active period (30, 90, 180 days, one year); a corporate tier of six months | self-serve editor, or an administrator builds it | reseller packaging; a check-in system with a greeting screen | previews show personal data; short active periods at the entry tier | the greeting screen and head count (built, D-056); published partner prices |
+| **Wevitation** (WEV) | an ecosystem: invitation, registry, planner, reception service | Nov: 69k "forever"; reception service 1.69–4.99M. Dec: a free tier with a guest quota; five price points from 100k to 2.3M for 1, 2, 5, 11 and 23 premium invitations per account | do it yourself; a QR per guest | breadth on a cheap invitation | lab performance 40, 3,448 KiB, wrong page language | things the guest takes away (a pass, a story image: built, D-056 and the share image) |
+| **Viding** (VID) | wedding digitalisation: invitation, sending, guest book, streaming | Nov: 300k–850k; services 2.1–6.25M | template, or a free canvas; the team edits without limit | the operations bundle | zoom blocked, 3,084 KiB median, English first | invitations split by guest group (built as invite-only events, D-037) |
+| **Enviory** (ENV) | premium art-directed weddings, instantly | Nov: 75k and 125k against anchors. Dec: publish and share free for five days, then choose a package | three steps; edit while seeing the result | craft with accessibility 100 | a 13.9 s largest paint behind long intros; weddings only | a published trial; rich motion that stays accessible |
+| **Invitato** (IVT) | done-for-you with reply assistance and desk staff | Nov: from 400k; services from 1M | built for the customer | opaque guest codes, a one-time pass, strict or flexible check-in | 7,192 KiB; no self-serve; demos tied to real couples | opaque guest links (built behind a flag, LK-10); desk workflows |
+| **INVI.ID** (INV) | cheap website invitations and a reseller business | Nov: 198k and 298k list. Dec: one-year active period; payment by virtual account confirmed automatically | pay first, then the dashboard | themes built per occasion; exports; white label | 760 KB of scripts; a public coupon as the real price | exports (built); themes that are really built for an occasion |
+| **Katsudoto** (KAT) | invitation, guest book, planner | Nov: 100k lite; 300k–700k with 24 add-ons; WhatsApp at 1k per message | dashboard with guest groups, sessions and a party-size limit | selfie check-in, an automatic thank-you, tables, souvenirs | 5,984 KiB; zoom blocked | operations inside the price (built behind flags, D-058) |
+| **Sitemu** (STM) | low-price themes; paid invitations are built by the team | Nov: a free lane for three months; 50k–100k per theme; bespoke from 300k. Dec: a "100 % free" lane; online checkout through a gateway; one year active | choose, pay, the team prepares it | the price floor; a service promise | anchor pricing; numbered themes | a no-photo variant as a design capability; named design families (built) |
+
+## 5. The international seven
+| Vendor | Family | What the system does (CLAIMED) | How it charges | Lesson for us |
+|---|---|---|---|---|
+| **Evite** (EVT) | card first, every occasion | replies with a deadline, plus-ones and family groups, adults and children counted; messages to all or by reply status; reminders that match each guest's reply, by e-mail or text as the guest prefers; registry links, cost sharing, sign-up lists, polls, a shared album with an automatic reminder; upload your own design | free with advertising; premium by guest count; US$249.99 a year for unlimited premium | status-aware messaging; default modules per occasion |
+| **RSVPify** (RSV) | form first, organisations | forms with conditions, capacity and waiting lists; ticketing and donations; tags that drive forms and messages; seating; a check-in app with badges and a live dashboard; two-way customer-system sync | free to 100 invitees; plans; 1.95 % + US$0.90 per ticket | check-in as its own application; an audience page only where the engine backs it |
+| **Paperless Post** (PPO) | card first, designer stationery | send by e-mail, text or link; per-guest delivered, opened, replied; scheduled sending; groups, surveys, capacity limit, password, app check-in; co-hosts and a planner role | coins, an unlock, a subscription | per-guest delivery state; capacity; never a hidden currency |
+| **Punchbowl** (PBW) | card first, parties | 57 categories; real-time replies and a nudge to those who have not answered; a list of what to bring; a co-host | free with advertising (21 of 30 third-party hosts on its homepage, OBSERVED) | a taxonomy is a design filter over one system |
+| **Partiful** (PTF) | page first, casual events | one link, no app; text blasts; automatic reminders; who is coming, comments and photos on the page | free | a reply needs no account (true here already) |
+| **Luma** (LMA) | page first, communities | unlimited events and guests; reminders by e-mail, SMS, push and WhatsApp; ticket types and coupons; check-in with a manager role; calendars | free; 5 % of paid tickets; a subscription removes the fee | a first-party application over one API and no advertising (OBSERVED: 4 third-party hosts) |
+| **Joy** (JOY) | website first, weddings | a link through which guests enter their own details; replies with any question; automatic seating that keeps parties together; one message over e-mail, text and WhatsApp with per-channel delivery state; registry and cash funds | free; commerce around it | the guests can fill the guest list (built behind a flag, D-052) |
+
+## 6. Twelve insights
+1. **One engine and one taxonomy serve every niche** (§3). Breadth costs little when the taxonomy is data, and it becomes confusion when several lists describe it.
+2. **The guest record is the join.** Every sync rule a vendor describes is a state change on a guest with consumers.
+3. **In Indonesia the high prices are on the day of the event**, not on the page: sending, desk staff and streaming cost IDR 1M–6.25M (VID, IVT, WEV, KAT).
+4. **Indonesian table stakes are uniform:** cover, music, countdown, calendar, gallery, reply, wishes and gifts appear at eight or nine of nine vendors with evidence.
+5. **Every measured competitor guest page is heavy and slow in the lab:** per-vendor medians of Lighthouse performance 27.5–55, largest paint 12.6–23.1 s and 3,084–7,192 KiB over six vendors (`../04-template-benchmarks/benchmark-pack.md`; FM-156…160). Speed is an open position.
+6. **The Indonesian price floor is low** (39k–100k entry tiers; ours is 149k), and internationally the entry is free, paid by advertising or by a share of tickets.
+7. **Where payment sits differs most:** before anything is made (STM, INV), when sharing (IDI), or after a published trial (ENV).
+8. **Resellers are a real channel** (SMO, WEV, ENV, INV, KAT): packs, credits, white label, referral payments.
+9. **Privacy is weak.** Three Indonesian vendors show real customers' events as samples, and on 2026-12-05 three homepages linked to customers' own pages (LK-40).
+10. **Honesty gaps are common:** permanent strikethrough anchors, a public coupon as the real price, contradictory claims.
+11. **Accessibility is mediocre** except at Enviory: zoom blocked at two vendors, the wrong page language at three.
+12. **A niche has depth only where a vendor built real fields and themes for it.** Elsewhere it is a search page or a filter tag. The November recommendation to make Islamic family events the next niche is superseded by the owner's decision on hidden categories (ADR-O15).
+
+## 7. Tier B (21 vendors, one page each)
+`../03-teardowns/tier-b-profiles.md`: 13 substantive profiles, 4 thin, 4 blocked by access controls. What they add: free publishing is common at the bottom of the market (the paid value moves to messaging, check-in devices, languages or services); packaging axes differ by vendor (guest quota, art direction, turnaround, events and languages, metered messages); QR check-in already sells at IDR 49k; national QR payments for gifts exist in neighbouring markets.
+
+## 8. Where Invitesion stands against the set
+| | |
+|---|---|
+| Ahead | guest-page weight and speed in the lab; no third party on a guest page; fictional samples only; reply depth (a reply per event, invite-only events, custom questions); version-checked editing; a backend written for one authoritative writer per domain |
+| Level | cover and music, countdown, calendar, gallery, wishes, gift details, share image, guest language, QR pass and scanner, co-host and usher roles, import and self-registration (several behind flags until acceptance, `05-feature-matrix-and-gaps.md` §2) |
+| Behind | one taxonomy and occasion-true forms (Phase B and E); capacity and waiting lists; an automated payment (Phase D); automatic reminders on an official channel (owner decision Q-O18); a reseller offer; an entry price above the mass band; no assisted-setup option |
+| Different on purpose | pay once to publish, 12 months, unlimited edits, no advertising, no custody of guests' money, design locked to the template |

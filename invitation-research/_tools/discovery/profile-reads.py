@@ -59,8 +59,14 @@ CHALLENGE = re.compile(r"cf-chl|challenge-platform|Just a moment\.\.\.|Attention
 FOLLOW_OK = re.compile(r"harga|pricing|price|plans?\b|paket|biaya|fitur|features?|how-it-works|cara-kerja|"
                        r"tema\b|themes?\b|templates?\b|katalog|catalog|designs?\b|layanan|services?", re.I)
 # Pages this tool must never land on, not even through a redirect: demos and customer events (D-008), auth, commerce.
-NEVER_REACH = re.compile(r"preview|contoh|demo|sample|/i/|/u/|/s/|/invitation/|/undangan/[^/]+/|login|masuk|"
+NEVER_REACH = re.compile(r"preview|pratinjau|contoh|demo|sample|/i/|/u/|/s/|/invitation/|/undangan/[^/]+/|login|masuk|"
                          r"daftar|register|signup|sign-up|checkout|cart|account|akun", re.I)
+# Vendor result / showcase pages: never requested (NEVER_REACH covers "contoh") and never recorded as a path either.
+CUSTOMER_SHOWCASE = re.compile(r"(/hasil/|[?&]contoh=)", re.I)
+# Theme previews are often named after the client or the couple they were made for, and no rule can tell such a name
+# from a design name (LK-40, second reading of 2026-12-05). Their addresses are counted, never recorded. A vendor's
+# generic samples ("contoh-…", "sample-…") are catalog facts and stay.
+THEME_PREVIEW = re.compile(r"^/(?:preview|pratinjau)/(?!contoh-|sample-|demo-|example-)[^/]+", re.I)
 # Links that are not followed from a homepage (but may be the target of a same-site redirect).
 NOT_FOLLOWED = re.compile(r"blog|artikel|article|\?|#|\.(pdf|jpg|png|webp|zip)$", re.I)
 PRICE = re.compile(r"(?:Rp\.?\s?|IDR\s?)\d{1,3}(?:[.,]\d{3})+|(?:US\$|\$)\s?\d+(?:[.,]\d{2})?|RM\s?\d+(?:\.\d{2})?|"
@@ -480,13 +486,21 @@ def facts(url, final, page, origin):
     gen = re.search(r"<meta[^>]+name=[\"']generator[\"'][^>]+content=[\"']([^\"']+)", page, re.I)
     text = visible_text(page)
     links = re.findall(r"<a\b[^>]*href=[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", page, re.I | re.S)
-    internal, follow = [], []
+    internal, follow, showcase, previews = [], [], set(), set()
     for href, label in links:
         absu = urllib.parse.urljoin(final, html.unescape(href.strip()))
         parts = urllib.parse.urlsplit(absu)
         if f"{parts.scheme}://{parts.netloc}" != origin:
             continue
         path = parts.path or "/"
+        # A vendor's result / showcase page can be a real customer's event (D-007, S-IDI-003): its address is never
+        # recorded, only counted. Same rule as discover-demos.mjs and redact-discovery.py.
+        if CUSTOMER_SHOWCASE.search(path + ("?" + parts.query if parts.query else "")):
+            showcase.add(path)
+            continue
+        if THEME_PREVIEW.match(path):
+            previews.add(path)
+            continue
         if path not in internal:
             internal.append(path)
         lab = re.sub(r"<[^>]+>", " ", label)
@@ -506,7 +520,8 @@ def facts(url, final, page, origin):
         "claims": sorted(set(" ".join(c) for c in CLAIM.findall(text)))[:12],
         "stack": sorted(k for k, rx in STACK.items() if re.search(rx, page, re.I)),
         "features": sorted(k for k, rx in FEATURES.items() if re.search(rx, text, re.I)),
-        "app_ids": apps, "internal_paths": internal[:60],
+        "app_ids": apps, "internal_paths": internal[:60], "customer_showcase_dropped": len(showcase),
+        "theme_preview_dropped": len(previews),
         "api_markers": sorted(set(re.findall(r"(/wp-json/[\w/-]*|/api/[\w/.-]{1,40}|graphql|firebaseio\.com|"
                                              r"supabase\.co|algolia|/_next/data)", page)))[:20],
     }, follow, text

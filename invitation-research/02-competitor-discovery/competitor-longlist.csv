@@ -51,3 +51,4 @@ INE,Invitee,https://invitee.my/,MY,Malaysian digital wedding invitation (DuitNow
 WMG,WedMeGood e-invites,https://www.wedmegood.com/,IN,Wedding marketplace + e-invites,—,79702,403 to non-browser client,—,"Tranco 2026-10-27",B
 PRY,PIARY,https://www.piary.jp/,JP,Wedding items e-commerce incl. web invitations,—,610118,[OBSERVED] title,laravel swiper,"probe + Tranco 2026-10-29",B
 ITD,Invitated,https://www.invitated.com/,INTL,Digital wedding invitations (open-explore-RSVP),—,not in top 1M,[OBSERVED] title,meta-pixel,"probe 2026-10-29",B
+LMA,Luma,https://lu.ma/,US,Event pages and calendars with registration; ticketing; check-in,—,not ranked,[OBSERVED] title and pricing page,next sentry,"system reference added 2026-12-05 (S-LMA-001; C-LMA-001); not scored by the rubric",B

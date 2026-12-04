@@ -365,7 +365,7 @@ export function runChecks(dir: string): CheckResult {
 
   gates.push(
     gate('religious-text', (problems, notes) => {
-      for (const quote of m.quotes ?? []) if (!approvedEntry(quote.corpusId)) problems.push(`quote ${quote.corpusId} is not an approved entry of content/verified-religious-texts/corpus.json`);
+      for (const quote of m.quotes ?? []) if (!approvedEntry(quote.corpusId)) problems.push(`quote ${quote.corpusId} is not an approved religious-text entry (no corpus ships; lib/invitation/religious-text.ts)`);
       for (const [key, values] of Object.entries(m.strings)) {
         for (const [locale, value] of Object.entries(values)) if (looksReligious(value)) problems.push(`t.${key}.${locale} looks like religious text: "${value.slice(0, 60)}"`);
       }

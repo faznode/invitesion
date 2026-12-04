@@ -194,8 +194,8 @@ type TemplateSeed = Omit<InvitationTemplate, 'palette' | 'preset'> & {
  * Business-formal categories share one English base preset.
  *
  * No religious text lives here (scripture quotes, prayers): it may only come
- * from the owner-approved corpus in content/verified-religious-texts (ADR-O04,
- * B-003), and tests/p0-trust-fixes.test.ts fails any preset that carries it.
+ * from an owner-approved corpus, and none ships (lib/invitation/religious-text.ts;
+ * ADR-O04, ADR-O17, B-003). tests/p0-trust-fixes.test.ts fails any preset that carries it.
  */
 function basePreset(seed: TemplateSeed): Record<string, unknown> {
   const theme = { templateId: seed.id, paletteId: seed.paletteId, cover: { headline: seed.sample.eyebrow } };

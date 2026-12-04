@@ -5,7 +5,7 @@
 > OWNER: Oracle (research); review: self-review under owner authority (ADR-O09, `review-20261104-self.md`)
 > DEPS: ../09-masterplan/, ../03-teardowns/, ../04-template-benchmarks/benchmark-pack.md, ../05-feature-matrix/, ../06-gap-analysis/, ../07-ideation/, ../08-backend-rust-plan/, ../01-codebase-audit/revalidation-s10.md, ../_tools/safety/check-references.py
 > GREP: acceptance, requirement, RQ-, verified, partial, missing, blocked, gate, completion
-> UPDATED: 2026-11-06
+> UPDATED: 2026-12-04 (backend audit: §10 launch acceptance, RQ-LCH-01 to RQ-LCH-06); 2026-11-06
 
 **Status values.** VERIFIED = content checked against its sources and the named check passed · PARTIAL = substantive work exists, a stated criterion is still unmet · MISSING = required artifact absent · BLOCKED = cannot be completed within the public-only, robots-honouring, no-signup boundaries; the row says what would unblock it.
 **Category.** PLAN = planning or research deliverable that must be complete before the masterplan is called complete · IMPL = evidence about code that already exists · FUTURE = acceptance criteria of later implementation work (may stay planned) · EXT = genuine external dependency.
@@ -134,3 +134,14 @@
 **Verdict (s26, owner sequencing brief of 2026-11-06; ADR-O11).** Research gate **not passed**. The new brief makes the gate a precondition again: no new product feature and no backend migration before it and the masterplan gate pass (ADR-O11 supersedes ADR-O08's sequencing). s26 closed RQ-BENCH-05 on its own criterion (explicit limits, after reconciling the stale Invitato / Katsudoto note), switched the feature matrix's own column to `2a6015f`, and recorded a disposition for every gap and idea. RQ-COMP-04 and RQ-COMP-05 stay PARTIAL: every permitted route was tried (`research-closure-s26.md` §3.3–§3.4) and no existing owner authority qualifies availability limits outside demos (ADR-O10). What closes them: an owner availability qualification, or owner-supplied sources (§8 there). Self-review under ADR-O09.
 
 **Verdict (s26, owner decision ADR-O12, ≈ 16:50Z).** **Research gate PASSED, qualified.** The owner qualified RQ-COMP-04 and RQ-COMP-05 by availability (option (a) of `research-closure-s26.md` §8): strict counts kept (13 / 21 profiles, 4 / 15 complaint sections); the conclusions in §7 there stay unsupported and are never stated as findings. Criterion 1 now holds with three owner qualifications (ADR-O10, ADR-O12) and one owner-authorized self-review (ADR-O09). No row was closed by waiver or relabelled as VERIFIED. The final-masterplan gate is evaluated in `masterplan-gate-s26.md`. Self-review under ADR-O09.
+
+## 10. Launch acceptance (added by the 2026-12-04 backend audit; separate from the research gate above)
+These rows restate the exit criteria of the launch build sequence (`../09-masterplan/06-backlog.md`, L1–L6). Evidence words: FIXTURE (fictional data), SANDBOX (a provider's test environment), PRODUCTION. Register: `backend-audit-20261204.md`.
+| ID | Requirement | State at 2026-12-04 | Evidence | Closes when |
+|---|---|---|---|---|
+| RQ-LCH-01 | L1: a fresh clone installs with exit 0, the unit suite has no failure, and the five release-check jobs exit 0 on one recorded tree | **PARTIAL** | FIXTURE: typecheck 0; suite 942 / 946 at the baseline; migrations, drift, seeds and three payment checks ok on a disposable database | BA-001, BA-002, BA-004, BA-005 and BA-010 are closed |
+| RQ-LCH-02 | L2: the design lock holds for every writer and caller, hidden categories appear in no menu, production fails closed without object storage, crawl rules exist, checkout stays in IDR | **OPEN** | code read; the theme switcher run on the registry | BA-006, BA-007, BA-011, BA-013 and W2.2 are closed with tests |
+| RQ-LCH-03 | L3: draft, edit, preview, restore, publish and the guest-management flows accepted with a real Clerk instance; the launch flag matrix written | **NOT RUN** | unit pins only | DA-01's items are recorded with results |
+| RQ-LCH-04 | L4: a Mayar QRIS order settles only after a server-side verification, in the sandbox, with every PENDING item answered | **OPEN** (no adapter; no account) | documentation only (D-074) | the sandbox scenarios of masterplan 10 §4 pass |
+| RQ-LCH-05 | L5: a paid order receives its receipt from the scheduled jobs runner; the admin runbook exists; the frontend contracts are frozen | **OPEN** | code read | BA-012 is closed |
+| RQ-LCH-06 | L6: staging acceptance, a migration and rollback rehearsal, one real payment with its reconciliation and refund, monitoring, the go or no-go checklist | **NOT RUN** | — | the checklist in L6 is signed by the owner |

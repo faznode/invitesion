@@ -35,6 +35,7 @@ LIVING = [
     '02-competitor-discovery/*.md',
     '09-masterplan/*.md', '05-feature-matrix/*.md', '06-gap-analysis/*.md', '07-ideation/*.md', '08-backend-rust-plan/README.md',
     '08-backend-rust-plan/spike/README.md', '03-teardowns/*/dossier.md', '03-teardowns/tier-b-profiles.md', '03-teardowns/_flows/*.md',
+    '03-teardowns/_systems/*.md',
     '04-template-benchmarks/*.md', '01-codebase-audit/*.md', '_handoff/LATEST.md', '_handoff/acceptance-matrix.md',
     '_handoff/IMPLEMENTATION-LOG.md', 'README.md',
 ]
@@ -48,6 +49,11 @@ INTENTIONALLY_ABSENT = {
     'invitation-research/_private', 'invitation-research/_handoff/briefs', 'invitation-research/_handoff/logs',
     'tools/template-harness/.out', 'storage', '.env', '.env.local', '.clerk',
     'app/(customer)/dashboard/event-blueprint/picker.tsx',
+    # The December 2026 redesign archived, moved or removed these (`archive/README.md` has each file's new place). The
+    # Phase-1 audit (module map, style observations) and the entries written while they existed keep naming them.
+    'app/hero-rotator.tsx', 'app/home.module.css', 'app/marketing-footer.tsx', 'app/marketing-header.tsx',
+    'app/marketing-public-page.tsx', 'app/templates/catalog-client.tsx', 'app/templates/catalog-ui.module.css',
+    'app/templates/templates.module.css', 'components/dashboard/use-modal-drawer.ts',
 }
 # Path-map tables record moves: cells under these headers name retired paths on purpose; every other column is checked.
 RETIRED_PATH_COLUMNS = ('old path', 'original path', 'previous path')

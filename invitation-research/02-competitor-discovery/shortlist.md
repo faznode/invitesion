@@ -70,3 +70,6 @@ Score = Σ weight × criterion score (1–5). Ties broken by audience size.
 - Bridestory scores high on audience but invitations are a side product of a vendor marketplace → profile, not teardown.
 - International Tier A is chosen for **what we can learn**, not market overlap: craft (Paperless Post), operations (RSVPify), free all-in-one guest UX (Joy), viral growth loops (Partiful), and the closest foreign format to ours (Korean mobile invitations).
 - Seeds not reachable or not verifiable today (Menica: DNS fails; Zehan: blank site; Minyma: blank title; VIP Invitation: blank page; BikinUndangan: TLS error; Uleman: origin error) are logged in the longlist with their failure and not ranked.
+
+## Addendum, 2026-12-05: the reference set for the system-and-sync study
+The owner named the research material for masterplan v2: internationally Evite, RSVPify "and others"; in Indonesia the top ten platforms. The study in `../03-teardowns/_systems/README.md` therefore reads 17 platforms: the ten Indonesian Tier-A vendors above, and seven international ones (Evite, RSVPify, Paperless Post, Punchbowl, Partiful, Luma, Joy). Evite and Punchbowl were Tier-B longlist entries and Luma was added to the longlist on that date; all three are **system references** only: no rubric score, no dossier, no feature-matrix column. The ranking above is unchanged.
