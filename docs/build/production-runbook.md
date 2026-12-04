@@ -1,0 +1,90 @@
+<!-- SUMMARY (first 7 lines — greppable) -->
+# production-runbook.md — one executable path from a clean machine to production
+> WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
+> STATUS: MAINTAINED. Stages 1 and 2 were executed on 2026-12-05 (results in verification-register.md). Stages 3 to 9 are prepared, not executed: nothing is deployed, no provider has been called. The owner controls deployment, provider activation and live transactions.
+> OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
+> DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
+> GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
+
+## Evidence produced per stage
+| Stage | Phase | Evidence level | Executed? |
+|---|---|---|---|
+| 1 Clean setup | A | CODE | yes, 2026-12-05 |
+| 2 Fixture and database verification | A | FIXTURE | partly: unit suite and job `database`; jobs `rust` and `product-gates` not yet |
+| 3 Occasion registry and leak fixes | B | FIXTURE | no |
+| 4 Staged engine rollout | C | STAGING | no |
+| 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
+| 6 Niche profiles and frontend contracts | E | FIXTURE | no |
+| 7 Staging acceptance | F | STAGING | no |
+| 8 Go or no-go | F | PRODUCTION | no |
+| 9 Smoke, monitoring, rollback | F | PRODUCTION | no |
+
+## 1. Clean setup
+```bash
+git clone https://github.com/faznode/invitesion.git && cd invitesion && git checkout develop
+corepack enable                      # Node 24; pnpm 10.34 (not pinned until step A.2)
+CI=true pnpm install --frozen-lockfile
+cp .env.example .env.local           # fill only what the stage in hand needs; never commit it
+pnpm dev                             # fixture mode: in-memory database, fictional data, no account needed
+```
+**Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine runs pnpm 12; use 10.34 until A.2 pins it.
+
+## 2. Fixture and database verification
+```bash
+pnpm typecheck && pnpm test                         # 947 tests, 0 failing
+bash invitation-research/_tools/ops/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433 (moves to tools/ in step A.6)
+bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
+bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
+bash scripts/ci/local.sh rust product-gates         # needs rustup and the browser tools (step A.4)
+git rev-parse 'HEAD^{tree}'                         # record it beside the results (step A.5)
+```
+**Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
+
+## 3. Occasion registry and leak fixes (Phase B)
+Build B.1 to B.10 in `phases.md`. Before leaving the stage: the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no hidden, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
+
+## 4. Staged engine rollout by domain (Phase C) — OWNER: where it runs (Q-O15), the order (Q-O17)
+| Order | Action | Check before moving on | Back out |
+|---|---|---|---|
+| C0 | Deploy `invitesion-api` and `invitesion-jobs` privately beside the database on staging; set the service secret and the owner-token settings; schedule the runner | `/v1/health/ready` 200; one image gets variants; one manual-acquirer order gets a receipt | remove the deployment |
+| C1 → C4 | Per domain: set `BACKEND_<DOMAIN>=rust` on staging, run the domain's `scripts/verify-*-api.ts` and the acceptance flows, make `rust` the default, make production refuse `next` | the four gate points recorded | flag back to `next` until production refuses it; afterwards redeploy the previous release |
+
+**Object storage:** `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` are required together (a partial set is refused today; a missing set falls back to local disk until B.7). Confirm the bucket has no public reads before the children's-photo migration (LK-15). **Jobs runner:** receipts, image variants and purges exist only while it runs; it is scheduled nowhere today (LK-22).
+
+## 5. Mayar QRIS sandbox and reconciliation (Phase D) — PROVIDER: sandbox account and keys (Q-O14)
+1. Owner creates the sandbox account and hands the keys over outside the repository.
+2. Build M1 to M9. Run every scenario of `reference/10-data-privacy-security-payments.md` §4 in the sandbox and record each with its date.
+3. Prove the three things a public page cannot: a return from the hosted page marks nothing paid; a forged notification settles nothing; a late payment for a closed order is listed, not lost.
+4. Run reconciliation for the test period: zero unexplained differences.
+5. Keep `QRIS_ACQUIRER=manual` working: it is the rollback.
+
+Undocumented provider behaviour is verified here, in the sandbox, never assumed from the public pages.
+
+## 6. Niche profiles and frontend contracts (Phase E)
+Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and needs nothing from this stage except the registry's fields.
+
+## 7. Staging acceptance (Phase F.1 to F.8) — OWNER: real accounts, legal texts
+- **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).
+- **Flag matrix:** a launch value for each of the 30 flags in `lib/flags.ts`, applied on staging first.
+- **Content-security policy:** report-only until a clean period, then `CSP_ENFORCE`.
+- **Rehearsals:** the migration on a copy of the target database; each alert fired once in a drill.
+- **Legal texts** present for every feature that needs one, or that feature off.
+
+## 8. Production go or no-go — OWNER decides
+Go only when every line is true:
+- [ ] the unit suite and every release job are green **on the release tree**, its id recorded
+- [ ] no P1 row is open in `leak-register.md`
+- [ ] production refuses the TypeScript writers for the cut-over domains
+- [ ] Mayar's production key, webhook address and QRIS channel are confirmed by the owner
+- [ ] object storage is configured and private
+- [ ] the jobs runner is scheduled and a receipt was issued on staging
+- [ ] the flag matrix is applied
+- [ ] the administrator's runbook was read by whoever operates launch day
+- [ ] a rollback owner is named and reachable
+
+**Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, and rehearsed in stage 7.
+
+## 9. Smoke checks, monitoring, rollback
+**Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; a hidden occasion is absent from every public page.
+**Watch during the first day:** engine health and readiness; job queue depth and the oldest job's age; webhook failures; settlements versus Mayar's paid list (reconciliation); content-security reports; error rate on guest writes.
+**Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.

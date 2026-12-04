@@ -1,0 +1,14 @@
+# System-and-sync pass, 2026-12-05: marketing pages only (kind marketing), REA scenario + inspect + bundle, NO Lighthouse.
+# Purpose: framework and bundler fingerprints, chunk graph, route and endpoint candidates, third parties. These captures
+# are not benchmark captures: no lab metrics are taken and they never enter the tier aggregates.
+# id<TAB>competitor<TAB>kind<TAB>url   (robots.txt is checked by capture.mjs before each visit; one navigation each)
+# Left out on purpose: RSVPify (origin answered 403 / a challenge before; no page request), Enviory (Q-O09 open).
+C-EVT-001	evite	marketing	https://www.evite.com/
+C-PBW-001	punchbowl	marketing	https://www.punchbowl.com/
+C-PPO-001	paperlesspost	marketing	https://www.paperlesspost.com/
+C-PTF-001	partiful	marketing	https://partiful.com/
+C-LMA-001	luma	marketing	https://lu.ma/
+C-VID-001	viding	marketing	https://viding.co/
+C-STM-001	sitemu	marketing	https://sitemu.id/
+C-SMO-001	satumomen	marketing	https://satumomen.com/
+C-PLO-001	paleo	marketing	https://paleo.id/

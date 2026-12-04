@@ -1,0 +1,76 @@
+<!-- SUMMARY (first 7 lines — greppable) -->
+# docs/build — the Invitesion build guide: start here
+> WHAT: The single maintained source of truth for building Invitesion from a clean clone to production: where the product stands, the one build sequence (Phases A to F), the decisions in force, what waits for the owner, the leak register, the integration contracts, the acceptance gates and the production runbook.
+> STATUS: MAINTAINED since 2026-12-05. It replaces `invitation-research/09-masterplan/` as the entry point; that folder is frozen and the owner removes it by hand. Evidence is code and fixture runs only: nothing has been accepted with real accounts, no provider has been called, nothing is deployed.
+> OWNER: The product owner; the Architect role maintains it
+> DEPS: phases.md, verification-register.md, acceptance-gates.md, contracts.md, production-runbook.md, decisions.md, open-questions.md, leak-register.md, competitor-workflows.md
+> GREP: build guide, masterplan, start here, phases, source of truth, entry point, next step, launch
+
+## 1. Where the product is (verified 2026-12-05)
+Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit for 12 months. The feature surface is close to complete; it is **not launched**.
+
+| Fact | State | Evidence |
+|---|---|---|
+| Checkpoint | `develop` at `7f7dbec`, tree `70bddf6`; the workspace root is the real checkout and tracks `origin/develop` | `verification-register.md` AUD-01, AUD-02 |
+| Types and unit suite | `pnpm typecheck` exit 0; `pnpm test` 947 of 947 | AUD-03 |
+| Database | 35 tables, 32 migrations; job `database` PASS (migrate from empty, no drift, 15 checks) | AUD-05, AUD-17 |
+| Engine | 23 routes, six domain writers behind `BACKEND_<DOMAIN>` flags, default `next`; **not deployed; its suite has not run on this tree** | AUD-06, AUD-16 |
+| Payment | manual QRIS confirmation works in fixture; **no Mayar code exists** | AUD-11 |
+| Accounts | no signed-in flow has run against a real account | `leak-register.md`, DA-01 |
+
+## 2. The one sequence
+Detail, per step, with prerequisites, files, verification, exit and rollback: **`phases.md`**.
+
+| Phase | Name | State | Next action |
+|---|---|---|---|
+| **A** | Baseline | A.1 and A.3 done; A.2 waits for the owner; A.4, A.5, A.6 open | A.4: install the Rust toolchain, run jobs `rust` and `product-gates` |
+| **B** | Leaks and the occasion registry | specified | B.1, the registry, beside the old lists |
+| **C** | Engine cutover | specified; proposal D-081 waits for Q-O17 | C0 after Phase A and Q-O15 |
+| **D** | Mayar QRIS | specified; needs sandbox keys (Q-O14) | M1 once keys exist |
+| **E** | Niche profiles | specified | after B.1 |
+| **F** | Trust, acceptance, launch | specified | legal texts and real accounts are the owner's |
+
+## 3. The guide
+| File | It answers |
+|---|---|
+| `phases.md` | **What do I build next, and how do I know it is done?** |
+| `verification-register.md` | What was actually checked on this tree, and what was not? |
+| `acceptance-gates.md` | What does "passed" mean, at which evidence level? |
+| `contracts.md` | How do Next.js, the Rust engine and PostgreSQL fit; what may a frontend or theme builder rely on? |
+| `production-runbook.md` | How do we get from a clean machine to production, and back out? |
+| `decisions.md` | Which decisions are in force, and which are still proposals? |
+| `open-questions.md` | What waits for the owner, and what is the recommended default? |
+| `leak-register.md` | Every known leak, its fix, its phase and its closure test |
+| `competitor-workflows.md` | What competitors' product workflows show beyond the homepage, and what Invitesion adopted |
+| `reference/` | The carried chapters behind the plan: flows (07), niche model and template contract (08), architecture (09), privacy and payments (10), the item register (06), the systems study, the backend audit |
+
+## 4. The owner's decisions, in force
+| Decision | Id |
+|---|---|
+| Every invitation niche competitors serve, except four hidden occasions: `aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`. They stay out of discovery, promotion, new themes and pages, and new theme choices. Issued links and stored records keep working | ADR-O18, ADR-O15 |
+| RSVP is a feature, not an occasion | ADR-O15 |
+| Rust is the foundation of the backend; one authoritative production writer per domain | ADR-O19 |
+| Mayar QRIS is the launch payment rail; other gateways are deferred | ADR-O14 |
+| The owner builds the frontend design and the final themes separately. Hosts edit supported content; a template's visual design is locked | ADR-O16 |
+| An unavailable or unapproved religious quotation is omitted, never replaced | ADR-O17 |
+| One plan; leaks are recorded and closed during the rebuild; no feature exists twice | ADR-O20 |
+| The project lives at the workspace root; the owner pushes by hand; no agent pushes or rewrites history | ADR-O21 |
+
+**Proposed, not approved** (wait for the owner): the occasion registry (D-080), engine first and its order (D-081), the guest-state model (D-082), the leak sweep as a release check (D-083). Ambiguous category cases stay open under Q-O16.
+
+## 5. Reading order by role
+| You are | Read |
+|---|---|
+| The owner | this file, `open-questions.md`, the OWNER lines of `phases.md`, `leak-register.md` |
+| Building the backend | `verification-register.md`, `contracts.md`, `phases.md`, then `reference/09-…` and `reference/10-…` |
+| Building the frontend or themes | `contracts.md` §5 and §6, `reference/08-template-system-and-harness.md`, `reference/07-canonical-flows.md` |
+| Operating a release | `acceptance-gates.md`, `production-runbook.md` |
+| Starting a new agent session | this file, `verification-register.md` §5, the latest file in `../worklog/` |
+
+## 6. Rules that hold in every file
+- A number without evidence is not written. Traffic, revenue and conversion are not established.
+- "Built" means in code with tests. It never means accepted or deployed. Every claim carries its evidence level.
+- Competitor facts are labelled observed, vendor-documented, inferred or unverified. What a browser shows is kept apart from assumptions about private services.
+- Hidden occasions gain nothing new.
+- Fictional data only; no credential, token, customer link or real record id in a commit; no agent pushes.
+- After changing a system, update its document in the same session (`AGENTS.md`, hard rule 2).

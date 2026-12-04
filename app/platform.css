@@ -1,0 +1,76 @@
+/*
+ * Platform scrolling and page transitions for the rebuilt public site. Loaded by components/site/site-shell.tsx only.
+ *
+ * Kept out of app/globals.css on purpose: that stylesheet is shared with issued invitations, and every @keyframes in it
+ * belongs to an invitation motion tier (B-030, tests/b030-family-manifest.test.ts). Next keeps a loaded stylesheet after
+ * a client navigation, so the scroll rules below are scoped to a document that renders the site shell; a guest page
+ * reached from a platform link keeps its own anchors and scrolling.
+ */
+
+/*
+ * Scrolling. Anchors land below the sticky header; in-page jumps glide unless the visitor asked for less motion. Next
+ * suspends the smooth behaviour during route changes because <html> carries `data-scroll-behavior="smooth"`.
+ */
+html:has([data-site-shell]) { scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-site-shell]) { scroll-behavior: smooth; }
+}
+
+/*
+ * Inertial scrolling (components/site/smooth-scroll.tsx, Lenis). While it runs it owns the glide, so the CSS smooth
+ * behaviour steps aside; a stopped instance (a drawer is open) clips the page instead of letting it scroll underneath.
+ */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/*
+ * View transitions (React <ViewTransition>, driven by Next navigations and startTransition).
+ * - `.page-in` / `.page-out`: a route change turns to the next sheet. The old page lifts away fast; the new one rises in
+ *   a beat later and settles slowly.
+ * - `.slide-forward` / `.slide-back`: same place, next item (the occasion switcher, the RSVP follow-up tabs). Direction
+ *   follows the choice.
+ * - `site-header` stays put so there is always one fixed point while the content moves.
+ */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 460ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+::view-transition-old(.page-out) {
+  animation: 170ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out, 260ms cubic-bezier(0.4, 0, 1, 1) both vt-lift-out;
+}
+::view-transition-new(.page-in) {
+  animation: 300ms cubic-bezier(0, 0, 0.2, 1) 110ms both vt-fade-in, 680ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both vt-rise-in;
+}
+
+::view-transition-old(.slide-forward),
+::view-transition-old(.slide-back) {
+  animation: 150ms ease-in both vt-fade-out, 380ms cubic-bezier(0.4, 0, 0.2, 1) both vt-slide-to;
+}
+::view-transition-new(.slide-forward),
+::view-transition-new(.slide-back) {
+  animation: 260ms ease-out 90ms both vt-fade-in, 560ms cubic-bezier(0.16, 1, 0.3, 1) both vt-slide-from;
+}
+::view-transition-old(.slide-forward), ::view-transition-new(.slide-forward) { --vt-offset: 44px; }
+::view-transition-old(.slide-back), ::view-transition-new(.slide-back) { --vt-offset: -44px; }
+
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-lift-out { to { transform: translateY(-18px); } }
+@keyframes vt-rise-in { from { transform: translateY(34px); } }
+@keyframes vt-slide-to { to { translate: calc(var(--vt-offset, 44px) * -1) 0; } }
+@keyframes vt-slide-from { from { translate: var(--vt-offset, 44px) 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

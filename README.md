@@ -1,0 +1,48 @@
+# Invitesion
+
+Digital invitations for every kind of event: weddings, birthdays, family occasions, business and community gatherings. A host picks a design, fills in the event, shares one link, and follows replies, wishes and check-ins from one guest list. Hosts draft for free and pay once to publish. Built for Indonesia, in Indonesian and English.
+
+![The Invitesion home page in the local preview, running in fixture mode with fictional data](docs/assets/readme/cover.png)
+
+**Status:** not launched. The product runs locally with fictional data; no real account, payment provider or deployment has been used yet. The full path to production is in the **[build guide](docs/build/README.md)**.
+
+## Run it
+
+Needs Node.js 24 and pnpm 10.34.
+
+```bash
+CI=true pnpm install --frozen-lockfile
+pnpm dev            # http://localhost:3000, fixture mode: in-memory database, fictional data, no account needed
+```
+
+Check your work:
+
+```bash
+pnpm typecheck && pnpm test         # 947 unit tests
+node scripts/check-docs-links.mjs   # the build guide resolves on its own
+```
+
+Database, engine and browser checks run in a disposable copy through `bash scripts/ci/local.sh <job>`; see [acceptance gates](docs/build/acceptance-gates.md). On pnpm 12 the install stops on unapproved dependency build scripts; use 10.34 until the version is pinned ([build step A.2](docs/build/phases.md)).
+
+## How it is built
+
+One Next.js application (App Router, React 19, Tailwind CSS 4) on PostgreSQL with Drizzle, Clerk for sign-in, and a Rust domain engine in [`services/api`](services/api/README.md) that takes over each write domain behind a flag. How the parts fit: [integration contracts](docs/build/contracts.md).
+
+## Design system
+
+The interface is built from a small set of tokens and components, so a page inherits its look instead of restating it.
+
+- **Tokens:** [`app/globals.css`](app/globals.css) defines the theme in one `@theme inline` block: the brand scale (gold on ink), surface and text colors, radii, and the type roles `--font-display` and `--font-note`.
+- **Type:** faces are loaded once in [`app/layout.tsx`](app/layout.tsx): Plus Jakarta Sans for display, Manrope for interface text, Instrument Serif and Cormorant Garamond for editorial notes.
+- **Components:** primitives in [`components/ui`](components/ui), the wordmark in [`components/brand`](components/brand), marketing sections in [`components/site`](components/site), one visual world per audience in [`components/worlds`](components/worlds), and the host and administrator surfaces in [`components/dashboard`](components/dashboard) and [`components/admin`](components/admin).
+- **Invitation themes** are separate from the product interface: each ships a manifest checked by the [template harness](tools/template-harness). Hosts edit content; a theme's design is locked ([contract](docs/build/contracts.md)).
+
+## Where to go next
+
+| You want to | Read |
+|---|---|
+| Build the next step | [docs/build/phases.md](docs/build/phases.md) |
+| Know what is verified today | [docs/build/verification-register.md](docs/build/verification-register.md) |
+| Ship to production | [docs/build/production-runbook.md](docs/build/production-runbook.md) |
+| Find any other document | [docs/INDEX.md](docs/INDEX.md) |
+| Work here as an agent | [AGENTS.md](AGENTS.md) |

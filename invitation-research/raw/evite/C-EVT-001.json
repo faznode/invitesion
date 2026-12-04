@@ -1,0 +1,653 @@
+{
+ "id": "C-EVT-001",
+ "competitor": "evite",
+ "kind": "marketing",
+ "url": "https://www.evite.com/",
+ "capturedAt": "2026-12-05T03:29:35.888+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "no matching rule"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 20683,
+   "evidenceId": "ev_1acd0b98f3f19bd5a75e4f6206a01c9da61f8c378d76bc99385669af1626b435",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 561,
+   "error": null,
+   "sha256": "c3623bc4ead7ba67d78559eead29ed445f7de5e6af197ac9ae48a9fe5651469d",
+   "file": "_private/rea/C-EVT-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_5cfdd6e46eb7908c8e7f3259b5e29d5c31e60fc2d2c1d3bf8f1cc7b43994e64a",
+  "bundleEvidenceId": "ev_00337d830fa44130a2788005693dae604dbc766e5ed1496c49c9efdb17275329",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 1304,
+  "scripts": 32,
+  "resources": 75,
+  "completeness": "policy_filtered",
+  "bundleChunks": 32,
+  "bundleEndpoints": [
+   "https://www.google.com/ccm/geo",
+   "https://www.google.com/ccm/geo",
+   "https://www.google.com/ccm/geo"
+  ],
+  "bundleInferences": [
+   {
+    "kind": "endpoint_candidate",
+    "value": "stripProtocol",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 447,
+      "column": 128,
+      "detector": "call:d.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "length",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 477,
+      "column": 354,
+      "detector": "call:e.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "gclid",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 719,
+      "column": 372,
+      "detector": "call:h.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "gclsrc",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 719,
+      "column": 409,
+      "detector": "call:h.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "dclid",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 719,
+      "column": 443,
+      "detector": "call:h.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "sendHitTask",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 882,
+      "column": 91,
+      "detector": "call:d.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "hitPayload",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 882,
+      "column": 150,
+      "detector": "call:f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "hitCallback",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 882,
+      "column": 172,
+      "detector": "call:f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "type",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 1059,
+      "column": 471,
+      "detector": "call:r.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "1",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_6524f8e716d82cfa950d6f596443aa1c61c94c21b89b8873d6225a64c97182db",
+      "artifact_sha256": "7f90736677da3cde34368ca6f8db2091c1635f318456a4d306755691fd6ad24c",
+      "line": 1060,
+      "column": 264,
+      "detector": "call:c.get:unverified-network-receiver"
+     }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "loadEventMs": 4453,
+  "requests": 211,
+  "bytes": 13058167,
+  "byType": {
+   "Document": {
+    "requests": 3,
+    "bytes": 35927
+   },
+   "Stylesheet": {
+    "requests": 4,
+    "bytes": 181694
+   },
+   "Image": {
+    "requests": 81,
+    "bytes": 10071790
+   },
+   "Font": {
+    "requests": 8,
+    "bytes": 800604
+   },
+   "Script": {
+    "requests": 82,
+    "bytes": 1945048
+   },
+   "Ping": {
+    "requests": 4,
+    "bytes": 1456
+   },
+   "Fetch": {
+    "requests": 12,
+    "bytes": 10379
+   },
+   "Preflight": {
+    "requests": 1,
+    "bytes": 0
+   },
+   "XHR": {
+    "requests": 14,
+    "bytes": 5084
+   },
+   "Other": {
+    "requests": 2,
+    "bytes": 6185
+   }
+  },
+  "protocols": [
+   "h2",
+   "h3",
+   "http/1.1",
+   "data"
+  ],
+  "scriptHosts": [
+   "g0.evitecdn.com",
+   "static.cloudflareinsights.com",
+   "static.hotjar.com",
+   "cdnjs.cloudflare.com",
+   "d3e54v103j8qbb.cloudfront.net",
+   "www.evite.com",
+   "app.humblytics.com",
+   "sdk.privacy-center.org",
+   "s.pinimg.com",
+   "secure.quantserve.com",
+   "www.googletagmanager.com",
+   "connect.facebook.net",
+   "bat.bing.com",
+   "script.hotjar.com",
+   "www.wslqob32asi.com",
+   "googleads.g.doubleclick.net",
+   "rules.quantcount.com",
+   "ct.pinterest.com",
+   "aa.agkn.com"
+  ],
+  "scriptFiles": [
+   "common.consent_tracking-DVbit4lV.js",
+   "site-libraries-CnbdKicK.js",
+   "meganav-CDL6FZal.js",
+   "common.page_view_tracking-CENWuKK5.js",
+   "js-head-CcZAhnb5.js",
+   "vce701823e78c4301a35b7e07294d87301792088814092",
+   "footer-BkxUsD6u.js",
+   "chunk.rolldown-runtime-Bvhj5sRm.js",
+   "site-wide-setup-DGfs5hua.js",
+   "chunk.shell-B-sT3r2x.js",
+   "hotjar-1533065.js",
+   "gsap.min.js",
+   "jquery-3.5.1.min.dc5e7f18c8.js",
+   "evite-cms.schunk.36b8fb49256177c8.js",
+   "evite-cms.schunk.709870c83e9d656b.js",
+   "evite-cms.schunk.89c192b776dae09f.js",
+   "evite-cms.schunk.121b0d7ff03e0f4a.js",
+   "gsap.min.js",
+   "evite-cms.717b271a.951b9120a9d3d4fb.js",
+   "hmbl.min.js",
+   "evite-cms.schunk.a5c07ba94809db0b.js",
+   "loader.js",
+   "chunk.wrap-function-BnF-8RWj.js",
+   "chunk.script-tracker-DvEnTLWF.js",
+   "chunk.browser-agent-BAoyegup.js",
+   "chunk.handle-C82AquOL.js",
+   "chunk.extract-url-WxuNSwJl.js",
+   "chunk.api-base-DzqZe0Aq.js",
+   "chunk.instrument-BVJIehPN.js",
+   "chunk.utils-DGz8D8N-.js",
+   "chunk.instrument-D8M1tx7m.js",
+   "chunk.instrument-DiGnoLaU.js",
+   "chunk.instrument-TCtl1v3U.js",
+   "chunk.instrument-base-CGWtp1w3.js",
+   "chunk.instrument-xwDm1YDo.js",
+   "chunk.instrument-B-WhH5Ds.js",
+   "chunk.instrument-DHrGr2WF.js",
+   "chunk.register-3KS2tsCp.js",
+   "chunk.instrument-BPEHoAUb.js",
+   "chunk.general-D7fHQSwm.js"
+  ],
+  "fontFiles": [
+   {
+    "host": "fonts.evitecdn.com",
+    "file": "RecklessStandardM-Regular.woff2",
+    "bytes": 104589
+   },
+   {
+    "host": "fonts.evitecdn.com",
+    "file": "Brut_Grotesque_WEB-Medium.woff2",
+    "bytes": 81417
+   },
+   {
+    "host": "fonts.evitecdn.com",
+    "file": "Brut_Grotesque_WEB-Book.woff2",
+    "bytes": 79028
+   },
+   {
+    "host": "cdn.prod.website-files.com",
+    "file": "6996472fc9b76cba1271eb5c_RecklessStandardM-Regular.woff2",
+    "bytes": 104422
+   },
+   {
+    "host": "cdn.prod.website-files.com",
+    "file": "675a0335a7a34d222cb19307_BrutGrotesque-Light.otf",
+    "bytes": 107272
+   },
+   {
+    "host": "cdn.prod.website-files.com",
+    "file": "675a0335a920284a13da088f_BrutGrotesque-Medium.otf",
+    "bytes": 110355
+   },
+   {
+    "host": "cdn.prod.website-files.com",
+    "file": "675a0337106d7dd3c6556b9a_BrutGrotesque-Regular.otf",
+    "bytes": 106384
+   },
+   {
+    "host": "cdn.prod.website-files.com",
+    "file": "675a0335be4673d8ee43ca7f_BrutGrotesque-Book.otf",
+    "bytes": 107137
+   }
+  ],
+  "thirdPartyHosts": [
+   "g0.evitecdn.com",
+   "fonts.evitecdn.com",
+   "static.cloudflareinsights.com",
+   "cdn.prod.website-files.com",
+   "static.hotjar.com",
+   "cdnjs.cloudflare.com",
+   "d3e54v103j8qbb.cloudfront.net",
+   "app.humblytics.com",
+   "sdk.privacy-center.org",
+   "s.pinimg.com",
+   "secure.quantserve.com",
+   "www.google.com",
+   "www.googletagmanager.com",
+   "ad.doubleclick.net",
+   "connect.facebook.net",
+   "bat.bing.com",
+   "script.hotjar.com",
+   "www.wslqob32asi.com",
+   "googleads.g.doubleclick.net",
+   "analytics.google.com",
+   "stats.g.doubleclick.net",
+   "rules.quantcount.com",
+   "ct.pinterest.com",
+   "vc.hotjar.io",
+   "www.facebook.com",
+   "pixel.quantserve.com",
+   "pixel.rubiconproject.com",
+   "image2.pubmatic.com",
+   "cm.g.doubleclick.net",
+   "dsum-sec.casalemedia.com"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 10,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Open navigation menu",
+    "Favorites",
+    "Sign in",
+    "Search",
+    "Christmas InvitationsHoliday Party Invitations",
+    "Christmas Invitations",
+    "Holiday Party Invitations",
+    "See more featuresBrowse Invitations",
+    "See more features",
+    "Browse Invitations"
+   ]
+  },
+  "afterOpen": {
+   "title": "Evite: Online Invitations, Event Pages, and Greeting Cards",
+   "lang": "en",
+   "generator": null,
+   "viewport": "user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover",
+   "og": {
+    "image": true,
+    "title": false,
+    "description": false
+   },
+   "reducedMotionCss": false,
+   "libs": {
+    "gsap": true,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": true,
+    "bootstrap": false,
+    "tailwind": false,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": false,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-f2f2e380",
+     "heading": "Online Invitations & Cards for every occasion",
+     "h": 683
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-buttercream200",
+     "heading": "Invitation categories",
+     "h": 453
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-macaron600",
+     "heading": "What do you want to do today?",
+     "h": 682
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-buttercream200",
+     "heading": "Customize the back",
+     "h": 886
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-macaron400",
+     "heading": "Something for every kind of host.",
+     "h": 2657
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-macaron600 overflow-hidden",
+     "heading": "There’s more to hosting than the party itself. Here’s where ",
+     "h": 420
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-buttercream200",
+     "heading": "The company holiday party etiquette guide",
+     "h": 1056
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-macaron500",
+     "heading": "Our hosts say the most.",
+     "h": 383
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "padding-section-64 mw-padding-section-40",
+     "heading": "Frequently asked questions",
+     "h": 627
+    },
+    {
+     "tag": "div",
+     "id": "footer-section",
+     "cls": "footer__block",
+     "heading": "Invite us in. We'll bring ideas for your next gathering.",
+     "h": 963
+    }
+   ],
+   "sectionCount": 10,
+   "buttons": [
+    "Open navigation menu",
+    "Favorites",
+    "Sign in",
+    "Search",
+    "Christmas InvitationsHoliday Party Invitations",
+    "Christmas Invitations",
+    "Holiday Party Invitations",
+    "See more featuresBrowse Invitations",
+    "See more features",
+    "Browse Invitations",
+    "Create an Event Page",
+    "Learn more",
+    "Browse Greeting Cards",
+    "Read the storySee all blogs",
+    "Read the story",
+    "See all blogs",
+    "See all FAQs",
+    "submit email address",
+    "About Us",
+    "Explore",
+    "My Evite",
+    "Get Help",
+    "Consent Choices",
+    "Back to Top",
+    "Greeting Cards"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [
+     "www.evite.com",
+     "www.evite.com",
+     ""
+    ],
+    "canvases": 0,
+    "svgs": 28,
+    "images": 61,
+    "lazyImages": 47
+   },
+   "forms": [
+    {
+     "fields": [
+      "text",
+      "button"
+     ],
+     "hasRadio": false,
+     "hasSelect": false
+    },
+    {
+     "fields": [
+      "text",
+      "text",
+      "button"
+     ],
+     "hasRadio": false,
+     "hasSelect": false
+    },
+    {
+     "fields": [
+      "text",
+      "button"
+     ],
+     "hasRadio": false,
+     "hasSelect": false
+    }
+   ],
+   "fontsUsed": [
+    "Recklessstandardm",
+    "Brutgrotesque",
+    "Brutgrotesque Book",
+    "Brut"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 934,
+   "docHeight": 9001
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "c0e332bb956f5a2d393b0c66f2dc94d33abc6e444f152372074effe5811544d4",
+  "rea-bundle.json": "41849488bc91ce4f74ce43bbddd6288604dc4812bd9a45f8d1614c86de207079",
+  "_private/rea/C-EVT-001/rea-scenario.json": "c3623bc4ead7ba67d78559eead29ed445f7de5e6af197ac9ae48a9fe5651469d"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}
