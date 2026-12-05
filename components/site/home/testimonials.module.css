@@ -1,0 +1,146 @@
+.board {
+  display: flex;
+  gap: 14px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 8px var(--gutter) 22px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.board::-webkit-scrollbar { display: none; }
+.slot { flex: 0 0 min(84%, 340px); scroll-snap-align: center; }
+
+@media (min-width: 768px) {
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 12px 0 0;
+    overflow: visible;
+  }
+  .slot:nth-child(2) { translate: 0 18px; }
+}
+
+/* A postcard: paper, a dashed keyline just inside the edge, and a slight tilt that settles when pointed at. */
+.card {
+  --tilt: -1.2deg;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  margin: 0;
+  padding: 22px 22px 20px;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--ink) 8%, transparent),
+    0 26px 44px -30px color-mix(in oklab, var(--ink) 50%, transparent);
+  rotate: var(--tilt);
+  transition: rotate 460ms var(--ease-spring), transform 460ms var(--ease-spring);
+}
+.slot:nth-child(2) .card { --tilt: 0.9deg; }
+.slot:nth-child(3) .card { --tilt: -0.5deg; }
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed color-mix(in oklab, var(--ink) 14%, transparent);
+  border-radius: 18px;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .card:hover { rotate: 0deg; transform: translateY(-4px); }
+}
+
+.cardTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+.postmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 78px;
+  height: 78px;
+  border: 2px solid color-mix(in oklab, var(--ink) 28%, transparent);
+  border-radius: 50%;
+  outline: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+  outline-offset: -8px;
+  color: color-mix(in oklab, var(--ink) 62%, transparent);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  rotate: -12deg;
+}
+.postmarkCity { font-weight: 600; letter-spacing: 0.04em; }
+
+/* Perforated edge: a grid of punched dots, with the inner rectangle added back so only the border is perforated. */
+.stamp {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 74px;
+  padding: 6px;
+  background: color-mix(in oklab, var(--ink) 7%, var(--paper));
+  rotate: 4deg;
+  -webkit-mask:
+    radial-gradient(circle at 4px 4px, transparent 2.4px, #000 2.9px) -4px -4px / 8px 8px,
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
+  mask:
+    radial-gradient(circle at 4px 4px, transparent 2.4px, #000 2.9px) -4px -4px / 8px 8px,
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
+}
+.stampPhoto { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; }
+
+.quote { flex: 1; margin: 0; }
+.quote p {
+  margin: 0;
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.quote p::before {
+  content: '“';
+  display: block;
+  height: 0.55em;
+  font-size: 3rem;
+  line-height: 1;
+  color: color-mix(in oklab, var(--ink) 30%, transparent);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px dashed color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.whoText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.whoText b { font-size: 0.9375rem; font-weight: 700; }
+.whoText small { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}

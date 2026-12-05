@@ -1,0 +1,88 @@
+<!-- SUMMARY (first 7 lines — greppable) -->
+# docs/build — the Invitesion build guide: start here
+> WHAT: The single maintained source of truth for building Invitesion from a clean clone to production: where the product stands, the one build sequence (Phases A to F), the decisions in force, what waits for the owner, the leak register, the integration contracts, the acceptance gates and the production runbook.
+> STATUS: MAINTAINED since 2026-12-05. It replaces `invitation-research/09-masterplan/` as the entry point; that folder is frozen and the owner removes it by hand. Evidence is code and fixture runs only: nothing has been accepted with real accounts, no provider has been called, nothing is deployed. Fifth session (2026-12-05): ADR-O22 to ADR-O24 applied, `design-system.md` added, 46 passive competitor flows traced. Sixth session (2026-12-05): backend baseline (step A.5) closed on tree `50f4bd7`; engineer handoff starts at B.11. Eighth & ninth sessions (2026-12-05): authenticated REA 6.8.0 walkthroughs completed across 13 historical accounts (`evidence/account-deep-2026-12-05.json`, `evidence/account-deep-2026-12-05-s9.json`), `FX-02` (9/9) and `FX-03` (13/13, `id-ID` manual QRIS) reconciled to close A.8 (`evidence/fixture-flows-2026-12-05-s8.json`), and `B.14`–`B.16` added. Tenth & eleventh sessions (2026-12-05): completed browser (`agent-browser`) + official REA 6.8.0 walkthroughs across the 12 owner-authorized targets (Zola out of scope; `evidence/account-deep-2026-12-05-s10.json` + `evidence/account-deep-2026-12-05-s11.json`: **6 signed in and inspected** incl. Paperless Post 12/12 `rea=0` plus Evite `/my-events` and Joy `/:slug/edit/guests` REA-closed in s11 → **100% REA page + HAR verified across all 8 signed-in targets**, **2 signed in and stopped at paywall**, **4 sign-in not completed**), reconciled guest send status (`B.15 → B.16 → C6`), staging-RC vs production release evidence (`F.10 → F.11 → F.9`), and historical public-only research markings (`D-097`, `D-098`) while keeping **`B.11` strictly first** (`D-093`).
+> OWNER: The product owner; the Architect role maintains it
+> DEPS: phases.md, audit-register.md, verification-register.md, acceptance-gates.md, contracts.md, production-runbook.md, decisions.md, open-questions.md, leak-register.md, competitor-workflows.md, design-system.md, engineer-handoff-prompt.md
+> GREP: build guide, masterplan, start here, phases, source of truth, entry point, next step, launch
+
+## 1. Where the product is (verified 2026-12-05)
+Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit for 12 months. The feature surface is close to complete; it is **not launched**.
+
+| Fact | State | Evidence |
+|---|---|---|
+| Checkpoint | remote `develop` at `d31ce0d02678429e4cc8e01a73c6d50a39eabf94`, tree `163100ded50519c4351686398c2b7f56ab66613c` (contains audited baseline `51706b3` / tree `50f4bd7`, code baseline `097aa89` / tree `18b53af`, and s8–s10 research checkpoints). Product code is byte-identical across all checkpoints (`git diff` over product paths is empty); commits since `51706b3` touch only `docs/`, `README.md` and `tools/research/`. Eleventh-session local commits sit cleanly on top and leave as a verified `git bundle` (D-086) | `verification-register.md` §1, AUD-01, AUD-02, AUD-32, AUD-33 |
+| Install, types, unit suite, build | pnpm pinned at 10.34.3; clean install exit 0; `pnpm typecheck` exit 0; `pnpm test` 947 of 947; production build ok (job `app` PASS on tree `4d4bc2f`, in a copy without `invitation-research/`) | AUD-03, AUD-04, `verification-register.md` §2 |
+| Database | 35 tables, 32 migrations; job `database` PASS (migrate from empty, no drift, 15 checks) | AUD-05, AUD-17 |
+| Backend baseline (step A.5) | **closed on 2026-12-05 (sixth session) on one tree, `50f4bd7` (commit `51706b3`), one machine:** job `app` PASS (typecheck, 947 of 947 unit tests, both manifest checks, the production build), job `database` PASS (15 of 15 steps), job `rust` PASS unfiltered (22 of 22 steps, 146 of 146 engine tests). The backend track is open to start | AUD-33; `verification-register.md` §2, sixth session |
+| Engine | 23 routes, six domain writers behind `BACKEND_<DOMAIN>` flags, default `next`; **not deployed**. On tree `4d4bc2f` its format, lint and contract checks pass and its suite passes 146 of 146; the `content end to end` failure seen there was a stale check, rewritten in the merged tree (AUD-25 reconciled). On the code of `18b53af` job `rust` passes unfiltered: 22 of 22 steps, 146 of 146 tests (`verification-register.md` §2, fourth session), and again on tree `50f4bd7` beside `app` and `database` (sixth session). Tracked apart from that check and still open: the design lock is missing from the shared write path (AR-11, LK-20, step B.6) | AUD-06, AUD-16, AUD-25, AUD-27 |
+| Payment | manual QRIS confirmation works in fixture; **no Mayar code exists** | AUD-11 |
+| Accounts | no signed-in flow has run against a real account | `leak-register.md`, DA-01 |
+| Categories | 23 active in five groups, 4 excluded, no hidden state (ADR-O22). Today creation still accepts an excluded category through both writers and its 15 pages still answer: steps B.11 and B.12 | `decisions.md` §7, `contracts.md` §9, AR-04, AR-39 |
+| Templates and examples | all mocks (ADR-O23): 64 templates, four design families, the showcase pieces. The owner designs the final ones; nothing reads a template package's manifest at run time yet | `contracts.md` §10, AR-41 |
+| Active period | twelve calendar months from the first publication, read-only for guests afterwards (read in code); the rule has no shared vector yet | `contracts.md` §11, AR-40 |
+| Own fixture flows | **All four flows (`FX-01`–`FX-04`) recorded (step A.8 DONE, reconciled ninth session):** `FX-01` (13/15) and `FX-04` (17/18) in `evidence/fixture-flows-2026-12-05.json`; `FX-02` (9/9, `PATCH /api/invitations/:n/detail` 200 → `/preview/:n` verified) and `FX-03` (13/13, Indonesian locale, manual QRIS, admin search by `orderRef` → guest 200) in `evidence/fixture-flows-2026-12-05-s8.json`. Explicit open gaps stay on their owning steps: English-locale checkout hitting Stripe (`B.8` / AR-21, observed in `fixture-flows-2026-12-05-s6.json`), Mayar sandbox/live payment (Phase D / F.9), `/pricing` create CTA (E.7 / AR-42), `/checkin` desk count under `FLAG_GUEST_PASS=false` (F.4 / F.5) | `phases.md` A.8, `audit-register.md` AR-34, `verification-register.md` AUD-28 |
+
+## 2. The one sequence
+Detail, per step, with prerequisites, files, verification, exit and rollback: **`phases.md`**.
+
+| Phase | Name | State | Next action |
+|---|---|---|---|
+| **A** | Baseline | A.1, A.2, A.3, **A.5**, A.6 and **A.8** done; A.4 tooling done; A.7, A.9, A.10 open | None on the backend track: the baseline stands on tree `50f4bd7` (sixth session) and all four fixture chains are recorded (A.8). A.7 (page weight, Q-O19) is the frontend track's release gate and holds no backend step (D-087); A.9 and A.10 run beside Phase B |
+| **B** | Category enforcement, leaks, registry and workspace parity | specified; B.11 decided by the owner on 2026-12-05 | **B.11 first** (an excluded category cannot be created), then B.12, then **B.6** (the design lock in the shared write path), then B.13, B.10, B.7, B.3, B.1, B.5, **B.14, B.15, B.16**, B.9 |
+| **C** | Engine cutover | specified; proposal D-081 waits for Q-O17 | C0 after Phase A and Q-O15 |
+| **D** | Mayar QRIS | specified; needs sandbox keys (Q-O14) | M1 once keys exist |
+| **E** | Niche profiles | specified | after B.1 |
+| **F** | Trust, acceptance, launch | specified | legal texts and real accounts are the owner's |
+
+## 3. The guide
+| File | It answers |
+|---|---|
+| `phases.md` | **What do I build next, and how do I know it is done?** |
+| `audit-register.md` | **Which findings are open, how severe, and which step closes each?** One row per finding, by workflow |
+| `verification-register.md` | What was actually checked on this tree, and what was not? |
+| `engineer-handoff-prompt.md` | What do I paste into a fresh engineer session so it starts at the right commit and step? |
+| `acceptance-gates.md` | What does "passed" mean, at which evidence level? |
+| `contracts.md` | How do Next.js, the Rust engine and PostgreSQL fit; what may a frontend or theme builder rely on; what do the category, template and active-period contracts say? |
+| `design-system.md` | Which tokens, type, components and patterns exist, which screen state follows which backend answer, and where does the owner's final design plug in? |
+| `production-runbook.md` | How do we get from a clean machine to production, and back out? |
+| `decisions.md` | Which decisions are in force, and which are still proposals? |
+| `open-questions.md` | What waits for the owner, and what is the recommended default? |
+| `leak-register.md` | Every known leak, its fix, its phase and its closure test |
+| `competitor-workflows.md` | What competitors' product workflows show beyond the homepage, and what Invitesion adopted (public-only §§3 & 6 marked historical; current 12-account authenticated REA 6.8.0 coverage in §§11–13) |
+| [`comparison-matrix.md`](comparison-matrix.md) | Per workflow (16 rows): authenticated REA 6.8.0 competitor evidence across the 12-account s10+s11 passes (6 signed in & inspected with 100% REA page + HAR verification, 2 paywalled, 4 anti-bot stops; historical 13-target report preserved separately), code-verified Invitesion state, gap, build step (`B.14`–`B.16`, `C6`, `E.4`) and acceptance check (COMPLETE: eleventh session) |
+| [`navigation-map.md`](navigation-map.md) | Complete route & shell inventory (public, customer, manage center, guest, admin console), consolidation findings (`N-1`–`N-7`), proposed canonical map and full launch-visible per-action table with reusable components, roles, operations & UI states (COMPLETE & RECONCILED: eleventh session) |
+| `reference/` | The carried chapters behind the plan: flows (07), niche model and template contract (08), architecture (09), privacy and payments (10), the item register (06), the systems study, the backend audit |
+
+## 4. The owner's decisions, in force
+| Decision | Id |
+|---|---|
+| Every invitation niche competitors serve, on a launch list of 23 active categories. **There are no hidden categories:** `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` are excluded, and a direct template link cannot create a new invitation for one | ADR-O22, ADR-O18, ADR-O15 |
+| The current invitations, template designs and invitation-site examples are mocks; the owner replaces them and designs the final ones separately | ADR-O23 |
+| A real published invitation stays accessible by its link during its active period of up to 12 months | ADR-O24 |
+| RSVP is a feature, not an occasion | ADR-O15 |
+| Rust is the foundation of the backend; one authoritative production writer per domain | ADR-O19 |
+| Mayar QRIS is the launch payment rail; other gateways are deferred | ADR-O14 |
+| The owner builds the frontend design and the final themes separately. Hosts edit supported content; a template's visual design is locked | ADR-O16 |
+| An unavailable or unapproved religious quotation is omitted, never replaced | ADR-O17 |
+| One plan; leaks are recorded and closed during the rebuild; no feature exists twice | ADR-O20 |
+| The project lives at the workspace root; the owner pushes by hand; no agent pushes or rewrites history | ADR-O21 |
+
+**Proposed, not approved** (wait for the owner): the occasion registry (D-080), engine first and its order (D-081), the guest-state model (D-082), the leak sweep as a release check (D-083). Ambiguous category cases stay open under Q-O16; the active period's undecided rules under Q-O22; the confirmation of the launch list under Q-O23.
+
+## 5. Reading order by role
+| You are | Read |
+|---|---|
+| The owner | this file, `open-questions.md`, the OWNER lines of `phases.md`, `leak-register.md` |
+| Building the backend | `verification-register.md`, `contracts.md`, `phases.md`, then `reference/09-…` and `reference/10-…` |
+| Building the frontend or themes | `design-system.md`, `contracts.md` §5, §6 and §9 to §11, `reference/08-template-system-and-harness.md`, `reference/07-canonical-flows.md` |
+| Operating a release | `acceptance-gates.md`, `production-runbook.md` |
+| Starting a new agent session | `engineer-handoff-prompt.md` (paste it), then this file, `audit-register.md`, `verification-register.md` §2 and §5, the latest file in `../worklog/` |
+
+## 6. Rules that hold in every file
+- A number without evidence is not written. Traffic, revenue and conversion are not established.
+- "Built" means in code with tests. It never means accepted or deployed. Every claim carries its evidence level.
+- Competitor facts are labelled observed, vendor-documented, inferred or unverified. What a browser shows is kept apart from assumptions about private services.
+- A category is active or excluded. An excluded one gains nothing, is not reachable and cannot be created; "hidden" is not a state.
+- Fictional data only; no credential, token, customer link or real record id in a commit; no agent pushes.
+- After changing a system, update its document in the same session (`AGENTS.md`, hard rule 2).

@@ -1,0 +1,865 @@
+{
+ "tool": "fixture-flow.mjs",
+ "target": "own preview, fixture mode, fictional data",
+ "tracedAt": "2026-12-05T11:55:40.630Z",
+ "flows": [
+  {
+   "id": "FX-01",
+   "title": "Where creation starts: home, catalog, pricing, dashboard",
+   "stages": [
+    "discovery",
+    "host setup"
+   ],
+   "tracedAt": "2026-12-05T11:53:55.808Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "visitor",
+     "action": "open /",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "visitor",
+     "action": "type into input[name=\"name\"]",
+     "ok": true,
+     "note": "the home quick-start asks what goes on the cover",
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "visitor",
+     "action": "press button \"Create a free draft\"",
+     "ok": true,
+     "screen": {
+      "path": "/sign-up",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/sign-up",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "actor": "visitor",
+     "action": "expect the address to match ^/(sign-up|sign-in|preview-access)",
+     "ok": true,
+     "note": "the quick-start hands over to sign-up; nothing is written before sign-in",
+     "screen": {
+      "path": "/sign-up",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "visitor",
+     "action": "open /templates/sage-garden",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/templates/sage-garden",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     }
+    },
+    {
+     "n": 7,
+     "actor": "visitor",
+     "action": "press link \"Use this theme\"",
+     "ok": false,
+     "note": "the template page's one action; a press that cannot land is itself the finding",
+     "problem": "locator.click: Timeout 7000ms exceeded.",
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "visitor",
+     "action": "open /dashboard/templates/use",
+     "ok": true,
+     "note": "the address behind \"Use this theme\"",
+     "document": 200,
+     "screen": {
+      "path": "/sign-in",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/templates/use",
+       "status": 307,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/sign-in",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "visitor",
+     "action": "expect the address to match ^/(sign-up|sign-in|preview-access|dashboard|buat)",
+     "ok": true,
+     "note": "from a template page a visitor is asked to identify before a draft exists",
+     "screen": {
+      "path": "/sign-in",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 10,
+     "actor": "visitor",
+     "action": "open /pricing",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/pricing",
+      "title": "Pricing: pay once per invitation · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/pricing",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "actor": "visitor",
+     "action": "press link \"create|buat|start a draft|use this\"",
+     "ok": false,
+     "note": "absence is the finding: the pricing page offers no create control of its own",
+     "problem": "locator.click: Timeout 7000ms exceeded.",
+     "screen": {
+      "path": "/pricing",
+      "title": "Pricing: pay once per invitation · Invitesion"
+     }
+    },
+    {
+     "n": 12,
+     "actor": "visitor",
+     "action": "open /buat/sage-garden",
+     "ok": true,
+     "note": "the wizard before sign-in (CREATION_WIZARD); a 404 means the flag is off in the preview",
+     "document": 404,
+     "screen": {
+      "path": "/buat/sage-garden",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/buat/sage-garden",
+       "status": 404,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "actor": "host",
+     "action": "open /dashboard/templates",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/templates",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/templates",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "actor": "host",
+     "action": "press button \"Use theme\"",
+     "ok": true,
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/templates",
+       "status": 303,
+       "kind": "document",
+       "bodyFields": [
+        "templateId"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/edit",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "actor": "host",
+     "action": "expect the address to match ^/dashboard/invitations/\\d+/edit",
+     "ok": true,
+     "note": "a signed-in host gets a draft and lands in its editor",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_8efc84ce9b28a34c…"
+   }
+  },
+  {
+   "id": "FX-02",
+   "title": "A save in the editor and its preview",
+   "stages": [
+    "editing",
+    "preview"
+   ],
+   "tracedAt": "2026-12-05T11:54:32.902Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/edit",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/edit",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "wait 6000 ms",
+     "ok": true,
+     "note": "the editor is one large client component; a press before it hydrates changes nothing",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"Yang berulang tahun\"",
+     "ok": true,
+     "note": "the first content section of a birthday invitation",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "type into field \"nama\"",
+     "ok": false,
+     "problem": "locator.fill: Timeout 7000ms exceeded.",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "step 4: locator.fill: Timeout 7000ms exceeded.",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_a7ba8724d0f553c6…"
+   }
+  },
+  {
+   "id": "FX-03",
+   "title": "An order and its confirmation by the administrator",
+   "stages": [
+    "checkout",
+    "payment and activation"
+   ],
+   "tracedAt": "2026-12-05T11:54:50.493Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "guest",
+     "action": "open /i/raka-turns-seven",
+     "ok": true,
+     "note": "before payment: a draft is not public",
+     "document": 404,
+     "screen": {
+      "path": "/i/raka-turns-seven",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/i/raka-turns-seven",
+       "status": 404,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/checkout",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"Continue to payment\"",
+     "ok": true,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 303,
+       "kind": "document",
+       "bodyFields": [
+        "invitationId",
+        "checkoutKey"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "expect \"qris|pending|menunggu|waiting\" on screen",
+     "ok": true,
+     "note": "the order waits for payment",
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "admin",
+     "action": "open /preview-access",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/preview-access",
+      "title": "Preview access · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/preview-access",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "actor": "admin",
+     "action": "press button \"as an admin\"",
+     "ok": true,
+     "screen": {
+      "path": "/admin/studio-preview-console",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/preview-access",
+       "status": 303,
+       "kind": "document",
+       "bodyFields": [
+        "role"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/admin/studio-preview-console",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "actor": "admin",
+     "action": "press link \"orders|pesanan\"",
+     "ok": true,
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/admin/studio-preview-console/orders",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "actor": "admin",
+     "action": "type into input[name=\"q\"]",
+     "ok": true,
+     "note": "the list's own search, so the confirmation lands on this invitation's order",
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 9,
+     "actor": "admin",
+     "action": "press the Enter key",
+     "ok": true,
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/admin/studio-preview-console/orders",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "actor": "admin",
+     "action": "press button \"confirm|konfirmasi|mark as paid|tandai\"",
+     "ok": false,
+     "problem": "locator.click: Timeout 7000ms exceeded.",
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "step 10: locator.click: Timeout 7000ms exceeded.",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_3fb769fbd14dea8b…"
+   }
+  },
+  {
+   "id": "FX-04",
+   "title": "One reply and one arrival, read on the roster, the insights page and the desk",
+   "stages": [
+    "guest journey",
+    "host follow-up"
+   ],
+   "tracedAt": "2026-12-05T11:55:13.622Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/guests",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "read attendingBefore from link \"^Hadir \\d+\"",
+     "ok": true,
+     "read": {
+      "attendingBefore": "14"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "read waitingBefore from link \"^Menunggu \\d+\"",
+     "ok": true,
+     "read": {
+      "waitingBefore": "7"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/insights",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/insights",
+      "title": "Analitik & tindak lanjut · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/insights",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "actor": "host",
+     "action": "read unansweredBefore from \"Belum menjawab \\(\"",
+     "ok": true,
+     "read": {
+      "unansweredBefore": "3"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/insights",
+      "title": "Analitik & tindak lanjut · Invitesion"
+     }
+    },
+    {
+     "n": 6,
+     "actor": "host",
+     "action": "read unopenedBefore from \"Belum membuka \\(\"",
+     "ok": true,
+     "read": {
+      "unopenedBefore": "4"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/insights",
+      "title": "Analitik & tindak lanjut · Invitesion"
+     }
+    },
+    {
+     "n": 7,
+     "actor": "guest",
+     "action": "open /i/sari-and-raka/ayu-kartika-20",
+     "ok": true,
+     "note": "a guest who has neither opened nor answered opens the personal link",
+     "document": 200,
+     "screen": {
+      "path": "/i/sari-and-raka/ayu-kartika-20",
+      "title": "Undangan Digital · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/i/sari-and-raka/ayu-kartika-20",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "actor": "guest",
+     "action": "press button \"Ya, saya hadir\"",
+     "ok": true,
+     "screen": {
+      "path": "/i/sari-and-raka/ayu-kartika-20",
+      "title": "Undangan Digital · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/i/sari-and-raka/ayu-kartika-20",
+       "status": 303,
+       "kind": "document",
+       "bodyFields": [
+        "slug",
+        "guestSlug",
+        "rsvpKey",
+        "guestCount",
+        "status"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/i/sari-and-raka/ayu-kartika-20",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "guest",
+     "action": "expect \"terima kasih|tercatat|tersimpan|sampai jumpa\" on screen",
+     "ok": true,
+     "note": "the reply's saved notice",
+     "screen": {
+      "path": "/i/sari-and-raka/ayu-kartika-20",
+      "title": "Undangan Digital · Invitesion"
+     }
+    },
+    {
+     "n": 10,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/guests",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "actor": "host",
+     "action": "read attendingAfter from link \"^Hadir \\d+\"",
+     "ok": true,
+     "read": {
+      "attendingAfter": "15"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 12,
+     "actor": "host",
+     "action": "read waitingAfter from link \"^Menunggu \\d+\"",
+     "ok": true,
+     "read": {
+      "waitingAfter": "6"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 13,
+     "actor": "host",
+     "action": "press button \"^Check-in$\"",
+     "ok": true,
+     "note": "the host marks the first listed guest as arrived",
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "document",
+       "bodyFields": [
+        "invitationId",
+        "guestId",
+        "operation"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/insights",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/insights",
+      "title": "Analitik & tindak lanjut · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/insights",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "actor": "host",
+     "action": "read unansweredAfter from \"Belum menjawab \\(\"",
+     "ok": true,
+     "read": {
+      "unansweredAfter": "3"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/insights",
+      "title": "Analitik & tindak lanjut · Invitesion"
+     }
+    },
+    {
+     "n": 16,
+     "actor": "host",
+     "action": "read unopenedAfter from \"Belum membuka \\(\"",
+     "ok": true,
+     "read": {
+      "unopenedAfter": "3"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/insights",
+      "title": "Analitik & tindak lanjut · Invitesion"
+     }
+    },
+    {
+     "n": 17,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/checkin",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkin",
+      "title": "Meja check-in · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/checkin",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "actor": "host",
+     "action": "read arrivedAtDesk from \"check-in|sudah hadir|tiba\"",
+     "ok": false,
+     "note": "the desk's own count of arrivals",
+     "problem": "locator.innerText: Timeout 7000ms exceeded.",
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkin",
+      "title": "Meja check-in · Invitesion"
+     }
+    }
+   ],
+   "observed": {
+    "attendingBefore": "14",
+    "waitingBefore": "7",
+    "unansweredBefore": "3",
+    "unopenedBefore": "4",
+    "attendingAfter": "15",
+    "waitingAfter": "6",
+    "unansweredAfter": "3",
+    "unopenedAfter": "3"
+   },
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_22078b876146612d…"
+   }
+  }
+ ]
+}

@@ -1,0 +1,410 @@
+{
+ "tool": "fixture-flow.mjs",
+ "target": "own preview, fixture mode, fictional data",
+ "tracedAt": "2026-12-05T16:49:55.579Z",
+ "flows": [
+  {
+   "id": "FX-02",
+   "title": "A save in the editor and its preview",
+   "stages": [
+    "editing",
+    "preview"
+   ],
+   "tracedAt": "2026-12-05T16:49:21.618Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/edit",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/edit",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "wait 6000 ms",
+     "ok": true,
+     "note": "the editor is one large client component; a press before it hydrates changes nothing",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"Yang berulang tahun\"",
+     "ok": true,
+     "note": "the first content section of a birthday invitation",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "expect \"Data khusus untuk undangan ulang tahun\" on screen",
+     "ok": true,
+     "note": "the section opened: its card is on screen",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "host",
+     "action": "type into field \"Nama lengkap\"",
+     "ok": true,
+     "note": "the field by its full label; a looser match can land on a control that is not on screen",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 6,
+     "actor": "host",
+     "action": "press button \"simpan|save\"",
+     "ok": true,
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 7,
+     "actor": "host",
+     "action": "expect \"tersimpan|disimpan|saved\" on screen",
+     "ok": true,
+     "note": "the saved notice",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "host",
+     "action": "open /preview/:n",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/preview/:n",
+      "title": "Pratinjau undangan · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "PATCH",
+       "path": "/api/invitations/:n/detail",
+       "status": 200,
+       "kind": "api",
+       "bodyFields": [
+        "settings",
+        "theme",
+        "events",
+        "music",
+        "gift",
+        "rsvp",
+        "gallery",
+        "guestbook",
+        "birthdayPerson",
+        "expectedVersion"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/preview/:n",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "host",
+     "action": "expect \"Raka Mahendra\" on screen",
+     "ok": true,
+     "note": "the owner's preview renders the saved name",
+     "screen": {
+      "path": "/preview/:n",
+      "title": "Pratinjau undangan · Invitesion"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_c13b652f8a0474e3…"
+   }
+  },
+  {
+   "id": "FX-03",
+   "title": "An order and its confirmation by the administrator",
+   "stages": [
+    "checkout",
+    "payment and activation"
+   ],
+   "tracedAt": "2026-12-05T16:49:37.846Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "guest",
+     "action": "open /i/raka-turns-seven",
+     "ok": true,
+     "note": "before payment: a draft is not public",
+     "document": 404,
+     "screen": {
+      "path": "/i/raka-turns-seven",
+      "title": "Undangan tidak ditemukan · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/i/raka-turns-seven",
+       "status": 404,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/checkout",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"Continue to payment|Lanjut ke pembayaran\"",
+     "ok": true,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "expect \"qris|pending|menunggu|waiting\" on screen",
+     "ok": true,
+     "note": "the order waits for payment",
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "host",
+     "action": "read orderRef from \"vne_[0-9a-f]{24}\"",
+     "ok": true,
+     "note": "the order's reference as the checkout screen shows it. The console's search matches the reference, not the invitation's address (app/(admin)/admin/[entry]/(console)/orders/page.tsx). The value is fictional; redact it before the evidence is committed",
+     "read": {
+      "orderRef": "vne_159a670b84197113097fee91"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_invitationId",
+        "_1_checkoutKey",
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "actor": "admin",
+     "action": "open /preview-access",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/preview-access",
+      "title": "Preview access · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/preview-access",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "actor": "admin",
+     "action": "press button \"as an admin\"",
+     "ok": true,
+     "screen": {
+      "path": "/preview-access",
+      "title": "Preview access · Invitesion"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "admin",
+     "action": "open /admin/studio-preview-console/orders",
+     "ok": true,
+     "note": "the list's own search, by reference, so the confirmation lands on this order and no other",
+     "document": 200,
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/preview-access",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_role",
+        "0"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/admin/studio-preview-console/orders",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "admin",
+     "action": "press button \"tandai lunas|mark as paid|confirm\"",
+     "ok": true,
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/admin/studio-preview-console/orders",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_reference",
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "actor": "admin",
+     "action": "read consoleFeedback from \"ditandai lunas|marked as paid|confirmed\"",
+     "ok": true,
+     "note": "what the console says happened",
+     "read": {
+      "consoleFeedback": "ditandai lunas"
+     },
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 11,
+     "actor": "host",
+     "action": "open /dashboard/invitations",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "actor": "host",
+     "action": "expect \"/raka-turns-seven\" on screen",
+     "ok": true,
+     "note": "the host's list after the confirmation",
+     "screen": {
+      "path": "/dashboard/invitations",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 13,
+     "actor": "guest",
+     "action": "open /i/raka-turns-seven",
+     "ok": true,
+     "note": "after confirmation: does the invitation address answer?",
+     "document": 200,
+     "screen": {
+      "path": "/i/raka-turns-seven",
+      "title": "Undangan Digital · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/i/raka-turns-seven",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "orderRef": "vne_159a670b84197113097fee91",
+    "consoleFeedback": "ditandai lunas"
+   },
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_be91c88f7f2d2eb8…"
+   }
+  }
+ ]
+}
