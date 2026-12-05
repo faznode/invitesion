@@ -58,7 +58,7 @@ Calling rules:
 |---|---|
 | Administrator console actions | `assertAuthorizedAdmin` (`lib/auth/admin-access`) on every action and on the catch-all page (A.1) |
 | Host dashboard routes and actions | signed-in user plus `accessFor` (`lib/invitation/members-db`) or an ownership check in the service (`requireOwnedInvitation`, `OwnershipError`) |
-| Editor save and restore (`/api/invitations/[id]/detail`, `…/versions/[versionNo]/restore`) | signed-in customer, ownership, version check, design lock |
+| Editor save and restore (`/api/invitations/[id]/detail`, `…/versions/[versionNo]/restore`) | signed-in customer, ownership, version check, design lock *(note: `module-config-panel.tsx` currently omits `expectedVersion`; step B.15 adds version-checked saves to surviving Manage Center panels)* |
 | Guest surface under `/i/[slug]` | guest gate (`guestAccessLocked`, `loadGuestGate`) or `passcodeGateActive`; writes are rate limited |
 | `/api/payments/[rail]/webhook` | no session by design: the provider's signature over the raw body is the authentication |
 | `/api/csp-report`, `/daftar/[token]`, `/gabung/*` | public by design: a report sink; token-bearing links with rate limits |
@@ -128,7 +128,7 @@ Rules: a fact is written once by its domain's writer with an outbox event named 
 | Template page `/templates/<slug>`; event-type page | 200 | not found | 200 with `noindex` today → **B.12** |
 | Sitemap and `robots.txt` | listed | absent | neither file exists → B.5 |
 | The wizard `/buat/<slug>` and its actions | opens | not found; no trial state is written | opens today → **B.11** |
-| `/dashboard/templates`, `/dashboard/templates/use?template=<slug>`, the `useTemplate` action | creates a draft | refused with `error=category`; no row is written | creates today → **B.11** |
+| `/dashboard/templates`, `/dashboard/templates/use?slug=<slug>`, the `useTemplate` action | creates a draft | refused with `error=category`; no row is written | creates today → **B.11** |
 | The template lookup used for creation | returns the template | returns nothing, **before** `getTemplateRowBySlug` would upsert a row | upserts today → **B.11** |
 | The shared creation rule (`creationDecision`; the engine's `creation_decision`) behind the one entry `createDraftInvitation`, and both writers (`createDraftNext`; `POST /v1/invitations`) | `{ kind: 'write' }` | `{ kind: 'creation', issues: [{ path: 'templateCategory', reason: 'category-excluded' }] }` | writes today, and the shared vectors pin that → **B.11** |
 | A creation without a template | allowed for `wedding`, `birthday`, `tasyakuran`, `corporate` | `aqiqah` and `khitanan` are refused the same way | allowed today → **B.11** (D-091) |

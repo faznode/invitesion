@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # design-system.md — the platform's design system, as built, and the patterns an engineer builds against
 > WHAT: The canonical reference for Invitesion's tokens, type, spacing, components and wordmark as they exist in code; the reusable pattern for each surface (catalog and category pages, editor, checkout, customer and administrator dashboards, the published invitation); the state catalogue (loading, empty, validation, error, success, expired) tied to the backend answer that causes each state; what exists, what the engineer builds, and where the owner's final visual design and templates plug in.
-> STATUS: v1, 2026-12-05 (fifth session). Sections 2 to 6 are read from the tree (`app/globals.css`, `app/layout.tsx`, `components/`); sections 7 to 10 are contracts for the engineering pass. Nothing here is a visual approval: the owner designs the final look and the final templates separately (ADR-O16, ADR-O23). Screens named "observed" were opened in the local preview in fixture mode on 2026-12-05.
+> STATUS: v1, 2026-12-05 (fifth session; updated ninth session to align §7–§9 and §13 with `navigation-map.md` §5 and steps B.14–B.16). Sections 2 to 6 are read from the tree (`app/globals.css`, `app/layout.tsx`, `components/`); sections 7 to 10 are contracts for the engineering pass. Nothing here is a visual approval: the owner designs the final look and the final templates separately (ADR-O16, ADR-O23). Screens named "observed" were opened in the local preview in fixture mode on 2026-12-05.
 > OWNER: The product owner for every visual choice; the Architect role maintains this file
 > DEPS: contracts.md, phases.md, decisions.md, reference/08-template-system-and-harness.md, ../../app/globals.css, ../../components/brand/wordmark.tsx, ../../tools/template-harness/policy.ts
 > GREP: design system, tokens, typography, wordmark, janur, ink, paper, components, states, loading, empty, validation, error, expired, reduced motion, accessibility, navigation, responsive, DS-
@@ -84,8 +84,8 @@ Rules: never redraw, recolour, re-space or re-case it; never place it over a pho
 |---|---|
 | Public site | header: wordmark → `/`, Templates, Pricing, Help, Sign in, and one primary action "Start free" → `/sign-up`; a "Skip to content" link comes first. Footer: the five groups, product links, account links, the contact address |
 | Catalog | `/templates` lists every active design with group counts; five group pages (`/weddings`, `/birthdays`, `/family`, `/business`, `/community`); a template page `/templates/<slug>` shows a live sample and one action, "Use this theme". Filters are shareable addresses (`lib/catalog/discovery.ts`) |
-| Host workspace | side navigation: Overview `/dashboard`, My invitations, Guests & RSVP, Choose a theme, Profile & account. Per invitation: a four-step path on the overview (Details → Guests → Preview → Publish) and a control centre (`…/manage`) that links every module: edit, guests, wishes, insights, check-in, planner, checkout |
-| Administrator console | lives under a private entry path; orders, templates, customers, activity; a filter bar on lists |
+| Host workspace | side navigation (`customer-shell.tsx`): Overview `/dashboard`, My invitations `/dashboard/invitations`, Guests & RSVP `/dashboard/guests` (chooser/redirect into per-invitation `/guests` in B.15), Choose a theme `/dashboard/templates`, conditional Receipts (`RECEIPTS`) and Workspace (`WORKSPACES`), Profile & account `/dashboard/profile`. Per invitation: a four-step path on the overview (Details → Guests → Preview → Publish) and a control centre (`…/manage`) linking only active launch modules (B.15) |
+| Administrator console | lives under private `ADMIN_ENTRY_PATH` (`admin-shell.tsx`): Overview, Invitations, Customers, Orders, Coupons, Themes, Activity, Security, Account (`/general`; `/profile` already redirects to `/general`); a filter bar on lists |
 | Guest page | no global navigation and no product chrome: cover, then sections in the family's order; the invitation's own language |
 
 Rules for new screens: one primary action per screen; the back path is always a visible link, never only the browser's; an address is shareable when the screen has filters; a destructive action sits apart from the primary one and asks once.
@@ -109,7 +109,7 @@ Each pattern names its backend contract. Statuses and field names come from `con
 |---|---|
 | Contract | creation: one draft per creation key through `createDraftInvitation` (`contracts.md` §9). Saving: `PATCH /api/invitations/[id]/detail`, version-checked. The design lock: content is editable, design is not (`contracts.md` §5, §10) |
 | EXISTS | the section list (observed: celebrant, event details, quote, theme and cover, gallery, music, streaming, RSVP), autosave with versions, the owner's preview `/preview/<id>`, the theme tab |
-| BUILD | B.11: the refusal for an excluded category at creation. B.6: the design-lock refusal from the shared write path. B.3: the theme tab offers active themes plus the invitation's own |
+| BUILD | B.11: the refusal for an excluded category at creation. B.6: the design-lock refusal from the shared write path. B.3: the theme tab offers active themes plus the invitation's own. B.14: canonical signed-in first-run path and empty-state CTA on `/dashboard/invitations`. B.16: read-only live WhatsApp/Social & Google link-preview card inside Tema & Cover / WhatsApp tab powered by live config and `/i/[slug]/og.png` (keeping locked template design untouched) |
 | States | **validation:** a field-level message beside the field, from the issue's path; the form keeps what was typed. **stale save (`409` with the current version):** say that a newer version exists, offer "load the latest" and "keep editing a copy"; never overwrite silently. **design locked (`422 DESIGN_LOCKED`):** the control that tried it is not offered at all; if it happens anyway, say the design of this template is fixed and nothing was changed. **theme not in the paid tier (`403 THEME_NOT_ENTITLED`):** show what the tier includes and the path to checkout. **category excluded (the creation refusal of B.11):** the not-found state, with a link to the catalog; no draft exists. **success:** a quiet "saved" with the time, in a live region; no modal |
 | OWNER | the editor's visual design; which content fields a final template exposes is declared in its manifest (`contracts.md` §10), not drawn by hand |
 
@@ -127,7 +127,7 @@ Each pattern names its backend contract. Statuses and field names come from `con
 |---|---|
 | Contract | every route checks the signed-in user and the invitation's access (`contracts.md` §4); guest facts come from one record per guest (`contracts.md` §8) |
 | EXISTS | overview with the four-step path, the invitation list with publish and unpublish, the control centre, roster with reply filters and counts (observed: all, attending, maybe, not attending, waiting), insights with follow-up lists (not opened, not answered), check-in, team, cards, wishes |
-| BUILD | C6: "not yet sent" and reminder lists from stored facts. E.4: capacity and a waiting list. The expired state of §9 for the host (DS-04) |
+| BUILD | B.14: canonical signed-in first-run empty-state CTA. B.15: hide stored-only (`Meals & Dietary`, placeholder `Seating` when `HOST_LOGS=off`) and `Integration required` (`Communications`, `Tickets & Donations`) cards from the launch Manage Center; merge `Custom Questions` into `Registration & RSVP`; retire duplicate `secondary-events` panel in favour of `config.events`; send `expectedVersion` from surviving Manage Center panels; unify Check-in on `/checkin` (`GUEST_PASS=on`); turn `/dashboard/guests` into a thin chooser into per-invitation `/guests`; surface `Checkout` (when unpaid), `Cards` (`CARD_EXPORT=on`) and `History` (`VERSION_HISTORY=on`). B.16: 3-tone WhatsApp message presets (Formal, Hangat, Ringkas — ID & EN) with inline editor and 1-click "Copy message + personal link" fallback on `/guests`. C6: "not yet sent" and reminder lists from stored facts. E.4: capacity and a waiting list. The expired state of §9 for the host (DS-04) |
 | States | **empty:** each list says what it will hold and offers the one action that fills it (no guests yet → add or import). **loading:** a route-level `loading.tsx` only below an access decision (D-073); two exist today (an invitation's routes; the console's activity). **error:** the route's `error.tsx` with a retry. **not found:** an invitation that is not yours looks exactly like one that does not exist |
 | OWNER | the workspace's final visual design |
 
@@ -135,7 +135,7 @@ Each pattern names its backend contract. Statuses and field names come from `con
 | | |
 |---|---|
 | Contract | `assertAuthorizedAdmin` on every action and on the catch-all page (A.1); the console is the fallback for payment (manual confirmation) and the reader of reconciliation (M6, M7) |
-| EXISTS | orders, templates (catalog manifests and art review, read-only), customers, activity, a filter bar, its own `error.tsx` and `not-found.tsx` |
+| EXISTS | Overview, Invitations, Customers, Orders, Coupons, Themes (catalog manifests and art review, read-only), Activity, Security, Account (`/general`; `/profile` redirects to `/general`), `console-filter-bar`, its own `error.tsx` and `not-found.tsx` |
 | BUILD | M7: the provider's ids, the last verified state, "check with Mayar", payments for closed orders |
 | States | a list is never empty without saying which filter is on; an action that changes money asks once and reports the order's new state from the server, never from the button |
 
@@ -168,6 +168,8 @@ Rules: no product chrome and no upsell on a guest page; the cover opens without 
 | Pending payment | an order without a verified settlement | §8.3 | the deadline is text, not only a countdown |
 | Expired (guest) | `now > expires_at` | §8.6 | the notice is the first thing in the reply section |
 | Expired (host) | the same fact, on the host's screens | BUILD (DS-04): the list and the control centre say "active until <date>, now read-only for guests"; what a host may still do is the owner's Q-O22 | — |
+| Gated / roadmap module | a Manage Center module whose backend or integration is not active at launch (`Communications`, `Tickets & Donations`, `Meals & Dietary`, placeholder `Seating` when `HOST_LOGS=off`) | BUILD (B.15, DS-09): omit the card from the launch Manage Center grid rather than rendering an inert or stored-only form | no dead-end link or misleading active control |
+| Missing or invalid guest phone | `guestWhatsApp()` returns `{ hint: 'missing' }` or `{ hint: 'invalid' }` | BUILD (B.16, DS-10): missing phone renders 1-click "Copy message + personal link" with live-region confirmation; invalid phone keeps an explicit warning label beside the row | `role="status"` on copy; plain text reason on invalid |
 
 ## 10. Accessibility and reduced motion
 EXISTS: the focus-ring token is the ink (`--ring`); selection is janur behind ink; reply colours always with a word; `prefers-reduced-motion` switches `.inv-rise` off; a guest's reading mode (`data-reading="large"`) enlarges text and stops motion whatever the system setting; decorative icons are CSS masks that stay visible in forced-colours mode and in print; a "Skip to content" link on the public site; contrast is gated on rendered pages (`tools/template-harness/rendered-contrast.ts`: PASS only with no failing node and no unmeasured text).
@@ -205,3 +207,5 @@ A category never gets its own token, font, route shape, reply contract or paymen
 | DS-06 | No dark token set | OWNER |
 | DS-07 | Route-level loading states exist on two route groups only | BUILD · with each screen, below its access check |
 | DS-08 | The refusal screen for an excluded category does not exist yet | BUILD · B.11, B.12 |
+| DS-09 | Manage Center renders stored-only / integration-required cards, omits `expectedVersion`, splits Check-in across `/guests` and `/checkin`, and `/dashboard/guests` duplicates the per-invitation roster (`navigation-map.md` N-1 to N-3, N-7) | BUILD · B.15 |
+| DS-10 | WhatsApp template editing lacks 3-tone presets and phone-less copy fallback on `/guests`; editor lacks live WhatsApp/Google OG link preview (`CW-20`, `CW-21`) | BUILD · B.16 |
