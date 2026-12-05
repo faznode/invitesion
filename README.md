@@ -22,7 +22,7 @@ pnpm typecheck && pnpm test         # 947 unit tests
 node scripts/check-docs-links.mjs   # the build guide resolves on its own
 ```
 
-Database, engine and browser checks run in a disposable copy through `bash scripts/ci/local.sh <job>`; see [acceptance gates](docs/build/acceptance-gates.md). The two dependency build scripts that may run at install are named in `pnpm-workspace.yaml` ([build step A.2](docs/build/phases.md)).
+Database, engine and browser checks run in a disposable copy, one job per call, through `bash scripts/ci/local.sh <job>` (`app`, `database`, `rust`, `product-gates`); see [acceptance gates](docs/build/acceptance-gates.md). The two dependency build scripts that may run at install are named in `pnpm-workspace.yaml` ([build step A.2](docs/build/phases.md)).
 
 ## How it is built
 
@@ -52,7 +52,7 @@ The interface is built from a small set of tokens and components, so a page inhe
 | See every open finding and the step that closes it | [docs/build/audit-register.md](docs/build/audit-register.md) |
 | Brief a new engineer session | [docs/build/engineer-handoff-prompt.md](docs/build/engineer-handoff-prompt.md) |
 | Build a screen or a theme against the contracts | [docs/build/design-system.md](docs/build/design-system.md), [docs/build/contracts.md](docs/build/contracts.md) |
-| See what competitors' workflows showed | [docs/build/competitor-workflows.md](docs/build/competitor-workflows.md) |
+| See what competitors' workflows showed | [docs/build/competitor-workflows.md](docs/build/competitor-workflows.md), [docs/build/comparison-matrix.md](docs/build/comparison-matrix.md), [docs/build/navigation-map.md](docs/build/navigation-map.md) |
 | Ship to production | [docs/build/production-runbook.md](docs/build/production-runbook.md) |
 | Find any other document | [docs/INDEX.md](docs/INDEX.md) |
 | Work here as an agent | [AGENTS.md](AGENTS.md) |
