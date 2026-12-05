@@ -136,7 +136,8 @@ async function main() {
   const pageFor = async (actor) => {
     if (!(actor in ROLE_OF)) throw new Error(`unknown actor "${actor}"`);
     if (!contexts.has(actor)) {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', timezoneId: 'Asia/Jakarta' });
+      const locale = String(args.locale ?? 'en-US');
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale, timezoneId: 'Asia/Jakarta' });
       if (ROLE_OF[actor]) await context.addCookies([{ name: ROLE_COOKIE, value: ROLE_OF[actor], url: base }]);
       const page = await context.newPage();
       page.setDefaultTimeout(STEP_TIMEOUT_MS);

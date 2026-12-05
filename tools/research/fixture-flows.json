@@ -1,6 +1,6 @@
 {
   "note": "Own preview only: fixture mode, fictional data, an in-memory database rebuilt on every dev start. One flow is one chain that crosses roles. A step marked optional records its absence as the finding. Written for step A.8 of docs/build/phases.md; run with tools/research/fixture-flow.mjs.",
-  "base": "http://127.0.0.1:3000",
+  "base": "http://localhost:3000",
   "flows": [
     {
       "id": "FX-01",
@@ -47,7 +47,7 @@
       "steps": [
         { "actor": "guest", "do": "goto", "path": "/i/raka-turns-seven", "note": "before payment: a draft is not public" },
         { "actor": "host", "do": "goto", "path": "/dashboard/invitations/2/checkout" },
-        { "do": "click", "target": { "role": "button", "name": "Continue to payment" } },
+        { "do": "click", "target": { "role": "button", "name": "Continue to payment|Lanjut ke pembayaran" } },
         { "do": "expect", "text": "qris|pending|menunggu|waiting", "optional": true, "note": "the order waits for payment" },
         { "do": "read", "as": "orderRef", "target": { "text": "vne_[0-9a-f]{24}" }, "pattern": "(vne_[0-9a-f]{24})", "note": "the order's reference as the checkout screen shows it. The console's search matches the reference, not the invitation's address (app/(admin)/admin/[entry]/(console)/orders/page.tsx). The value is fictional; redact it before the evidence is committed" },
         { "actor": "admin", "do": "goto", "path": "/preview-access" },
