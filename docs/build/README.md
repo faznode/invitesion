@@ -14,7 +14,7 @@ Invitesion is one Next.js application on PostgreSQL with a Rust domain engine be
 | Checkpoint | remote `develop` at `097aa89`, tree `18b53af` (audited 2026-12-05; it contains the earlier audit export `1e7db07`, and product code is unchanged since `7f7dbec`). The audit's documentation commits sit on top, local and not pushed. The hosting platform owns `.git` at the workspace root, so the history is kept outside it and handed over as a verified bundle (D-086) | `verification-register.md` AUD-01, AUD-02, AUD-23 |
 | Install, types, unit suite, build | pnpm pinned at 10.34.3; clean install exit 0; `pnpm typecheck` exit 0; `pnpm test` 947 of 947; production build ok (job `app` PASS on tree `4d4bc2f`, in a copy without `invitation-research/`) | AUD-03, AUD-04, `verification-register.md` §2 |
 | Database | 35 tables, 32 migrations; job `database` PASS (migrate from empty, no drift, 15 checks) | AUD-05, AUD-17 |
-| Engine | 23 routes, six domain writers behind `BACKEND_<DOMAIN>` flags, default `next`; **not deployed**. On tree `4d4bc2f` its format, lint and contract checks pass and its suite passes 146 of 146; the `content end to end` failure seen there was a stale check, rewritten in the merged tree (AUD-25 reconciled). Results on `18b53af`: `verification-register.md` §2, fourth session. Tracked apart from that check and still open: the design lock is missing from the shared write path (AR-11, LK-20, step B.6) | AUD-06, AUD-16, AUD-25, AUD-27 |
+| Engine | 23 routes, six domain writers behind `BACKEND_<DOMAIN>` flags, default `next`; **not deployed**. On tree `4d4bc2f` its format, lint and contract checks pass and its suite passes 146 of 146; the `content end to end` failure seen there was a stale check, rewritten in the merged tree (AUD-25 reconciled). On the code of `18b53af` job `rust` passes unfiltered: 22 of 22 steps, 146 of 146 tests (`verification-register.md` §2, fourth session). Tracked apart from that check and still open: the design lock is missing from the shared write path (AR-11, LK-20, step B.6) | AUD-06, AUD-16, AUD-25, AUD-27 |
 | Payment | manual QRIS confirmation works in fixture; **no Mayar code exists** | AUD-11 |
 | Accounts | no signed-in flow has run against a real account | `leak-register.md`, DA-01 |
 
@@ -23,7 +23,7 @@ Detail, per step, with prerequisites, files, verification, exit and rollback: **
 
 | Phase | Name | State | Next action |
 |---|---|---|---|
-| **A** | Baseline | A.1, A.2, A.3, A.6 done; A.4 tooling done; A.5 open; A.7 to A.10 added 2026-12-05 | **A.5:** one unfiltered run of `app`, `database` and `rust` on one tree. A.7 (page weight, Q-O19) is the frontend track's release gate and holds no backend step (D-087) |
+| **A** | Baseline | A.1, A.2, A.3, A.6 done; A.4 tooling done; A.5 open; A.7 to A.10 added 2026-12-05 | **A.5:** `database` and `rust` pass on this tree's code (fourth session); run all three jobs, `app` included, once on one machine and tree. A.7 (page weight, Q-O19) is the frontend track's release gate and holds no backend step (D-087) |
 | **B** | Leaks and the occasion registry | specified | **B.6 first** (the design lock in the shared write path), then B.10, B.7, B.3, B.1 |
 | **C** | Engine cutover | specified; proposal D-081 waits for Q-O17 | C0 after Phase A and Q-O15 |
 | **D** | Mayar QRIS | specified; needs sandbox keys (Q-O14) | M1 once keys exist |

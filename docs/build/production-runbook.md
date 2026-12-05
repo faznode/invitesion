@@ -10,7 +10,7 @@
 | Stage | Phase | Evidence level | Executed? |
 |---|---|---|---|
 | 1 Clean setup | A | CODE | yes, 2026-12-05 |
-| 2 Fixture and database verification | A | FIXTURE | partly, on tree `18b53af`: clean install, job `database`, job `rust` in filtered runs (`verification-register.md` §2); job `product-gates` is red on its page-weight checks (step A.7) |
+| 2 Fixture and database verification | A | FIXTURE | partly, on tree `18b53af`: clean install, job `database`, job `rust` unfiltered, 22 of 22 steps (`verification-register.md` §2); job `product-gates` is red on its page-weight checks (step A.7) |
 | 3 Occasion registry and leak fixes | B | FIXTURE | no |
 | 4 Staged engine rollout | C | STAGING | no |
 | 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |

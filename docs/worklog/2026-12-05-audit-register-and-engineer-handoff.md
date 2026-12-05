@@ -22,7 +22,7 @@ Audit the checkout, reconcile the previous sessions' findings with the tree, fin
 `https://skill-issue.in/?domain=backend` lists general skills (API design, authorization patterns, PostgreSQL table design, error handling, Stripe). None was used: `AGENTS.md` puts its own rules above third-party skills and `SKILLS-LOCK.md` requires vetting before one is added. The audit was done directly.
 
 ## The four known gaps
-1. **Rust job against the register.** The register recorded a failure at `content end to end`. The check had been rewritten in the merged tree. Run here on `18b53af`, without the research folder: all 18 end-to-end steps `ok`, the content step 106 of 106. The two `OPEN … LK-20` lines reproduce the real defect through both writers. Register, phases and README corrected; LK-20 kept apart as AR-11, step B.6.
+1. **Rust job against the register.** The register recorded a failure at `content end to end`. The check had been rewritten in the merged tree. Run here on `18b53af`, without the research folder: all 18 end-to-end steps `ok`, the content step 106 of 106; then the whole job unfiltered: PASS, 22 of 22 steps, 146 of 146 engine tests. The two `OPEN … LK-20` lines reproduce the real defect through both writers. Register, phases and README corrected; LK-20 kept apart as AR-11, step B.6.
 2. **Page weight.** Not re-measured (browser tools not rebuilt). Product code is identical to the measured tree, so the three checks still fail. The cause and the scratch-copy remedy were recovered from the transcript and labelled HISTORICAL. New step A.7 with the frontend track as owner and a measurable exit; D-087 takes it off the backend's path.
 3. **Fixture results.** The cited section and `tools/research/fixture-flows.json` never existed. Not rerun. Documents corrected; new step A.8.
 4. **`invitation-research/`.** No script, job, runtime import or test reads it. Checked in a copy without it. `archive/` and `supervisor/` recorded as further candidates with no caller.
@@ -44,8 +44,12 @@ Audit the checkout, reconcile the previous sessions' findings with the tree, fin
 - `CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh database`: PASS, 15 of 15
 - `CI_WITHOUT_RESEARCH=1 CI_KEEP_GOING=1 CI_ONLY='migrate|toolchain|api binary|end to end|replay isolation|jobs binary' bash scripts/ci/local.sh rust`: PARTIAL by design, 18 of 18 steps `ok`, 155 s
 - `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked --no-run` in `services/api`: exit 0
-- `node scripts/check-docs-links.mjs`: results in `verification-register.md` §2
-- Not run: job `app` (verified on this commit by the owner's merge check), job `product-gates`, an unfiltered job `rust`
+- The other half, `CI_ONLY='migrate|toolchain|fmt|clippy|^test |contract'`: PARTIAL by design, 6 of 6 steps `ok`, 97 s, suite 146 of 146
+- `CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh rust`, unfiltered: PASS in 135 s, 22 of 22 steps (non-document files equal tree `18b53af`; the copy held this session's document edits)
+- `node scripts/check-docs-links.mjs`: exit 0, 0 unresolved, before and after the edits
+- Preview from this checkout, fixture mode: `/`, `/templates`, `/pricing`, `/rsvp` answer 200
+- Not run: job `app` (verified on this commit by the owner's merge check), job `product-gates` (browser tools not rebuilt)
+- The cross-session memory note could not be saved (the tool answered with an error twice); the sandbox lessons are in `docs/build/engineer-handoff-prompt.md` sections 3 and 8
 
 ## Next
 Step **A.5** (one unfiltered backend baseline), then **B.6**, the first implementation step. Paste `docs/build/engineer-handoff-prompt.md` into the engineer's session.
