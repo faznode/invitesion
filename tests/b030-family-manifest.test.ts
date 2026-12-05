@@ -10,7 +10,7 @@ import test from 'node:test';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { fixtureGuest, fixtureInvitation, renderGuestPage, withFamily, withoutSectionMarkers } from './support/render-guest-page';
-import { familyReviewInvitations } from '../invitation-research/_tools/setup/seed-family-review';
+import { familyReviewInvitations } from '../scripts/seed-family-review';
 import { defaultFamilyFor, FAMILY_IDS, type FamilyId } from '../lib/invitation/families';
 import {
   composedSectionOrder,

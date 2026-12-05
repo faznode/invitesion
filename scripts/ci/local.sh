@@ -3,8 +3,10 @@
 # Each job that builds or writes a database runs in a disposable copy of the project with a fresh database, so the
 # project folder (served by the platform's dev server from its own .next) and the working database are never touched.
 #   bash scripts/ci/local.sh research|app|database|product-gates|rust|all
-# Needs: Postgres on 127.0.0.1:$PGPORT (local-stack.sh pg), the tools from bootstrap-sandbox.sh (Chrome, Lighthouse)
-# and, for the Rust job, rustup under $WORK/rust. Logs: $WORK/logs/ci-<job>.log.
+#   CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh app     # the copy leaves invitation-research/ out (A.6)
+#   CI_ONLY='migrate|toolchain|api binary|content end to end' bash scripts/ci/local.sh rust   # one step with its needs
+# Needs: Postgres on 127.0.0.1:$PGPORT (scripts/dev/local-stack.sh pg), the tools from scripts/dev/bootstrap-sandbox.sh
+# (Chrome, Lighthouse) and, for the Rust job, rustup under $WORK/rust. Logs: $WORK/logs/ci-<job>.log.
 set -euo pipefail
 PROJECT=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=${WORK:-/vercel/share/work}
@@ -24,8 +26,10 @@ export CI_OUT=${CI_OUT:-$WORK/ci-out}
 sync_copy() {
   mkdir -p "$COPY"
   find "$COPY" -mindepth 1 -maxdepth 1 ! -name node_modules -exec rm -rf {} +
-  (cd "$PROJECT" && tar --exclude=./node_modules --exclude=./.next --exclude=./.git \
-    --exclude=./invitation-research/_private -cf - .) | (cd "$COPY" && tar -xf -)
+  # CI_WITHOUT_RESEARCH=1 leaves the research archive out of the copy: the product jobs must pass without it (A.6).
+  local exclude=(--exclude=./node_modules --exclude=./.next --exclude=./.git --exclude=./invitation-research/_private)
+  if [ "${CI_WITHOUT_RESEARCH:-}" = "1" ]; then exclude+=(--exclude=./invitation-research); fi
+  (cd "$PROJECT" && tar "${exclude[@]}" -cf - .) | (cd "$COPY" && tar -xf -)
   (cd "$COPY" && CI=true pnpm install --frozen-lockfile --prefer-offline > "$LOGS/ci-install.log" 2>&1) \
     || { echo "install failed (see $LOGS/ci-install.log)"; return 1; }
 }
@@ -40,8 +44,14 @@ run_job() {
   rm -rf "${CI_OUT:?}/$job"
   case $job in
     research)
-      (cd "$PROJECT" && GIT="git --git-dir=$WORK/invitesion.git --work-tree=$PROJECT" CI_OUT="$CI_OUT/$job" \
-        bash scripts/ci/research.sh) > "$log" 2>&1 || code=$?
+      if [ "${CI_WITHOUT_RESEARCH:-}" = "1" ] || [ ! -d "$PROJECT/invitation-research" ]; then
+        echo "ci: research archive absent or excluded; job retired with the folder (A.6)" > "$log"
+      else
+        # The commit guard needs a repository: the project's own, or the metadata the bootstrap keeps outside it.
+        local git_cmd=git
+        if [ -d "$WORK/invitesion.git" ]; then git_cmd="git --git-dir=$WORK/invitesion.git --work-tree=$PROJECT"; fi
+        (cd "$PROJECT" && GIT="$git_cmd" CI_OUT="$CI_OUT/$job" bash scripts/ci/research.sh) > "$log" 2>&1 || code=$?
+      fi
       ;;
     app)
       sync_copy && (cd "$COPY" && CI=true CI_OUT="$CI_OUT/$job" bash scripts/ci/app.sh) > "$log" 2>&1 || code=$?
@@ -52,7 +62,10 @@ run_job() {
     *) echo "usage: $0 research|app|database|product-gates|rust|all" >&2; return 2 ;;
   esac
   grep '^ci: ' "$log" || true
-  printf 'job %-14s %s in %ss (log %s)\n' "$job" "$([ "$code" = 0 ] && echo PASS || echo "FAIL ($code)")" $((SECONDS - started)) "$log"
+  # A run filtered with CI_ONLY (scripts/ci/lib.sh) proves only the steps it ran: it is never reported as PASS.
+  local verdict=PASS
+  if [ "$code" != 0 ]; then verdict="FAIL ($code)"; elif [ -n "${CI_ONLY:-}" ]; then verdict="PARTIAL (CI_ONLY: only the steps not marked skipped ran)"; fi
+  printf 'job %-14s %s in %ss (log %s)\n' "$job" "$verdict" $((SECONDS - started)) "$log"
   return "$code"
 }
 

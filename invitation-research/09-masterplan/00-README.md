@@ -7,6 +7,8 @@
 > GREP: masterplan, start here, index, reading order, phases, version 2, owner decisions, chapters
 > UPDATED: 2026-12-05
 
+> **MOVED 2026-12-05.** The maintained build guide is `docs/build/README.md` (sequence: `docs/build/phases.md`). This folder is frozen and will be removed by the owner; do not update it. Decisions, open questions, the leak register and the chapters the plan relies on were carried to `docs/build/`.
+
 ## 1. Where the product is
 Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit without limit for 12 months. The feature surface is close to complete and the unit suite is green (947 of 947). It is not launched: there is no automated payment, every domain still has two writers, the signed-in flows have never run against real accounts, and nothing is deployed (`04-current-state.md`).
 

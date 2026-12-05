@@ -68,7 +68,7 @@ function unbackedWords(text: string, needs: readonly CapabilityId[]) {
 }
 
 test('B-022: every built capability points at a real file; guest-page ones render a field; roadmap ones have a backlog row', () => {
-  const backlog = source('invitation-research/09-masterplan/06-backlog.md');
+  const backlog = source('docs/build/reference/06-backlog.md');
   for (const [id, capability] of capabilityList) {
     if (capability.built === 'yes') assert.ok(existsSync(join(process.cwd(), capability.evidence)), `${id}: ${capability.evidence} exists`);
     if (capability.built === 'roadmap') {

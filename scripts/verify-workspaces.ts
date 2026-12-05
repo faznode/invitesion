@@ -36,6 +36,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import Module from 'node:module';
+import { nextFontStub } from './next-font-stub';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { JWK } from 'jose';
@@ -64,6 +65,9 @@ const cookieStore = {
 };
 const stubs: Record<string, unknown> = {
   'server-only': {},
+  // BA-005: pages reach next/font through the brand wordmark; the compiler is absent here.
+  'next/font/google': nextFontStub,
+  'next/font/local': nextFontStub,
   'next/navigation': {
     redirect: (url: string) => {
       throw new Redirect(url);

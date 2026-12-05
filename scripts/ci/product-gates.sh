@@ -147,7 +147,7 @@ step "migrate (drizzle-kit)" pnpm db:migrate
 step "seed the theme catalog" pnpm db:seed:templates
 step "fixture tone (B-009, generated)" fixture_tone
 step "fixture photos (B-025, generated)" fixture_photos
-step "seed the review fixture (+ programme, music, new invitations, profiles, gallery)" npx tsx invitation-research/_tools/setup/seed-family-review.ts --programme --music-url "$TONE_URL" --new-invitations --profiles --gallery "$GALLERY_URLS"
+step "seed the review fixture (+ programme, music, new invitations, profiles, gallery)" npx tsx scripts/seed-family-review.ts --programme --music-url "$TONE_URL" --new-invitations --profiles --gallery "$GALLERY_URLS"
 step "build (measurement variant)" build_without_middleware
 step "serve on :$APP_PORT" start_server
 step "wrong links answer a real 404 (B-011)" real_404
@@ -161,3 +161,4 @@ step "rendered contrast (Lighthouse)" contrast
 step "rendered contrast: new invitations (F-02)" contrast_new
 step "cover gate and music (B-009)" gate
 step "gallery: layouts, lightbox and video facades (B-025)" gallery
+ci_finish

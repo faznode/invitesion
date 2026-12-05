@@ -10,6 +10,13 @@ ci_group_end() { if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "::endgroup::"
 step() {
   local name=$1
   shift
+  # CI_ONLY (an extended regular expression) runs only the steps whose name matches, to reproduce one step together
+  # with the steps it needs: CI_ONLY='migrate|toolchain|api binary|content end to end' bash scripts/ci/local.sh rust.
+  # A filtered run proves the named steps and nothing else; scripts/ci/local.sh reports it as PARTIAL, never as PASS.
+  if [ -n "${CI_ONLY:-}" ] && ! [[ $name =~ $CI_ONLY ]]; then
+    printf 'ci: %-52s skipped (CI_ONLY)\n' "$name"
+    return 0
+  fi
   local started=$SECONDS
   ci_group_start "$name"
   # Tools such as drizzle-kit end without a newline; the summary must start its own line to stay greppable.
@@ -23,7 +30,21 @@ step() {
     ci_group_end
     printf 'ci: %-52s FAILED, exit %s (%ss)\n' "$name" "$code" $((SECONDS - started))
     if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "::error title=$name::exit $code"; fi
+    # CI_KEEP_GOING=1 runs the remaining steps, so one run shows every red step of a job instead of the first. The job
+    # still fails: ci_finish, the last line of every job script, exits 1. A step behind a failed one may fail because of it.
+    if [ "${CI_KEEP_GOING:-}" = "1" ]; then
+      CI_FAILED_STEPS=$((${CI_FAILED_STEPS:-0} + 1))
+      return 0
+    fi
     exit "$code"
+  fi
+}
+
+# The last line of every job script. Without CI_KEEP_GOING a failed step has already ended the job, so this is a no-op.
+ci_finish() {
+  if [ "${CI_FAILED_STEPS:-0}" != 0 ]; then
+    echo "ci: $CI_FAILED_STEPS step(s) FAILED in this run (CI_KEEP_GOING)"
+    exit 1
   fi
 }
 

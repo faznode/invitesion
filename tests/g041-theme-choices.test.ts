@@ -7,7 +7,7 @@ import test, { type TestContext } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
-import { familyReviewInvitations } from '../invitation-research/_tools/setup/seed-family-review';
+import { familyReviewInvitations } from '../scripts/seed-family-review';
 import { prepareConfigWrite } from '../lib/invitation/content-read';
 import { contentDecision, contentNeedsTier, type ContentWriteInput } from '../lib/invitation/content-rules';
 import { detailConfigSchema, type DetailConfig } from '../lib/invitation/detail-config';

@@ -11,7 +11,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 // The seeder builds its Drizzle client at import time; postgres.js connects lazily and this test never queries, so an
 // unreachable placeholder stands in (as in tests/support/render-guest-page.ts) and the module is required afterwards.
 process.env.POSTGRES_URL ??= 'postgres://render-test:unused@127.0.0.1:1/unused';
-const { familyReviewInvitations } = require('../invitation-research/_tools/setup/seed-family-review') as typeof import('../invitation-research/_tools/setup/seed-family-review');
+const { familyReviewInvitations } = require('../scripts/seed-family-review') as typeof import('../scripts/seed-family-review');
 
 test('the fixture tone is a valid 16-bit mono PCM WAV that starts and ends silent', () => {
   const wav = toneWav(1, 8000);

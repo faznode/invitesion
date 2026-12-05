@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // First: the harness installs the `server-only` and POSTGRES_URL stand-ins the renderer needs at import time.
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 import { GuestLanguageChoice } from '../app/(customer)/dashboard/invitations/[id]/edit/editor-language';
-import { familyReviewInvitations } from '../invitation-research/_tools/setup/seed-family-review';
+import { familyReviewInvitations } from '../scripts/seed-family-review';
 import { RENDER_CAPABILITIES, storedOnlyNotice } from '../lib/invitation/content-contract';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { FAMILY_IDS } from '../lib/invitation/families';

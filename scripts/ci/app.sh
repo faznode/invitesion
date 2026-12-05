@@ -17,3 +17,4 @@ step "family manifests (B-030, pnpm harness families)" pnpm harness families
 # G-062: every catalog template's manifest and its art files on disk, byte for byte.
 step "catalog manifests (G-062, pnpm harness catalog)" pnpm harness catalog
 step "production build (with proxy)" pnpm build
+ci_finish

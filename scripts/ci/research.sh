@@ -9,6 +9,12 @@ cd "$(dirname "$0")/../.."
 export GIT=${GIT:-git}
 R=invitation-research
 
+# The owner removes the research archive by hand; this job checks nothing else, so it retires with the folder (A.6).
+if [ ! -d "$R" ]; then
+  echo "ci: research archive absent; job retired with the folder (A.6)"
+  exit 0
+fi
+
 step "references resolve" python3 -B "$R/_tools/safety/check-references.py"
 step "commit guard" bash "$R/_tools/safety/commit-guard.sh"
 step "feature matrix reproduces" python3 -B "$R/05-feature-matrix/build-matrix.py" --check
@@ -18,3 +24,4 @@ step "benchmark pack reproduces" python3 -B "$R/_tools/capture/benchmark-pack.py
 for test in "$R"/_tools/*/test_*.py; do
   step "unit: ${test#"$R"/_tools/}" python3 -B "$test"
 done
+ci_finish
