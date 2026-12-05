@@ -227,7 +227,7 @@ function makeSession(page, ctx, meta, scrubTerms) {
         const cdp = await ctx.newCDPSession(page);
         const { targetInfo } = await cdp.send('Target.getTargetInfo');
         await cdp.detach().catch(() => {});
-        const r = await runRea(['inspect-web-page', CDP, targetInfo.targetId, '--observation-ms', '200', '--command-timeout-ms', '15000'], 24000);
+        const r = await runRea(['inspect-web-page', CDP, targetInfo.targetId, '--observation-ms', '250', '--command-timeout-ms', '25000'], 42000);
         reaInfo = { command: 'inspect-web-page', exit: r.exit, evidence: r.evidence };
       } catch {}
 
@@ -592,8 +592,22 @@ async function runSitemu(browser) {
     { id: 'A-SIT-01', platform: 'Sitemu', region: 'Indonesia', origin: 'https://sitemu.id' },
     [...(accounts['A-SIT-01'].scrub || []), sitUser],
   );
-  s.rec.login = await standardLogin(page, 'https://sitemu.id/login', sitUser);
+  await page.goto('https://sitemu.id/login', { waitUntil: 'domcontentloaded', timeout: 28000 }).catch(() => null);
   await sleep(3000);
+  const sitUserInput = page.locator('input:not([type="password"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"])').filter({ visible: true }).first();
+  const sitPassInput = page.locator('input[type="password"]').filter({ visible: true }).first();
+  if ((await sitUserInput.count()) && (await sitPassInput.count())) {
+    await sitUserInput.click({ timeout: 3000 }).catch(() => {});
+    await sitUserInput.fill(sitUser);
+    await sitPassInput.click({ timeout: 3000 }).catch(() => {});
+    await sitPassInput.fill(ACCOUNT_PASSWORD);
+    const sitBtn = page.getByRole('button', { name: /masuk/i }).first();
+    if (await sitBtn.count()) await sitBtn.click({ timeout: 5000 }).catch(() => {});
+    else await sitPassInput.press('Enter');
+    await sleep(5500);
+  }
+  const sitStillPass = await page.locator('input[type="password"]').filter({ visible: true }).count();
+  s.rec.login = { outcome: sitStillPass ? 'login form stayed' : 'signed in', status: 200 };
   const fAcc = await s.snap('Sitemu /account (username login, 3-month free expiry, 40% completion meter)');
   const editLink = fAcc.links.find((l) => /\/account\/invitations\/[^/]+\/edit/i.test(l.rawHref));
   if (editLink) {
@@ -653,12 +667,20 @@ async function runJoy(browser) {
   await sleep(3000);
   const m = /^https:\/\/withjoy\.com\/([^/]+)\/edit/.exec(page.url());
   const baseSlug = m ? m[1] : 'budi-and-sari';
-  await page.goto(`https://withjoy.com/${baseSlug}/edit/guests`, { waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => {});
-  await sleep(3200);
+  await page.goto(`https://withjoy.com/${baseSlug}/edit/guests`, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+  await sleep(3000);
   await s.snap('Joy /edit/guests (household party grouping, Merge Duplicates, Tags, Contact Collector)');
-  await page.goto(`https://withjoy.com/${baseSlug}/edit/rsvp/questions`, { waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => {});
-  await sleep(3200);
-  await s.snap('Joy /edit/rsvp/questions (conditional follow-up questions, RSVP Open, Password Protected)');
+  const page2 = await ctx.newPage();
+  const s2 = makeSession(
+    page2,
+    ctx,
+    { id: 'A-JOY-01', platform: 'Joy', region: 'International', origin: 'https://withjoy.com' },
+    accounts['A-JOY-01'].scrub,
+  );
+  await page2.goto(`https://withjoy.com/${baseSlug}/edit/rsvp/questions`, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+  await sleep(3000);
+  await s2.snap('Joy /edit/rsvp/questions (conditional follow-up questions, RSVP Open, Password Protected)');
+  s.rec.steps.push(...s2.rec.steps.map((st, idx) => ({ ...st, n: s.rec.steps.length + idx + 1 })));
   s.rec.stoppedBy = `walked ${s.rec.steps.length} Joy screens (REA-verified)`;
   await ctx.close();
   await s.finish();
@@ -731,6 +753,15 @@ if (WAVE === 'ppo') {
 } else if (WAVE === 'id2') {
   await runWevitation(browser).catch((e) => console.error('WEV ERR:', e.message));
   await runSitemu(browser).catch((e) => console.error('SIT ERR:', e.message));
+} else if (WAVE === 'fix') {
+  await runViding(browser).catch((e) => console.error('VID ERR:', e.message));
+  await runSitemu(browser).catch((e) => console.error('SIT ERR:', e.message));
+} else if (WAVE === 'sit') {
+  await runSitemu(browser).catch((e) => console.error('SIT ERR:', e.message));
+} else if (WAVE === 'joy') {
+  await runJoy(browser).catch((e) => console.error('JOY ERR:', e.message));
+} else if (WAVE === 'evt') {
+  await runEvite(browser).catch((e) => console.error('EVT ERR:', e.message));
 } else if (WAVE === 'intl') {
   await runJoy(browser).catch((e) => console.error('JOY ERR:', e.message));
   await runEvite(browser).catch((e) => console.error('EVT ERR:', e.message));

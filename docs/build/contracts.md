@@ -58,7 +58,7 @@ Calling rules:
 |---|---|
 | Administrator console actions | `assertAuthorizedAdmin` (`lib/auth/admin-access`) on every action and on the catch-all page (A.1) |
 | Host dashboard routes and actions | signed-in user plus `accessFor` (`lib/invitation/members-db`) or an ownership check in the service (`requireOwnedInvitation`, `OwnershipError`) |
-| Editor save and restore (`/api/invitations/[id]/detail`, `…/versions/[versionNo]/restore`) | signed-in customer, ownership, version check, design lock *(note: `module-config-panel.tsx` currently omits `expectedVersion`; step B.15 adds version-checked saves to surviving Manage Center panels)* |
+| Editor save and restore (`/api/invitations/[id]/detail`, `…/versions/[versionNo]/restore`) | signed-in customer, ownership, version check, design lock *(note: `module-config-panel.tsx` currently omits `expectedVersion` and exposes a stored-only `registrationForm.deadline` beside the live `rsvp.deadline` in `editor.tsx:280`; step B.15 adds version-checked saves, strips the ignored deadline field and upgrades `editor.tsx:280` to a `datetime-local` picker)* |
 | Guest surface under `/i/[slug]` | guest gate (`guestAccessLocked`, `loadGuestGate`) or `passcodeGateActive`; writes are rate limited |
 | `/api/payments/[rail]/webhook` | no session by design: the provider's signature over the raw body is the authentication |
 | `/api/csp-report`, `/daftar/[token]`, `/gabung/*` | public by design: a report sink; token-bearing links with rate limits |
@@ -213,7 +213,7 @@ A host changes design in one way only: by choosing another template. Inside the 
 | What a guest sees after it | the same address still answers 200 and the invitation stays readable; the reply form and the guest book give way to a read-only notice; a reply or a wish is refused; the share action is off; a registration link is refused; a guest's pass no longer opens an active invitation. Guest data is kept | `ReadOnlyNotice` in `components/invitation/guest-blocks.tsx`; the readers above |
 | What a host sees after it | the invitation list shows the last active day and the cards page says the period has ended. Nothing else changes: the host can still open, edit and save, and no screen says that guests now see a read-only page | `app/(customer)/dashboard/invitations/page.tsx`, `…/cards/page.tsx` |
 | How long the read-only page lasts | indefinitely by default. A purge after expiry runs only when `INVITATION_RETENTION_DAYS_AFTER_EXPIRY` is set, then from `expires_at + N days` | `lib/invitation/retention.ts`; the engine's purge job |
-| Renewal | does not exist: no rule, price or code. Locked decision 5 names it as a later offer | Q-O22 |
+| Renewal | does not exist: no rule, price or code. Locked decision 5 names it as a later offer *(s10 REA benchmark: Katsudoto prices `Masa Aktif Tanpa Batas` at Rp100k; Wevitation caps free tier at 14 days and Sitemu at 3 months)* | Q-O22 |
 
 **Not verified in this pass:** that the engine's guest-write and roster decisions compare `expires_at` with the same strict rule. Only the TypeScript side was read; step B.13 proves both with one vector file.
 
