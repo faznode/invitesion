@@ -53,6 +53,8 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
+- `docs/worklog/2026-12-05-owner-decisions-rea-pass-and-baseline.md` — fifth and sixth sessions of 2026-12-05 (English): the owner's decisions ADR-O22 to ADR-O24 applied (no hidden categories, the mocks, the active period), the third REA pass (46 flows), the own-fixture chains, the design system written down, step A.5 closed on tree `50f4bd7`, the older "hidden" wording reconciled, the engineer's prompt rewritten around B.11
+- `docs/worklog/2026-12-05-audit-register-and-engineer-handoff.md` — fourth session of 2026-12-05 (English): one audit register, the build sequence completed through production, job `rust` reconciled with the tree, the first engineer prompt
 - `docs/worklog/2026-12-05-recovery-pin-and-folder-independence.md` — second session of 2026-12-05 (English): history rebuilt after the platform replaced `.git` (proof by tree id), pnpm pinned (A.2), release checks without the research folder (A.6), all 20 flow traces recorded; next action A.4 and A.5
 - `docs/worklog/2026-12-05-build-guide-and-workflow-traces.md` — first session of 2026-12-05 (English): checkout recovered, audit on the real tree, A.3 fixed, workflow traces with REA, the build guide under `docs/build`
 - `docs/worklog/2026-12-05-masterplan-v2.md` — masterplan v2 (English): the project at the workspace root, a system-level study of 17 competitors, chapters 00–14 rebuilt with one build sequence (Phases A–F), the leak register, and the unit suite green again
