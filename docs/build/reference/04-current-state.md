@@ -31,7 +31,7 @@ Invitesion is one Next.js application on PostgreSQL with a Rust domain engine be
 | `pnpm test` | **947 tests, 947 pass.** It was 943 of 947 at the start of the session: the four failures were the two administrator-console pins broken by the December design merge (BA-001, BA-002), repaired on 2026-12-05 (E-108) |
 | `pnpm typecheck` | exit 0 |
 | The preview in fixture mode | serves the public pages; this is where the sweep below ran |
-| Discovery leak sweep | 175 public pages in each language: no link to, and no name of, a hidden template or occasion in visible text or page source; no indexable hidden page. Words that denote a hidden occasion: 4 groups on 10 pages in visible text and 1 in one page's source, so the sweep exits 1 until those are settled (P-INV-011, `../leak-register.md` §2) |
+| Discovery leak sweep | 175 public pages in each language: no link to, and no name of, a template or page of an excluded category in visible text or page source; no indexable page of one. Words that denote an excluded category: 4 groups on 10 pages in visible text and 1 in one page's source, so the sweep exits 1 until those are settled (P-INV-011, `../leak-register.md` §2) |
 | Reference checker over the living documents | exit 0 after this rebuild |
 | Commit guard | exit 0; the four ignore rules that protect secrets and private research are present |
 | The read tool's own tests | 30 pass, including the rules that drop customers' result-page addresses and theme-preview addresses |
@@ -48,12 +48,12 @@ Rows keep their ids. "LK" rows are in `../leak-register.md`; "BA" rows in `backe
 | BA-005 | `scripts/verify-workspaces.ts` dies while loading outside a Next.js build | P0 | Open | A |
 | BA-004 | No pinned package manager; the install result depends on the pnpm version | P1 | Open, owner (Q-O12) | A |
 | BA-010 | The Rust suite and the product gates have not run on the current tree | P1 | Open | A |
-| BA-006 = LK-03 | The editor offers hidden-category themes | P1 | Open | B |
+| BA-006 = LK-03 | The editor offers themes of excluded categories | P1 | Open | B |
 | BA-007 = LK-20 | The design lock is checked in one route, not in the shared write path | P1 | Open | B |
 | BA-013 = LK-14 | Production only warns when object storage is missing | P1 | Open | B |
 | W2.2 = LK-06 | No `robots.txt`, no sitemap | P1 | Open | B |
 | BA-011 = LK-21 | A non-Indonesian visitor is quoted USD and sent to an unconfigured rail | P1 | Open, owner (Q-O13) | B |
-| LK-01, LK-02 | A hidden occasion as a showcase piece; an indexable page for a hidden occasion | P1 | Open; LK-02 owner (Q-O16) | B |
+| LK-01, LK-02 | An excluded category as a showcase piece; an indexable page for an excluded category | P1 | Open; LK-02 owner (Q-O16) | B |
 | LK-30, LK-31 | Four taxonomies; 23 audience pages with no occasion | P1, P2 | Open | B, E |
 | BA-012 = LK-22 | The jobs runner runs nowhere: no receipts, no image variants, no purges | P1 | Open, owner (Q-O15) | C |
 | LK-32 | Two writers per domain | P1 | Open (Q-O17) | C |

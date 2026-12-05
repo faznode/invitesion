@@ -23,14 +23,14 @@
 
 | Subsystem | Module | State | Flag (default) | Writer | Ids |
 |---|---|---|---|---|---|
-| 1 Catalog and taxonomy | Catalog of 64 templates, filters, the discovery rule for hidden categories | Built | — | — | ADR-O15 |
+| 1 Catalog and taxonomy | Catalog of 64 templates, filters, the discovery rule that leaves the excluded categories out of every list | Built for lists; creation and the categories' own pages are not refused yet (steps B.11, B.12) | — | — | ADR-O22, ADR-O15 |
 | | One occasion registry | **Missing**: four lists today | — | — | D-080, LK-30 |
 | | Event-type, feature and resource pages with a capability map | Built; 23 audience pages have no occasion behind them | — | — | D-062, LK-31 |
 | | `robots.txt` and a sitemap | **Missing** | — | — | LK-06 |
 | 2 Event and content | Editor with version-checked saves and a refused stale save | Built | — | TS + Rust | B-035, D-053 |
 | | Autosave with the preview beside the fields | Flag off | `EDITOR_AUTOSAVE` (off) | TS + Rust | B-035 |
 | | Creation wizard: names and date on a theme before any account | Flag off | `CREATION_WIZARD` (off) | TS + Rust | B-037, D-055 |
-| | Theme switching inside the paid tier, entitlement checked on save | Built; offers hidden themes (LK-03) | — | TS + Rust | B-036, B-041 |
+| | Theme switching inside the paid tier, entitlement checked on save | Built; offers themes of excluded categories (LK-03) | — | TS + Rust | B-036, B-041 |
 | | Design lock: content editable, design refused | Built in one route only (LK-20) | — | TS | ADR-O16 |
 | | Version history and restore | Built | `VERSION_HISTORY` (on) | TS + Rust | G-046 |
 | | Four design families and the frozen legacy layout | Built | `DEFAULT_FAMILY` (on) | — | B-030, D-041 |

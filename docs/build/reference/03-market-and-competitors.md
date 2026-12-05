@@ -86,7 +86,7 @@ Prices are in rupiah. "Nov" is the November dossier; "Dec" is what the public pa
 9. **Privacy is weak.** Three Indonesian vendors show real customers' events as samples, and on 2026-12-05 three homepages linked to customers' own pages (LK-40).
 10. **Honesty gaps are common:** permanent strikethrough anchors, a public coupon as the real price, contradictory claims.
 11. **Accessibility is mediocre** except at Enviory: zoom blocked at two vendors, the wrong page language at three.
-12. **A niche has depth only where a vendor built real fields and themes for it.** Elsewhere it is a search page or a filter tag. The November recommendation to make Islamic family events the next niche is superseded by the owner's decision on hidden categories (ADR-O15).
+12. **A niche has depth only where a vendor built real fields and themes for it.** Elsewhere it is a search page or a filter tag. The November recommendation to make Islamic family events the next niche is superseded by the owner's decision to exclude those categories (ADR-O15, restated as ADR-O22).
 
 ## 7. Tier B (21 vendors, one page each)
 `invitation-research/03-teardowns/tier-b-profiles.md`: 13 substantive profiles, 4 thin, 4 blocked by access controls. What they add: free publishing is common at the bottom of the market (the paid value moves to messaging, check-in devices, languages or services); packaging axes differ by vendor (guest quota, art direction, turnaround, events and languages, metered messages); QR check-in already sells at IDR 49k; national QR payments for gifts exist in neighbouring markets.

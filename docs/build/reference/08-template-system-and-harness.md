@@ -4,7 +4,7 @@
 > STATUS: v2, 2026-12-05. §2 to §4 are the target (D-080, PROPOSED; built in Phase B and Phase E of `06-backlog.md`). §5 and §6 describe contracts that exist in code today. §7 is counted from `lib/invitation/templates.ts` on 2026-12-05. The harness's budgets, gates and commands are unchanged from version 1 (`invitation-research/09-masterplan/_archive/v1-2026-12-04/08-template-system-and-harness.md` §2 to §7), which stays the reference for their detail.
 > OWNER: Architect role; the owner for the final themes and the frontend design (ADR-O16)
 > DEPS: 03-market-and-competitors.md, 06-backlog.md, ../decisions.md, ../leak-register.md, competitor-systems-study.md, ../../../lib/catalog/discovery.ts, ../../../lib/invitation/template-event-types.ts, ../../../lib/invitation/templates.ts, ../../../app/marketing-registry.ts, ../../../tools/template-harness/
-> GREP: niche, occasion, registry, profile, event type, category, group, discoverable, hidden, template contract, design lock, manifest, family, harness, theme switch, catalog depth
+> GREP: niche, occasion, registry, profile, event type, category, group, discoverable, active, excluded, hidden (the word until 2026-12-05), template contract, design lock, manifest, family, harness, theme switch, catalog depth
 > UPDATED: 2026-12-05
 > CARRIED 2026-12-05 from `invitation-research/09-masterplan/08-template-system-and-harness.md`, which is frozen. **This copy is the maintained one.** A path that starts with `invitation-research/` points into the research archive; the owner may remove that folder, and such a path is then history, not a dependency.
 
@@ -25,7 +25,7 @@ Every competitor that serves many niches does it with **one engine and a taxonom
 |---|---|---|
 | `id` | the stable id. Today's 27 category ids are kept, so stored templates and invitations resolve unchanged | the category list |
 | `group` | one of the five groups, or none | the placement tables in the discovery module |
-| `discoverable` | false for the four occasions of ADR-O15 | `HIDDEN_CATEGORIES` |
+| `status` | `active` or `excluded`, no third value (ADR-O22); `excluded` for the four categories. It replaces the earlier `discoverable` flag | `HIDDEN_CATEGORIES`, renamed `EXCLUDED_CATEGORIES` by step B.11 |
 | `profile` | which fields and sections the invitation has (§3) | the category → event-type table |
 | `labels` | Indonesian and English names | the label table |
 | `defaults` | which modules start on or off (§4) | per-event-type conditions spread through the editor |
@@ -33,12 +33,12 @@ Every competitor that serves many niches does it with **one engine and a taxonom
 
 **Rules the registry enforces at build time:**
 1. A page under `/event-types` belongs to exactly one occasion, or the build fails. This closes LK-02: no page can be discoverable merely because nobody listed it.
-2. A hidden occasion appears in no menu, list, filter, count, theme option, wizard choice or sitemap, and its pages send `noindex`. Its templates, its stored invitations and its direct links keep working.
-3. A showcase piece on a group page declares the occasion it portrays; a piece for a hidden occasion fails the build (LK-01).
+2. An excluded category (ADR-O22; called "hidden" until 2026-12-05) appears in no menu, list, filter, count, theme option, wizard choice or sitemap. It has no public page: its template and event-type addresses answer not found (step B.12). No invitation can be created for it, by a direct template link or by any other path (step B.11). What keeps working is the guest link of a real invitation that was already published, for its active period (ADR-O24); stored records are never deleted or rewritten. Until B.11 and B.12 land, the code still serves those pages with `noindex` and still accepts the creation (`../audit-register.md` AR-04, AR-39).
+3. A showcase piece on a group page declares the occasion it portrays; a piece for an excluded category fails the build (LK-01).
 4. The sitemap and `robots.txt` are generated from the registry (LK-06).
 
 ## 3. Profiles replace the six internal event types
-**The problem today.** The six event types were named after the first niches built, and 27 categories were folded into them. Three of the six (`aqiqah`, `khitanan`, `tasyakuran`) belong to hidden occasions, and `tasyakuran` (a thanksgiving gathering) is also the form used by baby showers, gender reveals, graduations, anniversaries and community events. Reunions, retirements, galas and shows use the corporate form. Two results: the theme switcher offers hidden themes to discoverable invitations (LK-03), and several niches ask their hosts the wrong questions (an anniversary gets a single-honouree form; a graduation has no graduate fields).
+**The problem today.** The six event types were named after the first niches built, and 27 categories were folded into them. Three of the six (`aqiqah`, `khitanan`, `tasyakuran`) belong to excluded categories, and `tasyakuran` (a thanksgiving gathering) is also the form used by baby showers, gender reveals, graduations, anniversaries and community events. Reunions, retirements, galas and shows use the corporate form. Two results: the theme switcher offers themes of excluded categories to invitations of active ones (LK-03), and several niches ask their hosts the wrong questions (an anniversary gets a single-honouree form; a graduation has no graduate fields).
 
 **Target: five profiles for the discoverable occasions.** A profile says who is honoured, who hosts, and what the page leads with.
 | Profile | Occasions (discoverable) | Honoured | Leads with | Today's event type |
@@ -49,7 +49,7 @@ Every competitor that serves many niches does it with **one engine and a taxonom
 | **Organisation** | corporate, product launch, conference, tradeshow, sales kickoff, workshop, networking, team building, investor meeting, client and VIP, employee appreciation, gala | an organiser with its mark | the programme, the speakers or hosts, the reply with a head count | `corporate` |
 | **Community** | community event, reunion, shows | a committee or a group | the programme and an open reply | `tasyakuran` or `corporate` |
 
-The four hidden occasions keep the forms they have today (`aqiqah`, `khitanan`, `tasyakuran`, and the memorial setting in `lib/invitation/occasion.ts`), so every stored invitation renders as before.
+The four excluded categories keep the forms they have today (`aqiqah`, `khitanan`, `tasyakuran`, and the memorial setting in `lib/invitation/occasion.ts`), so every stored invitation renders as before. No new invitation is created for them (step B.11).
 
 **Compatibility.** A new invitation stores its occasion id; its profile comes from the registry. A stored invitation without one gets its occasion from its template's category, as today. The engine accepts the old event-type values wherever they are stored. No stored field is renamed or removed.
 
@@ -94,7 +94,7 @@ These contracts are frozen for that work. A change to any of them needs a versio
 5. The profile table (§3) and the module table (§4): a theme may style a module, it may not add a module of its own.
 
 ## 7. Where each niche stands (counted 2026-12-05)
-64 templates; 53 discoverable in 23 occasions; 11 hidden in 4 occasions.
+64 templates; 53 in the 23 active categories; 11 in the 4 excluded categories. Every one is a mock (ADR-O23).
 | Group | Occasion | Themes | Profile today → target | Depth gap |
 |---|---|---|---|---|
 | Weddings | wedding | 15 | wedding → Couple | none in the form; the deepest catalog |
@@ -110,7 +110,7 @@ These contracts are frozen for that work. A change to any of them needs a versio
 | | retirement | 1 | corporate → Celebrant | corporate form today |
 | Community & entertainment | reunion | 2 | corporate → Community | corporate form today |
 | | gala, shows, community event | 1 each | corporate or tasyakuran → Organisation or Community | one theme each |
-| Hidden (ADR-O15) | aqiqah-khitanan 3, syukuran 3, holiday-gathering 4, tahlilan 1 | 11 | unchanged | not built further |
+| Excluded (ADR-O22, ADR-O15) | aqiqah-khitanan 3, syukuran 3, holiday-gathering 4, tahlilan 1 | 11 | unchanged | not built further |
 
 **Reading:** breadth exists (23 discoverable occasions), depth does not: 14 occasions have exactly one theme, and seven use a form made for another occasion. The profile work (Phase B and Phase E) fixes the forms in the backend. The theme counts are the owner's separate work; the registry tells that work which occasions are thinnest.
 

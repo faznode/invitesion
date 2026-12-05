@@ -63,7 +63,7 @@ Evite, Punchbowl and Luma are **system references**: they were read to understan
 |---|---|---|
 | What Invitesion's code does | high | read at the current tree, with the unit suite green and the audit's traces |
 | That a flagged or engine-side feature works in production | **not established** | built and tested in the sandbox only; no signed-in acceptance with a real identity provider (DA-01), no deployment |
-| Hidden categories do not appear in any public list | high for the 175 pages crawled in fixture mode | P-INV-011; signed-in screens were not crawled (LK-03 is from code) |
+| Excluded categories do not appear in any public list | high for the 175 pages crawled in fixture mode | P-INV-011; signed-in screens were not crawled (LK-03 is from code) |
 | How competitors' systems are organised (subsystems, sync rules, process families) | medium | consistent across 17 vendors' own descriptions; nothing seen from inside an account |
 | How competitors cover many niches | medium-high | the taxonomies are public pages (OBSERVED) |
 | Competitor prices and packaging | high on the day read | public pages, dated; re-read before any pricing decision |

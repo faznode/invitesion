@@ -23,7 +23,7 @@ Seventeen platforms were studied as systems: Evite, RSVPify, Paperless Post, Pun
 ### What is confusing today, and the fix
 | Confusion | Fix | Phase |
 |---|---|---|
-| Occasions are described in four lists that disagree; hidden occasions slip through the gaps | one occasion registry that everything is derived from | B |
+| Occasions are described in four lists that disagree; excluded categories slip through the gaps | one occasion registry that everything is derived from | B |
 | Seven occasions ask the host another occasion's questions | five profiles (Couple, Celebrant, Family arrival, Organisation, Community) | E |
 | Every backend domain has two writers, TypeScript and Rust | the Rust engine becomes the only writer in production, before launch | C |
 | Each screen works out guest status for itself | one set of guest facts, written once, read by all | C |
@@ -37,21 +37,21 @@ The feature surface is close to complete: cover and music, replies per event wit
 | Phase | Delivers | Exit |
 |---|---|---|
 | A Baseline | the same green checks everywhere | five release-check jobs pass on one tree |
-| B Leaks and the occasion registry | one taxonomy; hidden occasions out of every surface; the design lock everywhere | the leak sweep is zero and runs as a release check |
+| B Category enforcement, leaks and the occasion registry | one taxonomy; excluded categories neither reachable nor creatable (ADR-O22); the design lock everywhere | the leak sweep is zero and runs as a release check |
 | C Engine cutover | Rust as the only writer in production | production refuses the TypeScript writers |
 | D Mayar QRIS | an order becomes paid only after the server verifies it with Mayar | every sandbox scenario passes |
 | E Niche profiles | every occasion gets its own form; capacity for open events | every discoverable occasion creates a correct invitation |
 | F Trust, acceptance, launch | legal texts, real accounts, the flag matrix, one real payment | the owner says go |
 
 ### Leaks
-Twenty-nine are registered: four are closed, 25 are open (16 must close before launch). A crawl of 175 public pages in each language found **no** link to a hidden template or occasion, none of their names, and no indexable hidden page; the open leaks are in places a list rule cannot see (a showcase piece, one auto-generated page, a few words in editorial text, the editor's theme tab) and in data, money and repository hygiene (`../leak-register.md`).
+Twenty-nine are registered: four are closed, 25 are open (16 must close before launch). A crawl of 175 public pages in each language found **no** link to a template or page of an excluded category, none of their names, and no indexable page of one; the open leaks are in places a list rule cannot see (a showcase piece, one auto-generated page, a few words in editorial text, the editor's theme tab) and in data, money and repository hygiene (`../leak-register.md`).
 
 ### Waiting for the owner
 1. Engine first: confirm the cutover before launch and its order (Q-O17).
 2. Where the engine and its jobs run (Q-O15).
 3. A Mayar sandbox account and keys (Q-O14).
 4. How visitors outside Indonesia are charged at launch (Q-O13; recommended: rupiah for everyone).
-5. Three scope answers on hidden occasions (Q-O16).
+5. Three scope answers on the excluded categories (Q-O16).
 6. The package-manager version (Q-O12).
 7. An official channel for automatic messages, or none (Q-O18; recommended: none at launch).
 8. Whether the repository that is pushed starts fresh, without the old research history (Q-O07; recommended: yes).
@@ -72,7 +72,7 @@ Tujuh belas platform dipelajari sebagai sistem: Evite, RSVPify, Paperless Post, 
 ### Yang membingungkan saat ini dan perbaikannya
 | Kebingungan | Perbaikan | Fase |
 |---|---|---|
-| Jenis acara ditulis dalam empat daftar yang tidak selalu cocok; kategori tersembunyi lolos lewat celahnya | satu registri acara, semua daftar lain diturunkan darinya | B |
+| Jenis acara ditulis dalam empat daftar yang tidak selalu cocok; kategori yang dikecualikan lolos lewat celahnya | satu registri acara, semua daftar lain diturunkan darinya | B |
 | Tujuh jenis acara memakai formulir milik acara lain | lima profil (Pasangan, Yang Dirayakan, Kelahiran, Organisasi, Komunitas) | E |
 | Setiap domain backend punya dua penulis, TypeScript dan Rust | mesin Rust menjadi satu-satunya penulis di produksi, sebelum peluncuran | C |
 | Setiap layar menghitung status tamu sendiri-sendiri | satu kumpulan fakta tamu, ditulis sekali, dibaca semua | C |
@@ -86,21 +86,21 @@ Fiturnya hampir lengkap: sampul dan musik, konfirmasi per acara dengan pertanyaa
 | Fase | Hasil | Syarat selesai |
 |---|---|---|
 | A Dasar | hasil pemeriksaan yang sama di mana pun | lima pekerjaan pemeriksaan rilis lulus pada satu tree |
-| B Kebocoran dan registri acara | satu taksonomi; kategori tersembunyi hilang dari semua permukaan; kunci desain di semua jalur | pemindaian kebocoran nol dan menjadi pemeriksaan rilis |
+| B Penegakan kategori, kebocoran dan registri acara | satu taksonomi; kategori yang dikecualikan tidak bisa dibuka maupun dibuat (ADR-O22); kunci desain di semua jalur | pemindaian kebocoran nol dan menjadi pemeriksaan rilis |
 | C Peralihan ke mesin | Rust satu-satunya penulis di produksi | produksi menolak penulis TypeScript |
 | D QRIS Mayar | pesanan lunas hanya setelah server memverifikasi ke Mayar | semua skenario sandbox lulus |
 | E Profil niche | setiap acara punya formulirnya sendiri; kuota untuk acara terbuka | setiap acara yang tampil menghasilkan undangan yang benar |
 | F Kepercayaan, uji terima, peluncuran | teks hukum, akun sungguhan, matriks flag, satu pembayaran nyata | pemilik menyatakan siap |
 
 ### Kebocoran
-Ada 29 yang tercatat: empat sudah ditutup, 25 masih terbuka (16 harus ditutup sebelum peluncuran). Penelusuran 175 halaman publik di tiap bahasa **tidak** menemukan tautan ke templat atau kategori tersembunyi, tidak menemukan namanya, dan tidak ada halaman tersembunyi yang bisa diindeks; kebocoran yang tersisa ada di tempat yang tidak terjangkau aturan daftar (satu karya contoh, satu halaman otomatis, beberapa kata dalam teks editorial, tab tema di editor) serta di area data, uang dan kebersihan repositori (`../leak-register.md`).
+Ada 29 yang tercatat: empat sudah ditutup, 25 masih terbuka (16 harus ditutup sebelum peluncuran). Penelusuran 175 halaman publik di tiap bahasa **tidak** menemukan tautan ke templat atau halaman kategori yang dikecualikan, tidak menemukan namanya, dan tidak ada halaman kategori itu yang bisa diindeks; kebocoran yang tersisa ada di tempat yang tidak terjangkau aturan daftar (satu karya contoh, satu halaman otomatis, beberapa kata dalam teks editorial, tab tema di editor) serta di area data, uang dan kebersihan repositori (`../leak-register.md`).
 
 ### Menunggu keputusan pemilik
 1. Mesin dulu: setujui peralihan sebelum peluncuran beserta urutannya (Q-O17).
 2. Di mana mesin dan pekerjaannya dijalankan (Q-O15).
 3. Akun sandbox Mayar dan kuncinya (Q-O14).
 4. Cara menagih pengunjung dari luar Indonesia saat peluncuran (Q-O13; saran: rupiah untuk semua).
-5. Tiga jawaban cakupan untuk kategori tersembunyi (Q-O16).
+5. Tiga jawaban cakupan untuk kategori yang dikecualikan (Q-O16).
 6. Versi package manager (Q-O12).
 7. Kanal resmi untuk pesan otomatis, atau tidak sama sekali (Q-O18; saran: belum ada saat peluncuran).
 8. Apakah repositori yang di-push dimulai bersih, tanpa riwayat riset lama (Q-O07; saran: ya).

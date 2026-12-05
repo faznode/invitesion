@@ -19,7 +19,7 @@ This is the **personal-link** family every Indonesian platform uses (`03-market-
 ## 2. Creator: from the catalog to a shareable link
 | # | Step | Today | Gate before launch |
 |---|---|---|---|
-| 1 | Browse the catalog by occasion | Built. Hidden occasions are in no list (measured, P-INV-011) | Phase B: lists come from the occasion registry; a sitemap exists |
+| 1 | Browse the catalog by occasion | Built. Excluded categories are in no list (measured, P-INV-011); their own pages still answer by direct address until step B.12, and creation still accepts them until step B.11 | Phase B: lists come from the occasion registry; a sitemap exists |
 | 2 | Type names and a date on a theme and see the real invitation, before any account | Built behind `FLAG_CREATION_WIZARD` (off); nothing is stored until sign-in | Phase E: the wizard asks the profile's first fields. Phase F: accepted with a real sign-in round trip |
 | 3 | Sign in or sign up; the typed draft is kept; one draft is created whatever the retries | Built | Phase F (DA-01) |
 | 4 | Edit content with the invitation beside the fields | Built; autosave behind `FLAG_EDITOR_AUTOSAVE` (off). A stale tab is refused with a choice, never overwritten. A change to a locked design field is refused (422) | Phase B: the lock moves into the shared write path (LK-20) |

@@ -15,7 +15,7 @@
 | **Occasion** | one kind of event a host can invite to (a wedding, a graduation, a product launch). One entry in the occasion registry | "category", "event type" and "niche" are older names for the same thing |
 | **Niche** | the market's word for an occasion or a group of them | not a product, not a code path |
 | **Group** | one of the five menu groups an occasion belongs to | — |
-| **Hidden occasion** | one of the four occasions out of public discovery by owner decision (ADR-O15). Its templates, stored invitations and direct links work | not deleted, not "banned content" |
+| **Excluded category** (until 2026-12-05: "hidden occasion") | one of the four categories the owner excluded (ADR-O22, ADR-O15): `aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`. It has no public page and no invitation can be created for it, also not through a direct template link. The guest link of a real invitation that was already published keeps working for its active period (ADR-O24); stored records are kept | not a "hidden" state: nothing stays reachable but unlisted. Not deleted data, not "banned content" |
 | **Profile** | the set of fields and default modules an occasion uses: Couple, Celebrant, Family arrival, Organisation, Community | replaces the six internal event types |
 | **Template** (= theme) | one design in the catalog, belonging to one occasion | — |
 | **Design family** | one of four layouts a template is drawn in; the legacy layout is frozen | not a template |

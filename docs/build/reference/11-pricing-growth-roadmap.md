@@ -45,13 +45,13 @@ Each phase starts when the one before meets its exit, except where `06-backlog.m
 | Phase | Name | What it delivers | Exit |
 |---|---|---|---|
 | **A** | Baseline | the same green result everywhere: the unit suite (done), the pinned package manager, the workspace check, the Rust suite and the product gates on the current tree | all five release-check jobs exit 0 on one recorded tree |
-| **B** | Leaks and the occasion registry | one registry of occasions; hidden occasions out of every surface including the editor and showcase pieces; `robots.txt` and a sitemap; the design lock in the shared write path; production refuses to start without storage; checkout stays in rupiah | the leak sweep reports 0 in every class, as a release check; each row of `../leak-register.md` marked Phase B has its acceptance |
+| **B** | Category enforcement, leaks and the occasion registry | one registry of occasions; excluded categories out of every surface including creation, their own pages, the editor and showcase pieces; `robots.txt` and a sitemap; the design lock in the shared write path; production refuses to start without storage; checkout stays in rupiah | the leak sweep reports 0 in every class, as a release check; each row of `../leak-register.md` marked Phase B has its acceptance |
 | **C** | Engine cutover | the engine and the jobs runner deployed privately; views, replies and wishes, the roster, then content, written by the engine in production; guest facts append their events | production refuses the TypeScript writer for each moved domain; a paid test order has its receipt |
 | **D** | Mayar QRIS | order to verified settlement to receipt, written once in the engine; expiry sweep; reconciliation; the administrator's view | every sandbox scenario of chapter 10 §4 passes and is recorded |
 | **E** | Niche profiles | five profiles replace six event types; each occasion asks its own questions and starts with its own modules; capacity and a waiting list for open events; audience pages only where a profile backs them | every discoverable occasion creates an invitation with its profile's form; the module table of chapter 08 §4 is data |
 | **F** | Trust, acceptance, launch | the guest notice and processor disclosure; opaque links decided; the content-security policy enforced; signed-in flows accepted with a real identity provider; the flag matrix; the runbook; one real payment; go or no-go | the checklist of `06-backlog.md` Phase F is complete and the owner says go |
 
-**The shortest safe path to launch** is A → B → C → D → F, with E's capacity item beside D. Phase E's form work can follow launch for occasions whose current form is merely generic, but not for the occasions that today use a hidden category's form (`08-template-system-and-harness.md` §3): those are fixed before their pages are promoted.
+**The shortest safe path to launch** is A → B → C → D → F, with E's capacity item beside D. Phase E's form work can follow launch for occasions whose current form is merely generic, but not for the occasions that today use an excluded category's form (`08-template-system-and-harness.md` §3): those are fixed before their pages are promoted.
 
 ## 5. After launch (ordered)
 1. Re-curate the feature matrix's own column against accepted behaviour.
@@ -71,7 +71,7 @@ Publish conversion (drafts to published); time from sign-up to first share; shar
 | The engine cutover delays launch | each domain has parity vectors and a flag; the order starts with the lowest risk; the owner can stop after any step (Q-O17) |
 | Mayar behaves differently from its documentation | every unknown is PENDING and answered in the sandbox before production; manual confirmation is the rollback |
 | New guest features erode the speed lead | harness budgets gate every template and the product pages |
-| Hidden occasions resurface | the sweep as a release check; the registry's build-time rules |
+| Excluded categories resurface | the sweep as a release check; the registry's build-time rules |
 | The hosting sandbox replaces ignore rules or loses history | the commit guard before every push; a bundle and a patch every session (LK-41, LK-42) |
 | Owner decisions stall the sequence | each open question names the phase it blocks and a recommended default (`../open-questions.md`) |
 | Legal texts are late | the affected features stay behind their flags; launch does not need them except the guest notice and processor disclosure (LK-12, LK-17) |
