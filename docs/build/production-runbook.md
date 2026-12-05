@@ -35,7 +35,8 @@ pnpm typecheck && pnpm test                         # 947 tests, 0 failing
 bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433
 bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
 bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
-bash scripts/ci/local.sh rust product-gates         # needs rustup and the browser tools (step A.4)
+bash scripts/ci/local.sh rust                       # needs rustup (step A.4). One job per call: the script reads its first argument only
+bash scripts/ci/local.sh product-gates              # needs the browser tools (step A.4)
 git rev-parse 'HEAD^{tree}'                         # record it beside the results (step A.5)
 ```
 **Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
@@ -95,7 +96,7 @@ Go only when every line is true:
 **Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, and rehearsed in stage 7.
 
 ## 9. Smoke checks, monitoring, rollback
-**Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; an excluded category is absent from every public page, and a creation request for one is refused.
+**Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9: it follows the deployment, never precedes it; the order is F.10 → F.11 → F.9 → F.12, as `phases.md` has it); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; an excluded category is absent from every public page, and a creation request for one is refused.
 **Watch during the first day:** engine health and readiness; job queue depth and the oldest job's age; webhook failures; settlements versus Mayar's paid list (reconciliation); content-security reports; error rate on guest writes.
 **Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.
 **Rollback triggers (any one):** a smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; an excluded category appears on a public page or can be created.

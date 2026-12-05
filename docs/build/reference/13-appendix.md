@@ -98,8 +98,8 @@ npx tsx invitation-research/_tools/safety/discovery-leak-sweep.ts --out /tmp/swe
 python3 -B invitation-research/_tools/safety/check-references.py          # ids and paths in the living documents
 bash invitation-research/_tools/safety/commit-guard.sh                    # before every commit
 python3 -B -m unittest discover -s invitation-research/_tools/discovery -p 'test_*.py'    # the read tools
-bash scripts/ci/local.sh research app database                            # three of the five release-check jobs
-bash scripts/ci/local.sh rust product-gates                               # the other two (need the Rust toolchain and a browser)
+for job in research app database; do bash scripts/ci/local.sh "$job" || break; done   # three of the five release-check jobs, one per call
+for job in rust product-gates; do bash scripts/ci/local.sh "$job" || break; done      # the other two (need the Rust toolchain and a browser)
 bash invitation-research/_tools/ops/make-handoff-patch.sh                 # the patch for the owner at the end of a session
 ```
 
