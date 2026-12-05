@@ -22,6 +22,7 @@ You are the engineer for Invitesion: one Next.js application on PostgreSQL with 
 - Prove that nothing a job reads changed since the checkpoint. This must print nothing: `git diff --stat 51706b3 HEAD -- . ':(exclude)docs' ':(exclude)README.md' ':(exclude)tools/research'`. (After the checkpoint the audit changed documents and one research plan, `tools/research/fixture-flows.json`.)
 - Prove that product code equals the baseline. This must print nothing: `git diff --stat 097aa89 HEAD -- app lib components services contracts templates scripts tests proxy.ts next.config.ts package.json pnpm-lock.yaml`. (Outside documents, the audit added only two research plans under `tools/research/` and edited `AGENTS.md`.)
 - Before you change anything, record `git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD 'HEAD^{tree}'` and `git status --short` in a new worklog file under `docs/worklog/` (copy the header of `_TEMPLATE.md`).
+- **Verified checkpoint on the remote (seventh session, 2026-12-05):** `origin/develop` at `3dd47a690d1d5395c49d317b719651ff1d4f9962`, tree `1c892a2df5ea51ace7e88dae0e86c3247856f91b`. It contains `51706b3`; both proofs above printed nothing on it. The seventh session's commits sit on top of it, local, and change documents and research tools only: the same two proofs must still print nothing.
 - The checkout lives at the workspace root and the preview serves it. If the workspace does not hold this history, follow section 8 before anything else.
 
 ## 2. Read, in this order
@@ -33,6 +34,7 @@ You are the engineer for Invitesion: one Next.js application on PostgreSQL with 
 6. `docs/build/audit-register.md`: every open finding (`AR-` ids) and the step that closes it.
 7. `docs/build/verification-register.md` §2 and §5: what ran on which tree, and what nobody has verified.
 8. The newest file in `docs/worklog/`.
+9. `docs/build/comparison-matrix.md` and `docs/build/navigation-map.md` (seventh session, both PARTIAL): competitor evidence against the code, and the navigation as it is today. They add **no** step to `phases.md`. Three proposed steps (P-1 to P-3) wait for the owner; do not build them until they have an id in `phases.md`. **B.11 is still the first implementation step.**
 
 **Which document wins.** (1) The owner's decisions in `docs/build/decisions.md`; of two owner decisions the later wins. (2) `phases.md` for the order of work. (3) `contracts.md` for behaviour, `design-system.md` for screens and states. (4) `audit-register.md` for findings. (5) The chapters under `docs/build/reference/` are background: where one disagrees with the files above, the files above win and you correct the chapter. (6) Worklogs are history. For what exists today the code is the fact: before you rely on a claim, check the source file, schema, handler or test it names, and when code and document disagree fix the document in the same commit.
 
@@ -51,6 +53,8 @@ Rules that cost earlier sessions their work:
 - Each job copies the working files when it starts. To run several jobs on one tree while you keep editing, export the commit once and run the jobs from the export: `mkdir "$WORK/baseline-src" && git archive HEAD | tar -x -C "$WORK/baseline-src"`, then `CI_WITHOUT_RESEARCH=1 bash "$WORK/baseline-src/scripts/ci/local.sh" app` (then `database`, then `rust`). Record `git rev-parse 'HEAD^{tree}'` beside the results.
 - A command that contains `rm -rf` may be refused by the sandbox. The job scripts clean up after themselves.
 - A turn can end without warning. Commit after every step, and write the worklog as you go, not at the end.
+- `scripts/ci/local.sh` reads its first argument only. Run one job per call; `local.sh app database rust` runs `app` alone.
+- On a third party's site a GET is not always a read. The signed-in research walk followed a link labelled as joining a programme and most likely enrolled the owner's test account (`competitor-workflows.md` §10.3). Read a menu before you walk it, and never widen `tools/research/account-flow.mjs` to press controls without the owner's yes.
 
 ## 4. First steps
 1. **A.5, the backend baseline: closed.** Jobs `app` (typecheck, 947 of 947 unit tests, both manifest checks, the production build), `database` (15 of 15 steps) and `rust` passed on tree `50f4bd7` on one machine. If both proofs of section 1 print nothing, the baseline stands and you start at step 2. If either prints a line, or you work on another machine and want your own baseline, run the three jobs first as section 3 shows and add a row to `verification-register.md` §2. The content step of job `rust` prints two lines that start with `OPEN` and name `LK-20`: that is the defect of step B.6, not a failure.
