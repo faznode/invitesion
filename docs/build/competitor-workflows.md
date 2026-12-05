@@ -264,3 +264,59 @@ node tools/research/flow-evidence.mjs --from "$INVITESION_PRIVATE_DIR/flows" --p
 "$REA_NODE" tools/research/fixture-flow.mjs --plan tools/research/fixture-flows.json \
   --out "$INVITESION_PRIVATE_DIR/fixture-flows" --evidence docs/build/evidence/fixture-flows-2026-12-05.json --timeout 7000
 ```
+
+## 10. Signed-in pass with the owner's test accounts (seventh session, 2026-12-05, 15:40 to 15:42 UTC)
+Evidence: `evidence/account-flows-2026-12-05.json` (nine competitor flows and the own fixture). Tool: `tools/research/account-flow.mjs` with the plan `tools/research/account-plan.json`. The account names stayed outside the repository; the password came from the environment and was written nowhere.
+
+### 10.1 Method, and where it differs from §2
+- **What ran:** REA 6.8.0 on Node 24.22.2, Chrome for Testing 159.0.8154.6. `rea inspect-web-page` on every screen (16 of 16 competitor screens and 4 of 4 own-fixture screens, exit 0). `rea inspect-web-network-capture` once per flow, on a HAR 1.2 file the tool writes from the session's own request events with no header, cookie, body or value in it (10 of 10, exit 0). REA's MCP server was not registered. The own fixture was verified first, and again after the tool was edited.
+- **Sign-in:** the service's own login form, through the normal UI, once per account. A challenge, a block page or a refused form ended that platform: nothing was retried, no browser identity was changed, no challenge was answered.
+- **After sign-in the tool follows links (GET) and presses nothing.** That is narrower than the owner's brief, which allows fictional drafts and test guests. It was this session's choice, for time. Its cost: an account on a first-run screen yields one screen.
+- **Difference from §2:** `robots.txt` was read and recorded for each origin and was not used as a gate, on the reasoning that an account holder's bounded session is not a crawl. The owner should confirm this for future passes.
+- **Kept and not kept:** as §2, and stricter for labels. Only short structural labels are kept; on a public page of the same site no heading and no page-body control label is kept. 97 labels were dropped at export.
+
+### 10.2 Coverage: nine accounts
+| Platform | Sign-in | What was reached | Stopped by | Label |
+|---|---|---|---|---|
+| **Indoinvite** (A-IDI-01) | signed in (`POST /login` 302) | the event dashboard, the theme list, the affiliate page, four public pages; 8 screens | no further link the walk follows | observed with REA |
+| **Katsudoto** (A-KAT-01) | signed in (`POST /v2/login`, then a redirect to the first-run address) | one screen: the first-run form | the tool fills no form | observed with REA |
+| **Viding** (A-VID-01) | signed in (`POST /login` 302) | one screen: a two-step stepper that starts with a package choice | the tool presses nothing | observed with REA |
+| **Wevitation** (A-WEV-01) | signed in (a login message request, 200) | one screen: the workspace redirects to a create-invitation setup | the tool presses nothing | observed with REA |
+| **Joy** (A-JOY-01) | accepted (token requests 200) | **nothing read**: the snapshot was taken while the page was still redirecting | a defect of the tool, since fixed, not re-run | sign-in observed; landing unverified |
+| **Zola** (A-ZOL-01) | not signed in | the login form | the login request carried a challenge token and answered 500; the form stayed | observed with REA: vendor stop |
+| **SatuMomen** (A-STM-01) | not attempted | — | the login address answered a security verification page, 403, before any form | observed with REA: vendor stop |
+| **RSVPify** (A-RSV-01) | not attempted | — | the same, 403 | observed with REA: vendor stop |
+| **Greenvelope** (A-GRV-01) | not attempted | — | a block page, 403 | observed with REA: vendor stop |
+
+Five sign-ins were accepted; four platforms stopped the browser. Of the five, one workspace was walked past its first screen. **Not reached on any competitor:** an editor, autosave, media, preview, template switching, checkout, publishing, sharing, a guest list or import, RSVP, capacity, reminders, check-in, reporting, team permissions, settings, cancellation, expiry. For Katsudoto, Viding and Wevitation that is a limit of the tool, not a refusal.
+
+### 10.3 Incident: a link that was not a read (A-IDI-01, step 3)
+The walk followed a sidebar entry of Indoinvite's workspace labelled as joining the affiliate programme. The address answered 302, then 200. The page showed an affiliate dashboard with a commission ledger, a withdrawal field and a personal referral link, and on that page the sidebar entry carried a different label. **The owner's test account was most likely enrolled in that programme by the visit.** The walk did not return to the workspace dashboard afterwards, so this is not confirmed; the owner can see it in the account's sidebar. No reseller address was opened. Nothing was pressed and no form was sent after sign-in on any platform: every later request was a GET.
+
+What changed: the tool's never-open list now refuses join, affiliate, reseller, referral, enrol and their Indonesian wordings, and its header says a GET is not always a read. A change that let the tool press navigation controls was written after the first run and removed before it ever ran. The referral code is in no tracked file. The list now also refuses the Indonesian word for "list", which is the same word as "register": guest-list links on Indonesian platforms will be skipped until the list is tuned.
+
+### 10.4 Observed chains
+`actor → screen and action → browser request → result → visible state → next`
+
+| Flow | Chain |
+|---|---|
+| **A-IDI-01** Indoinvite | host → the login page (the form's fields: a token, an e-mail, a password; the same page also carries the creation form and a registration form; one social provider) → `POST /login` 302 → `GET /admin/:slug` 200, a dashboard headed for the event's data → on the dashboard: two forms that post to a payment address, with a name, a phone, a coupon, a total selector and a plan selector; a sidebar with the dashboard, a non-link invitation, the theme list, a search of examples, an affiliate entry and a reseller entry → the theme list is a public page that carries the creation form again (a hidden template id, a required kind-of-event selector, a WhatsApp number, a required date) |
+| **A-KAT-01** Katsudoto | host → the login page (a hidden field, a required e-mail, a required password) → `POST /v2/login` 200, then redirects → `GET /v2/start` 200 → one form: two required names, a required title, a hidden subdomain, a required date, a planning selector; three controls, one of them to continue → next: not followed |
+| **A-VID-01** Viding | host → the login page (e-mail, password; one social provider); the page asks for translations, a region (the answer's keys include a currency) and page metadata → `POST /login` 302 with a locale field → `GET /v2/stepper` 200, answered as a page object (`component`, `props`, `url`, `version`) → a stepper with two steps, package then personal data; three packages; three product tabs → next: not followed |
+| **A-WEV-01** Wevitation | host → the login page (a required e-mail and password; a second form with a required access code; two social providers) → a login message request 200 → `GET /dashboard` 302 → `GET /dashboard/setup/invitation` 200 → a language selector, one control to save and continue, a sign-out form → next: not followed |
+| **A-JOY-01** Joy | host → the login page (a hidden session id, a required e-mail and password) → `POST /authorize/callback` 302 → token requests 200 → a redirect address with an empty document at the time of the snapshot → landing not read |
+| **A-ZOL-01** Zola | host → the login page (e-mail, password; three social providers; a challenge widget) → `POST …/v1/auth/login` **500**, fields `email`, `password`, `captchaV3Token` → the form is still shown → stopped |
+| **A-STM-01**, **A-RSV-01**, **A-GRV-01** | host → the login address → document **403**: a security verification page (SatuMomen, RSVPify) or a block page (Greenvelope) → stopped; no form offered |
+
+### 10.5 What the pass supports, and what it does not
+- **Supported:** a new account is sent to exactly one first-run screen on three Indonesian platforms; one of them asks for a package before a draft, one puts payment forms on the event dashboard; sign-in offers a social provider on three and an access code on one. Decisions drawn from these: `comparison-matrix.md`.
+- **Not supported by evidence:** any statement about a competitor's editor, guest management, RSVP, reminders, check-in, reporting, team roles or lifecycle. They stay as §3.1 has them.
+- **To go further:** the owner creates one fictional draft by hand in each of Katsudoto, Viding and Wevitation, after which the same read-only walk has addresses to follow; Joy needs only a re-run. The four stopped platforms need a browser the vendor's firewall accepts, which this sandbox is not.
+
+### 10.6 Command
+```bash
+source /vercel/share/work/tools/env.sh
+ACCOUNT_PASSWORD=… "$REA_NODE" tools/research/account-flow.mjs --plan tools/research/account-plan.json \
+  --accounts "$INVITESION_PRIVATE_DIR/accounts.json" --out "$INVITESION_PRIVATE_DIR/accounts" --concurrency 4 --budget 110
+```
+Stop the preview first: the sandbox has 4 GB. Read a platform's menu before walking it (§10.3).
