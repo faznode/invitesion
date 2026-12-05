@@ -49,7 +49,7 @@ const SPACING_MS = 1600;
 const SETTLE_MS = Number(args.settle ?? 2600);
 
 /** Addresses and labels the walk never opens: they end a session, change or remove a record, start a payment, or enrol the account in something. */
-export const NEVER_OPEN = /(log-?out|sign-?out|signout|keluar|delete|hapus|remove|destroy|cancel|batal|unsubscribe|deactivate|close-account|impersonate|export|download|unduh|\.pdf|\.csv|\.xlsx|\.zip|\/pay|payment|bayar|checkout|purchase|invoice|subscribe|gabung|join|afiliator|affiliat|reseller|referral|referal|enrol|daftar|register|aktivasi|aktifkan|activate|claim|klaim|redeem|tukar|withdraw|tarik|mulai|start)/i;
+export const NEVER_OPEN = /(log-?out|sign-?out|signout|keluar|delete|hapus|remove|destroy|cancel|batal|unsubscribe|deactivate|close-account|impersonate|export|download|unduh|\.pdf|\.csv|\.xlsx|\.zip|\/pay|payment|bayar|checkout|purchase|invoice|subscribe|gabung|join|afiliator|affiliat|reseller|referral|referal|enrol|register|sign-?up|aktivasi|aktifkan|activate|claim|klaim|redeem|tukar|withdraw|tarik)/i;
 const USER_FIELD = 'input[type=email], input[name*=mail i], input[id*=mail i], input[autocomplete=username], input[name*=user i], input[id*=user i], input[name=login], input[name=identifier], input[type=text]';
 const SIGNALS = {
   upgrade: /(upgrade|premium|go pro|paket|berlangganan|aktivasi|aktifkan|activate|unlock|buka kunci|beli|bayar|pricing|harga|plan\b|trial|masa aktif|expired|kedaluwarsa|kadaluarsa)/i,
