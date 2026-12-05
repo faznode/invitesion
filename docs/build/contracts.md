@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # contracts.md — the integration contracts builders can rely on
 > WHAT: How Next.js, the Rust engine and PostgreSQL work together; which side writes each fact; the engine's HTTP contract; the contract the owner's separate frontend and theme work builds against; the payment and guest-state contracts.
-> STATUS: MAINTAINED. Sections 1–4 and 6 describe code that exists and was read on 2026-12-05 (tree `70bddf6`). Sections 5, 7 and 8 mix what exists with what is PROPOSED; every proposed line says so.
+> STATUS: MAINTAINED. Sections 1–4 and 6 describe code that exists and was read on 2026-12-05 (tree `70bddf6`; product code is byte-identical on the audited head, tree `18b53af`). Sections 5, 7 and 8 mix what exists with what is PROPOSED; every proposed line says so.
 > OWNER: Architect
 > DEPS: phases.md, decisions.md, reference/09-backend-and-frontend-architecture.md, reference/08-template-system-and-harness.md, reference/10-data-privacy-security-payments.md, ../systems/payment.md
 > GREP: contract, writer map, BACKEND_, engine, service signature, design lock, DESIGN_LOCKED, theme contract, Mayar, guest state, vectors
@@ -73,7 +73,7 @@ Frozen for that work; a change needs a note here first.
 4. **Discovery goes through one list.** Today `lib/catalog/discovery.ts` (`HIDDEN_CATEGORIES`); after step B.1 the occasion registry. A theme never lists itself.
 5. **A theme may style a module; it may not add one.** The module table per profile is in `reference/08-template-system-and-harness.md` §4.
 6. **Religious quotations:** an unavailable or unapproved quotation is omitted, never replaced (`lib/invitation/religious-text.ts`, ADR-O17).
-7. **Hidden occasions** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`) receive no new theme, page or theme choice. Issued links and stored records keep rendering.
+7. **Hidden occasions** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`) receive no new theme, page or theme choice. Issued links and stored records keep rendering. Whether a new draft may start from a hidden template's direct address is open: today both writers accept it (Q-O21, step B.11).
 8. **Every route pays for what the root imports.** Whatever `app/layout.tsx`, `app/not-found.tsx` and `app/global-error.tsx` import is sent with every page, the guest page included: their stylesheets and scripts are linked on every route, and the not-found screen's markup is serialized into every document. The guest page's budgets are fixed in `tools/template-harness/policy.ts` (shell 640 KiB, a family's design 80 KiB, a page 720 KiB decoded and 320 KiB as served) and are not relaxed for a design. So the three root files import nothing from `components/site/`, `components/worlds/` or the dashboards, and a font is preloaded only on the routes that draw it.
    *Known breach (AUD-26, step A.7, Q-O19):* today `app/not-found.tsx` renders the site's shell, which costs every guest page 192.7 KiB of styles, 59.9 KiB of scripts and about 14 KiB of markup, and the root layout preloads the site's display font (26.6 KiB) on guest pages that never draw it. Measured on tree `4ca3ac8`; the remedy was measured in a scratch copy (`verification-register.md` §2).
 

@@ -41,12 +41,13 @@ All run from the repository root. "Disposable" means a throwaway copy with a fre
 ## 3. Gate per phase
 | Phase | Gate (all must hold) | Level required | Blocks |
 |---|---|---|---|
-| **A** Baseline | install exit 0 on a clean clone; 0 failing unit tests; jobs `app`, `database`, `rust`, `product-gates` exit 0 **on one tree**, its id recorded; docs links check exit 0 | FIXTURE | B, C0 |
+| **A** Baseline, backend track (step A.5, D-087) | install exit 0 on a clean clone; 0 failing unit tests; jobs `app`, `database`, `rust` exit 0 **on one tree**, its id recorded; docs links check exit 0 | FIXTURE | B, C0 |
+| **A** Page weight, frontend track (step A.7) | job `product-gates` exits 0 on the release tree, its browser build recorded; the budgets in `tools/template-harness/policy.ts` unchanged | FIXTURE | F.10 |
 | **B** Leaks and the occasion registry | leak sweep reports 0 links, names, payload entries, indexable pages and listings; every B step has a test that failed before and passes after; job `app` green; registry values proven equal to the old lists by a test before the lists are removed | FIXTURE | C4 (needs B.6), E |
 | **C** Engine cutover | per domain: vectors pass in both suites on the deployed tree; staging runs `BACKEND_<DOMAIN>=rust` through the acceptance flows; default becomes `rust`; production refuses `next` | STAGING | F |
 | **D** Mayar QRIS | every sandbox scenario of `reference/10-data-privacy-security-payments.md` §4 recorded with its date; every PENDING point answered and written back; `verify-payment` and both suites green; the manual acquirer still works | SANDBOX | F.9 |
 | **E** Niche profiles | a test iterates the registry and creates an invitation for every discoverable occasion with its profile's form; the module table is data; the leak sweep is still 0 | FIXTURE | promotion of the affected occasions |
-| **F** Trust, acceptance, launch | the launch checklist of `production-runbook.md` §8 complete; no P1 row open in `leak-register.md`; one real small payment reconciled | PRODUCTION | launch |
+| **F** Trust, acceptance, launch | the launch checklist of `production-runbook.md` §8 complete; no P1 row open in `leak-register.md` or `audit-register.md`; a restore, the existing-data walk and each scheduled job seen once on staging (F.13 to F.15); one real small payment reconciled | PRODUCTION | launch |
 
 ## 4. What a gate may not be replaced with
 - A green unit suite is not acceptance of a signed-in flow. No signed-in flow has run against a real account yet (DA-01).

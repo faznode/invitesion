@@ -10,7 +10,7 @@
 | Stage | Phase | Evidence level | Executed? |
 |---|---|---|---|
 | 1 Clean setup | A | CODE | yes, 2026-12-05 |
-| 2 Fixture and database verification | A | FIXTURE | partly: unit suite and job `database`; jobs `rust` and `product-gates` not yet |
+| 2 Fixture and database verification | A | FIXTURE | partly, on tree `18b53af`: clean install, job `database`, job `rust` in filtered runs (`verification-register.md` §2); job `product-gates` is red on its page-weight checks (step A.7) |
 | 3 Occasion registry and leak fixes | B | FIXTURE | no |
 | 4 Staged engine rollout | C | STAGING | no |
 | 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
@@ -22,17 +22,17 @@
 ## 1. Clean setup
 ```bash
 git clone https://github.com/faznode/invitesion.git && cd invitesion && git checkout develop
-corepack enable                      # Node 24; pnpm 10.34 (not pinned until step A.2)
+corepack enable                      # Node 24; pnpm 10.34.3, pinned by packageManager (step A.2)
 CI=true pnpm install --frozen-lockfile
 cp .env.example .env.local           # fill only what the stage in hand needs; never commit it
 pnpm dev                             # fixture mode: in-memory database, fictional data, no account needed
 ```
-**Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine runs pnpm 12; use 10.34 until A.2 pins it.
+**Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
 
 ## 2. Fixture and database verification
 ```bash
 pnpm typecheck && pnpm test                         # 947 tests, 0 failing
-bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433 (moves to tools/ in step A.6)
+bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433
 bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
 bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
 bash scripts/ci/local.sh rust product-gates         # needs rustup and the browser tools (step A.4)
@@ -41,7 +41,7 @@ git rev-parse 'HEAD^{tree}'                         # record it beside the resul
 **Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
 
 ## 3. Occasion registry and leak fixes (Phase B)
-Build B.1 to B.10 in `phases.md`. Before leaving the stage: the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no hidden, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
+Build B.6 first, then B.1 to B.11 in the order `phases.md` gives. Before leaving the stage: the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no hidden, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
 
 ## 4. Staged engine rollout by domain (Phase C) — OWNER: where it runs (Q-O15), the order (Q-O17)
 | Order | Action | Check before moving on | Back out |
@@ -53,7 +53,7 @@ Build B.1 to B.10 in `phases.md`. Before leaving the stage: the leak sweep is 0 
 
 ## 5. Mayar QRIS sandbox and reconciliation (Phase D) — PROVIDER: sandbox account and keys (Q-O14)
 1. Owner creates the sandbox account and hands the keys over outside the repository.
-2. Build M1 to M9. Run every scenario of `reference/10-data-privacy-security-payments.md` §4 in the sandbox and record each with its date.
+2. Build M1 to M12 in the order `phases.md` gives; answer every item of its "Needs sandbox confirmation" list (M12). Run every scenario of `reference/10-data-privacy-security-payments.md` §4 in the sandbox and record each with its date.
 3. Prove the three things a public page cannot: a return from the hosted page marks nothing paid; a forged notification settles nothing; a late payment for a closed order is listed, not lost.
 4. Run reconciliation for the test period: zero unexplained differences.
 5. Keep `QRIS_ACQUIRER=manual` working: it is the rollback.
@@ -69,6 +69,10 @@ Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend 
 - **Content-security policy:** report-only until a clean period, then `CSP_ENFORCE`.
 - **Rehearsals:** the migration on a copy of the target database; each alert fired once in a drill.
 - **Legal texts** present for every feature that needs one, or that feature off.
+- **Backup and restore (F.13):** a backup of staging restored into an empty database, the smoke list run on it, both durations written down. No step of this guide had one before 2026-12-05.
+- **Existing data (F.14):** a snapshot with invitations of each hidden occasion, issued links, versions saved before the design lock and older gift settings is migrated and walked under each engine writer; every issued link answers as before.
+- **Scheduled jobs (F.15):** receipts, image variants, purges, the expiry sweep and the reconciliation each seen once on schedule; the oldest-job alert fired once.
+- **Page weight (A.7):** job `product-gates` green on the release tree.
 
 ## 8. Production go or no-go — OWNER decides
 Go only when every line is true:
@@ -81,6 +85,11 @@ Go only when every line is true:
 - [ ] the flag matrix is applied
 - [ ] the administrator's runbook was read by whoever operates launch day
 - [ ] a rollback owner is named and reachable
+- [ ] no P1 row is open in `audit-register.md`
+- [ ] a backup was restored on staging, and one is taken right before the production migration (F.13)
+- [ ] issued links and hidden-occasion invitations of the staging snapshot still work (F.14)
+- [ ] every scheduled job and the oldest-job alert were seen once on staging (F.15)
+- [ ] job `product-gates` is green on the release tree (A.7)
 
 **Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, and rehearsed in stage 7.
 
@@ -88,3 +97,6 @@ Go only when every line is true:
 **Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; a hidden occasion is absent from every public page.
 **Watch during the first day:** engine health and readiness; job queue depth and the oldest job's age; webhook failures; settlements versus Mayar's paid list (reconciliation); content-security reports; error rate on guest writes.
 **Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.
+**Rollback triggers (any one):** a smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; a hidden occasion appears on a public page.
+**Forward recovery, when the previous release cannot run:** restore the backup of F.13 into a new database and point the previous release at it; payments made in between are found by the reconciliation against Mayar's paid list (M6) and settled once.
+**Evidence that the backend is live:** the release tree's id; the smoke list with times; one real payment with its receipt and its reconciliation line (F.9); `/v1/health/ready` answering 200; a first-day reconciliation with no unexplained difference (F.12). All written into `verification-register.md` at PRODUCTION level.
