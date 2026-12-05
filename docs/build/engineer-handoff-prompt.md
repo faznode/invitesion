@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # engineer-handoff-prompt.md — paste this into a fresh engineer session
 > WHAT: The self-contained prompt for the engineer who implements the masterplan: the audited checkpoint, the entry point, which document wins, the first step by id, confirmed blockers, the owner's decisions, where the design system and the contracts are, verification commands, scope limits and how to resume after a sandbox reset.
-> STATUS: MAINTAINED. Rewritten 2026-12-05 (sixth session). Code baseline: `develop` at `097aa89` (tree `18b53af`). Audited checkpoint: commit `51706b3`, tree `50f4bd7`, on which the backend baseline (step A.5) passed: jobs `app`, `database` and `rust`, one machine, one tree. Later commits change documents only. The first implementation step is **B.11**. Update the "Start state" and "First steps" blocks whenever a step closes.
+> STATUS: MAINTAINED. Rewritten 2026-12-05 (sixth session). Code baseline: `develop` at `097aa89` (tree `18b53af`). Audited checkpoint: commit `51706b3`, tree `50f4bd7`, on which the backend baseline (step A.5) passed: jobs `app`, `database` and `rust`, one machine, one tree. Later commits change documents and one research plan. The first implementation step is **B.11**. Update the "Start state" and "First steps" blocks whenever a step closes.
 > OWNER: Architect; the owner pastes it
 > DEPS: README.md, phases.md, audit-register.md, verification-register.md, contracts.md, design-system.md, decisions.md, open-questions.md, ../../AGENTS.md
 > GREP: handoff, prompt, engineer, start commit, checkpoint, first step, B.11, precedence, resume, sandbox reset, bundle, scope
@@ -17,9 +17,9 @@ You are the engineer for Invitesion: one Next.js application on PostgreSQL with 
 ## 1. Start state
 - Repository `https://github.com/faznode/invitesion`, branch `develop`.
 - **Code baseline:** commit `097aa89e66553bff08d6e8c8b3b92070f451ea59`, tree `18b53af0ea3c67455ce01ef7e456be928fa352f6`. Product code has not changed since.
-- **Audited checkpoint:** commit `51706b3ff78f94560022a4c0c7e2c54b3db964ac`, tree `50f4bd71cb5386e65b0e854d1c14a37802403c06`. Jobs `app`, `database` and `rust` passed on exactly this tree on 2026-12-05 (step A.5; `docs/build/verification-register.md` §2, sixth session). The commits after it change documents only.
+- **Audited checkpoint:** commit `51706b3ff78f94560022a4c0c7e2c54b3db964ac`, tree `50f4bd71cb5386e65b0e854d1c14a37802403c06`. Jobs `app`, `database` and `rust` passed on exactly this tree on 2026-12-05 (step A.5; `docs/build/verification-register.md` §2, sixth session). The commits after it change documents and one research plan.
 - The audit's commits are local and not pushed. Use the newest `develop` that contains `51706b3`. If the owner gives you the bundle `invitesion-develop-2026-12-05-s6.bundle`, apply it first: `git fetch <bundle> develop && git merge --ff-only FETCH_HEAD`.
-- Prove that only documents changed since the checkpoint. This must print nothing: `git diff --stat 51706b3 HEAD -- . ':(exclude)docs' ':(exclude)README.md'`.
+- Prove that nothing a job reads changed since the checkpoint. This must print nothing: `git diff --stat 51706b3 HEAD -- . ':(exclude)docs' ':(exclude)README.md' ':(exclude)tools/research'`. (After the checkpoint the audit changed documents and one research plan, `tools/research/fixture-flows.json`.)
 - Prove that product code equals the baseline. This must print nothing: `git diff --stat 097aa89 HEAD -- app lib components services contracts templates scripts tests proxy.ts next.config.ts package.json pnpm-lock.yaml`. (Outside documents, the audit added only two research plans under `tools/research/` and edited `AGENTS.md`.)
 - Before you change anything, record `git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD 'HEAD^{tree}'` and `git status --short` in a new worklog file under `docs/worklog/` (copy the header of `_TEMPLATE.md`).
 - The checkout lives at the workspace root and the preview serves it. If the workspace does not hold this history, follow section 8 before anything else.

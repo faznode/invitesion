@@ -31,7 +31,10 @@ Finish the brief "Complete the REA research and finalize the build masterplan": 
 5. **Registers updated:** `verification-register.md` (the fifth and sixth sessions, AUD-32 to AUD-36), `phases.md` (A.5 DONE), `docs/build/README.md`, `audit-register.md` §2, `decisions.md` (D-094, D-095).
 6. **Root README:** the design system linked and summarized; what launches.
 
+7. **FX-02 and FX-03 attempted again** on the freshly started preview, with both plans rewritten from the screens' markup (`tools/research/fixture-flows.json`). Both stopped again; each cause is named (`phases.md` A.8; evidence `docs/build/evidence/fixture-flows-2026-12-05-s6.json`). FX-03: the console searches by order reference, and the new order sits on the Stripe rail at US$19.00 because the tracer's browser is English-locale; the console has no action for it (AR-21, step B.8). FX-02: the editor's section control is pressed and nothing changes, on `127.0.0.1` and on `localhost`; cause not established. Two throwaway diagnostic plans were used and not kept; the order reference is redacted in the evidence.
+
 ## Files changed in the sixth session
+- `tools/research/fixture-flows.json` (FX-02 and FX-03 rewritten), `docs/build/evidence/fixture-flows-2026-12-05-s6.json` (new), `docs/build/competitor-workflows.md` §8
 - `docs/build/engineer-handoff-prompt.md` (rewritten)
 - `docs/build/verification-register.md`, `phases.md`, `README.md`, `audit-register.md`, `decisions.md`
 - `docs/build/reference/01-executive-summary.md`, `02-evidence-coverage.md`, `03-market-and-competitors.md`, `04-current-state.md`, `05-feature-matrix-and-gaps.md`, `06-backlog.md`, `07-canonical-flows.md`, `08-template-system-and-harness.md`, `11-pricing-growth-roadmap.md`, `13-appendix.md`

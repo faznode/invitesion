@@ -241,6 +241,10 @@ What the two complete chains establish:
 3. **Every path into creation ends at sign-up or sign-in first** (CW-02, CW-15): the home quick-start, the template page and the pricing page. The wizard that would open before sign-in is off in the preview.
 4. **A signed-in host gets a draft in one request**, and that request carries only a template id: the category is derived on the server, which is where B.11's refusal belongs.
 
+**Second attempt at FX-02 and FX-03 (sixth session, 2026-12-05, 12:21 to 12:23 UTC; `evidence/fixture-flows-2026-12-05-s6.json`).** Neither chain completed; both stops are now explained far enough to act on.
+- **FX-03 (observed).** The reference of the new order is read on the checkout screen and the console is searched by it. The console shows that order on the Stripe rail at US$19.00, pending, with no action: an English-locale browser is quoted dollars and sent to the deferred rail (LK-21), and the console's confirm control exists only for a pending QRIS order. The problem this names: at launch a visitor with an English browser would create an order nobody can settle. The contract it affects: `contracts.md` §7 (one rail at launch). The step that owns it: B.8, and the row is `audit-register.md` AR-21.
+- **FX-02 (observed, cause unverified).** The editor's section control is pressed and the screen does not change, with the preview addressed as `127.0.0.1` and as `localhost`; form posts in the same browser work. Whether the page's client script runs in the tracer's browser on the dev server is not established.
+
 ## 9. Commands
 ```bash
 bash scripts/dev/bootstrap-sandbox.sh tools    # Node 24.22.2, REA 6.8.0, Chrome for Testing (moves to tools/research in step A.6)
