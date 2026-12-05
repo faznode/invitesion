@@ -1,6 +1,6 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # leak-register.md — every known leak (LK-NN), what causes it, and the build phase that closes it
-> WHAT: One register of leaks in five classes: hidden categories showing up in public, personal data exposed, entitlement and money, scope and duplication, repository and evidence. Each row has its evidence, its fix, its phase in `reference/06-backlog.md` and its acceptance check.
+> WHAT: One register of leaks in five classes: excluded categories showing up in public (the sweep and the code still call them hidden; ADR-O22 removed that state on 2026-12-05), personal data exposed, entitlement and money, scope and duplication, repository and evidence. Each row has its evidence, its fix, its phase in `reference/06-backlog.md` and its acceptance check.
 > STATUS: OPEN register, written 2026-12-05 (masterplan v2). Class A was measured on the running application with `invitation-research/_tools/safety/discovery-leak-sweep.ts` (175 public pages in each language); classes B to E are carried from `reference/backend-audit-2026-12-04.md` and re-read against code. 29 rows: 4 closed in this session (LK-40 in the research tooling; LK-08, LK-34 and LK-35 in documents) and 25 open, 16 of them P1. No leak in the product itself is fixed yet: the owner asked for leaks to be recorded now and resolved during the rebuild.
 > OWNER: Architect role; the product owner decides the rows marked OWNER
 > DEPS: reference/06-backlog.md, reference/08-template-system-and-harness.md, reference/10-data-privacy-security-payments.md, decisions.md, reference/backend-audit-2026-12-04.md, invitation-research/_tools/safety/discovery-leak-sweep.ts, invitation-research/raw/invitesion/discovery-leak-sweep-2026-12-05.json, invitation-research/00-setup/privacy-hygiene.md
@@ -15,8 +15,10 @@
 - **Phase** names the step of the one build sequence (`reference/06-backlog.md`) that closes the row. A row closes only when its acceptance check passes.
 - Ids are stable. `BA-NNN`, `B-NNN`, `QA-NNN` and `W2.2` are the older ids of the same finding and stay valid.
 
-## 2. Class A — hidden categories that still show up
-The owner's rule (ADR-O15): `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` stay out of public discovery; their stored templates, issued invitations and direct links keep working; their pages stay out of indexing.
+## 2. Class A — excluded categories that still show up (measured as "hidden" on 2026-12-05)
+**The owner's rule since 2026-12-05 (ADR-O22):** there are no hidden categories. `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` are excluded: not listed, not reachable by a direct address, not creatable. A real published invitation keeps its guest link for its active period (ADR-O24).
+
+**How to read the measurement below.** It was taken under the earlier wording (ADR-O15: out of discovery, direct links working, pages out of indexing). Its fourth line, "the 15 hidden pages answer 200 and send `noindex`", was the expected result then and is an open defect now (`audit-register.md` AR-39, step B.12). The word "hidden" below is what the sweep and the code call the set today (`HIDDEN_CATEGORIES`, renamed by step B.11). Two leaks the sweep does not measure were recorded in the fifth session: creation through a direct template address (AR-04, step B.11), and an excluded category's word in the editor of five active categories (AR-38, step E.3).
 
 **Measured 2026-12-05** (evidence P-INV-011; fixture mode, fictional data; both languages served and confirmed from each page's `lang`):
 | Check | Result |

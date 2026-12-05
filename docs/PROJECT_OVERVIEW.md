@@ -8,7 +8,7 @@
 > UPDATED: 2026-07-16
 
 ## Konsep
-SaaS undangan digital Indonesia (wedding/birthday/corporate/aqiqah) + AI agent. **One-time payment, BUKAN subscription.** Customer beli → dapat undangan + akses panel self-service.
+SaaS undangan digital Indonesia (wedding/birthday/corporate/aqiqah) + AI agent. *(Catatan 2026-12-05: daftar awal ini digantikan keputusan owner ADR-O22. Tidak ada kategori tersembunyi; `aqiqah` termasuk kategori yang dikecualikan. Daftar peluncuran berisi 23 kategori aktif dan catatan selisihnya ada di `docs/build/decisions.md` §7.)* **One-time payment, BUKAN subscription.** Customer beli → dapat undangan + akses panel self-service.
 
 ## 3 PANEL TERPISAH (jangan disatuin)
 | Panel | URL | User | Auth |
@@ -29,7 +29,7 @@ SaaS undangan digital Indonesia (wedding/birthday/corporate/aqiqah) + AI agent. 
 2. **Revisi 3x** via AI Agent WhatsApp. Data pasar: 3x kompetitif (einvite 1x–3x; cuma Invisimple unlimited). "3x + instant AI 24/7" > admin manual.
 3. **Guest URL: slug nama polos** `/i/wedding-andi/budi-santoso`. Auto-append angka kalau bentrok (`budi-santoso-2`). Scope tamu = orang terdekat, risiko share/tebak kecil. Token TIDAK dipakai.
 4. **Slug unik per-undangan**, bukan global. `/wedding-andi/budi` & `/wedding-sari/budi` tidak bentrok.
-5. **Masa aktif 12 bulan.** Setelah expired → undangan **READ-ONLY** (tamu masih bisa lihat, RSVP/guestbook nutup, data tamu disimpan). Bukan mati total. Hook upsell "perpanjang".
+5. **Masa aktif 12 bulan.** Setelah expired → undangan **READ-ONLY** (tamu masih bisa lihat, RSVP/guestbook nutup, data tamu disimpan). Bukan mati total. Hook upsell "perpanjang". *(2026-12-05: dikonfirmasi owner sebagai ADR-O24. Yang berlaku di kode: 12 bulan kalender sejak terbit pertama, tidak pernah diperpanjang atau dijeda; kontraknya di `docs/build/contracts.md` §11. "Perpanjang" belum ada aturannya maupun kodenya: Q-O22 di `docs/build/open-questions.md`.)*
 6. **WA channel: Fonnte** (unofficial lokal, murah Rp0–25rb/bln). Wajib abstraksi `WhatsAppProvider` biar bisa migrasi ke official pas volume gede.
 7. **MVP cuma 2 AI agent: Design + Revisi.** Sales/Promo/After-Sales/Analytics = fase lanjut. Jangan diborong di awal.
 8. **Template config-driven:** 1 renderer + N config JSON. BUKAN komponen custom per-template. Ini yang bikin AI revisi feasible + rollback gampang.

@@ -14,7 +14,7 @@ CUSTOMER yang milih template/vibe/warna. Sistem cuma nyajiin katalog + filter je
 **JANGAN pakai search/semantic/embedding.** Cukup **grid galeri + filter tag (chip/swatch)**. Katalog sekecil ini di-scan mata; filter fungsinya nyempitin, bukan nyari. Skip embedding sampai >500 item + query natural-language.
 
 ## 3-4 dimensi filter
-> **Enum `occasion` = SATU sumber kebenaran (fix S3):** `wedding | birthday | aqiqah | tasyakuran | khitanan | corporate`. HARUS identik dengan jenis acara di design-agent.md schema. Tiap occasion di katalog WAJIB punya schema acara. (aqiqah & tasyakuran dipisah; khitanan pakai schema mirip aqiqah.)
+> **Enum `occasion` = SATU sumber kebenaran (fix S3):** `wedding | birthday | aqiqah | tasyakuran | khitanan | corporate`. HARUS identik dengan jenis acara di design-agent.md schema. Tiap occasion di katalog WAJIB punya schema acara. (aqiqah & tasyakuran dipisah; khitanan pakai schema mirip aqiqah.) *(Catatan 2026-12-05, ADR-O22: enum ini sekarang profil formulir internal, bukan daftar jenis acara. Daftar peluncuran = 23 kategori aktif; `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` dan `syukuran` dikecualikan dan tidak bisa dibuat. Lihat `docs/build/decisions.md` §7 dan `docs/build/contracts.md` §9.)*
 
 | Dimensi | Peran | UI |
 |---|---|---|
@@ -74,6 +74,7 @@ Aturan skala kecil: opsi filter langsung terlihat (jangan disembunyiin); multi-s
 - **Rollback:** `FLAG_GUEST_LANGUAGE=off` renders every page Indonesian and hides the editor's choice; the stored preference is neither read nor removed.
 
 ## Discovery groups, hidden categories and shareable filters (ui-rebuild, 2026-12-01)
+- **Owner decision, 2026-12-05 (ADR-O22): there are no hidden categories.** The four are excluded: a direct template link no longer creates an invitation (build step B.11) and their pages stop answering (build step B.12). The bullets below describe the code as it stands until those steps land. Contract: `docs/build/contracts.md` §9.
 - **One rule:** `lib/catalog/discovery.ts` decides what public discovery may list. `HIDDEN_CATEGORIES` (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, and `syukuran` since 2026-12-02) are left out of the catalog, its counts, its curated picks, the category worlds, the menus and the homepage. Hidden is not deleted: the templates stay in the registry, `/templates/<slug>` still answers 200 (with `noindex` since 2026-12-02) and invitations created from them are untouched.
 - **Event-type pages (2026-12-02):** `EVENT_TYPE_CATEGORY` in `app/marketing-registry.ts` names the category each event-type page describes. `discoverableMarketingPages('event-types')` drops the hidden ones from the `/event-types` index, and `marketingPageMetadata` asks search engines not to list them; their URLs keep resolving for shared links. There is no sitemap route; if one is added it must read `discoverableTemplates` and `discoverableMarketingPages`.
 - **Six groups, in this order:** All, Weddings, Birthdays, Family & Private Events, Business & Organizations, Community & Entertainment. Every discoverable category sits in exactly one group; `All` shows each eligible template once.

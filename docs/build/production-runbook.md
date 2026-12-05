@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 Clean setup | A | CODE | yes, 2026-12-05 |
 | 2 Fixture and database verification | A | FIXTURE | partly, on tree `18b53af`: clean install, job `database`, job `rust` unfiltered, 22 of 22 steps (`verification-register.md` §2); job `product-gates` is red on its page-weight checks (step A.7) |
-| 3 Occasion registry and leak fixes | B | FIXTURE | no |
+| 3 Category enforcement, occasion registry and leak fixes | B | FIXTURE | no |
 | 4 Staged engine rollout | C | STAGING | no |
 | 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
 | 6 Niche profiles and frontend contracts | E | FIXTURE | no |
@@ -40,8 +40,8 @@ git rev-parse 'HEAD^{tree}'                         # record it beside the resul
 ```
 **Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
 
-## 3. Occasion registry and leak fixes (Phase B)
-Build B.6 first, then B.1 to B.11 in the order `phases.md` gives. Before leaving the stage: the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no hidden, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
+## 3. Category enforcement, occasion registry and leak fixes (Phase B)
+Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gives (D-093). Before leaving the stage: a creation for each of the four excluded categories is refused through both writers and none of their pages answers (ADR-O22); the active period's vectors pass in both suites (B.13); the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no excluded, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
 
 ## 4. Staged engine rollout by domain (Phase C) — OWNER: where it runs (Q-O15), the order (Q-O17)
 | Order | Action | Check before moving on | Back out |
@@ -61,7 +61,7 @@ Build B.6 first, then B.1 to B.11 in the order `phases.md` gives. Before leaving
 Undocumented provider behaviour is verified here, in the sandbox, never assumed from the public pages.
 
 ## 6. Niche profiles and frontend contracts (Phase E)
-Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and needs nothing from this stage except the registry's fields.
+Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and §10 and against `design-system.md`, and needs nothing from this stage except the registry's fields. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
 
 ## 7. Staging acceptance (Phase F.1 to F.8) — OWNER: real accounts, legal texts
 - **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).
@@ -70,7 +70,7 @@ Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend 
 - **Rehearsals:** the migration on a copy of the target database; each alert fired once in a drill.
 - **Legal texts** present for every feature that needs one, or that feature off.
 - **Backup and restore (F.13):** a backup of staging restored into an empty database, the smoke list run on it, both durations written down. No step of this guide had one before 2026-12-05.
-- **Existing data (F.14):** a snapshot with invitations of each hidden occasion, issued links, versions saved before the design lock and older gift settings is migrated and walked under each engine writer; every issued link answers as before.
+- **Existing data and the active period (F.14):** a snapshot with published invitations (one a day before its last active day, one past it), a stored invitation of an excluded category if staging has one, versions saved before the design lock and older gift settings is migrated and walked under each engine writer; every issued link answers as before, and the invitation past its last active day is read-only for guests (`contracts.md` §11).
 - **Scheduled jobs (F.15):** receipts, image variants, purges, the expiry sweep and the reconciliation each seen once on schedule; the oldest-job alert fired once.
 - **Page weight (A.7):** job `product-gates` green on the release tree.
 
@@ -87,16 +87,17 @@ Go only when every line is true:
 - [ ] a rollback owner is named and reachable
 - [ ] no P1 row is open in `audit-register.md`
 - [ ] a backup was restored on staging, and one is taken right before the production migration (F.13)
-- [ ] issued links and hidden-occasion invitations of the staging snapshot still work (F.14)
+- [ ] issued links of the staging snapshot still work, an invitation past its last active day is read-only for guests, and a stored invitation of an excluded category still opens (F.14)
+- [ ] a creation request for each excluded category is refused by the production writer, and none of their pages answers (B.11, B.12)
 - [ ] every scheduled job and the oldest-job alert were seen once on staging (F.15)
 - [ ] job `product-gates` is green on the release tree (A.7)
 
 **Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, and rehearsed in stage 7.
 
 ## 9. Smoke checks, monitoring, rollback
-**Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; a hidden occasion is absent from every public page.
+**Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; an excluded category is absent from every public page, and a creation request for one is refused.
 **Watch during the first day:** engine health and readiness; job queue depth and the oldest job's age; webhook failures; settlements versus Mayar's paid list (reconciliation); content-security reports; error rate on guest writes.
 **Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.
-**Rollback triggers (any one):** a smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; a hidden occasion appears on a public page.
+**Rollback triggers (any one):** a smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; an excluded category appears on a public page or can be created.
 **Forward recovery, when the previous release cannot run:** restore the backup of F.13 into a new database and point the previous release at it; payments made in between are found by the reconciliation against Mayar's paid list (M6) and settled once.
 **Evidence that the backend is live:** the release tree's id; the smoke list with times; one real payment with its receipt and its reconciliation line (F.9); `/v1/health/ready` answering 200; a first-day reconciliation with no unexplained difference (F.12). All written into `verification-register.md` at PRODUCTION level.

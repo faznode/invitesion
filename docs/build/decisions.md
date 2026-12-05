@@ -1,10 +1,10 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # decisions.md — every decision in force, on one page
 > WHAT: The register of decisions: the owner's (ADR-O…), the architecture's (ADR-A…, ADR-F1), the research exception (ADR-W1) and the working decisions (D-NNN) that the plan still relies on. One line each: what was decided, whether it is in force, what replaced it.
-> STATUS: v2, 2026-12-05. Four owner decisions added from the owner's message of 2026-12-05 (ADR-O18 to ADR-O21); eight working decisions added (D-076 to D-083), four of them PROPOSED (D-080 to D-083) and waiting for the owner's answers. The full records (context, alternatives, evidence, revisit triggers) of everything up to 2026-12-04 are unchanged in `invitation-research/09-masterplan/_archive/v1-2026-12-04/12-decision-log.md`.
+> STATUS: v2, 2026-12-05. Four owner decisions added from the owner's message of 2026-12-05 (ADR-O18 to ADR-O21); eight working decisions added (D-076 to D-083), four of them PROPOSED (D-080 to D-083) and waiting for the owner's answers. Fifth session of 2026-12-05: three owner decisions added (ADR-O22 to ADR-O24: no hidden categories, the mocks, the active period), ADR-O15 and ADR-O18 reworded by ADR-O22, four working decisions added (D-090 to D-093), and §7 records the launch category list with the discrepancy between the older documents. The full records (context, alternatives, evidence, revisit triggers) of everything up to 2026-12-04 are unchanged in `invitation-research/09-masterplan/_archive/v1-2026-12-04/12-decision-log.md`.
 > OWNER: Architect role; the product owner for every ADR-O row
 > DEPS: invitation-research/09-masterplan/_archive/v1-2026-12-04/12-decision-log.md, invitation-research/_progress.md, open-questions.md, reference/06-backlog.md, leak-register.md
-> GREP: decision, ADR, ADR-O18, ADR-O19, ADR-O20, ADR-O21, ADR-A2, in force, superseded, proposed, D-080, D-081
+> GREP: decision, ADR, ADR-O18, ADR-O19, ADR-O20, ADR-O21, ADR-O22, ADR-O23, ADR-O24, ADR-A2, in force, superseded, proposed, D-080, D-081, excluded, launch list, active period, mocks
 > UPDATED: 2026-12-05
 > CARRIED 2026-12-05 from `invitation-research/09-masterplan/12-decision-log.md`, which is frozen. **This copy is the maintained one.** A path that starts with `invitation-research/` points into the research archive; the owner may remove that folder, and such a path is then history, not a dependency.
 
@@ -31,13 +31,18 @@
 | ADR-O12 | The profile and review requirements are qualified by availability | Closed (research status) |
 | ADR-O13 | Release checks run in the agent sandbox; no workflow files in the repository | In force |
 | ADR-O14 | Mayar is the provider for launch QRIS; other gateways wait | In force |
-| ADR-O15 | `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` stay out of public discovery; stored records, issued invitations and direct links keep working; hidden pages stay out of indexing. RSVP is a feature, not an occasion | In force; open leaks in `leak-register.md` §2 |
+| ADR-O15 | `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` stay out of public discovery; stored records, issued invitations and direct links keep working; hidden pages stay out of indexing. RSVP is a feature, not an occasion | **Reworded by ADR-O22 (2026-12-05).** The four stay excluded, and "hidden but still usable" no longer exists: no direct link creates a new invitation and no page of theirs answers. Still in force from this row: stored records are never deleted or rewritten, and RSVP is a feature, not an occasion. Open leaks: `leak-register.md` §2 |
 | ADR-O16 | The owner builds the frontend design and the final themes separately. Hosts edit content; a template's design is locked | In force; gap LK-20 |
 | ADR-O17 | The religious-text corpus folder is out of the active tree; an unavailable quote is omitted, never replaced | In force |
-| **ADR-O18** | **Invitesion serves every invitation niche its competitors serve, except the four categories of ADR-O15.** The product is one platform for many occasions, not a wedding product with extras (owner, 2026-12-05) | In force. Built by `reference/08-template-system-and-harness.md` (the occasion registry) and Phase E |
+| **ADR-O18** | **Invitesion serves every invitation niche its competitors serve, except the four categories of ADR-O15.** The product is one platform for many occasions, not a wedding product with extras (owner, 2026-12-05) | In force; the four are excluded categories in the sense of ADR-O22. Built by `reference/08-template-system-and-harness.md` (the occasion registry) and Phase E |
 | **ADR-O19** | **Rust remains the foundation of the backend engine, and the system is built to scale** (owner, 2026-12-05). This confirms ADR-A2 and removes "the Rust rollouts do not block launch" from the plan | In force. Built by `reference/09-backend-and-frontend-architecture.md` and Phase C |
 | **ADR-O20** | **One masterplan, rebuilt from an audit and from competitor research; leaks are recorded and resolved during the rebuild; no feature exists twice** (owner, 2026-12-05) | In force. This folder; `leak-register.md`; `reference/05-feature-matrix-and-gaps.md` §3 |
 | **ADR-O21** | **The project lives at the root of the workspace, and the owner pushes it to GitHub by hand.** No agent pushes, force-pushes, rebases or rewrites history (owner, 2026-12-05; the last part restates `AGENTS.md`) | In force. Done 2026-12-05 (D-076) |
+| **ADR-O22** | **There are no hidden categories.** A category is **active** (on the launch list: listed, promoted, creatable) or **excluded** (not part of the product for anything new). `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` are excluded. A direct template link cannot be used to create a new invitation for an excluded category. RSVP remains a product feature (owner, 2026-12-05, fifth session). The launch list: §7 | In force. Closes Q-O21 and the question of AR-04. Built by steps B.11 (creation), B.12 (pages), B.3 (theme choice) and B.1 (registry); contract: `contracts.md` §9 |
+| **ADR-O23** | **The current invitations, template designs and invitation-site examples are mocks.** The owner may remove or replace them and creates the final designs separately; removal is the owner's (owner, 2026-12-05) | In force. Inventory, dependencies and the order that breaks nothing: `contracts.md` §10; the plug-in points: `design-system.md` §12 |
+| **ADR-O24** | **A real published invitation stays accessible by its link during its active period of up to 12 months** (owner, 2026-12-05). It restates locked decision 5 of `docs/PROJECT_OVERVIEW.md` | In force. What starts the period and what guests and hosts see at its end is verified in code: `contracts.md` §11. Pinned by step B.13. The renewal and timing rules that are not decided: Q-O22 |
+
+**Reconfirmed by the owner on 2026-12-05 (fifth session), unchanged:** ADR-O19 (Rust is the foundation; the writer cutover of Phase C), ADR-O14 (Mayar QRIS is the launch rail; the settlement rules of D-074 and Phase D), and the staging requirements of Phase F.
 
 ## 3. Architecture decisions
 | ID | Decision | State |
@@ -81,6 +86,10 @@ Grouped by subject; each id has its full text in `invitation-research/_progress.
 | D-087 | Phase A's gate has two tracks. The backend track starts when jobs `app`, `database` and `rust` pass on one tree (step A.5). The page-weight budgets of job `product-gates` are the frontend track's release gate (step A.7): they must pass before the go decision (F.10), they hold no backend step, and no budget is relaxed. Reason: the three failing checks come from the marketing site's shell and a preloaded font, which are the owner's frontend (Q-O19), and the owner asked that independent backend work keep moving (brief of the fourth session) | Phase A; `acceptance-gates.md` §3 |
 | D-088 | `audit-register.md` is the one current list of findings. A finding gets an `AR-` id there with its older ids as aliases; the leak register keeps the measured sweep, the verification register keeps what ran on which tree. A step that closes a finding names its `AR-` row | every phase |
 | D-089 | Where a command may not run longer than ten minutes, job `rust` is recorded as two filtered halves that together cover every step; each is reported as `PARTIAL` and both are named. Step A.5 still asks for one unfiltered run on one tree | Phase A |
+| D-090 | **The reading of ADR-O22 for pages** (the Architect's; the owner can overrule it in one line). An excluded category has no public page: its template pages and event-type pages answer the not-found state instead of 200 with `noindex`, and leave the static parameters, the sitemap and the workspace's theme list. A published invitation of an excluded category is not such a page: it keeps answering on its guest link for its active period (ADR-O24) | Step B.12 |
+| D-091 | **Category enforcement keys on the category, never on the internal event type.** Five active categories (`anniversary`, `baby-shower`, `graduation`, `gender-reveal`, `community-event`) use the `tasyakuran` form, so a rule on the event type would refuse them. A creation without a template is allowed only for an event type that an active category resolves to (`wedding`, `birthday`, `tasyakuran`, `corporate`); `aqiqah` and `khitanan` are refused. The refusal lives in the shared creation rule and its vectors, so both writers run it; entry points refuse earlier, before any row is written | Step B.11; `contracts.md` §9 |
+| D-092 | **Mocks are replaced by contract, not by search and replace** (ADR-O23). Fixtures keep their ids and addresses; a final template enters through its manifest and the registry; a mock entry leaves only after no test, vector, seed or job names it | `contracts.md` §10; with the owner's design work |
+| D-093 | **The first implementation steps, in the owner's order of 2026-12-05:** A.5 (the baseline, no code), then B.11 and B.12 (category enforcement), then B.6 (the design lock in the shared write path). B.6 was first only while B.11 waited for Q-O21. Both must close before C4 and neither depends on the other | `phases.md` |
 
 ## 6. Superseded statements, so nobody follows them
 - "Launch stays on the Next.js writers; the Rust rollouts do not block launch" (2026-12-04) → ADR-O19, D-081.
@@ -88,3 +97,38 @@ Grouped by subject; each id has its full text in `invitation-research/_progress.
 - The 90-day sprint plan, the upgrade order U1–U7, the launch sequence L1–L6 and the supervisor's waves as work lists → the one sequence in `reference/06-backlog.md`, which maps each of them.
 - "Islamic family events are the next niche win" (research, November) → ADR-O15.
 - "Redis with BullMQ" and an unofficial WhatsApp gateway as planned stack → the PostgreSQL job table with the Rust runner (ADR-A2); WhatsApp sending is the owner's Q-O18.
+- "Hidden occasions stay out of discovery while their direct links keep working", and "a new draft from a hidden template: change nothing" (ADR-O15 as worded until 2026-12-05; the default of Q-O21) → ADR-O22: a category is active or excluded; an excluded one is neither reachable nor creatable. What survives is the guest link of a real published invitation, for its active period (ADR-O24).
+- "B.6 is the first implementation step" (fourth session) → D-093: B.11 and B.12 come first, then B.6.
+- "Hidden" as a category state, anywhere in this folder → "excluded". The leak register keeps the word only where it reports what the sweep measured on 2026-12-05.
+
+## 7. The launch category list (ADR-O22), and the discrepancy on record
+The owner's instruction of 2026-12-05: the launch category list approved at the start of the project is authoritative; the four stay excluded; where the documents disagree, record the exact discrepancy and follow the owner's confirmed decisions.
+
+**What the documents say (read 2026-12-05):**
+| Source | From | List |
+|---|---|---|
+| `docs/PROJECT_OVERVIEW.md`, line 11 | the project's start (July) | "wedding / birthday / corporate / aqiqah" |
+| `docs/systems/template-catalog.md`, line 17 | the project's start (July) | the `occasion` enum, called the one source of truth: `wedding`, `birthday`, `aqiqah`, `tasyakuran`, `khitanan`, `corporate` |
+| `AGENTS.md`, scope paragraph | 2026-12-05 | every kind of event (weddings, birthdays, family, business, community) except the four |
+| Code: `lib/invitation/templates.ts`, `lib/catalog/discovery.ts` | tree `18b53af` | 27 catalog categories in five groups, four of them in `HIDDEN_CATEGORIES`; six internal event types |
+
+**The discrepancy, exactly.** Both start-of-project lists include `aqiqah`; the enum also includes `khitanan` and `tasyakuran`. The owner's later, confirmed decisions exclude `aqiqah-khitanan` and `syukuran` (ADR-O15; in code since 2026-12-01, `syukuran` since 2026-12-02; restated on 2026-12-05 as ADR-O22). The two cannot both be the launch list.
+
+**Resolution.** The owner's confirmed decisions win, and of two owner decisions the later wins (§1):
+1. The launch list is the 23 active categories below, inside the five groups of the product's scope.
+2. The four excluded categories are not on it.
+3. The six-value enum is no longer a list of occasions. It survives in code as the internal form profile (`eventType`): `tasyakuran` is the form of five active categories; `wedding`, `birthday` and `corporate` serve the rest; `aqiqah` is reached only by the excluded `aqiqah-khitanan`, and `khitanan` by no category at all. The last two stay in the enum only so that stored records still resolve (D-091).
+4. If the list the owner approved at the start names a category that is missing from the 23, or does not include one of them, that difference is Q-O23. Nothing waits for it.
+
+| Group | Active categories (templates today; every one is a mock, ADR-O23) |
+|---|---|
+| Weddings | `wedding` (15), `anniversary` (4), `bridal-shower` (2) |
+| Birthdays | `birthday` (6) |
+| Family and private | `baby-shower` (3), `gender-reveal` (1), `graduation` (2) |
+| Business and organisations | `corporate` (3), `product-launch` (2), `conference` (1), `tradeshow` (1), `sales-kickoff` (1), `workshop` (1), `networking` (1), `team-building` (1), `investor-meeting` (1), `client-vip` (1), `employee-appreciation` (1), `retirement` (1) |
+| Community and shows | `community-event` (1), `shows` (1), `reunion` (2), `gala` (1) |
+| **Excluded** | `aqiqah-khitanan` (3), `syukuran` (3), `holiday-gathering` (4), `tahlilan` (1) |
+
+Counted from the tree on 2026-12-05 (`CATALOG_GROUPS` and the template registry): 23 active categories with 53 templates; 4 excluded with 11. Three editorial cases stay with the owner under Q-O16: a company holiday party, the ordinary word "syukuran" in copy, and the page for religious organisations.
+
+**A consequence found in the preview on 2026-12-05 (observed, `audit-register.md` AR-38):** because five active categories borrow the `tasyakuran` form, the editor of an anniversary invitation names its sections "Tuan rumah & syukuran" and "Rangkaian syukuran". The excluded occasion's word reaches the host of an active category. Step E.3 (a form per profile) removes it; Q-O16 (b) decides the word itself.

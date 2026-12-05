@@ -5,12 +5,12 @@
 > OWNER: Architect
 > DEPS: AGENT_WORKFLOW.md, docs/INDEX.md, docs/build/README.md
 > GREP: router, agents, roles, rules, workflow, stack, git, skills, research, harness
-> UPDATED: 2026-12-05 (panduan build pindah ke docs/build/; invitation-research/ dibekukan; router riset menunjuk ke docs/build/competitor-workflows.md dan tools/research/)
+> UPDATED: 2026-12-05 (sesi kelima: keputusan owner ADR-O22 sampai ADR-O24, tidak ada kategori tersembunyi; baris router design system ditambahkan. Sebelumnya: panduan build pindah ke docs/build/; invitation-research/ dibekukan; router riset menunjuk ke docs/build/competitor-workflows.md dan tools/research/)
 
 ## Apa ini
 Platform SaaS undangan digital Indonesia untuk semua jenis acara (pernikahan, ulang tahun, acara keluarga, bisnis, komunitas) + AI agent ecosystem. One-time payment, bukan subscription. Detail keputusan: `docs/PROJECT_OVERVIEW.md`.
 
-**Cakupan niche (keputusan owner, 2026-12-05):** semua niche yang dilayani kompetitor, **kecuali empat kategori tersembunyi** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`): tidak tampil di penemuan publik, tidak dipromosikan, tidak dikembangkan; undangan tersimpan dan tautan langsungnya tetap berfungsi. Model niche: `docs/build/reference/08-template-system-and-harness.md`. Kebocoran yang diketahui: `docs/build/leak-register.md`.
+**Cakupan niche (keputusan owner, 2026-12-05):** semua niche yang dilayani kompetitor, pada daftar peluncuran berisi 23 kategori aktif. **Tidak ada kategori tersembunyi (diperbarui owner pada sesi kelima, 2026-12-05):** empat kategori **dikecualikan** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`): tidak tampil, tidak dipromosikan, tidak dikembangkan, dan tautan template langsung **tidak bisa** dipakai membuat undangan baru untuk kategori itu. RSVP tetap fitur produk. Undangan nyata yang sudah terbit tetap bisa dibuka lewat tautannya selama masa aktifnya (paling lama 12 bulan). Undangan, desain template dan contoh situs yang ada sekarang adalah mock; desain final dibuat owner secara terpisah. Keputusan dan daftar peluncuran: `docs/build/decisions.md` (ADR-O22 sampai ADR-O24, §7); kontrak: `docs/build/contracts.md` §9 sampai §11. Model niche: `docs/build/reference/08-template-system-and-harness.md`. Kebocoran yang diketahui: `docs/build/leak-register.md`.
 
 **JANGAN mulai kerja sebelum baca doc yang relevan lewat tabel router di bawah.**
 
@@ -38,6 +38,8 @@ Alur baku ada di `AGENT_WORKFLOW.md`. Koordinasi lintas-agent lewat Kanban board
 | Guest / slug / RSVP / import | `docs/systems/guest-management.md` |
 | Skema database | `docs/DATABASE_SCHEMA.md` |
 | Arsitektur panel/template | `docs/PROJECT_OVERVIEW.md` |
+| Design system: token, tipografi, wordmark, komponen, pola tiap layar, state | `docs/build/design-system.md` |
+| Kategori aktif / dikecualikan, kontrak template dan mock, masa aktif 12 bulan | `docs/build/contracts.md` §9 sampai §11 |
 | Review kode | `docs/review/review-personas.md` |
 | **Urutan build, keputusan, gate, runbook (mulai di sini)** | `docs/build/README.md` |
 | Index semua doc | `docs/INDEX.md` |

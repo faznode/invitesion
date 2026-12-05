@@ -1,10 +1,10 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # contracts.md — the integration contracts builders can rely on
 > WHAT: How Next.js, the Rust engine and PostgreSQL work together; which side writes each fact; the engine's HTTP contract; the contract the owner's separate frontend and theme work builds against; the payment and guest-state contracts.
-> STATUS: MAINTAINED. Sections 1–4 and 6 describe code that exists and was read on 2026-12-05 (tree `70bddf6`; product code is byte-identical on the audited head, tree `18b53af`). Sections 5, 7 and 8 mix what exists with what is PROPOSED; every proposed line says so.
+> STATUS: MAINTAINED. Sections 1–4 and 6 describe code that exists and was read on 2026-12-05 (tree `70bddf6`; product code is byte-identical on the audited head, tree `18b53af`). Sections 5, 7 and 8 mix what exists with what is PROPOSED; every proposed line says so. Sections 9 to 11 were added on 2026-12-05 (fifth session) from the owner's decisions ADR-O22 to ADR-O24: the category contract, the template contract with the inventory of mocks, and the active period, each read from the code of the same tree.
 > OWNER: Architect
 > DEPS: phases.md, decisions.md, reference/09-backend-and-frontend-architecture.md, reference/08-template-system-and-harness.md, reference/10-data-privacy-security-payments.md, ../systems/payment.md
-> GREP: contract, writer map, BACKEND_, engine, service signature, design lock, DESIGN_LOCKED, theme contract, Mayar, guest state, vectors
+> GREP: contract, writer map, BACKEND_, engine, service signature, design lock, DESIGN_LOCKED, theme contract, Mayar, guest state, vectors, category contract, excluded, category-excluded, template manifest, slots, preview, mocks, active period, expires_at, read-only
 
 ## 1. Who does what
 | Layer | Role | Never does |
@@ -70,10 +70,10 @@ Frozen for that work; a change needs a note here first.
 2. **Three refusals a client must handle:** `422 DESIGN_LOCKED` (a locked path was changed), `409` with the current version (a stale save), `403 THEME_NOT_ENTITLED` (a theme outside the paid tier).
    *Known gap (LK-20, step B.6):* the refusal lives in the editor's route; the shared write path silently keeps the stored design instead of refusing. Both behaviours protect the design; only one tells the client.
 3. **A template ships a manifest** that validates against the harness schema, declares every asset with a license, and passes every gate (`pnpm harness`, `tools/template-harness/`).
-4. **Discovery goes through one list.** Today `lib/catalog/discovery.ts` (`HIDDEN_CATEGORIES`); after step B.1 the occasion registry. A theme never lists itself.
+4. **Discovery goes through one list.** Today `lib/catalog/discovery.ts` (`HIDDEN_CATEGORIES`, renamed `EXCLUDED_CATEGORIES` by step B.11); after step B.1 the occasion registry. A theme never lists itself. The whole category contract is §9.
 5. **A theme may style a module; it may not add one.** The module table per profile is in `reference/08-template-system-and-harness.md` §4.
 6. **Religious quotations:** an unavailable or unapproved quotation is omitted, never replaced (`lib/invitation/religious-text.ts`, ADR-O17).
-7. **Hidden occasions** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`) receive no new theme, page or theme choice. Issued links and stored records keep rendering. Whether a new draft may start from a hidden template's direct address is open: today both writers accept it (Q-O21, step B.11).
+7. **Excluded categories** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`) do not exist for anything new: no theme, no page, no theme choice and no new invitation, through any address (ADR-O22, which closed Q-O21; §9). There is no "hidden" state. A real published invitation keeps answering on its guest link for its active period (§11). Today both writers still accept a creation for an excluded category; step B.11 closes that.
 8. **Every route pays for what the root imports.** Whatever `app/layout.tsx`, `app/not-found.tsx` and `app/global-error.tsx` import is sent with every page, the guest page included: their stylesheets and scripts are linked on every route, and the not-found screen's markup is serialized into every document. The guest page's budgets are fixed in `tools/template-harness/policy.ts` (shell 640 KiB, a family's design 80 KiB, a page 720 KiB decoded and 320 KiB as served) and are not relaxed for a design. So the three root files import nothing from `components/site/`, `components/worlds/` or the dashboards, and a font is preloaded only on the routes that draw it.
    *Known breach (AUD-26, step A.7, Q-O19):* today `app/not-found.tsx` renders the site's shell, which costs every guest page 192.7 KiB of styles, 59.9 KiB of scripts and about 14 KiB of markup, and the root layout preloads the site's display font (26.6 KiB) on guest pages that never draw it. Measured on tree `4ca3ac8`; the remedy was measured in a scratch copy (`verification-register.md` §2).
 
@@ -118,3 +118,109 @@ One record per guest that every module reads, as **one reply status and one time
 | thanked | `thanked_at` (planned, C6) | the post-event module | the post-event list |
 
 Rules: a fact is written once by its domain's writer with an outbox event named after it; the stage a screen shows is derived from the facts and never stored, because the facts are independent (a guest can arrive without having answered); there is no "delivered" fact while invitations are sent from the host's own WhatsApp. The earlier linear list (`invited → delivered → opened → answered → reminded → arrived → thanked`) is replaced by this table (CW-08). Evidence: `competitor-workflows.md` §5 and §7; our own chain in §8; model: `reference/07-canonical-flows.md` §3. Built in step C6.
+
+## 9. The category contract (ADR-O22)
+**Two states, nothing between.** A category is **active** or **excluded**. Excluded: `aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`. The launch list of 23 active categories, and the discrepancy between the older documents, are in `decisions.md` §7.
+
+| Surface | Active category | Excluded category | Today → the step that closes it |
+|---|---|---|---|
+| Catalog list, counts, group pages, menus, home | listed | absent | holds (`lib/catalog/discovery.ts`; the sweep found 0 in lists, `leak-register.md` §2) |
+| Template page `/templates/<slug>`; event-type page | 200 | not found | 200 with `noindex` today → **B.12** |
+| Sitemap and `robots.txt` | listed | absent | neither file exists → B.5 |
+| The wizard `/buat/<slug>` and its actions | opens | not found; no trial state is written | opens today → **B.11** |
+| `/dashboard/templates`, `/dashboard/templates/use?template=<slug>`, the `useTemplate` action | creates a draft | refused with `error=category`; no row is written | creates today → **B.11** |
+| The template lookup used for creation | returns the template | returns nothing, **before** `getTemplateRowBySlug` would upsert a row | upserts today → **B.11** |
+| The shared creation rule (`creationDecision`; the engine's `creation_decision`) behind the one entry `createDraftInvitation`, and both writers (`createDraftNext`; `POST /v1/invitations`) | `{ kind: 'write' }` | `{ kind: 'creation', issues: [{ path: 'templateCategory', reason: 'category-excluded' }] }` | writes today, and the shared vectors pin that → **B.11** |
+| A creation without a template | allowed for `wedding`, `birthday`, `tasyakuran`, `corporate` | `aqiqah` and `khitanan` are refused the same way | allowed today → **B.11** (D-091) |
+| The editor's theme tab | offered | not offered; a stored invitation of an excluded category keeps its own theme and is offered no other excluded one | leaks today (AR-03) → B.3 |
+| A stored invitation of an excluded category | — | opens, saves content, keeps its theme; its published guest link answers for its active period (§11); nothing copies it into a new invitation | holds; proven on staging by F.14 |
+| The template seed | seeded | still seeded today (64 rows): a row is not an offer. Whether the 11 rows leave the production seed is decided with the replacement of the mocks (§10) | unchanged by B.11 |
+
+Rules:
+1. **One list decides.** `EXCLUDED_CATEGORIES` in `lib/catalog/discovery.ts` (today's `HIDDEN_CATEGORIES`, renamed in B.11), then the registry of B.1 with `status: 'active' | 'excluded'`. No surface keeps a list of its own.
+2. **The rule keys on the category.** The internal event type is a form profile shared across categories: `tasyakuran` serves five active ones, so a rule on it would refuse them (D-091).
+3. **Refuse at the boundary, and earlier where a row could be written.** The shared rule is the guarantee, because both writers run it from the same vectors. Entry points refuse first, so that no template row, trial cookie or draft ever exists for an excluded category.
+4. **The mapping stays.** `categoryEventTypes` keeps its four excluded pairs, because a stored invitation still needs its form. The decision changes, not the table.
+5. **RSVP is a feature, not a category** (ADR-O15, ADR-O22). `/rsvp` and the reply modules are outside this contract.
+
+**Acceptance (step B.11, both suites):** for each of the four ids a creation request through each writer is refused with `category-excluded` and writes no `invitations` row and no `templates` row; the two template-less cases are refused; one request per active group still creates; a stored invitation of an excluded category opens and saves.
+
+## 10. The template contract for the owner's final designs (ADR-O16, ADR-O23)
+The current invitations, template designs and invitation-site examples are mocks. The owner replaces them and removes them; this section says what each mock holds up, and what a final template plugs into.
+
+### 10.1 The mocks, what depends on each, and how it is replaced
+| Mock | Where | What depends on it | Replaced by |
+|---|---|---|---|
+| 64 catalog templates (53 in active categories, 11 in excluded ones): names, palettes, motifs, tiers | the registry `lib/invitation/templates.ts`; derived manifests `lib/invitation/catalog-manifest.ts`; the art register `lib/invitation/theme-art.ts` | the catalog and its counts; the seed (`scripts/seed-templates.ts`, run by job `database` and by the production build); `pnpm harness catalog` (64 manifests, every art file's digest); the catalog ids in `contracts/vectors/creation-rules.json`; 15 of the 110 unit-test files and 4 scripts name a slug or the registry; fixture mode | adding final entries beside them, moving fixtures onto those, then deleting mock entries in the commit that also changes the counted 64 |
+| Theme art: 177 files, 6.8 MB | `public/theme-art/` | the art register (`pnpm harness catalog` hashes each file) | each file leaves with its register entry |
+| Four design families and the legacy layout | `components/invitation/families/`, `public-renderer.tsx`, `lib/invitation/families.ts`, `lib/invitation/family-manifest.ts`; briefs in `templates/_briefs/` | the rendered tests (they iterate every family), the byte budgets per family, `defaultFamilyFor`, the review pages `/i/review-…` | registering the final family beside them and moving `startsNewFor`; a retired id renders the legacy layout, so a stored invitation survives |
+| Three harness sample packages | `templates/_harness-samples/` | the harness's own tests | nothing: they are the harness's fixtures, not product designs |
+| Sample people and invitations | `lib/dev/fixture-seed.ts` (the preview: 6 users, 7 invitations, their guests and orders), `scripts/seed-local-demo.ts`, `scripts/seed-family-review.ts`, `lib/db/seed.ts` | the preview, the fixture flows (`tools/research/fixture-flows.json` names two invitations, one guest and the template `sage-garden`), the product gates, job `database` | keep the records and change the template they point to. They are fictional by rule and never reach production |
+| Invitation-site examples | the showcase pieces `components/worlds/` (47 files), the 3D pieces `components/three/` (12 files), the sample content of a template page (`app/templates/[slug]/preview-client.tsx`), the home page's live card, images in `public/site/` (31 files, 1.6 MB) | the five group pages and the home page only; the leak sweep reads their text | the owner's design work, freely; rule B.2 fails the build when a piece shows an excluded category |
+
+**The order that breaks nothing (D-092):** (1) the final template or family is added beside the mocks and passes `pnpm harness`; (2) fixtures, seeds and the fixture-flow plan are pointed at it; (3) `pnpm typecheck && pnpm test` and jobs `app`, `database` and `product-gates` pass; (4) only then a mock entry, its art and its register line are deleted, in one commit with the count it changes. Removing mocks is the owner's.
+
+### 10.2 The manifest a final template ships
+One package per template under `templates/<id>/` with `template.manifest.json`, validated by `tools/template-harness/schema.ts` (`pnpm harness check <dir>`; also `new`, `preview`, `snapshot`, `bench`, `prove`, `report`). Fields as the schema and the three sample packages have them:
+
+| Field | Holds |
+|---|---|
+| `schemaVersion`, `id`, `name`, `version` | identity. `id` is the slug and never changes once an invitation uses it |
+| `niche`, `tier` | the category it belongs to, which must be active (§9), and its price tier |
+| `locales`, `defaultLocale`, `strings` | the languages it ships and its own fixed words |
+| `sections` | each `{ id, required, slots }`. A slot `{ key, kind, maxLength }` is one editable content field (§10.3) |
+| `tokens`, `motion` | its palette and type tokens; its motion level, durations, easing and its reduced-motion behaviour |
+| `assets` | every file with `path`, `kind`, `bytes`, `license`, `source`. An undeclared or unlicensed file fails the gate |
+| `personalization`, `accessibility`, `og`, `externalScripts` | how a guest's name is placed; contrast and target-size declarations; the share image; third-party scripts, none by default |
+| `originality` | the statement that nothing was copied from a competitor |
+
+Two manifests exist in code and are derived, never edited by hand: one per catalog template (`lib/invitation/catalog-manifest.ts`, checked by `pnpm harness catalog`) and one per layout (`lib/invitation/family-manifest.ts`, checked by `pnpm harness families`: sections and order rules, event types, photo slots, logo frame, motion tier, the shared cover gate and audio, palettes, an 80 KiB design budget, provenance).
+
+**Not built (verified 2026-12-05):** nothing under `app/`, `lib/`, `components/`, `services/` or `scripts/` reads a package's `template.manifest.json`; only the harness and its test do. The product renders from the registry and the families. So the bridge from a final template's package to the runtime registry is the first thing the final-template work defines, and it must keep both derived-manifest checks green.
+
+### 10.3 Editable content fields
+- A host edits **content** only: the sections of `detailConfigSchema` (`lib/invitation/detail-config.ts`). What a layout draws of them is `RENDER_CAPABILITIES` in `lib/invitation/content-contract.ts` (`CONTENT_SCHEMA_VERSION = 2`); `storedOnlyNotice` tells a host when a field is stored but the current layout does not draw it.
+- A final template declares what it draws as slots: `key` is a path in the content schema, `kind` its type, `maxLength` its bound. The editor offers a field when the invitation's form has it; the slots say which of those fields the design shows.
+- A template cannot add a field that the content schema lacks (rule 5 of §5). A new field is a schema change, with vectors and both writers.
+- A religious quotation is never free text: it is chosen from an approved corpus or omitted, and no corpus ships (ADR-O17). Read in the editor's code on 2026-12-05: the quote section offers a switch and a selector, no text box.
+
+### 10.4 The preview contract
+| Preview | Address | For whom | Data | Rules |
+|---|---|---|---|---|
+| Catalog sample | `/templates/<slug>` | anyone | the template with fixed sample content | fictional people only; its reply and guest-book controls are demonstrations that send nothing; not offered for an excluded category (B.12) |
+| Wizard preview | `/buat/pratinjau` | a visitor before sign-in (`CREATION_WIZARD`) | the exact configuration that would be saved | writes no row |
+| Owner's preview | `/preview/<id>` | the invitation's owner or a member | the stored configuration, draft or published, with every gift detail | ownership is checked before anything loads; never indexed |
+| Review pages | `/i/review-…` | builders, on the local stack | the review fixtures | the harness measures them; never deployed data |
+
+One renderer serves all four (`components/invitation/public-renderer.tsx`). A preview is never a second implementation, so what a host approves is what a guest receives. A final template renders in every one of them from the same configuration, with no template-specific branch in a route.
+
+### 10.5 The locked design boundary
+| Locked: the template owns it | Editable: the host owns it |
+|---|---|
+| `theme.familyId`, `theme.sectionOrder`, `theme.fontPairing`, `theme.paletteId` (`LOCKED_DESIGN_PATHS` in `lib/invitation/design-lock.ts`); the template's art, which belongs to the template and is never copied into an invitation (ADR-O01) | every content section; photos in the declared slots; which optional modules are on; the guest-facing language |
+| kept on a restore: those four paths and `theme.templateId` (`RESTORE_KEEPS`), so an old version brings back words and photos, never an old design | — |
+
+A host changes design in one way only: by choosing another template. Inside the paid tier that is free, changes `theme.templateId`, brings the target's own palette and keeps the content (D-054). Above the tier it is refused with `403 THEME_NOT_ENTITLED`. From an excluded category it is not offered (B.3). A save that changes a locked path is refused with `422 DESIGN_LOCKED`: by the editor's route only today, and by the shared write path and both writers after step B.6.
+
+## 11. The active period (ADR-O24; read in code on 2026-12-05)
+| Question | Answer | Where |
+|---|---|---|
+| What starts it | the first publication. `published_at` is written once and `expires_at = published_at + 12 calendar months` is written once | `lib/invitation/publish.ts` (lines 64 and 65), `lib/payment/settlement-decision.ts` (line 102); the engine: `services/api/src/payment/decision.rs`, `payment/http.rs` |
+| Month arithmetic | whole calendar months, clamped to the last day of a shorter month, the time of day kept; `ACTIVE_PERIOD_MONTHS = 12` on both sides | `lib/invitation/publish-rules.ts`; `decision.rs` |
+| What extends or pauses it | nothing. Unpublishing leaves both dates; publishing again keeps them; a second paid order keeps them. So "up to 12 months": time spent unpublished counts | `lib/invitation/publish.ts` |
+| During the period | the invitation link and each personal link answer 200 with the reply form and the guest book | `lib/invitation/public.ts` |
+| The boundary | active while `now ≤ expires_at`, read-only from the first instant after. No job flips a status: the state is derived at each read, and no code writes an invitation's status to `EXPIRED` | six readers compare inline: `public.ts`, `invite-share.ts`, `post-event.ts`, `print-card.ts`, `roster-rules.ts` (all under `lib/invitation/`) and `app/i/[slug]/actions.ts` |
+| What a guest sees after it | the same address still answers 200 and the invitation stays readable; the reply form and the guest book give way to a read-only notice; a reply or a wish is refused; the share action is off; a registration link is refused; a guest's pass no longer opens an active invitation. Guest data is kept | `ReadOnlyNotice` in `components/invitation/guest-blocks.tsx`; the readers above |
+| What a host sees after it | the invitation list shows the last active day and the cards page says the period has ended. Nothing else changes: the host can still open, edit and save, and no screen says that guests now see a read-only page | `app/(customer)/dashboard/invitations/page.tsx`, `…/cards/page.tsx` |
+| How long the read-only page lasts | indefinitely by default. A purge after expiry runs only when `INVITATION_RETENTION_DAYS_AFTER_EXPIRY` is set, then from `expires_at + N days` | `lib/invitation/retention.ts`; the engine's purge job |
+| Renewal | does not exist: no rule, price or code. Locked decision 5 names it as a later offer | Q-O22 |
+
+**Not verified in this pass:** that the engine's guest-write and roster decisions compare `expires_at` with the same strict rule. Only the TypeScript side was read; step B.13 proves both with one vector file.
+
+**Acceptance cases.** Step B.13 pins cases 1 to 5 as shared vectors (`active-period.json`) in both suites; F.14 repeats 1, 3 and 6 on staging.
+1. **A valid issued link.** Published at `T`: at `T + 1 day` the invitation link and a personal link answer 200, and a reply through each writer is accepted.
+2. **The boundary.** At exactly `expires_at` every reader says active and a reply is accepted; at `expires_at + 1 ms` every reader says read-only, and a reply, a wish and a registration are refused through each writer.
+3. **The expired state.** The address answers 200 with the read-only notice and no form; the share action is off; the host's list shows the date; no row is purged unless the retention setting is on.
+4. **No extension.** After an unpublish and a new publication, and after a second paid order, `published_at` and `expires_at` are unchanged.
+5. **Month ends.** Published on 31 August → the last active day is 31 August of the next year; published on 29 February → 28 February; the time of day is kept.
+6. **An excluded category.** A stored published invitation of an excluded category behaves exactly as in cases 1 to 3.

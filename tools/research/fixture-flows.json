@@ -1,0 +1,89 @@
+{
+  "note": "Own preview only: fixture mode, fictional data, an in-memory database rebuilt on every dev start. One flow is one chain that crosses roles. A step marked optional records its absence as the finding. Written for step A.8 of docs/build/phases.md; run with tools/research/fixture-flow.mjs.",
+  "base": "http://127.0.0.1:3000",
+  "flows": [
+    {
+      "id": "FX-01",
+      "title": "Where creation starts: home, catalog, pricing, dashboard",
+      "stages": ["discovery", "host setup"],
+      "steps": [
+        { "actor": "visitor", "do": "goto", "path": "/" },
+        { "do": "fill", "target": { "css": "input[name=\"name\"]" }, "value": "Budi & Sari", "note": "the home quick-start asks what goes on the cover" },
+        { "do": "click", "target": { "role": "button", "name": "Create a free draft" } },
+        { "do": "expectPath", "pattern": "^/(sign-up|sign-in|preview-access)", "note": "the quick-start hands over to sign-up; nothing is written before sign-in" },
+        { "actor": "visitor", "do": "goto", "path": "/templates/sage-garden" },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled" },
+        { "do": "click", "target": { "role": "link", "name": "Use this theme" }, "optional": true, "note": "the template page's one action; a press that cannot land is itself the finding" },
+        { "actor": "visitor", "do": "goto", "path": "/dashboard/templates/use?template=sage-garden", "note": "the address behind \"Use this theme\"" },
+        { "do": "expectPath", "pattern": "^/(sign-up|sign-in|preview-access|dashboard|buat)", "note": "from a template page a visitor is asked to identify before a draft exists" },
+        { "actor": "visitor", "do": "goto", "path": "/pricing" },
+        { "do": "click", "target": { "role": "link", "name": "create|buat|start a draft|use this" }, "optional": true, "note": "absence is the finding: the pricing page offers no create control of its own" },
+        { "actor": "visitor", "do": "goto", "path": "/buat/sage-garden", "note": "the wizard before sign-in (CREATION_WIZARD); a 404 means the flag is off in the preview" },
+        { "actor": "host", "do": "goto", "path": "/dashboard/templates" },
+        { "do": "click", "target": { "role": "button", "name": "Use theme" } },
+        { "do": "expectPath", "pattern": "^/dashboard/invitations/\\d+/edit", "note": "a signed-in host gets a draft and lands in its editor" }
+      ]
+    },
+    {
+      "id": "FX-02",
+      "title": "A save in the editor and its preview",
+      "stages": ["editing", "preview"],
+      "steps": [
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/2/edit" },
+        { "do": "wait", "ms": 6000, "note": "the editor is one large client component; a press before it hydrates changes nothing" },
+        { "do": "click", "target": { "role": "button", "name": "Yang berulang tahun" }, "note": "the first content section of a birthday invitation" },
+        { "do": "fill", "target": { "label": "nama" }, "value": "Raka Mahendra" },
+        { "do": "click", "target": { "role": "button", "name": "simpan|save" } },
+        { "do": "expect", "text": "tersimpan|disimpan|saved", "optional": true, "note": "the saved notice" },
+        { "actor": "host", "do": "goto", "path": "/preview/2" },
+        { "do": "expect", "text": "Raka Mahendra", "note": "the owner's preview renders the saved name" }
+      ]
+    },
+    {
+      "id": "FX-03",
+      "title": "An order and its confirmation by the administrator",
+      "stages": ["checkout", "payment and activation"],
+      "steps": [
+        { "actor": "guest", "do": "goto", "path": "/i/raka-turns-seven", "note": "before payment: a draft is not public" },
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/2/checkout" },
+        { "do": "click", "target": { "role": "button", "name": "Continue to payment" } },
+        { "do": "expect", "text": "qris|pending|menunggu|waiting", "optional": true, "note": "the order waits for payment" },
+        { "actor": "admin", "do": "goto", "path": "/preview-access" },
+        { "do": "click", "target": { "role": "button", "name": "as an admin" } },
+        { "do": "click", "target": { "role": "link", "name": "orders|pesanan" } },
+        { "do": "fill", "target": { "css": "input[name=\"q\"]" }, "value": "raka-turns-seven", "note": "the list's own search, so the confirmation lands on this invitation's order" },
+        { "do": "press", "key": "Enter" },
+        { "do": "click", "target": { "role": "button", "name": "confirm|konfirmasi|mark as paid|tandai" } },
+        { "do": "read", "as": "consoleFeedback", "target": { "text": "confirmed|activated|dikonfirmasi|diaktifkan|aktif|terbit" }, "pattern": "(.{1,110})", "optional": true, "note": "what the console says happened" },
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations" },
+        { "do": "expect", "text": "/raka-turns-seven", "note": "the host's list after the confirmation" },
+        { "actor": "guest", "do": "goto", "path": "/i/raka-turns-seven", "note": "after confirmation: does the invitation address answer?" }
+      ]
+    },
+    {
+      "id": "FX-04",
+      "title": "One reply and one arrival, read on the roster, the insights page and the desk",
+      "stages": ["guest journey", "host follow-up"],
+      "steps": [
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/1/guests" },
+        { "do": "read", "as": "attendingBefore", "target": { "role": "link", "name": "^Hadir \\d+" } },
+        { "do": "read", "as": "waitingBefore", "target": { "role": "link", "name": "^Menunggu \\d+" } },
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/1/insights" },
+        { "do": "read", "as": "unansweredBefore", "target": { "text": "Belum menjawab \\(" }, "pattern": "\\((\\d+)\\)" },
+        { "do": "read", "as": "unopenedBefore", "target": { "text": "Belum membuka \\(" }, "pattern": "\\((\\d+)\\)" },
+        { "actor": "guest", "do": "goto", "path": "/i/sari-and-raka/ayu-kartika-20", "note": "a guest who has neither opened nor answered opens the personal link" },
+        { "do": "click", "target": { "role": "button", "name": "Ya, saya hadir" } },
+        { "do": "expect", "text": "terima kasih|tercatat|tersimpan|sampai jumpa", "optional": true, "note": "the reply's saved notice" },
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/1/guests" },
+        { "do": "read", "as": "attendingAfter", "target": { "role": "link", "name": "^Hadir \\d+" } },
+        { "do": "read", "as": "waitingAfter", "target": { "role": "link", "name": "^Menunggu \\d+" } },
+        { "do": "click", "target": { "role": "button", "name": "^Check-in$" }, "note": "the host marks the first listed guest as arrived" },
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/1/insights" },
+        { "do": "read", "as": "unansweredAfter", "target": { "text": "Belum menjawab \\(" }, "pattern": "\\((\\d+)\\)" },
+        { "do": "read", "as": "unopenedAfter", "target": { "text": "Belum membuka \\(" }, "pattern": "\\((\\d+)\\)" },
+        { "actor": "host", "do": "goto", "path": "/dashboard/invitations/1/checkin" },
+        { "do": "read", "as": "arrivedAtDesk", "target": { "text": "check-in|sudah hadir|tiba" }, "optional": true, "note": "the desk's own count of arrivals" }
+      ]
+    }
+  ]
+}
