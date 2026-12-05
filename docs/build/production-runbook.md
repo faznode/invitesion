@@ -15,9 +15,9 @@
 | 4 Staged engine rollout | C | STAGING | no |
 | 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
 | 6 Niche profiles and frontend contracts | E | FIXTURE | no |
-| 7 Staging acceptance | F | STAGING | no |
-| 8 Go or no-go | F | PRODUCTION | no |
-| 9 Smoke, monitoring, rollback | F | PRODUCTION | no |
+| 7 Staging acceptance | F (F.1–F.8, F.13–F.15) | STAGING (release-candidate config) | no |
+| 8 Go or no-go (F.10) | F (F.10) | STAGING (release-candidate config) + SANDBOX + FIXTURE | no (decision gate before production deploy) |
+| 9 Deploy, repeated production checks, live Mayar payment, monitoring, rollback | F (F.11 → F.9 → F.12) | PRODUCTION | no |
 
 ## 1. Clean setup
 ```bash
@@ -75,32 +75,33 @@ Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend 
 - **Scheduled jobs (F.15):** receipts, image variants, purges, the expiry sweep and the reconciliation each seen once on schedule; the oldest-job alert fired once.
 - **Page weight (A.7):** job `product-gates` green on the release tree.
 
-## 8. Production go or no-go — OWNER decides
-Go only when every line is true:
-- [ ] the unit suite and every release job are green **on the release tree**, its id recorded
-- [ ] no P1 row is open in `leak-register.md`
-- [ ] production refuses the TypeScript writers for the cut-over domains
-- [ ] Mayar's production key, webhook address and QRIS channel are confirmed by the owner
-- [ ] object storage is configured and private
-- [ ] the jobs runner is scheduled and a receipt was issued on staging
-- [ ] the flag matrix is applied
-- [ ] the administrator's runbook was read by whoever operates launch day
-- [ ] a rollback owner is named and reachable
-- [ ] no P1 row is open in `audit-register.md`
-- [ ] a backup was restored on staging, and one is taken right before the production migration (F.13)
-- [ ] issued links of the staging snapshot still work, an invitation past its last active day is read-only for guests, and a stored invitation of an excluded category still opens (F.14)
-- [ ] a creation request for each excluded category is refused by the production writer, and none of their pages answers (B.11, B.12)
-- [ ] every scheduled job and the oldest-job alert were seen once on staging (F.15)
-- [ ] job `product-gates` is green on the release tree (A.7)
+## 8. Production go or no-go (F.10) — OWNER decides (STAGING release-candidate proof)
+Go only when every line below is proven **before production deployment**, using **staging configured with the release-candidate (production-equivalent) configuration** on the exact release tree (`git rev-parse 'HEAD^{tree}'`), plus FIXTURE and Mayar SANDBOX evidence (`D-098`):
+- [ ] the unit suite and every release job (`app`, `database`, `rust`, `product-gates` A.7) are green **on the release tree**, its tree id and browser build recorded (FIXTURE)
+- [ ] no P1 row is open in `leak-register.md` or `audit-register.md`
+- [ ] staging with the release-candidate configuration (`NODE_ENV=production` equivalent, C7) refuses `BACKEND_<DOMAIN>=next` for all cut-over domains and serves live traffic through the Rust engine writers
+- [ ] staging with the release-candidate configuration has private object storage configured (B.7 fail-closed verified), the launch flag matrix applied (F.5), and legal texts live for every flagged feature that requires one (F.1)
+- [ ] the jobs runner is scheduled on staging, a staging receipt was issued, and every scheduled job plus the oldest-job alert were seen once (C0, F.15)
+- [ ] real-account Clerk acceptance passed on staging RC across all signed-in flows (F.4)
+- [ ] Mayar sandbox acceptance is complete (Phase D / M1–M12), and Mayar's production key, webhook address, and QRIS-only channel are confirmed ready by the owner (Q-O14, Q-O20)
+- [ ] a staging backup was restored into an empty database with smoke green (F.13), and a production backup procedure is queued to run immediately before the production migration
+- [ ] existing-data snapshot walk passed on staging RC: issued links still work, an invitation past its 12-month active period is read-only for guests, and a stored invitation of an excluded category still opens on its guest link (F.14)
+- [ ] on staging RC, a creation request for each of the four excluded categories is refused (`category-excluded`) by the Rust writer and none of their 15 pages answers (B.11, B.12)
+- [ ] the administrator's runbook (F.7) was read by whoever operates launch day, and a named rollback owner is reachable
 
-**Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, and rehearsed in stage 7.
+**Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, rehearsed in stage 7 (F.8), and preceded by a fresh production backup (F.13).
 
-## 9. Smoke checks, monitoring, rollback
-**Smoke, right after deploy (owner or named operator; strict order `F.10 → F.11 → F.9 → F.12`):**
-1. **F.11 (deploy + pre-payment smoke):** deploy the release tree, then verify home, catalog, pricing, `robots.txt` and `/sitemap.xml` answer 200; verify no excluded category appears on any public page and a creation request for each excluded category is refused; sign in with a real account and create a draft.
-2. **F.9 (live Mayar QRIS payment + post-payment smoke, on the release F.11 deployed):** publish that draft with one real small Mayar QRIS payment; confirm verified settlement, receipt issuance, reconciliation match, and one refund check in Mayar's dashboard; then open the live invitation as a guest, submit a reply, confirm the reply shows on the roster, and check the guest in.
+## 9. Production deploy, repeated release checks, live Mayar payment, monitoring, rollback
+**Strict post-go-decision rollout order (`F.10 → F.11 → F.9 → F.12`, owner or named operator; PRODUCTION evidence):**
+1. **F.11 (production deploy + repeat release checks / pre-payment smoke):** take the pre-migration production backup (F.13), deploy the exact release tree approved in F.10, and **immediately repeat the release checks on production** before any live payment runs:
+   - public routes (`/`, `/templates`, `/pricing`), `robots.txt` and `/sitemap.xml` answer 200;
+   - zero excluded categories appear on any public page, their 15 legacy addresses answer 404, and a creation request for each of the four excluded categories is refused by the production writer;
+   - `/v1/health/ready` answers 200, production runs on the Rust engine writers (refusing `BACKEND_<DOMAIN>=next`), object storage is private, and the scheduled jobs runner is healthy;
+   - sign in with a real Clerk account and create a fictional draft successfully.
+   Record every repeated production check with timestamp and tree id in `verification-register.md` at **PRODUCTION** level. Any failed check triggers the rollback order before F.9 runs.
+2. **F.9 (live Mayar QRIS payment + post-payment guest smoke, on the production release F.11 deployed):** publish that draft with one real small Mayar QRIS payment by the owner; confirm server-verified settlement, receipt issuance by the scheduled jobs runner, reconciliation line match against Mayar's paid list, and one refund check in Mayar's dashboard; then open the live invitation as a guest, submit an RSVP reply, confirm the reply shows on the host roster and insights page, and check the guest in. Record at **PRODUCTION** level.
 3. **F.12 (first-day watch & reconciliation):** monitor engine health/readiness, job queue depth and oldest job age, webhook failures, settlements versus Mayar's paid list, CSP reports, and guest-write error rate; run end-of-day reconciliation with zero unexplained differences.
 **Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.
-**Rollback triggers (any one):** a smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; an excluded category appears on a public page or can be created.
-**Forward recovery, when the previous release cannot run:** restore the backup of F.13 into a new database and point the previous release at it; payments made in between are found by the reconciliation against Mayar's paid list (M6) and settled once.
-**Evidence that the backend is live:** the release tree's id; the smoke list with times; one real payment with its receipt and its reconciliation line (F.9); `/v1/health/ready` answering 200; a first-day reconciliation with no unexplained difference (F.12). All written into `verification-register.md` at PRODUCTION level.
+**Rollback triggers (any one):** a repeated production check or smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; an excluded category appears on a public page or can be created.
+**Forward recovery, when the previous release cannot run:** restore the pre-migration backup of F.13 into a new database and point the previous release at it; payments made in between are found by the reconciliation against Mayar's paid list (M6) and settled once.
+**Evidence that production is live:** the release tree's id; the repeated production release checks & pre-payment smoke with times (F.11); one real Mayar QRIS payment with its receipt, reconciliation line, refund check, and post-payment guest smoke (F.9); `/v1/health/ready` answering 200; a first-day reconciliation with no unexplained difference (F.12). All written into `verification-register.md` at PRODUCTION level.

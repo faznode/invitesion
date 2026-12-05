@@ -105,19 +105,22 @@ Mayar's addresses below are **vendor-documented** (read 2026-12-05, `competitor-
 | Limits | 50 requests a minute per key; a 429 carries a wait time; calls back off | every call |
 | Fallback | `QRIS_ACQUIRER=manual` returns to the administrator's confirmation at once | none |
 
-## 8. Guest-state contract (D-082, PROPOSED)
+## 8. Guest-state contract (D-082, PROPOSED; send-status semantics pinned in D-098)
 One record per guest that every module reads, as **one reply status and one timestamp per fact**. The `guests` table already stores most of it (read 2026-12-05): `sent_at`, `opened_at` with `opened_count`, `rsvp_status` with the party size and the answers, `checked_in_at`. Step C6 adds `reminded_at` with a count and `thanked_at`.
 
 | Fact | Column | Written by | Read by |
 |---|---|---|---|
-| sent | `sent_at` | the roster writer, when the host uses the share action for that guest | the "not yet sent" list, reminder audiences |
+| marked as sent | `sent_at` | **Before C6 (`B.15`–`B.16`):** the roster writer (`BACKEND_ROSTER`, `rosterOperation(operation='sent')`) when the host presses manual **Mark as sent / Tandai dikirim** on `/dashboard/invitations/[id]/guests`. **From C6 onward:** exclusively the Rust roster writer (`BACKEND_ROSTER=rust`), emitting a `guest.sent` outbox event on manual **Mark as sent** (or an explicit host send-confirmation action). **Never written by plain clipboard copy (`link copied`)** | `/guests` `Belum dikirim` (`sent_at IS NULL`) / `Sudah dikirim` (`sent_at IS NOT NULL`) filter chips, `Sent / Terkirim` KPI counter, `/insights` "not yet sent" list (C6), reminder audiences (C6) |
 | opened | `opened_at`, `opened_count` | the view writer | insights, reminder audiences |
 | answered | `rsvp_status`, `guest_count`, `attending_count`, `rsvp_answers`, `rsvp_event_answers` | the reply writer; the host's override writes the same fact and never notifies | roster, insights, desk, exports, capacity (E.4) |
 | reminded | `reminded_at` and a count (planned, C6) | the roster writer, on a reminder press | reminder lists |
 | arrived | `checked_in_at` | the roster writer's desk check-in | desk, insights, roster |
 | thanked | `thanked_at` (planned, C6) | the post-event module | the post-event list |
 
-Rules: a fact is written once by its domain's writer with an outbox event named after it; the stage a screen shows is derived from the facts and never stored, because the facts are independent (a guest can arrive without having answered); there is no "delivered" fact while invitations are sent from the host's own WhatsApp. The earlier linear list (`invited → delivered → opened → answered → reminded → arrived → thanked`) is replaced by this table (CW-08). Evidence: `competitor-workflows.md` §5 and §7; our own chain in §8; model: `reference/07-canonical-flows.md` §3. Built in step C6.
+**Exact definition of `sent_at` vs `link copied` (D-098):**
+- **`sent_at` (`marked as sent`)** records that the host explicitly attested they sent the personal invitation to that guest (it does **not** prove WhatsApp delivery, because sending happens from the host's own WhatsApp app). Pressing **Mark as sent / Tandai dikirim** (or **Mark resent / Kirim ulang** to refresh the timestamp) writes `guests.sent_at = now()` through `BACKEND_ROSTER` (`lib/invitation/roster-next.ts` line 238 / `services/api/src/roster/http.rs` line 812).
+- **`link copied`** (pressing "Copy message + personal link" on `/dashboard/invitations/[id]/guests` in B.16) is a **local UI clipboard action only**. It announces `role="status"` ("Copied — not yet marked as sent") beside the guest's manual **Mark as sent** control and **never writes `guests.sent_at`**. Copying a message to preview it or paste it into notes therefore never falsely removes a guest from `Belum dikirim` or inserts them into reminder audiences.
+- **Other rules:** a fact is written once by its domain's writer with an outbox event named after it (C6); the stage a screen shows is derived from the facts and never stored, because the facts are independent (a guest can arrive without having answered); there is no `delivered` column while invitations are sent from the host's own WhatsApp. The earlier linear list (`invited → delivered → opened → answered → reminded → arrived → thanked`) is replaced by this table (CW-08). Evidence: `competitor-workflows.md` §5 and §7; our own chain in §8; model: `reference/07-canonical-flows.md` §3. Built in steps B.15, B.16 and C6.
 
 ## 9. The category contract (ADR-O22)
 **Two states, nothing between.** A category is **active** or **excluded**. Excluded: `aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`. The launch list of 23 active categories, and the discrepancy between the older documents, are in `decisions.md` §7.
