@@ -50,6 +50,8 @@ Detail, per step, with prerequisites, files, verification, exit and rollback: **
 | `open-questions.md` | What waits for the owner, and what is the recommended default? |
 | `leak-register.md` | Every known leak, its fix, its phase and its closure test |
 | `competitor-workflows.md` | What competitors' product workflows show beyond the homepage, and what Invitesion adopted |
+| [`comparison-matrix.md`](comparison-matrix.md) | Per workflow: competitor evidence, what the code holds today, the gap, the proposed change and its priority (partial: seventh session) |
+| [`navigation-map.md`](navigation-map.md) | Where each task lives today, which entries are duplicates or dead ends, and one proposed map (partial: seventh session) |
 | `reference/` | The carried chapters behind the plan: flows (07), niche model and template contract (08), architecture (09), privacy and payments (10), the item register (06), the systems study, the backend audit |
 
 ## 4. The owner's decisions, in force
