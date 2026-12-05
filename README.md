@@ -43,6 +43,8 @@ The interface is built from a small set of tokens and components, so a page inhe
 |---|---|
 | Build the next step | [docs/build/phases.md](docs/build/phases.md) |
 | Know what is verified today | [docs/build/verification-register.md](docs/build/verification-register.md) |
+| See every open finding and the step that closes it | [docs/build/audit-register.md](docs/build/audit-register.md) |
+| Brief a new engineer session | [docs/build/engineer-handoff-prompt.md](docs/build/engineer-handoff-prompt.md) |
 | Ship to production | [docs/build/production-runbook.md](docs/build/production-runbook.md) |
 | Find any other document | [docs/INDEX.md](docs/INDEX.md) |
 | Work here as an agent | [AGENTS.md](AGENTS.md) |

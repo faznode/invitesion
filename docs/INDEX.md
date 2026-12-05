@@ -14,13 +14,15 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 |---|---|
 | `docs/build/README.md` | **Entry point:** where the product is, the one build sequence, decisions in force |
 | `docs/build/phases.md` | **The one build order**, Phases A–F step by step: what to change, where, prerequisites, verification, rollback, through production |
+| `docs/build/audit-register.md` | **The one list of open findings**, by workflow: severity, evidence, fix, owning step, acceptance check |
 | `docs/build/verification-register.md` | What was checked on which tree, and what was not |
+| `docs/build/engineer-handoff-prompt.md` | The prompt to paste into a fresh engineer session: start commit, first step, blockers, commands, how to resume |
 | `docs/build/acceptance-gates.md` | Evidence levels, release checks, the gate of each phase |
 | `docs/build/contracts.md` | Next.js, Rust engine and PostgreSQL; the frontend and theme contract; the payment and guest-state contracts |
 | `docs/build/production-runbook.md` | Clean setup to production, rehearsals, go or no-go, smoke checks, monitoring, rollback |
 | `docs/build/decisions.md`, `docs/build/open-questions.md`, `docs/build/leak-register.md` | Decisions, owner questions, leaks |
 | `docs/build/competitor-workflows.md` | Competitor workflows traced with REA, the vendors' own documentation, our own fixture chain, the coverage matrix, adopted findings |
-| `docs/build/evidence/` | Sanitized trace records: competitor flows and the own-fixture flows |
+| `docs/build/evidence/` | Sanitized trace records: competitor flows and three flows of our own fixture (the `FX-` fixture flows are step A.8 and not recorded yet) |
 | `docs/build/reference/` | The carried chapters behind the plan: flows, niche model, architecture, privacy and payments, the item register, the systems study, the backend audit |
 | `tools/research/` | The flow tracers, their plans, the evidence export, the REA smoke |
 
