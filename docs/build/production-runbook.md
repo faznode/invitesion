@@ -10,7 +10,7 @@
 | Stage | Phase | Evidence level | Executed? |
 |---|---|---|---|
 | 1 Clean setup | A | CODE | yes, 2026-12-05 |
-| 2 Fixture and database verification | A | FIXTURE | partly, on tree `18b53af`: clean install, job `database`, job `rust` unfiltered, 22 of 22 steps (`verification-register.md` §2); job `product-gates` is red on its page-weight checks (step A.7) |
+| 2 Fixture and database verification | A | FIXTURE | **backend baseline closed (A.5)** on tree `50f4bd7` (commit `51706b3`, sixth session): clean install, `app`, `database`, `rust` unfiltered (22 of 22 steps) all PASS on one machine (`verification-register.md` §2); all four own-fixture flows `FX-01`–`FX-04` recorded (A.8, fifth & eighth sessions; English-locale checkout stays open under B.8); job `product-gates` remains red on page-weight checks (step A.7, frontend track) |
 | 3 Category enforcement, occasion registry and leak fixes | B | FIXTURE | no |
 | 4 Staged engine rollout | C | STAGING | no |
 | 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
@@ -64,7 +64,7 @@ Undocumented provider behaviour is verified here, in the sandbox, never assumed 
 ## 6. Niche profiles and frontend contracts (Phase E)
 Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and §10 and against `design-system.md`, and needs nothing from this stage except the registry's fields. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
 
-## 7. Staging acceptance (Phase F.1 to F.8) — OWNER: real accounts, legal texts
+## 7. Staging acceptance (Phase F.1 to F.8, F.13 to F.15) — OWNER: real accounts, legal texts
 - **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).
 - **Flag matrix:** a launch value for each of the 30 flags in `lib/flags.ts`, applied on staging first.
 - **Content-security policy:** report-only until a clean period, then `CSP_ENFORCE`.
@@ -96,8 +96,10 @@ Go only when every line is true:
 **Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, and rehearsed in stage 7.
 
 ## 9. Smoke checks, monitoring, rollback
-**Smoke, right after deploy (owner or named operator):** home, catalog, pricing answer 200; sign in; create a draft; publish with one real small payment (F.9: it follows the deployment, never precedes it; the order is F.10 → F.11 → F.9 → F.12, as `phases.md` has it); the receipt arrives; open the invitation as a guest; reply; the reply shows on the roster; check the guest in; `robots.txt` and the sitemap answer; an excluded category is absent from every public page, and a creation request for one is refused.
-**Watch during the first day:** engine health and readiness; job queue depth and the oldest job's age; webhook failures; settlements versus Mayar's paid list (reconciliation); content-security reports; error rate on guest writes.
+**Smoke, right after deploy (owner or named operator; strict order `F.10 → F.11 → F.9 → F.12`):**
+1. **F.11 (deploy + pre-payment smoke):** deploy the release tree, then verify home, catalog, pricing, `robots.txt` and `/sitemap.xml` answer 200; verify no excluded category appears on any public page and a creation request for each excluded category is refused; sign in with a real account and create a draft.
+2. **F.9 (live Mayar QRIS payment + post-payment smoke, on the release F.11 deployed):** publish that draft with one real small Mayar QRIS payment; confirm verified settlement, receipt issuance, reconciliation match, and one refund check in Mayar's dashboard; then open the live invitation as a guest, submit a reply, confirm the reply shows on the roster, and check the guest in.
+3. **F.12 (first-day watch & reconciliation):** monitor engine health/readiness, job queue depth and oldest job age, webhook failures, settlements versus Mayar's paid list, CSP reports, and guest-write error rate; run end-of-day reconciliation with zero unexplained differences.
 **Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.
 **Rollback triggers (any one):** a smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; an excluded category appears on a public page or can be created.
 **Forward recovery, when the previous release cannot run:** restore the backup of F.13 into a new database and point the previous release at it; payments made in between are found by the reconciliation against Mayar's paid list (M6) and settled once.
