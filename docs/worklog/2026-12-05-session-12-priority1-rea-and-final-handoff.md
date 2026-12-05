@@ -28,10 +28,14 @@ Rebuilt REA toolchain via `scripts/dev/bootstrap-sandbox.sh tools` (Node `v24.22
 
 ## 2. Final Validation, Local Commit & Recoverable Bundle
 - **Local Preview check (`http://localhost:3000`):** verified HTTP 200 on `/`, `/templates`, `/pricing`, and `/rsvp`.
-- **Docs link check (`node scripts/check-docs-links.mjs`):** exit `0` (`0 unresolved`).
-- **Evidence JSON & privacy hygiene check:** all `docs/build/evidence/*.json` files parse cleanly; 0 credentials, emails, real names, cookies, tokens, or raw customer URLs across every tracked change since `d31ce0d`.
-- **Product-code identity proofs:** both `git diff --stat 51706b3 HEAD` (excluding `docs`, `README.md`, `tools/research`) and `git diff --stat 097aa89 HEAD` over product paths print nothing.
-- **Local commits on `develop` (author `Whyme <nodexone@users.noreply.github.com>`, no push):** recorded in §3 below alongside verified `git bundle` at `/vercel/share/artifacts/invitesion-develop-2026-12-05-s12.bundle`.
+- **Docs link check (`node scripts/check-docs-links.mjs`):** exit `0` (`32 files, 35 relative links, 1011 cited paths, 44 research-archive references (not required), 0 unresolved`).
+- **Typecheck & unit suite (`pnpm typecheck && pnpm test`):** `tsc --noEmit` exit `0`; `tsx --test tests/*.test.ts` **`947/947` passed, `0` failed, `0` skipped** (`61.6s`).
+- **Evidence JSON, script syntax, 7-line headers & privacy hygiene check:** all 10 `docs/build/evidence/*.json` files parse cleanly; all 11 `tools/research/*.mjs` scripts pass `node --check`; all modified/new `.md` files carry valid 7-line greppable headers (`0` missing); `0` credentials, emails, real names, cookies, tokens, or raw customer URLs across all 19 tracked/new files since `d31ce0d`.
+- **Product-code identity proofs:** both `git diff --stat 51706b3 HEAD -- . ':(exclude)docs' ':(exclude)README.md' ':(exclude)tools/research'` and `git diff --stat 097aa89 HEAD -- app lib components services contracts templates scripts tests proxy.ts next.config.ts package.json pnpm-lock.yaml` print nothing.
+- **Local commits on `develop` (author `Whyme <nodexone@users.noreply.github.com>`, no push):** built cleanly on `origin/develop` (`d31ce0d02678429e4cc8e01a73c6d50a39eabf94`), packaged and verified via `git bundle verify` at `/vercel/share/artifacts/invitesion-develop-2026-12-05-s12.bundle` (`origin/develop..develop`).
 
 ## 3. Final Commit & Bundle Checkpoint
-- Populated after commit & `git bundle verify`.
+- **Parent checkpoint (`origin/develop`):** `d31ce0d02678429e4cc8e01a73c6d50a39eabf94` (tree `163100ded50519c4351686398c2b7f56ab66613c`).
+- **Session 11 + Session 12 changeset:** 19 files (`docs/INDEX.md`, `docs/build/*`, `docs/worklog/*`, `tools/research/account-deep-s11.mjs`, `tools/research/account-deep-s12.mjs`, `tools/research/rea-har-smoke.mjs`, `docs/build/evidence/account-deep-2026-12-05-s11.json`, `docs/build/evidence/account-deep-2026-12-05-s12.json`). Zero product-code files changed.
+- **Verified git bundle:** `/vercel/share/artifacts/invitesion-develop-2026-12-05-s12.bundle` (importable on any `develop` checkout at `d31ce0d` via `git fetch invitesion-develop-2026-12-05-s12.bundle develop:refs/heads/s12-import && git merge --ff-only s12-import`).
+- **Next engineering step:** paste `docs/build/engineer-handoff-prompt.md` into a fresh engineer session and execute **`B.11`** first (`D-093`).

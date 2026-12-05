@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: semua doc
 > GREP: index, toc, daftar, docs, map
-> UPDATED: 2026-12-05 (panduan build `docs/build/` jadi satu-satunya pintu masuk; baris pembayaran dan WhatsApp disesuaikan dengan keputusan owner)
+> UPDATED: 2026-12-05 (sesi kedua belas: panduan build `docs/build/` lengkap dengan `comparison-matrix.md`, `navigation-map.md`, `evidence/` REA 6.8.0 untuk 12/12 platform + `FX-01`–`FX-04` A.8 tertutup, dan worklog sesi 7–12)
 
 ## Build guide (start here)
 The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
@@ -20,12 +20,14 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 | `docs/build/acceptance-gates.md` | Evidence levels, release checks, the gate of each phase |
 | `docs/build/contracts.md` | Next.js, Rust engine and PostgreSQL; the frontend and theme contract; the payment and guest-state contracts; the category, template and active-period contracts (§9 to §11) |
 | `docs/build/design-system.md` | Tokens, type, wordmark, components, the pattern and the states of every surface tied to their backend answers, and where the owner's final design plugs in |
+| `docs/build/navigation-map.md` | Canonical site, host workspace, public guest, and admin console route map, dead ends, and navigation reconciliation (`B.14`–`B.16`) |
+| `docs/build/comparison-matrix.md` | Complete 16-workflow comparison matrix across Invitesion (code-verified) and all 12 owner-authorized competitors (REA 6.8.0 verified) |
 | `docs/build/production-runbook.md` | Clean setup to production, rehearsals, go or no-go, smoke checks, monitoring, rollback |
 | `docs/build/decisions.md`, `docs/build/open-questions.md`, `docs/build/leak-register.md` | Decisions, owner questions, leaks |
-| `docs/build/competitor-workflows.md` | Competitor workflows traced with REA, the vendors' own documentation, our own fixture chain, the coverage matrix, adopted findings |
-| `docs/build/evidence/` | Sanitized trace records: competitor flows and three flows of our own fixture (the `FX-` fixture flows are step A.8 and not recorded yet) |
+| `docs/build/competitor-workflows.md` | Competitor workflows traced with REA 6.8.0 (12/12 owner-authorized platforms), the vendors' own documentation, our own fixture chain (`FX-01`–`FX-04`), the coverage matrix, adopted findings (`CW-01`–`CW-25`) |
+| `docs/build/evidence/` | Sanitized trace records: public & authenticated REA 6.8.0 competitor records (`flow-traces`, `account-flows`, `account-deep` s8–s12) and all four own-fixture chains `FX-01`–`FX-04` (A.8 closed; B.8 English-locale checkout open) |
 | `docs/build/reference/` | The carried chapters behind the plan: flows, niche model, architecture, privacy and payments, the item register, the systems study, the backend audit |
-| `tools/research/` | The flow tracers, their plans, the evidence export, the REA smoke |
+| `tools/research/` | The flow tracers (`flow-trace`, `account-deep-s10/s11/s12`, `fixture-flow`), their plans, the evidence export, and the REA HAR smoke |
 
 ## Root
 - `README.md` — ringkasan repo: produk, stack, cara menjalankan, peta folder
@@ -53,6 +55,11 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
+- `docs/worklog/2026-12-05-session-12-priority1-rea-and-final-handoff.md` — twelfth session of 2026-12-05 (English): human-like browser retries + official REA 6.8.0 `inspect-web-page` + HAR verification across all 4 remaining Priority-1 platforms (**12/12 platforms REA-verified**), Punchbowl pre-sign-in creation workflow (`8/8 rea=0`, HAR 1,050 `exit 0`) & `/upgrade` pricing unlocked, SatuMomen/RSVPify/Greenvelope Cloudflare 403 stops REA-verified, `D-099` and `engineer-handoff-prompt.md` finalized with product code byte-identical to `097aa89` and `51706b3`
+- `docs/worklog/2026-12-05-session-11-rea-closures-and-masterplan-reconciliation.md` — eleventh session of 2026-12-05 (English): closed both Priority-2 REA 6.8.0 gaps (Evite `/my-events` & Joy `/:slug/edit/guests` → 100% REA page + HAR across all 8 signed-in targets), rechecked 4 Priority-1 anti-bot stops, reconciled three masterplan gaps (`D-098`: `B.15 → B.16 → C6`, `F.10 → F.11 → F.9`, historical research status), upgraded `navigation-map.md` §5 and `design-system.md` §8–§9
+- `docs/worklog/2026-12-05-session-10-authenticated-rea-pass.md` — tenth session of 2026-12-05 (English): authenticated browser + official REA 6.8.0 pass across 12 owner-authorized targets (Zola out of scope); unlocked Paperless Post (12/12 `rea=0`), deepened Wevitation, Sitemu, Indoinvite, Katsudoto, Viding, Joy, Evite, added `CW-23`–`CW-25` and `D-097`
+- `docs/worklog/2026-12-05-masterplan-reconciliation-and-handoff.md` — ninth session of 2026-12-05 (English): reconciled A.8/AUD-28/AR-34, fixed 13-account coverage count, ran s9 REA resume pass, reconciled `B.14`–`B.16` and `F.6`–`F.12`, finalized engineer handoff prompt
+- `docs/worklog/2026-12-05-signed-in-research-and-priorities.md` — seventh and eighth sessions of 2026-12-05 (English): initial & deep signed-in REA walkthroughs across competitor accounts, `FX-02` & `FX-03` fixture completion (closing A.8 in `id-ID` manual QRIS mode), `B.14`–`B.16` and `F.10 → F.11 → F.9 → F.12` ordering
 - `docs/worklog/2026-12-05-owner-decisions-rea-pass-and-baseline.md` — fifth and sixth sessions of 2026-12-05 (English): the owner's decisions ADR-O22 to ADR-O24 applied (no hidden categories, the mocks, the active period), the third REA pass (46 flows), the own-fixture chains, the design system written down, step A.5 closed on tree `50f4bd7`, the older "hidden" wording reconciled, the engineer's prompt rewritten around B.11
 - `docs/worklog/2026-12-05-audit-register-and-engineer-handoff.md` — fourth session of 2026-12-05 (English): one audit register, the build sequence completed through production, job `rust` reconciled with the tree, the first engineer prompt
 - `docs/worklog/2026-12-05-recovery-pin-and-folder-independence.md` — second session of 2026-12-05 (English): history rebuilt after the platform replaced `.git` (proof by tree id), pnpm pinned (A.2), release checks without the research folder (A.6), all 20 flow traces recorded; next action A.4 and A.5
