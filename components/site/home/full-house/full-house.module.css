@@ -1,0 +1,271 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: from blank page to a full house · signature: one evening told in light, from a blank card to fireworks over a full pavilion */
+/* critique: the page’s one night field, so the party has somewhere to happen after the daylight table above it. The scene carries the story; the words are three short steps on a quiet panel. Heads stay one face, one colour (paper on night); the italic voice is only on the card and in the margin note. */
+/* waive gradients: the sky, the moon, the lamplight and the fireworks are light itself; they live in the canvas, painted from the tokens below. Every surface on the page side is flat. */
+/* waive 47b: the draft card tilts because it is a card lying in the scene, not a panel of the interface. */
+
+.night {
+  /* The evening sky, the land under it, and what lights it. */
+  --sky-top: #0a1330;
+  --sky-mid: #13234f;
+  --sky-low: #27396b;
+  --dusk: #f0a46c;
+  --hill-far: #1a2a57;
+  --hill-near: #111c40;
+  --ground: #0a1129;
+  --silhouette: #060b1c;
+  --window: #ffd27d;
+  --glow: #ffb048;
+  --bulb: #ffe4a8;
+  --moon: #f5f1e3;
+  --star: #e6edff;
+  --spark: #fff3d6;
+  /* Fireworks in the platform’s own tints, gold first. */
+  --fw-1: var(--janur);
+  --fw-2: var(--blush);
+  --fw-3: var(--mint);
+  --fw-4: var(--sky);
+  --fw-5: var(--peach);
+  /* Words on the night. */
+  --on-night: var(--paper);
+  --on-night-2: #b8c2dc;
+  --panel: color-mix(in oklab, var(--sky-top) 76%, transparent);
+  --panel-2: color-mix(in oklab, var(--on-night) 11%, transparent);
+  --panel-3: color-mix(in oklab, var(--on-night) 22%, transparent);
+  /* Gold foil for the published seal. */
+  --foil: #d9a832;
+  --foil-hi: #fbe7a6;
+  --foil-lo: #84600f;
+  --clear: #0000;
+  position: relative;
+  background: var(--sky-mid);
+  color: var(--on-night);
+}
+
+.canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'zone' 'panel';
+  gap: clamp(14px, 3vw, 28px);
+  padding: clamp(28px, 4.4vw, 64px) clamp(16px, 4vw, 56px);
+}
+.head { grid-area: head; }
+.zone { grid-area: zone; position: relative; height: clamp(300px, 86vw, 440px); }
+.panel { grid-area: panel; }
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'head zone' 'panel zone';
+    column-gap: clamp(24px, 3vw, 48px);
+    min-height: clamp(700px, 88svh, 860px);
+  }
+  .zone { height: auto; min-height: 100%; }
+  .panel { align-self: end; }
+}
+
+/* Two lines at every width: the head column is narrower here than a full section head. */
+.headText h2 { color: var(--on-night); }
+@media (min-width: 1024px) { .headText h2 { font-size: clamp(2.25rem, 3.5vw, 3.25rem); } }
+.headText p { color: var(--on-night-2); }
+
+/* ── The draft card: blank, then designed, then stamped, then stepping aside for the night ── */
+.card {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 2%;
+  width: clamp(112px, 15vw, 196px);
+  rotate: -5deg;
+  filter: drop-shadow(0 18px 26px color-mix(in oklab, var(--silhouette) 70%, transparent));
+  transition:
+    translate 950ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 950ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    rotate 1100ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.card[data-at='stage'] { translate: var(--to-x, 0) var(--to-y, 0); scale: 1.45; rotate: -2deg; }
+.cardSheet { background: var(--paper); }
+.plate, .later, .last { transition: opacity 520ms ease, scale 700ms var(--ease-out-soft); }
+.card[data-step='blank'] .plate { opacity: 0; scale: 0.94; }
+.card:is([data-step='blank'], [data-step='template']) .later { opacity: 0; }
+.card:is([data-step='blank'], [data-step='template'], [data-step='names']) .last { opacity: 0; }
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.86em;
+  margin-left: 2px;
+  vertical-align: -0.08em;
+  background: var(--ink);
+  animation: caret 1s steps(1) infinite;
+}
+.card:not(:is([data-step='blank'], [data-step='template'], [data-step='names'])) .caret { display: none; }
+@keyframes caret {
+  50% { opacity: 0; }
+}
+
+/* Published: a gold foil seal pressed onto the card’s corner, serrated like a certificate seal, the tick embossed. */
+.foil {
+  position: absolute;
+  z-index: 3;
+  top: -7cqi;
+  right: -8cqi;
+  display: grid;
+  place-items: center;
+  width: 34cqi;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0%, 57.2% 8.3%, 67.6% 3.4%, 71.1% 14.1%, 82.1% 13.9%, 81.6% 25%, 92.4% 28.4%, 87.5% 38.5%, 96.6% 45.6%, 89.4% 53.8%, 95.6% 63%, 85.1% 66.8%, 86.6% 77.8%, 75.5% 77.6%, 72.1% 88.4%, 62.1% 83.7%, 54.8% 92.4%, 47.6% 84.2%, 37.2% 89%, 33.6% 78.4%, 22.6% 78.5%, 23.1% 67.4%, 12.3% 64.1%, 17.2% 54%, 8.1% 46.9%, 15.3% 38.7%, 9.1% 29.5%, 19.6% 25.7%, 18.1% 14.7%, 29.2% 14.9%, 32.6% 4.1%, 42.6% 8.8%);
+  background:
+    radial-gradient(circle, var(--clear) 52%, color-mix(in oklab, var(--foil-lo) 55%, transparent) 54%, var(--clear) 58%),
+    conic-gradient(from 30deg, var(--foil-hi), var(--foil) 18%, var(--foil-lo) 34%, var(--foil) 50%, var(--foil-hi) 62%, var(--foil) 78%, var(--foil-lo) 90%, var(--foil-hi));
+  opacity: 0;
+  scale: 2.2;
+  rotate: 40deg;
+}
+.foil svg { width: 52%; overflow: visible; }
+.foil path {
+  fill: none;
+  stroke: var(--foil-lo);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(-0.5px -0.5px 0 var(--foil-hi));
+}
+.card:is([data-step='published'], [data-step='sent']) .foil {
+  opacity: 1;
+  scale: 1;
+  rotate: 8deg;
+  transition: opacity 120ms ease, scale 340ms cubic-bezier(0.3, 1.55, 0.5, 1), rotate 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--janur);
+  color: var(--ink);
+  font: 650 0.8125rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  rotate: 4deg;
+}
+
+.skyNote { position: absolute; top: 3%; left: 40%; opacity: 0; pointer-events: none; transition: opacity 700ms ease 900ms; }
+@media (max-width: 1023px) { .skyNote { left: auto; right: 4%; top: auto; bottom: 46%; } }
+.skyNote > span, .skyNote svg { color: var(--on-night-2); }
+.night[data-finale='true'] .skyNote { opacity: 1; }
+
+/* ── The steps: three phases you can jump between, their rows, and where it all ends up ── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(14px, 1.6vw, 20px);
+  border-radius: 26px;
+  background: var(--panel);
+}
+.tabs { display: flex; gap: 6px; }
+.tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 10px 6px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel-2);
+  color: var(--on-night-2);
+  font: 600 0.9375rem/1.1 var(--font-display);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.tab::after, .tabFill {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 3px;
+}
+.tab::after { background: var(--panel-3); }
+.tabFill { z-index: 1; background: var(--janur); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.tab:hover { background: var(--panel-3); color: var(--on-night); }
+.tab[aria-pressed='true'], .tab[data-done] { color: var(--on-night); }
+.tab[aria-pressed='true'] { background: var(--panel-3); }
+.tab:focus-visible, .control:focus-visible, .replay:focus-visible { outline: 3px solid var(--janur); outline-offset: 2px; }
+.tabLabel { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sheets { display: grid; }
+.sheet { grid-area: 1 / 1; transition: opacity 360ms ease, translate 460ms var(--ease-out-soft); }
+.night:not([data-mode='static']) .sheet:not([data-active]) { opacity: 0; translate: 0 6px; pointer-events: none; }
+.night[data-mode='static'] .sheets { gap: 18px; }
+.night[data-mode='static'] .sheet { grid-area: auto; }
+.sheetTitle { margin: 0 0 10px; font: 650 1rem/1.3 var(--font-display); color: var(--on-night); }
+.night:not([data-mode='static']) .sheetTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rows { list-style: none; margin: 0; padding: 4px 4px 0; display: flex; flex-direction: column; gap: 11px; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font: 500 1rem/1.35 var(--font-display); color: var(--on-night); }
+.row > span:first-child { min-width: 0; }
+.value { display: inline-flex; align-items: baseline; gap: 8px; color: var(--on-night-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rowNote { font: 650 0.8125rem/1 var(--font-display); color: var(--janur); }
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 0;
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--panel-2);
+  color: var(--on-night-2);
+  font: 650 1rem/1.25 var(--font-display);
+  transition: background-color 600ms ease, color 600ms ease;
+}
+.result > span:last-child { white-space: nowrap; }
+.result[data-lit] { background: var(--janur); color: var(--ink); }
+
+.controls { display: flex; align-items: center; gap: 8px; }
+.controls:empty { display: none; }
+.control, .replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--on-night);
+  font: 600 0.9375rem/1 var(--font-display);
+  cursor: pointer;
+  transition: background-color 160ms ease, scale 200ms var(--ease-out-soft);
+}
+.replay { padding: 0 16px 0 14px; }
+.control svg, .replay svg { width: 18px; height: 18px; }
+.control:hover, .replay:hover { background: var(--panel-3); }
+.control:active, .replay:active { scale: 0.96; }
+.night[data-mode='static'] .tabs { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .plate, .later, .last, .sheet, .result, .tab, .skyNote { transition: none; }
+  .caret { animation: none; }
+}

@@ -1,47 +1,71 @@
-export default function Page() {
+import type { Metadata } from 'next';
+import { FACE_VAR, occasionFaces } from '@/components/site/faces';
+import { CreateCta } from '@/components/site/home/create-cta';
+import { HomeHero, type HeroOccasion } from '@/components/site/home/hero';
+import { OccasionIndex } from '@/components/site/home/occasion-index';
+import { CapabilitiesMenu, FaqNotes, Itinerary, PersonalLinks, PricingMenu } from '@/components/site/home/sections';
+import { Testimonials } from '@/components/site/home/testimonials';
+import { SiteShell } from '@/components/site/site-shell';
+import type { FanCard } from '@/components/three/scenes/occasion-fan';
+import { discoverableTemplates } from '@/lib/catalog/discovery';
+import { occasionIndex, REGISTER_LABEL } from '@/lib/catalog/dna';
+import { getLocale } from '@/lib/locale-server';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Invitesion — Digital invitations, RSVP and guest lists for every event' },
+  description:
+    'Invitations with a sense of occasion: design one, send every guest a personal link and watch the RSVPs land in one list. Weddings, birthdays, family, business and community events. Free to draft, pay once to share.',
+};
+
+export default async function HomePage() {
+  const locale = await getLocale();
+  const entries = occasionIndex();
+  const cards: FanCard[] = entries.map(({ id, cover, dna }) => ({
+    id,
+    register: dna.register,
+    shape: dna.shape,
+    ground: dna.palette.ground,
+    field: dna.palette.field,
+    ink: dna.palette.ink,
+    inkSoft: dna.palette.inkSoft,
+    accent: dna.palette.accent,
+    onAccent: dna.palette.onAccent,
+    objects: dna.palette.objects,
+    photo: cover,
+    ...dna.sample,
+    faceVar: FACE_VAR[dna.face.family],
+    weight: dna.face.weight,
+    style: dna.face.style,
+  }));
+  const occasions: HeroOccasion[] = entries.map(({ id, label, short, path, dna, count }) => ({
+    id,
+    label,
+    short,
+    path,
+    register: REGISTER_LABEL[dna.register],
+    mood: dna.mood,
+    count,
+    hero: dna.palette.hero,
+    ambient: dna.ambient,
+  }));
+
   return (
-    <main
-      style={{
-        colorScheme: 'light dark',
-        position: 'relative',
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'light-dark(#fff, #000)',
-        color: 'light-dark(#000, #fff)',
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        style={{ width: 80, height: 80 }}
-        width={80}
-        height={80}
-        fill="none"
-        viewBox="0 0 20 20"
-        xmlns="http://www.w3.org/2000/svg"
-        stroke="currentColor"
-        strokeWidth="0.5"
-      >
-        <path
-          d="M14.2 14.2H17V6.9375C17 4.76288 15.2371 3 13.0625 3H5.8V5.8M14.2 14.2V7.79063L7.79062 14.2H14.2ZM14.2 14.2V17H6.9375C4.76288 17 3 15.2371 3 13.0625V5.8H5.8M5.8 5.8V12.2313L12.2313 5.8H5.8Z"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <p
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: 'calc(50% + 56px)',
-          transform: 'translateX(-50%)',
-          whiteSpace: 'nowrap',
-          fontSize: '14px',
-          fontWeight: 500,
-          color: 'light-dark(#71717a, #a1a1aa)',
-        }}
-      >
-        Your v0 generation will show here.
-      </p>
-    </main>
-  )
+    <SiteShell>
+      <div className={occasionFaces}>
+        <HomeHero cards={cards} occasions={occasions} total={discoverableTemplates.length} />
+        <OccasionIndex entries={entries} />
+      </div>
+      <PersonalLinks />
+      <div className="py-[clamp(56px,6.4vw,96px)]">
+        <CapabilitiesMenu />
+      </div>
+      <Itinerary locale={locale} />
+      <Testimonials />
+      <PricingMenu locale={locale} />
+      <FaqNotes />
+      <div className="pb-[clamp(40px,5vw,72px)] pt-[clamp(56px,6.4vw,96px)]">
+        <CreateCta />
+      </div>
+    </SiteShell>
+  );
 }

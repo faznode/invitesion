@@ -1,0 +1,378 @@
+{
+ "id": "C-PTF-001",
+ "competitor": "partiful",
+ "kind": "marketing",
+ "url": "https://partiful.com/",
+ "capturedAt": "2026-12-05T03:31:47.942+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "no matching rule",
+  "notBinding": [
+   "bytespider",
+   "ccbot",
+   "claudebot",
+   "google-extended",
+   "gptbot"
+  ]
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 19844,
+   "evidenceId": "ev_3aaccb38f903c21b601d7509f05ff7ae7e21d7b1486d2d3539dd9d1d0010b8f4",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 640,
+   "error": null,
+   "sha256": "fe36531b8c713d70e7246387f66308ce6feaff00e6d3968b3f99afa7782d3905",
+   "file": "_private/rea/C-PTF-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_5aef02f0834958561f1cf7c3b0c5c726af6b533c958617fd40fd31ba0574940f",
+  "bundleEvidenceId": "ev_9c031060fcf084270e84c863e4dbd3f0a2b89225ad8c507c8e2d15fc2788c316",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 2688,
+  "scripts": 17,
+  "resources": 0,
+  "completeness": "policy_filtered",
+  "bundleChunks": 8,
+  "bundleEndpoints": [],
+  "bundleInferences": []
+ },
+ "network": {
+  "loadEventMs": 3257,
+  "requests": 265,
+  "bytes": 8032795,
+  "byType": {
+   "Document": {
+    "requests": 2,
+    "bytes": 74199
+   },
+   "Image": {
+    "requests": 180,
+    "bytes": 6282858
+   },
+   "Font": {
+    "requests": 9,
+    "bytes": 297172
+   },
+   "Script": {
+    "requests": 54,
+    "bytes": 1338556
+   },
+   "Stylesheet": {
+    "requests": 1,
+    "bytes": 6356
+   },
+   "Fetch": {
+    "requests": 14,
+    "bytes": 30921
+   },
+   "Other": {
+    "requests": 1,
+    "bytes": 1885
+   },
+   "Preflight": {
+    "requests": 2,
+    "bytes": 0
+   },
+   "Ping": {
+    "requests": 2,
+    "bytes": 848
+   }
+  },
+  "protocols": [
+   "h2",
+   "h3",
+   "data"
+  ],
+  "scriptHosts": [
+   "cdn.amplitude.com",
+   "transcend-cdn.com",
+   "events.framer.com",
+   "framerusercontent.com",
+   "www.googletagmanager.com",
+   "framer.com",
+   "app.framerstatic.com",
+   "esm.sh"
+  ],
+  "scriptFiles": [
+   "7f212e8d272682f437ff2740d3ddd739.js",
+   "airgap.js",
+   "script",
+   "rolldown-runtime.Bi-D_2cA.mjs",
+   "7f212e8d272682f437ff2740d3ddd739.async.js",
+   "sejZxIRmk.BoFblsWj.mjs",
+   "DynamicViewportHeight.MDawmoQr.mjs",
+   "KKALsw67y.D0LgH00C.mjs",
+   "react.PqKR26ZH.mjs",
+   "BoSbyF_ET.B-JJUpyb.mjs",
+   "OnRUS8dmo.7QLSfTHN.mjs",
+   "FORWtfGiS.OJcuCrhb.mjs",
+   "siteMetadata.DjeP-3L5.mjs",
+   "YL6h6h_lo.C-ZBiacN.mjs",
+   "rEksHgprD.Bq810Nml.mjs",
+   "js",
+   "StepCarousel.DDFMr6-L.mjs",
+   "script_main.lMVbR0RI.mjs",
+   "motion.BQeociYS.mjs",
+   "uiV2.js",
+   "upSeg0BK6.C360jCIF.mjs",
+   "framer.DfN36OMt.mjs",
+   "toplevel-deps.tGwfedng.mjs",
+   "kLiTaSJTUj72bhW6NnQSAB2PsXr4IYWyg_9aJeNA06s.Dc0Cv_pE.mjs",
+   "init.mjs",
+   "chunk-RYY4FSEL.mjs",
+   "lenis.mjs",
+   "plugin-session-replay-browser-1.32.1-min.js.gz",
+   "analytics-browser-2.42.4-min.js.gz",
+   "Observer.BCM76srl.mjs",
+   "gsap@3.15.0",
+   "gsap.mjs",
+   "1ImWydLRbLiLC-7bAH56E9mMNVriCF5EICw-DDGIrHY.C5S2Q1A1.mjs",
+   "shared.B2FnDkms.mjs",
+   "QzUAAyBFZ.l0xqDKsx.mjs",
+   "Video.BXQAk5M3.mjs",
+   "Carousel.Cb3RkSEM.mjs",
+   "Ftc2MdUSk.BdGW0gQf.mjs",
+   "fkGvCjDGm.CmTP0hv_.mjs",
+   "propUtils.C3VzWpaM.mjs"
+  ],
+  "fontFiles": [
+   {
+    "host": "framerusercontent.com",
+    "file": "Vr3PVDRQFNfDTQDdlsqxLeu49ao.woff2",
+    "bytes": 24425
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "yPm9Vr36eBlTdTRy6vGEaAwEd90.woff2",
+    "bytes": 24507
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "WV9tfYHTigq8DngM1wC4uCRnJ7w.woff2",
+    "bytes": 65553
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "TWOucaSvs7bWh1rD0wlkZZoHJw.woff2",
+    "bytes": 24295
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "40HkEY6i6PhJlDvjlCg0XOYRLsk.woff2",
+    "bytes": 24426
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "kWyugAAHQxw2pceVFSvXQ5bzqA.woff2",
+    "bytes": 23474
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "iCGRwoSrnHlpHVrOQqt8efyjDz8.woff2",
+    "bytes": 52930
+   },
+   {
+    "host": "fonts.gstatic.com",
+    "file": "nwpStKy2OAdR1K-IwhWudF-R3w8aZejf5Hc.woff2",
+    "bytes": 28821
+   },
+   {
+    "host": "framerusercontent.com",
+    "file": "UjlFhCnUjxhNfep4oYBPqnEssyo.woff2",
+    "bytes": 28741
+   }
+  ],
+  "thirdPartyHosts": [
+   "framerusercontent.com",
+   "cdn.amplitude.com",
+   "transcend-cdn.com",
+   "",
+   "events.framer.com",
+   "www.googletagmanager.com",
+   "fonts.gstatic.com",
+   "framer.com",
+   "app.framerstatic.com",
+   "esm.sh",
+   "sr-client-cfg.amplitude.com",
+   "api.lab.amplitude.com",
+   "api2.amplitude.com"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 0,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "“Google Play Store App of the Year 2024”",
+    "“Apple App Store Award for Cultural Impact (Finalist)”",
+    "“Partiful is a mainstay in my social life”",
+    "“Brings event planning into the social media age”",
+    "“Partiful makes party planning less chaotic”",
+    "“Best solution to the party-invitation problem”",
+    "“The de facto invite tool for young Americans”",
+    "“The platform of choice for event planning”",
+    "Previous slide",
+    "Next slide"
+   ]
+  },
+  "afterOpen": {
+   "title": "Partiful - Free Online Invitations with RSVP Tracking",
+   "lang": "en",
+   "generator": "Framer d96cbe8",
+   "viewport": "width=device-width",
+   "og": {
+    "image": true,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": false,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": false,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": false,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": true
+   },
+   "sections": [],
+   "sectionCount": 0,
+   "buttons": [
+    "“Google Play Store App of the Year 2024”",
+    "“Apple App Store Award for Cultural Impact (Finalist)”",
+    "“Partiful is a mainstay in my social life”",
+    "“Brings event planning into the social media age”",
+    "“Partiful makes party planning less chaotic”",
+    "“Best solution to the party-invitation problem”",
+    "“The de facto invite tool for young Americans”",
+    "“The platform of choice for event planning”",
+    "Previous slide",
+    "Next slide"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [
+     "framer.com"
+    ],
+    "canvases": 0,
+    "svgs": 38,
+    "images": 260,
+    "lazyImages": 219
+   },
+   "forms": [],
+   "fontsUsed": [
+    "Partiful Janky Inter Display Regular",
+    "TWK Lausanne Pan 400",
+    "TWK Lausanne Pan 300",
+    "TWK Lausanne Pan 750",
+    "Inter",
+    "TWK Lausanne Pan 500",
+    "TWK Lausanne Pan 700",
+    "TWK Lausanne Pan 600",
+    "Source Sans 3"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 2038,
+   "docHeight": 10676
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "1c2ca05bd1aa0cc566229c48c1e9f255aaea4cff017579c40790a98f98bf477a",
+  "rea-bundle.json": "5440b1e100392751f3a8a072ec2b04e56b8a66bc6f59f16a7be8857c942f56da",
+  "_private/rea/C-PTF-001/rea-scenario.json": "fe36531b8c713d70e7246387f66308ce6feaff00e6d3968b3f99afa7782d3905"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}

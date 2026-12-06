@@ -1,0 +1,70 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the per-world type voice */
+/* critique: one platform, six voices. Each world swaps only the heading face, weight, tracking and leading (and the card's note face), through tokens the shared heads already read; the header, footer, body text and controls stay in the platform's Plus Jakarta Sans. */
+
+/* The whole world sits on its occasion's ground; cards and sheets keep the paper surface. */
+.frame { display: block; background-color: var(--world-ground, var(--paper)); }
+
+/* Weddings: Cormorant Garamond set whole in italic, the voice of an engraved card. Already loaded by the root layout. */
+.weddings {
+  --head-face: var(--font-cormorant), ui-serif, Georgia, serif;
+  --head-style: italic;
+  --head-weight: 600;
+  --head-track-1: -0.025em;
+  --head-track-2: -0.02em;
+  --head-lead: 0.94;
+  --head-scale: 1.1;
+}
+
+/* Birthdays: Fredoka, round and bouncy. Notes and the card names switch to it too, upright. */
+.birthdays {
+  --head-face: var(--font-world), var(--font-display);
+  --head-weight: 600;
+  --head-track-1: -0.035em;
+  --head-track-2: -0.03em;
+  --head-lead: 0.96;
+  --font-note: var(--font-world), var(--font-display);
+  --note-style: normal;
+  --note-weight: 500;
+}
+
+/* Family: Fraunces with SOFT at its warmest, a little lighter than the platform heads. */
+.family {
+  --head-face: var(--font-world), ui-serif, Georgia, serif;
+  --head-weight: 560;
+  --head-axes: 'SOFT' 100, 'opsz' 96;
+  --head-track-1: -0.03em;
+  --head-track-2: -0.025em;
+  --head-lead: 1;
+  --font-note: var(--font-world), ui-serif, Georgia, serif;
+  --note-style: normal;
+  --note-weight: 480;
+}
+
+/* Business: the platform face, heavier and tighter, figures lined up. */
+.business {
+  --head-weight: 760;
+  --head-track-1: -0.055em;
+  --head-track-2: -0.048em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Community: Bricolage Grotesque at its narrowest width and heaviest weight, like a pasted poster. */
+.community {
+  --head-face: var(--font-world), var(--font-display);
+  --head-weight: 800;
+  --head-axes: 'wdth' 75, 'opsz' 96;
+  --head-track-1: -0.02em;
+  --head-track-2: -0.015em;
+  --head-lead: 0.9;
+  --head-scale: 1.08;
+  --font-note: var(--font-world), var(--font-display);
+  --note-style: normal;
+  --note-weight: 600;
+}
+
+/* RSVP: the platform face at its boldest, a form that means business. */
+.rsvp {
+  --head-weight: 800;
+  --head-track-1: -0.06em;
+  --head-track-2: -0.05em;
+}

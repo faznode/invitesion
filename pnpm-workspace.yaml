@@ -1,5 +1,6 @@
-pmOnFail: ignore
-
-minimumReleaseAgeExclude:
-  - '@next/*'
-  - next
+# pnpm 10 runs no dependency build script unless the package is named here (phase A.2, docs/build/decisions.md).
+# Both entries are postinstall steps that place a native binary. A dependency that adds a build script later is
+# reported by `pnpm install` as ignored until it is reviewed and listed.
+onlyBuiltDependencies:
+  - '@tailwindcss/oxide'
+  - esbuild
