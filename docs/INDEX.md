@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: semua doc
 > GREP: index, toc, daftar, docs, map
-> UPDATED: 2026-12-06 (sesi ketiga belas: audit REA 6.8.0 RSVPify non-wedding 20/20 + Joy/Paperless Post/Evite multi-niche, `docs/build/category-crosswalk.md`, `AR-43`–`AR-44`, `CW-26`–`CW-33`, `D-100`, dan worklog sesi 13)
+> UPDATED: 2026-12-06 (Session 13 review: audit mendalam Joy 4-track 27/27 REA 6.8.0 + HAR 5.464 di `account-deep-2026-12-06-s13-joy.json`, rekonsiliasi bukti RSVPify/Paperless Post/Evite, audit overlap `marketing-registry.ts` & 5 defect kode baru `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101`, dan worklog review sesi 13)
 
 ## Build guide (start here)
 The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
@@ -21,14 +21,14 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 | `docs/build/contracts.md` | Next.js, Rust engine and PostgreSQL; the frontend and theme contract; the payment and guest-state contracts; the category, template and active-period contracts (§9 to §11) |
 | `docs/build/design-system.md` | Tokens, type, wordmark, components, the pattern and the states of every surface tied to their backend answers, and where the owner's final design plugs in |
 | `docs/build/navigation-map.md` | Canonical site, host workspace, public guest, and admin console route map, dead ends, and navigation reconciliation (`B.14`–`B.16`) |
-| `docs/build/category-crosswalk.md` | Canonical multi-niche category crosswalk mapping RSVPify, Joy, Paperless Post, and Evite onto Invitesion's 23 active categories, 5 target profiles, catalog aliases (`B.1`), event formats (`E.3`), and 4 exclusions (`ADR-O22`) |
-| `docs/build/comparison-matrix.md` | Complete 16-workflow comparison matrix + Session 13 RSVPify-led decision register (`CW-26`–`CW-33`) across Invitesion (code-verified) and all 12 owner-authorized competitors (REA 6.8.0 verified; 7 signed in & inspected incl. RSVPify) |
+| `docs/build/category-crosswalk.md` | Canonical multi-niche category crosswalk mapping RSVPify, Joy, Paperless Post, and Evite onto Invitesion's 23 active categories, 5 target profiles, catalog aliases (`B.1`), event formats (`E.3`), `app/marketing-registry.ts` overlap audit (§3.1, `AR-49`), and 4 exclusions (`ADR-O22`) |
+| `docs/build/comparison-matrix.md` | Complete 16-workflow comparison matrix + Session 13 & review decision register (`CW-26`–`CW-36`) across Invitesion (code-verified, `AR-43`–`AR-49`) and all 12 owner-authorized competitors (REA 6.8.0 verified; 7 signed in & inspected incl. RSVPify 20/20 & Joy 4-track 27/27) |
 | `docs/build/production-runbook.md` | Clean setup to production, rehearsals, go or no-go, smoke checks, monitoring, rollback |
-| `docs/build/decisions.md`, `docs/build/open-questions.md`, `docs/build/leak-register.md` | Decisions (`ADR-O01`–`O24`, `D-076`–`D-100`), owner questions, leaks |
-| `docs/build/competitor-workflows.md` | Competitor workflows traced with REA 6.8.0 (12/12 owner-authorized platforms incl. Session 13 RSVPify non-wedding 20/20), the vendors' own documentation, our own fixture chain (`FX-01`–`FX-04`), the coverage matrix, adopted findings (`CW-01`–`CW-33`) |
-| `docs/build/evidence/` | Sanitized trace records: public & authenticated REA 6.8.0 competitor records (`flow-traces`, `account-flows`, `account-deep` s8–s13) and all four own-fixture chains `FX-01`–`FX-04` (A.8 closed; B.8 English-locale checkout open) |
+| `docs/build/decisions.md`, `docs/build/open-questions.md`, `docs/build/leak-register.md` | Decisions (`ADR-O01`–`O24`, `D-076`–`D-101`), owner questions, leaks |
+| `docs/build/competitor-workflows.md` | Competitor workflows traced with REA 6.8.0 (12/12 owner-authorized platforms incl. Session 13 RSVPify non-wedding 20/20 & Joy 4-track 27/27 deep audit §15.5), the vendors' own documentation, our own fixture chain (`FX-01`–`FX-04`), the coverage matrix, adopted findings (`CW-01`–`CW-36`) |
+| `docs/build/evidence/` | Sanitized trace records: public & authenticated REA 6.8.0 competitor records (`flow-traces`, `account-flows`, `account-deep` s8–s13 + `s13-joy`) and all four own-fixture chains `FX-01`–`FX-04` (A.8 closed; B.8 English-locale checkout open) |
 | `docs/build/reference/` | The carried chapters behind the plan: flows, niche model, architecture, privacy and payments, the item register, the systems study, the backend audit |
-| `tools/research/` | The flow tracers (`flow-trace`, `account-deep-s10/s11/s12/s13`, `fixture-flow`), their plans, the evidence export, and the REA HAR smoke |
+| `tools/research/` | The flow tracers (`flow-trace`, `account-deep-s10/s11/s12/s13`, `account-deep-s13-joy`, `fixture-flow`), their plans, the evidence export, and the REA HAR smoke |
 
 ## Root
 - `README.md` — ringkasan repo: produk, stack, cara menjalankan, peta folder
@@ -56,6 +56,7 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
+- `docs/worklog/2026-12-06-session-13-review-joy-deep-audit-and-masterplan-reconciliation.md` — Session 13 review of 2026-12-06 (English): complete 4-track Joy REA 6.8.0 deep audit (`27/27` `rea=0` + `3/3` HAR `5,464` `exit 0` in `evidence/account-deep-2026-12-06-s13-joy.json`), forensic cross-check of RSVPify/Paperless Post/Evite evidence & Invitesion codebase (reconciling `s13.json`, `category-crosswalk.md`, `contracts.md` §10.3 quote tab, adding `AR-45`–`AR-49` & `CW-34`–`CW-36`), updated masterplan & handoff (`D-101`), keeping `B.11` first and product code byte-identical to `097aa89` and `51706b3`
 - `docs/worklog/2026-12-06-session-13-rsvpify-multi-niche-rea-audit.md` — thirteenth session of 2026-12-06 (English): RSVPify-led non-wedding REA 6.8.0 deep audit (unlocked RSVPify via owner-supplied cookies: `20/20` `rea=0` + HAR `1,673` `exit 0` + 6-screen wizard) & Joy/Paperless Post/Evite multi-niche comparison (`31/31` s13 screens `rea=0`, `6/6` HAR `exit 0` / `4,213` entries), canonical `docs/build/category-crosswalk.md`, code defects `AR-43` & `AR-44`, masterplan & handoff update (`D-100`), keeping `B.11` first and product code byte-identical to `097aa89` and `51706b3`
 - `docs/worklog/2026-12-05-session-12-priority1-rea-and-final-handoff.md` — twelfth session of 2026-12-05 (English): human-like browser retries + official REA 6.8.0 `inspect-web-page` + HAR verification across all 4 remaining Priority-1 platforms (**12/12 platforms REA-verified**), Punchbowl pre-sign-in creation workflow (`8/8 rea=0`, HAR 1,050 `exit 0`) & `/upgrade` pricing unlocked, SatuMomen/RSVPify/Greenvelope Cloudflare 403 stops REA-verified, `D-099` and `engineer-handoff-prompt.md` finalized with product code byte-identical to `097aa89` and `51706b3`
 - `docs/worklog/2026-12-05-session-11-rea-closures-and-masterplan-reconciliation.md` — eleventh session of 2026-12-05 (English): closed both Priority-2 REA 6.8.0 gaps (Evite `/my-events` & Joy `/:slug/edit/guests` → 100% REA page + HAR across all 8 signed-in targets), rechecked 4 Priority-1 anti-bot stops, reconciled three masterplan gaps (`D-098`: `B.15 → B.16 → C6`, `F.10 → F.11 → F.9`, historical research status), upgraded `navigation-map.md` §5 and `design-system.md` §8–§9

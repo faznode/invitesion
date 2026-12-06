@@ -425,11 +425,7 @@ try {
       }
     };
 
-    // 1. Website overview (Desktop/Phone preview, 0/7 checklist, 10 pages, Site Unpublished)
-    await go('https://withjoy.com/budi-and-sari/edit/website/overview', 4000);
-    await s.snap('Classic Workspace', 'Website overview (/:slug/edit/website: Desktop/Phone preview, Get started 0/7, 10 pages, Site Unpublished)');
-
-    // 2. Website Pages + Add Page dialog
+    // 1. Website Pages + Add Page dialog & Publish gate (run lighter editor pages before heavy overview iframe)
     await go('https://withjoy.com/budi-and-sari/edit/website/pages', 3500);
     const addPageBtn = page.locator('button:has-text("Add Page")').first();
     if (await addPageBtn.count().catch(() => 0)) {
@@ -438,7 +434,7 @@ try {
     }
     await s.snap('Classic Workspace', 'Website Pages & Add New Page modal (/:slug/edit/website/pages: custom/duplicate page + visibility)');
 
-    // 3. Publish flow: Site Unpublished -> Go live checks -> Publish Now -> Verify your email gate
+    // 2. Publish flow: Site Unpublished -> Go live checks -> Publish Now -> Verify your email gate
     const closeBtn = page.locator('[role=dialog] button[aria-label="Close"], [role=dialog] button:has-text("Cancel")').first();
     if (await closeBtn.count().catch(() => 0)) {
       await closeBtn.click().catch(() => {});
@@ -457,20 +453,32 @@ try {
       }
     }
 
+    // 3. Design editor (Layout, Color, Font, Art, Link Preview, Custom CSS, Change Design -> Templates)
+    await go('https://withjoy.com/budi-and-sari/edit/design', 3500);
+    await s.snap('Classic Workspace', 'Website Design editor (/:slug/edit/design: Layout, Color, Font, Art, Link Preview, Custom CSS, Templates)');
+
     // 4. Welcome page editor
     await go('https://withjoy.com/budi-and-sari/edit/welcome', 3500);
     await s.snap('Classic Workspace', 'Welcome page editor (/:slug/edit/welcome: Date / Range / Hide date, Location, Countdown, Greeting)');
 
-    s.rec.stoppedBy = 'verified classic Joy website overview, Pages + Add Page, Go live checks, email-verification publish gate, and Welcome editor';
+    // 5. Schedule page editor (Timeline layout, multi-event list, TBA, All Guests tags)
+    await go('https://withjoy.com/budi-and-sari/edit/schedule', 3500);
+    await s.snap('Classic Workspace', 'Schedule page editor (/:slug/edit/schedule: Timeline layout, multi-event list, Date TBA, All Guests)');
+
+    // 6. Website overview (Desktop/Phone preview, 0/7 checklist, Matching Stationery, 10 pages, Site Unpublished)
+    await go('https://withjoy.com/budi-and-sari/edit/website/overview', 4000);
+    await s.snap('Classic Workspace', 'Website overview (/:slug/edit/website: Desktop/Phone preview, Get started 0/7, Matching Stationery, 10 pages, Site Unpublished)');
+
+    s.rec.stoppedBy = 'verified classic Joy Website Pages + Add Page, Go live checks, email-verification publish gate, Design editor, Welcome editor, Schedule editor, and Website overview';
     await ctx.close();
     await s.finish();
   }
 
-  // === WAVE auth2: Settings, Add-ons, Host Guest Preview, Baby Registry & Joy Planner Auth Gate ===
+  // === WAVE auth2: Settings, RSVP Settings, Add-ons, Host Guest Preview, Wedding & Baby Registry Onboarding & Joy Planner Auth Gate ===
   if (WAVE === 'all' || WAVE === 'auth2') {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 }, userAgent: UA, locale: 'en-US' });
     const page = await ctx.newPage();
-    const s = makeSession(page, ctx, 'A-JOY-01-AUTH-ADDONS', 'Classic Joy Settings, Add-ons, Host Guest Preview, Baby Registry & Joy Planner Auth Gate', 'https://withjoy.com');
+    const s = makeSession(page, ctx, 'A-JOY-01-AUTH-ADDONS', 'Classic Joy Settings, RSVP Settings, Add-ons, Host Guest Preview, Wedding/Baby Onboarding & Joy Planner Auth Gate', 'https://withjoy.com');
     const authed = await signInJoy(page);
     s.rec.login = { outcome: authed ? 'signed in (email_verified=false)' : 'sign-in not completed', status: 200 };
 
@@ -482,8 +490,11 @@ try {
     await go('https://withjoy.com/budi-and-sari/edit/settings/website', 3500);
     await s.snap('Classic Workspace', 'Website Settings (/:slug/edit/settings/website: Publish toggle, per-page Public/Password, Event Password, Search Privacy gate, Announcement Banner)');
 
+    await go('https://withjoy.com/budi-and-sari/edit/settings/rsvp', 3500);
+    await s.snap('Classic Workspace', 'RSVP Settings (/:slug/edit/settings/rsvp: Show RSVP, Require Password, Restrict to Guest List exact match, Allow own +1s, RSVP Deadline)');
+
     await go('https://withjoy.com/budi-and-sari/edit/settings/general', 3000);
-    await s.snap('Classic Workspace', 'General Settings (/:slug/edit/settings/general: Custom Domain, Event Date modes, Venue, Time Zone, Delete Event)');
+    await s.snap('Classic Workspace', 'General Settings (/:slug/edit/settings/general: Custom Domain, Partner One/Two, Event Date modes, Venue, Time Zone, Delete Event)');
 
     await go('https://withjoy.com/budi-and-sari/edit/settings/admins', 3000);
     await s.snap('Classic Workspace', 'Admins Settings (/:slug/edit/settings/admins: Owner + Collaborators email-verification gate)');
@@ -505,6 +516,9 @@ try {
 
     await go('https://withjoy.com/budi-and-sari/rsvp', 3500);
     await s.snap('Classic Joy Guest Link (Host Preview)', 'Host preview of guest RSVP lookup (/:slug/rsvp: First Name / Last Name / Next)');
+
+    await go('https://withjoy.com/createwedding?new=true', 3000);
+    await s.snap('Classic Joy Wedding Onboarding', 'Classic Create Event -> Wedding onboarding (/createwedding?new=true: Your First Name, Partner First Name, Venue/Date + We are still deciding)');
 
     await go('https://withjoy.com/createbabyregistry', 3000);
     await s.snap('Classic Joy Baby', 'Classic Create Event -> Baby Registry onboarding (/createbabyregistry: Registry-only, Not sure yet skip)');

@@ -103,7 +103,7 @@
         },
         {
           "n": 2,
-          "tag": "paid_branch",
+          "tag": "multiple_locations_dates (both paid & free branches observed)",
           "path": "/events/create?step=multiple_locations_dates",
           "headings": [
             "What best describes your event?",
@@ -118,21 +118,6 @@
         },
         {
           "n": 3,
-          "tag": "step_0",
-          "path": "/events/create?step=multiple_locations_dates",
-          "headings": [
-            "What best describes your event?",
-            "This helps us customize your experience."
-          ],
-          "options": [
-            "Single date, time and location",
-            "Multiple dates, times or sessions",
-            "Appointment scheduling"
-          ],
-          "evidenceLabel": "browser-observed"
-        },
-        {
-          "n": 4,
           "tag": "step_1",
           "path": "/events/create?step=date_time",
           "headings": [
@@ -147,7 +132,7 @@
           "evidenceLabel": "browser-observed"
         },
         {
-          "n": 5,
+          "n": 4,
           "tag": "step_2",
           "path": "/events/create?step=location",
           "headings": [
@@ -164,7 +149,7 @@
           "evidenceLabel": "browser-observed"
         },
         {
-          "n": 6,
+          "n": 5,
           "tag": "step_3",
           "path": "/events/create?step=event_url",
           "headings": [
@@ -177,7 +162,7 @@
           "evidenceLabel": "browser-observed"
         },
         {
-          "n": 7,
+          "n": 6,
           "tag": "step_4",
           "path": "/events/create?step=template",
           "headings": [
@@ -4345,7 +4330,7 @@
         },
         {
           "n": 17,
-          "action": "RSVPify Upgrade Plans (/my-account/upgrade)",
+          "action": "RSVPify Upgrade Plans (/my-account/upgrade: REA-verified Professional Plans & Ticketed Events; Personal tiers browser-observed on /pricing/)",
           "host": "app3.rsvpify.com",
           "path": "/my-account/upgrade",
           "title": "Upgrade • RSVPify",
@@ -4850,7 +4835,7 @@
         },
         {
           "n": 19,
-          "action": "RSVPify Create Event 2nd-event gate check (/events/create)",
+          "action": "RSVPify Create Event 2nd-event entry check (/events/create — loaded step=event_name; 1-event Free cap not triggered on entry)",
           "host": "app3.rsvpify.com",
           "path": "/events/create",
           "title": "Create Event • RSVPify",
@@ -5326,7 +5311,8 @@
           }
         }
       ],
-      "stoppedBy": "walked 20 RSVPify authenticated non-wedding screens + guest preview (REA 6.8.0 verified)"
+      "stoppedBy": "walked 20 RSVPify authenticated non-wedding screens + guest preview (REA 6.8.0 verified)",
+      "creationWizardNote": "Interactive browser probe observed step=selling_tickets (\"No, my event is free to attend\" vs \"Yes, I am selling tickets\") immediately after step=event_name; both branches then led to step=multiple_locations_dates. Below is the deduplicated 6-screen serialized walk."
     },
     {
       "id": "A-JOY-01",
@@ -7116,7 +7102,7 @@
         },
         {
           "n": 3,
-          "action": "Paperless Post /manage post-login check",
+          "action": "Paperless Post /manage unauthenticated redirect check -> /session/new (signed-in 12/12 REA lives in s10)",
           "host": "www.paperlesspost.com",
           "path": "/session/new",
           "title": "",
@@ -8520,5 +8506,16 @@
       ],
       "stoppedBy": "walked Evite Business catalog, Evite Pro, and signed-in Business creation wizard (REA 6.8.0 verified)"
     }
-  ]
+  ],
+  "session13ReviewUpdate": {
+    "reviewedAt": "2026-12-06T09:24:00.000Z",
+    "companionJoyAuditFile": "docs/build/evidence/account-deep-2026-12-06-s13-joy.json",
+    "correctionsApplied": [
+      "Deduplicated A-RSV-01.creationWizardBrowserObserved (previously recorded /events/create?step=multiple_locations_dates twice across paid_branch and step_0) and explicitly noted that step=selling_tickets (Free vs Ticketed) was browser-observed in the interactive probe prior to the serialized step walk.",
+      "Clarified A-RSV-01 step 17 (/my-account/upgrade): REA-verified buttons show Professional Plans & Ticketed Events (Starter $288/yr); Personal Events monthly tiers (Gold $10/mo, Platinum $15/mo) were browser-observed on public rsvpify.com/pricing/ and interactive tab inspection.",
+      "Clarified A-RSV-01 step 19 (/events/create 2nd-event check): loaded \"What is the name of your event?\" without triggering the Free-plan 1-event cap at entry (cap is documented on /pricing/ and /my-account/upgrade, not enforced on wizard step 1).",
+      "Clarified A-PPO-01 step 3: redirected to logged-out /session/new (authenticated Paperless Post evidence 12/12 rea=0 + HAR 1,335 resides in account-deep-2026-12-05-s10.json).",
+      "Extended Joy coverage with 27/27 official REA 6.8.0 screens + 3/3 HAR captures (5,464 entries) in account-deep-2026-12-06-s13-joy.json."
+    ]
+  }
 }

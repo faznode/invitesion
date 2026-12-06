@@ -1,0 +1,701 @@
+{
+  "schema": "invitesion.account-deep.s13-joy.v1",
+  "recordedAt": "2026-12-06T09:23:12.000Z",
+  "tool": "tools/research/account-deep-s13-joy.mjs",
+  "reaVersion": "6.8.0",
+  "nodeVersion": "24.22.2",
+  "browser": "Chrome/159.0.8154.6 (REA CDP) + agent-browser (interactive inspection)",
+  "summary": {
+    "target": "A-JOY-01 (Joy — withjoy.com / joy.pro)",
+    "tracksVerifiedSeparately": [
+      "Joy Events (https://withjoy.com/events): 17 static non-clickable <figure> occasion tiles + 4 branch links (Weddings -> /, Babies -> /baby-registry/, Pro Events -> joy.pro -> /pro, Start planning / #ask -> /joy-planner)",
+      "Joy Planner (https://withjoy.com/joy-planner): 24 occasion chips + 4 tabs (Chat, Event, Site, Ideas) + read-only sample Lisbon offsite; logged-out Birthday chip + Send triggers inline signup gate (\"Love it. Sign up and I will get started. I will keep what you wrote.\"); authorized sign-in callback reaches exact hard gate (\"Check your email\", start=pending, Auth0 email_verified=false), blocking real non-wedding event/website creation until email verification",
+      "Joy Pro (https://joy.pro -> https://withjoy.com/pro & /pro/unlock): Get Started routes into /joy-planner/?src=pro; FAQ documents website + registration + multi-event + multi-admin; early access /pro/unlock is gated by Work email + Invite code (or waitlist) and demo calls route to Calendly",
+      "Classic Joy Workspace (/account/events, /createwedding?new=true, /createbabyregistry, /:slug/edit/*, /:slug, /:slug/rsvp): Create Event modal offers ONLY Wedding (couple-hardcoded /createwedding?new=true with Partner First Name + We are still deciding) and Baby Registry (/createbabyregistry standalone registry-only, NOT an event website). Full website creation/editing/add-on surface verified on existing wedding workspace (Website Overview 0/7 checklist + Matching Stationery, Design editor [Layout/Color/Font/Art/Link Preview/Custom CSS/Templates], Pages + Add New Page modal, Welcome & Schedule Timeline editors, Website/RSVP/General/Admins settings, Photos/Photo Moments upsell, Collect Contacts + Messaging+ upsell, Accommodations, Registry). Publish flow (\"Site Unpublished\" -> \"Go live checks\" -> \"Publish Now\" / \"Check My Site\") stops cleanly at the exact hard gate \"Required to publish — Verify your email to publish\" (email_verified=false). Guest-facing link verified in BOTH states: host signed-in live preview (/:slug unpublished banner + 10-page rendered site; /:slug/rsvp First/Last name lookup) vs logged-out guest view (/:slug \"This site is still in the works\"; /:slug/rsvp \"Guest Only Content\" password gate matching per-page RSVP Password visibility)"
+    ],
+    "totals": {
+      "waves": 3,
+      "screensVerified": 27,
+      "screensReaExit0": 27,
+      "harCapturesExit0": 3,
+      "totalHarEntries": 5464
+    },
+    "exactHardGatesStoppingFlow": [
+      "Joy Planner authenticated non-wedding event/site generation: blocked at /joy-planner?start=pending (\"Check your email\") because the authorized test account has Auth0 email_verified=false.",
+      "Joy Pro early access workspace: blocked at /pro/unlock (requires Work email + Invite code; demo requires Calendly booking).",
+      "Classic Joy website publication (going live for logged-out guests) & adding Collaborators/Admins: blocked at \"Verify your email to publish\" and Admins email-verification gate (email_verified=false).",
+      "Classic Joy non-wedding website creation: unavailable by product design — Create Event modal offers only Wedding (couple-hardcoded) and Baby Registry (registry-only)."
+    ]
+  },
+  "waves": [
+    {
+      "id": "A-JOY-01-PUBLIC-FUNNEL",
+      "track": "Joy Events + Joy Planner (logged-out) + Joy Pro + Guest unpublished",
+      "login": {
+        "outcome": "unauthenticated public & guest-link verification",
+        "status": 200
+      },
+      "harCapture": {
+        "harEntries": 377,
+        "exit": 0,
+        "evidence": "ev_dc51ccd5a969ef88…"
+      },
+      "stoppedBy": "verified public Joy Events, Joy Planner chip->signup gate, Joy Pro /pro & /pro/unlock, Baby Registry landing, and logged-out guest-facing link & RSVP gate",
+      "steps": [
+        {
+          "n": 1,
+          "track": "Joy Events",
+          "action": "Joy /events landing (17 static occasion tiles + 4 branch links + #ask prompt)",
+          "host": "withjoy.com",
+          "path": "/events",
+          "domNodes": 922,
+          "headings": [
+            "h1: For every celebration",
+            "h2: Joy plans any occasion",
+            "h2: Describe it like you’d tell a friend",
+            "h3: Maya’s 7th"
+          ],
+          "buttonLabels": [
+            "Text them",
+            "Not now"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_48af89959bc59f8b…",
+            "outBytes": 396092
+          }
+        },
+        {
+          "n": 2,
+          "track": "Joy Planner",
+          "action": "Joy Planner after selecting Birthday chip + Send (inline signup gate)",
+          "host": "withjoy.com",
+          "path": "/joy-planner",
+          "domNodes": 265,
+          "buttonLabels": [
+            "Hide names",
+            "Chat",
+            "Event",
+            "Site",
+            "Ideas",
+            "Sign in"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_9c68fc30ccfc382d…",
+            "outBytes": 109416
+          }
+        },
+        {
+          "n": 3,
+          "track": "Joy Pro",
+          "action": "Joy Pro (joy.pro -> /pro: Get Started -> /joy-planner/?src=pro + FAQ website/registration)",
+          "host": "withjoy.com",
+          "path": "/pro",
+          "domNodes": 1638,
+          "headings": [
+            "h1: Dream your next summit. Joy builds the plan.",
+            "h2: Watch the plan become the event.",
+            "h3: Security in the Heartland",
+            "h2: A place for every event."
+          ],
+          "buttonLabels": [
+            "Prompt 1: summit",
+            "Prompt 2: retreat",
+            "Prompt 3: offsite",
+            "Prompt 4: conference",
+            "Prompt 5: launch",
+            "Prompt 6: gala"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_510de0cb2923bec6…",
+            "outBytes": 464293
+          }
+        },
+        {
+          "n": 4,
+          "track": "Joy Pro",
+          "action": "Joy Pro /pro/unlock (Work email + Invite code early-access gate)",
+          "host": "withjoy.com",
+          "path": "/pro/unlock",
+          "domNodes": 113,
+          "headings": [
+            "h1: Unlock your Joy plan.",
+            "h2: Planning",
+            "h2: Joy",
+            "h2: Company"
+          ],
+          "buttonLabels": [
+            "Unlock Joy"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_700f2cf83cdb0650…",
+            "outBytes": 61141
+          }
+        },
+        {
+          "n": 5,
+          "track": "Classic Joy Baby",
+          "action": "Joy /baby-registry/ landing (Babies branch)",
+          "host": "withjoy.com",
+          "path": "/baby-registry",
+          "domNodes": 1414,
+          "headings": [
+            "h1: The All-in-One Baby Registry",
+            "h2: Discover trusted baby brands beloved by parents.",
+            "h2: Shop Baby Registry by Department",
+            "h3: Clothing"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_804ad1860aa8cb17…",
+            "outBytes": 517924
+          }
+        },
+        {
+          "n": 6,
+          "track": "Classic Joy Guest Link",
+          "action": "Logged-out guest link /:slug while unpublished (\"This site is still in the works\")",
+          "host": "withjoy.com",
+          "path": "/:slug",
+          "domNodes": 126,
+          "buttonLabels": [
+            "Learn More"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_a74d49f062a47b18…",
+            "outBytes": 62965
+          }
+        },
+        {
+          "n": 7,
+          "track": "Classic Joy Guest Link",
+          "action": "Logged-out guest RSVP link /:slug/rsvp (\"Guest Only Content\" password gate)",
+          "host": "withjoy.com",
+          "path": "/:slug/rsvp",
+          "domNodes": 146,
+          "dialogs": [
+            "Guest Only Content Enter the event password you received from the host to view additional event information. UNLOCK SIGN IN / ASK THE HOST"
+          ],
+          "buttonLabels": [
+            "UNLOCK"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_3e4b719119c679f2…",
+            "outBytes": 69320
+          }
+        }
+      ]
+    },
+    {
+      "id": "A-JOY-01-AUTH-SITE",
+      "track": "Classic Joy Workspace: Website Pages, Publish Gate, Design, Welcome, Schedule & Website Overview",
+      "login": {
+        "outcome": "signed in (email_verified=false)",
+        "status": 200
+      },
+      "harCapture": {
+        "harEntries": 2436,
+        "exit": 0,
+        "evidence": "ev_ddf4414a14c90c15…"
+      },
+      "stoppedBy": "verified classic Joy Website Pages + Add Page, Go live checks, email-verification publish gate, Design editor, Welcome editor, Schedule editor, and Website overview",
+      "steps": [
+        {
+          "n": 1,
+          "track": "Classic Workspace",
+          "action": "Website Pages & Add New Page modal (/:slug/edit/website/pages: custom/duplicate page + visibility)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/website/pages",
+          "domNodes": 354,
+          "headings": [
+            "h3: Add New Page"
+          ],
+          "dialogs": [
+            "Add New Page Name 0/160 maximum characters Or duplicate an existing page Visibility Create Page Cancel Did you know? Empty Custom Page"
+          ],
+          "buttonLabels": [
+            "Menu",
+            "Pages",
+            "Website",
+            "Welcome",
+            "Our Story",
+            "Schedule"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_c14e7f11598a41cc…",
+            "outBytes": 543253
+          }
+        },
+        {
+          "n": 2,
+          "track": "Classic Workspace",
+          "action": "Go live checks pre-publish modal (Default Photos, Event URL, Link Preview, Publish Now / Check My Site)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/website/pages",
+          "domNodes": 371,
+          "headings": [
+            "h2: Want a quick check before you publish?"
+          ],
+          "dialogs": [
+            "Want a quick check before you publish? Default Photos, Your Event URL, Your Link Preview, Publish Now, Check My Site"
+          ],
+          "buttonLabels": [
+            "Menu",
+            "Pages",
+            "Website",
+            "Welcome",
+            "Our Story",
+            "Schedule"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_6cf92847a9bef106…",
+            "outBytes": 534828
+          }
+        },
+        {
+          "n": 3,
+          "track": "Classic Workspace",
+          "action": "Publish gate: Required to publish — Verify your email to publish (email_verified=false)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/website/pages",
+          "domNodes": 272,
+          "dialogs": [
+            "Required to publish Verify your email to publish Joy needs a verified email before your site can go live. [redacted-email] Not verified Publishing stays unavailable until this is done. Verify Email"
+          ],
+          "buttonLabels": [
+            "Menu",
+            "Pages",
+            "Website",
+            "Welcome",
+            "Our Story",
+            "Schedule"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_840f778a8be5254b…",
+            "outBytes": 518649
+          }
+        },
+        {
+          "n": 4,
+          "track": "Classic Workspace",
+          "action": "Website Design editor (/:slug/edit/design: Layout, Color, Font, Art, Link Preview, Custom CSS, Templates)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/design",
+          "domNodes": 223,
+          "buttonLabels": [
+            "Menu",
+            "Design",
+            "Website",
+            "Layout",
+            "Color",
+            "Font",
+            "Art",
+            "Link Preview",
+            "Custom CSS",
+            "Templates"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_86222be7718c6c36…",
+            "outBytes": 521668
+          }
+        },
+        {
+          "n": 5,
+          "track": "Classic Workspace",
+          "action": "Welcome page editor (/:slug/edit/welcome: Date / Range / Hide date, Location, Countdown, Greeting)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/welcome",
+          "domNodes": 379,
+          "buttonLabels": [
+            "Menu",
+            "Welcome",
+            "Page Settings",
+            "Website",
+            "Pages"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_bcd7b69fd96bdeef…",
+            "outBytes": 567384
+          }
+        },
+        {
+          "n": 6,
+          "track": "Classic Workspace",
+          "action": "Schedule page editor (/:slug/edit/schedule: Timeline layout, multi-event list, Date TBA, All Guests)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/schedule",
+          "domNodes": 473,
+          "buttonLabels": [
+            "Menu",
+            "Schedule",
+            "Page Settings",
+            "Website",
+            "Pages",
+            "Select..."
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_4c404ecfc1eebdd5…",
+            "outBytes": 595248
+          }
+        },
+        {
+          "n": 7,
+          "track": "Classic Workspace",
+          "action": "Website overview (/:slug/edit/website: Desktop/Phone preview, Get started 0/7, Matching Stationery, 10 pages, Site Unpublished)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/website",
+          "domNodes": 807,
+          "headings": [
+            "h2: Your website",
+            "h1: Let’s get your website ready",
+            "h2: Get started",
+            "h1: Budi & Sari"
+          ],
+          "buttonLabels": [
+            "Menu",
+            "Design",
+            "Pages",
+            "Photos",
+            "Settings",
+            "Get started 7",
+            "Site Unpublished"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_dd14876ea4f050fd…",
+            "outBytes": 613569
+          }
+        }
+      ]
+    },
+    {
+      "id": "A-JOY-01-AUTH-ADDONS",
+      "track": "Classic Joy Settings, RSVP Settings, Add-ons, Host Guest Preview, Wedding/Baby Onboarding & Joy Planner Auth Gate",
+      "login": {
+        "outcome": "signed in (email_verified=false)",
+        "status": 200
+      },
+      "harCapture": {
+        "harEntries": 2651,
+        "exit": 0,
+        "evidence": "ev_b449b67235a4df16…"
+      },
+      "stoppedBy": "verified classic Joy Website/RSVP/General/Admins settings, Photos/Contact/Accommodations/Registry add-ons, host guest-link & RSVP preview, Wedding & Baby Registry onboarding, and Joy Planner signed-in email-verification gate",
+      "steps": [
+        {
+          "n": 1,
+          "track": "Classic Workspace",
+          "action": "Website Settings (/:slug/edit/settings/website: Publish toggle, per-page Public/Password, Event Password, Search Privacy gate, Announcement Banner)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/settings/website",
+          "domNodes": 783,
+          "buttonLabels": [
+            "Menu",
+            "Settings",
+            "Website",
+            "General",
+            "Language & Currency",
+            "Registry"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_173ea37e566453e7…",
+            "outBytes": 257977
+          }
+        },
+        {
+          "n": 2,
+          "track": "Classic Workspace",
+          "action": "RSVP Settings (/:slug/edit/settings/rsvp: Show RSVP, Require Password, Restrict to Guest List exact match, Allow own +1s, RSVP Deadline)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/settings/rsvp",
+          "domNodes": 351,
+          "buttonLabels": [
+            "Menu",
+            "Settings",
+            "Website",
+            "General",
+            "Language & Currency",
+            "Registry"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_0581db98057fefa8…",
+            "outBytes": 150866
+          }
+        },
+        {
+          "n": 3,
+          "track": "Classic Workspace",
+          "action": "General Settings (/:slug/edit/settings/general: Custom Domain, Partner One/Two, Event Date modes, Venue, Time Zone, Delete Event)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/settings/general",
+          "domNodes": 393,
+          "buttonLabels": [
+            "Menu",
+            "Settings",
+            "Website",
+            "General",
+            "Language & Currency",
+            "Registry"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_ea1667add926d6e9…",
+            "outBytes": 166953
+          }
+        },
+        {
+          "n": 4,
+          "track": "Classic Workspace",
+          "action": "Admins Settings (/:slug/edit/settings/admins: Owner + Collaborators email-verification gate)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/settings/admins",
+          "domNodes": 251,
+          "buttonLabels": [
+            "Menu",
+            "Settings",
+            "Website",
+            "General",
+            "Language & Currency",
+            "Registry"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_0b2c55fb6c18fd12…",
+            "outBytes": 116805
+          }
+        },
+        {
+          "n": 5,
+          "track": "Classic Workspace Add-on",
+          "action": "Photos & Photo Moments (/:slug/edit/website/photos: 100 free items + shared guest photo plans upsell)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/website/photos",
+          "domNodes": 312,
+          "buttonLabels": [
+            "Menu",
+            "Photos",
+            "Website",
+            "Website Page Photos",
+            "Event Photos",
+            "Engagement Photos"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_c006a56ebea8573b…",
+            "outBytes": 159312
+          }
+        },
+        {
+          "n": 6,
+          "track": "Classic Workspace Add-on",
+          "action": "Collect Contacts (/:slug/edit/collect-contacts/create: Share Link, SMS/Email, +1 toggle, Messaging+ upsell)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/:slug/create",
+          "domNodes": 477,
+          "buttonLabels": [
+            "Menu",
+            "Send",
+            "Activity",
+            "Settings",
+            "Hide panel",
+            "UPGRADE TOMESSAGING+"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_d1d1513f13d389c9…",
+            "outBytes": 189638
+          }
+        },
+        {
+          "n": 7,
+          "track": "Classic Workspace Add-on",
+          "action": "Where to Stay / Accommodations (/:slug/edit/accommodations: Hotels, Neighborhoods, Bookings, affiliate rates)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/accommodations",
+          "domNodes": 409,
+          "dialogs": [
+            "Pick your favorite hotels. We will help your guests save. Add hotels near your venue. Joy helps your guests save up to 40% on their stays."
+          ],
+          "buttonLabels": [
+            "Menu",
+            "Where to Stay",
+            "Page Settings",
+            "Website",
+            "Pages",
+            "Hotels"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_3c4682f0710b7be2…",
+            "outBytes": 589957
+          }
+        },
+        {
+          "n": 8,
+          "track": "Classic Workspace Add-on",
+          "action": "Registry onboarding (/:slug/edit/registry/getting-started: expected guests & gift price personalization)",
+          "host": "withjoy.com",
+          "path": "/:slug/edit/registry/:slug",
+          "domNodes": 148,
+          "buttonLabels": [
+            "Continue"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_cc84d601840b8728…",
+            "outBytes": 81551
+          }
+        },
+        {
+          "n": 9,
+          "track": "Classic Joy Guest Link (Host Preview)",
+          "action": "Host live preview of guest-facing site (/:slug: unpublished banner + 10-page rendered wedding site)",
+          "host": "withjoy.com",
+          "path": "/:slug",
+          "domNodes": 1016,
+          "headings": [
+            "h1: Budi & Sari"
+          ],
+          "buttonLabels": [
+            "Publish Website",
+            "Edit Event",
+            "RSVP",
+            "Explore Hotels",
+            "Explore More Stays"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_8f71e92b4ce74f4f…",
+            "outBytes": 392870
+          }
+        },
+        {
+          "n": 10,
+          "track": "Classic Joy Guest Link (Host Preview)",
+          "action": "Host preview of guest RSVP lookup (/:slug/rsvp: First Name / Last Name / Next)",
+          "host": "withjoy.com",
+          "path": "/:slug/rsvp",
+          "domNodes": 164,
+          "headings": [
+            "h2: Budi & Sari"
+          ],
+          "buttonLabels": [
+            "Next"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_8cd63df0d8f7c088…",
+            "outBytes": 75686
+          }
+        },
+        {
+          "n": 11,
+          "track": "Classic Joy Wedding Onboarding",
+          "action": "Classic Create Event -> Wedding onboarding (/createwedding?new=true: Your First Name, Partner First Name, Venue/Date + We are still deciding)",
+          "host": "withjoy.com",
+          "path": "/createwedding",
+          "domNodes": 176,
+          "headings": [
+            "h1: Let's get ready to plan."
+          ],
+          "buttonLabels": [
+            "Create Event",
+            "Sign Out"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_27aec4d6806d567d…",
+            "outBytes": 83418
+          }
+        },
+        {
+          "n": 12,
+          "track": "Classic Joy Baby",
+          "action": "Classic Create Event -> Baby Registry onboarding (/createbabyregistry: Registry-only, Not sure yet skip)",
+          "host": "withjoy.com",
+          "path": "/createbabyregistry",
+          "domNodes": 277,
+          "headings": [
+            "h1: Congratulations! You’re in for an amazing journey."
+          ],
+          "buttonLabels": [
+            "Create Registry"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_a0a8d1c3b1c79d89…",
+            "outBytes": 84743
+          }
+        },
+        {
+          "n": 13,
+          "track": "Joy Planner (Authenticated Gate)",
+          "action": "Joy Planner after authorized Sign in callback -> Check your email gate (start=pending, email_verified=false)",
+          "host": "withjoy.com",
+          "path": "/joy-planner",
+          "domNodes": 348,
+          "headings": [
+            "h1: Check your email",
+            "h2: Sign in to Joy"
+          ],
+          "dialogs": [
+            "Sign in to Joy Log in Sign up Forgot password?"
+          ],
+          "buttonLabels": [
+            "Hide names",
+            "Chat",
+            "Event",
+            "Site",
+            "Ideas",
+            "Sign in"
+          ],
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_c612f600ba7a02a6…",
+            "outBytes": 128398
+          }
+        }
+      ]
+    }
+  ]
+}
