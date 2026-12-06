@@ -1,0 +1,7073 @@
+{
+ "what": "Deep signed-in competitor walkthroughs across all 13 prepared test accounts (eighth session, 2026-12-05) using fictional data (Budi & Sari, 2026-12-20). Sanitized by construction: zero credentials, emails, real personal names, cookies, tokens, bodies or referral codes; only structural labels, sanitized paths, field names, first-party API shapes and REA 6.8.0 evidence IDs.",
+ "tools": [
+  "tools/research/account-deep-flow.mjs",
+  "tools/research/account-deep-pass4.mjs"
+ ],
+ "rea": "6.8.0",
+ "node": "v24.22.2",
+ "browser": "Chrome/159.0.8154.6",
+ "tracedAt": "2026-12-05T16:43:51.712Z",
+ "accountsTotal": 13,
+ "unlockedPastFirstRun": [
+  "A-EVT-01",
+  "A-JOY-01",
+  "A-WEV-01",
+  "A-SIT-01",
+  "A-IDI-01",
+  "A-KAT-01"
+ ],
+ "paywalledAtOnboarding": [
+  "A-KAT-01",
+  "A-VID-01"
+ ],
+ "vendorStops": [
+  "A-PPO-01",
+  "A-PCB-01",
+  "A-ZOL-01",
+  "A-STM-01",
+  "A-RSV-01",
+  "A-GRV-01"
+ ],
+ "flows": [
+  {
+   "id": "A-EVT-01",
+   "platform": "Evite",
+   "region": "International",
+   "origin": "https://www.evite.com",
+   "tracedAt": "2026-12-05T16:40:53.396Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 1 (9 screens: /my-events, /settings/account, /invites/birthday/adult, /create, /details, /gifting, /preview) + Pass 4 (4 screens: /my-events, /details, /guests, /preview)",
+   "stepCount": 13,
+   "harCaptures": [
+    {
+     "harEntries": 1266,
+     "exit": 0,
+     "evidence": "ev_a47c56e59291ec35…"
+    },
+    {
+     "harEntries": 1254,
+     "exit": 0,
+     "evidence": "ev_1384d65727d59aa7…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land after Evite sign-in",
+     "path": "/",
+     "headings": [
+      "h1: Online Invitations and Greeting Cards for every occasion.",
+      "h2: What do you want to do today?",
+      "h3: Make an Invitation",
+      "h3: Upload your own",
+      "h3: Send a Greeting Card",
+      "h2: Invitation categories",
+      "h2: Customize the back",
+      "h2: Schedule your send",
+      "h2: Track RSVPs",
+      "h2: Messaging & reminders",
+      "h2: Upload your own design",
+      "h2: Something for every kind of host."
+     ],
+     "fields": [
+      "meganav-search:text",
+      "Enter your email address:text"
+     ],
+     "buttonLabels": [
+      "Favorites",
+      "Notifications",
+      "Open account details",
+      "Search",
+      "submit email address",
+      "Consent Choices",
+      "Back to Top"
+     ],
+     "linkPaths": [
+      "/invites/:slug",
+      "/",
+      "/invites",
+      "/cards",
+      "/pro",
+      "/my-events",
+      "/invites/party/holidays/:slug",
+      "/invites/:slug/baby/:slug",
+      "/invites/birthday/:slug/:slug",
+      "/invites/birthday/adult",
+      "/lp/wedding",
+      "/invites/business",
+      "/invites/party",
+      "/invites/party/holidays/christmas",
+      "/invites/wedding/:slug/:slug",
+      "/cards/holiday/:slug",
+      "/invites/birthday/adult/:slug",
+      "/lp/features",
+      "/lp/:slug",
+      "/cards/featured",
+      "/signup-sheets",
+      "/blog/etiquette/:id",
+      "/blog",
+      "/blog/:slug/:id",
+      "(external) instagram.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch",
+       "bodyFields": [
+        "en",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "ep.user_id_2",
+        "ep.experiment_name",
+        "ep.variant_name",
+        "ep.first_assignment",
+        "_et",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "ep.user_id_2",
+        "ep.experiment_name"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/ajax_login",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "email",
+        "password"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/:slug",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "homeURL",
+        "globalNav",
+        "data_layer"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/notifications/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "notifications",
+        "unviewed",
+        "unread"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/events/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "events",
+        "totals",
+        "matching",
+        "has_more"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Evite Pro",
+      "Learn more about Evite Pro",
+      "Pricing",
+      "Premium vs. Free",
+      "h3: Evite Pro"
+     ],
+     "domNodes": 947,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_bcad159ae8db2c5f…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "open Evite /my-events",
+     "path": "/my-events",
+     "headings": [
+      "h3: Invite us in. We'll bring ideas for your next gathering."
+     ],
+     "fields": [
+      "meganav-search:text",
+      "Search invitations:text",
+      "Enter your email address:text"
+     ],
+     "buttonLabels": [
+      "Search",
+      "Favorites",
+      "Notifications",
+      "Open account details",
+      "Invitations",
+      "SignUp Sheets",
+      "Greeting Cards",
+      "Create new",
+      "Remove I am the host",
+      "Remove I am the guest",
+      "Remove Upcoming",
+      "Remove Drafts",
+      "Remove Past/Canceled",
+      "5",
+      "submit email address",
+      "Consent Choices",
+      "Back to Top"
+     ],
+     "linkPaths": [
+      "/",
+      "/invites",
+      "/cards",
+      "/pro",
+      "/my-events",
+      "/invites/party/holidays/:slug",
+      "/invites/:slug/baby/:slug",
+      "/invites/birthday/:slug/:slug",
+      "/invites/birthday/adult",
+      "/lp/wedding",
+      "/invites/business",
+      "/invites/party",
+      "/pages/:slug",
+      "/lp/features",
+      "/blog",
+      "/pages/press",
+      "/pages/careers",
+      "/pages/donation",
+      "/lp/:slug",
+      "/signup-sheets",
+      "/cards/featured",
+      "/content/:slug",
+      "/settings/account",
+      "/support/solutions/articles/:id",
+      "/pricing-and-billing/:slug/:slug"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/my-events",
+       "status": 307,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/my-events",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/events/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "events",
+        "totals",
+        "matching",
+        "has_more"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/notifications/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "notifications",
+        "unviewed",
+        "unread"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Evite Pro",
+      "Pricing",
+      "Premium vs. Free"
+     ],
+     "domNodes": 505,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_56351367ee081607…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "open Evite /settings/account",
+     "path": "/settings/account",
+     "headings": [
+      "h1: Your Emails",
+      "h2: Primary Account",
+      "h3: Add Email or Phone Number",
+      "h3: Invite us in. We'll bring ideas for your next gathering."
+     ],
+     "fields": [
+      "meganav-search:text",
+      "secondary:text",
+      "Enter your email address:text"
+     ],
+     "buttonLabels": [
+      "Search",
+      "Favorites",
+      "Notifications",
+      "Open account details",
+      "YOUR ACCOUNT Account Settings Data Privacy Notifications Update ",
+      "Account Settings",
+      "Data Privacy",
+      "Update Password",
+      "Manage Blocks",
+      "YOUR ORDERS Order History Recent Payment Method Subscriptions",
+      "Order History",
+      "Recent Payment Method",
+      "Subscriptions",
+      "Add",
+      "submit email address",
+      "Consent Choices",
+      "Back to Top"
+     ],
+     "linkPaths": [
+      "/",
+      "/invites",
+      "/cards",
+      "/pro",
+      "/my-events",
+      "/invites/party/holidays/:slug",
+      "/invites/:slug/baby/:slug",
+      "/invites/birthday/:slug/:slug",
+      "/invites/birthday/adult",
+      "/lp/wedding",
+      "/invites/business",
+      "/invites/party",
+      "/profile",
+      "/profile/contacts",
+      "/settings/account",
+      "/settings/:slug",
+      "/settings/phone",
+      "/settings/password",
+      "/settings/blocks",
+      "/pages/:slug",
+      "/lp/features",
+      "/blog",
+      "/pages/press",
+      "/pages/careers",
+      "/pages/donation"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/settings/account",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/services/notifications/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "notifications",
+        "unviewed",
+        "unread"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/events/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "events",
+        "totals",
+        "matching",
+        "has_more"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Evite Pro",
+      "Pricing",
+      "Premium vs. Free"
+     ],
+     "domNodes": 392,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_1d91c73da1360bce…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "open Evite free birthday catalog",
+     "path": "/invites/birthday/adult",
+     "headings": [
+      "h1: Adult Birthday Party Invitations",
+      "h3: Invite us in. We'll bring ideas for your next gathering."
+     ],
+     "fields": [
+      "meganav-search:text",
+      "Enter your email address:text"
+     ],
+     "buttonLabels": [
+      "Search",
+      "Favorites",
+      "Notifications",
+      "Open account details",
+      "Hide filters",
+      "Sort by: Most popular",
+      "Price",
+      "View more",
+      "Invitation type",
+      "Themes",
+      "Gender",
+      "Style",
+      "Milestones",
+      "Color",
+      "Black",
+      "Blue",
+      "Brown",
+      "Gold",
+      "Gray",
+      "Green",
+      "Orange",
+      "Pink",
+      "Purple",
+      "Red"
+     ],
+     "linkPaths": [
+      "/",
+      "/invites",
+      "/cards",
+      "/pro",
+      "/my-events",
+      "/invites/party/holidays/:slug",
+      "/invites/:slug/baby/:slug",
+      "/invites/birthday/:slug/:slug",
+      "/invites/birthday/adult",
+      "/lp/wedding",
+      "/invites/business",
+      "/invites/party",
+      "/invites/birthday",
+      "/invites/birthday/adult/:slug",
+      "/invites/:slug/birthday",
+      "/invitation/:id/create",
+      "/invitation/:slug/create",
+      "/invite/:slug",
+      "/invite/:id"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch",
+       "bodyFields": [
+        "en",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "ep.user_id_2",
+        "ep.experiment_name",
+        "ep.variant_name",
+        "ep.first_assignment",
+        "_et",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "ep.user_id_2",
+        "ep.experiment_name"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/invites/birthday/adult",
+       "status": 307,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/invites/birthday/adult",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/services/notifications/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "notifications",
+        "unviewed",
+        "unread"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/events/v1",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "events",
+        "totals",
+        "matching",
+        "has_more"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Evite Pro",
+      "Gold Marker Script",
+      "Gold on Black Disco",
+      "Gold Ribbons & Confetti",
+      "Golden Era Milestone",
+      "Gold Number Milestone",
+      "Golden Years Birthday",
+      "Gold"
+     ],
+     "domNodes": 3350,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_e0593c8ea97861d4…"
+     }
+    },
+    {
+     "n": 5,
+     "action": "open Evite invitation creator",
+     "path": "/invitation/:id/create",
+     "headings": [],
+     "fields": [],
+     "buttonLabels": [
+      "Back to browse",
+      "Undo",
+      "Redo",
+      "Next",
+      "Details",
+      "Gifting",
+      "Review",
+      "Add guests",
+      "Photo upload",
+      "Text",
+      "Backgrounds",
+      "Effects",
+      "Envelope",
+      "Back side",
+      "edit invitation",
+      "Upload Photo"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch",
+       "bodyFields": [
+        "en",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "ep.user_id_2",
+        "ep.invitation_type",
+        "ep.template",
+        "ep.page",
+        "ep.category_ID",
+        "ep.pos",
+        "ep.product_type",
+        "_et",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/invitation/:id/create",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/assets",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 601,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_9ed4fa229dfa6c2c…"
+     }
+    },
+    {
+     "n": 6,
+     "action": "Evite creator step 1 (\"Next\")",
+     "path": "/invitation/:id/details",
+     "headings": [
+      "h2: Your event title*"
+     ],
+     "fields": [
+      "title:text"
+     ],
+     "buttonLabels": [
+      "Save & exit",
+      "Next",
+      "Design",
+      "Gifting",
+      "Review",
+      "Add guests",
+      "Desktop preview",
+      "Mobile preview",
+      "Edit design",
+      "Yes",
+      "Maybe",
+      "No",
+      "About RSVP preview",
+      "Details",
+      "Host info",
+      "Add sections",
+      "RSVP options",
+      "Close",
+      "Got it",
+      "Date & Time*",
+      "Location",
+      "undo",
+      "redo",
+      "bold"
+     ],
+     "linkPaths": [
+      "/api/affiliate/v1/dr"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch",
+       "bodyFields": [
+        "en",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "ep.user_id_2",
+        "ep.qa_data_locator",
+        "ep.element_url",
+        "_et",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "evnid",
+        "ep.user_id_2",
+        "ep.invitation_type"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/services/photos/v1/anonymous/upload/request",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "upload_path",
+        "event_id",
+        "image_id",
+        "redirect",
+        "mimetype",
+        "file_extension"
+       ],
+       "answerKeys": [
+        "upload_url",
+        "gcs_path",
+        "access_url",
+        "upload_form"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/services/v1/event/edit",
+       "status": 201,
+       "type": "fetch",
+       "bodyFields": [
+        "event",
+        "saveContext",
+        "preRenderedTemplateUrl",
+        "design",
+        "customizeDwellMs"
+       ],
+       "answerKeys": [
+        "event",
+        "design",
+        "settings",
+        "paymentsModule",
+        "accommodations"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 301,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1188,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_17a76de925ae5998…"
+     }
+    },
+    {
+     "n": 7,
+     "action": "Evite creator step 2 (\"Next\")",
+     "path": "/invitation/:id/gifting",
+     "headings": [
+      "h2: Budi Birthday Dinner (Test)"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Save & exit",
+      "Next",
+      "Design",
+      "Details",
+      "Review",
+      "Add guests",
+      "Desktop preview",
+      "Mobile preview",
+      "Edit design",
+      "Yes",
+      "Maybe",
+      "No",
+      "About RSVP preview",
+      "& more",
+      "Wishlist Add",
+      "Select a charity Add",
+      "Raise money for yourself or someone else Add"
+     ],
+     "linkPaths": [
+      "/api/affiliate/v1/dr"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/services/v1/event/edit/:id",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "event",
+        "calculatedFields",
+        "design",
+        "location",
+        "userEventContext",
+        "attributes",
+        "registries",
+        "settings",
+        "charity",
+        "gifting",
+        "rendered",
+        "calendar",
+        "features",
+        "datePoll",
+        "paymentsModule",
+        "accommodations"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "objects",
+        "cursor",
+        "more",
+        "total_count",
+        "total_pages"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 301,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/ajax/event/:id/update",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "event",
+        "widgets",
+        "attributes",
+        "saveContext",
+        "payments_module",
+        "accommodations"
+       ],
+       "answerKeys": [
+        "event",
+        "widgets",
+        "date_mismatch_checked",
+        "data_layer"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 710,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_58400ff0e4b359d6…"
+     }
+    },
+    {
+     "n": 8,
+     "action": "Evite creator step 3 (\"Next\")",
+     "path": "/invitation/:id/preview",
+     "headings": [
+      "h2: Budi Birthday Dinner (Test)"
+     ],
+     "fields": [
+      "title:text"
+     ],
+     "buttonLabels": [
+      "Save & exit",
+      "Preview",
+      "Next",
+      "Design",
+      "Details",
+      "Gifting",
+      "Add guests",
+      "Desktop preview",
+      "Mobile preview",
+      "Edit design",
+      "Yes",
+      "Maybe",
+      "No",
+      "About RSVP preview",
+      "Date & Time*",
+      "Location",
+      "undo",
+      "redo",
+      "bold",
+      "italic",
+      "bullet list",
+      "ordered list",
+      "link",
+      "Manage guest settings Add RSVP deadline, adjust plus ones & more"
+     ],
+     "linkPaths": [
+      "/api/affiliate/v1/dr"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/ajax/event/:id/update",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "event",
+        "widgets",
+        "attributes",
+        "saveContext",
+        "payments_module",
+        "accommodations"
+       ],
+       "answerKeys": [
+        "event",
+        "widgets",
+        "date_mismatch_checked",
+        "data_layer"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1119,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_ce0d6613d2797b4e…"
+     }
+    },
+    {
+     "n": 9,
+     "action": "Evite creator step 4 (\"Next\")",
+     "path": "/invitation/:id/preview",
+     "headings": [
+      "h2: Budi Birthday Dinner (Test)"
+     ],
+     "fields": [
+      "title:text"
+     ],
+     "buttonLabels": [
+      "Save & exit",
+      "Preview",
+      "Next",
+      "Design",
+      "Details",
+      "Gifting",
+      "Add guests",
+      "Close overlay",
+      "Upload image to invitation",
+      "Add date and time",
+      "Fix my errors",
+      "Desktop preview",
+      "Mobile preview",
+      "Edit design",
+      "Yes",
+      "Maybe",
+      "No",
+      "About RSVP preview",
+      "Date & Time*",
+      "Location",
+      "undo",
+      "redo",
+      "bold",
+      "italic"
+     ],
+     "linkPaths": [
+      "/api/affiliate/v1/dr"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch",
+       "bodyFields": [
+        "en",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "evnid",
+        "ep.user_id_2",
+        "ep.ecom_id",
+        "ep.fabric_product_type",
+        "ep.event_type_source",
+        "_et",
+        "gap.gtb",
+        "ep.site_version",
+        "ep.gtm_container_version",
+        "ep.page_hostname",
+        "evnid"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1128,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_9fcab915adb69f0d…"
+     }
+    },
+    {
+     "n": 10,
+     "action": "Evite /my-events dashboard",
+     "path": "/my-events",
+     "headings": [
+      "h3: Invite us in. We'll bring ideas for your next gathering."
+     ],
+     "fields": [
+      "meganav-search:text",
+      "Search invitations:text",
+      "Enter your email address:text"
+     ],
+     "buttonLabels": [
+      "Search",
+      "Favorites",
+      "Notifications",
+      "Open account details",
+      "Invitations",
+      "SignUp Sheets",
+      "Greeting Cards",
+      "Create new",
+      "Remove I am the host",
+      "Remove I am the guest",
+      "Remove Upcoming",
+      "Remove Drafts",
+      "Remove Past/Canceled",
+      "Event options",
+      "1",
+      "5",
+      "submit email address",
+      "Consent Choices",
+      "Back to Top"
+     ],
+     "linkPaths": [
+      "/",
+      "/invites",
+      "/cards",
+      "/pro",
+      "/my-events",
+      "/invites/party/holidays/:slug",
+      "/invites/:slug/baby/:slug",
+      "/invites/birthday/:slug/:slug",
+      "/invites/birthday/adult",
+      "/lp/wedding",
+      "/invites/business",
+      "/invites/party",
+      "/invitation/:id/preview",
+      "/pages/:slug",
+      "/lp/features",
+      "/blog",
+      "/pages/press",
+      "/pages/careers",
+      "/pages/donation",
+      "/lp/:slug",
+      "/signup-sheets",
+      "/cards/featured",
+      "/content/:slug",
+      "/settings/account",
+      "/support/solutions/articles/:id"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr"
+      },
+      {
+       "method": "POST",
+       "path": "/ajax_login",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/services/events/v1",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/:slug",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/notifications/v1",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/my-events",
+       "status": 307,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/my-events",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 560,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_06019b81b69ef840…"
+     }
+    },
+    {
+     "n": 11,
+     "action": "Evite draft /details",
+     "path": "/invitation/:id/details",
+     "headings": [
+      "h2: Budi Birthday Dinner (Test)"
+     ],
+     "fields": [
+      "title:text"
+     ],
+     "buttonLabels": [
+      "Save & exit",
+      "Next",
+      "Design",
+      "Gifting",
+      "Review",
+      "Add guests",
+      "Desktop preview",
+      "Mobile preview",
+      "Edit design",
+      "Yes",
+      "Maybe",
+      "No",
+      "About RSVP preview",
+      "Details",
+      "Host info",
+      "Add sections",
+      "RSVP options",
+      "Close",
+      "Got it",
+      "Sat Dec 19, 6:00 PM GMT+0 Date & Time*",
+      "Location",
+      "undo",
+      "redo",
+      "bold"
+     ],
+     "linkPaths": [
+      "/api/affiliate/v1/dr"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/invitation/:id/details",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/services/event/v3/:id/guests",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/assets",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/event/v1/:id/attributes",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 301,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/v1/event/edit/:id",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1162,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 141,
+      "evidence": null
+     }
+    },
+    {
+     "n": 12,
+     "action": "Evite draft /guests",
+     "path": "/invitation/:id/guests",
+     "headings": [
+      "h3: Start adding guests"
+     ],
+     "fields": [
+      "guest-fullname-input:text",
+      "guest-contact-input:text"
+     ],
+     "buttonLabels": [
+      "Save & exit",
+      "Add later",
+      "Check out",
+      "Design",
+      "Details",
+      "Gifting",
+      "Review",
+      "More ways to add",
+      "Individual",
+      "Couple or family",
+      "Add",
+      "RSVP options"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 301,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/invitation/:id/guests",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/event/:id/guestlist/import",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/event/v3/:id/guests",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/assets",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/event/:id/guestlist/contacts",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/event/v1/:id/attributes",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/events/v1",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/cart/v1/event/packages/:id",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/cart/v1/event/:id",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 583,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_6dbd92b474340968…"
+     }
+    },
+    {
+     "n": 13,
+     "action": "Evite draft /preview",
+     "path": "/invitation/:id/preview",
+     "headings": [
+      "h2: Budi Birthday Dinner (Test)"
+     ],
+     "fields": [
+      "title:text"
+     ],
+     "buttonLabels": [
+      "Save & exit",
+      "Preview",
+      "Next",
+      "Design",
+      "Details",
+      "Gifting",
+      "Add guests",
+      "Desktop preview",
+      "Mobile preview",
+      "Edit design",
+      "Yes",
+      "Maybe",
+      "No",
+      "About RSVP preview",
+      "Sat Dec 19, 6:00 PM GMT+0 Date & Time*",
+      "Location",
+      "undo",
+      "redo",
+      "bold",
+      "italic",
+      "bullet list",
+      "ordered list",
+      "link",
+      "Manage guest settings Add RSVP deadline, adjust plus ones & more"
+     ],
+     "linkPaths": [
+      "/api/affiliate/v1/dr"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/metrics/mc/collect",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/invitation/:id/preview",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/services/event/v3/:id/guests",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/assets",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ajax/event/v1/:id/attributes",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 301,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/v1/event/edit/:id",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/services/photos/v1/:id/:slug",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1106,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_0c3a7a26a84ce1e8…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-JOY-01",
+   "platform": "Joy",
+   "region": "International",
+   "origin": "https://withjoy.com",
+   "tracedAt": "2026-12-05T16:40:53.285Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 3 (Create Event modal + /createwedding) + Pass 4 (/budi-and-sari/edit/dashboard + /settings/general)",
+   "stepCount": 12,
+   "harCaptures": [
+    {
+     "harEntries": 337,
+     "exit": 0,
+     "evidence": "ev_cdaeef61898a5ae7…"
+    },
+    {
+     "harEntries": 773,
+     "exit": 0,
+     "evidence": "ev_10bcfceca2daa60b…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "Joy /account/events landing",
+     "path": "/account/events",
+     "headings": [
+      "h1: Create your first event"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Find Event",
+      "Create Event"
+     ],
+     "linkPaths": [
+      "/account/events",
+      "/find"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/segcdn/v1/projects/:id/settings",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "_lastModified",
+        "integrations",
+        "plan",
+        "edgeFunction",
+        "analyticsNextEnabled",
+        "middlewareSettings",
+        "enabledMiddleware",
+        "metrics",
+        "legacyVideoPluginsEnabled",
+        "remotePlugins",
+        "autoInstrumentationSettings"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/svg/:id",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/authorize",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/branding",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "logoUrl",
+        "colors"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/authn/identify",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/authorize/callback",
+       "status": 302,
+       "type": "document",
+       "bodyFields": [
+        "session_id",
+        "email",
+        "password"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/auth",
+       "status": 404,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/tokeninfo",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "email",
+        "email_verified",
+        "clientID",
+        "picture",
+        "user_id",
+        "name",
+        "nickname",
+        "identities",
+        "created_at",
+        "updated_at",
+        "user_metadata",
+        "app_metadata"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/delegation",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "id_token",
+        "token_type",
+        "expires_in"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/t",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "event",
+        "type",
+        "properties",
+        "context",
+        "messageId",
+        "anonymousId",
+        "writeKey",
+        "userId",
+        "sentAt",
+        "_metadata"
+       ],
+       "answerKeys": [
+        "success"
+       ]
+      },
+      {
+       "method": "PATCH",
+       "path": "/services/api/me/tracking",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/i",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "type",
+        "userId",
+        "traits",
+        "context",
+        "messageId",
+        "anonymousId",
+        "writeKey",
+        "sentAt",
+        "_metadata"
+       ],
+       "answerKeys": [
+        "success"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/graphql",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "operationName",
+        "variables",
+        "query"
+       ],
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/account-redirect",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/bliss-apps/:slug/static/locales/:slug/:slug",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "back",
+        "frequentlyAskedQuestions",
+        "animated",
+        "emailVerificationSuccess",
+        "drawer",
+        "locationInput",
+        "emailVerificationFailed",
+        "deleteDialog",
+        "inviteAdmin",
+        "deleteEvent",
+        "focusPointDialog",
+        "inlineEditor",
+        "colorPalettePicker",
+        "photoMenu",
+        "editEventUrl",
+        "photoPicker"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 91,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_d2b504f5013c91d1…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "Joy Create Event modal open",
+     "path": "/account/events",
+     "headings": [
+      "h1: Create your first event"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Find Event",
+      "Create Event",
+      "Close"
+     ],
+     "linkPaths": [
+      "/account/events",
+      "/find"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/:seg/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 154,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_fd399a09b26313b5…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "Joy after picking event type in modal",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/segapi/v1/t",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "event",
+        "type",
+        "properties",
+        "context",
+        "messageId",
+        "userId",
+        "anonymousId",
+        "writeKey",
+        "sentAt",
+        "_metadata"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/createwedding",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/graphql",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "operationName",
+        "variables",
+        "query"
+       ],
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/ampflags/sdk/v2/flags",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "[]",
+        "key",
+        "metadata",
+        "segments",
+        "variants"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/ampexp/sdk/v2/vardata",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "accommapcarpins",
+        "accommodationplaceusernote",
+        "accommodationshorizontaltile",
+        "accommodationsmapviewv2enabled",
+        "accommodationsnewmobilepdp",
+        "accommodationsoffersummaryv2",
+        "accommodationssoldoutexperiment",
+        "accounteventspagination",
+        "activecashfundpartner",
+        "admindashboardhoneymoonenabled",
+        "admindashboardv2iconupgrades",
+        "admindashboardv3",
+        "admineditaccommodationsenabled",
+        "adminheaderbarenabled",
+        "adminrsvpv2enabled",
+        "albumslideshowexperiment"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/segcdn/v1/projects/:id/settings",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "_lastModified",
+        "integrations",
+        "plan",
+        "edgeFunction",
+        "analyticsNextEnabled",
+        "middlewareSettings",
+        "enabledMiddleware",
+        "metrics",
+        "legacyVideoPluginsEnabled",
+        "remotePlugins",
+        "autoInstrumentationSettings"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/:seg/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch",
+       "bodyFields": [
+        "en",
+        "gap.gtb",
+        "epn.value",
+        "_et",
+        "cu",
+        "gap.gtb",
+        "_et"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/p",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "type",
+        "properties",
+        "name",
+        "context",
+        "messageId",
+        "userId",
+        "anonymousId",
+        "writeKey",
+        "sentAt",
+        "_metadata"
+       ],
+       "answerKeys": [
+        "success"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/i",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "type",
+        "userId",
+        "traits",
+        "context",
+        "messageId",
+        "anonymousId",
+        "writeKey",
+        "sentAt",
+        "_metadata"
+       ],
+       "answerKeys": [
+        "success"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/ampapi/:n/httpapi",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "api_key",
+        "events"
+       ],
+       "answerKeys": [
+        "code",
+        "server_upload_time",
+        "payload_size_bytes",
+        "events_ingested"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 176,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_8e673748d7d92d8e…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/:seg/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/t",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "event",
+        "type",
+        "properties",
+        "context",
+        "messageId",
+        "userId",
+        "anonymousId",
+        "writeKey",
+        "sentAt",
+        "_metadata"
+       ],
+       "answerKeys": [
+        "success"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 182,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_cb70e2ff3511cf44…"
+     }
+    },
+    {
+     "n": 5,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/:seg/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 182,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_8c15eea91e05c642…"
+     }
+    },
+    {
+     "n": 6,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 182,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_138e33d2c109b711…"
+     }
+    },
+    {
+     "n": 7,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 182,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_21a8c350abc3fbfe…"
+     }
+    },
+    {
+     "n": 8,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/segapi/v1/m",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "series"
+       ],
+       "answerKeys": [
+        "success"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 180,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_fa6c24185f6981c0…"
+     }
+    },
+    {
+     "n": 9,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 180,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_628104539b38aec9…"
+     }
+    },
+    {
+     "n": 10,
+     "action": "Joy wizard \"Create Event\"",
+     "path": "/createwedding",
+     "headings": [
+      "h1: Let's get ready to plan."
+     ],
+     "fields": [
+      "ownerFirstName:text",
+      "partnerFirstName:text",
+      "downshift-1165-input:text",
+      "weddingDate:text"
+     ],
+     "buttonLabels": [
+      "Create Event",
+      "Sign Out"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h1: Let's get ready to plan."
+     ],
+     "domNodes": 180,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_09a9e2476afc0f94…"
+     }
+    },
+    {
+     "n": 11,
+     "action": "Joy /account/events with existing wedding",
+     "path": "/budi-and-sari/edit/dashboard",
+     "headings": [
+      "h2: A chance to win up to $50,000 this season"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Search pages and actions",
+      "0 entries",
+      "Toggle Website menu",
+      "Toggle Registry menu",
+      "Toggle Travel menu",
+      "Toggle Guest List menu",
+      "Toggle Stationery menu",
+      "Toggle RSVP menu",
+      "Toggle Messaging menu",
+      "Add Photo",
+      "Unpublished withjoy.com/budi-and-sari",
+      "Edit website",
+      "Share",
+      "Open in new window",
+      "Hide Updates",
+      "+1",
+      "Turn one photo into your website Add a photo you love and we'll ",
+      "Pause website animation",
+      "Dismiss custom designs reminder",
+      "Win up to $50K The things you and your guests do on Joy this mon",
+      "Dismiss sweepstakes reminder",
+      "Close",
+      "See How It Works"
+     ],
+     "linkPaths": [
+      "/budi-and-sari/edit/settings/general",
+      "/budi-and-sari/edit/accommodations",
+      "/budi-and-sari",
+      "/budi-and-sari/edit/website",
+      "/budi-and-sari/edit/registry/shop",
+      "/budi-and-sari/edit/contact",
+      "/budi-and-sari/edit/schedule",
+      "/budi-and-sari/edit/cards/wedding/:slug",
+      "/budi-and-sari/edit/cards/wedding/invitation",
+      "/budi-and-sari/edit/website/photos",
+      "/budi-and-sari/edit/messaging",
+      "/budi-and-sari/edit/website/overview",
+      "/budi-and-sari/edit/cards/wedding/invitation/product",
+      "/budi-and-sari/edit/cards/wedding/:slug/product",
+      "/sweepstakes/:slug"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/segcdn/v1/projects/:id/settings",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/svg/:id",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/authorize",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/branding",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/authn/identify",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/authorize/callback",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/auth",
+       "status": 404,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/tokeninfo",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "POST",
+       "path": "/delegation",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/t",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "PATCH",
+       "path": "/services/api/me/tracking",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/i",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/graphql",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account-redirect",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/bliss-apps/:slug/static/locales/:slug/:slug",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1016,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 141,
+      "evidence": null
+     }
+    },
+    {
+     "n": 12,
+     "action": "Joy Wedding Admin Dashboard",
+     "path": "/budi-and-sari/edit/settings/general",
+     "headings": [],
+     "fields": [
+      "eventHandle:text",
+      "partnerOneFirstName:text",
+      "partnerOneLastName:text",
+      "partnerTwoFirstName:text",
+      "partnerTwoLastName:text",
+      "eventDisplayName:text",
+      "eventDate:text",
+      "downshift-0-input:text",
+      "downshift-1-input:text",
+      "downshift-2-input:text",
+      "Select timezone...:text"
+     ],
+     "buttonLabels": [
+      "Menu",
+      "Settings",
+      "Website",
+      "General",
+      "Language & Currency",
+      "Registry",
+      "RSVP",
+      "Where to Stay",
+      "Admins",
+      "Hide panel",
+      "Search pages and actions",
+      "Get started 7",
+      "Help",
+      "View site",
+      "Edit",
+      "Add a Custom Domain",
+      "Copy Event URL",
+      "open menu",
+      "Delete Event",
+      "Save"
+     ],
+     "linkPaths": [
+      "/budi-and-sari"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/segapi/v1/m",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/budi-and-sari/edit/settings/general",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/bliss-apps/:slug/static/locales/:slug/:slug",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/bliss-apps/:slug/static/locales/:slug/:id",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/graphql",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ampflags/sdk/v2/flags",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/ampexp/sdk/v2/vardata",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/segcdn/v1/projects/:id/settings",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/:seg/metrics/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/i",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/p",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/ampapi/:n/httpapi",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 386,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_c4d12e3bd6651dda…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-WEV-01",
+   "platform": "Wevitation",
+   "region": "Indonesia",
+   "origin": "https://app.wevitation.com",
+   "tracedAt": "2026-12-05T16:28:17.046Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 3 (/setup/invitation -> /setup/subscribe 6 tiers) + Pass 4 (17 screens across full /dashboard & /dashboard/invitation/:id/*)",
+   "stepCount": 19,
+   "harCaptures": [
+    {
+     "harEntries": 69,
+     "exit": 0,
+     "evidence": "ev_1f9b3b4998ebce09…"
+    },
+    {
+     "harEntries": 927,
+     "exit": 0,
+     "evidence": "ev_87cfa0f71d68684c…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land on Wevitation",
+     "path": "/dashboard/setup/invitation",
+     "headings": [],
+     "fields": [
+      "(withheld: account-specific)",
+      "(withheld: account-specific)",
+      "lang:select-one"
+     ],
+     "buttonLabels": [
+      "Simpan & Lanjutkan",
+      "Logout"
+     ],
+     "linkPaths": [
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/livewire/message/login",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "fingerprint",
+        "serverMemo",
+        "updates"
+       ],
+       "answerKeys": [
+        "effects",
+        "serverMemo"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard/setup/invitation",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 91,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_7b9b3f2f14599e2e…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "Wevitation workspace after fictional draft creation",
+     "path": "/dashboard/setup/subscribe",
+     "headings": [
+      "h3: Pilih Paket",
+      "h4: Paket Personal Sekali bayar untuk upgrade ke Undangan Premiu",
+      "h2: Gratis",
+      "h2: Premium Terpopuler",
+      "h4: Paket Mitra Bisnis Paket hemat untuk jasa/vendor/wedding org",
+      "h2: Business",
+      "h2: Enterprise",
+      "h2: Mitra - Silver",
+      "h2: Mitra - Gold"
+     ],
+     "fields": [
+      "package:radio",
+      "package:radio",
+      "package:radio",
+      "package:radio",
+      "package:radio",
+      "package:radio"
+     ],
+     "buttonLabels": [
+      "Simpan & Lanjutkan",
+      "Kembali"
+     ],
+     "linkPaths": [
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/livewire/message/:slug",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "fingerprint",
+        "serverMemo",
+        "updates"
+       ],
+       "answerKeys": [
+        "effects",
+        "serverMemo"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard/setup/subscribe",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "h3: Pilih Paket",
+      "h4: Paket Personal Sekali bayar untuk upgrade ke Undangan Premiu",
+      "h2: Premium Terpopuler",
+      "h4: Paket Mitra Bisnis Paket hemat untuk jasa/vendor/wedding org",
+      "h2: Mitra - Gold"
+     ],
+     "domNodes": 302,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_ab12f7fdd3782361…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "Wevitation post-login landing",
+     "path": "/dashboard",
+     "headings": [
+      "h1: Dashboard",
+      "(withheld: account-specific)",
+      "h3: Budi & Sari",
+      "h3: Wevitation Premium",
+      "h3: Layanan lainnya",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/budi-sari-rea2026",
+      "/dashboard/invitation/:id",
+      "/guest-reception",
+      "/",
+      "/demo6/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/livewire/message/login",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "fingerprint",
+        "serverMemo",
+        "updates"
+       ],
+       "answerKeys": [
+        "effects",
+        "serverMemo"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [
+      "Upgrade ke Premium",
+      "h3: Wevitation Premium"
+     ],
+     "domNodes": 894,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_b78cd870c5c2d4a1…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "open \"Undangan\"",
+     "path": "/dashboard/invitation",
+     "headings": [
+      "h1: Undangan Pernikahan",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Search Invitation...:text",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/budi-sari-rea2026",
+      "/dashboard/invitation/:id",
+      "/",
+      "/demo6/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Upgrade Akun"
+     ],
+     "domNodes": 920,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_957bcf98de5b91b5…"
+     }
+    },
+    {
+     "n": 5,
+     "action": "open \"Transaksi\"",
+     "path": "/dashboard/subscribe",
+     "headings": [
+      "h1: Upgrade Paket",
+      "h1: Premium",
+      "h1: Business",
+      "h1: Enterprise",
+      "h1: Mitra - Silver",
+      "h1: Mitra - Gold",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/",
+      "/demo6/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/subscribe",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Pilih Paket",
+      "h1: Upgrade Paket",
+      "h1: Premium",
+      "h1: Mitra - Gold"
+     ],
+     "domNodes": 1206,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_f56c02afd25b8398…"
+     }
+    },
+    {
+     "n": 6,
+     "action": "open \"Customer Service\"",
+     "path": "/dashboard/:slug",
+     "headings": [
+      "h1: Customer Service",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Buka Wevitation Assistant",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "(external) whatsapp.com",
+      "/",
+      "/demo6/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/:slug",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 890,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_e672b7c0a3b5afb6…"
+     }
+    },
+    {
+     "n": 7,
+     "action": "open \"Kelola Undangan\"",
+     "path": "/dashboard/invitation/:id",
+     "headings": [
+      "h1: Edit Undangan",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "flexSwitchDefault:checkbox",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "OFF",
+      "Event Planner",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/budi-sari-rea2026",
+      "/dashboard/invitation/:id/contributor",
+      "/budi-sari-rea2026/layar/all",
+      "/dashboard/invitation/:id/pengantin",
+      "/dashboard/invitation/:id/theme",
+      "/dashboard/invitation/:id/schedule",
+      "/dashboard/invitation/:id/gallery",
+      "/dashboard/invitation/:id/backsound",
+      "/dashboard/invitation/:id/wishes",
+      "/dashboard/invitation/:id/gift",
+      "/dashboard/invitation/:id/rsvp",
+      "/dashboard/invitation/:id/streaming",
+      "/dashboard/invitation/:id/:slug",
+      "/dashboard/invitation/:id/quote",
+      "/dashboard/invitation/:id/setting",
+      "/dashboard/invitation/:id/guestbook",
+      "/dashboard/invitation/:id/send",
+      "/",
+      "/dashboard/invitation/:id",
+      "/demo6/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1318,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_32fef85e6eba3fe5…"
+     }
+    },
+    {
+     "n": 8,
+     "action": "open \"Tambah Pengelola\"",
+     "path": "/dashboard/invitation/:id/contributor",
+     "headings": [
+      "h1: Edit Undangan - Pengelola",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/",
+      "/dashboard/invitation/:id/contributor",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/contributor",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "(withheld: account-specific)"
+     ],
+     "domNodes": 871,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_f13d50fda6d367cb…"
+     }
+    },
+    {
+     "n": 9,
+     "action": "open \"Pengantin\"",
+     "path": "/dashboard/invitation/:id/pengantin",
+     "headings": [
+      "h1: Edit Undangan - Pengantin",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "bride1-name:textarea",
+      "bride1-sub:textarea",
+      "ig_1:text",
+      "tiktok_1:text",
+      "fb_1:text",
+      "tw_1:text",
+      "yt_1:text",
+      "bride2-name:textarea",
+      "bride2-sub:textarea",
+      "ig_2:text",
+      "tiktok_2:text",
+      "fb_2:text",
+      "tw_2:text",
+      "yt_2:text",
+      "swap-bride-order:checkbox",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Simpan",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/",
+      "/dashboard/invitation/:id/pengantin",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/pengantin",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 981,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_ef1fbdacf16ea54a…"
+     }
+    },
+    {
+     "n": 10,
+     "action": "open \"Tema\"",
+     "path": "/dashboard/invitation/:id/theme",
+     "headings": [
+      "h1: Edit Undangan - Tema",
+      "h2: Filter",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "type:select-one",
+      "search:text",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Filter",
+      "Aktifkan",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "›",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/demo/:slug",
+      "/demo/serein",
+      "/",
+      "/dashboard/invitation/:id/theme",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/theme",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1089,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_5dd5cd0c9e11b453…"
+     }
+    },
+    {
+     "n": 11,
+     "action": "open \"Acara\"",
+     "path": "/dashboard/invitation/:id/schedule",
+     "headings": [
+      "h1: Edit Undangan - Jadwal Acara",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "flexSwitchDefault:checkbox",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Tambah Acara",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/",
+      "/dashboard/invitation/:id/schedule",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/schedule",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1341,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_6a787ebe142b7785…"
+     }
+    },
+    {
+     "n": 12,
+     "action": "open \"Galeri\"",
+     "path": "/dashboard/invitation/:id/gallery",
+     "headings": [
+      "h1: Edit Undangan - Galeri",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Tambah Galeri",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/dashboard/invitation/:id/gallery/:slug",
+      "/",
+      "/dashboard/invitation/:id/gallery",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/gallery",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 926,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_cf9f2ee724a71bde…"
+     }
+    },
+    {
+     "n": 13,
+     "action": "open \"Musik\"",
+     "path": "/dashboard/invitation/:id/backsound",
+     "headings": [
+      "h1: Edit Undangan - Musik Latar",
+      "h3: Kumpulan Musik",
+      "h1: Survey Pengembangan Fitur Latar Musik (Backsound)",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "form-url-youtube:text",
+      "form-check-1:checkbox",
+      "type:select-one",
+      "Cari:text",
+      "type:select-one",
+      "option-0:checkbox",
+      "option-1:checkbox",
+      "option-2:checkbox",
+      "option-3:checkbox",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Tambah Musik dari YouTube",
+      "2",
+      "3",
+      "4",
+      "›",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/syarat-ketentuan",
+      "/dashboard/invitation/:id/backsound",
+      "(external) forms.gle",
+      "/",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/backsound",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Classical Royal British Music"
+     ],
+     "domNodes": 983,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_8ba2f35cb4bd3b76…"
+     }
+    },
+    {
+     "n": 14,
+     "action": "open \"Ucapan\"",
+     "path": "/dashboard/invitation/:id/wishes",
+     "headings": [
+      "h1: Edit Undangan - Ucapan & Doa",
+      "h3: Ucapan dari Tamu",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "flexSwitchDefault:checkbox",
+      "flexSwitchDefault:checkbox",
+      "flexSwitchDefault:checkbox",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/dashboard/invitation/:id/wishes/insight",
+      "/",
+      "/dashboard/invitation/:id/wishes",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/wishes",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 910,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_b9fbb8af356e56a2…"
+     }
+    },
+    {
+     "n": 15,
+     "action": "open \"Kado\"",
+     "path": "/dashboard/invitation/:id/gift",
+     "headings": [
+      "h1: Edit Undangan - Kado Cashless",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "flexSwitchDefault:checkbox",
+      "flexSwitchDefault:checkbox",
+      "flexSwitchDefault:checkbox",
+      "flexSwitchDefault:checkbox",
+      "wegiftry-url:text",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Tambah Rekening Kirim Kado Cashless",
+      "Update Link Wegiftry",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "(external) wegiftry.com",
+      "/",
+      "/dashboard/invitation/:id/gift",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/gift",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1134,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_df749603d0d71201…"
+     }
+    },
+    {
+     "n": 16,
+     "action": "open \"RSVP\"",
+     "path": "/dashboard/invitation/:id/rsvp",
+     "headings": [
+      "h1: Edit Undangan - RSVP",
+      "h3: RSVP (Konfirmasi Kehadiran Tamu)",
+      "h2: Konfigurasi",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "flexSwitchDefault:checkbox",
+      "?:select-one",
+      "per_page:select-one",
+      "Cari:text",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Konfigurasi",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/dashboard/invitation/:id/rsvp",
+      "/",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/rsvp",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1062,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_268f3024cf914afc…"
+     }
+    },
+    {
+     "n": 17,
+     "action": "open \"Streaming\"",
+     "path": "/dashboard/invitation/:id/streaming",
+     "headings": [
+      "h1: Edit Undangan - Streaming",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "(withheld: account-specific)",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Simpan",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/",
+      "/dashboard/invitation/:id/streaming",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/streaming",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 878,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_268461e1ac2559eb…"
+     }
+    },
+    {
+     "n": 18,
+     "action": "open \"Kisah Cinta\"",
+     "path": "/dashboard/invitation/:id/:slug",
+     "headings": [
+      "h1: Edit Undangan - Kisah Cinta",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Tambah",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/",
+      "/dashboard/invitation/:id/:slug",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/:slug",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 955,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_37b879c8909ed31d…"
+     }
+    },
+    {
+     "n": 19,
+     "action": "open \"Quote\"",
+     "path": "/dashboard/invitation/:id/quote",
+     "headings": [
+      "h1: Edit Undangan - Quote",
+      "h3: Activity Logs",
+      "h4: Database Backup Process Completed!"
+     ],
+     "fields": [
+      "quote:textarea",
+      "author:text",
+      "Type a message:textarea"
+     ],
+     "buttonLabels": [
+      "ID",
+      "Kirim ulang",
+      "Lihat Koleksi Quote",
+      "Buat dengan AI",
+      "Simpan",
+      "PREVIEW",
+      "Send"
+     ],
+     "linkPaths": [
+      "/dashboard",
+      "/dashboard/invitation",
+      "/dashboard/subscribe",
+      "/dashboard/:slug",
+      "/dashboard/invitation/:id",
+      "/",
+      "/dashboard/invitation/:id/quote",
+      "/dashboard/:slug/dist/pages/profile/:slug",
+      "(external) keenthemes.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitation/:id/quote",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1023,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_fe9a041f08a6702b…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-SIT-01",
+   "platform": "Sitemu",
+   "region": "Indonesia",
+   "origin": "https://sitemu.id",
+   "tracedAt": "2026-12-05T16:18:03.892Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 3 (11 screens: 4-step wizard, /edit Live Preview + OG preview + addons, /account, /orders, /rsvp, /guests 3 WA presets)",
+   "stepCount": 11,
+   "harCaptures": [
+    {
+     "harEntries": 420,
+     "exit": 0,
+     "evidence": "ev_01ef73b76d517578…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "Sitemu /account/invitations/new step 1 (theme)",
+     "path": "/account/invitations/new",
+     "headings": [
+      "h1: Buat Undangan Gratis",
+      "h2: Pilih Desain Undangan",
+      "h3: Free #02",
+      "h3: Free #03",
+      "h3: Free #01",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Selanjutnya"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-digital-gratis",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/blog",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/product",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-custom",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/faq",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/kebijakan-privasi",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/generator-link-undangan",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/register",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/api/auth/login",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "username",
+        "password"
+       ],
+       "answerKeys": [
+        "message",
+        "user"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/account",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/new",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/account/orders",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [
+      "h3: Free #02",
+      "h3: Free #03",
+      "h3: Free #01"
+     ],
+     "domNodes": 305,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_06b46917bec79bc7…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "Sitemu wizard step 2 (\"Selanjutnya\")",
+     "path": "/account/invitations/new",
+     "headings": [
+      "h1: Buat Undangan Gratis",
+      "h2: Siapa yang akan menikah?",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [
+      "Contoh: Romeo:text",
+      "Contoh: Juliet:text"
+     ],
+     "buttonLabels": [
+      "Kembali",
+      "Selanjutnya"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/kebijakan-privasi",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 285,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_9f1a84592a123ae4…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "Sitemu wizard step 3 (\"Selanjutnya\")",
+     "path": "/account/invitations/new",
+     "headings": [
+      "h1: Buat Undangan Gratis",
+      "h2: Kapan & di mana acara digelar?",
+      "h3: 1 Informasi Akad Nikah",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [
+      "Tanggal Akad:date",
+      "Contoh: Masjid Agung Jakarta:text"
+     ],
+     "buttonLabels": [
+      "Kembali",
+      "Selanjutnya"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [],
+     "upgradeSignals": [],
+     "domNodes": 297,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_6ca8dbb1f566e3d0…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "Sitemu wizard step 4 (\"Selanjutnya\")",
+     "path": "/account/invitations/new",
+     "headings": [
+      "h1: Buat Undangan Gratis",
+      "h2: Tentukan tautan undanganmu!",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [
+      "romeo-juliet:text"
+     ],
+     "buttonLabels": [
+      "Kembali",
+      "Buat Undangan"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/generator-link-undangan",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 288,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_0b5e84869376ba22…"
+     }
+    },
+    {
+     "n": 5,
+     "action": "Sitemu wizard step 5 (\"Buat Undangan\")",
+     "path": "/account/invitations/:slug/edit",
+     "headings": [
+      "h1: Editor Undangan",
+      "h1: Dashboard Invitation Editor",
+      "h2: Live Preview",
+      "h2: Tasya Sofyana",
+      "h2: Dicky Saputra",
+      "h2: Love Story",
+      "h2: Waktu & Tempat",
+      "h3: Akad & Resepsi",
+      "h2: Lokasi Peta",
+      "h2: Video Hari Bahagia",
+      "h2: Galeri Kami",
+      "h2: Menuju Hari Bahagia"
+     ],
+     "fields": [
+      "Judul Undangan ℹ️ Digunakan untuk judul tab browse:text",
+      "Slug (link):text",
+      "?:file",
+      "?:text",
+      "?:text",
+      "?:text",
+      "?:file",
+      "?:text",
+      "?:text",
+      "?:text",
+      "?:file",
+      "contoh: Akad Nikah:text",
+      "?:date",
+      "?:time",
+      "contoh: Masjid Al-Ikhlas:text",
+      "contoh: Jl. Mawar No. 10, Jakarta:text",
+      "?:text",
+      "Tempel link Google Maps atau kode iframe:text",
+      "?:text",
+      "?:date",
+      "?:time",
+      "?:text",
+      "?:text",
+      "?:text"
+     ],
+     "buttonLabels": [
+      "Save",
+      "Lengkapi",
+      "Upgrade Fitur",
+      "Refresh Status",
+      "Lihat Preview",
+      "WhatsApp / Sosial",
+      "Google Search",
+      "Media saya",
+      "Kembalikan ke Default / Hapus",
+      "Tambah acara",
+      "Hapus",
+      "Buka Maps",
+      "Lihat Paket Hemat",
+      "Buka Love Story",
+      "Tambah cerita",
+      "Buka Video",
+      "Upgrade ke Premium (10 Foto)",
+      "Hapus foto",
+      "Buka Doa & Ucapan",
+      "Buka Musik",
+      "Cover: OFF"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "/budi",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/api/invitations",
+       "status": 201,
+       "type": "fetch",
+       "bodyFields": [
+        "title",
+        "slug",
+        "templateId",
+        "isFree",
+        "deviceId",
+        "fingerprint",
+        "initialData"
+       ],
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/edit",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/addons",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "PATCH",
+       "path": "/api/invitations/:slug",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "slug",
+        "title",
+        "data"
+       ],
+       "answerKeys": [
+        "id",
+        "slug",
+        "title",
+        "data",
+        "templateSnapshot",
+        "views",
+        "isPremium",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "templateId"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/invitations/:slug/addons",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "data"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Upgrade Fitur",
+      "Lihat Paket Hemat",
+      "Upgrade ke Premium (10 Foto)"
+     ],
+     "domNodes": 1391,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_ef09e3b82fe53144…"
+     }
+    },
+    {
+     "n": 6,
+     "action": "Sitemu /account with fictional draft",
+     "path": "/account",
+     "headings": [
+      "h1: Akun Saya",
+      "h2: Daftar Undangan",
+      "h3: Pernikahan Budi & Sari",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Keluar Akun"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "/account/orders",
+      "/budi",
+      "/account/invitations/:slug/rsvp",
+      "/account/invitations/:slug/guests",
+      "/account/invitations/:slug/edit",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-digital-gratis",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/faq",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/orders",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/blog",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-custom",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/product",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/rsvp",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/guests",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/edit",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/kebijakan-privasi",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/generator-link-undangan",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [
+      "Upgrade Fitur"
+     ],
+     "domNodes": 328,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_4902d72949766bb3…"
+     }
+    },
+    {
+     "n": 7,
+     "action": "open \"Tagihan & Order\"",
+     "path": "/account/orders",
+     "headings": [
+      "h1: Tagihan & Order",
+      "h2: Riwayat Tagihan",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Keluar Akun"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "/account/orders",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account/orders",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/blog",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-digital-gratis",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/product",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-custom",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/faq",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/kebijakan-privasi",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/generator-link-undangan",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 285,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_a73cb48f3235e372…"
+     }
+    },
+    {
+     "n": 8,
+     "action": "open \"RSVP\"",
+     "path": "/account/invitations/:slug/rsvp",
+     "headings": [
+      "h1: Rekap Doa & Ucapan",
+      "h3: Fitur Doa & Ucapan Belum Aktif",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [
+      "Cari nama tamu...:text",
+      "?:select-one"
+     ],
+     "buttonLabels": [
+      "Ekspor ke Excel (CSV)"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "/budi",
+      "/account/invitations/budi/edit",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/rsvp",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/blog",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-custom",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-digital-gratis",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/product",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/faq",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/budi/edit",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 334,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_14953ceb303d6fbd…"
+     }
+    },
+    {
+     "n": 9,
+     "action": "open \"Tamu\"",
+     "path": "/account/invitations/:slug/guests",
+     "headings": [
+      "h1: Kelola Tamu & Link Undangan",
+      "h2: Input Daftar Tamu",
+      "h2: Kustomisasi Pesan",
+      "h3: Daftar Link Undangan",
+      "h4: Eksplorasi",
+      "h4: Dukungan",
+      "h4: Hubungi"
+     ],
+     "fields": [
+      "Contoh: Bapak Budi & Istri Ibu Siska Ame:textarea",
+      "?:textarea"
+     ],
+     "buttonLabels": [
+      "Simpan Daftar & Template",
+      "Tambahkan ke Daftar",
+      "FORMAL & ELEGAN",
+      "HANGAT & AKRAB",
+      "MINIMALIS"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "/account/invitations/:slug/edit",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/guests",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/invitations/:slug/addons",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/addons",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-custom",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/product",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/faq",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/edit",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-digital-gratis",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/blog",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 361,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_7e35e9f3070209b1…"
+     }
+    },
+    {
+     "n": 10,
+     "action": "open \"Edit\"",
+     "path": "/account/invitations/:slug/edit",
+     "headings": [
+      "h1: Editor Undangan",
+      "h1: Dashboard Invitation Editor",
+      "h2: Live Preview",
+      "h2: Tasya Sofyana",
+      "h2: Dicky Saputra",
+      "h2: Love Story",
+      "h2: Waktu & Tempat",
+      "h3: Akad & Resepsi",
+      "h2: Lokasi Peta",
+      "h2: Video Hari Bahagia",
+      "h2: Galeri Kami",
+      "h2: Menuju Hari Bahagia"
+     ],
+     "fields": [
+      "Judul Undangan ℹ️ Digunakan untuk judul tab browse:text",
+      "Slug (link):text",
+      "?:file",
+      "?:text",
+      "?:text",
+      "?:text",
+      "?:file",
+      "?:text",
+      "?:text",
+      "?:text",
+      "?:file",
+      "contoh: Akad Nikah:text",
+      "?:date",
+      "?:time",
+      "contoh: Masjid Al-Ikhlas:text",
+      "contoh: Jl. Mawar No. 10, Jakarta:text",
+      "?:text",
+      "Tempel link Google Maps atau kode iframe:text",
+      "?:text",
+      "?:date",
+      "?:time",
+      "?:text",
+      "?:text",
+      "?:text"
+     ],
+     "buttonLabels": [
+      "Save",
+      "Lengkapi",
+      "Upgrade Fitur",
+      "Refresh Status",
+      "Lihat Preview",
+      "WhatsApp / Sosial",
+      "Google Search",
+      "Media saya",
+      "Kembalikan ke Default / Hapus",
+      "Tambah acara",
+      "Hapus",
+      "Buka Maps",
+      "Lihat Paket Hemat",
+      "Buka Love Story",
+      "Tambah cerita",
+      "Buka Video",
+      "Upgrade ke Premium (10 Foto)",
+      "Hapus foto",
+      "Buka Doa & Ucapan",
+      "Buka Musik",
+      "Cover: OFF"
+     ],
+     "linkPaths": [
+      "/",
+      "/product",
+      "/undangan-digital-gratis",
+      "/undangan-custom",
+      "/blog",
+      "/faq",
+      "(external) wa.me",
+      "/account",
+      "/budi",
+      "(external) tiktok.com",
+      "(external) instagram.com",
+      "(external) youtube.com",
+      "(external) co.id",
+      "/kebijakan-privasi",
+      "/generator-link-undangan"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account/invitations/:slug/edit",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "user"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/product",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/blog",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-digital-gratis",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/undangan-custom",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/api/addons",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/invitations/:slug/addons",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/faq",
+       "status": 200,
+       "type": "fetch"
+      },
+      {
+       "method": "GET",
+       "path": "/account",
+       "status": 200,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [
+      "Upgrade Fitur",
+      "Lihat Paket Hemat",
+      "Upgrade ke Premium (10 Foto)"
+     ],
+     "domNodes": 1398,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_76f19cc043b9f69d…"
+     }
+    },
+    {
+     "n": 11,
+     "action": "open \"Pergi ke Editor Undangan →\"",
+     "path": "/account/invitations/budi/edit",
+     "headings": [
+      "h1: 404",
+      "h2: Halaman Tidak Ditemukan"
+     ],
+     "fields": [],
+     "buttonLabels": [],
+     "linkPaths": [
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account/invitations/budi/edit",
+       "status": 404,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 78,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_d0bd9027501421e8…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-IDI-01",
+   "platform": "Indoinvite",
+   "region": "Indonesia",
+   "origin": "https://indoinvite.com",
+   "tracedAt": "2026-12-05T16:40:53.345Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 4 (/admin -> 16-category Pilih Jenis Acara -> Pernikahan form -> /s/:n/undangan/edit WYSIWYG 14,511 nodes + /s/:n/undangan guest view)",
+   "stepCount": 4,
+   "harCaptures": [
+    {
+     "harEntries": 305,
+     "exit": 0,
+     "evidence": "ev_794ed1083e198298…"
+    },
+    {
+     "harEntries": 312,
+     "exit": 1,
+     "evidence": null
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "Indoinvite /admin dashboard",
+     "path": "/admin/:slug",
+     "headings": [
+      "h2: Data Acara",
+      "h4: Dashboard Afiliator",
+      "h4: Data Acara"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Undangan Non-Link",
+      "Tambah Acara",
+      "Cetak Undangan Fisik",
+      "Aktifkan"
+     ],
+     "linkPaths": [
+      "/admin/:slug",
+      "/contoh/:slug",
+      "/tema",
+      "/cari",
+      "/admin/afiliator/detail/:n",
+      "/reseller/:id",
+      "(external) forms.gle",
+      "/hasil/:n",
+      "/s/:n/undangan",
+      "/admin/:slug/update/:n",
+      "/s/:n/undangan/edit"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login-v2",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/login",
+       "status": 302,
+       "type": "document",
+       "bodyFields": [
+        "_token",
+        "email",
+        "password"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/admin/:slug",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 648,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_a7186f7fdc0a8aba…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "Indoinvite existing fictional wedding editor",
+     "path": "/s/:n/undangan",
+     "headings": [
+      "h3: We Invite You To",
+      "(withheld: account-specific)",
+      "h3: Bapak Budi",
+      "(withheld: account-specific)",
+      "h3: Minggu, 20 Desember 2026"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "💡 Tips Tampilan Terbaik Untuk tampilan undangan yang lebih maks",
+      "OK",
+      "Buka Undangan",
+      "Save To Calendar",
+      "Copy"
+     ],
+     "linkPaths": [
+      "(external) instagram.com",
+      "(external) tiktok.com",
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/s/:n/undangan",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/count-view/:n",
+       "status": 200,
+       "type": "xhr",
+       "bodyFields": [
+        "_token",
+        "pernikahan_id"
+       ]
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1567,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_fc8ae3fac6200adf…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "Indoinvite /admin with wedding card",
+     "path": "/admin/:slug",
+     "headings": [
+      "h2: Data Acara",
+      "h4: Dashboard Afiliator",
+      "h4: Data Acara"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Cetak Undangan Fisik",
+      "Aktifkan"
+     ],
+     "linkPaths": [
+      "/admin/:slug",
+      "/contoh/:slug",
+      "/tema",
+      "/cari",
+      "/admin/afiliator/detail/:n",
+      "/reseller/:id",
+      "(external) forms.gle",
+      "/hasil/:n",
+      "/s/:n/undangan",
+      "/admin/:slug/update/:n",
+      "/s/:n/undangan/edit"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login-v2",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/login",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/admin/:slug",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 648,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_78072f4d6a3100b2…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "Indoinvite /s/:n/undangan/edit WYSIWYG canvas",
+     "path": "/s/:n/undangan",
+     "headings": [
+      "h3: We Invite You To",
+      "(withheld: account-specific)",
+      "h3: Bapak Budi/edit",
+      "(withheld: account-specific)",
+      "h3: Minggu, 20 Desember 2026"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "Buka Undangan",
+      "Copy"
+     ],
+     "linkPaths": [
+      "(external) instagram.com",
+      "(external) tiktok.com",
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/s/:n/undangan",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/count-view/:n",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/pernikahan-ucapan/:n/ucapan",
+       "status": 200,
+       "type": "xhr"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 1571,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_2929b8767ddb310f…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-KAT-01",
+   "platform": "Katsudoto",
+   "region": "Indonesia",
+   "origin": "https://katsudoto.id",
+   "tracedAt": "2026-12-05T16:38:42.631Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 4 (/v2/start -> /v2/detail Google Maps -> /v2/package paid tiers 300k/500k/700k + Custom Fitur before editor)",
+   "stepCount": 5,
+   "harCaptures": [
+    {
+     "harEntries": 488,
+     "exit": 0,
+     "evidence": "ev_0d3f87e2afaa6fdf…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "Katsudoto post-login landing",
+     "path": "/v2/start",
+     "headings": [
+      "h3: Let's get started"
+     ],
+     "fields": [
+      "bride:text*",
+      "groom:text*",
+      "title:text*",
+      "date:text*",
+      "?:select-one"
+     ],
+     "buttonLabels": [
+      "Hari Ini",
+      "Tutup",
+      "Lanjut"
+     ],
+     "linkPaths": [
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/v2/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/:slug/h/g/jsd/oneshot",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "POST",
+       "path": "/v2/login",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/login",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/:slug",
+       "status": 302,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/start",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 355,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_6f6df0d5a189d5b9…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "Katsudoto after /v2/start submit",
+     "path": "/v2/:slug",
+     "headings": [
+      "h3: Detail Pernikahan"
+     ],
+     "fields": [
+      "map:text",
+      "address:text*",
+      "hall:text*",
+      "city:text*",
+      "invited_guest:number*"
+     ],
+     "buttonLabels": [
+      "Lanjut"
+     ],
+     "linkPaths": [
+      "/",
+      "/v2/start"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/v2/start",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/:slug",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 276,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_a59a1ed6400752f6…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "Katsudoto wizard advance 1",
+     "path": "/v2/package",
+     "headings": [
+      "h3: Pilih dan Bayar Sesuai Kebutuhan",
+      "h3: Rekomendasi Paket Terbaik Untuk Kebutuhanmu",
+      "h4: 300.000",
+      "h4: 500.000",
+      "h4: 700.000",
+      "h3: Custom Fitur",
+      "h4: 0"
+     ],
+     "fields": [
+      "item_qty[whatsapp_num]:number",
+      "item_qty[whatsapp_reminder_num]:number"
+     ],
+     "buttonLabels": [
+      "Pilih Paket",
+      "Reset custom",
+      "Semua",
+      "Populer",
+      "Adat",
+      "Floral",
+      "Fairytale",
+      "Minimalis",
+      "Nature",
+      "Vintage"
+     ],
+     "linkPaths": [
+      "/",
+      "/:n"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/v2/:slug",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/package",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [
+      "Pilih Paket",
+      "(withheld: account-specific)",
+      "h3: Pilih dan Bayar Sesuai Kebutuhan",
+      "h3: Rekomendasi Paket Terbaik Untuk Kebutuhanmu"
+     ],
+     "domNodes": 1845,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_bd7d6b37c0232563…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "open \"Back\"",
+     "path": "/v2/:slug",
+     "headings": [
+      "h3: Detail Pernikahan"
+     ],
+     "fields": [
+      "map:text",
+      "address:text*",
+      "hall:text*",
+      "city:text*",
+      "invited_guest:number*"
+     ],
+     "buttonLabels": [
+      "Zoom in",
+      "Zoom out",
+      "Keyboard shortcuts",
+      "Lanjut"
+     ],
+     "linkPaths": [
+      "/",
+      "/v2/start",
+      "(external) google.com"
+     ],
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/v2/package",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/:slug",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 408,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_0ab2cd77b0323442…"
+     }
+    },
+    {
+     "n": 5,
+     "action": "open \"Back\"",
+     "path": "/v2/start",
+     "headings": [
+      "h3: Let's get started"
+     ],
+     "fields": [
+      "bride:text*",
+      "groom:text*",
+      "title:text*",
+      "date:text*",
+      "?:select-one"
+     ],
+     "buttonLabels": [
+      "Hari Ini",
+      "Tutup",
+      "Lanjut"
+     ],
+     "linkPaths": [
+      "/"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/v2/start",
+       "status": 200,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 355,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_4c95bbb51866be79…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-VID-01",
+   "platform": "Viding",
+   "region": "Indonesia",
+   "origin": "https://viding.co",
+   "tracedAt": "2026-12-05T16:40:04.776Z",
+   "login": {
+    "outcome": "signed in",
+    "status": 200
+   },
+   "summary": "Pass 1+4 (/v2/stepper 3 product tabs & 3 packages; /v2/dashboard & /dashboard return moved page before package)",
+   "stepCount": 9,
+   "harCaptures": [
+    {
+     "harEntries": 157,
+     "exit": 0,
+     "evidence": "ev_e820c5839af77293…"
+    },
+    {
+     "harEntries": 146,
+     "exit": 0,
+     "evidence": "ev_82d2fe27e93b34a6…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land on Viding /v2/stepper",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details (+8)",
+      "Select Package",
+      "See Details (+10)",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/translations",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "header",
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/utils/region",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "status",
+        "continent",
+        "continentCode",
+        "country",
+        "countryCode",
+        "region",
+        "regionName",
+        "city",
+        "zip",
+        "lat",
+        "lon",
+        "timezone",
+        "offset",
+        "currency",
+        "isp",
+        "org"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/settings/:slug/general",
+       "status": 404,
+       "type": "fetch",
+       "answerKeys": [
+        "message"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/settings/:slug/themes",
+       "status": 404,
+       "type": "fetch",
+       "answerKeys": [
+        "message"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/meta/en/login",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/login",
+       "status": 302,
+       "type": "xhr",
+       "bodyFields": [
+        "email",
+        "password",
+        "locale"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/v2/stepper",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "component",
+        "props",
+        "url",
+        "version",
+        "clearHistory",
+        "encryptHistory"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "domNodes": 251,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_21d4d35b29dfdf43…"
+     }
+    },
+    {
+     "n": 2,
+     "action": "Viding product tab \"Buku Tamu Digital\"",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Buku Tamu Digital"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details (+13)",
+      "See Details",
+      "Select Package",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [],
+     "domNodes": 174,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_6269e9afbfc1f879…"
+     }
+    },
+    {
+     "n": 3,
+     "action": "Viding product tab \"Live Streaming\"",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Bronze",
+      "h2: Silver",
+      "h2: Gold"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details (+4)",
+      "See Details",
+      "Select Package",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h2: Gold"
+     ],
+     "domNodes": 272,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_1e840bc4dae73562…"
+     }
+    },
+    {
+     "n": 4,
+     "action": "Viding product tab \"Undangan Digital\"",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details (+8)",
+      "Select Package",
+      "See Details (+10)",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "domNodes": 251,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_0fe7ffdcc325444b…"
+     }
+    },
+    {
+     "n": 5,
+     "action": "Viding package details modal/expanded",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details",
+      "Select Package",
+      "See Details (+10)",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "domNodes": 299,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_ec44060cf98d95f5…"
+     }
+    },
+    {
+     "n": 6,
+     "action": "Viding /v2/stepper Step 1",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details (+8)",
+      "Select Package",
+      "See Details (+10)",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "status": 204,
+       "type": "xhr",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/translations",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "header",
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/settings/:slug/general",
+       "status": 404,
+       "type": "fetch",
+       "answerKeys": [
+        "message"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/settings/:slug/themes",
+       "status": 404,
+       "type": "fetch",
+       "answerKeys": [
+        "message"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/utils/region",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "status",
+        "continent",
+        "continentCode",
+        "country",
+        "countryCode",
+        "region",
+        "regionName",
+        "city",
+        "zip",
+        "lat",
+        "lon",
+        "timezone",
+        "offset",
+        "currency",
+        "isp",
+        "org"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/meta/en/login",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/login",
+       "status": 302,
+       "type": "xhr",
+       "bodyFields": [
+        "email",
+        "password",
+        "locale"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/v2/stepper",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "component",
+        "props",
+        "url",
+        "version",
+        "clearHistory",
+        "encryptHistory"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "domNodes": 251,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_2ca798655b1ecfac…"
+     }
+    },
+    {
+     "n": 7,
+     "action": "Viding /v2/stepper Step 2 (Personal Data)",
+     "path": "/v2/stepper",
+     "headings": [
+      "h1: Find Your Best Package",
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "fields": [],
+     "buttonLabels": [
+      "EN",
+      "Log Out",
+      "1 Select Package",
+      "2 Personal Data",
+      "Undangan Digital",
+      "Buku Tamu Digital",
+      "Live Streaming",
+      "See Details (+8)",
+      "Select Package",
+      "See Details (+10)",
+      "Next"
+     ],
+     "linkPaths": [],
+     "requests": [],
+     "upgradeSignals": [
+      "h2: Basic",
+      "h2: Intimate",
+      "h2: Royal"
+     ],
+     "domNodes": 251,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_1a240e8e00a48ffa…"
+     }
+    },
+    {
+     "n": 8,
+     "action": "Viding probe /v2/dashboard",
+     "path": "/v2/dashboard",
+     "headings": [
+      "h1: Sepertinya halaman ini sudah pindah."
+     ],
+     "fields": [],
+     "buttonLabels": [],
+     "linkPaths": [
+      "/",
+      "/contact"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/v2/dashboard",
+       "status": 404,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 31,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_e04f00dcb77fc6d5…"
+     }
+    },
+    {
+     "n": 9,
+     "action": "Viding probe /dashboard",
+     "path": "/dashboard",
+     "headings": [
+      "h1: Sepertinya halaman ini sudah pindah."
+     ],
+     "fields": [],
+     "buttonLabels": [],
+     "linkPaths": [
+      "/",
+      "/contact"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard",
+       "status": 404,
+       "type": "document"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 31,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_e01dc35c3a9d8531…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-PPO-01",
+   "platform": "Paperless Post",
+   "region": "International",
+   "origin": "https://www.paperlesspost.com",
+   "tracedAt": "2026-12-05T16:34:34.887Z",
+   "login": {
+    "outcome": "login form stayed",
+    "status": 200
+   },
+   "summary": "Pass 4 (unified Sign in / Create modal; headless client stayed on modal without auth API call — vendor stop)",
+   "stepCount": 1,
+   "harCaptures": [
+    {
+     "harEntries": 256,
+     "exit": 1,
+     "evidence": null
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "Paperless Post after sign-in attempt",
+     "path": "/",
+     "headings": [
+      "h1: Online invitations and cards for all the moments that matter",
+      "h2: Shareable event pages for all the fun in between",
+      "h2: Explore by category",
+      "h2: How to create an online invitation with Paperless Post",
+      "h3: Choose a design",
+      "h3: Customize everything",
+      "h3: Send instantly",
+      "h2: Make one-of-a-kind invitations, your way",
+      "h3: Upload your own design",
+      "h3: Create a Flyer in minutes",
+      "h2: Designer collections",
+      "h2: The complete online invitation platform"
+     ],
+     "fields": [
+      "Search:text",
+      "username:text",
+      "password:password",
+      "I want to hear about discounts, our latest designs:checkbox",
+      "I’m using Paperless Post mainly for professional e:checkbox"
+     ],
+     "buttonLabels": [
+      "Search icon",
+      "Log in",
+      "Sign up",
+      "HOLIDAY",
+      "show Holiday sub categories",
+      "CARD INVITATIONS",
+      "show Card invitations sub categories",
+      "FLYER EVENT PAGES",
+      "show Flyer event pages sub categories",
+      "GREETING CARDS",
+      "show Greeting cards sub categories",
+      "MAKE YOUR OWN",
+      "FOR PROFESSIONALS",
+      "show For Professionals sub categories",
+      "Scroll right",
+      "Is Paperless Post free?",
+      "What are Coins, and when do I need them?",
+      "Can I track RSVPs and send reminders?",
+      "Can I upload my own design?",
+      "What’s the difference between a Card and a Flyer?",
+      "How do I share my invitation via text or social media?",
+      "Can I customize my design after I send it?",
+      "How do I invite a group, family, or couple?",
+      "Where can I find invitation design inspiration?"
+     ],
+     "linkPaths": [
+      "/",
+      "/cards/category/:slug",
+      "/cards/section/invitations",
+      "/flyer",
+      "/cards/section/:slug",
+      "/cards/group/:slug",
+      "/pro",
+      "/create/new",
+      "/cards/group/peanuts",
+      "/partners",
+      "/collections/:slug",
+      "(external) pxf.io",
+      "/features",
+      "/blog/:id",
+      "(external) zendesk.com",
+      "/sitemap",
+      "/return-policy",
+      "/email-preferences",
+      "/content-violation-form",
+      "/about",
+      "/pricing",
+      "/promo-codes",
+      "/designservices",
+      "/about/careers",
+      "/blog"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/flyer/api/graphql",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "operationName",
+        "variables",
+        "query"
+       ],
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/experiments",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "[]",
+        "feature_id",
+        "feature_slug",
+        "user_type",
+        "percentage",
+        "is_edge",
+        "variants"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/v1/traces",
+       "status": 200,
+       "type": "fetch",
+       "bodyFields": [
+        "resourceSpans"
+       ],
+       "answerKeys": [
+        "partialSuccess"
+       ]
+      }
+     ],
+     "upgradeSignals": [
+      "Create a Flyer in minutes Let your creativity shine! Make a free",
+      "Pricing",
+      "Is Paperless Post free?",
+      "What are Coins, and when do I need them?",
+      "h3: Is Paperless Post free?",
+      "h3: What are Coins, and when do I need them?"
+     ],
+     "domNodes": 3496,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 1,
+      "evidence": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-PCB-01",
+   "platform": "Punchbowl",
+   "region": "International",
+   "origin": "https://www.punchbowl.com",
+   "tracedAt": "2026-12-05T16:13:41.823Z",
+   "login": {
+    "outcome": "reCAPTCHA challenge widget on login form (vendor stop)",
+    "status": 200,
+    "challengeWidget": true
+   },
+   "summary": "Pass 1 (reCAPTCHA challenge widget on /signin — vendor stop)",
+   "stepCount": 1,
+   "harCaptures": [
+    {
+     "harEntries": 177,
+     "exit": 0,
+     "evidence": "ev_d1a36d42ab7a7cc2…"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "inspect Punchbowl /signin with REA",
+     "path": "/signin",
+     "headings": [
+      "h2: Manage your invites & cards on-the-go!",
+      "h2: Sign In",
+      "h3: About Us",
+      "h3: More",
+      "h3: Get In Touch"
+     ],
+     "fields": [
+      "email:email*",
+      "password:password*"
+     ],
+     "buttonLabels": [
+      "Sign in",
+      "Sign in with Google",
+      "Sign in with Facebook",
+      "Sign in with Apple",
+      "Enable accessibility options",
+      "Do Not Sell My Personal Information"
+     ],
+     "linkPaths": [
+      "/",
+      "/ecards",
+      "/signin",
+      "(external) apple.com",
+      "(external) google.com",
+      "/forgot_password",
+      "/signup",
+      "(external) instagram.com",
+      "(external) pinterest.com",
+      "(external) facebook.com",
+      "(external) twitter.com",
+      "(external) sincere.com",
+      "/party-ideas",
+      "/holidays",
+      "/reminders",
+      "/accessibility",
+      "/terms-conditions",
+      "/privacy-policy",
+      "/data_opt_out",
+      "(external) amazon.com"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/signin",
+       "status": 200,
+       "type": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/v2/:slug",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "assignments",
+        "forced",
+        "feature_flags"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/next/:slug",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "[]",
+        "id",
+        "name",
+        "page_title",
+        "active",
+        "level",
+        "sponsor",
+        "brand",
+        "filters",
+        "character_ids",
+        "photos",
+        "variance",
+        "preview_image_url",
+        "source_image",
+        "composite_preview_url",
+        "envelope_open_url",
+        "format"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/tools/:id",
+       "status": 200,
+       "type": "xhr",
+       "answerKeys": [
+        "[]",
+        "value",
+        "tokens",
+        "label",
+        "category_id",
+        "path",
+        "title"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/tools/:slug",
+       "status": 200,
+       "type": "xhr"
+      },
+      {
+       "method": "GET",
+       "path": "/api/next/navigation/main",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "id",
+        "name",
+        "kind",
+        "live_at",
+        "default_search_scope",
+        "top_links",
+        "items"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/next/navigation/cards",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "id",
+        "name",
+        "kind",
+        "live_at",
+        "default_search_scope",
+        "top_links",
+        "items"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/v2/tokens/csrf",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "token"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/v2/tokens/nonce",
+       "status": 200,
+       "type": "fetch",
+       "answerKeys": [
+        "token"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/ldgp5r0h6ruy/ag/g/c",
+       "status": 204,
+       "type": "fetch"
+      }
+     ],
+     "upgradeSignals": [],
+     "domNodes": 371,
+     "rea": {
+      "command": "inspect-web-page",
+      "exit": 0,
+      "evidence": "ev_0aa659434f861112…"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A-STM-01",
+   "platform": "SatuMomen",
+   "region": "Indonesia",
+   "origin": "https://satumomen.com",
+   "tracedAt": "2026-12-05T15:40:38.336Z",
+   "login": {
+    "document": 403,
+    "path": "/app/login",
+    "formFields": [],
+    "challengeWidget": true,
+    "otherWays": [],
+    "twoStep": false,
+    "after": null,
+    "outcome": "challenge at the login page (document 403); no form offered"
+   },
+   "summary": "Vendor stop carried from seventh session (account-flows-2026-12-05.json)",
+   "stepCount": 1,
+   "harCaptures": [
+    {
+     "harEntries": 8,
+     "exit": 0,
+     "evidence": "ev_f6b44e0e9510ffbc…"
+    }
+   ],
+   "stoppedBy": "challenge at the login page (document 403); no form offered"
+  },
+  {
+   "id": "A-RSV-01",
+   "platform": "RSVPify",
+   "region": "International",
+   "origin": "https://app3.rsvpify.com",
+   "tracedAt": "2026-12-05T15:40:54.318Z",
+   "login": {
+    "document": 403,
+    "path": "/login",
+    "formFields": [],
+    "challengeWidget": true,
+    "otherWays": [],
+    "twoStep": false,
+    "after": null,
+    "outcome": "challenge at the login page (document 403); no form offered"
+   },
+   "summary": "Vendor stop carried from seventh session (account-flows-2026-12-05.json)",
+   "stepCount": 1,
+   "harCaptures": [
+    {
+     "harEntries": 8,
+     "exit": 0,
+     "evidence": "ev_f40e5aba77187aaa…"
+    }
+   ],
+   "stoppedBy": "challenge at the login page (document 403); no form offered"
+  },
+  {
+   "id": "A-ZOL-01",
+   "platform": "Zola",
+   "region": "International",
+   "origin": "https://www.zola.com",
+   "tracedAt": "2026-12-05T15:41:05.637Z",
+   "login": {
+    "document": 200,
+    "path": "/account/login",
+    "formFields": [
+     "email:email*",
+     "password:password*"
+    ],
+    "challengeWidget": true,
+    "otherWays": [
+     "Continue with Google",
+     "Continue with Apple",
+     "Facebook log in"
+    ],
+    "twoStep": false,
+    "after": {
+     "path": "/account/login",
+     "passwordFieldStillShown": true,
+     "challengeWidget": true,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": false
+    },
+    "outcome": "a challenge on the login form after submit"
+   },
+   "summary": "Vendor stop carried from seventh session (account-flows-2026-12-05.json)",
+   "stepCount": 1,
+   "harCaptures": [
+    {
+     "harEntries": 60,
+     "exit": 0,
+     "evidence": "ev_1d8f15b02a9671c0…"
+    }
+   ],
+   "stoppedBy": "a challenge on the login form after submit"
+  },
+  {
+   "id": "A-GRV-01",
+   "platform": "Greenvelope",
+   "region": "International",
+   "origin": "https://www.greenvelope.com",
+   "tracedAt": "2026-12-05T15:41:07.847Z",
+   "login": {
+    "document": 403,
+    "path": "/sign-in",
+    "formFields": [],
+    "challengeWidget": false,
+    "otherWays": [],
+    "twoStep": false,
+    "after": null,
+    "outcome": "challenge at the login page (document 403); no form offered"
+   },
+   "summary": "Vendor stop carried from seventh session (account-flows-2026-12-05.json)",
+   "stepCount": 1,
+   "harCaptures": [
+    {
+     "harEntries": 4,
+     "exit": 0,
+     "evidence": "ev_5195c787b5d29880…"
+    }
+   ],
+   "stoppedBy": "challenge at the login page (document 403); no form offered"
+  }
+ ]
+}

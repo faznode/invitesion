@@ -1,0 +1,3555 @@
+{
+ "what": "Signed-in walk of nine competitor workspaces with test accounts the owner prepared, plus the own fixture (A-INV-00). Sanitized: no account name, no password, no value, no cookie, no token; labels longer than 32 characters, and any label that is an address or carries a code, are dropped; only navigation-area link labels are kept, other links are counted. On a public page of the same site no heading and no page-body control label is kept: paths, statuses, field names, requests and counts only.",
+ "tool": "tools/research/account-flow.mjs",
+ "rea": "6.8.0",
+ "node": "v24.22.2",
+ "browser": "Chrome/159.0.8154.6",
+ "tracedAt": "2026-12-05T15:41:39.091Z",
+ "incident": {
+  "flow": "A-IDI-01",
+  "step": 3,
+  "what": "The walk followed a sidebar link labelled as joining the affiliate programme. The address answered 302 then 200, the page showed an affiliate dashboard and a personal referral link, and the entry was renamed on that page. The account was most likely enrolled. The walk did not return to the workspace dashboard afterwards, so this is not confirmed. No reseller address was opened. The referral code is not kept here.",
+  "toolChange": "NEVER_OPEN now refuses join, affiliate, reseller, referral, enrol and their Indonesian wordings; the press path written afterwards was removed before it ever ran."
+ },
+ "labelsDropped": 97,
+ "flows": [
+  {
+   "id": "A-INV-00",
+   "platform": "Invitesion (own fixture)",
+   "region": "own",
+   "actor": "visitor on the own fixture",
+   "origin": "http://127.0.0.1:3000",
+   "tracedAt": "2026-12-05T15:39:49.557Z",
+   "robots": null,
+   "login": null,
+   "stoppedBy": "every reachable address walked (4 screens)",
+   "navigation": [
+    {
+     "label": "invitesion.",
+     "to": "/",
+     "area": "header",
+     "seenOn": "/"
+    },
+    {
+     "label": "Templates",
+     "to": "/templates",
+     "area": "nav",
+     "seenOn": "/"
+    },
+    {
+     "label": "Help",
+     "to": "/resources/:slug",
+     "area": "nav",
+     "seenOn": "/"
+    },
+    {
+     "label": "Start free",
+     "to": "/sign-up",
+     "area": "header",
+     "seenOn": "/"
+    },
+    {
+     "label": "Occasions",
+     "to": "(control, no address)",
+     "area": "nav",
+     "seenOn": "/"
+    },
+    {
+     "label": "All 53",
+     "to": "/templates",
+     "area": "tabs",
+     "seenOn": "/templates"
+    },
+    {
+     "label": "Weddings 21",
+     "to": "/templates",
+     "area": "tabs",
+     "seenOn": "/templates"
+    },
+    {
+     "label": "Birthdays 6",
+     "to": "/templates",
+     "area": "tabs",
+     "seenOn": "/templates"
+    },
+    {
+     "label": "Family & private 6",
+     "to": "/templates",
+     "area": "tabs",
+     "seenOn": "/templates"
+    },
+    {
+     "label": "Business & organisations 15",
+     "to": "/templates",
+     "area": "tabs",
+     "seenOn": "/templates"
+    },
+    {
+     "label": "Community & shows 5",
+     "to": "/templates",
+     "area": "tabs",
+     "seenOn": "/templates"
+    },
+    {
+     "label": "Opened, no answer 5",
+     "to": "(control, no address)",
+     "area": "tabs",
+     "seenOn": "/rsvp"
+    },
+    {
+     "label": "Haven’t opened 4",
+     "to": "(control, no address)",
+     "area": "tabs",
+     "seenOn": "/rsvp"
+    },
+    {
+     "label": "Said maybe 3",
+     "to": "(control, no address)",
+     "area": "tabs",
+     "seenOn": "/rsvp"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "open the home page",
+     "from": "landing",
+     "screen": {
+      "path": "/",
+      "title": "(not kept)",
+      "headings": [
+       "h3: Send it your way",
+       "h3: Their name on the cover",
+       "h3: Will you come?",
+       "h3: One tap to answer",
+       "h2: What’s in the envelope",
+       "h3: For your guests",
+       "h3: For you",
+       "h3: Tonight"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "invitesion.",
+        "to": "/",
+        "area": "header"
+       },
+       {
+        "label": "Templates",
+        "to": "/templates",
+        "area": "nav"
+       },
+       {
+        "label": "Help",
+        "to": "/resources/:slug",
+        "area": "nav"
+       },
+       {
+        "label": "Start free",
+        "to": "/sign-up",
+        "area": "header"
+       }
+      ],
+      "otherLinks": 24,
+      "buttons": [
+       {
+        "label": "Occasions",
+        "area": "nav",
+        "role": "button"
+       },
+       {
+        "label": "Pause the preview",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Wedding",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Birthday",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Family",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Business",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Community",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "S&R",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "ID",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "EN",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Something else",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Create a free draft",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "get",
+       "action": "/sign-up",
+       "fields": [
+        "name:text",
+        "event:hidden"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [],
+     "signals": {
+      "upgradeWordingOnControls": 1,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 948
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_2d3e5cd1213c7a49…",
+      "bytes": 349297
+     },
+     "surface": "own fixture"
+    },
+    {
+     "n": 2,
+     "action": "open /templates",
+     "from": "seed",
+     "screen": {
+      "path": "/templates",
+      "title": "(not kept)",
+      "headings": [
+       "h1: Every design, in one place",
+       "h2: All designs",
+       "h2: Occasions",
+       "h2: Product",
+       "h2: Your account"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "invitesion.",
+        "to": "/",
+        "area": "header"
+       },
+       {
+        "label": "Templates",
+        "to": "/templates",
+        "area": "nav"
+       },
+       {
+        "label": "Help",
+        "to": "/resources/:slug",
+        "area": "nav"
+       },
+       {
+        "label": "Start free",
+        "to": "/sign-up",
+        "area": "header"
+       },
+       {
+        "label": "All 53",
+        "to": "/templates",
+        "area": "tabs"
+       },
+       {
+        "label": "Weddings 21",
+        "to": "/templates",
+        "area": "tabs"
+       },
+       {
+        "label": "Birthdays 6",
+        "to": "/templates",
+        "area": "tabs"
+       },
+       {
+        "label": "Family & private 6",
+        "to": "/templates",
+        "area": "tabs"
+       },
+       {
+        "label": "Business & organisations 15",
+        "to": "/templates",
+        "area": "tabs"
+       },
+       {
+        "label": "Community & shows 5",
+        "to": "/templates",
+        "area": "tabs"
+       }
+      ],
+      "otherLinks": 18,
+      "buttons": [
+       {
+        "label": "Occasions",
+        "area": "nav",
+        "role": "button"
+       },
+       {
+        "label": "Modern",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Elegant",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Playful",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Bold",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Luxury",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Floral",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/templates",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [],
+     "signals": {
+      "upgradeWordingOnControls": 2,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 1064
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_750b758dc542f4b0…",
+      "bytes": 428550
+     },
+     "surface": "own fixture"
+    },
+    {
+     "n": 3,
+     "action": "open /pricing",
+     "from": "seed",
+     "screen": {
+      "path": "/pricing",
+      "title": "(not kept)",
+      "headings": [
+       "h1: Pay once, share for a year",
+       "h2: What each plan covers",
+       "h3: Draft and preview",
+       "h3: Standard",
+       "h3: Premium",
+       "h2: Good questions",
+       "h2: Occasions",
+       "h2: Product",
+       "h2: Your account"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "invitesion.",
+        "to": "/",
+        "area": "header"
+       },
+       {
+        "label": "Templates",
+        "to": "/templates",
+        "area": "nav"
+       },
+       {
+        "label": "Help",
+        "to": "/resources/:slug",
+        "area": "nav"
+       },
+       {
+        "label": "Start free",
+        "to": "/sign-up",
+        "area": "header"
+       }
+      ],
+      "otherLinks": 17,
+      "buttons": [
+       {
+        "label": "Occasions",
+        "area": "nav",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/pricing",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [],
+     "signals": {
+      "upgradeWordingOnControls": 3,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 384
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_3d70a44dab4fbc5b…",
+      "bytes": 149213
+     },
+     "surface": "own fixture"
+    },
+    {
+     "n": 4,
+     "action": "open /rsvp",
+     "from": "seed",
+     "screen": {
+      "path": "/rsvp",
+      "title": "(not kept)",
+      "headings": [
+       "h2: Reply-first designs",
+       "h2: What’s on a reply card",
+       "h2: Chase the quiet ones",
+       "h2: Hand it to the caterer",
+       "h2: Ask once. Count everyone.",
+       "h2: Occasions",
+       "h2: Product",
+       "h2: Your account"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "invitesion.",
+        "to": "/",
+        "area": "header"
+       },
+       {
+        "label": "Templates",
+        "to": "/templates",
+        "area": "nav"
+       },
+       {
+        "label": "Help",
+        "to": "/resources/:slug",
+        "area": "nav"
+       },
+       {
+        "label": "Start free",
+        "to": "/sign-up",
+        "area": "header"
+       }
+      ],
+      "otherLinks": 19,
+      "buttons": [
+       {
+        "label": "Occasions",
+        "area": "nav",
+        "role": "button"
+       },
+       {
+        "label": "One fewer",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "One more",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Send reply",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "All 8",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Bridal shower 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Birthday 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Reunion 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Launch 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Conference 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Workshop 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Networking 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Team building 1",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Playful",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Modern",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Bold",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Minimal",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Floral",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Vintage",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Quick look : Blush Brunch",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Quick look : Confetti Pop",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Quick look : Retro Reunion",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Quick look : Grand Opening",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Quick look : Keynote",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": [
+        "_R_1dpbn5rlb_-answer:radio",
+        "_R_1dpbn5rlb_-answer:radio",
+        "_R_1dpbn5rlb_-answer:radio"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/rsvp",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [],
+     "signals": {
+      "upgradeWordingOnControls": 1,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 696
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_dd2550521b7c88f1…",
+      "bytes": 281874
+     },
+     "surface": "own fixture"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 156,
+    "exit": 0,
+    "evidence": "ev_9b65e28db42c8821…",
+    "arrayCounts": {
+     "records": 156,
+     "limitations": 4
+    }
+   },
+   "reached": "own fixture: four public pages opened, REA verified on each"
+  },
+  {
+   "id": "A-IDI-01",
+   "platform": "Indoinvite",
+   "region": "Indonesia",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://indoinvite.com",
+   "tracedAt": "2026-12-05T15:40:38.334Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 200,
+    "path": "/login-v2",
+    "formFields": [
+     "_token:hidden",
+     "email:email*",
+     "password:password*",
+     "_token:hidden",
+     "template_id:hidden",
+     "id_jenis_acara:select-one*",
+     "no_wa_penerima:number",
+     "date_acara:date*",
+     "_token:hidden",
+     "email:email",
+     "password:password"
+    ],
+    "challengeWidget": false,
+    "otherWays": [
+     "Sign in with Google"
+    ],
+    "twoStep": false,
+    "after": {
+     "path": "/admin/:slug",
+     "passwordFieldStillShown": false,
+     "challengeWidget": false,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": false
+    },
+    "outcome": "signed in"
+   },
+   "stoppedBy": "every reachable address walked (8 screens)",
+   "navigation": [
+    {
+     "label": "INDOINVITE",
+     "to": "/admin/:slug",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "Dashboard",
+     "to": "/admin/:slug",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "Undangan Non-Link",
+     "to": "/contoh/:slug",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "List Tema",
+     "to": "/tema",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "Cari Contoh",
+     "to": "/cari",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "Gabung Afiliator new",
+     "to": "/admin/afiliator/detail/:n",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "Gabung Resellernew",
+     "to": "/reseller/:id",
+     "area": "sidebar",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "(withheld: account-specific)",
+     "to": "/admin/:slug",
+     "area": "menu",
+     "seenOn": "/admin/:slug"
+    },
+    {
+     "label": "Home",
+     "to": "/",
+     "area": "nav",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Harga",
+     "to": "/harga",
+     "area": "nav",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Contoh",
+     "to": "/tema",
+     "area": "menu",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Tools",
+     "to": "/tema",
+     "area": "menu",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Template",
+     "to": "/tema",
+     "area": "menu",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Tutorial",
+     "to": "/tutorial",
+     "area": "nav",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Artikel",
+     "to": "/artikel",
+     "area": "nav",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Contoh",
+     "to": "(control, no address)",
+     "area": "menu",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Tools",
+     "to": "(control, no address)",
+     "area": "menu",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "Template",
+     "to": "(control, no address)",
+     "area": "menu",
+     "seenOn": "/tema"
+    },
+    {
+     "label": "INDOINVITE",
+     "to": "/admin/afiliator/detail/:slug",
+     "area": "sidebar",
+     "seenOn": "/admin/afiliator/detail/:n"
+    },
+    {
+     "label": "Dashboard Afiliator",
+     "to": "/admin/afiliator/detail/:n",
+     "area": "sidebar",
+     "seenOn": "/admin/afiliator/detail/:n"
+    },
+    {
+     "label": "Gabung Reseller",
+     "to": "/reseller/:id",
+     "area": "sidebar",
+     "seenOn": "/admin/afiliator/detail/:n"
+    },
+    {
+     "label": "(withheld: account-specific)",
+     "to": "/admin/afiliator/detail/:n",
+     "area": "menu",
+     "seenOn": "/admin/afiliator/detail/:n"
+    },
+    {
+     "label": "Contoh",
+     "to": "/",
+     "area": "menu",
+     "seenOn": "/"
+    },
+    {
+     "label": "Tools",
+     "to": "/",
+     "area": "menu",
+     "seenOn": "/"
+    },
+    {
+     "label": "Template",
+     "to": "/",
+     "area": "menu",
+     "seenOn": "/"
+    },
+    {
+     "label": "Contoh",
+     "to": "/harga",
+     "area": "menu",
+     "seenOn": "/harga"
+    },
+    {
+     "label": "Tools",
+     "to": "/harga",
+     "area": "menu",
+     "seenOn": "/harga"
+    },
+    {
+     "label": "Template",
+     "to": "/harga",
+     "area": "menu",
+     "seenOn": "/harga"
+    },
+    {
+     "label": "Contoh",
+     "to": "/tutorial",
+     "area": "menu",
+     "seenOn": "/tutorial"
+    },
+    {
+     "label": "Tools",
+     "to": "/tutorial",
+     "area": "menu",
+     "seenOn": "/tutorial"
+    },
+    {
+     "label": "Template",
+     "to": "/tutorial",
+     "area": "menu",
+     "seenOn": "/tutorial"
+    },
+    {
+     "label": "pagination.next",
+     "to": "/tutorial",
+     "area": "nav",
+     "seenOn": "/tutorial"
+    },
+    {
+     "label": "2",
+     "to": "/tutorial",
+     "area": "nav",
+     "seenOn": "/tutorial"
+    },
+    {
+     "label": "3",
+     "to": "/tutorial",
+     "area": "nav",
+     "seenOn": "/tutorial"
+    },
+    {
+     "label": "Contoh",
+     "to": "/cari",
+     "area": "menu",
+     "seenOn": "/cari"
+    },
+    {
+     "label": "Tools",
+     "to": "/cari",
+     "area": "menu",
+     "seenOn": "/cari"
+    },
+    {
+     "label": "Template",
+     "to": "/cari",
+     "area": "menu",
+     "seenOn": "/cari"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land after sign-in",
+     "from": "landing",
+     "screen": {
+      "path": "/admin/:slug",
+      "title": "(withheld: record-specific page)",
+      "headings": [
+       "h2: Data Acara"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "INDOINVITE",
+        "to": "/admin/:slug",
+        "area": "sidebar"
+       },
+       {
+        "label": "Dashboard",
+        "to": "/admin/:slug",
+        "area": "sidebar"
+       },
+       {
+        "label": "Undangan Non-Link",
+        "to": "/contoh/:slug",
+        "area": "sidebar"
+       },
+       {
+        "label": "List Tema",
+        "to": "/tema",
+        "area": "sidebar"
+       },
+       {
+        "label": "Cari Contoh",
+        "to": "/cari",
+        "area": "sidebar"
+       },
+       {
+        "label": "Gabung Afiliator new",
+        "to": "/admin/afiliator/detail/:n",
+        "area": "sidebar"
+       },
+       {
+        "label": "Gabung Resellernew",
+        "to": "/reseller/:id",
+        "area": "sidebar"
+       },
+       {
+        "label": "(withheld: account-specific)",
+        "to": "/admin/:slug",
+        "area": "menu"
+       }
+      ],
+      "otherLinks": 0,
+      "buttons": []
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "/admin/pembayaran/:slug",
+       "fields": [
+        "_token:hidden",
+        "pernikahan_id:hidden",
+        "name:text*",
+        "phone:number*",
+        "kupon:text",
+        "total:select-one*",
+        "berlangganan_detail:select-one*"
+       ]
+      },
+      {
+       "method": "post",
+       "action": "/admin/pembayaran/:slug",
+       "fields": [
+        "_token:hidden",
+        "name:text*",
+        "phone:number*",
+        "berlangganan_detail:select-one*"
+       ]
+      },
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": []
+      },
+      {
+       "method": "post",
+       "action": "/logout",
+       "fields": [
+        "_token:hidden"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login-v2",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/login",
+       "params": [
+        "redirect"
+       ],
+       "type": "document",
+       "status": 302,
+       "mime": "text/html",
+       "bodyFields": [
+        "_token",
+        "email",
+        "password"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/admin/:slug",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "bing.com",
+      "bootstrapcdn.com",
+      "ckeditor.com",
+      "clarity.ms",
+      "cloudflare.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "jquery.com",
+      "openai.com",
+      "tiktok.com",
+      "tiktokw.us"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": true,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 599
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_66651e0ffba16858…",
+      "bytes": 231529
+     },
+     "surface": "signed-in workspace"
+    },
+    {
+     "n": 2,
+     "action": "open \"List Tema\"",
+     "from": "sidebar",
+     "screen": {
+      "path": "/tema",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": "id"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "Home",
+        "to": "/",
+        "area": "nav"
+       },
+       {
+        "label": "Harga",
+        "to": "/harga",
+        "area": "nav"
+       },
+       {
+        "label": "Contoh",
+        "to": "/tema",
+        "area": "menu"
+       },
+       {
+        "label": "Tools",
+        "to": "/tema",
+        "area": "menu"
+       },
+       {
+        "label": "Template",
+        "to": "/tema",
+        "area": "menu"
+       },
+       {
+        "label": "Tutorial",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "Artikel",
+        "to": "/artikel",
+        "area": "nav"
+       },
+       {
+        "label": "Dashboard",
+        "to": "/admin/:slug",
+        "area": "nav"
+       }
+      ],
+      "otherLinks": 20,
+      "buttons": [
+       {
+        "label": "Contoh",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Tools",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Template",
+        "area": "menu",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "/admin/:slug/:slug",
+       "fields": [
+        "_token:hidden",
+        "template_id:hidden",
+        "id_jenis_acara:select-one*",
+        "no_wa_penerima:number",
+        "date_acara:date*"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/tema",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "clarity.ms",
+      "cloudflare.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "openai.com",
+      "tiktok.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 1,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 356
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_b4d37077711cb00f…",
+      "bytes": 180052
+     },
+     "surface": "public page of the same site"
+    },
+    {
+     "n": 3,
+     "action": "open \"Gabung Afiliator new\"",
+     "from": "sidebar",
+     "screen": {
+      "path": "/admin/afiliator/detail/:n",
+      "title": "(withheld: record-specific page)",
+      "headings": [
+       "h2: Detail Afiliator"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "INDOINVITE",
+        "to": "/admin/afiliator/detail/:slug",
+        "area": "sidebar"
+       },
+       {
+        "label": "Undangan Non-Link",
+        "to": "/contoh/:slug",
+        "area": "sidebar"
+       },
+       {
+        "label": "List Tema",
+        "to": "/tema",
+        "area": "sidebar"
+       },
+       {
+        "label": "Cari Contoh",
+        "to": "/cari",
+        "area": "sidebar"
+       },
+       {
+        "label": "Dashboard Afiliator",
+        "to": "/admin/afiliator/detail/:n",
+        "area": "sidebar"
+       },
+       {
+        "label": "Gabung Reseller",
+        "to": "/reseller/:id",
+        "area": "sidebar"
+       },
+       {
+        "label": "(withheld: account-specific)",
+        "to": "/admin/afiliator/detail/:n",
+        "area": "menu"
+       }
+      ],
+      "otherLinks": 2,
+      "buttons": [
+       {
+        "label": "Tarik",
+        "area": "main",
+        "role": "button",
+        "disabled": true
+       },
+       {
+        "label": "Copy",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Id",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Created At",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "ID Acara",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Komisi Masuk",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Komisi Keluar",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Keterangan",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "«",
+        "area": "main",
+        "role": "link",
+        "disabled": true
+       },
+       {
+        "label": "‹",
+        "area": "main",
+        "role": "link",
+        "disabled": true
+       },
+       {
+        "label": "›",
+        "area": "main",
+        "role": "link",
+        "disabled": true
+       },
+       {
+        "label": "»",
+        "area": "main",
+        "role": "link",
+        "disabled": true
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "(same page)",
+       "fields": [
+        "_token:hidden",
+        "tarik_komisi:text",
+        "id_user_point:hidden"
+       ]
+      },
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": []
+      },
+      {
+       "method": "post",
+       "action": "/logout",
+       "fields": [
+        "_token:hidden"
+       ]
+      }
+     ],
+     "looseFields": [
+      "users-table_length:select-one",
+      "dt-search-0:search"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/admin/afiliator/detail/:n",
+       "params": [],
+       "type": "document",
+       "status": 302,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/admin/afiliator/detail/:n",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/admin/afiliator/:slug/:n",
+       "params": [
+        "_",
+        "draw",
+        "length",
+        "start"
+       ],
+       "type": "xhr",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "draw",
+        "recordsTotal",
+        "recordsFiltered",
+        "data",
+        "disableOrdering"
+       ]
+      }
+     ],
+     "thirdParties": [
+      "bootstrapcdn.com",
+      "clarity.ms",
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googletagmanager.com",
+      "jquery.com",
+      "kommo.com",
+      "openai.com",
+      "tiktok.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 321
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_48ea20cfc70cfe12…",
+      "bytes": 150522
+     },
+     "surface": "signed-in workspace"
+    },
+    {
+     "n": 4,
+     "action": "open \"Home\"",
+     "from": "nav",
+     "screen": {
+      "path": "/",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": "id"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "Home",
+        "to": "/",
+        "area": "nav"
+       },
+       {
+        "label": "Harga",
+        "to": "/harga",
+        "area": "nav"
+       },
+       {
+        "label": "Contoh",
+        "to": "/",
+        "area": "menu"
+       },
+       {
+        "label": "Tools",
+        "to": "/",
+        "area": "menu"
+       },
+       {
+        "label": "Template",
+        "to": "/",
+        "area": "menu"
+       },
+       {
+        "label": "Tutorial",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "Artikel",
+        "to": "/artikel",
+        "area": "nav"
+       },
+       {
+        "label": "Dashboard",
+        "to": "/admin/:slug",
+        "area": "nav"
+       }
+      ],
+      "otherLinks": 62,
+      "buttons": [
+       {
+        "label": "Contoh",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Tools",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Template",
+        "area": "menu",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "/admin/:slug/:slug",
+       "fields": [
+        "_token:hidden",
+        "template_id:hidden",
+        "id_jenis_acara:select-one*",
+        "no_wa_penerima:number",
+        "date_acara:date*"
+       ]
+      }
+     ],
+     "looseFields": [
+      "switchPaket:checkbox"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "clarity.ms",
+      "cloudflare.com",
+      "cloudflareinsights.com",
+      "contabostorage.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "kommo.com",
+      "openai.com",
+      "tiktok.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 7,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 3819
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_15faaf85484eee78…",
+      "bytes": 1565012
+     },
+     "surface": "public page of the same site"
+    },
+    {
+     "n": 5,
+     "action": "open \"Harga\"",
+     "from": "nav",
+     "screen": {
+      "path": "/harga",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": "id"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "Home",
+        "to": "/",
+        "area": "nav"
+       },
+       {
+        "label": "Harga",
+        "to": "/harga",
+        "area": "nav"
+       },
+       {
+        "label": "Contoh",
+        "to": "/harga",
+        "area": "menu"
+       },
+       {
+        "label": "Tools",
+        "to": "/harga",
+        "area": "menu"
+       },
+       {
+        "label": "Template",
+        "to": "/harga",
+        "area": "menu"
+       },
+       {
+        "label": "Tutorial",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "Artikel",
+        "to": "/artikel",
+        "area": "nav"
+       },
+       {
+        "label": "Dashboard",
+        "to": "/admin/:slug",
+        "area": "nav"
+       }
+      ],
+      "otherLinks": 7,
+      "buttons": [
+       {
+        "label": "Contoh",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Tools",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Template",
+        "area": "menu",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "/admin/:slug/:slug",
+       "fields": [
+        "_token:hidden",
+        "template_id:hidden",
+        "id_jenis_acara:select-one*",
+        "no_wa_penerima:number",
+        "date_acara:date*"
+       ]
+      }
+     ],
+     "looseFields": [
+      "switchPaket:checkbox"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/harga",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "clarity.ms",
+      "cloudflare.com",
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "kommo.com",
+      "openai.com",
+      "tiktok.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 3,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 1382
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_bc2c0cd0259b0977…",
+      "bytes": 524207
+     },
+     "surface": "public page of the same site"
+    },
+    {
+     "n": 6,
+     "action": "open \"Tutorial\"",
+     "from": "nav",
+     "screen": {
+      "path": "/tutorial",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": "id"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "Home",
+        "to": "/",
+        "area": "nav"
+       },
+       {
+        "label": "Harga",
+        "to": "/harga",
+        "area": "nav"
+       },
+       {
+        "label": "Contoh",
+        "to": "/tutorial",
+        "area": "menu"
+       },
+       {
+        "label": "Tools",
+        "to": "/tutorial",
+        "area": "menu"
+       },
+       {
+        "label": "Template",
+        "to": "/tutorial",
+        "area": "menu"
+       },
+       {
+        "label": "Tutorial",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "Artikel",
+        "to": "/artikel",
+        "area": "nav"
+       },
+       {
+        "label": "Dashboard",
+        "to": "/admin/:slug",
+        "area": "nav"
+       },
+       {
+        "label": "pagination.next",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "2",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "3",
+        "to": "/tutorial",
+        "area": "nav"
+       }
+      ],
+      "otherLinks": 16,
+      "buttons": [
+       {
+        "label": "Contoh",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Tools",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Template",
+        "area": "menu",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "/admin/:slug/:slug",
+       "fields": [
+        "_token:hidden",
+        "template_id:hidden",
+        "id_jenis_acara:select-one*",
+        "no_wa_penerima:number",
+        "date_acara:date*"
+       ]
+      }
+     ],
+     "looseFields": [
+      "search:text"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/tutorial",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "clarity.ms",
+      "cloudflare.com",
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "kommo.com",
+      "openai.com",
+      "tiktok.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 2,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 414
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_fcb4e8ef40eec7fa…",
+      "bytes": 212103
+     },
+     "surface": "public page of the same site"
+    },
+    {
+     "n": 7,
+     "action": "open a link from the page body (label not kept)",
+     "from": "main",
+     "screen": {
+      "path": "/cari",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": "id"
+     },
+     "controls": {
+      "navigationLinks": [
+       {
+        "label": "Home",
+        "to": "/",
+        "area": "nav"
+       },
+       {
+        "label": "Harga",
+        "to": "/harga",
+        "area": "nav"
+       },
+       {
+        "label": "Contoh",
+        "to": "/cari",
+        "area": "menu"
+       },
+       {
+        "label": "Tools",
+        "to": "/cari",
+        "area": "menu"
+       },
+       {
+        "label": "Template",
+        "to": "/cari",
+        "area": "menu"
+       },
+       {
+        "label": "Tutorial",
+        "to": "/tutorial",
+        "area": "nav"
+       },
+       {
+        "label": "Artikel",
+        "to": "/artikel",
+        "area": "nav"
+       },
+       {
+        "label": "Dashboard",
+        "to": "/admin/:slug",
+        "area": "nav"
+       }
+      ],
+      "otherLinks": 6,
+      "buttons": [
+       {
+        "label": "Contoh",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Tools",
+        "area": "menu",
+        "role": "button"
+       },
+       {
+        "label": "Template",
+        "area": "menu",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "/admin/:slug/:slug",
+       "fields": [
+        "_token:hidden",
+        "template_id:hidden",
+        "id_jenis_acara:select-one*",
+        "no_wa_penerima:number",
+        "date_acara:date*"
+       ]
+      }
+     ],
+     "looseFields": [
+      "keyword:text"
+     ],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/cari",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/cari/khitanan",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "clarity.ms",
+      "cloudflare.com",
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "gstatic.com",
+      "kommo.com",
+      "openai.com",
+      "tiktok.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 1,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 385
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_2f3477d536b90e56…",
+      "bytes": 194781
+     },
+     "surface": "public page of the same site"
+    },
+    {
+     "n": 8,
+     "action": "open \"INDOINVITE\"",
+     "from": "sidebar",
+     "screen": {
+      "path": "/admin/afiliator/detail/:slug",
+      "title": "(withheld: record-specific page)",
+      "headings": [],
+      "lang": ""
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 0,
+      "buttons": []
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/admin/afiliator/detail/:slug",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "clarity.ms",
+      "google.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 3
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_994c1e2f9b7bd394…",
+      "bytes": 6990
+     },
+     "surface": "signed-in workspace"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 706,
+    "exit": 0,
+    "evidence": "ev_71962d5d19ed7df4…",
+    "arrayCounts": {
+     "records": 706,
+     "limitations": 4
+    }
+   },
+   "reached": "signed in; the workspace dashboard, the theme list and the affiliate page were opened, then four public pages. The editor, guest list and sharing were not reached: the dashboard offered no link to them that the walk follows."
+  },
+  {
+   "id": "A-STM-01",
+   "platform": "SatuMomen",
+   "region": "Indonesia",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://satumomen.com",
+   "tracedAt": "2026-12-05T15:40:38.336Z",
+   "robots": "robots.txt 403 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 403,
+    "path": "/app/login",
+    "formFields": [],
+    "challengeWidget": true,
+    "otherWays": [],
+    "twoStep": false,
+    "after": null,
+    "outcome": "challenge at the login page (document 403); no form offered"
+   },
+   "stoppedBy": "challenge at the login page (document 403); no form offered",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "open the login page, fill the form and submit it",
+     "from": "login",
+     "screen": {
+      "path": "/app/login",
+      "title": "(not kept)",
+      "headings": [
+       "h1: satumomen.com"
+      ],
+      "lang": "en-us"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 2,
+      "buttons": []
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/app/login",
+       "params": [],
+       "type": "document",
+       "status": 307,
+       "mime": null
+      },
+      {
+       "method": "GET",
+       "path": "/app/login",
+       "params": [],
+       "type": "document",
+       "status": 403,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/:slug/h/g/fo/:id",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "text/plain"
+      }
+     ],
+     "thirdParties": [
+      "cloudflare.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": true
+     },
+     "result": {
+      "document": 403,
+      "signInWall": false,
+      "domNodes": 47
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_fa406a64da5753d3…",
+      "bytes": 20168
+     },
+     "surface": "login or challenge page"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 8,
+    "exit": 0,
+    "evidence": "ev_f6b44e0e9510ffbc…",
+    "arrayCounts": {
+     "records": 8,
+     "limitations": 4
+    }
+   },
+   "reached": "not signed in: the login address answered a security verification page (403) before any form"
+  },
+  {
+   "id": "A-KAT-01",
+   "platform": "Katsudoto",
+   "region": "Indonesia",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://katsudoto.id",
+   "tracedAt": "2026-12-05T15:40:38.336Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 200,
+    "path": "/v2/login",
+    "formFields": [
+     "post:hidden",
+     "email:email*",
+     "password:password*"
+    ],
+    "challengeWidget": false,
+    "otherWays": [],
+    "twoStep": false,
+    "after": {
+     "path": "/v2/start",
+     "passwordFieldStillShown": false,
+     "challengeWidget": false,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": false
+    },
+    "outcome": "signed in"
+   },
+   "stoppedBy": "every reachable address walked (1 screens)",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land after sign-in",
+     "from": "landing",
+     "screen": {
+      "path": "/v2/start",
+      "title": "(not kept)",
+      "headings": [
+       "h3: Let's get started"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 1,
+      "buttons": [
+       {
+        "label": "Hari Ini",
+        "area": "main",
+        "role": "button",
+        "disabled": true
+       },
+       {
+        "label": "Tutup",
+        "area": "main",
+        "role": "button",
+        "disabled": true
+       },
+       {
+        "label": "Lanjut",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "post",
+       "action": "(same page)",
+       "fields": [
+        "post:hidden",
+        "bride:text*",
+        "groom:text*",
+        "title:text*",
+        "subdomain:hidden",
+        "date:text*",
+        "date_submit:hidden",
+        "planning_id:select-one"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/v2/login",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/:slug/h/g/jsd/oneshot",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "text/plain"
+      },
+      {
+       "method": "POST",
+       "path": "/v2/login",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/login",
+       "params": [],
+       "type": "document",
+       "status": 302,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/:slug",
+       "params": [],
+       "type": "document",
+       "status": 302,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/v2/start",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "cloudflare.com",
+      "googleapis.com",
+      "jquery.com",
+      "jsdelivr.net",
+      "unpkg.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": true,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 324
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_f09a480245c8ecb9…",
+      "bytes": 147929
+     },
+     "surface": "signed-in workspace"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 114,
+    "exit": 0,
+    "evidence": "ev_432f14d52d43bf05…",
+    "arrayCounts": {
+     "records": 114,
+     "limitations": 4
+    }
+   },
+   "reached": "signed in; one screen: the first-run form that asks two names, a title, a date and a planning choice. Nothing behind it was reached: the walk fills no form."
+  },
+  {
+   "id": "A-VID-01",
+   "platform": "Viding",
+   "region": "Indonesia",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://viding.co",
+   "tracedAt": "2026-12-05T15:40:38.336Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 200,
+    "path": "/login",
+    "formFields": [
+     "email:email",
+     "password:password"
+    ],
+    "challengeWidget": false,
+    "otherWays": [
+     "Log In with Google"
+    ],
+    "twoStep": false,
+    "after": {
+     "path": "/v2/stepper",
+     "passwordFieldStillShown": false,
+     "challengeWidget": false,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": true
+    },
+    "outcome": "signed in"
+   },
+   "stoppedBy": "every reachable address walked (1 screens)",
+   "navigation": [
+    {
+     "label": "1 Select Package",
+     "to": "(control, no address)",
+     "area": "nav",
+     "seenOn": "/v2/stepper"
+    },
+    {
+     "label": "2 Personal Data",
+     "to": "(control, no address)",
+     "area": "nav",
+     "seenOn": "/v2/stepper"
+    },
+    {
+     "label": "Undangan Digital",
+     "to": "(control, no address)",
+     "area": "tabs",
+     "seenOn": "/v2/stepper"
+    },
+    {
+     "label": "Buku Tamu Digital",
+     "to": "(control, no address)",
+     "area": "tabs",
+     "seenOn": "/v2/stepper"
+    },
+    {
+     "label": "Live Streaming",
+     "to": "(control, no address)",
+     "area": "tabs",
+     "seenOn": "/v2/stepper"
+    }
+   ],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land after sign-in",
+     "from": "landing",
+     "screen": {
+      "path": "/v2/stepper",
+      "title": "(not kept)",
+      "headings": [
+       "h1: Find Your Best Package",
+       "h2: Basic",
+       "h2: Intimate",
+       "h2: Royal"
+      ],
+      "lang": "id"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 0,
+      "buttons": [
+       {
+        "label": "EN",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Log Out",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "1 Select Package",
+        "area": "nav",
+        "role": "button"
+       },
+       {
+        "label": "2 Personal Data",
+        "area": "nav",
+        "role": "button"
+       },
+       {
+        "label": "Undangan Digital",
+        "area": "tabs",
+        "role": "tab"
+       },
+       {
+        "label": "Buku Tamu Digital",
+        "area": "tabs",
+        "role": "tab"
+       },
+       {
+        "label": "Live Streaming",
+        "area": "tabs",
+        "role": "tab"
+       },
+       {
+        "label": "See Details (+8)",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Select Package",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "See Details (+10)",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Next",
+        "area": "main",
+        "role": "button",
+        "disabled": true
+       }
+      ]
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/api/translations",
+       "params": [
+        "lang",
+        "repo"
+       ],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "header",
+        "data"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "params": [],
+       "type": "xhr",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/settings/:slug/general",
+       "params": [],
+       "type": "fetch",
+       "status": 404,
+       "mime": "application/json",
+       "answerKeys": [
+        "message"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/settings/:slug/themes",
+       "params": [],
+       "type": "fetch",
+       "status": 404,
+       "mime": "application/json",
+       "answerKeys": [
+        "message"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/utils/region",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "status",
+        "continent",
+        "continentCode",
+        "country",
+        "countryCode",
+        "region",
+        "regionName",
+        "city",
+        "zip",
+        "lat",
+        "lon",
+        "timezone",
+        "offset",
+        "currency"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/api/meta/en/login",
+       "params": [
+        "locale"
+       ],
+       "type": "xhr",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "data"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/login",
+       "params": [],
+       "type": "xhr",
+       "status": 302,
+       "mime": "text/html",
+       "bodyFields": [
+        "email",
+        "password",
+        "locale"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/v2/stepper",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "component",
+        "props",
+        "url",
+        "version",
+        "clearHistory",
+        "encryptHistory"
+       ]
+      }
+     ],
+     "thirdParties": [
+      "cloudflare.com",
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googletagmanager.com",
+      "licdn.com",
+      "linkedin.com",
+      "tiktok.com",
+      "tiktokw.us"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 251
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_f17b18c826561d3e…",
+      "bytes": 129008
+     },
+     "surface": "signed-in workspace"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 139,
+    "exit": 0,
+    "evidence": "ev_793ab2fd4e5f837c…",
+    "arrayCounts": {
+     "records": 139,
+     "limitations": 4
+    }
+   },
+   "reached": "signed in; one screen: a two-step first-run stepper that starts with a package choice (three packages, three product tabs). Nothing behind it was reached: the walk presses nothing."
+  },
+  {
+   "id": "A-WEV-01",
+   "platform": "Wevitation",
+   "region": "Indonesia",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://app.wevitation.com",
+   "tracedAt": "2026-12-05T15:40:46.864Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 200,
+    "path": "/login",
+    "formFields": [
+     "email:email*",
+     "password:password*",
+     "_token:hidden",
+     "access_code:text*",
+     "_token:hidden"
+    ],
+    "challengeWidget": false,
+    "otherWays": [
+     "Masuk dengan kode akses",
+     "Masuk dengan Google",
+     "Masuk dengan Apple"
+    ],
+    "twoStep": false,
+    "after": {
+     "path": "/dashboard/setup/invitation",
+     "passwordFieldStillShown": false,
+     "challengeWidget": false,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": true
+    },
+    "outcome": "signed in"
+   },
+   "stoppedBy": "every reachable address walked (1 screens)",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land after sign-in",
+     "from": "landing",
+     "screen": {
+      "path": "/dashboard/setup/invitation",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 1,
+      "buttons": [
+       {
+        "label": "Simpan & Lanjutkan",
+        "area": "main",
+        "role": "button",
+        "disabled": true
+       },
+       {
+        "label": "Logout",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": [
+        "lang:select-one"
+       ]
+      },
+      {
+       "method": "post",
+       "action": "/logout",
+       "fields": [
+        "_token:hidden"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/rum",
+       "params": [],
+       "type": "xhr",
+       "status": 204,
+       "mime": "text/plain",
+       "bodyFields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/livewire/message/login",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "bodyFields": [
+        "fingerprint",
+        "serverMemo",
+        "updates"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard",
+       "params": [],
+       "type": "document",
+       "status": 302,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard/setup/invitation",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "cloudflareinsights.com",
+      "doubleclick.net",
+      "google.com",
+      "googletagmanager.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 91
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_10a06e4092a7fb58…",
+      "bytes": 60924
+     },
+     "surface": "signed-in workspace"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 47,
+    "exit": 0,
+    "evidence": "ev_42eed4a89577cc46…",
+    "arrayCounts": {
+     "records": 47,
+     "limitations": 4
+    }
+   },
+   "reached": "signed in; one screen: the workspace redirects to a create-invitation setup with one save-and-continue control. Nothing behind it was reached."
+  },
+  {
+   "id": "A-RSV-01",
+   "platform": "RSVPify",
+   "region": "International",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://app3.rsvpify.com",
+   "tracedAt": "2026-12-05T15:40:54.318Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 403,
+    "path": "/login",
+    "formFields": [],
+    "challengeWidget": true,
+    "otherWays": [],
+    "twoStep": false,
+    "after": null,
+    "outcome": "challenge at the login page (document 403); no form offered"
+   },
+   "stoppedBy": "challenge at the login page (document 403); no form offered",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "open the login page, fill the form and submit it",
+     "from": "login",
+     "screen": {
+      "path": "/login",
+      "title": "(not kept)",
+      "headings": [
+       "h1: app3.rsvpify.com"
+      ],
+      "lang": "en-us"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 2,
+      "buttons": []
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "params": [],
+       "type": "document",
+       "status": 307,
+       "mime": null
+      },
+      {
+       "method": "GET",
+       "path": "/login",
+       "params": [],
+       "type": "document",
+       "status": 403,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/cdn-cgi/:slug/h/g/fo/:id",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "text/plain"
+      }
+     ],
+     "thirdParties": [
+      "cloudflare.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": true
+     },
+     "result": {
+      "document": 403,
+      "signInWall": false,
+      "domNodes": 47
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_45b42ceb6bb4bf1c…",
+      "bytes": 20195
+     },
+     "surface": "login or challenge page"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 8,
+    "exit": 0,
+    "evidence": "ev_f40e5aba77187aaa…",
+    "arrayCounts": {
+     "records": 8,
+     "limitations": 4
+    }
+   },
+   "reached": "not signed in: the login address answered a security verification page (403) before any form"
+  },
+  {
+   "id": "A-JOY-01",
+   "platform": "Joy",
+   "region": "International",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://withjoy.com",
+   "tracedAt": "2026-12-05T15:40:59.890Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 200,
+    "path": "/login",
+    "formFields": [
+     "session_id:hidden",
+     "email:email*",
+     "password:password*"
+    ],
+    "challengeWidget": false,
+    "otherWays": [],
+    "twoStep": false,
+    "after": {
+     "path": "/account-redirect",
+     "passwordFieldStillShown": false,
+     "challengeWidget": false,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": false
+    },
+    "outcome": "signed in"
+   },
+   "stoppedBy": "every reachable address walked (1 screens)",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "land after sign-in",
+     "from": "landing",
+     "screen": {
+      "path": "/account-redirect",
+      "title": "(not kept)",
+      "headings": [],
+      "lang": ""
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 0,
+      "buttons": []
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/login",
+       "params": [
+        "session_id"
+       ],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "GET",
+       "path": "/segcdn/v1/projects/:id/settings",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "_lastModified",
+        "integrations",
+        "plan",
+        "edgeFunction",
+        "analyticsNextEnabled",
+        "middlewareSettings",
+        "enabledMiddleware",
+        "metrics",
+        "legacyVideoPluginsEnabled",
+        "remotePlugins",
+        "autoInstrumentationSettings"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/svg/:id",
+       "params": [],
+       "type": "xhr",
+       "status": 200,
+       "mime": "image/svg+xml"
+      },
+      {
+       "method": "GET",
+       "path": "/authorize",
+       "params": [
+        "auth0Client",
+        "client_id",
+        "redirect_uri",
+        "response_type",
+        "scope",
+        "state",
+        "ui_locales"
+       ],
+       "type": "document",
+       "status": 302,
+       "mime": null
+      },
+      {
+       "method": "GET",
+       "path": "/branding",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "logoUrl",
+        "colors"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/authn/identify",
+       "params": [
+        "email"
+       ],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json"
+      },
+      {
+       "method": "POST",
+       "path": "/authorize/callback",
+       "params": [],
+       "type": "document",
+       "status": 302,
+       "mime": null,
+       "bodyFields": [
+        "session_id",
+        "email",
+        "password"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/auth",
+       "params": [],
+       "type": "document",
+       "status": 404,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/tokeninfo",
+       "params": [
+        "id_token"
+       ],
+       "type": "xhr",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "email",
+        "email_verified",
+        "clientID",
+        "picture",
+        "user_id",
+        "name",
+        "nickname",
+        "identities",
+        "created_at",
+        "updated_at",
+        "user_metadata",
+        "app_metadata"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/delegation",
+       "params": [
+        "api_type",
+        "client_id",
+        "grant_type",
+        "refresh_token",
+        "scope",
+        "target"
+       ],
+       "type": "xhr",
+       "status": 200,
+       "mime": "application/json",
+       "answerKeys": [
+        "id_token",
+        "token_type",
+        "expires_in"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/t",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "event",
+        "type",
+        "properties",
+        "context",
+        "messageId",
+        "anonymousId",
+        "writeKey",
+        "userId",
+        "sentAt",
+        "_metadata"
+       ]
+      },
+      {
+       "method": "PATCH",
+       "path": "/services/api/me/tracking",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json"
+      },
+      {
+       "method": "POST",
+       "path": "/segapi/v1/i",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "bodyFields": [
+        "timestamp",
+        "integrations",
+        "type",
+        "userId",
+        "traits",
+        "context",
+        "messageId",
+        "anonymousId",
+        "writeKey",
+        "sentAt",
+        "_metadata"
+       ]
+      },
+      {
+       "method": "POST",
+       "path": "/graphql",
+       "params": [],
+       "type": "fetch",
+       "status": 200,
+       "mime": "application/json",
+       "bodyFields": [
+        "query",
+        "variables"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/account-redirect",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [
+      "amazonaws.com",
+      "bing.com",
+      "cloudflare.com",
+      "cloudfront.net",
+      "doubleclick.net",
+      "facebook.net",
+      "google.com",
+      "googleadservices.com",
+      "googleapis.com",
+      "googletagmanager.com",
+      "newrelic.com",
+      "nr-data.net",
+      "pinimg.com",
+      "pinterest.com",
+      "typekit.net",
+      "unpkg.com"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": false
+     },
+     "result": {
+      "document": 200,
+      "signInWall": false,
+      "domNodes": 0
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_a46ce7157a2000df…",
+      "bytes": 6044
+     },
+     "surface": "signed-in workspace"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 104,
+    "exit": 0,
+    "evidence": "ev_9e0b9d81a07277dd…",
+    "arrayCounts": {
+     "records": 104,
+     "limitations": 4
+    }
+   },
+   "reached": "the sign-in was accepted (token requests answered 200), but the snapshot was taken while the page was still redirecting: the landing screen was NOT read. A tool defect, since fixed, not re-run."
+  },
+  {
+   "id": "A-ZOL-01",
+   "platform": "Zola",
+   "region": "International",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://www.zola.com",
+   "tracedAt": "2026-12-05T15:41:05.637Z",
+   "robots": "robots.txt 200 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 200,
+    "path": "/account/login",
+    "formFields": [
+     "email:email*",
+     "password:password*"
+    ],
+    "challengeWidget": true,
+    "otherWays": [
+     "Continue with Google",
+     "Continue with Apple",
+     "Facebook log in"
+    ],
+    "twoStep": false,
+    "after": {
+     "path": "/account/login",
+     "passwordFieldStillShown": true,
+     "challengeWidget": true,
+     "errorWording": false,
+     "verificationWording": false,
+     "signOutControl": false
+    },
+    "outcome": "a challenge on the login form after submit"
+   },
+   "stoppedBy": "a challenge on the login form after submit",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "open the login page, fill the form and submit it",
+     "from": "login",
+     "screen": {
+      "path": "/account/login",
+      "title": "(not kept)",
+      "headings": [
+       "h1: Log in"
+      ],
+      "lang": "en"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 6,
+      "buttons": [
+       {
+        "label": "Continue with Google",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Continue with Apple",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Show password",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Forgot password?",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Log in",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Sign up",
+        "area": "main",
+        "role": "button"
+       },
+       {
+        "label": "Facebook log in",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [
+      {
+       "method": "get",
+       "action": "(same page)",
+       "fields": [
+        "email:email*",
+        "password:password*"
+       ]
+      }
+     ],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/account/login",
+       "params": [],
+       "type": "document",
+       "status": 200,
+       "mime": "text/html"
+      },
+      {
+       "method": "POST",
+       "path": "/website-nav/:slug/v1/auth/login",
+       "params": [],
+       "type": "fetch",
+       "status": 500,
+       "mime": null,
+       "bodyFields": [
+        "email",
+        "password",
+        "captchaV3Token"
+       ]
+      }
+     ],
+     "thirdParties": [
+      "cdn-apple.com",
+      "cloudfront.net",
+      "datadoghq-browser-agent.com",
+      "google.com",
+      "gstatic.com",
+      "typekit.net"
+     ],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": true
+     },
+     "result": {
+      "document": 200,
+      "signInWall": true,
+      "domNodes": 151
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_f13e0bb1e736393f…",
+      "bytes": 55033
+     },
+     "surface": "login or challenge page"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 60,
+    "exit": 0,
+    "evidence": "ev_1d8f15b02a9671c0…",
+    "arrayCounts": {
+     "records": 60,
+     "limitations": 4
+    }
+   },
+   "reached": "not signed in: the form was submitted through the normal UI, the login request answered 500 with a challenge token among its fields, and the form stayed on screen"
+  },
+  {
+   "id": "A-GRV-01",
+   "platform": "Greenvelope",
+   "region": "International",
+   "actor": "host, signed in with a test account the owner prepared",
+   "origin": "https://www.greenvelope.com",
+   "tracedAt": "2026-12-05T15:41:07.847Z",
+   "robots": "robots.txt 403 (read and recorded; a signed-in account holder's bounded walk is not a crawl)",
+   "login": {
+    "document": 403,
+    "path": "/sign-in",
+    "formFields": [],
+    "challengeWidget": false,
+    "otherWays": [],
+    "twoStep": false,
+    "after": null,
+    "outcome": "challenge at the login page (document 403); no form offered"
+   },
+   "stoppedBy": "challenge at the login page (document 403); no form offered",
+   "navigation": [],
+   "steps": [
+    {
+     "n": 1,
+     "action": "open the login page, fill the form and submit it",
+     "from": "login",
+     "screen": {
+      "path": "/sign-in",
+      "title": "(not kept)",
+      "headings": [
+       "h1: Sorry, you have been blocked",
+       "h2: Why have I been blocked?"
+      ],
+      "lang": "en-US"
+     },
+     "controls": {
+      "navigationLinks": [],
+      "otherLinks": 1,
+      "buttons": [
+       {
+        "label": "Click to reveal",
+        "area": "main",
+        "role": "button"
+       }
+      ]
+     },
+     "forms": [],
+     "looseFields": [],
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/sign-in",
+       "params": [],
+       "type": "document",
+       "status": 403,
+       "mime": "text/html"
+      }
+     ],
+     "thirdParties": [],
+     "signals": {
+      "upgradeWordingOnControls": 0,
+      "emptyState": false,
+      "verification": false,
+      "challenge": true
+     },
+     "result": {
+      "document": 403,
+      "signInWall": false,
+      "domNodes": 45
+     },
+     "rea": {
+      "command": "inspect-web-page",
+      "ran": true,
+      "exit": 0,
+      "evidence": "ev_949007295bcf652c…",
+      "bytes": 33479
+     },
+     "surface": "login or challenge page"
+    }
+   ],
+   "reaCapture": {
+    "command": "inspect-web-network-capture",
+    "harEntries": 4,
+    "exit": 0,
+    "evidence": "ev_5195c787b5d29880…",
+    "arrayCounts": {
+     "records": 4,
+     "limitations": 4
+    }
+   },
+   "reached": "not signed in: the login address answered a block page (403) before any form"
+  }
+ ]
+}

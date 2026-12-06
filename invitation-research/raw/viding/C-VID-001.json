@@ -1,0 +1,476 @@
+{
+ "id": "C-VID-001",
+ "competitor": "viding",
+ "kind": "marketing",
+ "url": "https://viding.co/",
+ "capturedAt": "2026-12-05T03:35:01.466+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "Allow: /"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 19540,
+   "evidenceId": "ev_db706c851abe24b9b032c75097ee26c4fb467511fb68c264dcf0da6a8388986d",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 253,
+   "error": null,
+   "sha256": "24c0fd1491ee8fa33c1d3ec398585a27ca774ee80bca6e0ac9b8344891fcbb3c",
+   "file": "_private/rea/C-VID-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_94485d9f6dfae66b0ab8a022679697a2446cec2ad8ec1a114b92b7d8a01639dc",
+  "bundleEvidenceId": "ev_f129645e537ff32887dd8832dafb6385f2e3e60451ce31d320ac4a634853dc7e",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 2165,
+  "scripts": 45,
+  "resources": 24,
+  "completeness": "policy_filtered",
+  "bundleChunks": 45,
+  "bundleEndpoints": [
+   "/session-auth-check"
+  ],
+  "bundleInferences": [
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_162f23c9fc4f19ba1662996186c12467403a2420006ab02058bcabbe2c416538",
+      "artifact_sha256": "b60fd44f0804cbce75de849131e07892cac8d7821c68b18bc0ab5bfd8bf1716c",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_19bddc7b22047795602e4021bbb9cba7b7a22d390e4a0a5137deac84da7ebf2e",
+      "artifact_sha256": "bbd09eec1142835eccea9642170e1b6478a04d96eeb65cdc27e03aaf9048d8c7",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_1b5b1f81fb65be5387d7c74e3153f6cbe23f937b59e95e4988b8c2bba87d0bca",
+      "artifact_sha256": "f297d7f6e449e5bfa059e98b56a865d9b00bcb75d2764f4404587b98f7329e32",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_26c722bd43d975e29710df79a48a887231824bcd77f1652b427d710975932b61",
+      "artifact_sha256": "50d26f244e3f8854ada42740cbb6654c0a7c9b6ea9d76ee47be7870eb2320549",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_26db063aed53e866293848be390d2ffe3206b4c1cbbe04a510bc3170419963ec",
+      "artifact_sha256": "21a931f8d552059509a87f4446a0b0ee1dac4604035aeab58da689ae310d8139",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_27371284a1b90597a4017e0cbfdd2c3d27920963af248bdfe66b0df3525dcbd0",
+      "artifact_sha256": "7b08b2efaca3a52ff9d101fee72c3283d2f454bb097657230ba65c2b9acdede0",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_3a9fb42db77d972b14d20d35ed9e5542e21c1150aee66d0bb00a82f139244f1d",
+      "artifact_sha256": "5a2104bb081db14903c71fd83d4b282113401658041b05466813fc8cf6ea93c5",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_41e0ef2cc134c64d238ee83906879a927d742da09a7422afbaadc51ece4f7a55",
+      "artifact_sha256": "5e9039d67a46c28eb120d63e563d9b40b343145af3fd328f5466ee840046f4b5",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_5687506c4b06b3a2128a982a90e347b38a19a7506693f91ee5afcec628319e09",
+      "artifact_sha256": "0a3b8437bc797ad603eff919cc4cccc060524b441276c4b3402bb9fae9135e68",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_5d123bc87698e0a4275ce7fc930496a4abb1dee150bc139ce1b3a94659a262cc",
+      "artifact_sha256": "87650fe3cb562b20651352d559dc7cac55dc5c9a095836726401d32df601bf42",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "loadEventMs": 2987,
+  "requests": 91,
+  "bytes": 1611523,
+  "byType": {
+   "Document": {
+    "requests": 2,
+    "bytes": 67629
+   },
+   "Font": {
+    "requests": 2,
+    "bytes": 65484
+   },
+   "Other": {
+    "requests": 2,
+    "bytes": 2605
+   },
+   "Script": {
+    "requests": 31,
+    "bytes": 1234710
+   },
+   "Image": {
+    "requests": 23,
+    "bytes": 206719
+   },
+   "Preflight": {
+    "requests": 1,
+    "bytes": 0
+   },
+   "XHR": {
+    "requests": 6,
+    "bytes": 12140
+   },
+   "Fetch": {
+    "requests": 17,
+    "bytes": 16920
+   },
+   "Ping": {
+    "requests": 7,
+    "bytes": 5316
+   }
+  },
+  "protocols": [
+   "h3",
+   "h2"
+  ],
+  "scriptHosts": [
+   "viding.co",
+   "static.cloudflareinsights.com",
+   "www.googletagmanager.com",
+   "snap.licdn.com",
+   "connect.facebook.net",
+   "analytics.tiktok.com",
+   "googleads.g.doubleclick.net"
+  ],
+  "scriptFiles": [
+   "email-decode.min.js",
+   "86d64e1e8627b785.js",
+   "788105493501c51d.js",
+   "61f4241799d4e417.js",
+   "e97e5693da0590cf.js",
+   "e6a9d85c6ea35f59.js",
+   "c768a21358d2b5c3.js",
+   "494008430fdaf07c.js",
+   "turbopack-15900cd4bd8e1f5c.js",
+   "4335421f23a15dc5.js",
+   "142b7d5e35db7643.js",
+   "7dfdd55a6ca85355.js",
+   "40a7285b1a274540.js",
+   "02dc6c101d5ce330.js",
+   "7001baf2400f8c28.js",
+   "e618d27f3f2999d0.js",
+   "de8d607ae6ffb0b6.js",
+   "8d635591a5ec7cf3.js",
+   "2c661f27fa9f48fd.js",
+   "25f6d3f2c0f9f723.js",
+   "beacon.min.js",
+   "gtm.js",
+   "insight.min.js",
+   "fbevents.js",
+   "js",
+   "events.js",
+   "725064268162371",
+   "destination",
+   "main.MWVlZWIzOGEzMA.js",
+   "",
+   "identify_f7846436.js"
+  ],
+  "fontFiles": [
+   {
+    "host": "viding.co",
+    "file": "cf3327022417d4ff7f54f0963c4f41ea.206566a5.woff2",
+    "bytes": 38461
+   },
+   {
+    "host": "viding.co",
+    "file": "294629fdbf28fa0a2d3e70432b07581b.74f3d25c.woff2",
+    "bytes": 27023
+   }
+  ],
+  "thirdPartyHosts": [
+   "static.cloudflareinsights.com",
+   "cloudflareinsights.com",
+   "global.viding.co",
+   "www.googletagmanager.com",
+   "snap.licdn.com",
+   "connect.facebook.net",
+   "ad.doubleclick.net",
+   "www.google.com",
+   "px.ads.linkedin.com",
+   "analytics.tiktok.com",
+   "analytics.google.com",
+   "stats.g.doubleclick.net",
+   "www.facebook.com",
+   "googleads.g.doubleclick.net",
+   "analytics-ipv6.tiktokw.us"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 0,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": true,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": true,
+    "qr": true,
+    "loveStory": true,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": true,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Product+",
+    "ENEnglish (EN)",
+    "Open menu",
+    "Product",
+    "Previous",
+    "Next",
+    "Action button",
+    "Viding Studio",
+    "Assistant Support",
+    "Personalized Invitation"
+   ]
+  },
+  "afterOpen": {
+   "title": "Website Undangan Pernikahan Digital Online Terbaik - Viding",
+   "lang": "en",
+   "generator": null,
+   "viewport": "width=device-width, initial-scale=1",
+   "og": {
+    "image": true,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": true,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": true,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": true,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [],
+   "sectionCount": 0,
+   "buttons": [
+    "Product+",
+    "ENEnglish (EN)",
+    "Open menu",
+    "Product",
+    "Previous",
+    "Next",
+    "Action button",
+    "Viding Studio",
+    "Assistant Support",
+    "Personalized Invitation",
+    "Split Invitation",
+    "Hundreds of Themes",
+    "Whatsapp AutoBlast",
+    "Viding AI",
+    "Device Support",
+    "Crew Support",
+    "RSVP & QR Code",
+    "Table Management",
+    "Greeting Screen",
+    "Cinematic Live Wedding",
+    "Moving Camera",
+    "Frame",
+    "Full Record",
+    "Multi Platform",
+    "Live Cam"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [],
+    "canvases": 0,
+    "svgs": 106,
+    "images": 111,
+    "lazyImages": 109
+   },
+   "forms": [],
+   "fontsUsed": [
+    "Akkurat",
+    "Austin News Deck Web Medium Regular"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": true,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": true,
+    "qr": true,
+    "loveStory": true,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": true,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 1733,
+   "docHeight": 13735
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "c939a8e4a810fb6a2d67e5924ad95a8a30273026b2fdacff0b8d6d62cb514fef",
+  "rea-bundle.json": "508fd2e4520b10fef8f9d327a8e83bab7875bb1f5acb1afc790244263b81100e",
+  "_private/rea/C-VID-001/rea-scenario.json": "24c0fd1491ee8fa33c1d3ec398585a27ca774ee80bca6e0ac9b8344891fcbb3c"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}
