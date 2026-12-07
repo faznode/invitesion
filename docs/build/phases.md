@@ -185,6 +185,15 @@
 - **Result (FIXTURE; tree `34a702af90dfe92eaf3c7f3e070a3690d292669b`, commit `0f4c4d2`):** red first on the files of commit `e297d6d`: the new test 0 of 2, naming the five files, and `tests/b019-image-variants.test.ts` 11 of 12 with the address. After the change, with the address in the shell and the preview running: `pnpm test` **1027 of 1027**. Without an address the change does nothing by construction (`??=` on an unset variable assigns, as `=` does); the six files concerned pass 52 of 52 that way, and job `app` had run the suite that way on tree `a716498`. `pnpm typecheck` exit 0 (`verification-register.md` §2).
 - **Rollback:** revert the commit; test files only.
 
+### A.14 The transcript replay needs no git — DONE 2026-12-07 on tree `58808ec` (new in the seventeenth session; AR-53)
+- **Why:** job `app` on step B.5's tree failed at its unit-test step, 1031 of 1034, and not through B.5. The three failures are step A.12's test: `scripts/dev/transcript-replay.mjs` asked git for the repository root, and the job runs the suite in a copy that is not a git repository. Job `app` had last run on a tree before A.12, so nobody had seen it.
+- **Do:** find the repository from the script's own place in it, and pin that the script runs from a folder that is not a git repository.
+- **Files:** `scripts/dev/transcript-replay.mjs`; `tests/a14-transcript-replay-without-git.test.ts`, written in this step.
+- **Verify:** the new test and `tests/a12-transcript-replay.test.ts` in a folder that is not a git repository, with the script before the change and after it; `pnpm typecheck`; job `app`.
+- **Expected:** red before in such a folder, green after; job `app` passes its unit-test step.
+- **Result (FIXTURE; tree `58808ec1b6d225530509d01d0710d796d6400d21`, commit `028116b`):** before, 1 of 5 in such a folder (the new test and 3 of A.12's 4 fail on git's "not a git repository"); after, 5 of 5 there and 12 of 12 in the repository together with step B.5's test; `pnpm typecheck` exit 0; job `app` on that tree runs the unit suite 1035 of 1035 on both clocks (`verification-register.md` §2, seventeenth session).
+- **Rollback:** revert the commit; a developer script and a test.
+
 ---
 
 ## Phase B — Category enforcement, leaks and the occasion registry

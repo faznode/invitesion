@@ -58,6 +58,7 @@ Rules that cost earlier sessions their work:
 - A command that contains `rm -rf` may be refused by the sandbox. The job scripts clean up after themselves.
 - A turn can end without warning. Commit after every step, and write the worklog as you go, not at the end.
 - `scripts/ci/local.sh` reads its first argument only. Run one job per call; `local.sh app database rust` runs `app` alone.
+- Job `app` runs the unit suite in a copy of the working files that is not a git repository. A test that passes in the repository can fail there: step A.12's did, unseen for a session, because job `app` had last run on a tree before it (AR-53, step A.14). Run job `app` on the tree a step ends at, and let no test or script ask git where the repository is.
 - On a third party's site a GET is not always a read. The signed-in research walk followed a link labelled as joining a programme and most likely enrolled the owner's test account (`competitor-workflows.md` §10.3). Read a menu before you walk it, and never widen `tools/research/account-flow.mjs` to press controls without the owner's yes.
 
 ## 4. First steps

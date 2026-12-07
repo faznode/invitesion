@@ -40,13 +40,18 @@ The owner's instruction: read the brief and the previous session's transcripts i
 - [x] 19:30 UTC: commit `91dd350`, tree `3a882bf`. Jobs `app` and `database` started on one export of that tree.
 - [x] 19:30 UTC: the served answers read: 126 addresses on one origin, the same list as the computed one, none private, none of 36 excluded or alias names in either file.
 - [x] 19:31 UTC: the leak sweep with one crawled page: 0 findings, LISTING 0, both listings 200.
-- [x] Records: `docs/build/verification-register.md` §2, `docs/build/phases.md` B.5, LK-06, AR-07, AUD-08, `docs/build/contracts.md` §9, D-104, `docs/systems/template-catalog.md`, the handoff's next step, the ledger. The jobs' results are in the verification register.
+- [x] 19:32 UTC: job `app` on tree `3a882bf` FAILED at its unit tests, 1031 of 1034, and not through B.5: the three failures are step A.12's test. Its script asked git for the repository root, and the job runs the suite in a copy that is not a git repository; job `app` had last run on a tree before A.12 (AR-53). Job `database` PASS (22 s, 15 of 15).
+- [x] 19:34 UTC: step A.14. `scripts/dev/transcript-replay.mjs` finds the repository from its own place in it; `tests/a14-transcript-replay-without-git.test.ts` pins it. Red first with the old script in a folder that is not a git repository (1 of 5), then 5 of 5 there and 12 of 12 in the repository; `pnpm typecheck` exit 0. Commit `028116b`, tree `58808ec`.
+- [x] 19:38 UTC: jobs on an export of tree `58808ec`: `app` PASS (189 s, 7 of 7 steps, 1035 of 1035 on both clocks, 101 static pages, no build warning), `database` PASS (18 s, 15 of 15). The preview answers 200 on `/`, `/templates`, `/pricing`, `/robots.txt` and `/sitemap.xml`. Job `rust` was not run in this session.
+- [x] Records: `docs/build/verification-register.md` §2 (two sections), `docs/build/phases.md` (B.5's row; A.14), AR-07 closed, AR-53 added and closed, LK-06, AUD-08, `docs/build/contracts.md` §9, D-104, `docs/systems/template-catalog.md`, the handoff (next step; one tooling rule), the ledger.
 - [ ] **Left of B.5:** server-rendered links on the catalog cards (next action below).
 
 ## Files changed
 - `app/public-pages.ts`: new. `publicPagePaths`, `sitemapFor`, `robotsFor`, `PRIVATE_PATHS`, `LINK_PREVIEW_AGENTS`.
 - `app/robots.ts`, `app/sitemap.ts`: new. The two metadata routes; each is one call.
 - `tests/b5-robots-sitemap.test.ts`: new, 7 tests.
+- `scripts/dev/transcript-replay.mjs`: the repository root comes from the script's location, not from git (A.14).
+- `tests/a14-transcript-replay-without-git.test.ts`: new, 1 test.
 - Documents: the ledger, the registers, the contract's §9 table, the system document of the catalog, the handoff prompt, the guide's index rows, this worklog.
 
 ## Decisions taken as the engineer (D-104; each is one line to change)
