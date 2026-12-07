@@ -362,6 +362,27 @@ The second half of LK-06: each catalog card is a link in the server HTML. Produc
 
 **What this record proves and does not.** Step B.5 is complete on one tree: both addresses and the cards' links, with jobs `app`, `database` and `rust` green on tree `5d1e16c` from one export on one machine. Job `rust` had not run since tree `a716498`; it is green on the two trees it ran on here. The comparison of look and layout is a measurement of boxes and computed styles at two widths in one browser engine, at rest: it does not cover a hover or focus state, another engine, or a screen reader's announcement of a link that opens a dialog (the link carries `aria-haspopup="dialog"`). The step is verified at fixture level on the preview and in the jobs' production build; no deployment was exercised.
 
+### Seventeenth session, third turn: step B.14 on tree `e15d593` (commit `d971809`), its fixture host on tree `34cff07` (commit `c56c011`). NOT CLOSED: one served look is left
+The signed-in first-run path and the readiness strip. Product code differs from tree `76a2695` (the second turn's last tree) by `lib/invitation/readiness.ts` (new), `app/(customer)/dashboard/page.tsx` (step 1 of the strip reads the rule) and `app/(customer)/dashboard/invitations/page.tsx` (the empty state's link); beside them one new test, and in the second commit a third fixture role with its seeded user and its test. Logs are under `/vercel/share/work/logs` on the session's machine; they are not in the repository.
+
+| Check | Result | Evidence |
+|---|---|---|
+| What a new draft holds, for the 53 templates of active categories | every one names both publish blockers ("Nama pada undangan belum diisi." and "Belum ada jadwal acara."): wedding 17, tasyakuran 11, birthday 6, corporate 19. So "no publish blocker" is false on every new draft | a throwaway script outside the repository; the same assertion is the first test of the step's file |
+| Red first: `tests/b14-first-run-readiness.test.ts` | could not load: `Cannot find module '../lib/invitation/readiness'` | seen in the turn's output; no log kept |
+| The step's test after the change | 7 of 7 | `b14-step-test.log` |
+| `pnpm typecheck` | exit 0, on tree `e15d593` and again on tree `34cff07` | the turn's output |
+| `pnpm test` on tree `e15d593` | 1058 of 1058, exit 0, ended 20:36:03 UTC (1051 before the step, plus its 7) | `b14-unit.log` |
+| After the fixture host was added (tree `34cff07`): `tests/fixture-mode.test.ts`, `tests/b10-authorization-coverage.test.ts`, `tests/b12-excluded-pages.test.ts`, `tests/b033-roster-writer.test.ts` and the step's file | 35 of 35 | the turn's output |
+| Served on the preview (fixture mode, the host `customer`), before any detail was saved | the dashboard's current invitation `raka-turns-seven`: step 1 open; its card on `/dashboard/invitations` names two blockers. This alone proves nothing about the change: the old code showed step 1 open for every invitation | `tmp/dash.html`, `tmp/inv.html` |
+| Served: from the theme list to a saved draft | `/dashboard/templates`, "Use theme" on Eternal Ivory, one click: the browser lands on `/dashboard/invitations/9/edit` (the creation wizard's flag is off in the preview) | the browser session of the turn |
+| Served: the strip follows the stored config | with the two names saved and no event: step 1 open. With the names and one event starting `2027-06-12T10:00:00+07:00` saved: step 1 done ("(done)" for a screen reader, the check mark for the eye); the same draft's card on `/dashboard/invitations` names 0 blockers and offers "Aktivasi & terbitkan"; `raka-turns-seven` keeps its two blockers | `tmp/dash2.html`, `tmp/dash3.html`, `tmp/inv3.html`; a screenshot in the browser's folder, not kept |
+| Served: an excluded category fails closed | `/dashboard/templates/use?slug=` with one template of each excluded category (`barakah-mint`, `syukur-hangat`, `halal-bihalal`, `doa-khusyuk`): each answers 307 to `/dashboard/templates?error=category`; the host still has 4 invitations afterwards, so no row was written | the turn's output |
+| **Not seen served: the two empty states for a host with no invitation** | the preview had no such host. The fixture role `new-host` (user "Dewi Anggraini", no invitation) is in the tree from commit `c56c011`, but the running preview's database was seeded before it: with that role's cookie `/dashboard` answers 307 to `/sign-in`. **The seed row has never run.** The link of the invitations empty state is pinned in the source by the step's test and compiles; nobody has looked at it rendered | this row is what is left of B.14 |
+| Job `app` on an export of tree `34cff07` | started 20:39 UTC; its result is recorded in `progress.md` §2 when read | `t3-app-34cff07.log` |
+| Jobs `database` and `rust` | not run in this turn. The step changes no file under `services/`, no migration and no script either job runs; their last pass is on tree `5d1e16c` | — |
+
+Left by the turn in the preview's disposable database: a fourth invitation of the fixture host, `eternal-ivory` (id 9), with the fictional names "Sari Lestari" and "Budi Santoso" and one event. It goes when the dev server starts again and seeds anew. Observed and not diagnosed: on the first load of the editor after the draft was created, the dev overlay showed "1 Issue" while the browser reported no error; on a later load of the same page the badge was absent.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

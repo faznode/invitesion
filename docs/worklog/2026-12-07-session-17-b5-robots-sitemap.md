@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-07 — Session 17: step B.5, `robots.txt` and the sitemap from the registries
 > WHAT: Worksheet of the fourth engineer session. Restores `develop` in a fresh sandbox at the owner's merge of session 16, reads the brief and session 16's three transcripts in full, and builds the first part of step B.5: `/robots.txt` and `/sitemap.xml`, generated from the registries the pages are built from. The step's second part, server-rendered links on the catalog cards, is left and named in `docs/build/progress.md` §2.
-> STATUS: HANDED OFF (B.5 DONE on tree `5d1e16c` in the session's second turn: the two addresses in the first turn, the catalog cards' links in the second; next step B.14)
+> STATUS: HANDED OFF (B.5 DONE on tree `5d1e16c` in the session's second turn: the two addresses in the first turn, the catalog cards' links in the second. Third turn: B.14 built on tree `e15d593` and IN FLIGHT, one served look left; next: close B.14, then B.15)
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/engineer-handoff-prompt.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/audit-register.md, docs/build/leak-register.md, docs/build/contracts.md, docs/build/decisions.md, docs/systems/template-catalog.md, AGENTS.md
 > GREP: worklog, session 17, B.5, robots.txt, sitemap, LK-06, AR-07, AUD-08, public-pages, PRIVATE_PATHS, LINK_PREVIEW_AGENTS, D-104, case 3, catalog links
@@ -62,6 +62,19 @@ Files changed in the second turn: `components/worlds/shared/world-catalog.tsx`, 
 
 Choices of the second turn, each undone in one place: the card's link opens the quick look on a plain click instead of navigating (the behaviour the button had); the link is not prefetched (`prefetch={false}` in `QuickLookLink`); it is not draggable, as a button is not; it announces `aria-haspopup="dialog"`.
 
+## Third turn (2026-12-07, 20:33 UTC onward): step B.14, built; one served look left
+- 20:33 UTC: the turn starts on the second turn's machine (booted 19:54 UTC). The platform's branch `master` and `develop` (`f81493e`) both hold tree `76a2695`, and so do the working files: nothing to restore. Work continues on `develop`.
+- 20:34 UTC: B.14 written into `progress.md` as in flight. (The time was first written as 20:41 from an estimate and corrected against the clock in the next edit; the machine's clock was checked against an outside one and agrees.)
+- What a new draft holds, measured before choosing the rule: for each of the 53 templates of active categories the draft creation stores names both publish blockers. So "no publish blocker" is an honest meaning for "the details are filled in".
+- The test first: `tests/b14-first-run-readiness.test.ts` could not load. Then `lib/invitation/readiness.ts`, the one line in `dashboard/page.tsx`, the empty state's link in `dashboard/invitations/page.tsx`. 7 of 7; `pnpm typecheck` exit 0; `pnpm test` 1058 of 1058. Commit `d971809`, tree `e15d593`.
+- Served, as the fixture host: the first look showed step 1 open for an unfilled draft, which the old code showed too, so it proved nothing. The proof came from walking the path: "Use theme" on `/dashboard/templates` lands on the new draft's editor; names saved, step 1 still open; a dated event saved, step 1 done and the draft's card without blockers. Four excluded slugs answer 307 to `?error=category` and write no row.
+- The preview has no host without an invitation, so the two empty states could not be looked at. Added the fixture role `new-host` and its seeded user (commit `c56c011`, tree `34cff07`). It seeds when the preview's server starts; the turn did not restart that server, because the platform's supervisor owns it and the repository records no way to bring it back. For the same reason `/preview-access` does not offer the role yet.
+- 20:39 UTC: job `app` started on an export of tree `34cff07`.
+
+**The engineer's readings in this step (not yet in `decisions.md`; each is one line to change):** step 1, "Details", is done exactly when `publishBlockers` names nothing, so the dashboard and the invitations page cannot disagree; the preview step keeps `done: false`, because nothing stored says a host looked at the preview; the empty state's link carries the dashboard's words, "Choose a theme".
+
+**Left in the preview's disposable database by the walk:** a fourth invitation of the fixture host, `eternal-ivory` (id 9), fictional names and one event. It goes at the next start of the preview's server.
+
 ## Files changed
 - `app/public-pages.ts`: new. `publicPagePaths`, `sitemapFor`, `robotsFor`, `PRIVATE_PATHS`, `LINK_PREVIEW_AGENTS`.
 - `app/robots.ts`, `app/sitemap.ts`: new. The two metadata routes; each is one call.
@@ -85,4 +98,5 @@ Choices of the second turn, each undone in one place: the card's link opens the 
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2.
 2. **Done in the second turn; start at item 3 with B.14.** As it was written after the first turn: finish B.5: give each catalog card a server-rendered link to its template page without changing how a card looks or behaves. The cards are in `components/worlds/shared/world-catalog.tsx`: each is a `<button>` that opens the quick-look dialog. A link that opens the dialog on a plain click and stays a link for a crawler, for a new tab and without JavaScript is the smallest form of it; look at all five layouts before and after. Check: the server HTML of `/templates` holds one anchor per listed template, and the catalog's existing tests stay green. Then update the comment in `scripts/discovery-leak-sweep.ts` that says the server HTML carries no link, close LK-06 and set B.5 to DONE.
-3. Then B.14 → B.15 → B.16 → B.9, each from its row in `docs/build/phases.md`.
+3. **Close B.14 first** (third turn): `docs/build/progress.md` §2, lines 6 to 8. One served look as the fixture host with no invitation (cookie `ivs-fixture-role=new-host`, on a preview started after commit `c56c011`), then that role's choice on `/preview-access`, then the closing records.
+4. Then B.15 → B.16 → B.9, each from its row in `docs/build/phases.md`.
