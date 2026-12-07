@@ -1,4 +1,4 @@
-import { ACTIVE_PERIOD_MONTHS, addMonths } from '@/lib/invitation/publish-rules';
+import { activePeriodFor } from '@/lib/invitation/active-period';
 import { isCurrency, sameMoney, type Currency } from './money';
 
 /**
@@ -95,12 +95,8 @@ export function decideActivation(
   if (order.templateId !== null && invitation.templateId !== null && invitation.templateId !== order.templateId) {
     return { kind: 'theme_mismatch' };
   }
-  const publishedAt = invitation.publishedAt ?? paidAt;
-  return {
-    kind: 'activated',
-    publishedAt,
-    expiresAt: invitation.expiresAt ?? addMonths(publishedAt, ACTIVE_PERIOD_MONTHS),
-  };
+  // Step B.13: written once. A second paid order for an invitation that was published before keeps both dates.
+  return { kind: 'activated', ...activePeriodFor(invitation, paidAt) };
 }
 
 export function decideSettlement(input: SettlementInput): SettlementDecision {

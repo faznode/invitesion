@@ -1,4 +1,5 @@
 import type { Tier } from '../pricing';
+import { designLockIssues, type DesignLockIssue } from './design-lock';
 import type { DetailConfig } from './detail-config';
 import { mediaReferenceIssues, type MediaReferenceIssue } from './media-ownership';
 import { changedThemeFields, needsTierLookup, storedThemeFields, themeChangeIssues, type ThemeFields, type ThemeIssue } from './theme-entitlement';
@@ -9,6 +10,7 @@ import { changedThemeFields, needsTierLookup, storedThemeFields, themeChangeIssu
  * locked row, the current version and, only when the change needs it, the invitation's tier.
  *
  * Order: a stale base is refused before the content is judged (it was prepared from a config that is no longer stored);
+ * then the design lock (step B.6: a template's design changes only by a switch to another template, `design-lock.ts`);
  * then D-040's media references and the theme entitlement (B-041, with B-036's switch within the tier), in the order the
  * editor's PATCH has always answered them. The version is `max(invitation_versions.version_no)` for the invitation, 0
  * when it has no row yet: creation writes 1 and every content write the next number in the transaction that holds the
@@ -34,6 +36,7 @@ export type ContentWriteInput = {
 
 export type ContentRefusal =
   | { kind: 'conflict'; currentVersion: number }
+  | { kind: 'design'; issues: DesignLockIssue[] }
   | { kind: 'media'; issues: MediaReferenceIssue[] }
   | { kind: 'theme'; issues: ThemeIssue[] };
 
@@ -53,8 +56,14 @@ export function contentNeedsTier(input: Pick<ContentWriteInput, 'touchedSections
   return needsTierLookup(themeChangeOf(input));
 }
 
-export function contentDecision(input: ContentWriteInput, tier: Tier): ContentDecision {
-  if (input.baseVersion !== input.currentVersion) return { kind: 'conflict', currentVersion: input.currentVersion };
+/**
+ * D-040's references, then the theme entitlement: the checks a creation shares with a save (`creation-rules.ts`). A
+ * creation has no stored design, so the design lock is not among them.
+ */
+export function referenceAndThemeRefusal(
+  input: Pick<ContentWriteInput, 'invitationId' | 'eventType' | 'storedConfig' | 'config' | 'touchedSections'>,
+  tier: Tier,
+): Extract<ContentRefusal, { kind: 'media' | 'theme' }> | null {
   const media = mediaReferenceIssues(input.config, {
     invitationId: input.invitationId,
     eventType: input.eventType,
@@ -65,7 +74,15 @@ export function contentDecision(input: ContentWriteInput, tier: Tier): ContentDe
   if (media.length) return { kind: 'media', issues: [...media].sort((a, b) => compareText(a.path, b.path) || compareText(a.reason, b.reason)) };
   const theme = themeChangeIssues(themeChangeOf(input), tier);
   if (theme.length) return { kind: 'theme', issues: theme };
-  return { kind: 'write', nextVersion: input.currentVersion + 1 };
+  return null;
+}
+
+export function contentDecision(input: ContentWriteInput, tier: Tier): ContentDecision {
+  if (input.baseVersion !== input.currentVersion) return { kind: 'conflict', currentVersion: input.currentVersion };
+  // Step B.6: the design lock, on every save and every locked path, whatever sections the save sent.
+  const locked = designLockIssues(input.storedConfig, input.config);
+  if (locked.length) return { kind: 'design', issues: locked };
+  return referenceAndThemeRefusal(input, tier) ?? { kind: 'write', nextVersion: input.currentVersion + 1 };
 }
 
 /** What the facade hands the selected writer: the prepared whole, the sections sent and the version it came from. */

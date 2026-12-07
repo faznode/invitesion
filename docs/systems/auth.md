@@ -5,7 +5,7 @@
 > OWNER: Operator
 > DEPS: lib/auth/clerk-user.ts, lib/auth/admin-access.ts, DATABASE_SCHEMA.md
 > GREP: auth, clerk, session, login, signup, admin, role, jit, provisioning, team, co-host, usher, penerima tamu, invitation_members, FLAG_TEAM_ACCESS, inv_join
-> UPDATED: 2026-11-18 (s55: W1.3, setiap halaman konten konsol admin memeriksa administrator di level halaman, `/activity` dan `/general` termasuk, E-102); 2026-11-09 (s36: pihak keluarga kado I-04 / D-059 dan buku ucapan PDF I-22 / D-060, keduanya khusus pemilik; s35: catatan meja / suvenir / kado khusus pemilik, G-045 / D-058; tim undangan per undangan, co-host & penerima tamu, G-044 / D-057; s21: B-015, ClerkProvider hanya di grup rute yang login)
+> UPDATED: 2026-12-07 (B.10: the authorization coverage pin, `tests/b10-authorization-coverage.test.ts`); 2026-11-18 (s55: W1.3, setiap halaman konten konsol admin memeriksa administrator di level halaman, `/activity` dan `/general` termasuk, E-102); 2026-11-09 (s36: pihak keluarga kado I-04 / D-059 dan buku ucapan PDF I-22 / D-060, keduanya khusus pemilik; s35: catatan meja / suvenir / kado khusus pemilik, G-045 / D-058; tim undangan per undangan, co-host & penerima tamu, G-044 / D-057; s21: B-015, ClerkProvider hanya di grup rute yang login)
 
 > **Keputusan 2026-07-27 (whyme):** auth password buatan sendiri diganti **Clerk**.
 > Dokumen ini menggantikan status "nyusul" di `AGENTS.md`.
@@ -156,6 +156,24 @@ undangan** (`invitation_members`, migrasi 0023) lewat tautan sekali pakai, di ba
 - **Bergabung tanpa login.** Rahasia tautan disimpan di cookie `inv_join` (HttpOnly, SameSite=Lax, `Path=/gabung`, satu jam,
   Secure lewat HTTPS); Clerk mengembalikan pengguna ke `/gabung/terima`, yang URL-nya tidak membawa rahasia.
 - **Belum diverifikasi dengan Clerk sungguhan:** DA-01 butir 8 (NOT RUN). Bukti s35 memakai sesi tiruan (E-075).
+
+## Authorization coverage pin (step B.10, 2026-12-07)
+Every route handler and every server action must name a guard, and a unit test checks that on every run:
+`tests/b10-authorization-coverage.test.ts`. It lists the entry points from the file system and reads each one by
+itself, through the helpers of its own file.
+- **Administrator console:** `assertAuthorizedAdmin`.
+- **Host dashboard and the editor's API:** `getUser` and a scope. The scope is `accessFor`, `requireOwnedInvitation`,
+  or the signed-in user's id in use: handed to the service that checks ownership, or compared in the query.
+  **A session alone is not a guard.**
+- **Guest surface under `/i/[slug]`:** the guest gate (`guestAccessLocked`, `loadGuestGate`) or `passcodeGateActive`,
+  called directly or handed to the function that serves the request.
+- **Payment webhook:** the provider's signature over the raw body.
+- **Public by design:** seven entry points on the test's reviewed list `PUBLIC_BY_DESIGN`, each with its reason and the
+  calls the reason depends on (`docs/build/contracts.md` §4).
+
+When you add an entry point, give it its surface's guard. If it needs none, add it to the list with the reason; the
+test fails until you do. The pin proves a guard is named, not that it is used correctly: tenant isolation is proven
+end to end (`scripts/verify-host-replay-isolation.ts`, `tests/g044-team-access.test.ts`).
 
 ## Risiko yang diterima
 

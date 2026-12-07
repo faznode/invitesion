@@ -5,10 +5,12 @@ import { db } from '@/lib/db/drizzle';
 import { invitations } from '@/lib/db/schema';
 import { requireOwnedInvitation, OwnershipError } from './service';
 import { hasPaidOrder } from '@/lib/payment/service';
-import { ACTIVE_PERIOD_MONTHS, NotPublishableError, addMonths, publishBlockers } from './publish-rules';
+import { activePeriodFor } from './active-period';
+import { NotPublishableError, publishBlockers } from './publish-rules';
 
 export { OwnershipError };
-export { ACTIVE_PERIOD_MONTHS, NotPublishableError, addMonths, publishBlockers };
+export { ACTIVE_PERIOD_MONTHS, addMonths } from './active-period';
+export { NotPublishableError, publishBlockers };
 
 export class NotPaidError extends Error {
   constructor() {
@@ -61,8 +63,8 @@ export async function publishInvitation(invitationId: number, userId: number) {
   // (template_id NULL) stay valid for any theme.
   if (!(await hasPaidOrder(invitation.id, invitation.templateId))) throw new NotPaidError();
 
-  const publishedAt = invitation.publishedAt ?? new Date();
-  const expiresAt = invitation.expiresAt ?? addMonths(publishedAt, ACTIVE_PERIOD_MONTHS);
+  // Step B.13: written once. A new publication after an unpublish keeps both dates (`activePeriodFor`).
+  const { publishedAt, expiresAt } = activePeriodFor(invitation, new Date());
 
   // B-031: a deletion that lands between the ownership read and this write wins; the publish reports "not found".
   const [updated] = await db

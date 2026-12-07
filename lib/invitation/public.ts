@@ -6,6 +6,7 @@ import { GUEST_PHOTO_TYPE } from './post-event';
 import { db } from '@/lib/db/drizzle';
 import { guestMessages, guests, invitations, mediaAssets } from '@/lib/db/schema';
 import { loadImageVariants } from '@/lib/media/variant-jobs';
+import { activePeriodOver } from './active-period';
 import { normalizeStoredConfig } from './content-read';
 import { liveInvitation } from './deletion-db';
 import type { DetailConfig } from './detail-config';
@@ -64,7 +65,7 @@ export const loadPublicInvitation = cache(async (slug: string, guestSlug?: strin
   const [invitation] = await db.select().from(invitations).where(and(eq(invitations.slug, slug), liveInvitation)).limit(1);
   if (!invitation || (invitation.status === 'DRAFT' && !includeDraft)) return null;
 
-  const expired = invitation.status === 'EXPIRED' || (invitation.expiresAt ? invitation.expiresAt.getTime() < Date.now() : false);
+  const expired = invitation.status === 'EXPIRED' || activePeriodOver(invitation.expiresAt, Date.now());
 
   const guest = guestSlug ? await findGuestByLinkSegment(invitation.id, guestSlug) : null;
 

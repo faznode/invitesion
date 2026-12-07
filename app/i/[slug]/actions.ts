@@ -10,6 +10,7 @@ import { db } from '@/lib/db/drizzle';
 import { analyticsEvents, guestMessages, guests, invitations } from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
 import { lookupIdempotent, recordIdempotent } from '@/lib/idempotency';
+import { activePeriodOver } from '@/lib/invitation/active-period';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { liveInvitation } from '@/lib/invitation/deletion-db';
 import { guestAccessLocked } from '@/lib/invitation/guest-gate';
@@ -88,7 +89,7 @@ async function openInvitationFor(slug: string, guestSlug: string) {
   // B-031: an old form posted after the owner deleted the invitation is refused like an unknown link.
   const [invitation] = await db.select().from(invitations).where(and(eq(invitations.slug, slug), liveInvitation)).limit(1);
   if (!invitation || invitation.status === 'DRAFT') return null;
-  if (invitation.expiresAt && invitation.expiresAt.getTime() < Date.now()) return null;
+  if (activePeriodOver(invitation.expiresAt, Date.now())) return null;
   if (invitation.status === 'EXPIRED') return null;
 
   const guest = await findGuestByLinkSegment(invitation.id, guestSlug);

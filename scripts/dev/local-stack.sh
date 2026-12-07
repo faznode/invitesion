@@ -35,6 +35,10 @@ placeholder_env() {
   # Supply real credentials through the environment; this fallback is a non-secret marker.
   export CLERK_SECRET_KEY="${CLERK_SECRET_KEY:-YOUR_CLERK_SECRET_KEY}"
   export NEXT_PUBLIC_APP_URL="http://127.0.0.1:$APP_PORT"
+  # Step B.7: a production process refuses to start without object storage. This local server is a production build on
+  # one machine whose disk stays, the one case the local disk is allowed for (lib/storage/config.ts).
+  export STORAGE_LOCAL_DISK_IN_PRODUCTION=1
+  export UPLOAD_ROOT="${UPLOAD_ROOT:-$APP/storage/uploads}"
 }
 
 measurement_middleware() {

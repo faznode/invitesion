@@ -39,8 +39,8 @@ async function main() {
   const { db, client } = await import('@/lib/db/drizzle');
   const { invitations, invitationVersions, orders, paymentEvents, payments, receipts, templates, users } = await import('@/lib/db/schema');
   const { createInvitation } = await import('@/lib/invitation/create');
-  const { ThemeEntitlementError, updateDetailConfig } = await import('@/lib/invitation/service');
-  const { catalogThemeTier, paletteTier } = await import('@/lib/invitation/theme-entitlement');
+  const { DesignLockError, ThemeEntitlementError, updateDetailConfig } = await import('@/lib/invitation/service');
+  const { catalogThemeTier, isExcludedCatalogTheme, paletteTier } = await import('@/lib/invitation/theme-entitlement');
   const { applySettlement, hasPaidOrder, newReference } = await import('@/lib/payment/service');
   const { money } = await import('@/lib/payment/money');
   const { activationPrice, tierFor } = await import('@/lib/pricing');
@@ -100,6 +100,8 @@ async function main() {
       return { ok: true as const, reasons: [] as string[] };
     } catch (error) {
       if (error instanceof ThemeEntitlementError) return { ok: false as const, reasons: error.issues.map((issue) => issue.reason) };
+      // Step B.6: the shared write path's design lock, told apart from the entitlement by its own reason.
+      if (error instanceof DesignLockError) return { ok: false as const, reasons: error.paths.map((path) => `design-locked:${path}`) };
       throw error;
     }
   }
@@ -115,18 +117,28 @@ async function main() {
     check("the invitation starts on its catalog theme's Standard palette", paletteTier(ownPalette) === 'standard', ownPalette);
     check('its config names the catalog id, its row the templates id', before.theme.templateId === freeTheme.catalogId && before.templateId === freeTheme.id);
 
+    // Step B.6: a palette changes only with its template. Sent alone it is a locked design path, refused by the shared
+    // write path before the entitlement is asked, in every tier.
+    const lockedPalette = 'design-locked:theme.paletteId';
     const premiumPalette = await attempt(standardInvitation.id, { ...before.theme, paletteId: 'midnight' });
-    check('published Standard → Premium palette is refused', !premiumPalette.ok && premiumPalette.reasons.includes('premium-palette'));
+    check('published Standard → a Premium palette sent alone is refused by the design lock', !premiumPalette.ok && premiumPalette.reasons.join() === lockedPalette, premiumPalette.reasons.join(','));
     const afterRefusal = await stored(standardInvitation.id);
     check('the refused write leaves the stored palette', afterRefusal.theme.paletteId === ownPalette, String(afterRefusal.theme.paletteId));
     check('the refused write adds no version', afterRefusal.versions === before.versions, `${before.versions} → ${afterRefusal.versions}`);
 
     const unknown = await attempt(standardInvitation.id, { ...before.theme, paletteId: 'neon' });
-    check('an unknown palette is refused', !unknown.ok && unknown.reasons.includes('unknown-palette'));
+    check('an unknown palette sent alone is refused by the design lock', !unknown.ok && unknown.reasons.join() === lockedPalette, unknown.reasons.join(','));
 
-    const layoutOnly = await attempt(standardInvitation.id, { ...before.theme, familyId: 'gapura' });
+    const contentOnly = await attempt(standardInvitation.id, { ...before.theme, cover: { headline: 'Theme check headline' } });
     const afterLayout = await stored(standardInvitation.id);
-    check('saving another theme field with the stored palette still works', layoutOnly.ok && afterLayout.theme.familyId === 'gapura');
+    check(
+      'saving content inside the theme with the stored design still works',
+      contentOnly.ok && (afterLayout.theme.cover as { headline?: string } | undefined)?.headline === 'Theme check headline' && afterLayout.theme.paletteId === ownPalette,
+      contentOnly.reasons.join(','),
+    );
+    const otherFamily = afterLayout.theme.familyId === 'gapura' ? 'riang' : 'gapura';
+    const familyChange = await attempt(standardInvitation.id, { ...afterLayout.theme, familyId: otherFamily });
+    check('a design family sent alone is refused by the design lock', !familyChange.ok && familyChange.reasons.join() === 'design-locked:theme.familyId', familyChange.reasons.join(','));
     check('that save adds one version', afterLayout.versions === before.versions + 1, `${before.versions} → ${afterLayout.versions}`);
 
     // B-036 (D-054): a switch within the paid tier.
@@ -137,7 +149,7 @@ async function main() {
       toStandard.ok && afterSwitch.theme.templateId === otherFree.catalogId && afterSwitch.theme.paletteId === otherFree.paletteId,
       `${String(afterLayout.theme.templateId)} → ${String(afterSwitch.theme.templateId)}`,
     );
-    check('B-036: the switch keeps every other section and the chosen layout', afterSwitch.rest === afterLayout.rest && afterSwitch.theme.familyId === 'gapura');
+    check('B-036: the switch keeps every other section and the stored design family', afterSwitch.rest === afterLayout.rest && afterSwitch.theme.familyId === afterLayout.theme.familyId);
     check('B-036: the switch adds one version', afterSwitch.versions === afterLayout.versions + 1);
     check('B-036: the purchased theme (invitations.template_id) is unchanged', afterSwitch.templateId === freeTheme.id, String(afterSwitch.templateId));
     check('B-036: no order is created and the invitation stays published', afterSwitch.orders === afterLayout.orders && afterSwitch.status === 'PUBLISHED', `${afterSwitch.orders} orders, ${afterSwitch.status}`);
@@ -148,6 +160,14 @@ async function main() {
     check('B-036: published Standard → a Premium catalog theme is refused', !toPremium.ok && toPremium.reasons.includes('premium-template'), toPremium.reasons.join(','));
     check('B-036: the refused switch writes nothing', afterPremiumRefusal.versions === afterSwitch.versions && afterPremiumRefusal.theme.templateId === otherFree.catalogId);
 
+    // Step B.3 (LK-03; ADR-O22): a theme of an excluded category is refused in every tier, with its own reason.
+    const excludedTheme = catalog.find((template) => !template.isPremium && isExcludedCatalogTheme(template.catalogId));
+    if (!excludedTheme) throw new Error('The seeded catalog holds no free theme of an excluded category; step B.3 has nothing to check.');
+    const toExcluded = await attempt(standardInvitation.id, { ...afterSwitch.theme, templateId: excludedTheme.catalogId, paletteId: excludedTheme.paletteId });
+    const afterExcludedRefusal = await stored(standardInvitation.id);
+    check('B.3: published Standard → a theme of an excluded category is refused as excluded', !toExcluded.ok && toExcluded.reasons.join() === 'excluded-template', toExcluded.reasons.join(','));
+    check('B.3: the refused switch writes nothing', afterExcludedRefusal.versions === afterSwitch.versions && afterExcludedRefusal.theme.templateId === otherFree.catalogId);
+
     const rowId = catalog.some((t) => t.catalogId === freeTheme.id) ? null : freeTheme.id;
     if (rowId !== null) {
       const byRowId = await attempt(standardInvitation.id, { ...afterSwitch.theme, templateId: rowId });
@@ -156,21 +176,23 @@ async function main() {
 
     const otherStandard = otherFree.paletteId === 'sage' ? 'sand' : 'sage';
     const standardPalette = await attempt(standardInvitation.id, { ...afterSwitch.theme, paletteId: otherStandard });
-    check('another Standard palette is accepted', standardPalette.ok, otherStandard);
+    check('another Standard palette sent alone is refused by the design lock', !standardPalette.ok && standardPalette.reasons.join() === lockedPalette, otherStandard);
 
     const upgrade = await settle(standardInvitation.id, premiumTheme.id, true);
     check('a Premium order for the same invitation settles', upgrade.applied);
     const afterUpgrade = await stored(standardInvitation.id);
     const premiumAfterOrder = await attempt(standardInvitation.id, { ...afterUpgrade.theme, paletteId: 'midnight' });
-    check('with a settled Premium order the Premium palette is accepted', premiumAfterOrder.ok);
+    check('with a settled Premium order a palette sent alone is still refused by the design lock', !premiumAfterOrder.ok && premiumAfterOrder.reasons.join() === lockedPalette, premiumAfterOrder.reasons.join(','));
     const premiumThemeAfterOrder = await attempt(standardInvitation.id, { ...(await stored(standardInvitation.id)).theme, templateId: premiumTheme.catalogId });
     check('B-036: with a settled Premium order a Premium catalog theme is accepted', premiumThemeAfterOrder.ok, premiumThemeAfterOrder.reasons.join(','));
+    const excludedAfterOrder = await attempt(standardInvitation.id, { ...(await stored(standardInvitation.id)).theme, templateId: excludedTheme.catalogId, paletteId: excludedTheme.paletteId });
+    check('B.3: a settled Premium order does not reach a theme of an excluded category', !excludedAfterOrder.ok && excludedAfterOrder.reasons.join() === 'excluded-template', excludedAfterOrder.reasons.join(','));
 
     const draft = await createInvitation({ userId: customer.id, eventType: 'wedding', templateId: freeTheme.id, title: 'theme check draft' });
     createdInvitations.push(draft.id);
     const draftTheme = (await stored(draft.id)).theme;
     const unpaid = await attempt(draft.id, { ...draftTheme, paletteId: 'gold-noir' });
-    check('an unpaid Standard draft cannot take a Premium palette', !unpaid.ok && unpaid.reasons.includes('premium-palette'));
+    check('an unpaid Standard draft cannot take a Premium palette: sent alone it is refused by the design lock', !unpaid.ok && unpaid.reasons.join() === lockedPalette, unpaid.reasons.join(','));
     const unpaidPremiumTheme = await attempt(draft.id, { ...draftTheme, templateId: premiumTheme.catalogId });
     check('B-036: an unpaid Standard draft cannot take a Premium catalog theme', !unpaidPremiumTheme.ok && unpaidPremiumTheme.reasons.includes('premium-template'));
     const unpaidStandardTheme = await attempt(draft.id, { ...draftTheme, templateId: otherFree.catalogId, paletteId: otherFree.paletteId });
@@ -180,8 +202,20 @@ async function main() {
     const premiumDraft = await createInvitation({ userId: customer.id, eventType: 'wedding', templateId: premiumTheme.id, title: 'theme check premium' });
     createdInvitations.push(premiumDraft.id);
     const premiumDraftTheme = (await stored(premiumDraft.id)).theme;
-    const premiumOk = await attempt(premiumDraft.id, { ...premiumDraftTheme, paletteId: 'gold-noir' });
-    check('a draft on a Premium theme may take a Premium palette (checkout charges Premium)', premiumOk.ok);
+    const premiumAlone = await attempt(premiumDraft.id, { ...premiumDraftTheme, paletteId: premiumDraftTheme.paletteId === 'gold-noir' ? 'midnight' : 'gold-noir' });
+    check('a draft on a Premium theme cannot take a palette sent alone either', !premiumAlone.ok && premiumAlone.reasons.join() === lockedPalette, premiumAlone.reasons.join(','));
+    const otherPremium = catalog.find((template) => template.isPremium && template.id !== premiumTheme.id && paletteTier(template.paletteId) === 'premium');
+    if (!otherPremium) {
+      check('the catalog holds a second Premium theme on a Premium palette', false);
+    } else {
+      const premiumSwitch = await attempt(premiumDraft.id, { ...premiumDraftTheme, templateId: otherPremium.catalogId, paletteId: otherPremium.paletteId });
+      const afterPremiumSwitch = await stored(premiumDraft.id);
+      check(
+        'a draft on a Premium theme may switch to a Premium catalog theme with its Premium palette (checkout charges Premium)',
+        premiumSwitch.ok && afterPremiumSwitch.theme.templateId === otherPremium.catalogId && afterPremiumSwitch.theme.paletteId === otherPremium.paletteId,
+        premiumSwitch.reasons.join(','),
+      );
+    }
   } finally {
     if (createdOrders.length) {
       await db.delete(paymentEvents).where(inArray(paymentEvents.orderId, createdOrders));

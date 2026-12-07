@@ -1,3 +1,4 @@
+import { activePeriodOver } from './active-period';
 import { parseWhatsAppNumber } from './whatsapp';
 
 /**
@@ -198,5 +199,5 @@ export function decideRegistration(
  * writers refuse a closed link the same way; the public page uses it to show "closed" instead of the form.
  */
 export function registrationOpen(invitation: { status: string; expiresAt: Date | null }, now: Date): boolean {
-  return invitation.status === 'PUBLISHED' && !(invitation.expiresAt && invitation.expiresAt < now);
+  return invitation.status === 'PUBLISHED' && !activePeriodOver(invitation.expiresAt, now);
 }

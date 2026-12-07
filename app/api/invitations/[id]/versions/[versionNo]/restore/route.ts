@@ -50,6 +50,10 @@ export async function POST(req: Request, { params }: Ctx) {
       return apiError(404, 'NOT_FOUND', 'Version not found');
     case 'unrestorable':
       return apiError(422, 'UNRESTORABLE', 'This version no longer fits the invitation format');
+    // Step B.6: a restore keeps the stored design (`keepStoredDesign`), so a writer refuses this only when the design
+    // changed between the restore's read and its write.
+    case 'design':
+      return apiError(422, 'DESIGN_LOCKED', 'The template design is locked; only its content can change', { paths: outcome.issues.map((issue) => issue.path) });
     // D-040: field paths only, never the stored values.
     case 'media':
       return apiError(400, 'INVALID_MEDIA', `Image not allowed here: ${outcome.issues.map((issue) => issue.path).join(', ')}`);

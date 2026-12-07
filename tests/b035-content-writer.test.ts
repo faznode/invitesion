@@ -83,6 +83,14 @@ test("the API's refusals map to the outcomes the TypeScript writer returns", asy
       problem(422, 'content.theme_not_entitled', { issues: [{ path: 'theme.paletteId', reason: 'premium-palette' }, { path: 'theme.other', reason: 'premium-palette' }] }),
       { kind: 'theme', issues: [{ path: 'theme.paletteId', reason: 'premium-palette' }] },
     ],
+    // Step B.6: the engine's own design lock reaches the caller as the TypeScript writer's refusal; a path the lock does
+    // not hold and a reason it does not cite are dropped.
+    [
+      problem(422, 'content.design_locked', {
+        issues: [{ path: 'theme.sectionOrder', reason: 'design-locked' }, { path: 'theme.cover', reason: 'design-locked' }, { path: 'theme.paletteId', reason: 'made-up' }],
+      }),
+      { kind: 'design', issues: [{ path: 'theme.sectionOrder', reason: 'design-locked' }] },
+    ],
     // G-041 (session 44): the layout-choice rules reach the editor through the Rust writer as through Next.js.
     [
       problem(422, 'content.theme_not_entitled', {

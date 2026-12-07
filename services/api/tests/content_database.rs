@@ -540,7 +540,7 @@ async fn references_and_the_theme_are_judged_on_the_locked_row() {
     let order_switch = post(
         &app,
         &path(by_order),
-        &save(2, json!({ "theme": { "templateId": 102, "paletteId": "gold-noir" } }), &["theme"]),
+        &save(1, json!({ "theme": { "templateId": 106, "paletteId": "orchid" } }), &["theme"]),
         Some(&bearer),
         None,
     )
@@ -562,20 +562,26 @@ async fn references_and_the_theme_are_judged_on_the_locked_row() {
         json!([{ "path": "couple.bride.photoUrl", "reason": "protected-outside-child-photo" }])
     );
     assert_eq!(untouched.body, json!({ "version": 2 }), "a section the save did not send is not judged");
-    assert_eq!(premium_palette.body["code"], "content.theme_not_entitled");
-    assert_eq!(premium_palette.body["issues"], json!([{ "path": "theme.paletteId", "reason": "premium-palette" }]));
+    // Step B.6: a palette sent alone is a locked design path, refused by the engine before the entitlement is asked.
+    assert_eq!(premium_palette.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(premium_palette.body["code"], "content.design_locked");
+    assert_eq!(premium_palette.body["issues"], json!([{ "path": "theme.paletteId", "reason": "design-locked" }]));
     assert_eq!(
-        unknown_palette.body["issues"],
-        json!([{ "path": "theme.templateId", "reason": "unknown-template" }, { "path": "theme.paletteId", "reason": "unknown-palette" }])
+        unknown_palette.body["code"], "content.design_locked",
+        "a theme the catalog does not know brings no palette"
     );
+    assert_eq!(unknown_palette.body["issues"], json!([{ "path": "theme.paletteId", "reason": "design-locked" }]));
     assert_eq!(standard_state.1.len(), 2, "refusals wrote nothing");
     assert_eq!(own_child.body, json!({ "version": 2 }));
     assert_eq!(
         other_child.body["issues"],
         json!([{ "path": "birthdayPerson.photoUrl", "reason": "not-this-invitation" }])
     );
-    assert_eq!(template_tier.body, json!({ "version": 2 }), "a Premium purchased theme entitles a Premium palette");
-    assert_eq!(order_tier.body, json!({ "version": 2 }), "a PAID Premium order entitles a Premium palette");
+    assert_eq!(
+        template_tier.body["code"], "content.design_locked",
+        "a Premium purchased theme does not unlock a palette sent alone"
+    );
+    assert_eq!(order_tier.body["code"], "content.design_locked", "nor does a PAID Premium order");
 
     // B-036 (D-054): a switch within the tier is a content save; above it, an upgrade is needed.
     assert_eq!(standard_switch.body, json!({ "version": 2 }), "a Standard invitation switches to a Standard theme");
@@ -589,7 +595,11 @@ async fn references_and_the_theme_are_judged_on_the_locked_row() {
     assert_eq!(switched_state.0, with_theme(103, "sage"), "the switch stored the theme and kept the content");
     assert_eq!(switched_state.1, vec![(1, false), (2, true)], "refused switches wrote nothing");
     assert_eq!(premium_switch.body, json!({ "version": 2 }), "a Premium purchased theme may switch to a Premium theme");
-    assert_eq!(order_switch.body, json!({ "version": 3 }), "a PAID Premium order may switch to a Premium theme");
+    assert_eq!(
+        order_switch.body,
+        json!({ "version": 2 }),
+        "a PAID Premium order may switch to a Premium theme on its Premium palette"
+    );
     let mut expected = vec![(standard_switcher, None), (switcher, Some(premium_template))];
     expected.sort();
     assert_eq!(purchased, expected, "a switch never writes invitations.template_id");

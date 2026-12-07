@@ -77,6 +77,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
       return apiError(409, 'VERSION_CONFLICT', 'Invitation changed in another tab or device', { currentVersion: outcome.currentVersion });
     case 'notfound':
       return apiError(404, 'NOT_FOUND', 'Invitation not found');
+    // Step B.6: the shared write path's own lock (it judges the config stored when it writes); the answer of the check above.
+    case 'design':
+      return apiError(422, 'DESIGN_LOCKED', 'The template design is locked; only its content can change', { paths: outcome.issues.map((issue) => issue.path) });
     // D-040: field paths only, never the stored values.
     case 'media':
       return apiError(400, 'INVALID_MEDIA', `Image not allowed here: ${outcome.issues.map((issue) => issue.path).join(', ')}`);

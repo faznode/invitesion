@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ThemeSwitch } from '../app/(customer)/dashboard/invitations/[id]/edit/editor-theme';
+import { isDiscoverableTemplate } from '../lib/catalog/discovery';
 import { contentDecision, type ContentWriteInput } from '../lib/invitation/content-rules';
 import { resolveEventType } from '../lib/invitation/template-event-types';
 import { invitationTemplates } from '../lib/invitation/templates';
@@ -31,7 +32,8 @@ test("a catalog theme's tier is the one checkout stores for it (free → Standar
 test('the picker lists the event type\'s catalog themes, Standard first, with the palette a switch applies', () => {
   for (const eventType of EVENT_TYPES) {
     const options = themeSwitchOptions(eventType);
-    const expected = invitationTemplates.filter((template) => resolveEventType(template.category) === eventType);
+    // Step B.3: of the active categories only (`tests/b3-theme-switch-active.test.ts`).
+    const expected = invitationTemplates.filter((template) => resolveEventType(template.category) === eventType && isDiscoverableTemplate(template));
     assert.deepEqual(options.map((o) => o.id).sort(), expected.map((t) => t.id).sort(), eventType);
     const firstPremium = options.findIndex((o) => o.tier === 'premium');
     assert.ok(firstPremium === -1 || options.slice(firstPremium).every((o) => o.tier === 'premium'), `${eventType}: Standard first`);

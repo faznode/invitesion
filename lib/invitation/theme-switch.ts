@@ -1,3 +1,4 @@
+import { isDiscoverableTemplate } from '../catalog/discovery';
 import type { Tier } from '../pricing';
 import { occasionOfCategory, type Occasion } from './occasion';
 import { resolveEventType } from './template-event-types';
@@ -10,6 +11,11 @@ import { catalogThemeTier } from './theme-entitlement';
  *
  * Standard themes come first, then Premium ones, each in catalog order. A theme the config already names but the event
  * type would not list (a legacy row) is kept at the front, so the picker always shows what the invitation uses.
+ *
+ * Step B.3 (LK-03, AR-03; ADR-O22): only themes of active categories are offered. Six event types carry 27 categories,
+ * so without this a baby shower, which shares the `tasyakuran` form with three excluded categories, was offered their
+ * themes. A stored invitation of an excluded category keeps its own theme at the front and is offered no other
+ * excluded one.
  */
 export type ThemeSwitchOption = {
   /** The catalog id the config stores as `theme.templateId`. */
@@ -33,7 +39,8 @@ const optionOf = (template: InvitationTemplate): ThemeSwitchOption => ({
 export function themeSwitchOptions(eventType: string, currentTemplateId?: number, occasion?: Occasion): ThemeSwitchOption[] {
   // B-032 (G-060): a memorial is offered memorial themes only; without an occasion the list is the event type's, as before.
   const listed = invitationTemplates.filter(
-    (template) => resolveEventType(template.category) === eventType && (!occasion || occasionOfCategory(template.category) === occasion),
+    (template) =>
+      isDiscoverableTemplate(template) && resolveEventType(template.category) === eventType && (!occasion || occasionOfCategory(template.category) === occasion),
   );
   const ordered = [...listed.filter((t) => t.tier === 'free'), ...listed.filter((t) => t.tier !== 'free')].map(optionOf);
   const current = invitationTemplates.find((template) => template.id === currentTemplateId);

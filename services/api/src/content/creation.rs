@@ -10,7 +10,7 @@
 
 use serde_json::Value;
 
-use super::rules::{ContentDecision, ContentWriteInput, Tier, content_decision, stored_theme_fields};
+use super::rules::{ContentDecision, ContentWriteInput, Tier, reference_and_theme_refusal, stored_theme_fields};
 use crate::problem::ProblemIssue;
 
 pub const CORE_EVENT_TYPES: &[&str] = &["wedding", "birthday", "aqiqah", "tasyakuran", "khitanan", "corporate"];
@@ -177,10 +177,11 @@ pub fn creation_decision(input: &CreationInput<'_>) -> CreationDecision {
         base_version: 0,
         current_version: 0,
     };
-    match content_decision(&content, input.template_tier) {
-        ContentDecision::Media(issues) => CreationDecision::Media(issues),
-        ContentDecision::Theme(issues) => CreationDecision::Theme(issues),
-        ContentDecision::Write { .. } | ContentDecision::Conflict { .. } => CreationDecision::Write,
+    // A creation stores the template's design for the first time: there is no stored design to lock (step B.6).
+    match reference_and_theme_refusal(&content, input.template_tier) {
+        Some(ContentDecision::Media(issues)) => CreationDecision::Media(issues),
+        Some(ContentDecision::Theme(issues)) => CreationDecision::Theme(issues),
+        _ => CreationDecision::Write,
     }
 }
 

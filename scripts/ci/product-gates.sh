@@ -30,6 +30,9 @@ APP_PORT=${APP_PORT:-3100}
 BASE="http://127.0.0.1:$APP_PORT"
 # One upload root for the server and the checks that place fixture objects (B-026's QRIS images).
 export UPLOAD_ROOT=${UPLOAD_ROOT:-$PWD/storage/uploads}
+# Step B.7: a production process refuses to start without object storage. This measurement server is a production build
+# on one machine whose disk stays, the one case the local disk is allowed for (lib/storage/config.ts).
+export STORAGE_LOCAL_DISK_IN_PRODUCTION=1
 LAYOUTS=(legacy gapura kartu riang lontar)
 FAMILIES=(gapura kartu riang lontar)
 STRESS_GUESTS=(nama-panjang hostile-name rtl-name emoji-name)

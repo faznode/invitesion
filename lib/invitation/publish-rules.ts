@@ -10,8 +10,8 @@ import type { DetailConfig } from './detail-config';
  * `publish.ts` keeps the data access and depends on this, never the reverse.
  */
 
-/** Locked decision #5: 12 months of active life from the moment of publish. */
-export const ACTIVE_PERIOD_MONTHS = 12;
+// Step B.13: the active period's rules live in `active-period.ts`; re-exported for the callers that read them from here.
+export { ACTIVE_PERIOD_MONTHS, addMonths } from './active-period';
 
 export class NotPublishableError extends Error {
   readonly reasons: string[];
@@ -20,21 +20,6 @@ export class NotPublishableError extends Error {
     this.name = 'NotPublishableError';
     this.reasons = reasons;
   }
-}
-
-/**
- * Adds whole months, clamping to the end of a shorter target month.
- *
- * Naive `setMonth` rolls over: 31 August plus six months lands on 2 or 3 March
- * rather than 28 February. For a 12-month window that only bites on 29 February,
- * but an expiry date that silently moves is not something to leave to luck.
- */
-export function addMonths(from: Date, months: number): Date {
-  const result = new Date(from);
-  const targetMonth = result.getMonth() + months;
-  result.setMonth(targetMonth);
-  if (result.getMonth() !== ((targetMonth % 12) + 12) % 12) result.setDate(0);
-  return result;
 }
 
 /**

@@ -3,6 +3,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { ApiProblem, apiConfigFromEnv, apiPostTo, type ApiProblemIssue } from '@/lib/api/client';
 import type { ContentWriteOutcome, ContentWriteRequest } from './content-rules';
+import { DESIGN_LOCK_REASON, LOCKED_DESIGN_PATHS, type DesignLockIssue } from './design-lock';
 import type { MediaReferenceIssue } from './media-ownership';
 import { THEME_ISSUE_PATHS, THEME_ISSUE_REASONS, type ThemeIssue } from './theme-entitlement';
 
@@ -22,6 +23,14 @@ const isAmbiguous = (error: ApiProblem) => error.status === 0 || error.status >=
 const MEDIA_REASONS: ReadonlySet<string> = new Set<MediaReferenceIssue['reason']>(['protected-outside-child-photo', 'not-this-invitation']);
 const THEME_PATHS: ReadonlySet<string> = new Set<string>(THEME_ISSUE_PATHS);
 const THEME_REASONS: ReadonlySet<string> = new Set<string>(THEME_ISSUE_REASONS);
+
+const LOCKED_PATHS: ReadonlySet<string> = new Set<string>(LOCKED_DESIGN_PATHS);
+
+/** Step B.6: known locked paths only, so a problem can never name a field the lock does not hold. */
+const designIssues = (issues: ApiProblemIssue[] = []): DesignLockIssue[] =>
+  issues
+    .filter((issue) => LOCKED_PATHS.has(issue.path) && issue.reason === DESIGN_LOCK_REASON)
+    .map((issue) => ({ path: issue.path as DesignLockIssue['path'], reason: DESIGN_LOCK_REASON }));
 
 const mediaIssues = (issues: ApiProblemIssue[] = []): MediaReferenceIssue[] =>
   issues.filter((issue) => MEDIA_REASONS.has(issue.reason)).map((issue) => ({ path: issue.path, reason: issue.reason as MediaReferenceIssue['reason'] }));
@@ -62,6 +71,8 @@ export async function writeContentThroughApi(
       case 'content.version_conflict':
         if (error.extras.currentVersion !== undefined) return { kind: 'conflict', currentVersion: error.extras.currentVersion };
         break;
+      case 'content.design_locked':
+        return { kind: 'design', issues: designIssues(error.extras.issues) };
       case 'content.media_refused':
         return { kind: 'media', issues: mediaIssues(error.extras.issues) };
       case 'content.theme_not_entitled':

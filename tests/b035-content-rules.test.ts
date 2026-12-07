@@ -9,15 +9,22 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { contentDecision, contentNeedsTier, type ContentWriteInput } from '../lib/invitation/content-rules';
+import { DESIGN_LOCK_REASON, LOCKED_DESIGN_PATHS, templatePaletteId } from '../lib/invitation/design-lock';
+import { FAMILY_IDS } from '../lib/invitation/families';
 import { isProtectedMediaPath, isUploadedMediaPath, mediaPathInvitationId } from '../lib/invitation/image-url';
 import { childPhotoField, GIFT_QRIS_FIELD } from '../lib/invitation/media-ownership';
 import { paletteIds } from '../lib/invitation/palettes';
+import { invitationTemplates } from '../lib/invitation/templates';
 import { CATALOG_THEME_TIERS, FALLBACK_PALETTE_ID, paletteTier } from '../lib/invitation/theme-entitlement';
 
 type Vectors = {
   fallbackPalette: string;
   palettes: [string, string][];
   templates: [number, string][];
+  lockedDesignPaths: string[];
+  designLockReason: string;
+  designFamilies: string[];
+  templatePalettes: [number, string][];
   childPhotoFields: Record<string, string | null>;
   giftQrisField: string;
   mediaPaths: { value: string; uploaded: boolean; protected: boolean; invitation: number | null }[];
@@ -58,7 +65,23 @@ test('every decision and tier lookup matches the vectors', () => {
     kinds.add(decision.kind);
     assert.deepEqual(decision, expect, name);
   }
-  assert.deepEqual([...kinds].sort(), ['conflict', 'media', 'theme', 'write'], 'every outcome is covered');
+  assert.deepEqual([...kinds].sort(), ['conflict', 'design', 'media', 'theme', 'write'], 'every outcome is covered');
+});
+
+test('step B.6: the vectors carry the locked paths, the reason, the design families and each theme\u2019s own palette', () => {
+  assert.deepEqual(vectors.lockedDesignPaths, [...LOCKED_DESIGN_PATHS]);
+  assert.equal(vectors.designLockReason, DESIGN_LOCK_REASON);
+  assert.deepEqual(vectors.designFamilies, [...FAMILY_IDS]);
+  assert.deepEqual(vectors.templatePalettes, invitationTemplates.map((template) => [template.id, template.paletteId]));
+  for (const [id, paletteId] of vectors.templatePalettes) assert.equal(templatePaletteId(id), paletteId, String(id));
+  const locked = vectors.decisions.filter(({ expect }) => (expect as { kind: string }).kind === 'design');
+  assert.ok(locked.length >= 20, `the lock is covered (${locked.length} refusals)`);
+  for (const path of LOCKED_DESIGN_PATHS) {
+    assert.ok(
+      locked.some(({ expect }) => (expect as { issues: { path: string }[] }).issues.some((issue) => issue.path === path)),
+      `${path} is refused in at least one vector`,
+    );
+  }
 });
 
 test('a stale base is refused whatever the content, and the next version is the stored one plus one', () => {

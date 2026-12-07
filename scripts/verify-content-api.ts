@@ -31,8 +31,10 @@
  * so its Premium palette reaches no row (`keepStoredDesign`); a repeated number restores its latest row; the history
  * pages through every version once.
  *
- * Reported, not asserted (LK-20, BA-007): what the shared write path below the route does with a changed locked path.
- * The line starts with OPEN while a writer stores it; step B.6 moves the lock there and turns the report into a check.
+ * LK-20 (step B.6), asserted: below the route the shared write path refuses a changed locked path for every caller
+ * (`saveInvitationContent`), and each writer refuses it when asked directly with a prepared config (the engine through
+ * `POST /v1/invitations/{invitation}/content`, the TypeScript writer through `writeContentNext`); nothing is stored. The
+ * line per writer reads CLOSED and is a check.
  * Across
  * writers: the same answers and the same stored rows. For the Rust writer: a lost answer is retried under its key and
  * replayed, written once and never reported as a conflict; two lost answers report "unconfirmed" and the next save from
@@ -79,7 +81,6 @@ const HEX = '0123456789abcdef01234567';
 let failures = 0;
 let passes = 0;
 /** Writers that still store a changed locked path below the route (LK-20): reported at the end, never a failure here. */
-const openLeaks: string[] = [];
 function check(label: string, ok: boolean, detail = '') {
   if (ok) passes++;
   else failures++;
@@ -134,8 +135,14 @@ async function main() {
   const route = await import('../app/api/invitations/[id]/detail/route');
   const restoreRoute = await import('../app/api/invitations/[id]/versions/[versionNo]/restore/route');
   const { loadVersionHistory, saveInvitationContent } = await import('../lib/invitation/content');
+  const { writeContentNext } = await import('../lib/invitation/content-next');
+  const { writeContentThroughApi } = await import('../lib/invitation/content-api');
   const { ownerSessionToken } = await import('../lib/auth/clerk-user');
   const { createInvitation } = await import('../lib/invitation/create');
+  const { invitationTemplates } = await import('../lib/invitation/templates');
+  const { isExcludedCategory } = await import('../lib/catalog/discovery');
+  const excludedTheme = invitationTemplates.find((template) => template.tier === 'free' && isExcludedCategory(template.category));
+  if (!excludedTheme) throw new Error('the catalog holds no free theme of an excluded category; step B.3 has nothing to check');
   const jose = await import('jose');
 
   const tag = randomUUID().replaceAll('-', '').slice(0, 12);
@@ -286,6 +293,13 @@ async function main() {
       const upgrade = record(await call(backend, 'PATCH', id, { theme: { templateId: 102, paletteId: 'rose-gold' }, expectedVersion: 5 }));
       check(`${backend}: a Premium catalog theme on a Standard invitation needs an upgrade and writes nothing (B-036)`,
         upgrade.status === 403 && upgrade.body.error.code === 'THEME_NOT_ENTITLED' && same(upgrade.body.error.details, [{ path: 'theme.templateId', reason: 'premium-template' }]) && (await state(id)).versions.length === 5);
+      // Step B.3 (LK-03; ADR-O22): a theme of an excluded category, with its own palette, is refused as excluded.
+      const toExcluded = record(await call(backend, 'PATCH', id, { theme: { templateId: excludedTheme.id, paletteId: excludedTheme.paletteId }, expectedVersion: 5 }));
+      const afterExcluded = await state(id);
+      check(`${backend}: a switch to a theme of an excluded category is refused as excluded and writes nothing (B.3)`,
+        toExcluded.status === 403 && toExcluded.body.error.code === 'THEME_NOT_ENTITLED' && same(toExcluded.body.error.details, [{ path: 'theme.templateId', reason: 'excluded-template' }])
+          && afterExcluded.versions.length === 5 && (afterExcluded.config as { theme?: { templateId?: number } }).theme?.templateId === 103,
+        `${toExcluded.status} ${toExcluded.body?.error?.code} ${JSON.stringify(toExcluded.body?.error?.details)}`);
 
       const birthday = await invitation(owner.id, `birthday-${backend}`, 'birthday');
       const foreign = record(await call(backend, 'PATCH', birthday, { birthdayPerson: { photoUrl: `/media/protected/${id}/${HEX}.png` }, expectedVersion: 1 }));
@@ -374,19 +388,30 @@ async function main() {
           && afterPaid.sectionOrder === 'lama' && afterPaid.fontPairing === 'sans' && coherent(await state(g)),
         `${paidPalette.status}/${paidSwitch.status} ${JSON.stringify(afterPaid)}`);
 
-      // LK-20 (BA-007, step B.6), reported and not asserted: the lock above lives in the route. Below it, the shared write
-      // path that every other caller reaches is asked for a locked-path change, on its own invitation.
+      // LK-20 (step B.6), asserted: the lock above lives in the route. Below it, the shared write path that every other
+      // caller reaches is asked for a locked-path change on its own invitation; then the selected writer itself is asked
+      // with a prepared whole config, as a caller that skipped the facade would ask it. Neither stores anything.
       const lk = await invitation(owner.id, `lk20-${backend}`);
+      const lkBefore = await state(lk);
+      const lkConfig = lkBefore.config as Record<string, unknown> & { theme?: Record<string, unknown> };
+      const lkRequest = { invitationId: lk, baseVersion: 1, config: { ...lkConfig, theme: { ...lkConfig.theme, sectionOrder: 'story-first' } } as never, touchedSections: ['theme'] };
       env.BACKEND_CONTENT = backend;
-      let below: string;
+      env.API_BASE_URL = API;
+      let below: { kind: string };
+      let direct: { kind: string };
       try {
-        below = (await saveInvitationContent({ userId: owner.id, ownerToken: ownerSessionToken }, { invitationId: lk, patch: { theme: { sectionOrder: 'story-first' } }, expectedVersion: 1 })).kind;
+        below = await saveInvitationContent({ userId: owner.id, ownerToken: ownerSessionToken }, { invitationId: lk, patch: { theme: { sectionOrder: 'story-first' } }, expectedVersion: 1 });
+        direct = backend === 'rust'
+          ? await writeContentThroughApi({ ...lkRequest, ownerToken: (await ownerSessionToken()) ?? '' }, env)
+          : await writeContentNext({ ...lkRequest, userId: owner.id });
       } finally {
         delete env.BACKEND_CONTENT;
       }
-      const storedBelow = ((await state(lk)).config as { theme?: { sectionOrder?: string } }).theme?.sectionOrder === 'story-first';
-      if (storedBelow) openLeaks.push(`${backend} writer`);
-      console.log(`${storedBelow ? 'OPEN' : 'CLOSED'}  ${backend}: LK-20 below the route, the shared write path answered "${below}" to a changed locked path (theme.sectionOrder)${storedBelow ? ' and stored it' : ' and stored nothing'}`);
+      const lockedAnswer = { kind: 'design', issues: [{ path: 'theme.sectionOrder', reason: 'design-locked' }] };
+      const storedBelow = !same(await state(lk), lkBefore);
+      console.log(`${storedBelow ? 'OPEN' : 'CLOSED'}  ${backend}: LK-20 below the route, the shared write path answered "${below.kind}" and the writer itself "${direct.kind}" to a changed locked path (theme.sectionOrder)${storedBelow ? ' and stored it' : ' and stored nothing'}`);
+      check(`${backend}: LK-20 (step B.6) below the route a changed locked path is refused by the shared write path and by the writer itself, and nothing is stored`,
+        same(below, lockedAnswer) && same(direct, lockedAnswer) && !storedBelow, `${JSON.stringify(below)} / ${JSON.stringify(direct)}`);
 
       // A config-only restore (what G-046 will send): an earlier version's theme and events saved back. Event ids are random
       // per run, so these answers stay out of the cross-writer comparison; the check compares within the writer.
@@ -898,7 +923,6 @@ async function main() {
     for (const server of servers) server.close();
     await sql.end();
   }
-  if (openLeaks.length) console.log(`verify-content-api: LK-20 is open, the shared write path stores a locked design field through the ${openLeaks.join(' and the ')} (reported, not a failure of this check; step B.6)`);
   console.log(failures ? `verify-content-api: ${failures} FAILED, ${passes} passed` : `verify-content-api: all ${passes} checks passed`);
   process.exit(failures ? 1 : 0);
 }

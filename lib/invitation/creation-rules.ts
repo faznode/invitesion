@@ -1,6 +1,6 @@
 import { isExcludedCategory } from '../catalog/discovery';
 import type { Tier } from '../pricing';
-import { contentDecision } from './content-rules';
+import { referenceAndThemeRefusal } from './content-rules';
 import type { DetailConfig } from './detail-config';
 import type { MediaReferenceIssue } from './media-ownership';
 import { resolveEventType, templateEventTypes } from './template-event-types';
@@ -20,8 +20,9 @@ import { storedThemeFields, type ThemeIssue } from './theme-entitlement';
  *    own defaults name. That pins `config.theme.templateId` (a catalog id) to `invitations.template_id` (a row id, the
  *    price anchor of checkout, publishing and settlement) at birth, which B-036's switch rule (D-054) relies on.
  * 2. Then the content rules of an editor save, applied to the whole config as if every section were sent to an empty
- *    invitation at version 0 (B-035's `contentDecision`): D-040's references (a new invitation owns no upload, so any
- *    invitation-scoped reference is refused) and the theme entitlement against the template's tier (B-041).
+ *    invitation at version 0 (B-035's `referenceAndThemeRefusal`): D-040's references (a new invitation owns no upload,
+ *    so any invitation-scoped reference is refused) and the theme entitlement against the template's tier (B-041). The
+ *    design lock of an editor save (step B.6) is not judged: a creation stores the template's design for the first time.
  */
 
 export const CORE_EVENT_TYPES = ['wedding', 'birthday', 'aqiqah', 'tasyakuran', 'khitanan', 'corporate'] as const;
@@ -113,20 +114,12 @@ export function creationDecision(input: CreationInput): CreationDecision {
   }
   if (issues.length) return { kind: 'creation', issues };
 
-  const content = contentDecision(
-    {
-      invitationId: 0,
-      eventType: input.eventType,
-      storedConfig: {},
-      config: input.config,
-      touchedSections: creationSections(input.config),
-      baseVersion: 0,
-      currentVersion: 0,
-    },
+  // A creation stores the template's design for the first time: there is no stored design to lock (step B.6).
+  const refusal = referenceAndThemeRefusal(
+    { invitationId: 0, eventType: input.eventType, storedConfig: {}, config: input.config, touchedSections: creationSections(input.config) },
     input.templateTier,
   );
-  if (content.kind === 'media' || content.kind === 'theme') return content;
-  return { kind: 'write' };
+  return refusal ?? { kind: 'write' };
 }
 
 /** Longest slug base a creation stores: room for a `-200` suffix inside `invitations.slug` (120). */

@@ -2,11 +2,13 @@ import 'server-only';
 
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { LOCAL_DISK_IN_PRODUCTION_SETTING, storageChoice } from './config';
 import type { StorageDriver } from './driver';
 import { LocalStorageDriver, EXT_MIME } from './local-driver';
 import { S3StorageDriver } from './s3-driver';
 
 export { EXT_MIME };
+export { StorageConfigError } from './config';
 export type { StorageDriver } from './driver';
 export { InvalidKeyError, assertSafeKey } from './driver';
 
@@ -69,45 +71,25 @@ let driver: StorageDriver | null = null;
 /**
  * Resolves the configured driver once per process.
  *
- * S3 is used when fully configured, local disk otherwise. Partial S3 config is
- * a hard error rather than a silent downgrade: quietly falling back to local
- * disk in production would "work" right up until the first redeploy wiped
- * every customer's photos.
+ * The decision is `storageChoice` (`./config`, step B.7): S3 when fully configured; a partial S3 configuration and a
+ * production process without object storage are refused with `StorageConfigError` instead of a silent downgrade.
+ * Quietly falling back to local disk in production would "work" right up until the first redeploy wiped every
+ * customer's photos. The server asks the same question once when it starts (`instrumentation.ts`), so a wrong
+ * configuration stops the start, not the first upload.
  */
 export function getStorage(): StorageDriver {
   if (driver) return driver;
 
-  const bucket = process.env.S3_BUCKET?.trim();
-  const region = process.env.S3_REGION?.trim();
-  const accessKeyId = process.env.S3_ACCESS_KEY_ID?.trim();
-  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY?.trim();
-  const configured = [bucket, region, accessKeyId, secretAccessKey].filter(Boolean).length;
-
-  if (configured > 0 && configured < 4) {
-    throw new Error(
-      '[storage] S3 is partially configured. S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID and ' +
-        'S3_SECRET_ACCESS_KEY are all required together. Refusing to fall back to local disk, ' +
-        'which would lose uploads on the next deploy.',
-    );
-  }
-
-  if (configured === 4) {
-    driver = new S3StorageDriver({
-      bucket: bucket!,
-      region: region!,
-      accessKeyId: accessKeyId!,
-      secretAccessKey: secretAccessKey!,
-      sessionToken: process.env.S3_SESSION_TOKEN?.trim() || undefined,
-      endpoint: process.env.S3_ENDPOINT?.trim() || undefined,
-      forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
-    });
+  const choice = storageChoice(process.env);
+  if (choice.driver === 's3') {
+    driver = new S3StorageDriver(choice.s3);
     return driver;
   }
 
-  if (process.env.NODE_ENV === 'production') {
+  if (choice.because === 'allowed-on-one-machine') {
     console.warn(
-      '[storage] Using local disk in production. Uploads will not survive a redeploy and are ' +
-        'invisible to other replicas. Configure S3_* to fix this.',
+      `[storage] Local disk in a production process, allowed by ${LOCAL_DISK_IN_PRODUCTION_SETTING}=1: ${UPLOAD_ROOT}. ` +
+        'Correct on one machine whose disk stays; uploads are invisible to any other instance.',
     );
   }
   if (!process.env.UPLOAD_ROOT) {

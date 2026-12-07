@@ -7,10 +7,12 @@ import { invitations, mediaAssets } from '@/lib/db/schema';
 import type { MediaAsset } from '@/lib/db/schema';
 import { saveInvitationContent } from './content';
 import { normalizeStoredConfig } from './content-read';
+import { DesignLockError } from './design-lock';
 import type { DetailConfig } from './detail-config';
 import { MediaReferenceError } from './media-ownership';
 import { ThemeEntitlementError } from './theme-entitlement';
 
+export { DesignLockError } from './design-lock';
 export { MediaReferenceError } from './media-ownership';
 export { ThemeEntitlementError } from './theme-entitlement';
 
@@ -72,6 +74,8 @@ export async function updateDetailConfig(
       return outcome.config;
     case 'notfound':
       throw new OwnershipError();
+    case 'design':
+      throw new DesignLockError(outcome.issues.map((issue) => issue.path));
     case 'media':
       throw new MediaReferenceError(outcome.issues);
     case 'theme':

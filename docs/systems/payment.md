@@ -165,6 +165,9 @@ yang sama (`lib/invitation/theme-entitlement.ts`, vektor `contracts/vectors/cont
   (`unknown-template`). Ganti tema hanya mengubah config (id katalog dan paletnya); `invitations.template_id` **tidak
   pernah ditulis**, jadi checkout, publish (`hasPaidOrder(id, template_id)`) dan settlement tetap memakai tema yang
   dibeli, dan undangan yang sudah dibayar tetap terbayar. Naik tier menunggu upgrade di U6.
+  Step B.3 (2026-12-07, English): a switch to a catalog theme of an excluded category is refused in every tier with its
+  own reason, `excluded-template`, before the tier is judged, so the answer never suggests an upgrade. The editor does
+  not offer such a theme; an invitation that already stores one keeps it (`docs/build/contracts.md` §9).
 - Yang diperiksa hanya field yang **berubah**. Menyimpan bagian lain dari config lama tidak pernah gagal, dan
   menghapus palet atau tema tidak butuh entitlement.
 

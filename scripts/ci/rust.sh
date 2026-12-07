@@ -204,8 +204,33 @@ workspaces_end_to_end() {
     OWNER_TOKEN_ISSUER=$OWNER_ISSUER OWNER_TOKEN_AUTHORIZED_PARTIES=$OWNER_PARTY REQUIRE_RUST=1 npx tsx scripts/verify-workspaces.ts
 }
 
+# A.10 (AR-26): the release $SERVICE/rust-toolchain.toml pins. rustup reads that file only from the directory a command
+# runs in, and this job runs cargo from the repository root, so the channel is named here for every cargo call below.
+# A machine that lacks the release installs it once; the step fails when the compiler in use is another one.
+RUSTUP_TOOLCHAIN=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$SERVICE/rust-toolchain.toml" 2> /dev/null || true)
+export RUSTUP_TOOLCHAIN
+pinned_toolchain() {
+  if [ -z "$RUSTUP_TOOLCHAIN" ]; then
+    echo "no channel in $SERVICE/rust-toolchain.toml" >&2
+    return 1
+  fi
+  if command -v rustup > /dev/null; then
+    local installed
+    installed=$(env -u RUSTUP_TOOLCHAIN rustup toolchain list) || return 1
+    if ! grep -q "^$RUSTUP_TOOLCHAIN-" <<< "$installed"; then
+      rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy --no-self-update || return 1
+    fi
+  fi
+  local compiler
+  compiler=$(rustc --version) || return 1
+  cargo --version
+  echo "$compiler"
+  # The compiler in use is the pinned release, not the machine's default.
+  [[ $compiler == "rustc $RUSTUP_TOOLCHAIN "* ]]
+}
+
 step "migrate (drizzle-kit)" pnpm db:migrate
-step "toolchain" cargo --version
+step "toolchain (pinned, A.10)" pinned_toolchain
 if [ -f "$SERVICE/Cargo.toml" ]; then
   step "fmt ($SERVICE)" cargo fmt --manifest-path "$SERVICE/Cargo.toml" --check
   # SQLX_OFFLINE: every query must build from the committed .sqlx metadata alone.

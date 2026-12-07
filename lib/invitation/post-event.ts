@@ -1,5 +1,6 @@
 import { isFlagOn } from '@/lib/flags';
 import { parseLimit, type Limit } from '@/lib/rate-limit-keys';
+import { activePeriodOver } from './active-period';
 import type { DetailConfig } from './detail-config';
 import { guestAudience, visibleEvents } from './event-eligibility';
 import { familyOf } from './families';
@@ -74,7 +75,7 @@ export function postEventState(
 /** Guest writes follow the RSVP's rule: never on a draft, an expired invitation or one past its expiry (read-only). */
 export function invitationWritable(invitation: { status: string; expiresAt?: Date | null }, now: number = Date.now()): boolean {
   if (invitation.status === 'DRAFT' || invitation.status === 'EXPIRED') return false;
-  return !(invitation.expiresAt && invitation.expiresAt.getTime() < now);
+  return !activePeriodOver(invitation.expiresAt, now);
 }
 
 /** A guest may share a photo: the memory open for them, the host's photo switch on, the invitation still writable. */

@@ -3,7 +3,8 @@
 //! rule (`theme-entitlement.ts`: B-041, with B-036's switch within the tier, D-054). Parity:
 //! `contracts/vectors/content-rules.json` (`tests/content_vectors.rs`).
 //!
-//! Order: a stale base is refused before the content is judged, then references, then the theme. The version is
+//! Order: a stale base is refused before the content is judged, then the design lock (step B.6, the port of
+//! `designLockIssues` in `design-lock.ts`), then references, then the theme. The version is
 //! `max(invitation_versions.version_no)` for the invitation, 0 without a row.
 
 use serde::{Deserialize, Serialize};
@@ -126,6 +127,16 @@ pub fn catalog_theme_tier(template_id: f64) -> Option<Tier> {
     TEMPLATES.iter().find(|(id, _)| f64::from(*id) == template_id).map(|(_, tier)| *tier)
 }
 
+/// Step B.3 (LK-03; ADR-O22): the catalog themes of excluded categories (`EXCLUDED_CATALOG_THEMES` in
+/// `theme-entitlement.ts`), in catalog order. No write switches to one. The vectors carry the TypeScript list, so a
+/// theme whose category becomes excluded or active fails this crate's suite until this list follows.
+pub const EXCLUDED_TEMPLATES: &[i32] = &[120, 121, 122, 123, 124, 146, 132, 133, 134, 147, 149];
+
+/// Whether a catalog id names a theme of an excluded category, compared as `catalog_theme_tier` compares ids.
+pub fn is_excluded_catalog_theme(template_id: f64) -> bool {
+    EXCLUDED_TEMPLATES.iter().any(|id| f64::from(*id) == template_id)
+}
+
 /// G-041: the section-order options every family contract declares (`family-manifest.ts`). The vectors carry the
 /// TypeScript list, so an option added there fails this crate's suite until it is added here.
 pub const SECTION_ORDERS: &[&str] = &["standard", "story-first", "photos-last"];
@@ -178,7 +189,7 @@ fn issue(path: &str, reason: &str) -> ProblemIssue {
 }
 
 /// B-036 (D-054): the catalog theme may be any the catalog knows within the entitled tier (a Premium theme needs a
-/// Premium entitlement); a palette must be registered, and a Premium one needs a Premium entitlement. G-041: a section
+/// Premium entitlement), except a theme of an excluded category (step B.3); a palette must be registered, and a Premium one needs a Premium entitlement. G-041: a section
 /// order and a font pairing must be contract options (free in every tier). Issues come in that order. The purchased
 /// theme (`invitations.template_id`) is not judged here: a switch never writes it.
 pub fn theme_change_issues(changed: &ThemeFields, tier: Tier) -> Vec<ProblemIssue> {
@@ -186,6 +197,8 @@ pub fn theme_change_issues(changed: &ThemeFields, tier: Tier) -> Vec<ProblemIssu
     if let Some(id) = changed.template_id {
         match catalog_theme_tier(id) {
             None => issues.push(issue("theme.templateId", "unknown-template")),
+            // Step B.3: excluded in every tier, so the answer never suggests an upgrade.
+            Some(_) if is_excluded_catalog_theme(id) => issues.push(issue("theme.templateId", "excluded-template")),
             Some(Tier::Premium) if tier != Tier::Premium => issues.push(issue("theme.templateId", "premium-template")),
             Some(_) => {}
         }
@@ -348,6 +361,140 @@ pub fn media_reference_issues(
     issues
 }
 
+/// Step B.6 (AR-11, LK-20): the config fields that carry a template's design, as (section, key), in the order a refusal
+/// names them (`LOCKED_DESIGN_PATHS` in `lib/invitation/design-lock.ts`). The vectors carry the TypeScript list, so a
+/// path added there fails this crate's suite until it is added here.
+pub const LOCKED_DESIGN_PATHS: &[(&str, &str)] = &[
+    ("theme", "familyId"),
+    ("theme", "sectionOrder"),
+    ("theme", "fontPairing"),
+    ("theme", "paletteId"),
+    ("settings", "fontFamily"),
+    ("gallery", "layout"),
+];
+
+/// The one reason a design refusal cites (`DESIGN_LOCK_REASON` in `design-lock.ts`).
+pub const DESIGN_LOCK_REASON: &str = "design-locked";
+
+/// The design families the content contract knows (`FAMILY_IDS` in `families.ts`), checked against the vectors.
+pub const DESIGN_FAMILIES: &[&str] = &["gapura", "kartu", "riang", "lontar"];
+
+/// Every catalog theme's own palette (`templates.ts`), in catalog order: what a switch to that theme may bring (B-036).
+/// The vectors carry the TypeScript catalog, so a theme added there fails this crate's suite until it is added here.
+pub const TEMPLATE_PALETTES: &[(i32, &str)] = &[
+    (101, "ivory"),
+    (102, "rose-gold"),
+    (103, "sage"),
+    (104, "midnight"),
+    (105, "terracotta"),
+    (106, "orchid"),
+    (107, "sand"),
+    (108, "gold-noir"),
+    (109, "blossom"),
+    (110, "emerald"),
+    (138, "mint"),
+    (139, "midnight"),
+    (140, "sand"),
+    (141, "terracotta"),
+    (142, "blossom"),
+    (111, "lavender"),
+    (112, "mocha"),
+    (143, "emerald"),
+    (144, "ocean"),
+    (113, "rose-gold"),
+    (114, "terracotta"),
+    (115, "confetti"),
+    (116, "lavender"),
+    (117, "midnight"),
+    (118, "ocean"),
+    (119, "blossom"),
+    (145, "sunshine"),
+    (120, "mint"),
+    (121, "ocean"),
+    (122, "sand"),
+    (123, "mocha"),
+    (124, "terracotta"),
+    (146, "dusk"),
+    (125, "ocean"),
+    (126, "blossom"),
+    (127, "dusk"),
+    (128, "slate"),
+    (129, "gold-noir"),
+    (130, "sunshine"),
+    (131, "slate"),
+    (132, "mint"),
+    (133, "emerald"),
+    (134, "midnight"),
+    (147, "mocha"),
+    (135, "slate"),
+    (136, "gold-noir"),
+    (137, "ocean"),
+    (148, "dusk"),
+    (149, "sand"),
+    (150, "mocha"),
+    (151, "midnight"),
+    (152, "terracotta"),
+    (153, "slate"),
+    (154, "ocean"),
+    (155, "midnight"),
+    (156, "sage"),
+    (157, "dusk"),
+    (158, "sage"),
+    (159, "slate"),
+    (160, "gold-noir"),
+    (161, "gold-noir"),
+    (162, "sunshine"),
+    (163, "midnight"),
+    (164, "terracotta"),
+];
+
+/// The palette a catalog theme brings, or none for an id the catalog does not know (compared by value, as JavaScript
+/// compares numbers).
+pub fn catalog_theme_palette(template_id: f64) -> Option<&'static str> {
+    TEMPLATE_PALETTES.iter().find(|(id, _)| f64::from(*id) == template_id).map(|(_, palette)| *palette)
+}
+
+/// A locked field as the content contract reads it: text, or unset. A value that is not text, an empty one and a design
+/// family the contract no longer knows all read as unset (`lockedValue` in `design-lock.ts`), so a save is never refused
+/// for a design value the host did not touch.
+fn locked_value<'a>(config: &'a Value, section: &str, key: &str) -> Option<&'a str> {
+    let value = config.get(section).filter(|value| value.is_object())?.get(key)?.as_str()?;
+    let unknown_family = section == "theme" && key == "familyId" && !DESIGN_FAMILIES.contains(&value);
+    if value.is_empty() || unknown_family { None } else { Some(value) }
+}
+
+/// Step B.6: the locked paths a write would change, judged on the two whole configs. The design a write stores must be
+/// the stored design, whatever sections the save sent, so setting, changing and clearing a locked field are all refused.
+/// The one exception: a switch to another catalog theme may bring that theme's own palette (B-036). The port of
+/// `designLockIssues` (`design-lock.ts`); issues come in the order of `LOCKED_DESIGN_PATHS`.
+pub fn design_lock_issues(stored: &Value, next: &Value) -> Vec<ProblemIssue> {
+    let template = |config: &Value| {
+        config
+            .get("theme")
+            .filter(|theme| theme.is_object())
+            .and_then(|theme| theme.get("templateId"))
+            .and_then(Value::as_f64)
+    };
+    let next_template = template(next);
+    let switching = next_template.is_some() && next_template != template(stored);
+    LOCKED_DESIGN_PATHS
+        .iter()
+        .filter(|(section, key)| {
+            let after = locked_value(next, section, key);
+            if after == locked_value(stored, section, key) {
+                return false;
+            }
+            let own_palette = *section == "theme"
+                && *key == "paletteId"
+                && switching
+                && after.is_some()
+                && after == next_template.and_then(catalog_theme_palette);
+            !own_palette
+        })
+        .map(|(section, key)| issue(&format!("{section}.{key}"), DESIGN_LOCK_REASON))
+        .collect()
+}
+
 /// One write as the decision sees it, under the lock. The purchased theme is not an input: the writer reads it only for
 /// the tier lookup (D-054).
 pub struct ContentWriteInput<'a> {
@@ -362,10 +509,16 @@ pub struct ContentWriteInput<'a> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ContentDecision {
-    Conflict { current_version: i32 },
+    Conflict {
+        current_version: i32,
+    },
+    /// Step B.6: a locked design path would change.
+    Design(Vec<ProblemIssue>),
     Media(Vec<ProblemIssue>),
     Theme(Vec<ProblemIssue>),
-    Write { next_version: i32 },
+    Write {
+        next_version: i32,
+    },
 }
 
 /// The theme fields a write changes; empty unless the save sent its theme.
@@ -381,19 +534,31 @@ pub fn content_needs_tier(input: &ContentWriteInput<'_>) -> bool {
     needs_tier_lookup(&theme_change_of(input))
 }
 
+/// D-040's references, then the theme entitlement: the checks a creation shares with a save (`creation.rs`). A creation
+/// has no stored design, so the design lock is not among them.
+pub fn reference_and_theme_refusal(input: &ContentWriteInput<'_>, tier: Tier) -> Option<ContentDecision> {
+    let media = media_reference_issues(input.config, input.invitation_id, input.event_type, input.touched_sections);
+    if !media.is_empty() {
+        return Some(ContentDecision::Media(media));
+    }
+    let theme = theme_change_issues(&theme_change_of(input), tier);
+    if !theme.is_empty() {
+        return Some(ContentDecision::Theme(theme));
+    }
+    None
+}
+
 pub fn content_decision(input: &ContentWriteInput<'_>, tier: Tier) -> ContentDecision {
     if input.base_version != input.current_version {
         return ContentDecision::Conflict { current_version: input.current_version };
     }
-    let media = media_reference_issues(input.config, input.invitation_id, input.event_type, input.touched_sections);
-    if !media.is_empty() {
-        return ContentDecision::Media(media);
+    // Step B.6: the design lock, on every save and every locked path, whatever sections the save sent.
+    let locked = design_lock_issues(input.stored_config, input.config);
+    if !locked.is_empty() {
+        return ContentDecision::Design(locked);
     }
-    let theme = theme_change_issues(&theme_change_of(input), tier);
-    if !theme.is_empty() {
-        return ContentDecision::Theme(theme);
-    }
-    ContentDecision::Write { next_version: input.current_version.saturating_add(1) }
+    reference_and_theme_refusal(input, tier)
+        .unwrap_or(ContentDecision::Write { next_version: input.current_version.saturating_add(1) })
 }
 
 #[cfg(test)]

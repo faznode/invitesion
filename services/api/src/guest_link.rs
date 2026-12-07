@@ -5,6 +5,7 @@
 use time::PrimitiveDateTime;
 
 use crate::app::AppState;
+use crate::payment::decision::active_period_over;
 use crate::problem::ApiError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,7 +25,7 @@ pub fn check_open(
     if status == "DRAFT" {
         return Err(ApiError::NotFound(codes.not_found));
     }
-    if status == "EXPIRED" || expires_at.is_some_and(|at| at < now) {
+    if status == "EXPIRED" || active_period_over(expires_at, now) {
         return Err(ApiError::Conflict(codes.closed, Some("expired".into())));
     }
     Ok(())

@@ -1,7 +1,8 @@
 //! B-035 endpoint: the editor's content write (`app/api/invitations/[id]/detail` through `lib/invitation/content.ts`) when
 //! Next.js sets `BACKEND_CONTENT=rust`; exactly one writer is live. Next.js prepares the whole config with the content
 //! contract (merge, strict schema, event ids) from the version it read; this writer locks the owner's invitation row,
-//! refuses a stale base, judges D-040's references and the theme (B-041, with B-036's switch within the tier), then
+//! refuses a stale base, a changed locked design path (step B.6), D-040's references and the theme (B-041, with B-036's
+//! switch within the tier), then
 //! writes the config, the live flag and the next version row in that transaction: the statements and order of
 //! `lib/invitation/content-next.ts`.
 
@@ -104,7 +105,7 @@ async fn theme_tier(
         (status = 403, description = "A token for no live customer (`owner.unknown_user`, `owner.role_not_allowed`)", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "Not this owner's invitation (`content.not_found`)", body = Problem, content_type = "application/problem+json"),
         (status = 409, description = "Another save stored a newer version (`content.version_conflict`, `currentVersion`); nothing was written", body = Problem, content_type = "application/problem+json"),
-        (status = 422, description = "A refused reference (`content.media_refused`) or theme (`content.theme_not_entitled`), with `issues`; or `idempotency.key_reused`", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "A changed locked design path (`content.design_locked`), a refused reference (`content.media_refused`) or theme (`content.theme_not_entitled`), with `issues`; or `idempotency.key_reused`", body = Problem, content_type = "application/problem+json"),
         (status = 503, description = "Owner tokens are not configured or the signing keys are unreachable", body = Problem, content_type = "application/problem+json"),
     )
 )]
@@ -184,6 +185,10 @@ pub async fn write_content(
     let next_version = match content_decision(&input, tier) {
         ContentDecision::Conflict { current_version } => {
             return Err(ApiError::StaleVersion("content.version_conflict", current_version));
+        }
+        // Step B.6: the engine's own design lock, so the lock holds when this writer is the only one (C4).
+        ContentDecision::Design(issues) => {
+            return Err(ApiError::Unprocessable("content.design_locked", Subject::Issues(issues)));
         }
         ContentDecision::Media(issues) => {
             return Err(ApiError::Unprocessable("content.media_refused", Subject::Issues(issues)));

@@ -306,7 +306,8 @@ async function main() {
       { name: 'a NUL character is refused', message: 'Halo\u0000dunia', expect: 'invalid', rows: 0 },
       { name: 'a draft is not public', invitation: { status: 'DRAFT' }, message: 'Halo', expect: 'closed', rows: 0 },
       { name: 'expired by status', invitation: { status: 'EXPIRED' }, message: 'Halo', expect: 'closed', rows: 0 },
-      { name: 'expired by date', invitation: { expiresAt: past }, message: 'Halo', expect: 'closed', rows: 0 },
+      // Step B.13 (contracts.md §11, acceptance case 2): one second past `expires_at`, refused through both writers.
+      { name: 'expired by date', invitation: { expiresAt: new Date(Date.now() - 1_000) }, message: 'Halo', expect: 'closed', rows: 0 },
       { name: 'an unknown link', target: (g) => ({ slug: g.slug, segment: `tidak-ada-${tag}` }), message: 'Halo', expect: 'closed', rows: 0 },
       { name: 'a tokened guest is refused by slug (B-011)', seed: { linkToken: 'placeholder' }, target: (g) => ({ slug: g.slug, segment: `tamu-${tag}` }), message: 'Halo', expect: 'closed', rows: 0 },
       { name: 'a token with - and _ writes', seed: { linkToken: 'placeholder' }, message: 'Lewat token', expect: 'saved', rows: 1 },

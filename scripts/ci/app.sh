@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # CI job "app" (B-020): typecheck, unit tests (twice: on the real clock and on a skewed one, A.11), the family manifests
-# (B-030) and the production build exactly as deployed (proxy.ts included).
+# (B-030), the production build exactly as deployed (proxy.ts included, and free of build warnings) and the refused
+# start of that build without object storage (B.7).
 #   CI=true bash scripts/ci/app.sh            # in a disposable workspace; locally: bash scripts/ci/local.sh app
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -19,5 +20,19 @@ step "unit tests on a skewed clock (A.11)" env NODE_OPTIONS="--require $PWD/scri
 step "family manifests (B-030, pnpm harness families)" pnpm harness families
 # G-062: every catalog template's manifest and its art files on disk, byte for byte.
 step "catalog manifests (G-062, pnpm harness catalog)" pnpm harness catalog
-step "production build (with proxy)" pnpm build
+# The compiler's warnings about the code fail the job ("Turbopack build encountered 1 warning"). The one step B.7 met
+# was a Node.js API reaching the Edge compile of the start hook. The runner's own notices are not judged: a fresh copy
+# always prints "No build cache found".
+build_without_warnings() {
+  pnpm build 2>&1 | tee "$CI_OUT/build.log"
+  local code=${PIPESTATUS[0]}
+  if [ "$code" != 0 ]; then return "$code"; fi
+  if grep -n -E 'build encountered [0-9]+ warning' "$CI_OUT/build.log"; then
+    echo "the production build compiled with warnings (printed above the summary): fix their cause" >&2
+    return 1
+  fi
+}
+step "production build (with proxy), free of warnings" build_without_warnings
+# B.7 (LK-14): that build, started as a production process without object storage, ends with code 1.
+step "refused start without object storage (B.7)" bash scripts/ci/refused-start.sh
 ci_finish

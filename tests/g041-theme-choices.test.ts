@@ -158,7 +158,7 @@ test('G-041: the strict schema stores the choice keys; a retired option id still
   assert.equal(render('review-riang-full', withTheme(config, { sectionOrder: 'old-order' })), render('review-riang-full', config));
 });
 
-test('G-041: the writers refuse a choice outside the contract only when the save changes it; choices never need the tier', () => {
+test('G-041 with step B.6: a changed choice is a locked design path for the writers, a stored one is kept; choices never need the tier', () => {
   const input = (stored: Record<string, unknown>, next: Record<string, unknown>): ContentWriteInput => ({
     invitationId: 7,
     eventType: 'wedding',
@@ -168,16 +168,18 @@ test('G-041: the writers refuse a choice outside the contract only when the save
     baseVersion: 2,
     currentVersion: 2,
   });
-  assert.deepEqual(contentDecision(input({}, { sectionOrder: 'story-first', fontPairing: 'sans' }), 'standard'), { kind: 'write', nextVersion: 3 });
+  // Step B.6: the choices are locked design paths, so a writer refuses a changed choice before it asks the contract.
+  const locked = (...paths: string[]) => ({ kind: 'design', issues: paths.map((path) => ({ path, reason: 'design-locked' })) });
+  assert.deepEqual(contentDecision(input({}, { sectionOrder: 'story-first', fontPairing: 'sans' }), 'standard'), locked('theme.sectionOrder', 'theme.fontPairing'));
   assert.equal(contentNeedsTier(input({}, { sectionOrder: 'story-first', fontPairing: 'sans' })), false);
-  assert.deepEqual(contentDecision(input({}, { sectionOrder: 'acak', fontPairing: 'Comic Sans' }), 'premium'), {
-    kind: 'theme',
-    issues: [
-      { path: 'theme.sectionOrder', reason: 'unknown-section-order' },
-      { path: 'theme.fontPairing', reason: 'unknown-font-pairing' },
-    ],
-  });
-  assert.deepEqual(contentDecision(input({ sectionOrder: 'lama' }, { sectionOrder: 'lama', paletteId: 'sand' }), 'standard'), { kind: 'write', nextVersion: 3 });
+  assert.deepEqual(contentDecision(input({}, { sectionOrder: 'random', fontPairing: 'Comic Sans' }), 'premium'), locked('theme.sectionOrder', 'theme.fontPairing'));
+  // The contract's own check of an option stays in the theme rule, which a creation reaches.
+  assert.deepEqual(themeChangeIssues({ sectionOrder: 'random', fontPairing: 'Comic Sans' }, 'premium'), [
+    { path: 'theme.sectionOrder', reason: 'unknown-section-order' },
+    { path: 'theme.fontPairing', reason: 'unknown-font-pairing' },
+  ]);
+  assert.deepEqual(contentDecision(input({ sectionOrder: 'old-order' }, { sectionOrder: 'old-order', paletteId: 'sand' }), 'standard'), locked('theme.paletteId'));
+  assert.deepEqual(contentDecision(input({ sectionOrder: 'old-order' }, { sectionOrder: 'old-order', headline: 'New headline' }), 'standard'), { kind: 'write', nextVersion: 3 });
   assert.equal(onlyChoiceIssues(themeChangeIssues({ sectionOrder: 'x' }, 'standard')), true);
   assert.equal(onlyChoiceIssues(themeChangeIssues({ sectionOrder: 'x', paletteId: 'neon' }, 'standard')), false);
   const vectors = JSON.parse(readFileSync('contracts/vectors/content-rules.json', 'utf8')) as { sectionOrders: string[]; fontPairings: string[] };

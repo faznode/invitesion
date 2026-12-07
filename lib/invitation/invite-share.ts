@@ -1,4 +1,5 @@
 import { isFlagOn } from '@/lib/flags';
+import { activePeriodOver } from './active-period';
 import type { DetailConfig } from './detail-config';
 import { familyOf } from './families';
 import { invitationShareTitle, previewImageModel, previewImageVersion } from './preview-image';
@@ -33,7 +34,7 @@ export function inviteShareAvailable(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
   if (!isFlagOn('GUEST_SHARE', env) || invitation.status !== 'PUBLISHED') return false;
-  if (invitation.expiresAt && invitation.expiresAt.getTime() < now) return false;
+  if (activePeriodOver(invitation.expiresAt, now)) return false;
   return Boolean(familyOf(config.theme?.familyId)) && config.settings?.guestShare !== false;
 }
 

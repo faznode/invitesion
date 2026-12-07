@@ -55,6 +55,26 @@ fn the_catalog_theme_tiers_are_the_typescript_ones() {
 }
 
 #[test]
+fn the_excluded_catalog_themes_are_the_typescript_ones() {
+    let expected: Vec<i64> = vectors()["excludedTemplates"]
+        .as_array()
+        .expect("excludedTemplates")
+        .iter()
+        .map(|id| id.as_i64().unwrap())
+        .collect();
+    let actual: Vec<i64> = rules::EXCLUDED_TEMPLATES.iter().map(|id| i64::from(*id)).collect();
+    assert_eq!(actual, expected);
+    assert!(!expected.is_empty(), "the catalog still holds themes of excluded categories");
+    for id in rules::EXCLUDED_TEMPLATES {
+        assert!(rules::catalog_theme_tier(f64::from(*id)).is_some(), "{id} is a catalog theme");
+        assert!(rules::is_excluded_catalog_theme(f64::from(*id)));
+    }
+    assert!(!rules::is_excluded_catalog_theme(103.0));
+    assert!(!rules::is_excluded_catalog_theme(5.0));
+    assert!(!rules::is_excluded_catalog_theme(f64::from(rules::EXCLUDED_TEMPLATES[0]) + 0.5));
+}
+
+#[test]
 fn the_layout_choices_are_the_typescript_ones() {
     let vectors = vectors();
     let list = |key: &str| -> Vec<String> {
@@ -62,6 +82,32 @@ fn the_layout_choices_are_the_typescript_ones() {
     };
     assert_eq!(rules::SECTION_ORDERS.iter().map(|id| id.to_string()).collect::<Vec<_>>(), list("sectionOrders"));
     assert_eq!(rules::FONT_PAIRINGS.iter().map(|id| id.to_string()).collect::<Vec<_>>(), list("fontPairings"));
+}
+
+/// Step B.6: the locked paths, the reason, the design families and each catalog theme's own palette.
+#[test]
+fn the_design_lock_lists_are_the_typescript_ones() {
+    let vectors = vectors();
+    let list = |key: &str| -> Vec<String> {
+        vectors[key].as_array().expect(key).iter().map(|value| value.as_str().unwrap().to_string()).collect()
+    };
+    let paths: Vec<String> =
+        rules::LOCKED_DESIGN_PATHS.iter().map(|(section, key)| format!("{section}.{key}")).collect();
+    assert_eq!(paths, list("lockedDesignPaths"));
+    assert_eq!(vectors["designLockReason"], rules::DESIGN_LOCK_REASON);
+    assert_eq!(rules::DESIGN_FAMILIES.iter().map(|id| id.to_string()).collect::<Vec<_>>(), list("designFamilies"));
+    let expected: Vec<(i64, String)> = vectors["templatePalettes"]
+        .as_array()
+        .expect("templatePalettes")
+        .iter()
+        .map(|pair| (pair[0].as_i64().unwrap(), pair[1].as_str().unwrap().to_string()))
+        .collect();
+    let actual: Vec<(i64, String)> =
+        rules::TEMPLATE_PALETTES.iter().map(|(id, palette)| (i64::from(*id), palette.to_string())).collect();
+    assert_eq!(actual, expected);
+    assert_eq!(rules::catalog_theme_palette(103.0), Some("sage"));
+    assert_eq!(rules::catalog_theme_palette(103.5), None);
+    assert_eq!(rules::catalog_theme_palette(5.0), None);
 }
 
 #[test]
@@ -88,6 +134,7 @@ fn decision_json(decision: ContentDecision) -> Value {
         ContentDecision::Conflict { current_version } => {
             json!({ "kind": "conflict", "currentVersion": current_version })
         }
+        ContentDecision::Design(issues) => json!({ "kind": "design", "issues": issues }),
         ContentDecision::Media(issues) => json!({ "kind": "media", "issues": issues }),
         ContentDecision::Theme(issues) => json!({ "kind": "theme", "issues": issues }),
         ContentDecision::Write { next_version } => json!({ "kind": "write", "nextVersion": next_version }),

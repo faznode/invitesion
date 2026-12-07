@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { isExcludedCategory } from '../lib/catalog/discovery';
 import { palette, paletteIds } from '../lib/invitation/palettes';
 import { invitationTemplates } from '../lib/invitation/templates';
 import {
@@ -74,10 +75,17 @@ test('clearing the palette or the theme id needs no entitlement', () => {
   assert.deepEqual(changedThemeFields({ templateId: freeTheme.id, paletteId: 'sage' }, undefined), {});
 });
 
-test('B-036: templateId may name any catalog theme within the entitled tier', () => {
+test('B-036: templateId may name any catalog theme of an active category within the entitled tier', () => {
   for (const template of invitationTemplates) {
     const paid = template.tier !== 'free';
     assert.equal(needsTierLookup({ templateId: template.id }), paid, `${template.id}: lookup`);
+    // Step B.3: a theme of an excluded category is refused in every tier (`tests/b3-theme-switch-active.test.ts`).
+    if (isExcludedCategory(template.category)) {
+      for (const tier of [standard, premium]) {
+        assert.deepEqual(themeChangeIssues({ templateId: template.id }, tier), [{ path: 'theme.templateId', reason: 'excluded-template' }], `${template.id}: ${tier}`);
+      }
+      continue;
+    }
     assert.deepEqual(themeChangeIssues({ templateId: template.id }, premium), [], `${template.id}: Premium entitlement`);
     assert.deepEqual(
       themeChangeIssues({ templateId: template.id }, standard),

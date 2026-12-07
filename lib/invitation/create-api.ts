@@ -3,7 +3,7 @@ import 'server-only';
 import { ApiProblem, apiConfigFromEnv, apiPost, type ApiProblemIssue } from '@/lib/api/client';
 import type { CreationIssue, DraftCreateOutcome, DraftCreateRequest } from './creation-rules';
 import type { MediaReferenceIssue } from './media-ownership';
-import type { ThemeIssue } from './theme-entitlement';
+import { THEME_ISSUE_PATHS, THEME_ISSUE_REASONS, type ThemeIssue } from './theme-entitlement';
 
 /**
  * B-037 (D-055): the Rust writer's side of draft creation (`BACKEND_CONTENT=rust`; `next` stays the default). Exactly one
@@ -21,8 +21,10 @@ const isAmbiguous = (error: ApiProblem) => error.status === 0 || error.status >=
 const CREATION_PATHS: ReadonlySet<string> = new Set<CreationIssue['path']>(['eventType', 'theme.templateId', 'templateCategory']);
 const CREATION_REASONS: ReadonlySet<string> = new Set<CreationIssue['reason']>(['event-type', 'template-mismatch', 'category-excluded']);
 const MEDIA_REASONS: ReadonlySet<string> = new Set<MediaReferenceIssue['reason']>(['protected-outside-child-photo', 'not-this-invitation']);
-const THEME_PATHS: ReadonlySet<string> = new Set<ThemeIssue['path']>(['theme.templateId', 'theme.paletteId']);
-const THEME_REASONS: ReadonlySet<string> = new Set<ThemeIssue['reason']>(['unknown-template', 'premium-template', 'unknown-palette', 'premium-palette']);
+// The shared lists, as in `content-api.ts`: a theme rule added to `theme-entitlement.ts` reaches a creation's answer
+// through the Rust writer too, instead of being dropped here by a list that predates it (step B.3).
+const THEME_PATHS: ReadonlySet<string> = new Set<string>(THEME_ISSUE_PATHS);
+const THEME_REASONS: ReadonlySet<string> = new Set<string>(THEME_ISSUE_REASONS);
 
 const creationIssues = (issues: ApiProblemIssue[] = []): CreationIssue[] =>
   issues

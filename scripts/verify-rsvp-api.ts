@@ -325,7 +325,8 @@ async function main() {
       { name: 'RSVP_QUESTIONS off leaves stored answers', config: QUESTIONS, seed: { rsvpAnswers: { diet: 'Biasa' } }, form: { status: 'CONFIRMED' }, flags: { FLAG_RSVP_QUESTIONS: 'off' } },
       { name: 'past the deadline', config: { rsvp: { deadline: past } }, form: { status: 'CONFIRMED' } },
       { name: 'RSVP switched off', config: { rsvp: { enabled: false } }, form: { status: 'CONFIRMED' } },
-      { name: 'expired by date', invitation: { expiresAt: new Date(Date.now() - 3_600_000) }, form: { status: 'CONFIRMED' } },
+      // Step B.13 (contracts.md §11, acceptance case 2): one second past `expires_at`, refused through both writers.
+      { name: 'expired by date', invitation: { expiresAt: new Date(Date.now() - 1_000) }, form: { status: 'CONFIRMED' } },
       { name: 'expired by status', invitation: { status: 'EXPIRED' }, form: { status: 'CONFIRMED' } },
       { name: 'a draft', invitation: { status: 'DRAFT' }, form: { status: 'CONFIRMED' } },
       { name: 'malformed stored sections', config: { rsvp: [], events: 'nope', registrationForm: { enabled: true, customQuestions: 'x' } }, seed: { rsvpEventAnswers: 'text', invitedEventIds: { a: 1 } }, form: { status: 'CONFIRMED', guestCount: '2' } },

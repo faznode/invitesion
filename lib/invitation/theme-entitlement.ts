@@ -15,9 +15,13 @@
  *   Premium entitlement; an id the catalog does not know is refused. A switch changes the config only: it never writes
  *   `invitations.template_id`, so checkout, publishing and settlement keep pricing the purchased theme, and the
  *   entitlement cannot change through a switch (D-054). A higher tier waits for U6's upgrade.
+ * - Step B.3 (LK-03; ADR-O22): a switch to a catalog theme of an excluded category is refused in every tier
+ *   (`excluded-template`). The editor does not offer one (`theme-switch.ts`); this is the same rule for a request that
+ *   does not come from the editor. An invitation that already stores such a theme keeps it: only a change is judged.
  * - G-041: `sectionOrder` and `fontPairing` must be options the family contract declares (`family-manifest.ts`). They
  *   are free in every tier, so they never need the tier lookup.
  */
+import { isExcludedCategory } from '../catalog/discovery';
 import type { Tier } from '../pricing';
 import { FONT_PAIRINGS, SECTION_ORDER_OPTIONS } from './family-manifest';
 import { paletteIds } from './palettes';
@@ -53,6 +57,20 @@ export function catalogThemeTier(templateId: number): Tier | null {
   return CATALOG_TIER_BY_ID.get(templateId) ?? null;
 }
 
+/**
+ * Step B.3 (LK-03; ADR-O22): the catalog themes of excluded categories, in catalog order. No write switches to one.
+ * The Rust writer carries the same list, checked by `contracts/vectors/content-rules.json`.
+ */
+export const EXCLUDED_CATALOG_THEMES: readonly number[] = invitationTemplates
+  .filter((template) => isExcludedCategory(template.category))
+  .map((template) => template.id);
+const EXCLUDED_THEME_IDS = new Set<number>(EXCLUDED_CATALOG_THEMES);
+
+/** Whether a catalog id names a theme of an excluded category. */
+export function isExcludedCatalogTheme(templateId: number): boolean {
+  return EXCLUDED_THEME_IDS.has(templateId);
+}
+
 export type ThemeFields = { templateId?: number; paletteId?: string; sectionOrder?: string; fontPairing?: string };
 
 /** The theme fields of a stored config, read leniently: stored JSON may predate today's schema. */
@@ -86,6 +104,7 @@ export function changedThemeFields(stored: ThemeFields, next: ThemeFields | unde
 export const THEME_ISSUE_PATHS = ['theme.templateId', 'theme.paletteId', 'theme.sectionOrder', 'theme.fontPairing'] as const;
 export const THEME_ISSUE_REASONS = [
   'unknown-template',
+  'excluded-template',
   'premium-template',
   'unknown-palette',
   'premium-palette',
@@ -106,13 +125,15 @@ export function needsTierLookup(changed: ThemeFields): boolean {
 
 /**
  * The refusals for the changed fields under the invitation's entitled tier ('premium' when its purchased theme is
- * Premium or a PAID order bought a Premium tier for it). The theme's issue comes first.
+ * Premium or a PAID order bought a Premium tier for it). The theme's issue comes first. A theme of an excluded category
+ * is refused as excluded whatever its tier: no entitlement reaches it, so the answer never suggests an upgrade.
  */
 export function themeChangeIssues(changed: ThemeFields, tier: Tier): ThemeIssue[] {
   const issues: ThemeIssue[] = [];
   if (changed.templateId !== undefined) {
     const needed = catalogThemeTier(changed.templateId);
     if (needed === null) issues.push({ path: 'theme.templateId', reason: 'unknown-template' });
+    else if (isExcludedCatalogTheme(changed.templateId)) issues.push({ path: 'theme.templateId', reason: 'excluded-template' });
     else if (needed === 'premium' && tier !== 'premium') issues.push({ path: 'theme.templateId', reason: 'premium-template' });
   }
   if (changed.paletteId !== undefined) {

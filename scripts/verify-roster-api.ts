@@ -481,6 +481,28 @@ async function main() {
         `${JSON.stringify(result.notices)} ${JSON.stringify(result.state)}`);
     }
 
+    // ── 5b. Step B.13 (contracts.md §11, acceptance case 2): one second past `expires_at` the link is closed through both
+    //        writers and nothing is stored. Both ask the one rule: `registrationOpen` and the engine's `active_period_over`. ──
+    {
+      const pair = await pairOf('registration-expired');
+      session.headers = new Headers();
+      const result = await parity('registration past the active period', pair, async (inv, backend) => {
+        const notices = [await act(backend, () => registration.registrationLinkAction(form({ invitationId: inv.id, action: 'open' })))];
+        const token = await linkToken(inv.id);
+        const submit = (name: string) => act(backend, () => publicForm.submitRegistration(form({ token, key: randomUUID(), name })));
+        notices.push(await submit('Yoga'));
+        await sql`update invitations set expires_at = (now() at time zone 'utc') - interval '1 second' where id = ${inv.id}`;
+        notices.push(await submit('Zahra'));
+        return notices;
+      }, { FLAG_SELF_REGISTRATION: 'on' });
+      const host = '/dashboard/invitations/<id>/guests';
+      const form_ = '/daftar/<token>';
+      check('B.13: one second past expires_at a registration is refused through both writers and nothing is stored',
+        result.agree && same(result.notices, [`${host}?registration=open`, `${form_}?daftar=ok`, `${form_}?daftar=closed`])
+          && same(result.state.queue.map((q) => q.name), ['Yoga']),
+        `${JSON.stringify(result.notices)} ${JSON.stringify(result.state.queue)}`);
+    }
+
     // ── 6. The registration limits count across a flip of BACKEND_ROSTER (one shared table, one bucket name) ──
     {
       await freshWindow(90);

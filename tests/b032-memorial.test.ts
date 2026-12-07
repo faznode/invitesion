@@ -10,6 +10,7 @@ import { test } from 'node:test';
 // First: the harness installs the `server-only` and POSTGRES_URL stand-ins the renderer needs at import time.
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 import { buildGuestView } from '../components/invitation/guest-view';
+import { isDiscoverableTemplate } from '../lib/catalog/discovery';
 import { ceremonyProfileOf } from '../lib/invitation/ceremony-profile';
 import { detailConfigSchema, type DetailConfig } from '../lib/invitation/detail-config';
 import { defaultFamilyFor } from '../lib/invitation/families';
@@ -129,10 +130,17 @@ test('B-032: the wizard asks for the one remembered and checks that name', () =>
 });
 
 test('B-032: a memorial is offered memorial themes only; celebrations keep their whole list', () => {
-  const memorialIds = memorialTemplates.map((template) => template.id).sort();
-  assert.deepEqual(themeSwitchOptions('tasyakuran', undefined, 'memorial').map((option) => option.id).sort(), memorialIds);
-  const everyTasyakuran = invitationTemplates.filter((template) => templateEventTypes[template.category] === 'tasyakuran');
-  assert.equal(themeSwitchOptions('tasyakuran').length, everyTasyakuran.length, 'without an occasion the list is unchanged');
+  // Step B.3: tahlilan is an excluded category (ADR-O22). A stored memorial keeps its own theme and is offered no other
+  // excluded one; it is still never offered a celebration's theme.
+  assert.ok(memorialTemplates.length > 0 && memorialTemplates.every((template) => !isDiscoverableTemplate(template)));
+  for (const own of memorialTemplates) {
+    const offered = themeSwitchOptions('tasyakuran', own.id, 'memorial');
+    assert.equal(offered[0].id, own.id, 'a memorial keeps its own theme');
+    assert.ok(offered.every((option) => memorialTemplates.some((template) => template.id === option.id)), 'and is offered no celebration');
+  }
+  assert.deepEqual(themeSwitchOptions('tasyakuran', undefined, 'memorial'), [], 'no memorial theme is offered to start from');
+  const activeTasyakuran = invitationTemplates.filter((template) => templateEventTypes[template.category] === 'tasyakuran' && isDiscoverableTemplate(template));
+  assert.equal(themeSwitchOptions('tasyakuran').length, activeTasyakuran.length, 'without an occasion the list is every active theme of the form');
   const celebration = invitationTemplates.find((template) => template.category === 'syukuran')!;
   assert.equal(themeSwitchOptions('tasyakuran', celebration.id, 'memorial')[0].id, celebration.id, 'the theme in use stays offered');
   assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /themeSwitchOptions\(invitation\.eventType, [^\n]*occasionOf\(config\)\)/);

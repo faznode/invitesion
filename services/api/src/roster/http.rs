@@ -28,6 +28,7 @@ use crate::idempotency::{self, replay};
 use crate::identity::{Owner, resolve_owner};
 use crate::limits;
 use crate::members::{self, Capability};
+use crate::payment::decision::active_period_over;
 use crate::problem::{ApiError, Problem, Subject};
 use crate::rsvp::content::{is_event_id, read_rsvp_config};
 use crate::views::utc_now;
@@ -1143,7 +1144,7 @@ pub async fn register(
             ApiError::NotFound(LINK_NOT_FOUND)
         });
     }
-    if link.expires_at.is_some_and(|at| at < now) {
+    if active_period_over(link.expires_at, now) {
         return Err(ApiError::Conflict("registration.closed", Some("expired".into())));
     }
     let invitation_id = link.invitation_id;

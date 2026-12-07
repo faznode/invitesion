@@ -123,6 +123,25 @@ pub fn add_months(from: PrimitiveDateTime, months: i32) -> PrimitiveDateTime {
     PrimitiveDateTime::new(Date::from_calendar_date(year, month, day).expect("a clamped day exists"), from.time())
 }
 
+/// Step B.13 (`docs/build/contracts.md` §11): the period a publication at `now` gives an invitation: the stored dates
+/// where it has them (written once, never extended), otherwise `now` and twelve calendar months after it.
+/// `activePeriodFor` in `lib/invitation/active-period.ts`; parity: `contracts/vectors/active-period.json`.
+pub fn active_period_for(
+    published_at: Option<PrimitiveDateTime>,
+    expires_at: Option<PrimitiveDateTime>,
+    now: PrimitiveDateTime,
+) -> (PrimitiveDateTime, PrimitiveDateTime) {
+    let published_at = published_at.unwrap_or(now);
+    (published_at, expires_at.unwrap_or_else(|| add_months(published_at, ACTIVE_PERIOD_MONTHS)))
+}
+
+/// Step B.13: whether the active period is over at `now`: strictly after `expires_at`. At the instant of `expires_at`
+/// the invitation is still active; an invitation without it was never published. Every guest write asks this
+/// (`guest_link.rs`, `roster/http.rs`). `activePeriodOver` in `active-period.ts`.
+pub fn active_period_over(expires_at: Option<PrimitiveDateTime>, now: PrimitiveDateTime) -> bool {
+    expires_at.is_some_and(|at| at < now)
+}
+
 /// The order's amount and currency as money: a stored currency we no longer support reads as IDR, as the Next.js writer
 /// always has (`orderMoney`).
 pub fn order_currency(currency: &str) -> &str {
@@ -147,8 +166,8 @@ pub fn decide_activation(
     {
         return Activation::ThemeMismatch;
     }
-    let published_at = invitation.published_at.unwrap_or(paid_at);
-    let expires_at = invitation.expires_at.unwrap_or_else(|| add_months(published_at, ACTIVE_PERIOD_MONTHS));
+    // Step B.13: written once. A second paid order for an invitation that was published before keeps both dates.
+    let (published_at, expires_at) = active_period_for(invitation.published_at, invitation.expires_at, paid_at);
     Activation::Activated { published_at, expires_at }
 }
 

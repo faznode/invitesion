@@ -10,7 +10,7 @@ import * as next from './content-next';
 import { normalizeStoredConfig, prepareConfigWrite, prepareRestoreWrite } from './content-read';
 import type { Tier } from '@/lib/pricing';
 import type { ContentWriteOutcome, ContentWriteRequest } from './content-rules';
-import { keepStoredDesign } from './design-lock';
+import { designLockIssues, keepStoredDesign } from './design-lock';
 import { detailConfigSchema, type DetailConfig } from './detail-config';
 
 /**
@@ -97,6 +97,10 @@ export async function saveInvitationContent(
   // S18-Q4 / D-035 (a stored condition naming a deleted question cannot block saving another section; a save of the form
   // itself is checked strictly) and D-036 (events keep their ids; new ones get fresh ids): `prepareConfigWrite`.
   const validated: DetailConfig = prepareConfigWrite(state.config, input.patch);
+  // Step B.6 (AR-11): the design lock for every caller, before a writer is chosen. The selected writer judges the same
+  // rule again under the row lock, on the config stored then.
+  const locked = designLockIssues(state.config, validated);
+  if (locked.length) return { kind: 'design', issues: locked };
   return writeContent(caller, { invitationId: input.invitationId, baseVersion: state.version, config: validated, touchedSections: Object.keys(input.patch) }, env);
 }
 

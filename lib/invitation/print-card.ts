@@ -1,4 +1,5 @@
 import { isFlagOn } from '@/lib/flags';
+import { activePeriodOver } from './active-period';
 import type { DetailConfig } from './detail-config';
 import { BUNDLED_FONT_TEXT } from './preview-image';
 
@@ -29,7 +30,7 @@ export function cardExportState(
   env: Record<string, string | undefined> = process.env,
 ): CardExportState {
   if (invitation.status === 'DRAFT') return 'draft';
-  if (invitation.status === 'EXPIRED' || (invitation.expiresAt && invitation.expiresAt.getTime() < now)) return 'expired';
+  if (invitation.status === 'EXPIRED' || activePeriodOver(invitation.expiresAt, now)) return 'expired';
   if (!isFlagOn('CARD_EXPORT', env) || invitation.status !== 'PUBLISHED' || config.settings?.cardExport !== true) return 'off';
   return 'available';
 }
