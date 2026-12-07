@@ -11,7 +11,7 @@ import { signServiceRequest } from '../lib/api/signature';
 
 const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
-process.env.POSTGRES_URL ??= 'postgres://nobody@127.0.0.1:9/none';
+process.env.POSTGRES_URL = 'postgres://nobody@127.0.0.1:9/none';
 const writer = () => require('../lib/invitation/content-api') as typeof import('../lib/invitation/content-api');
 
 const SECRET = 'content-writer-test-secret-0123456789abcdef';

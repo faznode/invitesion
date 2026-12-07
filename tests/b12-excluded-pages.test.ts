@@ -86,7 +86,7 @@ test('an event type of an excluded category builds no page: absent from the regi
   }
   for (const other of ['weddings', 'enterprise', 'no-such-type', '', 'constructor', '__proto__']) assert.equal(isExcludedEventType(other), false, JSON.stringify(other));
   assert.equal(built.size, eventTypeTitleSlugs.length - 4, 'exactly the four leave');
-  assert.equal(built.size, 46);
+  assert.equal(built.size, 40); // 46 until step B.1 turned six titles that were other names for an occasion into aliases
 
   // No flag brings one back: the registry is built from the same rule under every environment.
   for (const env of [{}, { FLAG_CREATION_WIZARD: 'on', FLAG_GUEST_PASS: 'on' }, { FLAG_CREATION_WIZARD: 'off' }]) {

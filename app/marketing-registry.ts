@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { isExcludedCategory } from '@/lib/catalog/discovery';
 import type { TemplateCategory } from '@/lib/invitation/templates';
 import { claimStatus, type CapabilityId, type ClaimStatus } from '@/lib/marketing/capabilities';
+import { OCCASIONS } from '@/lib/occasions/registry';
 
 export type MarketingCategory = 'event-types' | 'features' | 'resources';
 /** What a page is about: something shipped, something planned, or something Invitesion does not do. */
@@ -542,23 +543,18 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
 
 const eventTypesTitles = [
   'Client & VIP events',
-  'Customer appreciation',
   'Employee appreciation',
-  'Brand activations',
   'Product launches',
   'Conferences',
-  'Summits & forums',
   'Tradeshows & expos',
   'Sales kickoffs',
   'Workshops & classes',
-  'Field marketing',
   'Networking events',
   'Internal meetings & trainings',
   'Team building & offsites',
   'Investor & shareholder',
   'Holiday parties',
   'Galas & benefit dinners',
-  'Donor stewardship',
   'Shows & performances',
   'Community events',
   'Enterprise',
@@ -581,7 +577,6 @@ const eventTypesTitles = [
   'Wedding anniversaries',
   'Bridal showers',
   'Birthdays',
-  'Anniversary parties',
   'Reunions',
   'Graduations',
   'Aqiqah & Khitanan',
@@ -673,40 +668,20 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
 }
 
 /**
- * The template category an event-type title describes, where there is one, by the address its title generates. The
- * category rule is the shared one in `lib/catalog/discovery.ts` (ADR-O22): a category is active or excluded. The four
- * entries of the excluded categories stay in this table so that the rule, the leak sweep and the tests can name the
- * addresses that must not exist; no page is built for them (step B.12).
+ * The template category an event-type title describes, where there is one, by the address its title generates. Since
+ * step B.1 the table is computed from the occasion registry (`lib/occasions/registry.ts`): each occasion names its one
+ * address, so no category has two and no active category has none (AR-49). The category rule is the shared one in
+ * `lib/catalog/discovery.ts` (ADR-O22): a category is active or excluded. The four addresses of the excluded
+ * categories stay in this table so that the rule, the leak sweep and the tests can name the addresses that must not
+ * exist; no page is built for them (step B.12).
+ *
+ * A title that was only another name for an occasion has left the list of titles above: it is an alias in the registry
+ * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or
+ * `holiday-parties` (step B.2).
  */
-export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = {
-  'client-and-vip-events': 'client-vip',
-  'employee-appreciation': 'employee-appreciation',
-  'product-launches': 'product-launch',
-  conferences: 'conference',
-  'tradeshows-and-expos': 'tradeshow',
-  'sales-kickoffs': 'sales-kickoff',
-  'workshops-and-classes': 'workshop',
-  'networking-events': 'networking',
-  'team-building-and-offsites': 'team-building',
-  'investor-and-shareholder': 'investor-meeting',
-  'galas-and-benefit-dinners': 'gala',
-  'shows-and-performances': 'shows',
-  'community-events': 'community-event',
-  weddings: 'wedding',
-  'wedding-anniversaries': 'anniversary',
-  'bridal-showers': 'bridal-shower',
-  birthdays: 'birthday',
-  'anniversary-parties': 'anniversary',
-  reunions: 'reunion',
-  graduations: 'graduation',
-  'aqiqah-and-khitanan': 'aqiqah-khitanan',
-  syukuran: 'syukuran',
-  'baby-showers': 'baby-shower',
-  'gender-reveals': 'gender-reveal',
-  'holiday-gatherings': 'holiday-gathering',
-  'retirement-parties': 'retirement',
-  'celebrations-of-life': 'tahlilan',
-};
+export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = Object.fromEntries(
+  OCCASIONS.map((occasion) => [occasion.pages.eventType, occasion.id]),
+);
 
 /** True for the address of an event-type title whose category is excluded: such a title has no page (B.12). */
 export function isExcludedEventType(slug: string): boolean {

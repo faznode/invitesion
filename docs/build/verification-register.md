@@ -267,6 +267,47 @@ A script, a test and documents; no product code. `pnpm typecheck` and `pnpm test
 
 **What this record proves and does not.** A planned-word in one cell no longer excuses a path in another. The check still proves existence only: not that a cited path is the right one, nor that a sentence about it is true. Job `app` was not run on this tree: it differs from `ef378a1` in documents, in the check script, which no job calls, and in the one test file, which `pnpm test` ran.
 
+### Sixteenth session, third turn: step B.1 on tree `a716498` (commit `6d00387`)
+The step was built twice. Its first implementation (commit `993ff05`, tree `ef40ca4`) went with the machine at 17:23 UTC, three minutes into job `app`; nothing that machine ran is relied on here. In the third turn the registry file was already back (commit `b36161b`) and the other eight files were replayed from the session's transcript, byte for byte (step A.12, below). Every check of this table ran on the machine that replaced the lost one, the jobs from one `git archive` export of `6d00387` (tree `a7164987fdf79ee63becb0b1b639f4b214b36204`), one after the other, in a copy without `invitation-research/`. Unlike the earlier records, the preview kept running beside the jobs: it had restarted itself on the change to `next.config.ts` and held about 0.9 GB.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Red first (second turn, on the lost machine: HISTORICAL, known from the transcript only): the step's test with the registry written and the four lists still kept by hand | 3 green (the registry equals the lists as they stood, value for value and in order); the others red, on AR-49's two defects, on an alias still built as a page and on lists not yet computed | the session's transcript |
+| `tests/b1-occasion-registry.test.ts` on the tree | **7 of 7**: the computed lists equal the lists as they stood, pinned as literals; each list is the registry read one way; the registry's rules (two states, a group exactly when active, gapless positions, a known form, the file imports nothing); the page table (27 addresses, none shared, `corporate` and `anniversary` named once each, a page exactly for an active occasion, 44 titles, 40 pages); aliases (one occasion each, never an id, an address or a title, none on an excluded occasion); the 17 redirects; the four files keep no list of their own | `b1-step-tests.log`; part of the 1021 |
+| The pins that moved with the page table | `tests/b12-excluded-pages.test.ts` (40 pages built) and `tests/b022-claims.test.ts` (44 titles, 40 pages): with the step's file, 21 of 21 | same |
+| `pnpm typecheck`; `scripts/api/creation-vectors.ts --check` | exit 0; "creation vectors current": the category-to-form pairs the two writers share did not move | `b1-typecheck.log` |
+| **Job `app`** | **PASS in 213 s**, 7 of 7 steps: typecheck (25 s) · unit tests **1021 of 1021** (73 s) · unit tests on a skewed clock **1021 of 1021** (61 s) · family manifests · catalog manifests · production build with proxy, free of warnings (51 s, **99 static pages**: the 105 of tree `ef378a1` less the six synonym pages that are aliases now) · refused start without object storage (B.7) | `s16-b1-ci-app.log` |
+| **Job `database`** | **PASS in 24 s**, 15 of 15 steps | `s16-b1-ci-database.log` |
+| **Job `rust`, unfiltered, cold** | **PASS in 566 s**, 22 of 22 steps: migrate · toolchain (pinned, A.10: `rustc 1.100.1`) (10 s) · fmt · clippy (84 s) · test (310 s, two minutes of it beside a unit-suite run; the engine's suite **153 of 153** in 31 test binaries) · contract (65 s) · api binary · the end-to-end steps through both writers: rsvp 41 of 41 · wishes 44 of 44 · roster 19 of 19 · guest passes 24 of 24 · content 110 of 110 · **creation 56 of 56** (the step that reads the category-to-form pairs) · host replay isolation 29 of 29 · retention 66 of 66 · views, team access, workspaces, payment, receipts and coupons: all checks · jobs binary. The job ended 34 s before the sandbox's ten-minute limit on a background command: on a cold toolchain, run nothing beside it | `s16-b1-ci-rust.log` |
+| Served by the preview (`next dev` on the same files) | `/event-types/anniversary-parties` answers **308** to `/event-types/wedding-anniversaries`; `customer-appreciation` 308 to `client-and-vip-events`; `webinar` and `summits-and-forums` 308 to `conferences`; `donor-stewardship` 308 to `community-events` | `b1-served-redirects.log` |
+
+**What this record proves and does not.** At FIXTURE level, on the one tree `a716498`: every category list a reader uses is computed from the registry and equals the list as it stood; each active occasion has exactly one page under `/event-types`, so the two defects of AR-49 are gone; an alias address answers a permanent redirect to its occasion's page. Not proven here: that a deployment's edge serves the 17 redirects as the dev server and the build do (no deployment exists); what retiring six pages does to search results; `holiday-parties` (step B.2) and the 16 audience pages (step E.6), which the step leaves as they were. The red-first run and the first implementation's results are known from the transcript only.
+
+### Sixteenth session, third turn: step A.12 on tree `bf764b1` (commit `e297d6d`)
+A script and a test; no product code.
+
+| Check | Result | Evidence |
+|---|---|---|
+| `tests/a12-transcript-replay.test.ts` | **4 of 4**: a message saved in parts is restored, and its Write and Edit calls rebuild the file byte for byte (a replacement text is taken literally); calls are selected by position, and `check` writes nothing; one call that cannot be applied (the old text absent, the old text twice, the file missing, a path outside the repository, the repository itself) refuses the whole replay, and nothing is written; without arguments it prints its usage | `a12-test.log` |
+| The real case: the script on the saved messages of the second turn, into a copy of the commit before B.1's derivations (`b36161b`) | 24 calls applied, 8 files written, **each identical to its file in commit `6d00387`** (`cmp`) | this turn's output |
+| `pnpm typecheck` with the new test file | exit 0 | `a12-typecheck.log` |
+
+**What this record proves and does not.** The script reproduces recorded edits exactly and refuses a replay that does not fit the files it meets. It depends on the format in which this chat platform saved its history on 2026-12-07 (JSON; a long line as a block of JSON strings): a change of that format breaks it, and the test would not notice, because the test writes that format itself. It cannot bring back a change made by a shell command. The whole unit suite was not run again on this tree: it differs from `a716498` in the script, which no job calls, in the one test file, and in documents.
+
+### Sixteenth session, third turn: step A.13 on tree `34a702a` (commit `0f4c4d2`)
+Test files only; no product code. Every run below was on the third turn's machine with the preview running. "The address" is the preview's fixture database on `127.0.0.1:54329`, as `.env.development.local` holds it.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Red first, on the files of commit `e297d6d`: the new test | **0 of 2**: the five files that keep an address found in the environment are named; after the render support is loaded, the variable is still the shell's address | `a13-red-first.log` |
+| Red first, the same files: `tests/b019-image-variants.test.ts` with the address in the shell; without it | **11 of 12** ("generation is flagged and best-effort; a failing read never fails a page" fails); 12 of 12 | `a13-b019-before.log`, `ar52-b019-without.log` |
+| After the change, the address in the shell: the new test and `tests/b019-image-variants.test.ts` | 14 of 14 | `a13-step-with-address.log` |
+| After the change, the address in the shell: `pnpm test` | **1027 of 1027** (the 1021 of tree `a716498`, the 4 of A.12, the 2 of this step) | `a13-suite-with-address.log` |
+| After the change, no address: the new test, `tests/b019-image-variants.test.ts` and the four changed test files | 52 of 52 | `a13-step-without-address.log` |
+| `pnpm typecheck` | exit 0 | `a13-typecheck.log` |
+
+**What this record proves and does not.** With a database that answers named in the shell, the unit suite is green, and no file of the test folder keeps an address it finds there. Not run: the whole suite without an address on this tree. Without an address the change does nothing by construction (`??=` on an unset variable assigns, as `=` does), job `app` ran the suite that way on tree `a716498`, and the six files concerned pass that way here. A test that reaches a database through another variable, or through a child process given its own environment, is outside what the new test reads.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

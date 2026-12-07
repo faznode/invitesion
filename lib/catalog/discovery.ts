@@ -7,6 +7,7 @@ import {
   type TemplateCategory,
   type TemplateStyleTag,
 } from '@/lib/invitation/templates';
+import { OCCASIONS, OCCASION_GROUPS, excludedOccasions, occasionsInGroup, type OccasionGroupId } from '@/lib/occasions/registry';
 
 /**
  * The category rule and the five browsing groups (ADR-O22; `docs/build/contracts.md` §9).
@@ -15,14 +16,20 @@ import {
  * reads: the global catalog, group and category pages, menus, counts and recommendations here, and the creation rule
  * (`lib/invitation/creation-rules.ts`), so a category cannot be excluded in one place and offered in another.
  *
+ * Since step B.1 this file writes no category and no group by name: the excluded set, the groups, their labels and
+ * their menus are the occasion registry (`lib/occasions/registry.ts`) read under the names their readers already use.
+ *
  * Excluded is not deleted. An excluded category's templates stay in the registry and every stored invitation made from
  * one keeps opening, saving and answering on its guest link for its active period (ADR-O24). Nothing new starts from
  * one: no listing, no promotion, no public page (step B.12: its template pages and its event-type page answer not
  * found), and no new invitation, also not through a direct template link (step B.11).
  */
 
-/** The owner's decision (ADR-O22, 2026-12-05). `syukuran` joined the first three on 2026-12-02. */
-export const EXCLUDED_CATEGORIES = ['aqiqah-khitanan', 'tahlilan', 'holiday-gathering', 'syukuran'] as const satisfies readonly TemplateCategory[];
+/**
+ * The owner's decision (ADR-O22, 2026-12-05). `syukuran` joined the first three on 2026-12-02. Computed since step B.1:
+ * a category is excluded where the occasion registry says so, and nowhere else. The order is the owner's list.
+ */
+export const EXCLUDED_CATEGORIES: readonly TemplateCategory[] = excludedOccasions().map((occasion) => occasion.id);
 
 /**
  * @deprecated The list's name before ADR-O22 removed the hidden state. Kept for one reader only: the frozen research
@@ -67,26 +74,16 @@ export const creatableTemplateBySlug = activeTemplateBySlug;
 export const discoverableCategories: readonly TemplateCategory[] = templateCategories.filter(isDiscoverableCategory);
 export const discoverableTemplates: readonly InvitationTemplate[] = invitationTemplates.filter(isDiscoverableTemplate);
 
-export type CatalogGroupId =
-  | 'weddings'
-  | 'birthdays'
-  | 'family-private'
-  | 'business-organizations'
-  | 'community-entertainment';
+export type CatalogGroupId = OccasionGroupId;
 
 /**
- * Owner-reviewable placements. These three categories have no single obvious group, so each is one editable line
- * rather than a position buried in a list.
- *
- * - reunion: alumni and class reunions are community gatherings (the previous menu also listed them under community).
- * - retirement: usually hosted by the workplace; the creation pipeline already treats it as a corporate event.
- * - gala: benefit dinners and fundraisers are staged, ticket-style evenings, closer to entertainment than to operations.
+ * Owner-reviewable placements: the categories without a single obvious group. Since step B.1 each is one line of the
+ * occasion registry (`reviewable: true`, with its reason beside it; moving one is its `group` line), and this is that
+ * reading of it.
  */
-export const CONFIGURABLE_PLACEMENTS = {
-  reunion: 'community-entertainment',
-  retirement: 'business-organizations',
-  gala: 'community-entertainment',
-} as const satisfies Partial<Record<TemplateCategory, CatalogGroupId>>;
+export const CONFIGURABLE_PLACEMENTS: Readonly<Partial<Record<TemplateCategory, CatalogGroupId>>> = Object.fromEntries(
+  OCCASIONS.flatMap((occasion) => (occasion.reviewable && occasion.group !== null ? [[occasion.id, occasion.group] as const] : [])),
+);
 
 type GroupDefinition = {
   id: CatalogGroupId;
@@ -94,53 +91,13 @@ type GroupDefinition = {
   categories: readonly TemplateCategory[];
 };
 
-const FIXED_PLACEMENTS: Record<CatalogGroupId, readonly TemplateCategory[]> = {
-  weddings: ['wedding', 'anniversary', 'bridal-shower'],
-  birthdays: ['birthday'],
-  'family-private': ['baby-shower', 'gender-reveal', 'graduation'],
-  'business-organizations': [
-    'corporate',
-    'product-launch',
-    'conference',
-    'tradeshow',
-    'sales-kickoff',
-    'workshop',
-    'networking',
-    'team-building',
-    'investor-meeting',
-    'client-vip',
-    'employee-appreciation',
-  ],
-  'community-entertainment': ['community-event', 'shows'],
-};
+const GROUP_ORDER: readonly CatalogGroupId[] = OCCASION_GROUPS.map((group) => group.id);
 
-const GROUP_LABELS: Record<CatalogGroupId, { en: string; id: string }> = {
-  weddings: { en: 'Weddings', id: 'Pernikahan' },
-  birthdays: { en: 'Birthdays', id: 'Ulang Tahun' },
-  'family-private': { en: 'Family & Private Events', id: 'Keluarga & Acara Pribadi' },
-  'business-organizations': { en: 'Business & Organizations', id: 'Bisnis & Organisasi' },
-  'community-entertainment': { en: 'Community & Entertainment', id: 'Komunitas & Hiburan' },
-};
-
-const GROUP_ORDER: readonly CatalogGroupId[] = [
-  'weddings',
-  'birthdays',
-  'family-private',
-  'business-organizations',
-  'community-entertainment',
-];
-
-function configuredCategories(group: CatalogGroupId): TemplateCategory[] {
-  return (Object.entries(CONFIGURABLE_PLACEMENTS) as [TemplateCategory, CatalogGroupId][])
-    .filter(([, placedIn]) => placedIn === group)
-    .map(([category]) => category);
-}
-
-/** The five groups after "All", in menu order. */
-export const CATALOG_GROUPS: readonly GroupDefinition[] = GROUP_ORDER.map((id) => ({
-  id,
-  label: GROUP_LABELS[id],
-  categories: [...FIXED_PLACEMENTS[id], ...configuredCategories(id)].filter(isDiscoverableCategory),
+/** The five groups after "All", in menu order, each with its active categories in the order of its menu. */
+export const CATALOG_GROUPS: readonly GroupDefinition[] = OCCASION_GROUPS.map((group) => ({
+  id: group.id,
+  label: group.label,
+  categories: occasionsInGroup(group.id).map((occasion) => occasion.id),
 }));
 
 export const ALL_GROUP_LABEL = { en: 'All', id: 'Semua' } as const;

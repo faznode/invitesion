@@ -12,7 +12,7 @@ const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
 // The facade loads the TypeScript writer, whose database client is built (not connected) at import. Nothing here may
 // reach it: without a configured database, an address nothing listens on makes an accidental query fail at once.
-process.env.POSTGRES_URL ??= 'postgres://nobody@127.0.0.1:9/none';
+process.env.POSTGRES_URL = 'postgres://nobody@127.0.0.1:9/none';
 const writer = () => require('../lib/invitation/roster-api') as typeof import('../lib/invitation/roster-api');
 const facade = () => require('../lib/invitation/roster') as typeof import('../lib/invitation/roster');
 const client = () => require('../lib/api/client') as typeof import('../lib/api/client');
