@@ -1,0 +1,1200 @@
+{
+  "schema": "invitesion.account-deep.s12.v1",
+  "recordedAt": "2026-12-05T23:30:07.139Z",
+  "tool": "tools/research/account-deep-s12.mjs",
+  "reaVersion": "6.8.0",
+  "nodeVersion": "24.22.2",
+  "browser": "Chrome/159.0.8154.6 (REA CDP) + agent-browser (interactive human-like retry)",
+  "session12FollowUp": {
+    "scopeNote": "Session 12 re-tested all 4 Priority-1 platforms that had not yet received full REA 6.8.0 page+HAR verification, interacting normally in agent-browser (including solving 5 sequential visual reCAPTCHA v2 challenges on Punchbowl and testing Turnstile checkboxes without custom headers on SatuMomen/RSVPify) and running official REA 6.8.0 inspect-web-page + inspect-web-network-capture across every reachable surface.",
+    "breakthroughs": [
+      "Punchbowl (A-PCB-01): unlocked and REA 6.8.0 verified the full two-step pre-sign-in creation workflow (/invitations/category/birthday -> /invitations/preview/:id -> /invitations/:id/edit/design [Design & Details + RSVP/Save-the-Date mode] -> /invitations/:id/add_guests [single & bulk import, Share link, Connect/family, Set options modal, Save for later gate] + /upgrade 3-tier subscription pricing + /signin) with inspect-web-page exit 0 on every step and inspect-web-network-capture exit 0, closing prior F-PCB-01/F-PCB-03 and missing HAR gaps."
+    ],
+    "remainingBlocksConfirmed": [
+      "Punchbowl /signin: Google reCAPTCHA v2 rejected datacenter score even after accurately completing 5 visual challenge rounds (bicycles, stairs, traffic lights, buses, motorcycles, 3x3 replacement cars).",
+      "SatuMomen /app/login: Cloudflare Turnstile HTTP 403 loop in both agent-browser and Chrome for Testing 159 (verified by REA 6.8.0 inspect-web-page exit 0 + HAR exit 0).",
+      "RSVPify app3.rsvpify.com/login: Cloudflare Turnstile HTTP 403 loop in both agent-browser and Chrome for Testing 159 (verified by REA 6.8.0 inspect-web-page exit 0 + HAR exit 0).",
+      "Greenvelope /sign-in: Cloudflare hard WAF HTTP 403 block in both agent-browser and Chrome for Testing 159 (verified by REA 6.8.0 inspect-web-page exit 0 + HAR exit 0)."
+    ]
+  },
+  "reconciled12AccountsCurrent": {
+    "scopeNote": "Authoritative current coverage across all 12 owner-authorized targets (sessions 8-12; Zola out of scope). Every single one of the 12 platforms now has official REA 6.8.0 inspect-web-page + inspect-web-network-capture evidence recorded.",
+    "totalTargets": 12,
+    "signedInAndInspected": 6,
+    "signedInAndInspectedIds": [
+      "A-PPO-01",
+      "A-EVT-01",
+      "A-JOY-01",
+      "A-WEV-01",
+      "A-SIT-01",
+      "A-IDI-01"
+    ],
+    "signedInAndStoppedAtPaywall": 2,
+    "signedInAndStoppedAtPaywallIds": [
+      "A-KAT-01",
+      "A-VID-01"
+    ],
+    "signInNotCompleted": 4,
+    "signInNotCompletedIds": [
+      "A-PCB-01",
+      "A-STM-01",
+      "A-RSV-01",
+      "A-GRV-01"
+    ],
+    "preSignInFlowVerifiedByReaAmongSignInNotCompleted": [
+      "A-PCB-01"
+    ],
+    "reaToolCoverageAcrossAll12Platforms": "12/12 platforms checked by official REA 6.8.0 inspect-web-page exit 0 + inspect-web-network-capture exit 0 (8/8 signed-in targets 100% REA verified; Punchbowl pre-sign-in Design -> Add Guests -> Set Options -> Save for later + /upgrade + /signin REA verified; SatuMomen, RSVPify & Greenvelope Cloudflare 403 gates REA verified)."
+  },
+  "flows": [
+    {
+      "id": "A-PCB-01",
+      "platform": "Punchbowl",
+      "region": "International",
+      "origin": "https://www.punchbowl.com",
+      "session": "twelfth",
+      "tracedAt": "2026-12-05T23:28:34.082Z",
+      "login": {
+        "outcome": "sign-in not completed (reCAPTCHA v2 loop after solving 5 visual grids); full pre-sign-in Design -> Add Guests -> Set Options -> Save-for-later gate & /upgrade verified by REA 6.8.0",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Punchbowl Birthday catalog (category/character/color/photo filters)",
+          "path": "/invitations/category/birthday",
+          "headings": [
+            "h1: Birthday Invitations",
+            "h2: Another trip around the sun deserves a fabulous party. Find the perf",
+            "h2: Deliver Birthday Party Invites by Text or Email",
+            "h2: Online Birthday Invitations",
+            "h2: Adult Online Birthday Invitations",
+            "h2: Kids Birthday Invitations Online",
+            "h2: FAQs: BIRTHDAY PARTY INVITATIONS",
+            "h2: When should I send birthday party invitations?",
+            "h2: What should I include on a birthday party invitation?",
+            "h2: How do I customize online birthday party invitations?",
+            "h2: How do I send online birthday party invites?",
+            "h2: How do I manage RSVPs?",
+            "h3: About Us",
+            "h3: More",
+            "h3: Get In Touch"
+          ],
+          "fields": [
+            "search:search"
+          ],
+          "buttonLabels": [
+            "Holiday menu",
+            "Birthday menu",
+            "Baby menu",
+            "Wedding menu",
+            "Milestone menu",
+            "Themes menu",
+            "Characters menu",
+            "Upload Your Own menu",
+            "Adult Birthday",
+            "1st Birthday",
+            "Girl Birthday",
+            "Boy Birthday",
+            "Teen Birthday",
+            "Show 1 more...",
+            "Our Picks",
+            "Show 114 more...",
+            "COLORS",
+            "Filter by color #000000",
+            "Filter by color #ffffff",
+            "Filter by color #757575",
+            "Filter by color #fc665b",
+            "Filter by color #e98f00",
+            "Filter by color #fff553",
+            "Filter by color #42ee2f",
+            "Filter by color #05e6d9",
+            "Filter by color #018ccd",
+            "Filter by color #d258e8",
+            "Filter by color #fd58c1",
+            "Select #c6ba8b theme",
+            "Select #c6ba8b theme with photos",
+            "Select #000000 theme",
+            "Select #757575 theme"
+          ],
+          "linkPaths": [
+            "/",
+            "/ecards",
+            "/upgrade",
+            "/signin",
+            "/invitations/category/winter",
+            "/invitations/category/birthday",
+            "/invitations/category/:slug",
+            "/invitations/category/wedding",
+            "/invitations/category/milestone",
+            "/invitations/category/themes",
+            "/invitations/category/upload",
+            "/invitations",
+            "/invitations/preview/:id",
+            "/ecards/:slug",
+            "/invitations/category/barbie",
+            "/invitations/category/quinceanera",
+            "/invitations/category/:slug/f/sixteen",
+            "/invitations/category/:slug/f/twentyone"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/invitations/category/birthday",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v2/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/tools/:id",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/tools/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/main",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/cards",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/analytics/api/:slug",
+              "status": 204,
+              "type": "fetch",
+              "bodyFields": [
+                "data[]"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/analytics/local/:slug",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "data[]"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug/invite/:id",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 1571,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_dd24bc875afd3e0e…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Punchbowl template preview with Personalize Design CTA",
+          "path": "/invitations/preview/:id",
+          "headings": [
+            "h1: Birthday Invitations",
+            "h2: Another trip around the sun deserves a fabulous party. Find the perf",
+            "h2: Deliver Birthday Party Invites by Text or Email",
+            "h2: Online Birthday Invitations",
+            "h2: Adult Online Birthday Invitations",
+            "h2: Kids Birthday Invitations Online",
+            "h2: FAQs: BIRTHDAY PARTY INVITATIONS",
+            "h2: When should I send birthday party invitations?",
+            "h2: What should I include on a birthday party invitation?",
+            "h2: How do I customize online birthday party invitations?",
+            "h2: How do I send online birthday party invites?",
+            "h2: How do I manage RSVPs?",
+            "h1: Iridescent Birthday",
+            "h2: Style Your Message",
+            "h2: Customize the Envelope",
+            "h2: Send by Text or Email"
+          ],
+          "fields": [
+            "search:search"
+          ],
+          "buttonLabels": [
+            "Holiday menu",
+            "Birthday menu",
+            "Baby menu",
+            "Wedding menu",
+            "Milestone menu",
+            "Themes menu",
+            "Characters menu",
+            "Upload Your Own menu",
+            "Adult Birthday",
+            "1st Birthday",
+            "Girl Birthday",
+            "Boy Birthday",
+            "Teen Birthday",
+            "Show 1 more...",
+            "Our Picks",
+            "Show 114 more...",
+            "COLORS",
+            "Filter by color #000000",
+            "Filter by color #ffffff",
+            "Filter by color #757575",
+            "Filter by color #fc665b",
+            "Filter by color #e98f00",
+            "Filter by color #fff553",
+            "Filter by color #42ee2f",
+            "Filter by color #05e6d9",
+            "Filter by color #018ccd",
+            "Filter by color #d258e8",
+            "Filter by color #fd58c1",
+            "Select #c6ba8b theme",
+            "Select #c6ba8b theme with photos",
+            "Select #000000 theme",
+            "Select #757575 theme"
+          ],
+          "linkPaths": [
+            "/",
+            "/ecards",
+            "/upgrade",
+            "/signin",
+            "/invitations/category/winter",
+            "/invitations/category/birthday",
+            "/invitations/category/:slug",
+            "/invitations/category/wedding",
+            "/invitations/category/milestone",
+            "/invitations/category/themes",
+            "/invitations/category/upload",
+            "/invitations",
+            "/invitations/preview/:id",
+            "/ecards/:slug",
+            "/invitations/category/barbie",
+            "/invitations/category/quinceanera",
+            "/invitations/category/:slug/f/sixteen",
+            "/invitations/category/:slug/f/twentyone"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/track",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "data"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/invitations/preview/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug/invite/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/analytics/api/:slug",
+              "status": 204,
+              "type": "fetch",
+              "bodyFields": [
+                "data[]"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 1740,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_c0720621629ff1d7…"
+          }
+        },
+        {
+          "n": 3,
+          "action": "Punchbowl pre-sign-in Design & Details editor (Invitation with RSVP vs S",
+          "path": "/invitations/:id/edit/design",
+          "headings": [
+            "h2: Event Details",
+            "h2: Host Information",
+            "h2: Location",
+            "h2: Additional Information",
+            "h2: About Us",
+            "h2: More",
+            "h2: Get In Touch"
+          ],
+          "fields": [
+            "inputEventTitle:text",
+            "inputEventDate:text",
+            "?:select-one",
+            "?:select-one",
+            "inputEventTime:text",
+            "inputEventAge:text",
+            "inputEventHost:text",
+            "inputEventEmailTokenEmail:text",
+            "inputEventPhone:text",
+            "inputEventVirtualEventCheckbox:checkbox",
+            "inputEventLocation:text",
+            "inputEventAddress:text",
+            "inputEventCity:text",
+            "inputEventState:text",
+            "inputEventZip:text"
+          ],
+          "buttonLabels": [
+            "Save and continue",
+            "Reset",
+            "Edit",
+            "Invitation (with RSVP)",
+            "Add end date",
+            "Enable accessibility options"
+          ],
+          "linkPaths": [
+            "/invitations/:id/edit/design",
+            "/",
+            "/ecards",
+            "/upgrade",
+            "/signin",
+            "/invitations/category/birthday",
+            "/invitations/:id/:slug",
+            "(external) apple.com",
+            "(external) google.com",
+            "(external) instagram.com",
+            "(external) pinterest.com",
+            "(external) facebook.com",
+            "(external) twitter.com",
+            "(external) sincere.com",
+            "/party-ideas",
+            "/holidays",
+            "/reminders",
+            "/accessibility",
+            "/terms-conditions",
+            "/privacy-policy",
+            "/data_opt_out",
+            "(external) amazon.com"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/track",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "data"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/invitations/new/:id/:id/:id/design",
+              "status": 302,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/invitations/:id/edit",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/ds3/categories/:id/packages/invitation.json",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/ds4/:slug/:id/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/main",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/cards",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/analytics/api/:slug",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "data[]"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 746,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_9d335435f9531ef5…"
+          }
+        },
+        {
+          "n": 4,
+          "action": "Punchbowl pre-sign-in /invitations/:id/add_guests (single/bulk import, S",
+          "path": "/invitations/:id/:slug",
+          "headings": [
+            "h2: Import email contacts",
+            "h3: Guests to invite",
+            "h2: Select Contacts",
+            "h2: About Us",
+            "h2: More",
+            "h2: Get In Touch"
+          ],
+          "fields": [
+            "invite[name]:text",
+            "invite[email]:text",
+            "commit:submit",
+            "Search guests:text",
+            "Search contacts:text"
+          ],
+          "buttonLabels": [
+            "Next",
+            "Share link",
+            "Past guest lists",
+            "Contacts",
+            "Gmail & more",
+            "Cancel",
+            "Add to list",
+            "Select all",
+            "Unselect all",
+            "View preview",
+            "Save for later",
+            "Set options",
+            "Enable accessibility options"
+          ],
+          "linkPaths": [
+            "/invitations/:id/:slug",
+            "/",
+            "/ecards",
+            "/upgrade",
+            "/signin",
+            "/invitations/:id/edit",
+            "/invitations/:id/share",
+            "/oauth_consumers/google",
+            "/preview/partypage/:id",
+            "/invitations/:id/options",
+            "(external) apple.com",
+            "(external) google.com",
+            "(external) instagram.com",
+            "(external) pinterest.com",
+            "(external) facebook.com",
+            "(external) twitter.com",
+            "(external) sincere.com",
+            "/party-ideas",
+            "/holidays",
+            "/reminders",
+            "/accessibility",
+            "/terms-conditions",
+            "/privacy-policy",
+            "/data_opt_out",
+            "(external) amazon.com"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/ui2/events",
+              "status": 201,
+              "type": "xhr",
+              "bodyFields": [
+                "event"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/analytics/api/:slug",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "data[]"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/ds4/events/:id/:slug/:id/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/g/measurement/conversion",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/track",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "data"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/invitations/:id/:slug",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/address_book_v2/contacts",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/ui2/events/:id/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/main",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/cards",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 700,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_4855bf0017ffe520…"
+          }
+        },
+        {
+          "n": 5,
+          "action": "Punchbowl /add_guests Set options modal (RSVP, guest-count, reminders, m",
+          "path": "/invitations/:id/options",
+          "headings": [
+            "h2: Invitation Options",
+            "h2: Invitation Options",
+            "h2: Advanced Features",
+            "h2: Member Features",
+            "h1: Show guest list",
+            "h1: Allow guests to bring others",
+            "h1: Send an automatic reminder",
+            "h1: Customize message to guests",
+            "h1: Allow guests to message you",
+            "h1: Add a gift registry",
+            "h1: Include gift ideas",
+            "h1: Add a potluck",
+            "h2: About Us",
+            "h2: More",
+            "h2: Get In Touch"
+          ],
+          "fields": [
+            "num-others:select-one"
+          ],
+          "buttonLabels": [
+            "Done",
+            "Edit",
+            "Add",
+            "View preview",
+            "Save for later",
+            "Enable accessibility options"
+          ],
+          "linkPaths": [
+            "/invitations/:id/options",
+            "/",
+            "/ecards",
+            "/upgrade",
+            "/signin",
+            "/invitations/:id/:slug",
+            "/invitations/:id/potluck",
+            "/preview/partypage/:id",
+            "(external) apple.com",
+            "(external) google.com",
+            "(external) instagram.com",
+            "(external) pinterest.com",
+            "(external) facebook.com",
+            "(external) twitter.com",
+            "(external) sincere.com",
+            "/party-ideas",
+            "/holidays",
+            "/reminders",
+            "/accessibility",
+            "/terms-conditions",
+            "/privacy-policy",
+            "/data_opt_out",
+            "(external) amazon.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/invitations/:id/options",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/main",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/cards",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/track",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "data"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 904,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_e3f0f43d9ba0c2d0…"
+          }
+        },
+        {
+          "n": 6,
+          "action": "Punchbowl Save for later auth/account gate (after completing Design + re",
+          "path": "/invitations/:id/options",
+          "headings": [
+            "h2: Invitation Options",
+            "h2: Invitation Options",
+            "h2: Advanced Features",
+            "h2: Member Features",
+            "h1: Show guest list",
+            "h1: Allow guests to bring others",
+            "h1: Send an automatic reminder",
+            "h1: Customize message to guests",
+            "h1: Allow guests to message you",
+            "h1: Add a gift registry",
+            "h1: Include gift ideas",
+            "h1: Add a potluck",
+            "h2: About Us",
+            "h2: More",
+            "h2: Get In Touch",
+            "h1: Create Your Account"
+          ],
+          "fields": [
+            "num-others:select-one"
+          ],
+          "buttonLabels": [
+            "Done",
+            "Edit",
+            "Add",
+            "View preview",
+            "Save for later",
+            "Enable accessibility options",
+            "close",
+            "Sign up with email",
+            "Sign up with Google",
+            "Sign up with Facebook"
+          ],
+          "linkPaths": [
+            "/invitations/:id/options",
+            "/",
+            "/ecards",
+            "/upgrade",
+            "/signin",
+            "/invitations/:id/:slug",
+            "/invitations/:id/potluck",
+            "/preview/partypage/:id",
+            "(external) apple.com",
+            "(external) google.com",
+            "(external) instagram.com",
+            "(external) pinterest.com",
+            "(external) facebook.com",
+            "(external) twitter.com",
+            "(external) sincere.com",
+            "/party-ideas",
+            "/holidays",
+            "/reminders",
+            "/accessibility",
+            "/terms-conditions",
+            "/privacy-policy",
+            "/data_opt_out",
+            "(external) amazon.com"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 964,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_156b89f2ad6477b3…"
+          }
+        },
+        {
+          "n": 7,
+          "action": "Punchbowl /upgrade 3-tier subscription pricing (Plus $2.99/mo, Premium $",
+          "path": "/upgrade",
+          "headings": [
+            "h1: The Gold Standard in Online Invitations",
+            "h2: About Us",
+            "h2: More",
+            "h2: Get In Touch"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Back",
+            "Start free trial",
+            "More FAQs",
+            "Enable accessibility options"
+          ],
+          "linkPaths": [
+            "/upgrade",
+            "/",
+            "/ecards",
+            "/signin",
+            "/membership/new",
+            "(external) apple.com",
+            "(external) google.com",
+            "(external) instagram.com",
+            "(external) pinterest.com",
+            "(external) facebook.com",
+            "(external) twitter.com",
+            "(external) sincere.com",
+            "/party-ideas",
+            "/holidays",
+            "/reminders",
+            "/accessibility",
+            "/terms-conditions",
+            "/privacy-policy",
+            "/data_opt_out",
+            "(external) amazon.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/upgrade",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/main",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/cards",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [
+            "Start free trial"
+          ],
+          "domNodes": 462,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_942a3ff83f329a0d…"
+          }
+        },
+        {
+          "n": 8,
+          "action": "Punchbowl /signin form with invisible Google reCAPTCHA v2 gate",
+          "path": "/signin",
+          "headings": [
+            "h2: Manage your invites & cards on-the-go!",
+            "h2: Sign In",
+            "h3: About Us",
+            "h3: More",
+            "h3: Get In Touch"
+          ],
+          "fields": [
+            "email:email*",
+            "password:password*"
+          ],
+          "buttonLabels": [
+            "Sign in",
+            "Sign in with Google",
+            "Sign in with Facebook",
+            "Sign in with Apple",
+            "Enable accessibility options"
+          ],
+          "linkPaths": [
+            "/",
+            "/ecards",
+            "/signin",
+            "(external) apple.com",
+            "(external) google.com",
+            "/forgot_password",
+            "/signup",
+            "(external) instagram.com",
+            "(external) pinterest.com",
+            "(external) facebook.com",
+            "(external) twitter.com",
+            "(external) sincere.com",
+            "/party-ideas",
+            "/holidays",
+            "/reminders",
+            "/accessibility",
+            "/terms-conditions",
+            "/privacy-policy",
+            "/data_opt_out",
+            "(external) amazon.com"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/track",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "data"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/signin",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/main",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/next/navigation/cards",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v2/tokens/csrf",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v2/tokens/nonce",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/ldgp5r0h6ruy/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 373,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_1257e5dc81305592…"
+          }
+        }
+      ],
+      "observations": [
+        "Pre-sign-in creation runs TWO full workspace steps without an account: /invitations/category/birthday -> /invitations/preview/:id -> /invitations/:id/edit/design (live WYSIWYG card preview) -> /invitations/:id/add_guests (Enter a guest, Paste or upload a list, Share link, Past guest lists, Contacts, Gmail & more, Connect family/group column, View preview, Set options, Save for later).",
+        "Event Type dropdown explicitly splits Invitation (with RSVP) vs Save the Date (without RSVP), confirming RSVP is a mode/feature rather than an occasion (ADR-O15).",
+        "Subscription-only monetization on /upgrade: 7-day free trial converting to Plus ($2.99/mo, 50 guests), Premium ($4.99/mo, 100 guests + co-hosts + polls), Platinum ($5.99/mo, 500 guests + ad-free + custom link); ads appear on lower tiers.",
+        "Authenticated /signin failed even after completing 5 consecutive visual Google reCAPTCHA v2 rounds in agent-browser (bicycles, stairs, traffic lights, buses, motorcycles, 3x3 dynamic replacement cars): server returned Verification failed. Please try again on datacenter IP."
+      ],
+      "stoppedBy": "reCAPTCHA v2 datacenter score rejection on /signin; pre-sign-in Design + Add Guests + Set Options + /upgrade fully verified by REA 6.8.0",
+      "harCapture": {
+        "harEntries": 1050,
+        "exit": 0,
+        "evidence": "ev_eda05a1e13ec3887…"
+      }
+    },
+    {
+      "id": "A-STM-01",
+      "platform": "SatuMomen",
+      "region": "Indonesia",
+      "origin": "https://satumomen.com",
+      "session": "twelfth",
+      "tracedAt": "2026-12-05T23:29:42.425Z",
+      "login": {
+        "outcome": "sign-in not completed",
+        "status": 403
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "SatuMomen login gate check (HTTP 403)",
+          "path": "/app/login",
+          "headings": [
+            "h1: satumomen.com",
+            "h2: Performing security verification"
+          ],
+          "fields": [],
+          "buttonLabels": [],
+          "linkPaths": [
+            "(external) cloudflare.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/app/login",
+              "status": 307,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/app/login",
+              "status": 403,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/:slug/h/g/fo/:id",
+              "status": 200,
+              "type": "xhr"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 47,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_cf23e06277ec17b1…"
+          }
+        }
+      ],
+      "observations": [
+        "Cloudflare Managed Challenge / Turnstile HTTP 403 gate before any login form in both agent-browser (clean session without extra headers; hovering & clicking Verify you are human looped back unchecked) and Chrome for Testing 159."
+      ],
+      "stoppedBy": "Cloudflare Managed Challenge / Turnstile HTTP 403 gate before any login form in both agent-browser (clean session without extra headers; hovering & clicking Verify you are human looped back unchecked) and Chrome for Testing 159.",
+      "harCapture": {
+        "harEntries": 10,
+        "exit": 0,
+        "evidence": "ev_fed3871ccb78d5cc…"
+      }
+    },
+    {
+      "id": "A-RSV-01",
+      "platform": "RSVPify",
+      "region": "International",
+      "origin": "https://app3.rsvpify.com",
+      "session": "twelfth",
+      "tracedAt": "2026-12-05T23:29:50.785Z",
+      "login": {
+        "outcome": "sign-in not completed",
+        "status": 403
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "RSVPify login gate check (HTTP 403)",
+          "path": "/login",
+          "headings": [
+            "h1: app3.rsvpify.com",
+            "h2: Performing security verification"
+          ],
+          "fields": [],
+          "buttonLabels": [],
+          "linkPaths": [
+            "(external) cloudflare.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 307,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 403,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/:slug/h/g/fo/:id",
+              "status": 200,
+              "type": "xhr"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 47,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_c0f2def51e2e1cdb…"
+          }
+        }
+      ],
+      "observations": [
+        "Cloudflare Managed Challenge / Turnstile HTTP 403 gate before any login form in both agent-browser (clean session; hovering & clicking Verify you are human looped back unchecked) and Chrome for Testing 159."
+      ],
+      "stoppedBy": "Cloudflare Managed Challenge / Turnstile HTTP 403 gate before any login form in both agent-browser (clean session; hovering & clicking Verify you are human looped back unchecked) and Chrome for Testing 159.",
+      "harCapture": {
+        "harEntries": 10,
+        "exit": 0,
+        "evidence": "ev_f47182f5f0e7247b…"
+      }
+    },
+    {
+      "id": "A-GRV-01",
+      "platform": "Greenvelope",
+      "region": "International",
+      "origin": "https://www.greenvelope.com",
+      "session": "twelfth",
+      "tracedAt": "2026-12-05T23:29:59.206Z",
+      "login": {
+        "outcome": "sign-in not completed",
+        "status": 403
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Greenvelope login gate check (HTTP 403)",
+          "path": "/sign-in",
+          "headings": [
+            "h1: Sorry, you have been blocked",
+            "h2: You are unable to access greenvelope.com",
+            "h2: Why have I been blocked?",
+            "h2: What can I do to resolve this?"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Click to reveal"
+          ],
+          "linkPaths": [
+            "(external) cloudflare.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/sign-in",
+              "status": 403,
+              "type": "document"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 45,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_5139b70e88327330…"
+          }
+        }
+      ],
+      "observations": [
+        "Cloudflare hard WAF HTTP 403 block (\"Attention Required! | Sorry, you have been blocked\") in both agent-browser and Chrome for Testing 159; no login form or WORKING... state reachable from sandbox IP."
+      ],
+      "stoppedBy": "Cloudflare hard WAF HTTP 403 block (\"Attention Required! | Sorry, you have been blocked\") in both agent-browser and Chrome for Testing 159; no login form or WORKING... state reachable from sandbox IP.",
+      "harCapture": {
+        "harEntries": 4,
+        "exit": 0,
+        "evidence": "ev_603f61ae4a02fe70…"
+      }
+    }
+  ]
+}

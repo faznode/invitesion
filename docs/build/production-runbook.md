@@ -1,0 +1,107 @@
+<!-- SUMMARY (first 7 lines — greppable) -->
+# production-runbook.md — one executable path from a clean machine to production
+> WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
+> STATUS: MAINTAINED. Stages 1 and 2 were executed on 2026-12-05 (results in verification-register.md). Stages 3 to 9 are prepared, not executed: nothing is deployed, no provider has been called. The owner controls deployment, provider activation and live transactions.
+> OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
+> DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
+> GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
+
+## Evidence produced per stage
+| Stage | Phase | Evidence level | Executed? |
+|---|---|---|---|
+| 1 Clean setup | A | CODE | yes, 2026-12-05 |
+| 2 Fixture and database verification | A | FIXTURE | **backend baseline closed (A.5)** on tree `50f4bd7` (commit `51706b3`, sixth session): clean install, `app`, `database`, `rust` unfiltered (22 of 22 steps) all PASS on one machine (`verification-register.md` §2); all four own-fixture flows `FX-01`–`FX-04` recorded (A.8, fifth & eighth sessions; English-locale checkout stays open under B.8); job `product-gates` remains red on page-weight checks (step A.7, frontend track) |
+| 3 Category enforcement, occasion registry and leak fixes | B | FIXTURE | no |
+| 4 Staged engine rollout | C | STAGING | no |
+| 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
+| 6 Niche profiles and frontend contracts | E | FIXTURE | no |
+| 7 Staging acceptance | F (F.1–F.8, F.13–F.15) | STAGING (release-candidate config) | no |
+| 8 Go or no-go (F.10) | F (F.10) | STAGING (release-candidate config) + SANDBOX + FIXTURE | no (decision gate before production deploy) |
+| 9 Deploy, repeated production checks, live Mayar payment, monitoring, rollback | F (F.11 → F.9 → F.12) | PRODUCTION | no |
+
+## 1. Clean setup
+```bash
+git clone https://github.com/faznode/invitesion.git && cd invitesion && git checkout develop
+corepack enable                      # Node 24; pnpm 10.34.3, pinned by packageManager (step A.2)
+CI=true pnpm install --frozen-lockfile
+cp .env.example .env.local           # fill only what the stage in hand needs; never commit it
+pnpm dev                             # fixture mode: in-memory database, fictional data, no account needed
+```
+**Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
+
+## 2. Fixture and database verification
+```bash
+pnpm typecheck && pnpm test                         # 947 tests, 0 failing
+bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433
+bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
+bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
+bash scripts/ci/local.sh rust                       # needs rustup (step A.4). One job per call: the script reads its first argument only
+bash scripts/ci/local.sh product-gates              # needs the browser tools (step A.4)
+git rev-parse 'HEAD^{tree}'                         # record it beside the results (step A.5)
+```
+**Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
+
+## 3. Category enforcement, occasion registry and leak fixes (Phase B)
+Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gives (D-093). Before leaving the stage: a creation for each of the four excluded categories is refused through both writers and none of their pages answers (ADR-O22); the active period's vectors pass in both suites (B.13); the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no excluded, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
+
+## 4. Staged engine rollout by domain (Phase C) — OWNER: where it runs (Q-O15), the order (Q-O17)
+| Order | Action | Check before moving on | Back out |
+|---|---|---|---|
+| C0 | Deploy `invitesion-api` and `invitesion-jobs` privately beside the database on staging; set the service secret and the owner-token settings; schedule the runner | `/v1/health/ready` 200; one image gets variants; one manual-acquirer order gets a receipt | remove the deployment |
+| C1 → C4 | Per domain: set `BACKEND_<DOMAIN>=rust` on staging, run the domain's `scripts/verify-*-api.ts` and the acceptance flows, make `rust` the default, make production refuse `next` | the four gate points recorded | flag back to `next` until production refuses it; afterwards redeploy the previous release |
+
+**Object storage:** `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` are required together. A partial set is refused, and since step B.7 a production process without the set **refuses to start** (`lib/storage/config.ts`, asked once by `instrumentation.ts` when an instance starts and again by the drivers): it no longer falls back to the local disk. The one exception is a production build on one machine whose disk stays (the measurement server of job `product-gates`, `scripts/dev/local-stack.sh`, a single server with a mounted volume): `STORAGE_LOCAL_DISK_IN_PRODUCTION=1` together with an explicit `UPLOAD_ROOT`. **Never set it on a deployment:** a hosted deployment (`VERCEL` or `VERCEL_ENV` set) refuses it anyway. Confirm the bucket has no public reads before the children's-photo migration (LK-15). **Jobs runner:** receipts, image variants and purges exist only while it runs; it is scheduled nowhere today (LK-22).
+
+## 5. Mayar QRIS sandbox and reconciliation (Phase D) — PROVIDER: sandbox account and keys (Q-O14)
+1. Owner creates the sandbox account and hands the keys over outside the repository.
+2. Build M1 to M12 in the order `phases.md` gives; answer every item of its "Needs sandbox confirmation" list (M12). Run every scenario of `reference/10-data-privacy-security-payments.md` §4 in the sandbox and record each with its date.
+3. Prove the three things a public page cannot: a return from the hosted page marks nothing paid; a forged notification settles nothing; a late payment for a closed order is listed, not lost.
+4. Run reconciliation for the test period: zero unexplained differences.
+5. Keep `QRIS_ACQUIRER=manual` working: it is the rollback.
+
+Undocumented provider behaviour is verified here, in the sandbox, never assumed from the public pages.
+
+## 6. Niche profiles and frontend contracts (Phase E)
+Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and §10 and against `design-system.md`, and needs nothing from this stage except the registry's fields. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
+
+## 7. Staging acceptance (Phase F.1 to F.8, F.13 to F.15) — OWNER: real accounts, legal texts
+- **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).
+- **Flag matrix:** a launch value for each of the 30 flags in `lib/flags.ts`, applied on staging first.
+- **Content-security policy:** report-only until a clean period, then `CSP_ENFORCE`.
+- **Rehearsals:** the migration on a copy of the target database; each alert fired once in a drill.
+- **Legal texts** present for every feature that needs one, or that feature off.
+- **Backup and restore (F.13):** a backup of staging restored into an empty database, the smoke list run on it, both durations written down. No step of this guide had one before 2026-12-05.
+- **Existing data and the active period (F.14):** a snapshot with published invitations (one a day before its last active day, one past it), a stored invitation of an excluded category if staging has one, versions saved before the design lock and older gift settings is migrated and walked under each engine writer; every issued link answers as before, and the invitation past its last active day is read-only for guests (`contracts.md` §11).
+- **Scheduled jobs (F.15):** receipts, image variants, purges, the expiry sweep and the reconciliation each seen once on schedule; the oldest-job alert fired once.
+- **Page weight (A.7):** job `product-gates` green on the release tree.
+
+## 8. Production go or no-go (F.10) — OWNER decides (STAGING release-candidate proof)
+Go only when every line below is proven **before production deployment**, using **staging configured with the release-candidate (production-equivalent) configuration** on the exact release tree (`git rev-parse 'HEAD^{tree}'`), plus FIXTURE and Mayar SANDBOX evidence (`D-098`):
+- [ ] the unit suite and every release job (`app`, `database`, `rust`, `product-gates` A.7) are green **on the release tree**, its tree id and browser build recorded (FIXTURE)
+- [ ] no P1 row is open in `leak-register.md` or `audit-register.md`
+- [ ] staging with the release-candidate configuration (`NODE_ENV=production` equivalent, C7) refuses `BACKEND_<DOMAIN>=next` for all cut-over domains and serves live traffic through the Rust engine writers
+- [ ] staging with the release-candidate configuration has private object storage configured (B.7 fail-closed verified), the launch flag matrix applied (F.5), and legal texts live for every flagged feature that requires one (F.1)
+- [ ] the jobs runner is scheduled on staging, a staging receipt was issued, and every scheduled job plus the oldest-job alert were seen once (C0, F.15)
+- [ ] real-account Clerk acceptance passed on staging RC across all signed-in flows (F.4)
+- [ ] Mayar sandbox acceptance is complete (Phase D / M1–M12), and Mayar's production key, webhook address, and QRIS-only channel are confirmed ready by the owner (Q-O14, Q-O20)
+- [ ] a staging backup was restored into an empty database with smoke green (F.13), and a production backup procedure is queued to run immediately before the production migration
+- [ ] existing-data snapshot walk passed on staging RC: issued links still work, an invitation past its 12-month active period is read-only for guests, and a stored invitation of an excluded category still opens on its guest link (F.14)
+- [ ] on staging RC, a creation request for each of the four excluded categories is refused (`category-excluded`) by the Rust writer and none of their 15 pages answers (B.11, B.12)
+- [ ] the administrator's runbook (F.7) was read by whoever operates launch day, and a named rollback owner is reachable
+
+**Deploy note:** the `vercel-build` script runs `pnpm db:migrate` and the template seed before `next build` when `VERCEL_ENV=production`. A production deploy therefore migrates the production database. Migrations must be additive, rehearsed in stage 7 (F.8), and preceded by a fresh production backup (F.13).
+
+## 9. Production deploy, repeated release checks, live Mayar payment, monitoring, rollback
+**Strict post-go-decision rollout order (`F.10 → F.11 → F.9 → F.12`, owner or named operator; PRODUCTION evidence):**
+1. **F.11 (production deploy + repeat release checks / pre-payment smoke):** take the pre-migration production backup (F.13), deploy the exact release tree approved in F.10, and **immediately repeat the release checks on production** before any live payment runs:
+   - public routes (`/`, `/templates`, `/pricing`), `robots.txt` and `/sitemap.xml` answer 200;
+   - zero excluded categories appear on any public page, their 15 legacy addresses answer 404, and a creation request for each of the four excluded categories is refused by the production writer;
+   - `/v1/health/ready` answers 200, production runs on the Rust engine writers (refusing `BACKEND_<DOMAIN>=next`), object storage is private, and the scheduled jobs runner is healthy;
+   - sign in with a real Clerk account and create a fictional draft successfully.
+   Record every repeated production check with timestamp and tree id in `verification-register.md` at **PRODUCTION** level. Any failed check triggers the rollback order before F.9 runs.
+2. **F.9 (live Mayar QRIS payment + post-payment guest smoke, on the production release F.11 deployed):** publish that draft with one real small Mayar QRIS payment by the owner; confirm server-verified settlement, receipt issuance by the scheduled jobs runner, reconciliation line match against Mayar's paid list, and one refund check in Mayar's dashboard; then open the live invitation as a guest, submit an RSVP reply, confirm the reply shows on the host roster and insights page, and check the guest in. Record at **PRODUCTION** level.
+3. **F.12 (first-day watch & reconciliation):** monitor engine health/readiness, job queue depth and oldest job age, webhook failures, settlements versus Mayar's paid list, CSP reports, and guest-write error rate; run end-of-day reconciliation with zero unexplained differences.
+**Rollback, in order of reach:** a feature flag off → `QRIS_ACQUIRER=manual` → redeploy the previous release. A migration is never rolled back by hand in production; it is additive so the previous release still runs on it.
+**Rollback triggers (any one):** a repeated production check or smoke line fails; a settlement is recorded without a verified transaction; the oldest waiting job is older than its threshold for two checks in a row; guest writes fail above the agreed rate; an excluded category appears on a public page or can be created.
+**Forward recovery, when the previous release cannot run:** restore the pre-migration backup of F.13 into a new database and point the previous release at it; payments made in between are found by the reconciliation against Mayar's paid list (M6) and settled once.
+**Evidence that production is live:** the release tree's id; the repeated production release checks & pre-payment smoke with times (F.11); one real Mayar QRIS payment with its receipt, reconciliation line, refund check, and post-payment guest smoke (F.9); `/v1/health/ready` answering 200; a first-day reconciliation with no unexplained difference (F.12). All written into `verification-register.md` at PRODUCTION level.
