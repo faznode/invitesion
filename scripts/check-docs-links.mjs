@@ -7,8 +7,9 @@
  *   2. a maintained build document cites, in backticks, a repository path that does not exist.
  *
  * A path under `invitation-research/` is the research archive: it may be absent after the owner removes that folder,
- * so it is counted and reported, never an error. A cited path on a line that says the file is new or planned is a
- * build step's output and is skipped.
+ * so it is counted and reported, never an error. A cited path that is itself said to be new or planned is a build
+ * step's output and is skipped: the word must stand in the path's own table cell, or in its own sentence outside a
+ * table (step A.9). A table row is one line, so a word anywhere on the line used to exempt every path the row cited.
  *
  *   node scripts/check-docs-links.mjs            # from the repository root
  */
@@ -20,9 +21,29 @@ const ENTRY_POINTS = ['README.md', 'AGENTS.md', 'docs/INDEX.md'];
 const BUILD_DIR = 'docs/build';
 const ARCHIVE = 'invitation-research/';
 const REPO_PREFIX = /^(docs|scripts|lib|app|services|contracts|tools|tests|components|templates|public)\//;
-// A line that says a file is new, planned, missing or absent cites a path that is not expected on disk.
+// A cell or sentence that says a file is new, planned, missing or absent cites a path that is not expected on disk.
 const PLANNED = /\b(new|planned|proposed|add|adds|added by|moves to|create|generated|missing|absent)\b/i;
 const NOT_A_PATH = /[*<>{}|…$\s]|\.\.\.|^https?:/;
+
+/**
+ * The part of a line a planned-word must share with the path cited at `index`: the path's table cell in a table row,
+ * its sentence anywhere else. A pipe or a full stop inside a code span ends nothing.
+ */
+const scopeOf = (line, index) => {
+  const table = /^\s*\|/.test(line);
+  const cuts = [];
+  let code = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '`') { code = !code; continue; }
+    if (code) continue;
+    const ends = table ? ch === '|' && line[i - 1] !== '\\' : /[.!?]/.test(ch) && (i + 1 === line.length || /\s/.test(line[i + 1]));
+    if (ends) cuts.push(i);
+  }
+  const start = (cuts.filter((cut) => cut < index).pop() ?? -1) + 1;
+  const end = cuts.find((cut) => cut > index) ?? line.length;
+  return line.slice(start, end);
+};
 
 const walk = (dir) => readdirSync(join(ROOT, dir)).flatMap((name) => {
   const rel = join(dir, name);
@@ -71,7 +92,8 @@ for (const file of files) {
       // A module is cited without its extension; a document by its bare name wherever it lives in the maintained tree.
       const candidates = [resolved, `${resolved}.ts`, `${resolved}.tsx`, ...(token.includes('/') ? [] : [token, ...(docsByName.get(token) ?? [])])];
       if (candidates.some((c) => existsSync(join(ROOT, c)))) continue;
-      if (PLANNED.test(line)) continue;
+      // Only prose says that a file is planned: a path named `…/new/…` or a command with `add` in it says nothing.
+      if (PLANNED.test(scopeOf(line, m.index).replace(/`[^`]*`/g, ' '))) continue;
       missing.push(`${file}:${i + 1}  cited path → ${token}`);
     }
   });

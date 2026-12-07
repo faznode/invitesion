@@ -24,7 +24,7 @@ import { publicKeyInvitationId, serveMedia } from '../lib/storage/serve-media';
 
 const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
-process.env.POSTGRES_URL ??= 'postgres://b031-test:unused@127.0.0.1:1/unused';
+process.env.POSTGRES_URL = 'postgres://b031-test:unused@127.0.0.1:1/unused';
 
 const ROOT = process.cwd();
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');

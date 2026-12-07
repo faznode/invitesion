@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { OCCASIONS } from './lib/occasions/registry';
 
 /**
  * Baseline security headers.
@@ -38,12 +39,29 @@ const securityHeaders = [
  * first byte. Adopting Cache Components is a separate decision with its own 404 proof. The client segment cache that
  * `experimental.clientSegmentCache` enabled is the default router in Next 16.
  */
+/**
+ * Another name for an occasion is an alias in the occasion registry and builds no page (step B.1). Its address under
+ * `/event-types` keeps answering all the same: a permanent redirect to the one page of its occasion. Six of these
+ * addresses were pages of their own until that step, so no address that existed has stopped leading somewhere. An
+ * excluded occasion has no alias, so nothing here leads to one.
+ */
+const aliasRedirects = OCCASIONS.filter((occasion) => occasion.status === 'active').flatMap((occasion) =>
+  occasion.aliases.map((alias) => ({
+    source: `/event-types/${alias}`,
+    destination: `/event-types/${occasion.pages.eventType}`,
+    permanent: true,
+  })),
+);
+
 const nextConfig: NextConfig = {
   // `next dev` in Next 16 otherwise writes its own instruction block into AGENTS.md, which the owner authors and which
   // governs agents in this repository (seen in s27 at the first dev start). With `false` it also removes such a block.
   agentRules: false,
   // The owner-review fixture database (`lib/dev/fixture-db.ts`, dev only) loads its WASM files relative to its own module.
   serverExternalPackages: ['@electric-sql/pglite', '@electric-sql/pglite-socket'],
+  async redirects() {
+    return aliasRedirects;
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

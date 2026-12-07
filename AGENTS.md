@@ -42,6 +42,7 @@ Alur baku ada di `AGENT_WORKFLOW.md`. Koordinasi lintas-agent lewat Kanban board
 | Kategori aktif / dikecualikan, kontrak template dan mock, masa aktif 12 bulan | `docs/build/contracts.md` §9 sampai §11 |
 | Review kode | `docs/review/review-personas.md` |
 | **Urutan build, keputusan, gate, runbook (mulai di sini)** | `docs/build/README.md` |
+| **Live progress (read first when resuming): done, in flight, next. Update it when a task starts and when it ends** | `docs/build/progress.md` |
 | Index semua doc | `docs/INDEX.md` |
 | Riset kompetitor / reverse engineering | `docs/build/competitor-workflows.md` (metode, matriks, temuan) + `tools/research/` (pelacak alur, REA) |
 | Template baru / harness / QA gates | `tools/template-harness/` + skill `invitesion-template-harness` |

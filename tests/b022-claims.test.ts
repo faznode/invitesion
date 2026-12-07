@@ -203,13 +203,15 @@ test('B-022: navigation links only to shipped features, and every marketing link
   for (const [category, slug] of links) assert.equal(find(defaults, category, slug).status, 'available', `link ${category}/${slug}`);
 });
 
-// ADR-O22 (2026-12-05, step B.12) replaced owner decision D3: an event type of an excluded category has no page at all,
-// so the registry builds 46 event-type pages from its 50 titles (`tests/b12-excluded-pages.test.ts` names the four).
+// ADR-O22 (2026-12-05, step B.12) replaced owner decision D3: an event type of an excluded category has no page at all
+// (`tests/b12-excluded-pages.test.ts` names the four). Step B.1 turned six titles that were only another name for an
+// occasion into aliases of the occasion registry: 44 titles are left, 40 pages are built, and each of the six addresses
+// keeps answering with a permanent redirect to the page of its occasion (`tests/b1-occasion-registry.test.ts`).
 // Every page that exists keeps its URL; whether search engines are offered it depends on its claims alone.
 test('B-022: every URL of an existing page is kept, and only pages whose claims are available are offered to search engines', () => {
   const pages = pagesBy(ENVS.defaults);
-  assert.deepEqual(CATEGORIES.map((category) => marketingTitles[category].length), [50, 28, 14]);
-  assert.deepEqual(CATEGORIES.map((category) => pages[category].length), [46, 28, 14]);
+  assert.deepEqual(CATEGORIES.map((category) => marketingTitles[category].length), [44, 28, 14]);
+  assert.deepEqual(CATEGORIES.map((category) => pages[category].length), [40, 28, 14]);
   for (const [category, slug] of [['features', 'salesforce'], ['features', 'event-ticketing'], ['resources', 'careers'], ['event-types', 'weddings']] as const) find(pages, category, slug);
   for (const category of CATEGORIES) {
     for (const page of pages[category]) {

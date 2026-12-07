@@ -1,3 +1,4 @@
+import { OCCASIONS, type OccasionId } from '../occasions/registry';
 import { detailConfigSchema, type DetailConfig } from './detail-config';
 import { paletteHex } from './palettes';
 
@@ -20,34 +21,8 @@ import { paletteHex } from './palettes';
  * `components/invitation/public-renderer.tsx`.
  */
 
-export type TemplateCategory =
-  | 'wedding'
-  | 'anniversary'
-  | 'bridal-shower'
-  | 'birthday'
-  | 'aqiqah-khitanan'
-  | 'syukuran'
-  | 'baby-shower'
-  | 'graduation'
-  | 'reunion'
-  | 'holiday-gathering'
-  | 'corporate'
-  | 'gender-reveal'
-  | 'tahlilan'
-  | 'retirement'
-  | 'product-launch'
-  | 'conference'
-  | 'tradeshow'
-  | 'sales-kickoff'
-  | 'workshop'
-  | 'networking'
-  | 'team-building'
-  | 'investor-meeting'
-  | 'gala'
-  | 'client-vip'
-  | 'employee-appreciation'
-  | 'shows'
-  | 'community-event';
+/** A catalog category is an occasion of the registry (step B.1): the same 27 ids as before, in the same order. */
+export type TemplateCategory = OccasionId;
 
 export type TemplateStyleTag =
   | 'elegant'
@@ -118,35 +93,10 @@ export const templatePalettes: Record<string, TemplatePalette> = Object.fromEntr
   }),
 );
 
-export const templateCategoryLabels: Record<TemplateCategory, { id: string; en: string }> = {
-  wedding: { id: 'Pernikahan', en: 'Wedding' },
-  anniversary: { id: 'Anniversary', en: 'Anniversary' },
-  'bridal-shower': { id: 'Bridal shower', en: 'Bridal shower' },
-  birthday: { id: 'Ulang tahun', en: 'Birthday' },
-  'aqiqah-khitanan': { id: 'Aqiqah & Khitanan', en: 'Aqiqah & Khitanan' },
-  syukuran: { id: 'Syukuran', en: 'Thanksgiving' },
-  'baby-shower': { id: 'Baby shower', en: 'Baby shower' },
-  graduation: { id: 'Wisuda', en: 'Graduation' },
-  reunion: { id: 'Reuni', en: 'Reunion' },
-  'holiday-gathering': { id: 'Hari raya', en: 'Holiday' },
-  corporate: { id: 'Korporat', en: 'Corporate' },
-  'gender-reveal': { id: 'Gender reveal', en: 'Gender reveal' },
-  tahlilan: { id: 'Tahlilan & Doa', en: 'Memorial' },
-  retirement: { id: 'Purnabakti', en: 'Retirement' },
-  'product-launch': { id: 'Launching & Brand', en: 'Launch' },
-  conference: { id: 'Konferensi & Summit', en: 'Conference' },
-  tradeshow: { id: 'Pameran & Expo', en: 'Tradeshow' },
-  'sales-kickoff': { id: 'Sales Kickoff', en: 'Sales kickoff' },
-  workshop: { id: 'Workshop & Training', en: 'Workshop' },
-  networking: { id: 'Networking', en: 'Networking' },
-  'team-building': { id: 'Team Building', en: 'Team building' },
-  'investor-meeting': { id: 'Investor & RUPS', en: 'Investor' },
-  gala: { id: 'Gala & Fundraising', en: 'Gala' },
-  'client-vip': { id: 'Klien & VIP', en: 'Client & VIP' },
-  'employee-appreciation': { id: 'Apresiasi Karyawan', en: 'Employee' },
-  shows: { id: 'Pertunjukan', en: 'Shows' },
-  'community-event': { id: 'Komunitas', en: 'Community' },
-};
+/** Computed from the occasion registry (step B.1): one pair of labels per occasion, in the catalog's order. */
+export const templateCategoryLabels = Object.fromEntries(
+  OCCASIONS.map((occasion) => [occasion.id, occasion.labels]),
+) as Record<TemplateCategory, { id: string; en: string }>;
 
 export const templateStyleTagLabels: Record<TemplateStyleTag, { id: string; en: string }> = {
   elegant: { id: 'Elegan', en: 'Elegant' },

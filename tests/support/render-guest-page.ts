@@ -4,7 +4,8 @@
  * - `server-only` throws outside React's server condition. The guest page is a server component, so these renders are
  *   the server side; an empty module stands in for the guard.
  * - The Drizzle client is built at import time from POSTGRES_URL. postgres.js connects lazily and rendering never
- *   queries, so an unreachable placeholder is set only when the variable is missing; a stray query fails loudly.
+ *   queries, so an unreachable placeholder replaces whatever the shell holds: a result must not depend on a database
+ *   that happens to answer (step A.13, AR-52). A stray query fails loudly.
  * The renderer is required lazily, after both stand-ins exist. `node --test` runs each test file in its own process, so
  * nothing here leaks into other files.
  */
@@ -17,7 +18,7 @@ import { FAMILY_IDS, type FamilyId } from '../../lib/invitation/families';
 
 const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
-process.env.POSTGRES_URL ??= 'postgres://render-test:unused@127.0.0.1:1/unused';
+process.env.POSTGRES_URL = 'postgres://render-test:unused@127.0.0.1:1/unused';
 
 /** Every layout a stored invitation can render with: legacy (no family) first, then each registered family. */
 export const LAYOUTS: readonly { label: string; familyId?: FamilyId }[] = [
