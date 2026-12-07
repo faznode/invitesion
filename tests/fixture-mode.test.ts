@@ -22,10 +22,11 @@ test('production rejects fixture mode whatever the setting says', () => {
 });
 
 test('an unknown role cookie is nobody, never a default identity', () => {
-  for (const value of [undefined, null, '', 'ADMIN', 'owner', 'customer ', '1']) {
+  for (const value of [undefined, null, '', 'ADMIN', 'owner', 'customer ', '1', 'new_host', 'newhost', 'NEW-HOST']) {
     assert.equal(parseFixtureRole(value), null, String(value));
   }
   assert.equal(parseFixtureRole('customer'), 'customer');
+  assert.equal(parseFixtureRole('new-host'), 'new-host');
   assert.equal(parseFixtureRole('admin'), 'admin');
   assert.ok(!fixtureUserId('admin').startsWith('user_'), 'a fixture id cannot be mistaken for a Clerk id');
 });
