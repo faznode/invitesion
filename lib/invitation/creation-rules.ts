@@ -1,8 +1,9 @@
+import { isExcludedCategory } from '../catalog/discovery';
 import type { Tier } from '../pricing';
 import { contentDecision } from './content-rules';
 import type { DetailConfig } from './detail-config';
 import type { MediaReferenceIssue } from './media-ownership';
-import { resolveEventType } from './template-event-types';
+import { resolveEventType, templateEventTypes } from './template-event-types';
 import { storedThemeFields, type ThemeIssue } from './theme-entitlement';
 
 /**
@@ -12,6 +13,8 @@ import { storedThemeFields, type ThemeIssue } from './theme-entitlement';
  * facade prepared (`initialDraftConfig`).
  *
  * Order:
+ * 0. The category (B.11, ADR-O22): a template of an excluded category, and a creation without a template on a form no
+ *    active category resolves to, is refused first and alone with `category-excluded`; nothing else is judged.
  * 1. The creation itself: the event type is the template's (its catalog category through `resolveEventType`, or one of
  *    the six core types when there is no template), and the config's `theme.templateId` is the catalog id the template's
  *    own defaults name. That pins `config.theme.templateId` (a catalog id) to `invitations.template_id` (a row id, the
@@ -23,9 +26,40 @@ import { storedThemeFields, type ThemeIssue } from './theme-entitlement';
 
 export const CORE_EVENT_TYPES = ['wedding', 'birthday', 'aqiqah', 'tasyakuran', 'khitanan', 'corporate'] as const;
 
+/**
+ * B.11 (ADR-O22, D-091): the core event types an active category resolves to, in `CORE_EVENT_TYPES` order. They are the
+ * only forms a new invitation may start on. `aqiqah` is reached only by the excluded `aqiqah-khitanan` and `khitanan` by
+ * no category at all; both stay in `CORE_EVENT_TYPES` so that a stored invitation still resolves its form.
+ */
+export const ACTIVE_EVENT_TYPES: readonly string[] = CORE_EVENT_TYPES.filter((type) =>
+  Object.entries(templateEventTypes).some(([category, resolved]) => resolved === type && !isExcludedCategory(category)),
+);
+
+/** A core event type that no active category resolves to. */
+const isInactiveForm = (value: string) => (CORE_EVENT_TYPES as readonly string[]).includes(value) && !ACTIVE_EVENT_TYPES.includes(value);
+
+/**
+ * B.11 (ADR-O22): a template row's category that a new invitation may not start from. That is an excluded category
+ * (`EXCLUDED_CATEGORIES` in `lib/catalog/discovery.ts`), or, for a row seeded before the catalog whose category is a
+ * core event type, a form that no active category resolves to.
+ */
+export function isExcludedTemplateCategory(category: string): boolean {
+  return isExcludedCategory(category) || (!Object.hasOwn(templateEventTypes, category) && isInactiveForm(category));
+}
+
+/**
+ * B.11 (ADR-O22; `docs/build/contracts.md` §9): true when a new invitation may not start from this template category
+ * or, without a template, on this event type (`aqiqah`, `khitanan`). The rule keys on the category, never on the form
+ * several categories share: five active categories use `tasyakuran` (D-091). Anything else, such as an unknown category
+ * or an unknown type, is left to the event-type rule of `creationDecision`.
+ */
+export function isCreationExcluded(templateCategory: string | null, eventType: string): boolean {
+  return templateCategory === null ? isInactiveForm(eventType) : isExcludedTemplateCategory(templateCategory);
+}
+
 export type CreationIssue = {
-  path: 'eventType' | 'theme.templateId';
-  reason: 'event-type' | 'template-mismatch';
+  path: 'eventType' | 'theme.templateId' | 'templateCategory';
+  reason: 'event-type' | 'template-mismatch' | 'category-excluded';
 };
 
 export type CreationInput = {
@@ -65,6 +99,10 @@ export function catalogIdOfDefaults(defaultConfig: unknown): number | null {
 }
 
 export function creationDecision(input: CreationInput): CreationDecision {
+  // B.11 (ADR-O22): an excluded category refuses first and alone.
+  if (isCreationExcluded(input.templateCategory, input.eventType)) {
+    return { kind: 'creation', issues: [{ path: 'templateCategory', reason: 'category-excluded' }] };
+  }
   const issues: CreationIssue[] = [];
   const expectedType = input.templateCategory === null ? null : resolveEventType(input.templateCategory);
   const typeOk =
@@ -149,3 +187,8 @@ export type DraftCreateOutcome =
   | { kind: 'template-missing' }
   | { kind: 'signin' }
   | { kind: 'unconfirmed' };
+
+/** B.11: true when the facade or a writer refused the creation because its category is excluded. */
+export function isCategoryExcludedRefusal(outcome: DraftCreateOutcome): boolean {
+  return outcome.kind === 'creation' && outcome.issues.some((issue) => issue.reason === 'category-excluded');
+}

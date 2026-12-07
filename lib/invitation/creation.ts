@@ -6,7 +6,7 @@ import type { Template } from '@/lib/db/schema';
 import * as api from './create-api';
 import * as next from './create-next';
 import type { ContentCaller } from './content';
-import type { DraftCreateOutcome, DraftCreateRequest } from './creation-rules';
+import { isCreationExcluded, type DraftCreateOutcome, type DraftCreateRequest } from './creation-rules';
 import { draftSlugBase, initialDraftConfig, type TrialInput } from './trial';
 
 /**
@@ -49,6 +49,11 @@ export function prepareDraftRequest(input: CreateDraftInput, env: Env = process.
 }
 
 export async function createDraftInvitation(caller: ContentCaller, input: CreateDraftInput, env: Env = process.env): Promise<DraftCreateOutcome> {
+  // B.11 (ADR-O22): an excluded category is refused here for every caller, before the content is prepared, a writer is
+  // selected or a statement runs. Each writer still judges the row it reads with the same rule (`creationDecision`).
+  if (isCreationExcluded(input.template?.category ?? null, input.eventType)) {
+    return { kind: 'creation', issues: [{ path: 'templateCategory', reason: 'category-excluded' }] };
+  }
   const request = prepareDraftRequest(input, env);
   if (backendFor('CONTENT', env) === 'rust') {
     const ownerToken = await caller.ownerToken();

@@ -9,6 +9,7 @@ import { getUser } from '@/lib/db/queries';
 import { ownerSessionToken } from '@/lib/auth/clerk-user';
 import { isFlagOn } from '@/lib/flags';
 import { createDraftInvitation } from '@/lib/invitation/creation';
+import { isCategoryExcludedRefusal, isExcludedTemplateCategory } from '@/lib/invitation/creation-rules';
 import { templateUseHref } from '@/lib/invitation/template-use-href';
 import { resolveEventType } from '@/lib/invitation/template-sync';
 import { invitationTemplates } from '@/lib/invitation/templates';
@@ -38,6 +39,10 @@ export async function useTemplate(formData: FormData) {
   const [template] = await db.select().from(templates).where(eq(templates.id, templateId)).limit(1);
   if (!template) redirect('/dashboard/templates?error=notfound');
 
+  // B.11 (ADR-O22; docs/build/contracts.md §9): a row of an excluded category is refused before the wizard is offered
+  // and before any writer runs. The stored row stays: a row is not an offer.
+  if (isExcludedTemplateCategory(template.category)) redirect('/dashboard/templates?error=category');
+
   if (isFlagOn('CREATION_WIZARD')) {
     const catalog = invitationTemplates.find((entry) => entry.name === template.name);
     if (catalog) redirect(templateUseHref(catalog.slug, true));
@@ -48,6 +53,7 @@ export async function useTemplate(formData: FormData) {
 
   const outcome = await createDraftInvitation({ userId: user.id, ownerToken: ownerSessionToken }, { eventType, template, title: template.name });
   if (outcome.kind === 'signin') redirect('/sign-in');
+  if (isCategoryExcludedRefusal(outcome)) redirect('/dashboard/templates?error=category');
   if (outcome.kind !== 'created') redirect('/dashboard/templates?error=create');
 
   revalidatePath('/dashboard');

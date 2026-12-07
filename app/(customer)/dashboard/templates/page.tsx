@@ -10,6 +10,7 @@ import { getLocale } from '@/lib/locale-server';
 import { activationPrice, currencyForLocale } from '@/lib/pricing';
 import { formatMoney } from '@/lib/payment/money';
 import { useTemplate } from './actions';
+import { workspaceThemeList } from './theme-list';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,9 +30,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
 
   const catalog = await db.select().from(templates).orderBy(desc(templates.createdAt));
   const mine = await db.select({ templateId: invitations.templateId }).from(invitations).where(eq(invitations.userId, user.id));
-  const ownedIds = new Set(mine.map((row) => row.templateId));
-  const owned = catalog.filter((template) => ownedIds.has(template.id));
-  const available = catalog.filter((template) => !ownedIds.has(template.id));
+  const { owned, available, offered } = workspaceThemeList(catalog, new Set(mine.map((row) => row.templateId)));
 
   return (
     <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
@@ -118,7 +117,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
           {/* Two genuinely different states: nothing published yet vs. everything already taken. */}
           {!available.length && (
             <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-              {catalog.length === 0
+              {offered === 0
                 ? en
                   ? 'No themes are published yet. Please check back soon.'
                   : 'Belum ada tema yang tersedia. Silakan cek kembali nanti.'

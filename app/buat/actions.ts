@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ownerSessionToken } from '@/lib/auth/clerk-user';
+import { creatableTemplateBySlug } from '@/lib/catalog/discovery';
 import { getUser } from '@/lib/db/queries';
 import { isFlagOn } from '@/lib/flags';
 import { createDraftInvitation } from '@/lib/invitation/creation';
@@ -23,6 +24,10 @@ import { clearTrialState, readTrialState, writeTrialState } from './trial-sessio
  * The key arrives with every call and an action never mints one: the first save clears the cookie, so a repeat that
  * read its key from the cookie (or minted a fresh one) would create a second draft. s33's browser harness caught exactly
  * that: three taps queued three saves and made three drafts.
+ *
+ * B.11 (ADR-O22; docs/build/contracts.md §9): a template of an excluded category is answered as an unknown one by every
+ * action. No cookie is written, no `templates` row is read or upserted (`getTemplateRowBySlug` answers nothing for one)
+ * and no writer is called.
  */
 
 export type TrialFormValues = TrialInput;
@@ -46,7 +51,8 @@ function stateFrom(values: unknown, key: unknown): { state: TrialState } | { res
   if (!isFlagOn('CREATION_WIZARD')) return { result: { ok: false, errors: {}, message: 'Fitur ini belum tersedia.' } };
   const parsed = trialInputSchema.safeParse(values);
   if (!parsed.success) return { result: { ok: false, errors: fieldErrors(parsed.error.issues) } };
-  if (!getTemplateBySlug(parsed.data.slug)) return { result: { ok: false, errors: { slug: 'Tema tidak ditemukan.' } } };
+  // B.11 (ADR-O22): a template of an excluded category is answered as an unknown one, before any state is kept.
+  if (!creatableTemplateBySlug(parsed.data.slug)) return { result: { ok: false, errors: { slug: 'Tema tidak ditemukan.' } } };
   const draftKey = draftKeySchema.safeParse(key);
   if (!draftKey.success) return { result: { ok: false, errors: {}, message: 'Muat ulang halaman ini lalu coba lagi.' } };
   return { state: { v: 1, key: draftKey.data, ...parsed.data } };
@@ -108,7 +114,8 @@ export async function saveTrial(values: TrialFormValues, key: string): Promise<T
 export async function confirmTrialSave(): Promise<TrialActionResult> {
   if (!isFlagOn('CREATION_WIZARD')) return { ok: false, errors: {}, message: 'Fitur ini belum tersedia.' };
   const state = await readTrialState();
-  const template = state ? getTemplateBySlug(state.slug) : undefined;
+  // B.11 (ADR-O22): content kept before the category was excluded is not a draft waiting to be saved.
+  const template = state ? creatableTemplateBySlug(state.slug) : undefined;
   if (!state || !template) return { ok: false, errors: {}, message: 'Tidak ada draf yang menunggu disimpan.' };
   if (trialSaveIssues(templateEventTypes[template.category], state, occasionOfCategory(template.category)).length) {
     return { ok: false, errors: {}, message: 'Draf belum lengkap. Kembali ke wizard untuk melengkapinya.' };

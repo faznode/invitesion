@@ -87,7 +87,7 @@ fn answer(invitation_id: i32, slug: String, replayed: bool) -> Response {
         (status = 400, description = "Malformed body, event type, slug base or creation key", body = Problem, content_type = "application/problem+json"),
         (status = 401, description = "Missing or invalid signature or owner token", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "A token for no live customer (`owner.unknown_user`, `owner.role_not_allowed`)", body = Problem, content_type = "application/problem+json"),
-        (status = 422, description = "No such template (`creation.template_missing`); the event type or theme is not the template's (`creation.refused`); a refused reference (`content.media_refused`) or theme (`content.theme_not_entitled`), with `issues`", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "No such template (`creation.template_missing`); the category is excluded (`category-excluded`, alone), or the event type or theme is not the template's (`creation.refused`); a refused reference (`content.media_refused`) or theme (`content.theme_not_entitled`), with `issues`", body = Problem, content_type = "application/problem+json"),
         (status = 503, description = "Owner tokens are not configured or the signing keys are unreachable", body = Problem, content_type = "application/problem+json"),
     )
 )]

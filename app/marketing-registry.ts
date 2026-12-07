@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { isDiscoverableCategory } from '@/lib/catalog/discovery';
+import { isExcludedCategory } from '@/lib/catalog/discovery';
 import type { TemplateCategory } from '@/lib/invitation/templates';
 import { claimStatus, type CapabilityId, type ClaimStatus } from '@/lib/marketing/capabilities';
 
@@ -672,22 +672,11 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
   };
 }
 
-/** Every marketing page with its claims resolved against the flags in `env` (the build's environment by default). */
-export function buildMarketingPages(env: Record<string, string | undefined> = process.env): Record<MarketingCategory, readonly MarketingPage[]> {
-  return {
-    'event-types': eventTypesTitles.map((title) => resolvePage('event-types', title, env)),
-    features: featuresTitles.map((title) => resolvePage('features', title, env)),
-    resources: resourcesTitles.map((title) => resolvePage('resources', title, env)),
-  };
-}
-
-export const marketingPages = buildMarketingPages();
-export function getMarketingPage(category: MarketingCategory, slug: string) { return marketingPages[category].find(page => page.slug === slug); }
-
 /**
- * The template category an event-type page describes, where there is one. Discovery follows the shared rule in
- * `lib/catalog/discovery.ts`: a hidden category's page is left out of every index and asks search engines not to list
- * it, while its URL keeps resolving so a link someone already shared still opens.
+ * The template category an event-type title describes, where there is one, by the address its title generates. The
+ * category rule is the shared one in `lib/catalog/discovery.ts` (ADR-O22): a category is active or excluded. The four
+ * entries of the excluded categories stay in this table so that the rule, the leak sweep and the tests can name the
+ * addresses that must not exist; no page is built for them (step B.12).
  */
 export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = {
   'client-and-vip-events': 'client-vip',
@@ -719,27 +708,37 @@ export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = {
   'celebrations-of-life': 'tahlilan',
 };
 
-export function isDiscoverableMarketingPage(page: Pick<MarketingPage, 'category' | 'slug'>): boolean {
-  if (page.category !== 'event-types') return true;
-  const category = EVENT_TYPE_CATEGORY[page.slug];
-  return category === undefined || isDiscoverableCategory(category);
-}
-
-/** The pages an index lists: every page of the category except event types whose category is hidden from discovery. */
-export function discoverableMarketingPages(category: MarketingCategory): readonly MarketingPage[] {
-  return marketingPages[category].filter(isDiscoverableMarketingPage);
+/** True for the address of an event-type title whose category is excluded: such a title has no page (B.12). */
+export function isExcludedEventType(slug: string): boolean {
+  return Object.hasOwn(EVENT_TYPE_CATEGORY, slug) && isExcludedCategory(EVENT_TYPE_CATEGORY[slug]);
 }
 
 /**
- * B-022: the page's title and summary as metadata; only pages whose claims are available, and whose event type is
- * discoverable, are offered to search engines.
+ * Every marketing page with its claims resolved against the flags in `env` (the build's environment by default).
+ *
+ * An event-type title of an excluded category builds no page (B.12; ADR-O22, D-090). Leaving it out here, and not in
+ * each reader, is what makes it absent everywhere at once: the index, the route's static parameters (the route refuses
+ * every other address), `getMarketingPage`, and whatever is generated from this registry later, such as the sitemap.
  */
+export function buildMarketingPages(env: Record<string, string | undefined> = process.env): Record<MarketingCategory, readonly MarketingPage[]> {
+  return {
+    'event-types': eventTypesTitles
+      .filter((title) => !isExcludedEventType(slugifyMarketingTitle(title)))
+      .map((title) => resolvePage('event-types', title, env)),
+    features: featuresTitles.map((title) => resolvePage('features', title, env)),
+    resources: resourcesTitles.map((title) => resolvePage('resources', title, env)),
+  };
+}
+
+export const marketingPages = buildMarketingPages();
+export function getMarketingPage(category: MarketingCategory, slug: string) { return marketingPages[category].find(page => page.slug === slug); }
+
+/** B-022: the page's title and summary as metadata; only pages whose claims are available are offered to search engines. */
 export function marketingPageMetadata(page: MarketingPage): Metadata {
-  const listed = page.status === 'available' && isDiscoverableMarketingPage(page);
   return {
     // The root layout's title template adds the brand.
     title: page.title,
     description: page.summary,
-    robots: listed ? undefined : { index: false, follow: true },
+    robots: page.status === 'available' ? undefined : { index: false, follow: true },
   };
 }

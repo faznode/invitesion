@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
 import { assertAuthorizedAdmin, assertPrivateAdminEntry } from '@/lib/auth/admin-access';
+import { isExcludedCategory } from '@/lib/catalog/discovery';
 import { db } from '@/lib/db/drizzle';
 import { templates } from '@/lib/db/schema';
 import { getLocale } from '@/lib/locale-server';
@@ -143,6 +144,7 @@ export default async function CatalogAdminDetailPage({ params }: { params: Promi
   if (!detail) notFound();
 
   const { template, manifest } = detail;
+  const excluded = isExcludedCategory(template.category);
   const listHref = `/admin/${entry}/templates`;
   const ownerStatus = ownerReviewStatus(detail.review);
 
@@ -161,18 +163,25 @@ export default async function CatalogAdminDetailPage({ params }: { params: Promi
             <ReviewBadge review={detail.review} copy={copy} />
           </div>
           <p className="mt-1 font-mono text-sm text-slate-600">
-            #{template.id} · /templates/{template.slug}
+            #{template.id} · {excluded ? template.slug : `/templates/${template.slug}`}
           </p>
-          <a
-            href={`/templates/${template.slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50 ${focusRing}`}
-          >
-            {copy.detail.publicPreview}
-            <ExternalLink aria-hidden="true" className="size-4" />
-            <span className="sr-only">{copy.detail.newTab}</span>
-          </a>
+          {excluded ? (
+            // B.12: an excluded category has no public page, so the console offers no link that would answer not found.
+            <p className="mt-3 max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-900">
+              {copy.detail.noPublicPage}
+            </p>
+          ) : (
+            <a
+              href={`/templates/${template.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50 ${focusRing}`}
+            >
+              {copy.detail.publicPreview}
+              <ExternalLink aria-hidden="true" className="size-4" />
+              <span className="sr-only">{copy.detail.newTab}</span>
+            </a>
+          )}
         </div>
 
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">{copy.readOnly}</p>

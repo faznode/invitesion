@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicInvitationRenderer } from '@/components/invitation/public-renderer';
+import { creatableTemplateBySlug } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { catalogDefaultConfig } from '@/lib/invitation/template-defaults';
@@ -26,12 +27,14 @@ const NO_KEY = '00000000-0000-4000-8000-000000000000';
  * `template-sync.ts` stores them), read as a stored draft is read for its owner (`trialPreviewProps`), with the visitor's
  * typed names from their own cookie, or the catalog's sample names while a field is empty. No database, no account, no
  * view counted; nothing is written. `?tema=` names the selected catalog theme (never personal data).
+ *
+ * B.11 (ADR-O22): no draft can start from a template of an excluded category, so there is no preview of one (404).
  */
 export default async function TrialPreviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isFlagOn('CREATION_WIZARD')) notFound();
   const state = await readTrialState();
   const requested = (await searchParams).tema;
-  const template = getTemplateBySlug(typeof requested === 'string' && requested ? requested : (state?.slug ?? ''));
+  const template = creatableTemplateBySlug(typeof requested === 'string' && requested ? requested : (state?.slug ?? ''));
   if (!template) notFound();
 
   const eventType = templateEventTypes[template.category];

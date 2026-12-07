@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getUser } from '@/lib/db/queries';
 import { assertAuthorizedAdmin, assertPrivateAdminEntry } from '@/lib/auth/admin-access';
+import { isExcludedCategory } from '@/lib/catalog/discovery';
 import { db } from '@/lib/db/drizzle';
 import { templates } from '@/lib/db/schema';
 import { getLocale } from '@/lib/locale-server';
@@ -192,7 +193,12 @@ export default async function CatalogAdminPage({
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-700">{templateCategoryLabels[row.category]?.[locale] ?? row.category}</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    {templateCategoryLabels[row.category]?.[locale] ?? row.category}
+                    {isExcludedCategory(row.category) && (
+                      <span className="ml-2 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">{copy.excluded}</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-slate-700">
                     {copy.tiers[row.tier]}
                     {row.entitlement ? <span className="text-slate-500"> → {copy.entitlement[row.entitlement]}</span> : null}

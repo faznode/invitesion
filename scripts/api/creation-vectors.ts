@@ -7,7 +7,9 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CATALOG_GROUPS, EXCLUDED_CATEGORIES, isExcludedCategory } from '../../lib/catalog/discovery';
 import {
+  ACTIVE_EVENT_TYPES,
   catalogIdOfDefaults,
   CORE_EVENT_TYPES,
   creationDecision,
@@ -43,7 +45,7 @@ const cases: { name: string; input: CreationInput }[] = [
   { name: 'a Premium catalog theme on a Premium row with its Premium palette is written', input: base({ templateCatalogId: 106, templateTier: 'premium', config: { theme: orchid, ...names } }) },
   { name: 'a bridal-shower template creates a wedding', input: base({ templateCategory: 'bridal-shower' }) },
   { name: 'a catalog category maps to its core event type (graduation → tasyakuran)', input: base({ eventType: 'tasyakuran', templateCategory: 'graduation', config: { theme: sage } }) },
-  { name: 'a row seeded with a core category (aqiqah) creates that type', input: base({ eventType: 'aqiqah', templateCategory: 'aqiqah', templateCatalogId: null, config: { ceremonyProfile: { nickName: 'Rafa' } } }) },
+  { name: 'a row seeded with a core category an active category resolves to (tasyakuran) creates that type', input: base({ eventType: 'tasyakuran', templateCategory: 'tasyakuran', templateCatalogId: null, config: { ceremonyProfile: { nickName: 'Keluarga Hartono' } } }) },
   { name: "an event type that is not the template's is refused", input: base({ eventType: 'birthday' }) },
   { name: 'an unknown category refuses every event type', input: base({ templateCategory: 'mystery' }) },
   { name: "a config naming another catalog theme than the row's is refused", input: base({ config: { theme: { templateId: 101, paletteId: 'ivory' } } }) },
@@ -63,6 +65,35 @@ const cases: { name: string; input: CreationInput }[] = [
   { name: 'references are judged before the theme', input: base({ config: { theme: { templateId: 103, paletteId: 'orchid' }, couple: { bride: { photoUrl: `/media/protected/9/${H}.png` } } } }) },
   { name: 'a typed absolute photo URL is kept', input: base({ config: { theme: sage, couple: { bride: { photoUrl: 'https://example.com/foto.jpg' } } } }) },
 ];
+
+// B.11 (ADR-O22, D-091; docs/build/contracts.md §9): a category is active or excluded. An excluded one refuses first and
+// alone, whatever else the request holds. The rule keys on the category, never on the form several categories share:
+// every active category still creates, the five on the tasyakuran form included. These cases name no catalog theme of
+// an excluded category, so they do not hold up a mock template (ADR-O23).
+const host = { ceremonyProfile: { nickName: 'Keluarga Hartono' } };
+const withoutTemplate = (eventType: string, config: unknown) => base({ eventType, templateCategory: null, templateCatalogId: null, config });
+const seededRow = (category: string) => base({ eventType: category, templateCategory: category, templateCatalogId: null, config: host });
+const activeOn = (form: string) => Object.entries(templateEventTypes).filter(([category, resolved]) => resolved === form && !isExcludedCategory(category));
+cases.push(
+  ...EXCLUDED_CATEGORIES.map((category) => ({
+    name: `an excluded category is refused: ${category}`,
+    input: base({ eventType: templateEventTypes[category], templateCategory: category, templateCatalogId: null, config: host }),
+  })),
+  { name: 'an excluded category refuses alone: neither the event type nor the theme is judged', input: base({ eventType: 'birthday', templateCategory: 'tahlilan', config: { theme: { templateId: 104 } } }) },
+  { name: 'without a template, aqiqah is refused: only an excluded category resolves to it', input: withoutTemplate('aqiqah', host) },
+  { name: 'without a template, khitanan is refused: no category resolves to it', input: withoutTemplate('khitanan', host) },
+  { name: 'a row seeded with the core category aqiqah is refused like the form itself', input: seededRow('aqiqah') },
+  { name: 'a row seeded with the core category khitanan is refused like the form itself', input: seededRow('khitanan') },
+  ...activeOn('tasyakuran').map(([category]) => ({
+    name: `an active category on the tasyakuran form is written: ${category}`,
+    input: base({ eventType: 'tasyakuran', templateCategory: category, config: { theme: sage } }),
+  })),
+  ...CATALOG_GROUPS.map((group) => ({
+    name: `one creation per catalog group is written: ${group.id} (${group.categories[0]})`,
+    input: base({ eventType: templateEventTypes[group.categories[0]], templateCategory: group.categories[0], config: { theme: sage } }),
+  })),
+  ...ACTIVE_EVENT_TYPES.map((eventType) => ({ name: `without a template, a form an active category resolves to is written: ${eventType}`, input: withoutTemplate(eventType, {}) })),
+);
 
 const decisions = cases.map(({ name, input }) => ({ name, input, expect: creationDecision(input) }));
 
@@ -100,9 +131,11 @@ const keys = ['3f9a2b1c-4d5e-4f60-8a7b-9c0d1e2f3a4b', 'a', 'k'.repeat(255), '', 
 
 const out = {
   description:
-    "B-037 (D-055): the creation writers' decision before a draft row is written (the event type and theme are the template's, then the content rules of a save applied to the whole config at version 0), the slug suffix rule and the input contracts, run by tests/b037-creation-rules.test.ts and services/api/tests/creation_vectors.rs. Generated by scripts/api/creation-vectors.ts from the TypeScript rules; both suites must agree with every entry.",
+    "B-037 (D-055) and B.11 (ADR-O22, D-091): the creation writers' decision before a draft row is written (an excluded category refuses first and alone; then the event type and theme are the template's; then the content rules of a save applied to the whole config at version 0), the excluded categories and the forms an active category resolves to, the slug suffix rule and the input contracts, run by tests/b037-creation-rules.test.ts and services/api/tests/creation_vectors.rs. Generated by scripts/api/creation-vectors.ts from the TypeScript rules; both suites must agree with every entry.",
   coreEventTypes: [...CORE_EVENT_TYPES],
   categoryEventTypes: Object.entries(templateEventTypes),
+  excludedCategories: [...EXCLUDED_CATEGORIES],
+  activeEventTypes: [...ACTIVE_EVENT_TYPES],
   slugBaseMax: SLUG_BASE_MAX,
   slugSuffixLimit: SLUG_SUFFIX_LIMIT,
   slugBases,

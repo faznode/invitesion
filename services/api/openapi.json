@@ -408,7 +408,7 @@
             }
           },
           "422": {
-            "description": "No such template (`creation.template_missing`); the event type or theme is not the template's (`creation.refused`); a refused reference (`content.media_refused`) or theme (`content.theme_not_entitled`), with `issues`",
+            "description": "No such template (`creation.template_missing`); the category is excluded (`category-excluded`, alone), or the event type or theme is not the template's (`creation.refused`); a refused reference (`content.media_refused`) or theme (`content.theme_not_entitled`), with `issues`",
             "content": {
               "application/problem+json": {
                 "schema": {

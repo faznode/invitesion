@@ -15,6 +15,9 @@ import { fixtureUserId } from './fixture-mode';
 
 type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+/** The preview's one published invitation of an excluded category (see its row below). */
+export const STORED_EXCLUDED_FIXTURE_SLUG = 'syukuran-keluarga-hartono';
+
 const DAY = 24 * 60 * 60 * 1000;
 const now = Date.now();
 const daysAgo = (n: number) => new Date(now - n * DAY);
@@ -121,6 +124,10 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
     { owner: others[0], slug: 'raka-and-friends-reunion', template: invitationTemplates.find((t) => t.category === 'reunion')!.slug, status: 'DRAFT', createdDaysAgo: 2 },
     { owner: others[2], slug: 'nadia-baby-shower', template: invitationTemplates.find((t) => t.category === 'baby-shower')!.slug, status: 'PUBLISHED', createdDaysAgo: 5, guests: { confirmed: 6, maybe: 2, declined: 0, pending: 5, unopened: 3 }, paid: 'standard' },
     { owner: others[3], slug: 'kampung-fest-2027', template: invitationTemplates.find((t) => t.category === 'community-event')!.slug, status: 'DRAFT', createdDaysAgo: 1 },
+    // A stored record of an excluded category (ADR-O22), published and paid before nothing new could start from it. It
+    // is inserted as a row, never through the creation rule, and stands for ADR-O24 in the preview: its guest link
+    // keeps answering for its active period while its template has no public page (B.12) and no new draft (B.11).
+    { owner: others[0], slug: STORED_EXCLUDED_FIXTURE_SLUG, template: invitationTemplates.find((t) => t.category === 'syukuran')!.slug, status: 'PUBLISHED', createdDaysAgo: 20, paid: 'standard' },
   ];
 
   let guestTotal = 0;

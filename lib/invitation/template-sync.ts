@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
+import { creatableTemplateBySlug } from '@/lib/catalog/discovery';
 import { db } from '@/lib/db/drizzle';
 import { templates, type Template } from '@/lib/db/schema';
 import {
-  getTemplateBySlug,
   invitationTemplates,
   type InvitationTemplate,
 } from './templates';
@@ -94,9 +94,13 @@ export async function syncTemplateCatalog(): Promise<{
  * Resolve slug katalog (mis. dari /templates/[slug]) menjadi baris DB.
  * Kalau temanya belum pernah di-sync, baris dibuat saat itu juga — jadi
  * deep-link dari katalog publik tetap jalan meski seed belum dijalankan.
+ *
+ * B.11 (ADR-O22; docs/build/contracts.md §9): this is the lookup creation uses, so it answers nothing for a template of
+ * an excluded category. That is decided on the catalog entry, before any row is read or written. The seed
+ * (`syncTemplateCatalog`) still stores every catalog row: a row is not an offer.
  */
 export async function getTemplateRowBySlug(slug: string): Promise<Template | null> {
-  const tpl = getTemplateBySlug(slug);
+  const tpl = creatableTemplateBySlug(slug);
   if (!tpl) return null;
   const { row } = await upsertCatalogTemplate(tpl);
   return row;

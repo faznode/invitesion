@@ -40,6 +40,8 @@ type Copy = {
   review: Record<OwnerReviewStatus, string>;
   database: { row: (id: number) => string; notSeeded: string; premiumDiffers: string };
   files: (count: number) => string;
+  /** ADR-O22: the mark on a template of an excluded category. */
+  excluded: string;
   tiers: Record<TemplateTier, string>;
   entitlement: Record<'standard' | 'premium', string>;
   paletteTier: Record<'standard' | 'premium', string>;
@@ -51,6 +53,8 @@ type Copy = {
     back: string;
     publicPreview: string;
     newTab: string;
+    /** Shown in place of the public preview link for a template of an excluded category (B.12). */
+    noPublicPage: string;
     problemsHeading: string;
     problemsLead: string;
     candidate: string;
@@ -161,6 +165,7 @@ export const CATALOG_ADMIN_COPY: Record<Locale, Copy> = {
     review: { pending: 'Pemilik: tertunda', approved: 'Pemilik: disetujui', unrecorded: 'Tanpa catatan tinjauan', 'no-files': 'Tanpa berkas' },
     database: { row: (id) => `Baris #${id}`, notSeeded: 'Belum disinkronkan', premiumDiffers: 'Tanda premium berbeda' },
     files: (count) => `${count} berkas`,
+  excluded: 'Dikecualikan',
     tiers: { free: 'Gratis', premium: 'Premium', signature: 'Signature' },
     entitlement: { standard: 'Standard', premium: 'Premium' },
     paletteTier: { standard: 'palet Standard', premium: 'palet Premium' },
@@ -172,6 +177,7 @@ export const CATALOG_ADMIN_COPY: Record<Locale, Copy> = {
       back: 'Semua tema',
       publicPreview: 'Buka pratinjau publik',
       newTab: '(tab baru)',
+    noPublicPage: 'Kategori dikecualikan: tema ini tidak punya halaman publik dan tidak bisa dipakai untuk undangan baru. Undangan yang sudah dibuat dengan tema ini tetap berjalan.',
       problemsHeading: 'Masalah validasi',
       problemsLead: 'Manifest ini ditolak dan tidak ikut di katalog manifest. Kandidat turunannya ditampilkan apa adanya di bawah.',
       candidate: 'Kandidat manifest (JSON)',
@@ -285,6 +291,7 @@ export const CATALOG_ADMIN_COPY: Record<Locale, Copy> = {
     review: { pending: 'Owner: pending', approved: 'Owner: approved', unrecorded: 'No review record', 'no-files': 'No files' },
     database: { row: (id) => `Row #${id}`, notSeeded: 'Not synced', premiumDiffers: 'Premium flag differs' },
     files: (count) => `${count} ${count === 1 ? 'file' : 'files'}`,
+  excluded: 'Excluded',
     tiers: { free: 'Free', premium: 'Premium', signature: 'Signature' },
     entitlement: { standard: 'Standard', premium: 'Premium' },
     paletteTier: { standard: 'Standard palette', premium: 'Premium palette' },
@@ -296,6 +303,7 @@ export const CATALOG_ADMIN_COPY: Record<Locale, Copy> = {
       back: 'All themes',
       publicPreview: 'Open the public preview',
       newTab: '(new tab)',
+    noPublicPage: 'Excluded category: this theme has no public page and cannot start a new invitation. Invitations already made with it keep working.',
       problemsHeading: 'Validation problems',
       problemsLead: 'This manifest is refused and left out of the catalog manifests. Its derived candidate is shown as is below.',
       candidate: 'Manifest candidate (JSON)',

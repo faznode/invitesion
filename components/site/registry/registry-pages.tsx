@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   EVENT_TYPE_CATEGORY,
-  discoverableMarketingPages,
   marketingHref,
   marketingIndexPaths,
+  marketingPages,
   type MarketingCategory,
   type MarketingPage,
 } from '@/app/marketing-registry';
@@ -103,7 +103,8 @@ function Rows({ pages, withSummary }: { pages: readonly MarketingPage[]; withSum
 type Group = { key: string; title: string; note?: React.ReactNode; pages: MarketingPage[] };
 
 function groupsFor(category: MarketingCategory): Group[] {
-  const pages = [...discoverableMarketingPages(category)];
+  // The registry builds no page for an excluded category (B.12), so every page it holds may be listed.
+  const pages = [...marketingPages[category]];
   if (category === 'event-types') {
     const byWorld = WORLDS.filter((entry) => entry.id !== 'rsvp').map<Group>((entry) => ({
       key: entry.id,

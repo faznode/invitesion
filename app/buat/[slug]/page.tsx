@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
 import { ArrowLeft } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { creatableTemplateBySlug, isExcludedCategory } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { templateEventTypes } from '@/lib/invitation/template-event-types';
@@ -19,7 +20,7 @@ export const dynamic = 'force-dynamic';
 type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const template = getTemplateBySlug((await params).slug);
+  const template = creatableTemplateBySlug((await params).slug);
   return {
     title: template ? `Coba ${template.name} dengan namamu · Invitesion` : 'Coba tema dengan namamu · Invitesion',
     description: 'Ketik nama dan tanggal acara, pilih tema, dan lihat undanganmu langsung. Simpan sebagai draf setelah masuk.',
@@ -34,10 +35,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  *
  * The draft key (D-055) is the cookie's while one exists (an unsaved wizard, or a save whose answer never arrived),
  * otherwise minted here, once per page: the wizard keeps it and sends it with every update and save.
+ *
+ * B.11 (ADR-O22): for a template of an excluded category the wizard does not exist either (404, as for an unknown
+ * slug), and the themes it offers are those a new invitation may start from.
  */
 export default async function TrialWizardPage({ params }: PageProps) {
   if (!isFlagOn('CREATION_WIZARD')) notFound();
-  const template = getTemplateBySlug((await params).slug);
+  const template = creatableTemplateBySlug((await params).slug);
   if (!template) notFound();
 
   const eventType = templateEventTypes[template.category];
@@ -60,7 +64,7 @@ export default async function TrialWizardPage({ params }: PageProps) {
   };
   const themes: TrialThemeOption[] = themeSwitchOptions(eventType, undefined, occasion).flatMap((option) => {
     const entry = invitationTemplates.find((candidate) => candidate.id === option.id);
-    return entry ? [{ slug: entry.slug, name: option.name, premium: option.tier === 'premium', swatch: option.swatch }] : [];
+    return entry && !isExcludedCategory(entry.category) ? [{ slug: entry.slug, name: option.name, premium: option.tier === 'premium', swatch: option.swatch }] : [];
   });
 
   return (

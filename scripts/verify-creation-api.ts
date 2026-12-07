@@ -18,8 +18,16 @@
  * right-to-left and long names are stored as text and render escaped; the trial preview equals the owner preview of the
  * stored draft; an administrator is refused. Across writers: the same stored rows, and a key used through one writer
  * finds its draft through the other. Exactly one writer per call: with the API down under `rust` nothing is written and
- * the outcome is "unconfirmed", and `next` never calls it. Flag off: the wizard's actions refuse. Fixture rows are
- * fictional, tagged per run and removed.
+ * the outcome is "unconfirmed", and `next` never calls it. Flag off: the wizard's actions refuse.
+ *
+ * B.11 (ADR-O22, D-091; docs/build/contracts.md §9): for each of the four excluded categories the lookup creation uses
+ * answers nothing, the wizard's actions answer the theme as unknown and keep no cookie, the dashboard's link and picker
+ * answer `error=category`, and `createDraftNext`, `POST /v1/invitations` and the one entry refuse the stored row with
+ * `category-excluded`; in every case no `invitations` row and no `templates` row is written. Without a template, `aqiqah`
+ * and `khitanan` are refused the same way. One creation per active group still creates, each active category on the
+ * tasyakuran form included, and a stored invitation of each excluded category still opens and saves through both writers.
+ *
+ * Fixture rows are fictional, tagged per run and removed.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -124,7 +132,7 @@ async function main() {
   const jose = await import('jose');
 
   const tag = randomUUID().replaceAll('-', '').slice(0, 10);
-  const created = { users: [] as number[] };
+  const created = { users: [] as number[], templates: [] as number[] };
 
   async function user(name: string, role: 'CUSTOMER' | 'ADMIN') {
     const clerk = `user_creationapi_${name}_${tag}`;
@@ -367,67 +375,209 @@ async function main() {
         outcome.kind === 'created' && same(plain?.config, expectedPlain) && typeof plain?.creation_key === 'string' && (await versionsOf(outcome.invitationId)).length === 1);
     }
 
-    // B-032 (G-060, I-13): a memorial theme through the wizard and the catalog path on both writers. Both store the
-    // occasion with the countdown, music and gift off; with F-02 on they start on Gapura, and the wizard stores the one
-    // remembered under a sober first event. A celebration on the same core event type (tasyakuran) is created exactly as
-    // before: no occasion, no countdown switch, its own family. With F-02 off no family is chosen, as for every theme.
-    type Created = { settings?: { occasion?: string; countdown?: boolean }; music?: { enabled?: boolean }; gift?: { enabled?: boolean }; theme?: { familyId?: string }; events?: Array<{ title?: string }>; ceremonyProfile?: { nickName?: string } } | null;
-    const sober = (c: Created) => c?.settings?.occasion === 'memorial' && c.settings.countdown === false && c.music?.enabled === false && c.gift?.enabled === false;
-    const shape = (c: Created) => ({ occasion: c?.settings?.occasion ?? null, countdown: c?.settings?.countdown ?? null, music: c?.music?.enabled ?? null, gift: c?.gift?.enabled ?? null, family: c?.theme?.familyId ?? null, first: c?.events?.[0]?.title ?? null });
-    const configOf = async (outcome: Awaited<ReturnType<typeof createDraftInvitation>>) =>
-      outcome.kind === 'created' ? ((await sql`select config from invitations where id = ${outcome.invitationId}`)[0].config as Created) : null;
-    const memorialRow = await getTemplateRowBySlug('doa-khusyuk');
-    const celebrationRow = await getTemplateRowBySlug('syukur-hangat');
-    const memorialRows: Record<Backend, unknown[]> = { next: [], rust: [] };
-    await signIn(owner);
-    try {
-      for (const backend of ['next', 'rust'] as const) {
-        env.FLAG_DEFAULT_FAMILY = 'on';
-        jar.clear();
-        const remembered = values('doa-khusyuk', `Alm. Soedirman ${backend} ${tag}`, '');
-        await act(backend, () => actions.updateTrial(remembered, randomUUID()));
-        const trial = decodeTrialState(jar.get('inv_trial'));
-        const wizardId = editorId((await act(backend, () => actions.confirmTrialSave())).redirect);
-        const [wizardRow] = await sql`select event_type, config from invitations where id = ${wizardId}`;
-        const wizardConfig = (wizardRow?.config ?? null) as Created;
-        const expectedMemorial = initialDraftConfig(memorialRow?.defaultConfig, 'tasyakuran', { input: remembered, key: trial!.key }).config;
-        check(`${backend}: B-032 the wizard creates a memorial from the one remembered: the preview's config, sober, on Gapura, under a sober first event`,
-          wizardRow?.event_type === 'tasyakuran' && same(wizardConfig, expectedMemorial) && sober(wizardConfig) && wizardConfig?.theme?.familyId === 'gapura'
-            && wizardConfig?.events?.[0]?.title === 'Tahlilan & Doa Bersama' && wizardConfig?.ceremonyProfile?.nickName === remembered.first,
-          JSON.stringify({ type: wizardRow?.event_type, ...shape(wizardConfig) }));
+    // B.11 (ADR-O22, D-091; docs/build/contracts.md §9; AR-04): a new invitation cannot start from an excluded category.
+    // Every entry point answers before a template row, a cookie or a draft exists; each writer refuses the stored row with
+    // `category-excluded` and writes nothing; without a template the two forms no active category resolves to are
+    // refused; every active group still creates, the five active categories on the tasyakuran form included; and a stored
+    // invitation of an excluded category still opens and saves. This replaces B-032's creation checks: a memorial
+    // (tahlilan) can no longer be created. Its sober defaults stay pinned on the config in tests/b032-memorial.test.ts, and
+    // "a celebration on the tasyakuran form is created as before" is now proven on the active categories of that form.
+    const { CATALOG_GROUPS, EXCLUDED_CATEGORIES, isExcludedCategory } = await import('../lib/catalog/discovery');
+    const { createDraftNext } = await import('../lib/invitation/create-next');
+    const { createDraftThroughApi } = await import('../lib/invitation/create-api');
+    const { loadEditorContent, saveInvitationContent } = await import('../lib/invitation/content');
+    const { defaultFamilyFor } = await import('../lib/invitation/families');
+    const { catalogDefaultConfig } = await import('../lib/invitation/template-defaults');
+    const { templateEventTypes } = await import('../lib/invitation/template-event-types');
+    const { invitationTemplates } = await import('../lib/invitation/templates');
+    const { encodeTrialState } = await import('../lib/invitation/trial');
+    const useTemplatePage = (await import('../app/(customer)/dashboard/templates/use/page')).default;
+    const { useTemplate } = await import('../app/(customer)/dashboard/templates/actions');
 
-        env.BACKEND_CONTENT = backend;
-        const create = (row: typeof memorialRow) => createDraftInvitation({ userId: owner.id, ownerToken: async () => session.token }, { eventType: 'tasyakuran', template: row, title: row!.name });
-        const catalog = await create(memorialRow);
-        const celebration = await create(celebrationRow);
-        env.FLAG_DEFAULT_FAMILY = 'off';
-        const catalogOff = await create(memorialRow);
-        delete env.BACKEND_CONTENT;
-        const catalogConfig = await configOf(catalog);
-        const celebrationConfig = await configOf(celebration);
-        const catalogOffConfig = await configOf(catalogOff);
-        env.FLAG_DEFAULT_FAMILY = 'on';
-        const requestFor = (row: typeof memorialRow) => prepareDraftRequest({ eventType: 'tasyakuran', template: row, title: row!.name }).config;
-        check(`${backend}: B-032 the catalog path creates the memorial's sober draft on Gapura, the creation request's config exactly`,
-          same(catalogConfig, requestFor(memorialRow)) && sober(catalogConfig) && catalogConfig?.theme?.familyId === 'gapura', JSON.stringify(shape(catalogConfig)));
-        check(`${backend}: B-032 a celebration on the same event type is created as before: no occasion, no countdown switch, Riang`,
-          same(celebrationConfig, requestFor(celebrationRow)) && celebrationConfig?.settings?.occasion === undefined && celebrationConfig?.settings?.countdown === undefined
-            && celebrationConfig?.theme?.familyId === 'riang',
-          JSON.stringify(shape(celebrationConfig)));
-        env.FLAG_DEFAULT_FAMILY = 'off';
-        const offRequest = requestFor(memorialRow);
-        env.FLAG_DEFAULT_FAMILY = 'on';
-        check(`${backend}: B-032 with F-02 off the memorial stays sober and no family is chosen for it`,
-          same(catalogOffConfig, offRequest) && sober(catalogOffConfig) && catalogOffConfig?.theme?.familyId === undefined, JSON.stringify(shape(catalogOffConfig)));
-        memorialRows[backend].push(sorted({ wizard: shape(wizardConfig), catalog: shape(catalogConfig), celebration: shape(celebrationConfig), off: shape(catalogOffConfig) }));
+    type Stored = { settings?: { occasion?: string; countdown?: boolean }; theme?: { familyId?: string; templateId?: number }; ceremonyProfile?: { nickName?: string } } | null;
+    type TemplateRow = { id: number; name: string; category: string; defaultConfig: unknown };
+    const EXCLUDED_REFUSAL = { kind: 'creation', issues: [{ path: 'templateCategory', reason: 'category-excluded' }] };
+    const REFUSED_LINK = '/dashboard/templates?error=category';
+    const themeOf = (category: string) => invitationTemplates.find((template) => template.category === category)!;
+    const excludedThemes = EXCLUDED_CATEGORIES.map(themeOf);
+    const templateCount = async () => Number((await sql`select count(*)::int as n from templates`)[0].n);
+    const caller = { userId: owner.id, ownerToken: async () => session.token };
+
+    // Before this run stores any row of an excluded theme: the lookup and the wizard's actions.
+    await signIn(owner);
+    const before = { templates: await templateCount(), invitations: await invitationCount() };
+    const lookups = [];
+    for (const theme of excludedThemes) lookups.push(await getTemplateRowBySlug(theme.slug));
+    check('B.11: the lookup creation uses answers nothing for an excluded theme and writes no templates row',
+      lookups.every((row) => row === null) && (await templateCount()) === before.templates);
+    for (const backend of ['next', 'rust'] as const) {
+      const answered: string[] = [];
+      for (const theme of excludedThemes) {
+        jar.clear();
+        const typed = values(theme.slug, `Nama ${backend} ${tag}`, 'Kedua');
+        const update = await act(backend, () => actions.updateTrial(typed, randomUUID()));
+        const save = await act(backend, () => actions.saveTrial(typed, randomUUID()));
+        const noCookie = !jar.has('inv_trial');
+        // Content kept before the category was excluded (a cookie from an earlier visit) is no draft either.
+        jar.set('inv_trial', encodeTrialState({ v: 1, key: randomUUID(), ...typed }));
+        const kept = await act(backend, () => actions.confirmTrialSave());
+        const unknown = (answer: typeof update) => answer.result?.ok === false && answer.result.errors.slug === 'Tema tidak ditemukan.';
+        const noDraft = kept.result?.ok === false && /Tidak ada draf/.test(kept.result.message ?? '');
+        if (!(unknown(update) && unknown(save) && noCookie && noDraft)) answered.push(theme.category);
       }
-      check('B-032: both writers create the same memorial and celebration drafts', same(memorialRows.next, memorialRows.rust), JSON.stringify(memorialRows).slice(0, 400));
+      jar.clear();
+      check(`${backend}: B.11 the wizard's actions answer an excluded theme as unknown: no cookie, no templates row, no draft`,
+        answered.length === 0 && (await templateCount()) === before.templates && (await invitationCount()) === before.invitations, answered.join(', '));
+    }
+
+    // A stored row of each excluded theme, as the seed stores it: a row is not an offer. Rows this run inserts are removed.
+    const excludedRows: { theme: (typeof excludedThemes)[number]; row: TemplateRow }[] = [];
+    for (const theme of excludedThemes) {
+      const [existing] = await sql`select id, name, category, default_config as "defaultConfig" from templates where name = ${theme.name} order by id limit 1`;
+      if (existing) {
+        excludedRows.push({ theme, row: existing as TemplateRow });
+        continue;
+      }
+      const [inserted] = await sql`
+        insert into templates (name, category, is_premium, default_config)
+        values (${theme.name}, ${theme.category}, ${theme.tier !== 'free'}, ${JSON.stringify(catalogDefaultConfig(theme))}::text::jsonb)
+        returning id, name, category, default_config as "defaultConfig"`;
+      created.templates.push(inserted.id);
+      excludedRows.push({ theme, row: inserted as TemplateRow });
+    }
+    const stored = { templates: await templateCount(), invitations: await invitationCount() };
+    const nothingWritten = async () => (await invitationCount()) === stored.invitations && (await templateCount()) === stored.templates;
+
+    // Each writer on its own, then the one entry under each writer: refused, and nothing written.
+    await signIn(owner);
+    for (const { theme, row } of excludedRows) {
+      const eventType = templateEventTypes[theme.category];
+      const request = prepareDraftRequest({ eventType, template: row, title: row.name });
+      const viaNext = await createDraftNext({ ...request, userId: owner.id });
+      const viaApi = await createDraftThroughApi({ ...request, ownerToken: session.token as string });
+      const viaFacade: unknown[] = [];
+      for (const backend of ['next', 'rust'] as const) {
+        env.BACKEND_CONTENT = backend;
+        viaFacade.push(await createDraftInvitation(caller, { eventType, template: row, title: row.name }));
+        delete env.BACKEND_CONTENT;
+      }
+      check(`B.11: ${theme.category} is refused with category-excluded through createDraftNext, POST /v1/invitations and the one entry; no invitations row, no templates row`,
+        same(viaNext, EXCLUDED_REFUSAL) && same(viaApi, EXCLUDED_REFUSAL) && viaFacade.every((outcome) => same(outcome, EXCLUDED_REFUSAL)) && (await nothingWritten()),
+        JSON.stringify({ next: viaNext, api: viaApi }).slice(0, 240));
+    }
+    for (const form of ['aqiqah', 'khitanan']) {
+      const request = prepareDraftRequest({ eventType: form, template: null, title: `b11 ${form} ${tag}` });
+      const viaNext = await createDraftNext({ ...request, userId: owner.id });
+      const viaApi = await createDraftThroughApi({ ...request, ownerToken: session.token as string });
+      check(`B.11: without a template, ${form} is refused with category-excluded through both writers and nothing is written`,
+        same(viaNext, EXCLUDED_REFUSAL) && same(viaApi, EXCLUDED_REFUSAL) && (await nothingWritten()), JSON.stringify({ next: viaNext, api: viaApi }).slice(0, 240));
+    }
+
+    // The dashboard's entry points, with the wizard flag on and off: the catalog link (`/dashboard/templates/use?slug=`)
+    // and the picker's action. An excluded theme is never passed on to the wizard and never reaches a writer.
+    const pickerForm = (templateId: number) => {
+      const form = new FormData();
+      form.set('templateId', String(templateId));
+      return form;
+    };
+    for (const flag of ['on', 'off'] as const) {
+      env.FLAG_CREATION_WIZARD = flag;
+      const answered: string[] = [];
+      for (const { theme, row } of excludedRows) {
+        const link = await act('next', () => useTemplatePage({ searchParams: Promise.resolve({ slug: theme.slug }) }));
+        const picker = await act('next', () => useTemplate(pickerForm(row.id)));
+        if (link.redirect !== REFUSED_LINK || picker.redirect !== REFUSED_LINK) answered.push(`${theme.category}: ${link.redirect} / ${picker.redirect}`);
+      }
+      check(`B.11: wizard flag ${flag}: the catalog link and the picker's action refuse every excluded theme with error=category and write nothing`,
+        answered.length === 0 && (await nothingWritten()), answered.join('; '));
+    }
+
+    // Every active group still creates, through the catalog link without the wizard and each writer. The rule keys on the
+    // category (D-091): each active category on the tasyakuran form, the one three excluded categories share, is created
+    // as a celebration always was (B-032): the creation request's config exactly, no occasion, no countdown switch, the
+    // form's own family with F-02 on and none with it off.
+    env.FLAG_CREATION_WIZARD = 'off';
+    try {
+      const groupThemes = CATALOG_GROUPS.map((group) => ({ label: group.id, theme: themeOf(group.categories[0]) }));
+      const celebrationThemes = Object.entries(templateEventTypes)
+        .filter(([category, form]) => form === 'tasyakuran' && !isExcludedCategory(category))
+        .map(([category]) => ({ label: category, theme: themeOf(category) }));
+      const celebrations: Record<Backend, unknown[]> = { next: [], rust: [] };
+      for (const backend of ['next', 'rust'] as const) {
+        await signIn(owner);
+        env.FLAG_DEFAULT_FAMILY = 'on';
+        const failed: string[] = [];
+        for (const { label, theme } of groupThemes) {
+          const link = await act(backend, () => useTemplatePage({ searchParams: Promise.resolve({ slug: theme.slug }) }));
+          const id = editorId(link.redirect);
+          const [draft] = Number.isInteger(id)
+            ? await sql`select i.event_type, t.category from invitations i join templates t on t.id = i.template_id where i.id = ${id} and i.user_id = ${owner.id}`
+            : [];
+          if (draft?.event_type !== templateEventTypes[theme.category] || draft?.category !== theme.category) failed.push(`${label}: ${link.redirect}`);
+        }
+        check(`${backend}: B.11 one creation per active group still creates through the catalog link (${groupThemes.map(({ label }) => label).join(', ')})`,
+          failed.length === 0, failed.join('; '));
+
+        const drifted: string[] = [];
+        for (const [index, { label, theme }] of celebrationThemes.entries()) {
+          const row = await getTemplateRowBySlug(theme.slug);
+          const createWith = async (family: 'on' | 'off') => {
+            env.FLAG_DEFAULT_FAMILY = family;
+            env.BACKEND_CONTENT = backend;
+            const outcome = await createDraftInvitation(caller, { eventType: 'tasyakuran', template: row, title: row!.name });
+            delete env.BACKEND_CONTENT;
+            const config = outcome.kind === 'created' ? ((await sql`select config from invitations where id = ${outcome.invitationId}`)[0].config as Stored) : null;
+            const expected = prepareDraftRequest({ eventType: 'tasyakuran', template: row, title: row!.name }).config;
+            env.FLAG_DEFAULT_FAMILY = 'on';
+            return { config, asRequested: same(config, expected) && config?.settings?.occasion === undefined && config?.settings?.countdown === undefined };
+          };
+          const on = await createWith('on');
+          if (!(on.asRequested && on.config?.theme?.familyId === defaultFamilyFor('tasyakuran'))) drifted.push(`${label} (F-02 on)`);
+          // B-032's switch, once per writer: with F-02 off no family is chosen, as for every theme.
+          if (index === 0) {
+            const off = await createWith('off');
+            if (!(off.asRequested && off.config?.theme?.familyId === undefined)) drifted.push(`${label} (F-02 off)`);
+          }
+          celebrations[backend].push(sorted({ label, occasion: on.config?.settings?.occasion ?? null, family: on.config?.theme?.familyId ?? null }));
+        }
+        check(`${backend}: B.11 (D-091) each active category on the tasyakuran form is created as a celebration always was (${celebrationThemes.map(({ label }) => label).join(', ')})`,
+          drifted.length === 0, drifted.join(', '));
+      }
+      check('B.11: both writers create the same drafts for the active categories on the tasyakuran form',
+        celebrations.next.length === celebrationThemes.length && same(celebrations.next, celebrations.rust), JSON.stringify(celebrations).slice(0, 400));
     } finally {
       delete env.FLAG_DEFAULT_FAMILY;
+      env.FLAG_CREATION_WIZARD = 'on';
+    }
+
+    // A stored invitation of an excluded category, made before ADR-O22, still opens and saves through each writer on its
+    // own theme and form: nothing on this path reads the creation rule.
+    for (const backend of ['next', 'rust'] as const) {
+      await signIn(owner);
+      const failed: string[] = [];
+      for (const { theme, row } of excludedRows) {
+        const eventType = templateEventTypes[theme.category];
+        const config = prepareDraftRequest({ eventType, template: row, title: row.name }).config as Stored;
+        const [made] = await sql`
+          insert into invitations (user_id, template_id, slug, event_type, status, config)
+          values (${owner.id}, ${row.id}, ${`b11-tersimpan-${theme.category}-${backend}-${tag}`}, ${eventType}, 'DRAFT', ${JSON.stringify(config)}::text::jsonb)
+          returning id`;
+        await sql`insert into invitation_versions (invitation_id, version_no, config, created_by, is_live) values (${made.id}, 1, ${JSON.stringify(config)}::text::jsonb, 'customer', true)`;
+        const opened = await loadEditorContent(made.id, owner.id);
+        const nickName = `Keluarga Hartono ${backend} ${tag}`;
+        const saved = await saveInvitationContent(caller, { invitationId: made.id, patch: { ceremonyProfile: { nickName } }, expectedVersion: 1 }, { ...env, BACKEND_CONTENT: backend });
+        const [after] = await sql`select template_id, event_type, config from invitations where id = ${made.id}`;
+        const kept = after.config as Stored;
+        const intact = after.template_id === row.id && after.event_type === eventType && kept?.theme?.templateId === theme.id && kept?.settings?.occasion === config?.settings?.occasion;
+        if (!(opened?.version === 1 && saved.kind === 'saved' && saved.version === 2 && kept?.ceremonyProfile?.nickName === nickName && intact)) failed.push(`${theme.category}: ${saved.kind}`);
+      }
+      check(`${backend}: B.11 a stored invitation of each excluded category still opens and saves on its own theme (${excludedThemes.map((theme) => theme.category).join(', ')})`,
+        failed.length === 0, failed.join('; '));
     }
   } finally {
     await sql`delete from invitation_versions where invitation_id in (select id from invitations where user_id = any(${created.users}))`;
     await sql`delete from invitations where user_id = any(${created.users})`;
+    if (created.templates.length) await sql`delete from templates where id = any(${created.templates})`;
     await sql`delete from users where id = any(${created.users})`;
     for (const server of servers) server.close();
     await sql.end({ timeout: 5 });

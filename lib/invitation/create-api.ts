@@ -18,8 +18,8 @@ type Env = Record<string, string | undefined>;
 
 const isAmbiguous = (error: ApiProblem) => error.status === 0 || error.status >= 500;
 
-const CREATION_PATHS: ReadonlySet<string> = new Set<CreationIssue['path']>(['eventType', 'theme.templateId']);
-const CREATION_REASONS: ReadonlySet<string> = new Set<CreationIssue['reason']>(['event-type', 'template-mismatch']);
+const CREATION_PATHS: ReadonlySet<string> = new Set<CreationIssue['path']>(['eventType', 'theme.templateId', 'templateCategory']);
+const CREATION_REASONS: ReadonlySet<string> = new Set<CreationIssue['reason']>(['event-type', 'template-mismatch', 'category-excluded']);
 const MEDIA_REASONS: ReadonlySet<string> = new Set<MediaReferenceIssue['reason']>(['protected-outside-child-photo', 'not-this-invitation']);
 const THEME_PATHS: ReadonlySet<string> = new Set<ThemeIssue['path']>(['theme.templateId', 'theme.paletteId']);
 const THEME_REASONS: ReadonlySet<string> = new Set<ThemeIssue['reason']>(['unknown-template', 'premium-template', 'unknown-palette', 'premium-palette']);

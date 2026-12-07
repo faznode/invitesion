@@ -1,10 +1,12 @@
 //! B-037 (D-055): the decision every draft creation makes before its row is written, the port of
 //! `lib/invitation/creation-rules.ts`. Parity: `contracts/vectors/creation-rules.json` (`tests/creation_vectors.rs`).
 //!
-//! Order: the creation itself (the event type is the template's; the config names the catalog theme the template's own
-//! defaults name, so `config.theme.templateId` and `invitations.template_id` describe one theme at birth, D-054), then the
-//! content rules of an editor save applied to the whole config as if every section were sent to an empty invitation at
-//! version 0: D-040's references and the theme entitlement against the template's tier (B-041).
+//! Order: the category (B.11, ADR-O22: a template of an excluded category, and a creation without a template on a form
+//! no active category resolves to, is refused first and alone with `category-excluded`), then the creation itself (the
+//! event type is the template's; the config names the catalog theme the template's own defaults name, so
+//! `config.theme.templateId` and `invitations.template_id` describe one theme at birth, D-054), then the content rules of
+//! an editor save applied to the whole config as if every section were sent to an empty invitation at version 0: D-040's
+//! references and the theme entitlement against the template's tier (B-041).
 
 use serde_json::Value;
 
@@ -54,6 +56,52 @@ pub fn resolve_event_type(category: &str) -> Option<&'static str> {
         .or_else(|| CORE_EVENT_TYPES.iter().find(|core| **core == category).copied())
 }
 
+/// The excluded categories (ADR-O22; `EXCLUDED_CATEGORIES` in `lib/catalog/discovery.ts`). A category is active or
+/// excluded; there is no hidden state. The vectors carry the TypeScript list, so a change there fails this crate's suite
+/// until it is made here. Their pairs stay in `CATEGORY_EVENT_TYPES`: a stored invitation still resolves its form.
+pub const EXCLUDED_CATEGORIES: &[&str] = &["aqiqah-khitanan", "tahlilan", "holiday-gathering", "syukuran"];
+
+pub fn is_excluded_category(category: &str) -> bool {
+    EXCLUDED_CATEGORIES.contains(&category)
+}
+
+/// B.11 (D-091): the core event types an active category resolves to, in `CORE_EVENT_TYPES` order. They are the only
+/// forms a new invitation may start on; `aqiqah` and `khitanan` stay core types so that stored invitations resolve.
+pub fn active_event_types() -> Vec<&'static str> {
+    CORE_EVENT_TYPES
+        .iter()
+        .copied()
+        .filter(|core| {
+            CATEGORY_EVENT_TYPES
+                .iter()
+                .any(|(category, event_type)| event_type == core && !is_excluded_category(category))
+        })
+        .collect()
+}
+
+/// A core event type that no active category resolves to.
+fn is_inactive_form(value: &str) -> bool {
+    CORE_EVENT_TYPES.contains(&value) && !active_event_types().contains(&value)
+}
+
+/// B.11 (ADR-O22): a template row's category that a new invitation may not start from. That is an excluded category,
+/// or, for a row seeded before the catalog whose category is a core event type, a form no active category resolves to.
+pub fn is_excluded_template_category(category: &str) -> bool {
+    is_excluded_category(category)
+        || (!CATEGORY_EVENT_TYPES.iter().any(|(known, _)| *known == category) && is_inactive_form(category))
+}
+
+/// B.11 (ADR-O22; `docs/build/contracts.md` §9): true when a new invitation may not start from this template category
+/// or, without a template, on this event type (`aqiqah`, `khitanan`). The rule keys on the category, never on the form
+/// several categories share: five active categories use `tasyakuran` (D-091). Anything else, such as an unknown
+/// category or an unknown type, is left to the event-type rule of `creation_decision`.
+pub fn creation_excluded(template_category: Option<&str>, event_type: &str) -> bool {
+    match template_category {
+        None => is_inactive_form(event_type),
+        Some(category) => is_excluded_template_category(category),
+    }
+}
+
 /// The catalog id a template row's stored defaults name (`default_config.theme.templateId`, a positive integer), or none.
 pub fn catalog_id_of_defaults(default_config: Option<&Value>) -> Option<i64> {
     let id = default_config?.get("theme")?.get("templateId")?;
@@ -92,6 +140,10 @@ fn issue(path: &str, reason: &str) -> ProblemIssue {
 }
 
 pub fn creation_decision(input: &CreationInput<'_>) -> CreationDecision {
+    // B.11 (ADR-O22): an excluded category refuses first and alone.
+    if creation_excluded(input.template_category, input.event_type) {
+        return CreationDecision::Creation(vec![issue("templateCategory", "category-excluded")]);
+    }
     let mut issues = Vec::new();
     let type_ok = match input.template_category {
         None => CORE_EVENT_TYPES.contains(&input.event_type),

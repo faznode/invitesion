@@ -1,11 +1,11 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # leak-register.md — every known leak (LK-NN), what causes it, and the build phase that closes it
 > WHAT: One register of leaks in five classes: excluded categories showing up in public (the sweep and the code still call them hidden; ADR-O22 removed that state on 2026-12-05), personal data exposed, entitlement and money, scope and duplication, repository and evidence. Each row has its evidence, its fix, its phase in `reference/06-backlog.md` and its acceptance check.
-> STATUS: OPEN register, written 2026-12-05 (masterplan v2). Class A was measured on the running application with `invitation-research/_tools/safety/discovery-leak-sweep.ts` (175 public pages in each language); classes B to E are carried from `reference/backend-audit-2026-12-04.md` and re-read against code. 29 rows: 4 closed in this session (LK-40 in the research tooling; LK-08, LK-34 and LK-35 in documents) and 25 open, 16 of them P1. No leak in the product itself is fixed yet: the owner asked for leaks to be recorded now and resolved during the rebuild.
+> STATUS: OPEN register, written 2026-12-05 (masterplan v2). Class A was measured on the running application with `invitation-research/_tools/safety/discovery-leak-sweep.ts` (175 public pages in each language); classes B to E are carried from `reference/backend-audit-2026-12-04.md` and re-read against code. 29 rows: 4 closed in this session (LK-40 in the research tooling; LK-08, LK-34 and LK-35 in documents) and 25 open, 16 of them P1. The owner asked for leaks to be recorded first and resolved during the rebuild. The rebuild has started (fourteenth session, 2026-12-07): two leaks of §2 that carry no `LK-` id are closed, creation from an excluded category (AR-04, step B.11) and the 15 pages of the excluded categories (AR-39, step B.12; measured again in §2). The 25 open `LK-` rows are unchanged.
 > OWNER: Architect role; the product owner decides the rows marked OWNER
 > DEPS: reference/06-backlog.md, reference/08-template-system-and-harness.md, reference/10-data-privacy-security-payments.md, decisions.md, reference/backend-audit-2026-12-04.md, invitation-research/_tools/safety/discovery-leak-sweep.ts, invitation-research/raw/invitesion/discovery-leak-sweep-2026-12-05.json, invitation-research/00-setup/privacy-hygiene.md
 > GREP: leak, LK-01, hidden categories, aqiqah, holiday, syukuran, tahlilan, discovery, sweep, privacy, entitlement, design lock, duplicate, gitignore, showcase
-> UPDATED: 2026-12-05
+> UPDATED: 2026-12-07 (fourteenth session: the measurement after step B.12, §2)
 > CARRIED 2026-12-05 from `invitation-research/09-masterplan/14-leak-register.md`, which is frozen. **This copy is the maintained one.** A path that starts with `invitation-research/` points into the research archive; the owner may remove that folder, and such a path is then history, not a dependency.
 
 ## 1. How to read this
@@ -18,7 +18,7 @@
 ## 2. Class A — excluded categories that still show up (measured as "hidden" on 2026-12-05)
 **The owner's rule since 2026-12-05 (ADR-O22):** there are no hidden categories. `aqiqah-khitanan`, `tahlilan`, `holiday-gathering` and `syukuran` are excluded: not listed, not reachable by a direct address, not creatable. A real published invitation keeps its guest link for its active period (ADR-O24).
 
-**How to read the measurement below.** It was taken under the earlier wording (ADR-O15: out of discovery, direct links working, pages out of indexing). Its fourth line, "the 15 hidden pages answer 200 and send `noindex`", was the expected result then and is an open defect now (`audit-register.md` AR-39, step B.12). The word "hidden" below is what the sweep and the code call the set today (`HIDDEN_CATEGORIES`, renamed by step B.11). Two leaks the sweep does not measure were recorded in the fifth session: creation through a direct template address (AR-04, step B.11), and an excluded category's word in the editor of five active categories (AR-38, step E.3).
+**How to read the measurement below.** It was taken under the earlier wording (ADR-O15: out of discovery, direct links working, pages out of indexing). Its fourth line, "the 15 hidden pages answer 200 and send `noindex`", was the expected result then, became a defect with ADR-O22, and is closed by step B.12 (`audit-register.md` AR-39; measured again under the table). The word "hidden" below is what the sweep and the code called the set then (`HIDDEN_CATEGORIES`; step B.11 renamed it `EXCLUDED_CATEGORIES`, and the sweep's own vocabulary says excluded since step B.12). Two leaks the sweep does not measure were recorded in the fifth session: creation through a direct template address (AR-04; **closed by step B.11 on tree `a8993c1`, 2026-12-07**: refused on every path and through both writers), and an excluded category's word in the editor of five active categories (AR-38, step E.3).
 
 **Measured 2026-12-05** (evidence P-INV-011; fixture mode, fictional data; both languages served and confirmed from each page's `lang`):
 | Check | Result |
@@ -31,6 +31,17 @@
 | `robots.txt`, `sitemap.xml` | neither exists (404), so nothing is listed and nothing is declared private |
 | Words that denote a hidden category in visible text | **4 word groups on 10 pages** (rows LK-01, LK-02, LK-05) |
 | The same words in page source without being visible | **1 word on 1 page**: "syukuran" in the summary of `/event-types/wedding-anniversaries` (LK-05). The sweep counts it as a payload finding, so it exits 1 until LK-05 is settled |
+
+**Measured again 2026-12-07, after step B.12** (`scripts/discovery-leak-sweep.ts`; fixture mode, fictional data, both languages; the working files of commit `e3eeb80`, whose product paths equal tree `6482ac1`; report `evidence/discovery-leak-sweep-2026-12-07.json`):
+| Check | Result | Against 2026-12-05 |
+|---|---|---|
+| Pages crawled | 175 per language, no failed request | the same pages |
+| Links to a page or a filter of an excluded category (LINK); visible names (TEXT) | **0** and **0** | unchanged |
+| The 15 pages of the excluded categories (11 templates, 4 event types; class PAGE) | **each answers 404 in both languages: 0 reachable** | they answered 200 with `noindex` (AR-39, closed) |
+| `robots.txt`, `sitemap.xml` (LISTING) | neither exists (404); count 0 | unchanged (LK-06) |
+| Words that denote an excluded category in visible text (WORD) | 4 word groups on 10 pages | unchanged (LK-01, LK-02, LK-05) |
+| The same words in page source (PAYLOAD) | "syukuran" on `/event-types/wedding-anniversaries` | unchanged (LK-05); the sweep exits 1 until it is settled |
+| The guest link of a published invitation of an excluded category (not crawled; requested once) | 200 on `/i/syukuran-keluarga-hartono`, the fixture's record | new in the fixture; the rule is ADR-O24 |
 
 So the shared rule in `lib/catalog/discovery.ts` holds everywhere a **list** is rendered. Every finding below is in something the rule cannot see: an editorial piece, an auto-generated page, free text, or a signed-in screen.
 
@@ -45,7 +56,7 @@ So the shared rule in `lib/catalog/discovery.ts` holds everywhere a **list** is 
 | LK-07 | REVIEW | OWNER (Q-O16) | An audience page for religious organizations is public and marked available | `/event-types/religious-organizations` (one of the 23 audience pages taken from the reference site map, LK-31) | Not covered by any decision | The owner confirms whether it stays | B | The owner's answer is recorded |
 | LK-08 | P2 | FIXED 2026-12-05 (documents) | Documents still presented hidden categories as targets: the product line in `AGENTS.md` (which named aqiqah), the niche recommendations in `invitation-research/05-feature-matrix/niche-coverage.md` §6 and `invitation-research/06-gap-analysis/template-catalog-roadmap.md` | those files | Written before ADR-O15 | `AGENTS.md` corrected; both research files carry a dated note that ADR-O15 supersedes those recommendations | — | Done |
 
-**Prevention (Phase B):** the sweep becomes a release check. Its LINK, TEXT, PAYLOAD, INDEXING and LISTING counts must be 0; its WORD list is reviewed once and then pinned, so a new word fails the check.
+**Prevention (Phase B):** the sweep becomes a release check (step B.9). Its LINK, TEXT, PAYLOAD, PAGE and LISTING counts must be 0; its WORD list is reviewed once and then pinned, so a new word fails the check. PAGE replaced INDEXING in step B.12: an excluded category's page must answer 404, and anything else, no answer included, is a finding; a `Disallow` line that names an excluded page counts as a LISTING too, because a page that does not exist is not declared.
 
 ## 3. Class B — personal data
 | ID | Sev. | State | What is exposed | Where | Fix | Phase | Acceptance |
@@ -94,4 +105,4 @@ npx tsx scripts/discovery-leak-sweep.ts --out /tmp/sweep.json             # clas
 CI_ONLY='migrate|toolchain|api binary|content end to end' bash scripts/ci/local.sh rust   # LK-20: read the two OPEN lines
 CI_KEEP_GOING=1 CI_ONLY='migrate|seed|fixture|build|serve|product bytes' bash scripts/ci/local.sh product-gates   # LK-36, LK-37
 ```
-The sweep refuses any host that is not this machine. It exits 1 while any LINK, TEXT, PAYLOAD, INDEXING or LISTING finding exists; WORD matches alone exit 0 because each needs a person's reading. The commit guard for class E lives in the research archive and leaves with it; step B.9 gives the product its own check.
+The sweep refuses any host that is not this machine. It exits 1 while any LINK, TEXT, PAYLOAD, PAGE or LISTING finding exists; WORD matches alone exit 0 because each needs a person's reading. The commit guard for class E lives in the research archive and leaves with it; step B.9 gives the product its own check.

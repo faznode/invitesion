@@ -36,6 +36,38 @@ fn the_event_types_and_the_category_table_are_the_typescript_ones() {
     assert_eq!(actual, expected);
     assert_eq!(creation::resolve_event_type("aqiqah"), Some("aqiqah"), "a core type seeded as a category");
     assert_eq!(creation::resolve_event_type("mystery"), None);
+    let excluded: Vec<String> = creation::EXCLUDED_CATEGORIES.iter().map(|value| value.to_string()).collect();
+    assert_eq!(
+        excluded,
+        strings(&vectors["excludedCategories"]),
+        "B.11: the one list of excluded categories (ADR-O22)"
+    );
+    let active: Vec<String> = creation::active_event_types().iter().map(|value| value.to_string()).collect();
+    assert_eq!(active, strings(&vectors["activeEventTypes"]), "B.11: the forms an active category resolves to (D-091)");
+}
+
+/// B.11 (ADR-O22, D-091; `docs/build/contracts.md` §9): the rule keys on the category. Every excluded category refuses
+/// and keeps its form for stored invitations; no active category refuses, whatever form it shares; without a template
+/// only a form an active category resolves to starts.
+#[test]
+fn b11_an_excluded_category_refuses_and_no_active_category_does() {
+    let vectors = vectors();
+    for pair in vectors["categoryEventTypes"].as_array().expect("categoryEventTypes") {
+        let (category, form) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
+        let excluded = strings(&vectors["excludedCategories"]).iter().any(|known| known == category);
+        assert_eq!(creation::creation_excluded(Some(category), form), excluded, "{category}");
+        assert_eq!(creation::resolve_event_type(category), Some(form), "{category} keeps its form");
+    }
+    let active = strings(&vectors["activeEventTypes"]);
+    for form in creation::CORE_EVENT_TYPES {
+        let starts = active.iter().any(|known| known == form);
+        assert_eq!(creation::creation_excluded(None, form), !starts, "without a template: {form}");
+        // A row seeded before the catalog carries a core event type as its category: judged as that form.
+        assert_eq!(creation::is_excluded_template_category(form), !starts, "a row seeded as {form}");
+    }
+    // Left to the event-type rule: an unknown category or type is not "excluded".
+    assert!(!creation::creation_excluded(Some("mystery"), "wedding"));
+    assert!(!creation::creation_excluded(None, "party"));
 }
 
 #[test]
