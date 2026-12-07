@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-07 — Session 17: step B.5, `robots.txt` and the sitemap from the registries
 > WHAT: Worksheet of the fourth engineer session. Restores `develop` in a fresh sandbox at the owner's merge of session 16, reads the brief and session 16's three transcripts in full, and builds the first part of step B.5: `/robots.txt` and `/sitemap.xml`, generated from the registries the pages are built from. The step's second part, server-rendered links on the catalog cards, is left and named in `docs/build/progress.md` §2.
-> STATUS: HANDED OFF (B.5 in flight: the two addresses built and verified; the catalog cards' links left)
+> STATUS: HANDED OFF (B.5 DONE on tree `5d1e16c` in the session's second turn: the two addresses in the first turn, the catalog cards' links in the second; next step B.14)
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/engineer-handoff-prompt.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/audit-register.md, docs/build/leak-register.md, docs/build/contracts.md, docs/build/decisions.md, docs/systems/template-catalog.md, AGENTS.md
 > GREP: worklog, session 17, B.5, robots.txt, sitemap, LK-06, AR-07, AUD-08, public-pages, PRIVATE_PATHS, LINK_PREVIEW_AGENTS, D-104, case 3, catalog links
@@ -44,7 +44,23 @@ The owner's instruction: read the brief and the previous session's transcripts i
 - [x] 19:34 UTC: step A.14. `scripts/dev/transcript-replay.mjs` finds the repository from its own place in it; `tests/a14-transcript-replay-without-git.test.ts` pins it. Red first with the old script in a folder that is not a git repository (1 of 5), then 5 of 5 there and 12 of 12 in the repository; `pnpm typecheck` exit 0. Commit `028116b`, tree `58808ec`.
 - [x] 19:38 UTC: jobs on an export of tree `58808ec`: `app` PASS (189 s, 7 of 7 steps, 1035 of 1035 on both clocks, 101 static pages, no build warning), `database` PASS (18 s, 15 of 15). The preview answers 200 on `/`, `/templates`, `/pricing`, `/robots.txt` and `/sitemap.xml`. Job `rust` was not run in this session.
 - [x] Records: `docs/build/verification-register.md` §2 (two sections), `docs/build/phases.md` (B.5's row; A.14), AR-07 closed, AR-53 added and closed, LK-06, AUD-08, `docs/build/contracts.md` §9, D-104, `docs/systems/template-catalog.md`, the handoff (next step; one tooling rule), the ledger.
-- [ ] **Left of B.5:** server-rendered links on the catalog cards (next action below).
+- [x] **Left of B.5 after the first turn:** server-rendered links on the catalog cards. Done in the second turn, below.
+
+**Second turn (20:04 to 20:25 UTC).**
+- [x] 20:06 UTC: the turn began on the platform's snapshot of `.git`: branch `master`, one commit `2c8c11e`, no remote, and the platform's `.gitignore` template (handoff §8, case 2). The machine had restarted (booted 19:55 UTC); `/vercel/share/work` survived with the toolchain, the logs and the first turn's bundle. `develop` restored beside the platform's branch from the remote (`73b5e01`, unchanged) and the bundle (`7043b56`); with the project's `.gitignore` back, the working files hash to tree `cea47b8`, the tree the first turn ended at. Nothing was lost. PostgreSQL restarted on 5433.
+- [x] 20:07 UTC: job `rust` started on an export of tree `cea47b8`, in the two halves of `docs/build/phases.md` A.5: 294 s cold (migrate, toolchain, fmt, clippy, test, contract ok), then 42 s (both binaries and every end-to-end step ok).
+- [x] 20:08 UTC: the state before the change. Served HTML: 0 anchors to a template page on `/templates` (53 designs), `/weddings` (21), `/birthdays` (6), `/family` (6), `/community` (5) and `/rsvp` (8); `/business` 15 of 15. Each of the six pages measured in a browser at 1280×800 and 390×844: per card its box, 20 computed style values and every descendant's box.
+- [x] 20:10 UTC: the test first: `tests/b5-catalog-card-links.test.ts` fails with 0 links in six layouts. It renders the catalog component on the server; a CSS module answers each class name with itself under the test runner.
+- [x] 20:11 UTC: the change. In `components/worlds/shared/world-catalog.tsx` the card of five layouts and the quick-look control of the reply cards are a link to the template page (`QuickLookLink`); `isPlainClick` leaves a click for a new tab or window to the browser; the ledger keeps its button beside the link it already had; no prefetch. The test 16 of 16.
+- [x] 20:12 UTC: served HTML after: one anchor per design on all seven pages. The same measurements after: identical on all twelve pairs, the element `A` where it was `BUTTON`. `pnpm typecheck` exit 0.
+- [x] 20:14 UTC: behaviour in the browser on `/templates` and `/rsvp`: plain click, Escape (focus returns to the link), Space, Enter; a Control-click is not prevented by the page. The six layouts looked at.
+- [x] 20:15 UTC: commit `180e3c5`, tree `5d1e16c` (`scripts/dev/session-commit.sh`; the platform's branch stays checked out).
+- [x] 20:21 UTC: jobs on one export of tree `5d1e16c`: `app` PASS (177 s, 7 of 7 steps, 1051 of 1051 on both clocks, 101 static pages, no build warning), `database` PASS (16 s, 15 of 15), `rust` PASS (140 s, 22 of 22, the engine's suite 153 of 153). The preview answers 200 on `/`, `/templates`, `/pricing`, `/robots.txt` and `/sitemap.xml`.
+- [x] Records: `docs/build/verification-register.md` §2 (the second turn's section), `docs/build/phases.md` (B.5 DONE), LK-06 closed, the comment in `scripts/discovery-leak-sweep.ts`, the handoff's next step (B.14), the ledger.
+
+Files changed in the second turn: `components/worlds/shared/world-catalog.tsx`, `components/worlds/shared/catalog.module.css`, `tests/b5-catalog-card-links.test.ts` (new), `scripts/discovery-leak-sweep.ts` (one comment), and the documents named above.
+
+Choices of the second turn, each undone in one place: the card's link opens the quick look on a plain click instead of navigating (the behaviour the button had); the link is not prefetched (`prefetch={false}` in `QuickLookLink`); it is not draggable, as a button is not; it announces `aria-haspopup="dialog"`.
 
 ## Files changed
 - `app/public-pages.ts`: new. `publicPagePaths`, `sitemapFor`, `robotsFor`, `PRIVATE_PATHS`, `LINK_PREVIEW_AGENTS`.
@@ -62,11 +78,11 @@ The owner's instruction: read the brief and the previous session's transcripts i
 - **The origin** is `NEXT_PUBLIC_APP_URL` when set and the request's host otherwise (`getPublicOrigin`), as for every link that leaves the application. Without either, the sitemap is empty and `robots.txt` names none.
 
 ## Blockers and notes
-- The catalog cards' links were not started: the change is in the owner's catalog component, in five card layouts, and it needs a look at each layout in a browser before and after. The sitemap already gives a crawler every template address.
+- First turn (settled in the second turn, see the progress log): the catalog cards' links were not started: the change is in the owner's catalog component, in five card layouts, and it needs a look at each layout in a browser before and after. The sitemap already gives a crawler every template address.
 - The 17 event-type pages that are not occasions (the audience pages and `holiday-parties`) are listed, because they are built and indexable today. Steps B.2 (Q-O16) and E.6 decide them; a page that leaves the registry leaves the sitemap.
 - Memory writes: the memory folder holds no file. The notes a next session needs are in `docs/build/progress.md` and in the handoff's §8.
 
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2.
-2. Finish B.5: give each catalog card a server-rendered link to its template page without changing how a card looks or behaves. The cards are in `components/worlds/shared/world-catalog.tsx`: each is a `<button>` that opens the quick-look dialog. A link that opens the dialog on a plain click and stays a link for a crawler, for a new tab and without JavaScript is the smallest form of it; look at all five layouts before and after. Check: the server HTML of `/templates` holds one anchor per listed template, and the catalog's existing tests stay green. Then update the comment in `scripts/discovery-leak-sweep.ts` that says the server HTML carries no link, close LK-06 and set B.5 to DONE.
+2. **Done in the second turn; start at item 3 with B.14.** As it was written after the first turn: finish B.5: give each catalog card a server-rendered link to its template page without changing how a card looks or behaves. The cards are in `components/worlds/shared/world-catalog.tsx`: each is a `<button>` that opens the quick-look dialog. A link that opens the dialog on a plain click and stays a link for a crawler, for a new tab and without JavaScript is the smallest form of it; look at all five layouts before and after. Check: the server HTML of `/templates` holds one anchor per listed template, and the catalog's existing tests stay green. Then update the comment in `scripts/discovery-leak-sweep.ts` that says the server HTML carries no link, close LK-06 and set B.5 to DONE.
 3. Then B.14 → B.15 → B.16 → B.9, each from its row in `docs/build/phases.md`.

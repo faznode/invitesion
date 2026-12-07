@@ -342,6 +342,26 @@ A developer script and a test. Tree `58808ec` holds step B.5's product code unch
 
 **What this record proves and does not.** Job `app` is green again, on a tree that holds every test written so far, and step A.12's test no longer depends on git. It does not prove the three jobs on one tree: `rust` was not run. After the jobs the preview answered 200 on `/`, `/templates`, `/pricing`, `/robots.txt` and `/sitemap.xml` (19:38 UTC).
 
+### Seventeenth session, second turn: step B.5's catalog links on tree `5d1e16c` (commit `180e3c5`), and the three jobs on that tree
+The second half of LK-06: each catalog card is a link in the server HTML. Product code differs from tree `58808ec` by `components/worlds/shared/world-catalog.tsx` and `components/worlds/shared/catalog.module.css`; beside them, one new test and one comment in `scripts/discovery-leak-sweep.ts`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Before the change, the served HTML of the seven catalog pages on the preview | anchors to a template page: `/templates` 0 of 53, `/weddings` 0 of 21, `/birthdays` 0 of 6, `/family` 0 of 6, `/community` 0 of 5, `/rsvp` 0 of 8; `/business` 15 of 15, because its ledger rows already link | `t2/before-*.html` |
+| Red first: `tests/b5-catalog-card-links.test.ts` | fails with 0 links in six layouts | `t2-b5-links-red.log` |
+| The same test after the change | **16 of 16**: one link per design in each of the seven layouts and no other template page; the link says that it opens a dialog; the ledger keeps its button; only a plain primary click opens the quick look | `t2-b5-links-green.log` |
+| The served HTML after the change | one anchor per design on every page (53, 21, 6, 6, 15, 5, 8), and no card left as a button | `t2/after-*.html` |
+| Look and layout, measured in a browser at 1280×800 and at 390×844, before and after, on the six changed pages | **identical on all twelve pairs.** Compared per page as one hash, with the page's height: for every card or quick-look control its box, 20 computed style values (display, colour, font, line height, alignment, decoration, cursor, padding, background and others) and the box of every descendant. The element is `A` where it was `BUTTON`. The six layouts were also looked at after the change | the turn's transcript |
+| Behaviour in a browser, on `/templates` and `/rsvp` | a plain click opens the quick look and the address stays; Escape closes it and focus returns to the link; Space and Enter open it; a Control-click is not prevented by the page, so the browser opens the template page in a new tab | the turn's transcript |
+| `pnpm typecheck` | exit 0 | `t2-typecheck.log` |
+| Job `app` on an export of tree `5d1e16c` | **PASS in 177 s, 7 of 7 steps**: typecheck (21 s); the unit suite **1051 of 1051** on the real clock and on the skewed one (the 1035 of tree `58808ec` and the 16 of this step); both manifest checks; the production build free of warnings, 101 static pages; the refused start without object storage | `t2-ci-app.log` |
+| Job `database` on the same export | PASS in 16 s, 15 of 15 steps | `t2-ci-database.log` |
+| Job `rust` on the same export | **PASS in 140 s, 22 of 22 steps**, the engine already compiled: fmt, clippy, the engine's suite 153 of 153, the contract files, both binaries and every end-to-end step | `t2-ci-rust-full.log` |
+| Job `rust` before the change, on an export of tree `cea47b8`, in the two halves of `phases.md` A.5 | first half 294 s cold (migrate, toolchain, fmt, clippy, test, contract: ok), second half 42 s (both binaries and every end-to-end step: ok). Each half reports PARTIAL by design; together they are the job's 22 steps | `t2-ci-rust-a.log`, `t2-ci-rust-b.log` |
+| The preview after the jobs, 20:21 UTC | 200 on `/`, `/templates`, `/pricing`, `/robots.txt` and `/sitemap.xml` | — |
+
+**What this record proves and does not.** Step B.5 is complete on one tree: both addresses and the cards' links, with jobs `app`, `database` and `rust` green on tree `5d1e16c` from one export on one machine. Job `rust` had not run since tree `a716498`; it is green on the two trees it ran on here. The comparison of look and layout is a measurement of boxes and computed styles at two widths in one browser engine, at rest: it does not cover a hover or focus state, another engine, or a screen reader's announcement of a link that opens a dialog (the link carries `aria-haspopup="dialog"`). The step is verified at fixture level on the preview and in the jobs' production build; no deployment was exercised.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|
