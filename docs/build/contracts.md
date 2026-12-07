@@ -134,7 +134,7 @@ One record per guest that every module reads, as **one reply status and one time
 | Catalog list, counts, group pages, menus, home | listed | absent | holds (`lib/catalog/discovery.ts`; the sweep found 0 in lists, `leak-register.md` §2) |
 | Template page `/templates/<slug>`; event-type page | 200 | not found, as for an unknown address; in no route's static parameters | holds since B.12 (`activeTemplateBySlug`; the registry builds no page for an excluded event type) |
 | The workspace's theme list `/dashboard/templates` | offered | not offered. A theme a host's invitation already uses stays under "Your themes", whatever its category | holds since B.12 (`workspaceThemeList`) |
-| Sitemap and `robots.txt` | listed | absent | neither file exists → B.5 |
+| Sitemap and `robots.txt` | listed, when the page's claims are available (B-022) | absent, also as a `Disallow` line | holds since B.5 (tree `3a882bf`): both are computed in `app/public-pages.ts` from the registries the pages are built from, so an excluded occasion, an alias and an excluded template cannot be listed (`tests/b5-robots-sitemap.test.ts`) |
 | The wizard `/buat/<slug>` and its actions | opens | not found; no trial state is written | holds since B.11 (tree `a8993c1`); the wizard's preview and save pages answer the same way |
 | `/dashboard/templates`, `/dashboard/templates/use?slug=<slug>`, the `useTemplate` action | creates a draft | refused with `error=category`; no row is written | holds since B.11 |
 | The template lookup used for creation | returns the template | returns nothing, **before** `getTemplateRowBySlug` would upsert a row | holds since B.11 (`creatableTemplateBySlug`) |

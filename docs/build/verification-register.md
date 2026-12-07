@@ -308,6 +308,24 @@ Test files only; no product code. Every run below was on the third turn's machin
 
 **What this record proves and does not.** With a database that answers named in the shell, the unit suite is green, and no file of the test folder keeps an address it finds there. Not run: the whole suite without an address on this tree. Without an address the change does nothing by construction (`??=` on an unset variable assigns, as `=` does), job `app` ran the suite that way on tree `a716498`, and the six files concerned pass that way here. A test that reaches a database through another variable, or through a child process given its own environment, is outside what the new test reads.
 
+### Seventeenth session (2026-12-07): step B.5, `robots.txt` and the sitemap, on tree `3a882bf` (commit `91dd350`)
+The first part of the step: the two addresses. Its second part, server-rendered links on the catalog cards, is not built (`progress.md` §2). One machine, booted 19:22 UTC; the preview ran beside every check, in fixture mode, without `NEXT_PUBLIC_APP_URL`, so the origin of both answers is the request's host.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Before the step, on the preview | `/robots.txt` 404 and `/sitemap.xml` 404; the server HTML of `/templates` holds 0 anchors to a template page, of 53 discoverable templates | `curl`, 19:27 UTC |
+| Red first: `tests/b5-robots-sitemap.test.ts` before its module existed | the file cannot load (`Cannot find module '../app/public-pages'`): 0 of 1 | `b5-red.log` |
+| The step's test after | **7 of 7**: each listed page has one absolute address on one origin, and there is no sitemap without an origin; an occasion is listed by its one page when it is active and by nothing when it is excluded or an alias; every template of an active category is listed and none of an excluded one, and no address names an excluded thing; a page kept out of search by its claims is not listed and a published help article is; every private prefix is disallowed, the sitemap is named and no listed page is disallowed; every top-level route under `app/` is listed or disallowed, never both and never neither; the two routes answer with these functions | `b5-green.log` |
+| `pnpm typecheck` | exit 0 | `b5-typecheck.log` |
+| Served on the preview: `/robots.txt` | 200, `text/plain`. For every agent: 12 private prefixes disallowed (`/admin`, `/dashboard`, `/api/`, `/i/`, `/buat/`, `/daftar/`, `/gabung/`, `/preview/`, `/preview-access`, `/sign-in`, `/sign-up`, `/media/protected/`). A second group for 7 link-preview fetchers: the same list without `/i/`. One `Sitemap:` line | `b5-served-robots.txt` |
+| Served on the preview: `/sitemap.xml` | 200, `application/xml`. **126 addresses on one origin**, the same list in the same order as `publicPagePaths()`: `/`, `/pricing`, 6 world pages, 3 index pages, 40 event-type pages, 12 of 28 feature pages, 4 of 14 resource pages, the help centre with its 4 published articles, `/templates` with 53 template pages. 0 under a private prefix. None of 36 names is in either file: 4 excluded categories, their 4 event-type addresses, their 11 templates, the 17 aliases | `b5-served-sitemap.xml` |
+| The leak sweep on the preview, `scripts/discovery-leak-sweep.ts --max 1 --locales id` (one page crawled, the 15 excluded addresses asked, both listings read) | exit 0, 0 findings; both listings 200; **LISTING 0**, PAGE 0 | `b5-sweep.json` |
+| Job `app` on an export of tree `3a882bf` | **FAILED at its unit-test step: 1031 of 1034.** The step's 7 tests pass. The 3 that fail are step A.12's (`tests/a12-transcript-replay.test.ts`), and they fail on every tree since that step: its script asked git for the repository root, and the job's copy is not a git repository. Found as AR-53, fixed as step A.14 (next section). Typecheck passed (24 s); the steps after the unit tests did not run | `b5-ci-app.log` |
+| Job `database` on the same export | PASS in 22 s, 15 of 15 steps | `b5-ci-database.log` |
+| Jobs `app` and `database` on the tree that holds the fix | in the next section | |
+
+**What this record proves and does not.** FIXTURE level, on generated lists and on the preview. An address is listed exactly when its page is built and its claims are available, so an excluded occasion, an alias and an excluded template cannot be listed, and a page that later leaves a registry leaves the sitemap with it: the 17 event-type pages that are not occasions (the audience pages and `holiday-parties`) are listed today because they are built and indexable, and steps B.2 and E.6 decide them. Not exercised: a deployment with `NEXT_PUBLIC_APP_URL` set, where the origin is that value. Not built: the catalog cards' links. No entry carries a modification date: nothing in the registries records one. Which fetchers keep guest links is the engineer's reading (D-104).
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

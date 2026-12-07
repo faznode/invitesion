@@ -28,9 +28,9 @@
 // The saved format: JSON, except that a line longer than the saver's limit is stored as a block of JSON strings,
 // one per line, between `<continued-line encoding="json-string-parts">` and `</continued-line>`; joined, the
 // strings are the original line.
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const usage = "usage: transcript-replay.mjs <list|show|check|apply> <folder> [--into <dir>] <message>[:<from>[-<to>]] ...";
 const [mode, folder, ...rest] = process.argv.slice(2);
@@ -41,7 +41,9 @@ if (!["list", "show", "check", "apply"].includes(mode) || !folder || specs.lengt
   process.exit(2);
 }
 
-const repository = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+// The repository is where this file is, two folders up: asking git fails in a copy that is not a git repository,
+// such as the one job `app` runs the unit suite in (step A.14).
+const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const target = into === null ? repository : resolve(into);
 
 function loadMessage(name) {

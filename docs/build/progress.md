@@ -35,7 +35,7 @@
 3. [x] The test first: `tests/b5-robots-sitemap.test.ts` could not load (its module did not exist), 19:29 UTC.
 4. [x] `app/public-pages.ts` computes both answers from the registries the pages are built from; `app/robots.ts` and `app/sitemap.ts` serve them. The step's test 7 of 7; `pnpm typecheck` exit 0; both addresses answer 200 on the preview (19:29 UTC).
 5. [ ] Server-rendered links on the catalog cards (the second half of LK-06). **Not started.** It changes the owner's catalog component (`components/worlds/shared/world-catalog.tsx`: five card layouts whose cards are `<button>`s), so it needs a look at every layout in a browser before and after; the sitemap already gives a crawler every template address.
-6. [ ] The full unit suite (job `app` runs it on both clocks); the served answers read line by line; the leak sweep's LISTING count.
+6. [x] The served answers read line by line (126 addresses, the computed list, none private, excluded or an alias) and the leak sweep's LISTING count (0), 19:31 UTC. **Job `app` on tree `3a882bf` FAILED at its unit tests, 1031 of 1034, and not through this step:** the three failures are step A.12's test, red in the job's copy on every tree since A.12, because its script asked git for the repository root (AR-53). Fixed as step A.14 at 19:34 UTC: red first (4 of 5 in a folder that is not a git repository), then 5 of 5 there and 12 of 12 in the repository; `pnpm typecheck` exit 0.
 7. [ ] Jobs `app`, `database` and `rust` on the step's tree, from one export.
 8. [ ] Records: `phases.md` B.5, `verification-register.md` §2, AR-07, LK-06, AUD-08, `docs/systems/`, the worklog, this page, the handoff's next step.
 
