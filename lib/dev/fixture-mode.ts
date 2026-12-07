@@ -15,7 +15,8 @@ type Env = Record<string, string | undefined>;
 export const FIXTURE_MODE_SETTING = 'INVITESION_FIXTURE_MODE';
 export const FIXTURE_ROLE_COOKIE = 'ivs-fixture-role';
 
-export type FixtureRole = 'customer' | 'admin';
+/** `new-host` (B.14) is a host who has signed in and owns no invitation yet: the first-run state of the dashboard. */
+export type FixtureRole = 'customer' | 'new-host' | 'admin';
 
 export function isFixtureMode(env: Env = process.env): boolean {
   if (env.NODE_ENV === 'production') return false;
@@ -25,7 +26,7 @@ export function isFixtureMode(env: Env = process.env): boolean {
 
 /** Anything other than a known role is "nobody", never a default identity. */
 export function parseFixtureRole(value: string | null | undefined): FixtureRole | null {
-  return value === 'customer' || value === 'admin' ? value : null;
+  return value === 'customer' || value === 'new-host' || value === 'admin' ? value : null;
 }
 
 /** Namespaced so a fixture identity can never collide with a Clerk `user_…` id. */

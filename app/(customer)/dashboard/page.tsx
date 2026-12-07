@@ -9,6 +9,7 @@ import { getUser } from '@/lib/db/queries';
 import { guests, invitations } from '@/lib/db/schema';
 import { invitationStatusLabel } from '@/lib/i18n';
 import { sharedInvitations } from '@/lib/invitation/members-db';
+import { detailsReady } from '@/lib/invitation/readiness';
 import { rsvpSummary } from '@/lib/invitation/rsvp-rules';
 import { getLocale } from '@/lib/locale-server';
 
@@ -57,7 +58,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
   const date = (value: Date) => value.toLocaleDateString(en ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   // Every step opens this invitation's own page; the sidebar already covers the general lists.
   const steps: Step[] = [
-    { href: `/dashboard/invitations/${id}/edit`, icon: PenLine, title: en ? 'Details' : 'Detail', body: en ? 'Names, date, venue, photos' : 'Nama, tanggal, tempat, foto', done: false },
+    { href: `/dashboard/invitations/${id}/edit`, icon: PenLine, title: en ? 'Details' : 'Detail', body: en ? 'Names, date, venue, photos' : 'Nama, tanggal, tempat, foto', done: detailsReady(current.eventType, current.config) },
     {
       href: `/dashboard/invitations/${id}/guests`,
       icon: Users,

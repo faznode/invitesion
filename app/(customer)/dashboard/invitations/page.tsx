@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import Link from 'next/link';
-import { ClipboardList, ExternalLink, FileText, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowRight, ClipboardList, ExternalLink, FileText, RotateCcw, Trash2 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
@@ -155,8 +155,14 @@ export default async function CustomerInvitations({
           })}
 
           {!rows.length && (
-            <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
-              {en ? 'No invitations yet.' : 'Belum ada undangan.'}
+            <div className="col-span-full flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+              <p>{en ? 'No invitations yet.' : 'Belum ada undangan.'}</p>
+              <Link
+                href="/dashboard/templates"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                {en ? 'Choose a theme' : 'Pilih tema'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           )}
         </div>

@@ -104,6 +104,9 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
       { name: 'Kopi Senja Studio', email: 'events@kopisenja.example.test', role: 'CUSTOMER', createdAt: daysAgo(15) },
       { name: 'Nadia Putri', email: 'nadia.putri@example.test', role: 'CUSTOMER', createdAt: daysAgo(6) },
       { name: 'Kampung Fest Committee', email: 'panitia@kampungfest.example.test', role: 'CUSTOMER', createdAt: daysAgo(3) },
+      // B.14: a host with no invitation, so the first-run state of `/dashboard` and `/dashboard/invitations` can be
+      // looked at. Kept last: the plans below name the other customers by their place in this list.
+      { clerkUserId: fixtureUserId('new-host'), name: 'Dewi Anggraini', email: 'dewi.newhost@example.test', role: 'CUSTOMER', createdAt: daysAgo(0) },
     ])
     .returning();
   void admin;

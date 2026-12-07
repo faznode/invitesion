@@ -72,7 +72,7 @@ Every card without an `href` links to `/dashboard/invitations/[id]/manage?module
 - Guest pass (QR): `/i/[slug]/[guestSlug]/pass` (behind `GUEST_PASS`).
 - Media & share routes: `/i/[slug]/calendar.ics`, `/i/[slug]/og.png`, `/i/[slug]/card.png`, `/i/[slug]/story.png`, `/i/[slug]/gift-qris.img`, `/i/[slug]/[guestSlug]/gift/qris`, `/i/[slug]/[guestSlug]/kenangan`, `/i/[slug]/[guestSlug]/photo/[slot]`.
 - Join & registration entry points: `/daftar/[token]` (self-registration, behind `SELF_REGISTRATION`), `/gabung/[token]` (co-host/usher team join, behind `TEAM_ACCESS`), `/gabung/ruang/[token]` (reseller workspace staff join, behind `WORKSPACES`).
-- Owner preview: `/preview/[id]`; fixture role switcher: `/preview-access` (fixture mode only).
+- Owner preview: `/preview/[id]`; fixture role switcher: `/preview-access` (fixture mode only). It offers the host `customer` and the admin; a third role, `new-host` (a host with no invitation, step B.14), exists as the cookie `ivs-fixture-role=new-host` and is not on the page yet (`progress.md` §2).
 
 ### 2.5 Admin console (`admin-shell.tsx`, verified from code)
 Lives under `/admin/[entry]` (private `ADMIN_ENTRY_PATH`), guarded by `assertAuthorizedAdmin(await getUser())` on every page, action and catch-all `[...missing]/page.tsx` (A.1).

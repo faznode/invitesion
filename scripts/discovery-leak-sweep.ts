@@ -210,8 +210,9 @@ function inspect(html: string, page: URL, locale: string) {
 type CrawlState = { pages: number; failures: string[]; sections: Record<string, number>; language: string };
 
 async function crawl(locale: string): Promise<CrawlState> {
-  // The catalog hands its cards to a client component, so the server HTML carries no link to a template page:
-  // every template page of an active category is seeded here instead of being found by following links.
+  // Since step B.5 each catalog card is a link in the server HTML, so a crawl would reach the template pages by
+  // following links. Every template page of an active category is still seeded here, so that a design the catalog
+  // stopped listing is swept all the same.
   const queue: URL[] = [
     ...['/', '/templates', '/weddings', '/birthdays', '/family', '/business', '/community', '/event-types', '/features', '/resources', '/resources/help-center', '/pricing', '/rsvp'],
     ...invitationTemplates.filter((template) => !excludedCategories.has(template.category)).map((template) => `/templates/${template.slug}`),

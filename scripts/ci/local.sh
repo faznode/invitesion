@@ -5,6 +5,8 @@
 #   bash scripts/ci/local.sh research|app|database|product-gates|rust|all
 #   CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh app     # the copy leaves invitation-research/ out (A.6)
 #   CI_ONLY='migrate|toolchain|api binary|content end to end' bash scripts/ci/local.sh rust   # one step with its needs
+# Jobs `app` and `product-gates` are refused (exit 3) while a server listens on port 3000: stop the dev server first
+# (scripts/ci/preview-guard.sh, A.15). CI_BESIDE_PREVIEW=1 accepts that the preview's server may be stopped.
 # Needs: Postgres on 127.0.0.1:$PGPORT (scripts/dev/local-stack.sh pg), the tools from scripts/dev/bootstrap-sandbox.sh
 # (Chrome, Lighthouse) and, for the Rust job, rustup under $WORK/rust. Logs: $WORK/logs/ci-<job>.log.
 set -euo pipefail
@@ -41,6 +43,8 @@ fresh_db() {
 
 run_job() {
   local job=$1 log="$LOGS/ci-$1.log" started=$SECONDS code=0
+  # A.15 (AR-54): a job that builds is refused while a dev server listens, before anything is removed or copied.
+  bash "$PROJECT/scripts/ci/preview-guard.sh" "$job" || return $?
   rm -rf "${CI_OUT:?}/$job"
   case $job in
     research)
