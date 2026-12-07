@@ -75,7 +75,7 @@ Choices of the second turn, each undone in one place: the card's link opens the 
 - 20:43 to 20:44 UTC: the step's last check, as that host: both empty states with their link, and from the invitations empty state to a saved draft. Job `database` on the same export: 15 of 15. B.14 closed. Job `rust` not run on this tree.
 - The outage is AR-54; its guard is step A.15, not built in this turn. The handoff's §3 now says what happened and what brings the preview back.
 
-**The engineer's readings in this step (not yet in `decisions.md`; each is one line to change):** step 1, "Details", is done exactly when `publishBlockers` names nothing, so the dashboard and the invitations page cannot disagree; the preview step keeps `done: false`, because nothing stored says a host looked at the preview; the empty state's link carries the dashboard's words, "Choose a theme".
+**The engineer's readings in this step (D-105 in `docs/build/decisions.md`; each is one line to change):** step 1, "Details", is done exactly when `publishBlockers` names nothing, so the dashboard and the invitations page cannot disagree; the preview step keeps `done: false`, because nothing stored says a host looked at the preview; the empty state's link carries the dashboard's words, "Choose a theme".
 
 **Left in the preview's disposable database by the walk:** a fourth invitation of the fixture host, `eternal-ivory` (id 9), fictional names and one event. It goes at the next start of the preview's server.
 
@@ -103,5 +103,5 @@ Third turn (B.14): `lib/invitation/readiness.ts` (new), `app/(customer)/dashboar
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2.
 2. **Done in the second turn; start at item 3 with B.14.** As it was written after the first turn: finish B.5: give each catalog card a server-rendered link to its template page without changing how a card looks or behaves. The cards are in `components/worlds/shared/world-catalog.tsx`: each is a `<button>` that opens the quick-look dialog. A link that opens the dialog on a plain click and stays a link for a crawler, for a new tab and without JavaScript is the smallest form of it; look at all five layouts before and after. Check: the server HTML of `/templates` holds one anchor per listed template, and the catalog's existing tests stay green. Then update the comment in `scripts/discovery-leak-sweep.ts` that says the server HTML carries no link, close LK-06 and set B.5 to DONE.
-3. B.14 is DONE (third turn). Its leftovers are `docs/build/progress.md` §4, item 1: A.15 (AR-54), job `rust` on the current tree, the third choice on `/preview-access`, the two readings in `decisions.md`, the order line of `phases.md`.
+3. B.14 is DONE (third turn). Its leftovers are `docs/build/progress.md` §4, item 1: A.15 (AR-54), job `rust` on the current tree, the third choice on `/preview-access`. The step's working decisions are D-105 in `docs/build/decisions.md`.
 4. Then B.15 → B.16 → B.9, each from its row in `docs/build/phases.md`. Never run job `app` while a server listens on port 3000.
