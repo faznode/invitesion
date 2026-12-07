@@ -30,7 +30,9 @@
 .quick svg { width: 16px; height: 16px; }
 .quick:hover { background: var(--mist-2); }
 .quick:focus-visible, .cardHit:focus-visible, .partyTile:focus-visible, .polaroid:focus-visible, .poster:focus-visible, .ledgerLink:focus-visible { outline: 3px solid var(--janur); outline-offset: 4px; }
-.cardHit, .partyTile, .polaroid, .poster { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: inherit; font: inherit; color: inherit; }
+.cardHit, .partyTile, .polaroid, .poster { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: inherit; font: inherit; color: inherit; text-decoration: none; }
+/* The quick-look control is a link on the cards and a button in the ledger: a link takes the two things a button has by default. */
+a.quick { text-align: center; text-decoration: none; }
 
 /* Suite: invitations laid out on the table, two or three across, each a touch askew. */
 .suite { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 56px 36px; }

@@ -34,6 +34,54 @@ function cardData(item: CatalogItem) {
   return { photo: item.art, photoAlt: '', eyebrow: tidy(item.sample.eyebrow), names: item.sample.names, date: tidy(item.sample.date) };
 }
 
+/** False for a click that asks the browser for a new tab, a new window or a download: that click follows the link. */
+export function isPlainClick(event: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+/**
+ * A design's quick-look control, as a link to its template page: the address is in the server HTML for a crawler,
+ * opens in a new tab, and works without JavaScript. A plain click, Enter or Space opens the quick look instead,
+ * which is what the button it replaces did. No prefetch: a catalog lists dozens of designs.
+ */
+function QuickLookLink({
+  item,
+  className,
+  onOpen,
+  labelled = true,
+  children,
+}: {
+  item: CatalogItem;
+  className: string;
+  onOpen: (item: CatalogItem) => void;
+  /** Off where the link's own text already names the design. */
+  labelled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={`/templates/${item.slug}`}
+      prefetch={false}
+      draggable={false}
+      className={className}
+      aria-label={labelled ? `Quick look: ${item.name}` : undefined}
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        if (!isPlainClick(event)) return;
+        event.preventDefault();
+        onOpen(item);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== ' ') return;
+        event.preventDefault();
+        onOpen(item);
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function WorldCatalog({ title, lead, items, layout, initialCategory = 'all', initialStyle = 'all', categoryFilter = true }: Props) {
   const [category, setCategory] = useState(initialCategory);
   const [style, setStyle] = useState(initialStyle);
@@ -84,6 +132,7 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
     rail.scrollBy({ left: direction * ((first?.offsetWidth ?? 300) + 20), behavior: 'smooth' });
   };
 
+  /** The ledger's row already links to the template page, so its quick look stays a button beside that link. */
   const QuickButton = ({ item, className = '' }: { item: CatalogItem; className?: string }) => (
     <button type="button" className={`${w.quick} ${className}`} onClick={() => quickLook(item)}>
       <Eye aria-hidden="true" /> Quick look<span className="sr-only">: {item.name}</span>
@@ -142,9 +191,9 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
           <ul className={w.suite}>
             {shown.map((item, index) => (
               <li key={item.slug} className={w.suiteItem} style={{ '--tilt': `${index % 2 ? 1.6 : -1.6}deg` } as React.CSSProperties}>
-                <button type="button" className={w.cardHit} onClick={() => quickLook(item)} aria-label={`Quick look: ${item.name}`}>
+                <QuickLookLink item={item} className={w.cardHit} onOpen={quickLook}>
                   <InviteCard data={cardData(item)} sizes="(min-width: 1024px) 360px, 80vw" />
-                </button>
+                </QuickLookLink>
                 <div className={w.meta}>
                   <span className={w.metaName}>{item.name}</span>
                   <span className={`${s.tag} ${item.tier === 'free' ? '' : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
@@ -157,9 +206,9 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
           <ul className={w.shelf}>
             {shown.map((item) => (
               <li key={item.slug}>
-                <button type="button" className={`${w.cardHit} ${w.shelfStage}`} onClick={() => quickLook(item)} aria-label={`Quick look: ${item.name}`}>
+                <QuickLookLink item={item} className={`${w.cardHit} ${w.shelfStage}`} onOpen={quickLook}>
                   <InviteCard data={cardData(item)} sizes="(min-width: 1024px) 220px, 42vw" className={w.shelfCard} />
-                </button>
+                </QuickLookLink>
                 <div className={w.meta}>
                   <span className={w.metaName}>{item.name}</span>
                   <span className={`${s.tag} ${item.tier === 'free' ? w.shelfTag : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
@@ -172,9 +221,9 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
           <ul className={w.party}>
             {shown.map((item, index) => (
               <li key={item.slug} className={w.partyItem} style={{ '--tile': item.palette.soft, '--tilt': `${[-3, 2, -1.5, 3][index % 4]}deg` } as React.CSSProperties}>
-                <button type="button" className={w.partyTile} onClick={() => quickLook(item)} aria-label={`Quick look: ${item.name}`}>
+                <QuickLookLink item={item} className={w.partyTile} onOpen={quickLook}>
                   <InviteCard data={cardData(item)} sizes="(min-width: 1024px) 280px, 70vw" className={w.partyCard} />
-                </button>
+                </QuickLookLink>
                 <div className={w.meta}>
                   <span className={w.metaName}>{item.name}</span>
                   <span className={`${s.tag} ${item.tier === 'free' ? '' : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
@@ -197,13 +246,13 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
                       .filter((item) => item.category === entry.id)
                       .map((item, index) => (
                         <li key={item.slug} style={{ '--tilt': `${[-2.5, 2, -1, 3][index % 4]}deg` } as React.CSSProperties}>
-                          <button type="button" className={w.polaroid} onClick={() => quickLook(item)} aria-label={`Quick look: ${item.name}`}>
+                          <QuickLookLink item={item} className={w.polaroid} onOpen={quickLook}>
                             <span className={w.tape} aria-hidden="true" />
                             <span className={w.polaroidPhoto}>
                               <Image src={item.art || '/placeholder.svg'} alt="" fill sizes="(min-width: 1024px) 260px, 44vw" className="object-cover" />
                             </span>
                             <span className={w.polaroidCaption}>{item.sample.names}</span>
-                          </button>
+                          </QuickLookLink>
                           <div className={w.meta}>
                             <span className={w.metaName}>{item.name}</span>
                             <span className={`${s.tag} ${item.tier === 'free' ? '' : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
@@ -267,13 +316,13 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
             <ul className={w.rail} ref={railRef}>
               {shown.map((item, index) => (
                 <li key={item.slug} className={w.posterItem} style={{ '--tilt': `${index % 2 ? 1.2 : -1.2}deg` } as React.CSSProperties}>
-                  <button type="button" className={w.poster} onClick={() => quickLook(item)} aria-label={`Quick look: ${item.name}`}>
+                  <QuickLookLink item={item} className={w.poster} onOpen={quickLook}>
                     <Image src={item.art || '/placeholder.svg'} alt="" fill sizes="(min-width: 1024px) 320px, 72vw" className="object-cover" />
                     <span className={w.posterSheet}>
                       <span className={w.posterName}>{item.sample.names}</span>
                       <span className={w.posterDate}>{tidy(item.sample.date)}</span>
                     </span>
-                  </button>
+                  </QuickLookLink>
                   <div className={w.meta}>
                     <span className={w.metaName}>{item.name}</span>
                     <span className={`${s.tag} ${item.tier === 'free' ? '' : s.tagInk}`}>{TIER_TEXT[item.tier]}</span>
@@ -311,7 +360,9 @@ export function WorldCatalog({ title, lead, items, layout, initialCategory = 'al
                 </span>
                 <span className={w.replyFoot}>
                   <span className={w.metaName}>{item.name}</span>
-                  <QuickButton item={item} />
+                  <QuickLookLink item={item} className={w.quick} onOpen={quickLook} labelled={false}>
+                    <Eye aria-hidden="true" /> Quick look<span className="sr-only">: {item.name}</span>
+                  </QuickLookLink>
                 </span>
               </li>
             ))}
