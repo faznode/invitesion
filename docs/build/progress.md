@@ -33,9 +33,15 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the sixteenth session, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Nothing is in flight.** The next step is B.14 (§4).
+**Step B.14, the canonical signed-in first-run path and the honest readiness strip: IN FLIGHT since 2026-12-07 20:34 UTC, seventeenth session, third turn** (the turn started 20:33 UTC on the machine booted 19:54 UTC; `develop` at `f81493e` was intact beside the platform's branch and the working files hashed to its tree `76a2695`, so nothing was restored). Its specification is its row in `phases.md`. Files it may change: `app/(customer)/dashboard/page.tsx`, `app/(customer)/dashboard/invitations/page.tsx`, a new pure rule `lib/invitation/readiness.ts`, a new test `tests/b14-first-run-readiness.test.ts`, and the documents. The two creation entries under `app/(customer)/dashboard/templates/` already refuse an excluded category before a writer runs (B.11); the step pins that for every caller and changes neither. Every unticked line is left to do:
+1. [x] Read: the step's row, the two pages, the three callers of `createDraftInvitation` (`templates/actions.ts`, `templates/use/page.tsx`, `app/buat/actions.ts`), `publish-rules.ts`.
+2. [ ] The test first, red: the readiness rule, the invitations empty state's link to `/dashboard/templates`, the dashboard's derived `done`, and every caller of `createDraftInvitation` under `app/` refusing before its call.
+3. [ ] `lib/invitation/readiness.ts`; `dashboard/page.tsx` reads it in place of `done: false` on step 1; the empty-state card of `dashboard/invitations/page.tsx` gets its inline primary link.
+4. [ ] `pnpm typecheck`, the step's test, `pnpm test`; the two pages looked at on the preview (fixture mode).
+5. [ ] Job `app` on an export of the step's tree. Jobs `database` and `rust`: the step changes no file either reads beyond what `app` covers; say so in the record if they are not run.
+6. [ ] Records: `verification-register.md` §2, `phases.md` (the row, the order line, the stage table), `navigation-map.md` N-5 if it names the state, the worklog, the handoff's next step (B.15), this page (§1, §3, §4, §5).
 
-**Step B.5, `robots.txt` and the sitemap from the registry (LK-06, AR-07): DONE on tree `5d1e16c` (commit `180e3c5`) at 2026-12-07 20:21 UTC, seventeenth session, second turn; started 19:27 UTC in the first turn.** Its checklist, for the record. Its specification is its row in `phases.md`. New files of the step: `app/robots.ts`, `app/sitemap.ts` and the test `tests/b5-robots-sitemap.test.ts`. It may also change the catalog page under `app/templates/` (server-rendered links on the cards), `scripts/discovery-leak-sweep.ts` (the LISTING count of LK-06) and the documents. Every unticked line is left to do:
+**Before it: Step B.5, `robots.txt` and the sitemap from the registry (LK-06, AR-07): DONE on tree `5d1e16c` (commit `180e3c5`) at 2026-12-07 20:21 UTC, seventeenth session, second turn; started 19:27 UTC in the first turn.** Its checklist, for the record. Its specification is its row in `phases.md`. New files of the step: `app/robots.ts`, `app/sitemap.ts` and the test `tests/b5-robots-sitemap.test.ts`. It may also change the catalog page under `app/templates/` (server-rendered links on the cards), `scripts/discovery-leak-sweep.ts` (the LISTING count of LK-06) and the documents. Every unticked line is left to do:
 1. [x] Checkpoint `73b5e01` restored into a stock scaffold (handoff §8, case 3), tooling installed (PostgreSQL on 5433, Rust, dependencies), machine booted 19:22 UTC.
 2. [x] Page inventory read. Before the step, on the preview: `/robots.txt` and `/sitemap.xml` answered 404, and the server HTML of `/templates` held 0 anchors to its 53 template pages (the cards are buttons that open a quick-look dialog).
 3. [x] The test first: `tests/b5-robots-sitemap.test.ts` could not load (its module did not exist), 19:29 UTC.
@@ -100,7 +106,7 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | B.3 | DONE | `ef378a1` | Only themes of active categories are offered, and the writers refuse the rest (AR-03, LK-03) | same |
 | B.1 | DONE | `a716498` | Occasion registry: every category list is the registry read one way (LK-30; AR-49 for its duplicate, its missing page and its six synonyms; D-103) | `verification-register.md` §2, sixteenth session, third turn |
 | B.5 | DONE | `5d1e16c` | `robots.txt` and the sitemap from the registries, and each catalog card a link in the server HTML (LK-06 and AR-07 closed; D-104) | `verification-register.md` §2, seventeenth session, both turns |
-| B.14 | OPEN | — | Canonical signed-in first-run path and honest readiness strip | prerequisite B.11 (done) |
+| B.14 | IN FLIGHT | — | Canonical signed-in first-run path and honest readiness strip | started 2026-12-07 20:34 UTC; §2 says what is left |
 | B.15 | OPEN | — | Manage center consolidation and strict-schema fixes (AR-43, AR-45, AR-46, AR-47) | after B.14 |
 | B.16 | OPEN | — | WhatsApp tone presets, sent filter, copy fallback, live link preview | prerequisite B.15 |
 | B.9 | OPEN | — | Leak sweep as a release check (D-083 proposed) | last of the stage |
