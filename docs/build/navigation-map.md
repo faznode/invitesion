@@ -19,7 +19,7 @@ Read directly from the repository tree (74 pages, 23 route handlers, 23 server-a
 | Pricing | `/pricing` | `site-header.tsx`, `site-footer.tsx` | Public; no create CTA of its own today (FX-01, AR-42, E.7) |
 | Help / Resources / RSVP | `/resources`, `/resources/help-center`, `/rsvp` | `site-header.tsx`, `site-footer.tsx` | `/rsvp` is a product feature showcase (ADR-O15, ADR-O22) |
 | Sign in / Start free | `/sign-in`, `/sign-up` | `site-header.tsx`, `site-footer.tsx` | Clerk auth routes |
-| Occasion & feature pages | `/weddings`, `/birthdays`, `/family`, `/business`, `/community`, `/event-types`, `/event-types/[slug]`, `/features`, `/features/[slug]` | route tree | 4 excluded event-type pages + 11 excluded template pages still answer 200 with `noindex` until B.12 (AR-39) |
+| Occasion & feature pages | `/weddings`, `/birthdays`, `/family`, `/business`, `/community`, `/event-types`, `/event-types/[slug]`, `/features`, `/features/[slug]` | route tree | Since B.12 (2026-12-07) the 4 excluded event-type addresses and the 11 excluded template addresses answer 404 and none is a static parameter (AR-39, closed) |
 | Pre-sign-in creation wizard | `/buat/[slug]`, `/buat/pratinjau`, `/buat/simpan` | `app/buat/` | Behind `FLAG_CREATION_WIZARD` (default `false`); returns 404 when off; accepts excluded slugs until B.11 (AR-04) |
 
 ### 2.2 Customer workspace: shell (`customer-shell.tsx`)
@@ -28,7 +28,7 @@ Read directly from the repository tree (74 pages, 23 route handlers, 23 server-a
 | Overview | `/dashboard` | always | Empty state (`!current`): single focused card `"Create your first invitation"` → `/dashboard/templates`. With draft(s): 4-step readiness strip (`Details → Guests → Preview → Publish/Live`), KPI strip, shared team invitations, other invitations list, help card |
 | My invitations | `/dashboard/invitations` | always | Invitation cards with status badge, `expiresAt`, Manage, Edit, Planner, Publish/Activate/Unpublish, Delete/Restore (when `INVITATION_DELETION` window set) |
 | Guests & RSVP | `/dashboard/guests` | always | **Duplicate subset roster** (N-3): invitation switcher pills (`?invitation=<id>`), add guest, filter, WhatsApp share, mark sent — lacks import, self-registration, check-in, custom-question summaries, invite-only controls |
-| Choose a theme | `/dashboard/templates` | always | Signed-in theme gallery; `useTemplate` creates a draft directly (or redirects to `/buat/<slug>` when `CREATION_WIZARD=on`). Still shows/accepts excluded categories until B.11/B.12 |
+| Choose a theme | `/dashboard/templates` | always | Signed-in theme gallery; `useTemplate` creates a draft directly (or redirects to `/buat/<slug>` when `CREATION_WIZARD=on`). Offers themes of active categories only (B.12) and refuses an excluded one with `error=category` (B.11); a theme the host's invitation already uses stays under "Your themes" |
 | Receipts | `/dashboard/receipts` | `FLAG_RECEIPTS` (`false` default) | Lists paid orders + printable `/dashboard/receipts/[number]` + request-receipt action for legacy payments |
 | Workspace | `/dashboard/workspace` | `FLAG_WORKSPACES` (`false` default) | Reseller/agency workspace: create workspace, assign client invitations, generate staff join links, revoke staff |
 | Profile & account | `/dashboard/profile` | always (footer card + mobile avatar) | Avatar upload (<= 2 MB), name, contact details; `SignOutButton` below it |

@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   buildMarketingPages,
-  isDiscoverableMarketingPage,
   marketingPageCopy,
   marketingPageMetadata,
   marketingTitles,
@@ -204,17 +203,19 @@ test('B-022: navigation links only to shipped features, and every marketing link
   for (const [category, slug] of links) assert.equal(find(defaults, category, slug).status, 'available', `link ${category}/${slug}`);
 });
 
-// Owner decision D3 (2026-12): an event type whose template category is hidden from discovery keeps its URL but is
-// not offered to search engines either, whatever its claims say.
-test('B-022: every URL is kept, and only pages whose claims are available are offered to search engines', () => {
+// ADR-O22 (2026-12-05, step B.12) replaced owner decision D3: an event type of an excluded category has no page at all,
+// so the registry builds 46 event-type pages from its 50 titles (`tests/b12-excluded-pages.test.ts` names the four).
+// Every page that exists keeps its URL; whether search engines are offered it depends on its claims alone.
+test('B-022: every URL of an existing page is kept, and only pages whose claims are available are offered to search engines', () => {
   const pages = pagesBy(ENVS.defaults);
-  assert.deepEqual(CATEGORIES.map((category) => pages[category].length), [50, 28, 14]);
+  assert.deepEqual(CATEGORIES.map((category) => marketingTitles[category].length), [50, 28, 14]);
+  assert.deepEqual(CATEGORIES.map((category) => pages[category].length), [46, 28, 14]);
   for (const [category, slug] of [['features', 'salesforce'], ['features', 'event-ticketing'], ['resources', 'careers'], ['event-types', 'weddings']] as const) find(pages, category, slug);
   for (const category of CATEGORIES) {
     for (const page of pages[category]) {
       const metadata = marketingPageMetadata(page);
       assert.equal(metadata.description, page.summary);
-      if (page.status === 'available' && isDiscoverableMarketingPage(page)) assert.equal(metadata.robots, undefined, `${page.slug} indexable`);
+      if (page.status === 'available') assert.equal(metadata.robots, undefined, `${page.slug} indexable`);
       else assert.deepEqual(metadata.robots, { index: false, follow: true }, `${page.slug} kept out of search`);
     }
   }

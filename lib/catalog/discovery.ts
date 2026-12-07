@@ -17,7 +17,8 @@ import {
  *
  * Excluded is not deleted. An excluded category's templates stay in the registry and every stored invitation made from
  * one keeps opening, saving and answering on its guest link for its active period (ADR-O24). Nothing new starts from
- * one: no listing, no promotion, and no new invitation, also not through a direct template link (step B.11).
+ * one: no listing, no promotion, no public page (step B.12: its template pages and its event-type page answer not
+ * found), and no new invitation, also not through a direct template link (step B.11).
  */
 
 /** The owner's decision (ADR-O22, 2026-12-05). `syukuran` joined the first three on 2026-12-02. */
@@ -47,13 +48,21 @@ export function isDiscoverableTemplate(template: Pick<InvitationTemplate, 'categ
 }
 
 /**
- * The catalog template a new invitation may start from (B.11): nothing for an unknown slug and nothing for a template
- * of an excluded category, so an entry point answers both the same way and never reads or writes a row for either.
+ * The catalog template of an active category: nothing for an unknown slug and nothing for a template of an excluded
+ * category, so every surface answers both the same way. The public template page reads it (B.12: an excluded category
+ * has no public page) and so does every creation entry point (B.11, under the name below).
  */
-export function creatableTemplateBySlug(slug: string): InvitationTemplate | undefined {
+export function activeTemplateBySlug(slug: string): InvitationTemplate | undefined {
   const template = getTemplateBySlug(slug);
   return template && !isExcludedCategory(template.category) ? template : undefined;
 }
+
+/**
+ * The catalog template a new invitation may start from (B.11): the active template, so an entry point never reads or
+ * writes a row for an unknown slug or for an excluded category. One rule with the public page: a template without a
+ * page cannot be created from, and a template that cannot be created from has no page.
+ */
+export const creatableTemplateBySlug = activeTemplateBySlug;
 
 export const discoverableCategories: readonly TemplateCategory[] = templateCategories.filter(isDiscoverableCategory);
 export const discoverableTemplates: readonly InvitationTemplate[] = invitationTemplates.filter(isDiscoverableTemplate);

@@ -7,6 +7,7 @@ import {
   CONFIGURABLE_PLACEMENTS,
   EXCLUDED_CATEGORIES,
   NO_FILTERS,
+  activeTemplateBySlug,
   catalogGroupCounts,
   catalogHref,
   discoverableCategories,
@@ -32,9 +33,10 @@ test('the four removed categories are left out of discovery and nothing else is'
   assert.equal(discoverableCategories.length, templateCategories.length - EXCLUDED_CATEGORIES.length);
 });
 
-test('a hidden template stays in the registry, so its direct page and existing invitations keep resolving', () => {
+test('an excluded template stays in the registry, so existing invitations keep resolving; it has no public page (B.12)', () => {
   for (const template of invitationTemplates.filter((entry) => !isDiscoverableCategory(entry.category))) {
     assert.equal(getTemplateBySlug(template.slug), template, template.slug);
+    assert.equal(activeTemplateBySlug(template.slug), undefined, `${template.slug} is not a template a page or a creation may read`);
     assert.equal(groupOfCategory(template.category), null, `${template.slug} belongs to no browsing group`);
   }
 });
@@ -98,26 +100,21 @@ test('unknown, hidden or inconsistent query values fall back to all instead of a
   );
 });
 
-test('event-type pages follow the same rule: hidden types leave the index, their URLs still open, unlisted', async () => {
-  const { EVENT_TYPE_CATEGORY, discoverableMarketingPages, getMarketingPage, marketingPageMetadata, marketingPages } =
-    await import('../app/marketing-registry');
-  const slugs = new Set(marketingPages['event-types'].map((page) => page.slug));
+test('event-type pages follow the same rule: an excluded category has no page at all (B.12)', async () => {
+  const { EVENT_TYPE_CATEGORY, getMarketingPage, marketingPages, marketingTitles, slugifyMarketingTitle } = await import('../app/marketing-registry');
+  const titles = new Set(marketingTitles['event-types'].map(slugifyMarketingTitle));
+  const pages = new Set(marketingPages['event-types'].map((page) => page.slug));
   for (const [slug, category] of Object.entries(EVENT_TYPE_CATEGORY)) {
-    assert.ok(slugs.has(slug), `${slug} is a real event-type page`);
+    assert.ok(titles.has(slug), `${slug} is generated from a real event-type title`);
     assert.ok((templateCategories as readonly string[]).includes(category), `${slug} maps to a real category`);
+    assert.equal(pages.has(slug), isDiscoverableCategory(category), `${slug}: a page exactly when its category is active`);
   }
-  const listed = new Set(discoverableMarketingPages('event-types').map((page) => page.slug));
-  for (const hidden of EXCLUDED_CATEGORIES) {
-    const pages = Object.entries(EVENT_TYPE_CATEGORY).filter(([, category]) => category === hidden);
-    assert.ok(pages.length > 0, `${hidden} has an event-type page to check`);
-    for (const [slug] of pages) {
-      assert.equal(listed.has(slug), false, `${slug} is not listed`);
-      const page = getMarketingPage('event-types', slug);
-      assert.ok(page, `${slug} still resolves for shared links`);
-      assert.deepEqual(marketingPageMetadata(page).robots, { index: false, follow: true }, `${slug} asks not to be indexed`);
-    }
+  for (const excluded of EXCLUDED_CATEGORIES) {
+    const addresses = Object.entries(EVENT_TYPE_CATEGORY).filter(([, category]) => category === excluded);
+    assert.ok(addresses.length > 0, `${excluded} has an event-type address to check`);
+    for (const [slug] of addresses) assert.equal(getMarketingPage('event-types', slug), undefined, `${slug} resolves to nothing`);
   }
-  assert.ok(listed.has('weddings') && listed.has('birthdays'), 'discoverable types stay listed');
-  assert.equal(listed.size, slugs.size - 4, 'exactly the four hidden types leave the index');
-  assert.equal(discoverableMarketingPages('features').length, marketingPages.features.length, 'other categories are untouched');
+  assert.ok(pages.has('weddings') && pages.has('birthdays'), 'active types keep their page');
+  assert.equal(pages.size, titles.size - 4, 'exactly the four excluded types have no page');
+  assert.equal(marketingPages.features.length, marketingTitles.features.length, 'other categories are untouched');
 });

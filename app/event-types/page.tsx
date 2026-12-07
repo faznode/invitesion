@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/event-types' },
 };
 
-/** Lists `discoverableMarketingPages('event-types')`: hidden categories (lib/catalog/discovery.ts) never appear here. */
+/** Lists `marketingPages['event-types']`: the registry builds no page for an excluded category (B.12), so none appears here. */
 export default function EventTypesPage() {
   return <RegistryIndex category="event-types" />;
 }

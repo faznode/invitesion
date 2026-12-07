@@ -207,7 +207,11 @@ test('I-21: every design family renders the memory in its language; the legacy l
   }
 });
 
-test('I-21: without a memory (before the event, switched off, the link of a closed invitation) the page is unchanged', () => {
+test('I-21: without a memory (before the event, switched off, the link of a closed invitation) the page is unchanged', (t) => {
+  // The countdown renders with the request time (B-008), so two renders that straddle a second differ in its seconds
+  // alone. The clock is held still, as in every other whole-page comparison, so this compares the renderer (A.11, AR-51:
+  // without the hold the test failed whenever a second ticked between its two renders).
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   for (const { label, familyId } of LAYOUTS) {
     const cfg = withFamily(OPEN, familyId);
     assert.equal(renderGuestPage({ config: cfg }), renderGuestPage({ config: cfg, memory: null }), label);
