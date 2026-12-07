@@ -387,6 +387,18 @@ The signed-in first-run path and the readiness strip. Product code differs from 
 
 The preview's disposable database: the first walk left a fourth invitation with the fixture host `customer`; it went when the server started again and seeded anew. The second walk left one draft, `eternal-ivory` (id 9), with the host `new-host`, so that host no longer shows the empty states until the server starts again. Observed and not diagnosed: on the first load of the editor after the draft was created, the dev overlay showed "1 Issue" while the browser reported no error; on a later load of the same page the badge was absent.
 
+### Seventeenth session, third turn: step A.15 on tree `5aa83be` (commit `fdf73d7`)
+The refusal that closes AR-54. Files: `scripts/ci/preview-guard.sh` (new), two lines in `scripts/ci/local.sh`, `tests/a15-preview-guard.test.ts` (new; written with the guard, so there is no red run).
+
+| Check | Result | Evidence |
+|---|---|---|
+| `bash -n` on both scripts; `pnpm typecheck` | no error; exit 0 | the turn's output |
+| `tests/a15-preview-guard.test.ts` | 3 of 3: with a listener the test owns, `app` and `product-gates` end with 3 and name AR-54 and the override; `database`, `rust` and `research` end with 0; `CI_BESIDE_PREVIEW=1` ends with 0 and any other value does not; once the listener is closed, 0; `local.sh` asks the guard before it removes, copies or drops anything | the turn's output |
+| With the preview up: `bash scripts/ci/local.sh app`, capped at 5 s | exit 3 in 6 ms, the reason printed; the job's copy has the modification time it had before; the preview answers 200 afterwards | the turn's output |
+| Job `database` through the changed `local.sh`, from the working files of that tree | PASS in 16 s, 15 of 15 | `ci-database.log` |
+| `pnpm test` and the docs link check on the turn's last working files | recorded in `progress.md` §5 with the turn's last commit | — |
+| **Not run: job `app` on this tree** | it needs the preview's server stopped. That a job starts when no server listens is shown by the guard's exit code 0 and by job `database`, not by a run of job `app` | `progress.md` §4, item 1 |
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

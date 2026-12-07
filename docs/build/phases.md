@@ -194,6 +194,15 @@
 - **Result (FIXTURE; tree `58808ec1b6d225530509d01d0710d796d6400d21`, commit `028116b`):** before, 1 of 5 in such a folder (the new test and 3 of A.12's 4 fail on git's "not a git repository"); after, 5 of 5 there and 12 of 12 in the repository together with step B.5's test; `pnpm typecheck` exit 0; job `app` on that tree runs the unit suite 1035 of 1035 on both clocks (`verification-register.md` §2, seventeenth session).
 - **Rollback:** revert the commit; a developer script and a test.
 
+### A.15 A job that builds does not start beside a dev server — DONE 2026-12-07 on tree `5aa83be` (new in the seventeenth session, third turn; AR-54)
+- **Why:** on 2026-12-07 job `app` ran beside the running preview in the 4 GB sandbox and the kernel stopped the preview's server during the production build. The handoff's §3 already said to stop the dev server first; the rule was prose, and the turn that knew it still broke it.
+- **Do:** refuse jobs `app` and `product-gates` while a server listens on the preview's port, before anything is removed or copied; name one override for a caller who accepts the loss.
+- **Files:** `scripts/ci/preview-guard.sh` (new), `scripts/ci/local.sh` (`run_job` asks it first); `tests/a15-preview-guard.test.ts`, written with the guard, not before it.
+- **Verify:** the new test; `bash scripts/ci/local.sh app` with the preview up; a job that does not build through the changed `local.sh`; `pnpm typecheck`.
+- **Expected:** with a server on the port, exit 3 and the reason, with nothing copied; without one, or with `CI_BESIDE_PREVIEW=1`, the job starts as before.
+- **Result (FIXTURE; tree `5aa83be209fb9be8979b7dfc3300a48d4a103a42`, commit `fdf73d7`):** the test 3 of 3 (it owns its listener and port and starts no job); with the preview up, `bash scripts/ci/local.sh app` ends with exit 3 in 6 ms, prints the reason, and leaves the job's copy untouched, and the preview answers 200 afterwards; job `database` through the changed `local.sh` passes (16 s, 15 of 15); `pnpm typecheck` exit 0. **Not run: job `app` on this tree** (it needs the preview's server stopped), so the path "no server, the job starts" is proven by the guard's own exit code and by job `database`, not by a run of job `app`.
+- **Rollback:** revert the commit; a CI script and a test.
+
 ---
 
 ## Phase B — Category enforcement, leaks and the occasion registry
