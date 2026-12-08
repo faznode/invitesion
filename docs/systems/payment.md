@@ -34,9 +34,9 @@ MAYAR_REDIRECT_URL=off       # "on" only after the sandbox shows a payment reque
 The address to register at Mayar: `https://<site>/api/payments/qris/webhook?token=<MAYAR_WEBHOOK_TOKEN>`.
 
 **The journey.**
-1. **Order to payment request.** `createOrder` writes the order, then the acquirer creates one payment request at Mayar: the order's exact amount in whole rupiah, restricted to `qris`, a window of 60 minutes, the customer's e-mail (LK-17), and the order's reference in the request's description and extra data. The request's id and the window's end are stored on the order.
+1. **Order to payment request.** `createOrder` writes the order, then the acquirer creates one payment request at Mayar: the order's exact amount in whole rupiah, restricted to `qris`, a window of 60 minutes, the customer's e-mail (LK-17), and the order's reference in the request's description and extra data. The request's id, the address of its hosted page and the window's end are stored on the order; since step M1 (migration 0032) the first two have columns of their own, `orders.provider_request_id` and `orders.provider_checkout_url`.
 2. **Payment.** The customer pays on Mayar's hosted page; the checkout sends them there and shows the page's button on a waiting order.
-3. **Never a second request.** A repeated submit and every view of the checkout page hand the acquirer what the order stores; it reads the stored request back. The checkout page stores nothing, so it may read and never open one.
+3. **Never a second request.** A repeated submit and every view of the checkout page hand the acquirer what the order stores. A submit reads the stored request back from Mayar before it sends the customer there, and refuses one that is closed or holds another amount; when Mayar cannot be asked, the stored page is the one offered. A view hands back the stored page and asks Mayar nothing (step M1). The checkout page stores nothing, so it never opens a request. A stored address is handed out only over https and only beside a stored request.
 4. **An unknown outcome.** A 409, a 429 or no answer on create means the request may exist. The order keeps waiting with no page; the checkout says the page is still being prepared and offers a retry under the order's own key. A request whose address was never handed out cannot be paid, so a later second request is safe.
 5. **Notification, verification, settlement.** Mayar's webhook page documents no signature, so a notification is a hint. The route hands the adapter the token of the address; without it the request is refused (400). Then the adapter asks Mayar with the server's key and builds the settlement event from that answer alone: the transaction must be paid; the amount is what Mayar says was collected; the reference is read from Mayar's record, never from the notification. The event's id is `mayar:<transaction id>:paid`, so a repeated, late or replayed notification is the same event. The one settlement writer (`settle`) then compares the amount with the order and does the rest in one transaction, as for every rail.
 6. **When Mayar cannot be asked** the route answers 500 and writes nothing, so the notification can be sent again.
@@ -48,7 +48,9 @@ The address to register at Mayar: `https://<site>/api/payments/qris/webhook?toke
 | paid, and Mayar's record names no order of ours | nothing, and one log line without personal data | untouched |
 | Mayar holds no such record (a forged notification) | nothing | untouched |
 
-**What the code does not do yet.** The columns of step M1: today `orders.provider_payment_id` holds the payment request's id while the order waits and the transaction's id once it is paid. The expiry sweep (M5) and the administrator's "check with Mayar" (M7): `checkPaymentRequest` and `closePaymentRequest` exist for them and nothing calls them. Reconciliation. The engine's own copy of the client.
+**The third column of step M1 is written (twenty-first session, third turn, tree `7afafea`).** Both settlement writers store the provider's transaction in `orders.provider_transaction_id`, in the statement that pays the order; the rule, where it is written and its proof are in the section "The provider's transaction on a paid order" below (`tests/m1-order-provider-columns.test.ts` holds "both or neither"). `orders.provider_payment_id` is written as before (the request's id while the order waits, the transaction's id once it is paid), and `orders.provider_request_id` keeps the request's id for good.
+
+**What the code does not do yet.** The expiry sweep (M5) and the administrator's "check with Mayar" (M7): `checkPaymentRequest` and `closePaymentRequest` exist for them and nothing calls them. Reconciliation. The engine's own copy of the client.
 
 **Not stated by Mayar's pages; settle each in the sandbox before production.**
 1. Whether the answer to a create restricted to `qris` carries the QR string (the page says the method "determines the payment code returned", and documents only an id, a transaction id and a link). Until it does, the customer pays on Mayar's page.
@@ -434,6 +436,27 @@ Kupon G-053 dan kredit G-052 di bagian masing-masing.
   belum ada Checkout Session nyata yang dibuat.
 - Auto-create akun dari pembayaran (untuk pembeli yang belum punya akun). Saat ini order selalu
   dimiliki user yang sudah login.
+
+## The activation panel's words on a waiting charge (AR-57, 2026-12-08)
+The checkout page shows one of three pay panels for a waiting QRIS order, and the activation panel beside it describes that one. The page classifies what it shows with `qrisChargeShown({ qrSvg, payUrl, payRetry })` and hands the answer to the panel as `qrisCharge`; the words are in `lib/payment/activation-wording.ts` and nowhere else.
+
+| What the page shows | `qrisCharge` | `paymentOpen` | The waiting step | "Next" |
+|---|---|---|---|---|
+| A QRIS code rendered here (the manual driver) | `code` | true | "Scan the QR · pay by …" | "Scan the QR with any banking or e-wallet app." |
+| A button to the acquirer's hosted page (Mayar) | `page` | true | "Payment page · pay by …" | "Open the payment page and scan its QRIS code with any banking or e-wallet app." |
+| "Try again": the acquirer's page is not known yet | `retry` | false | "Payment page is being prepared" | "The payment page is still being prepared. Nothing was charged. Press “Try again” in a minute." |
+| Nothing: the rail cannot take money yet | null | false | "Payment isn’t open yet" | "Nothing to do yet. Your order is saved and nothing was charged." |
+
+The card rail keeps "Finish on Stripe" and "Finish paying on Stripe.". A new pay panel on the page needs a new value here first: `tests/ar57-activation-wording.test.ts` pins the words, the page's order of precedence and the rendered panel.
+
+## The provider's transaction on a paid order (step M4, the part that needs no account, 2026-12-08)
+`orders.provider_transaction_id` (migration 0032) is **written by both settlement writers** since the twenty-first session's third turn (commits `ac26d79` and `0abd4fa`, tree `7afafea`). Its rule is one pure function per settlement writer on shared cases: `settledTransactionId` (`lib/payment/settlement-decision.ts`) and `settled_transaction_id` (`services/api/src/payment/decision.rs`), with the cases in `contracts/vectors/payment-settlement.json`, section `transactionId`. A paid settlement stores the id its event names, unless that id is empty or is the id the order already stores as its request (`orders.provider_request_id`): a confirmation by hand hands back the order's own id, and a card event names the session the order opened, and neither is a transaction. In those cases the column is left as it is.
+
+**Where it is written.** The Next.js writer in `applySettlement` (`lib/payment/service.ts`) and the engine's in `pay` (`services/api/src/payment/http.rs`), each in the one statement that moves the order to PAID: the column is set in the transaction that pays the order, or not at all. The engine reads the order's stored request with the order, under the same lock. An event on an order that is already final changes nothing, this column included. The engine's query metadata (`services/api/.sqlx`) describes the two changed statements.
+
+**Proof.** `tests/m4-settlement-transaction-id.test.ts` (both writers call the rule; the two checks below read the column; the metadata holds both statements), `scripts/verify-payment.ts` in job `database` (the stored id equals the event's, and a later event does not replace it) and `scripts/verify-payment-api.ts` in job `rust`, step `payment end to end` (what each writer leaves is compared: a transaction stored beside a stored request, and the order's own request handed back, which leaves the column empty). The results are in `docs/build/verification-register.md` §2.
+
+**What this does not prove.** That a notification from Mayar names a transaction whose id differs from the payment request's id. The adapter's answers are labelled fictional until the sandbox answers (step M8); if Mayar names the request's id there, the rule leaves the column empty and step M4's sandbox half decides what to store.
 
 ## Currency by country and the launch switch (step B.8, ADR-O26, 2026-12-08)
 This section is newer than the text above and wins where they differ.

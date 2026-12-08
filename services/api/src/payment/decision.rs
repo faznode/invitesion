@@ -148,6 +148,16 @@ pub fn order_currency(currency: &str) -> &str {
     if SUPPORTED_CURRENCIES.contains(&currency) { currency } else { "IDR" }
 }
 
+/// Phase D, step M4: the id a paid settlement stores in `orders.provider_transaction_id`, or `None` to leave the column
+/// as it is (`settledTransactionId` in the Next.js writer; the `transactionId` cases of the shared vectors). The event's
+/// id is the provider's transaction when the provider settles the order. It is not one when the event hands back the id
+/// the order already stores as its request (a confirmation by hand, a card session), and an empty id is no id. The
+/// settlement writer calls it in the statement that pays the order (`pay` in `http.rs`), as the Next.js writer does.
+pub fn settled_transaction_id<'a>(event_id: Option<&'a str>, request_id: Option<&str>) -> Option<&'a str> {
+    let id = event_id.filter(|id| !id.is_empty())?;
+    if request_id == Some(id) { None } else { Some(id) }
+}
+
 pub fn decide_activation(
     order_invitation_id: Option<i32>,
     order_template_id: Option<i32>,

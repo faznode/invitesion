@@ -22,6 +22,7 @@ import { getProvider, railStatus } from '@/lib/payment/registry';
 import { orderCouponLines } from '@/lib/payment/service';
 import { isRailOpen, railForCurrency, type OrderStatus, type PaymentRail } from '@/lib/payment/types';
 import { startCheckout } from './actions';
+import { qrisChargeShown } from '@/lib/payment/activation-wording';
 import { CheckoutProgress } from './checkout-progress';
 import { couponNotice } from './coupon-notice';
 import { OrderSummary } from './order-summary';
@@ -154,8 +155,8 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
   let qrisNote: string | null = null;
   // An acquirer that hosts its own payment page (Mayar) gives that page's address instead of a code to render here.
   let payUrl: string | null = null;
-  // Such an acquirer has no page for this order yet (its answer was lost, or it could not be asked): the customer can
-  // ask again under the order's own key, which opens the page once and stores it.
+  // Such an acquirer has no page for this order yet (the order stores none: its answer was lost): the customer can ask
+  // again under the order's own key, which opens or reads the page once and stores it.
   let payRetry = false;
   if (order?.status === 'PENDING' && order.rail === 'qris') {
     const status = railStatus('qris');
@@ -169,8 +170,15 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
           customerEmail: user.email,
           successUrl: '',
           cancelUrl: '',
-          // This page stores nothing, so the acquirer may read the order's stored charge and may not open a new one.
-          resume: { providerPaymentId: order.providerPaymentId, expiresAt: order.expiresAt, readOnly: true },
+          // This page stores nothing, so the acquirer hands back what the order stores and may not open a new charge.
+          // Since step M1 the order stores the provider's request and its page, so a view asks the provider nothing.
+          resume: {
+            providerPaymentId: order.providerPaymentId,
+            providerRequestId: order.providerRequestId,
+            checkoutUrl: order.providerCheckoutUrl,
+            expiresAt: order.expiresAt,
+            readOnly: true,
+          },
         });
         if (handle.qrisPayload) {
           qrSvg = await QRCode.toString(handle.qrisPayload, { type: 'svg', margin: 1, width: 240 });
@@ -190,6 +198,10 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
       qrisNote = status.reason;
     }
   }
+
+  // Which of the three pay panels below this page shows for a waiting QRIS charge, so the activation panel beside it
+  // describes that one (AR-57): a code here, the acquirer's page, or the retry.
+  const qrisCharge = qrisChargeShown({ qrSvg, payUrl, payRetry });
 
   const pending = order?.status === 'PENDING' && invitation.status !== 'PUBLISHED';
 
@@ -274,6 +286,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
               receiptLabel={receiptNumber !== null ? formatReceiptNumber(receiptNumber) : null}
               amountLabel={quote ?? amount}
               paymentOpen={railOpen && (!(order?.status === 'PENDING' && order.rail === 'qris') || qrSvg !== null || payUrl !== null)}
+              qrisCharge={qrisCharge}
             />
           </aside>
 

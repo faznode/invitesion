@@ -225,6 +225,13 @@
       "when": 1794393704979,
       "tag": "0031_guest_passcode",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796743568834,
+      "tag": "0032_order_provider_columns",
+      "breakpoints": true
     }
   ]
 }

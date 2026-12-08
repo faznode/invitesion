@@ -39,10 +39,19 @@ export type ChargeRequest = {
    * showing a waiting order. A provider that opens a record of its own per order (Mayar's payment request) reads the
    * stored one back instead of opening a second; a provider whose charge is a pure function of the request ignores it.
    *
-   * `readOnly` is set by a caller that stores nothing afterwards (the checkout page): such a call may read the stored
-   * record and must never open a new one, because the new record's id would be lost.
+   * `providerRequestId` and `checkoutUrl` are what the order stores in columns of their own since step M1: the
+   * provider's record of this order's charge, and the address of the page where it is paid.
+   *
+   * `readOnly` is set by a caller that stores nothing afterwards (the checkout page): such a call hands back what the
+   * order stores and must never open a new record, because the new record's id would be lost.
    */
-  resume?: { providerPaymentId: string | null; expiresAt: Date | null; readOnly?: boolean } | null;
+  resume?: {
+    providerPaymentId: string | null;
+    providerRequestId?: string | null;
+    checkoutUrl?: string | null;
+    expiresAt: Date | null;
+    readOnly?: boolean;
+  } | null;
 };
 
 /** What the customer needs in order to pay. */

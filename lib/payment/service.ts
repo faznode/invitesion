@@ -17,6 +17,7 @@ import {
   decideSettlement,
   orderMoney,
   paymentSettledDedupeKey,
+  settledTransactionId,
   type Activation,
   type PaymentSettledPayload,
 } from './settlement-decision';
@@ -130,6 +131,8 @@ export async function createOrder({
             checkoutIntent: orders.checkoutIntent,
             amount: orders.amount,
             providerPaymentId: orders.providerPaymentId,
+            providerRequestId: orders.providerRequestId,
+            providerCheckoutUrl: orders.providerCheckoutUrl,
             expiresAt: orders.expiresAt,
           })
           .from(orders)
@@ -221,14 +224,30 @@ export async function createOrder({
     successUrl,
     cancelUrl,
     // A resumed order hands the provider what it stored, so a provider with a record of its own per order (Mayar's
-    // payment request) reads that record back and never opens a second one.
-    resume: resumed && existing ? { providerPaymentId: existing.providerPaymentId, expiresAt: existing.expiresAt } : null,
+    // payment request) reads that record back and never opens a second one. Since step M1 the request's id and the
+    // address of its page are stored in columns of their own.
+    resume:
+      resumed && existing
+        ? {
+            providerPaymentId: existing.providerPaymentId,
+            providerRequestId: existing.providerRequestId,
+            checkoutUrl: existing.providerCheckoutUrl,
+            expiresAt: existing.expiresAt,
+          }
+        : null,
   });
 
   if (handle.providerPaymentId || handle.expiresAt) {
     await db
       .update(orders)
-      .set({ providerPaymentId: handle.providerPaymentId, expiresAt: handle.expiresAt })
+      .set({
+        providerPaymentId: handle.providerPaymentId,
+        expiresAt: handle.expiresAt,
+        // Step M1: the provider's request and the page where it is paid, each in its own column. A handle that names
+        // no request or no page (the provider could not be asked) leaves what the order stores as it is.
+        ...(handle.providerPaymentId ? { providerRequestId: handle.providerPaymentId } : {}),
+        ...(handle.redirectUrl ? { providerCheckoutUrl: handle.redirectUrl } : {}),
+      })
       .where(and(eq(orders.id, order.id), eq(orders.status, 'PENDING')));
   }
 
@@ -312,12 +331,17 @@ export async function applySettlement(event: SettlementEvent): Promise<SettleOut
         break;
     }
 
+    // Phase D, step M4: the provider's transaction has a column of its own. The shared rule answers null when the event
+    // names no id, or hands back the id the order already stores as its request (a confirmation by hand does); the
+    // column then stays as it is. The engine's writer stores the same (`pay` in services/api/src/payment/http.rs).
+    const transactionId = settledTransactionId(event.providerPaymentId, order.providerRequestId);
     const moved = await tx
       .update(orders)
       .set({
         status: 'PAID',
         paidAt,
         providerPaymentId: event.providerPaymentId ?? order.providerPaymentId,
+        providerTransactionId: transactionId ?? order.providerTransactionId,
       })
       .where(and(eq(orders.id, order.id), eq(orders.status, 'PENDING')))
       .returning({ id: orders.id });

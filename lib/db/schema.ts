@@ -519,6 +519,15 @@ export const orders = pgTable('orders', {
   // G-053 (migration 0029): the price before coupons when the order has any (`order_coupons`); `amount` is what it
   // charges. NULL on every coupon-free order, where `amount` is the price.
   listAmount: integer('list_amount'),
+  // M1 (migration 0032): what the order remembers about the provider's side of its charge, each in a column of its own.
+  // `providerRequestId` is the provider's record of what it was asked to collect (Mayar's payment request) and
+  // `providerCheckoutUrl` the address of the page where the customer pays it; the order writer stores both when the
+  // charge is opened, so a view of the checkout asks the provider nothing. `providerTransactionId` is the provider's
+  // record of the payment that settled the order; both settlement writers fill it in a later step, at once.
+  // NULL on older orders and on a charge rendered in-app. `providerPaymentId` is written as it was before.
+  providerRequestId: varchar('provider_request_id', { length: 200 }),
+  providerTransactionId: varchar('provider_transaction_id', { length: 200 }),
+  providerCheckoutUrl: text('provider_checkout_url'),
 }, (t) => ({
   checkoutKeyIdx: uniqueIndex('orders_user_checkout_key_idx')
     .on(t.userId, t.invitationId, t.checkoutKey)

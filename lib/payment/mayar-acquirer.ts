@@ -29,9 +29,11 @@ import {
  *  - **The adapter writes nothing.** It returns a `SettlementEvent`; the one settlement writer (`settle`, behind
  *    `BACKEND_PAYMENT`) compares the amount with the order and does the rest in one transaction.
  *
- * Until step M1 adds its columns, `orders.provider_payment_id` holds the payment request's id while the order waits,
- * and the transaction's id once it is paid (the settlement stores the event's id, and reconciliation is by
- * transaction).
+ * Since step M1 the order stores the request's id and the hosted page's address in columns of their own
+ * (`orders.provider_request_id`, `orders.provider_checkout_url`), and this adapter is handed both: a view of the
+ * checkout page asks Mayar nothing. `orders.provider_payment_id` is written as before: the request's id while the
+ * order waits, the transaction's id once it is paid (the settlement stores the event's id, and reconciliation is by
+ * transaction). `orders.provider_transaction_id` waits for a step that changes both settlement writers.
  */
 export const MAYAR_PAYMENT_WINDOW_MINUTES = 60;
 
@@ -57,6 +59,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function referenceIn(value: string | null): string | null {
   return value?.match(ORDER_REFERENCE)?.[0] ?? null;
+}
+
+/** A stored address is handed out only when it is an https address, as the one Mayar gave was. */
+function hostedPage(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value).protocol === 'https:' ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 function tokenMatches(given: string | null, expected: string): boolean {
@@ -95,9 +107,11 @@ export class MayarQrisAcquirer implements QrisAcquirer {
    * The payment page for an order: the stored request's when the order has one, a new request otherwise.
    *
    * Called on every submit and on every view of a waiting order, so it must never open a second request for an order
-   * that has one. When Mayar cannot say whether a request was created (a 409, a 429, no answer), the order keeps
-   * waiting without a page: the next call reads the stored id, or creates once Mayar's duplicate window has passed.
-   * That is safe because a request whose address was never handed out cannot be paid.
+   * that has one. A view (`resume.readOnly`) hands back what the order stores and asks Mayar nothing (step M1); a
+   * submit asks Mayar about the stored request before it sends the customer there. When Mayar cannot say whether a
+   * request was created (a 409, a 429, no answer), the order keeps waiting without a page: the next submit reads the
+   * stored id, or creates once Mayar's duplicate window has passed. That is safe because a request whose address was
+   * never handed out cannot be paid.
    */
   async createQr(request: ChargeRequest): Promise<Created> {
     if (request.price.currency !== 'IDR') {
@@ -105,13 +119,19 @@ export class MayarQrisAcquirer implements QrisAcquirer {
     }
     if (request.price.amount <= 0) throw new ProviderError('A payment request needs an amount above zero');
 
-    const stored = request.resume?.providerPaymentId ?? null;
-    if (isMayarId(stored)) return this.resume(stored, request);
+    // The request of this order, as the order stores it in its own column (step M1). `resume.providerPaymentId` is not
+    // read: the settlement overwrites that column with the transaction's id.
+    const stored = request.resume?.providerRequestId ?? null;
+    const storedPage = hostedPage(request.resume?.checkoutUrl);
     // A caller that stores nothing (the checkout page) may not open a request: its id would be lost and the next view
-    // would open another. The order waits; a submit under the order's key opens the request and stores it.
+    // would open another. It asks Mayar nothing either: it hands back the stored page of the stored request. An order
+    // without one waits; a submit under the order's key opens or reads the request, and the order writer stores it.
     if (request.resume?.readOnly) {
-      return { payload: null, redirectUrl: null, providerPaymentId: null, expiresAt: request.resume.expiresAt };
+      const expiresAt = request.resume.expiresAt;
+      if (!isMayarId(stored)) return { payload: null, redirectUrl: null, providerPaymentId: null, expiresAt };
+      return { payload: null, redirectUrl: storedPage, providerPaymentId: stored, expiresAt };
     }
+    if (isMayarId(stored)) return this.resume(stored, storedPage, request);
 
     const expiresAt = new Date(this.now().getTime() + MAYAR_PAYMENT_WINDOW_MINUTES * 60_000);
     try {
@@ -134,15 +154,16 @@ export class MayarQrisAcquirer implements QrisAcquirer {
     }
   }
 
-  private async resume(requestId: string, request: ChargeRequest): Promise<Created> {
+  private async resume(requestId: string, storedPage: string | null, request: ChargeRequest): Promise<Created> {
     const expiresAt = request.resume?.expiresAt ?? null;
     let existing: MayarPaymentRequest;
     try {
       existing = await this.client.getPaymentRequest(requestId);
     } catch (error) {
       if (error instanceof MayarApiError && error.kind === 'unavailable') {
-        // Mayar cannot be asked right now. The order and its request stand; the page offers nothing to press.
-        return { payload: null, redirectUrl: null, providerPaymentId: requestId, expiresAt };
+        // Mayar cannot be asked right now. The order and its request stand, and the page the order stores is the one
+        // Mayar gave for this request (step M1); with no stored page there is nothing to press.
+        return { payload: null, redirectUrl: storedPage, providerPaymentId: requestId, expiresAt };
       }
       throw error;
     }

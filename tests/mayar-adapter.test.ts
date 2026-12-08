@@ -162,14 +162,39 @@ test('a refusal on create is an operator’s problem and is raised, with the wai
   await assert.rejects(limited.client.getPaymentRequest(REQUEST_ID), (error: unknown) => error instanceof MayarApiError && error.kind === 'unavailable' && error.retryAfterSeconds === 42);
 });
 
-test('an order that has a payment request reads it back and never opens a second', async () => {
-  const stored = { providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END };
-  const { calls, client } = fakeMayar({ [`GET /payments/${REQUEST_ID}`]: [paymentRequest(), paymentRequest()], 'POST /payments/create': created });
+// Step M1: the order stores the request's id and the hosted page's address in columns of their own
+// (`provider_request_id`, `provider_checkout_url`); the adapter is handed both as `providerRequestId` and `checkoutUrl`.
+const STORED = { providerPaymentId: REQUEST_ID, providerRequestId: REQUEST_ID, checkoutUrl: LINK, expiresAt: WINDOW_END };
+
+test('an order that has a payment request reads it back on a submit and never opens a second', async () => {
+  const { calls, client } = fakeMayar({ [`GET /payments/${REQUEST_ID}`]: paymentRequest(), 'POST /payments/create': created });
   const acquirer = acquirerFor(client);
-  const expected = { payload: null, redirectUrl: LINK, providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END };
-  assert.deepEqual(await acquirer.createQr(charge({ resume: stored })), expected);
-  assert.deepEqual(await acquirer.createQr(charge({ resume: { ...stored, readOnly: true } })), expected, 'the checkout page reads the same page back');
-  assert.deepEqual(calls.map((call) => call.method), ['GET', 'GET']);
+  assert.deepEqual(await acquirer.createQr(charge({ resume: STORED })), { payload: null, redirectUrl: LINK, providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END });
+  assert.deepEqual(
+    calls.map((call) => `${call.method} ${call.path}`),
+    [`GET /payments/${REQUEST_ID}`],
+    'a submit asks Mayar about the stored request and creates nothing',
+  );
+});
+
+test('M1: a view of the checkout page hands back what the order stores and asks Mayar nothing', async () => {
+  const { calls, client } = fakeMayar({ [`GET /payments/${REQUEST_ID}`]: paymentRequest(), 'POST /payments/create': created });
+  const acquirer = acquirerFor(client);
+  const view = (over: Record<string, unknown> = {}) => acquirer.createQr(charge({ resume: { ...STORED, readOnly: true, ...over } }));
+  const nothing = { payload: null, redirectUrl: null, providerPaymentId: null, expiresAt: WINDOW_END };
+
+  assert.deepEqual(await view(), { payload: null, redirectUrl: LINK, providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END });
+  // A request whose page was never stored (its answer was lost): the order waits, and a submit under its key reads the page.
+  assert.deepEqual(await view({ checkoutUrl: null }), { ...nothing, providerPaymentId: REQUEST_ID });
+  // A stored address is handed out only over https.
+  for (const bad of ['http://fictional-merchant.myr.id/pl/rqp9x2k7m3a', 'javascript:alert(1)', 'not an address']) {
+    assert.equal((await view({ checkoutUrl: bad })).redirectUrl, null, bad);
+  }
+  // And only beside a stored request: an address alone names no charge of this order.
+  assert.deepEqual(await view({ providerRequestId: null }), nothing);
+  // The column the settlement overwrites with the transaction's id is not read as the request.
+  assert.deepEqual(await view({ providerRequestId: null, providerPaymentId: TRANSACTION_ID }), nothing);
+  assert.equal(calls.length, 0, 'no view reached Mayar');
 });
 
 test('a caller that stores nothing never opens a request; a submit under the order’s key does', async () => {
@@ -183,17 +208,22 @@ test('a caller that stores nothing never opens a request; a submit under the ord
   assert.equal(calls.length, 1);
 });
 
-test('a stored request that is closed, or holds another amount, is never offered for payment', async () => {
-  const stored = { providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END };
+test('on a submit, a stored request that is closed, or holds another amount, is never offered for payment', async () => {
   const closed = fakeMayar({ [`GET /payments/${REQUEST_ID}`]: paymentRequest({ status: 'closed' }) });
-  await assert.rejects(acquirerFor(closed.client).createQr(charge({ resume: stored })), /closed at Mayar/);
+  await assert.rejects(acquirerFor(closed.client).createQr(charge({ resume: STORED })), /closed at Mayar/);
   const other = fakeMayar({ [`GET /payments/${REQUEST_ID}`]: paymentRequest({ amount: 1_000 }) });
-  await assert.rejects(acquirerFor(other.client).createQr(charge({ resume: stored })), /another amount/);
-  const down = fakeMayar({ [`GET /payments/${REQUEST_ID}`]: 'no answer' });
+  await assert.rejects(acquirerFor(other.client).createQr(charge({ resume: STORED })), /another amount/);
+
+  const down = () => fakeMayar({ [`GET /payments/${REQUEST_ID}`]: 'no answer' });
   assert.deepEqual(
-    await acquirerFor(down.client).createQr(charge({ resume: stored })),
+    await acquirerFor(down().client).createQr(charge({ resume: STORED })),
+    { payload: null, redirectUrl: LINK, providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END },
+    'when Mayar cannot be asked, the order and its request stand, and the page the order stores is the one offered (M1)',
+  );
+  assert.deepEqual(
+    await acquirerFor(down().client).createQr(charge({ resume: { ...STORED, checkoutUrl: null } })),
     { payload: null, redirectUrl: null, providerPaymentId: REQUEST_ID, expiresAt: WINDOW_END },
-    'when Mayar cannot be asked the order and its request stand, and nothing is offered',
+    'and with no stored page nothing is offered',
   );
 });
 
@@ -335,7 +365,9 @@ test('the adapter is wired: the registry, the webhook address, the order writer 
   assert.match(route, /provider\.parseWebhook\(rawBody, headers\)/);
   const service = source('lib/payment/service.ts');
   assert.match(service, /vne_\$\{randomBytes\(12\)\.toString\('hex'\)\}/, 'the reference shape the adapter reads back');
-  assert.match(service, /resume: resumed && existing \? \{ providerPaymentId: existing\.providerPaymentId, expiresAt: existing\.expiresAt \} : null/);
+  // What a resumed order hands the provider, and what the page hands it, are pinned field by field in
+  // `tests/m1-order-provider-columns.test.ts` (step M1 added the request's id and the page's address).
+  assert.match(service, /resume:\s+resumed && existing\s+\? \{[^}]*providerRequestId: existing\.providerRequestId,[^}]*\}\s+: null,/);
   const page = source('app/(customer)/dashboard/invitations/[id]/checkout/page.tsx');
-  assert.match(page, /resume: \{ providerPaymentId: order\.providerPaymentId, expiresAt: order\.expiresAt, readOnly: true \}/, 'the page reads and never opens');
+  assert.match(page, /resume: \{[^}]*providerRequestId: order\.providerRequestId,[^}]*readOnly: true,\s+\}/, 'the page reads and never opens');
 });

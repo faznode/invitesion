@@ -21,6 +21,59 @@
     "expiredStatus": { "status": "EXPIRED", "templateId": 3, "publishedAt": "2025-01-10T00:00:00.000Z", "expiresAt": "2026-01-10T00:00:00.000Z" },
     "stripeDraft": { "status": "DRAFT", "templateId": 5, "publishedAt": null, "expiresAt": null }
   },
+  "transactionId": {
+    "description": "Phase D, step M4: the id a PAID settlement stores in orders.provider_transaction_id, as data. `expect` null means the writer leaves the column as it is. The event's id is the provider's transaction when the provider settles the order (Mayar's webhook names its transaction). It is not one when the event hands back the id the order already stores as its request (a confirmation by hand passes the order's own stored id; a card event names the session the order opened), and an empty id is no id. Ids are compared exactly. Every id here is fictional. Both writers run these cases: `settledTransactionId` (lib/payment/settlement-decision.ts) and `settled_transaction_id` (services/api/src/payment/decision.rs).",
+    "cases": [
+      {
+        "name": "the provider's settlement names its transaction beside a stored request: the transaction is stored",
+        "eventProviderPaymentId": "txn_fictional_0001",
+        "orderProviderRequestId": "req_fictional_0001",
+        "expect": "txn_fictional_0001"
+      },
+      {
+        "name": "an order with no stored request (the manual driver, an order older than the column) stores the id the event names",
+        "eventProviderPaymentId": "txn_fictional_0002",
+        "orderProviderRequestId": null,
+        "expect": "txn_fictional_0002"
+      },
+      {
+        "name": "an event that names no id leaves the column as it is",
+        "eventProviderPaymentId": null,
+        "orderProviderRequestId": "req_fictional_0001",
+        "expect": null
+      },
+      {
+        "name": "an event that names no id on an order with no stored request leaves the column as it is",
+        "eventProviderPaymentId": null,
+        "orderProviderRequestId": null,
+        "expect": null
+      },
+      {
+        "name": "an empty id is no id",
+        "eventProviderPaymentId": "",
+        "orderProviderRequestId": null,
+        "expect": null
+      },
+      {
+        "name": "an event that hands back the order's own request names no transaction (a confirmation by hand)",
+        "eventProviderPaymentId": "req_fictional_0001",
+        "orderProviderRequestId": "req_fictional_0001",
+        "expect": null
+      },
+      {
+        "name": "ids are compared exactly: the same letters in another case are another id",
+        "eventProviderPaymentId": "REQ_FICTIONAL_0001",
+        "orderProviderRequestId": "req_fictional_0001",
+        "expect": "REQ_FICTIONAL_0001"
+      },
+      {
+        "name": "an empty stored request is no request: the event's id is stored",
+        "eventProviderPaymentId": "txn_fictional_0003",
+        "orderProviderRequestId": "",
+        "expect": "txn_fictional_0003"
+      }
+    ]
+  },
   "cases": [
     {
       "name": "a new PAID event activates a draft on the theme the order bought, for twelve months",

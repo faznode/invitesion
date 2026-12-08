@@ -1,5 +1,6 @@
 import { Check, Minus, X } from 'lucide-react';
 import Link from 'next/link';
+import { type QrisCharge, waitingNextLine, waitingStepLine } from '@/lib/payment/activation-wording';
 import type { Journey, JourneyPhase, JourneyStep } from '@/lib/payment/checkout-journey';
 import type { OrderStatus, PaymentRail } from '@/lib/payment/types';
 
@@ -18,6 +19,8 @@ type Props = {
   amountLabel: string | null;
   /** False while a pending order's rail cannot take money yet (e.g. QRIS not configured): the panel must not say "scan". */
   paymentOpen: boolean;
+  /** How a waiting QRIS charge is paid, as the page shows it: a code here, the acquirer's page, or a retry (AR-57). */
+  qrisCharge: QrisCharge | null;
 };
 
 const PHASE: Record<JourneyPhase, { en: string; tone: string }> = {
@@ -70,12 +73,8 @@ function detail(step: JourneyStep, props: Props): string | null {
       return at ?? reference;
     case 'payment':
       if (step.state === 'current') {
-        if (!props.paymentOpen) return 'Payment isn’t open yet';
         const due = expiresAt && expiresAt.getTime() > Date.now() ? when(expiresAt, en) : null;
-        if (rail === 'qris') {
-          return due ? `Scan the QR · pay by ${due}` : 'Scan the QR to pay';
-        }
-        return 'Finish on Stripe';
+        return waitingStepLine({ paymentOpen: props.paymentOpen, rail, qrisCharge: props.qrisCharge, due });
       }
       if (step.state === 'failed') return 'Ended without a payment';
       return step.state === 'done' ? at : null;
@@ -96,12 +95,7 @@ function next(props: Props): string {
       // B.8: on a rail the launch switch keeps closed there is nothing to continue to.
       return props.paymentOpen ? 'Check the price, then continue to payment.' : 'Card payment is not open yet. Your draft is saved.';
     case 'awaiting':
-      if (!props.paymentOpen) {
-        return 'Nothing to do yet. Your order is saved and nothing was charged.';
-      }
-      return rail === 'qris'
-        ? 'Scan the QR with any banking or e-wallet app.'
-        : 'Finish paying on Stripe.';
+      return waitingNextLine({ paymentOpen: props.paymentOpen, rail, qrisCharge: props.qrisCharge });
     case 'over':
       return 'Start a new payment below.';
     case 'settling':
