@@ -186,9 +186,12 @@ test('the console stays legible and inside a phone viewport (s46 R13, R14)', () 
   // R15: no Markdown in the copy; the page sets the gate's command in <code>.
   const strings = (value: unknown): string[] =>
     typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
-  for (const locale of ['id', 'en'] as const) {
-    assert.deepEqual(strings(CATALOG_ADMIN_COPY[locale]).filter((text) => text.includes('`')), [], locale);
-  }
+  // B.17: the copy is one English map (ADR-O25). The count keeps this from passing on a map that was read by a key it
+  // no longer has: read as `CATALOG_ADMIN_COPY['id']` it gave no text at all, and "no text carries Markdown" held.
+  const texts = strings(CATALOG_ADMIN_COPY);
+  assert.ok(texts.length >= 60, `the console's copy is read whole: ${texts.length} texts`);
+  assert.deepEqual(texts.filter((text) => text.includes('`')), []);
+  assert.equal('id' in CATALOG_ADMIN_COPY || 'en' in CATALOG_ADMIN_COPY, false, 'no second language is kept beside it');
   assert.match(list, /<code[^>]*>pnpm harness catalog<\/code>/);
 });
 

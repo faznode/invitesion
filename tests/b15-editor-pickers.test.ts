@@ -25,7 +25,7 @@ const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
 const EDITOR = 'app/(customer)/dashboard/invitations/[id]/edit/editor.tsx';
 
 const render = (props: { value?: string; zone?: string; note?: string; invalid?: boolean; label?: string }) =>
-  renderToStaticMarkup(createElement(DateTimeInput, { label: props.label ?? 'Waktu mulai', value: props.value, zone: props.zone, note: props.note, invalid: props.invalid, onChange: () => {} }));
+  renderToStaticMarkup(createElement(DateTimeInput, { label: props.label ?? 'Start time', value: props.value, zone: props.zone, note: props.note, invalid: props.invalid, onChange: () => {} }));
 
 test('a picker works in the zone its stored value was saved in; without one, in the invitation\u2019s zone', () => {
   // The value's own Indonesian offset wins over the invitation's zone.
@@ -59,7 +59,7 @@ test('the field is a labelled datetime-local picker that shows the stored time a
   const wib = render({ value: '2026-08-01T10:00:00+07:00' });
   assert.match(wib, /<input [^>]*type="datetime-local"/);
   assert.match(wib, /value="2026-08-01T10:00"/);
-  assert.match(wib, />Waktu mulai</);
+  assert.match(wib, />Start time</);
   assert.match(wib, /\(WIB\)/);
   const id = wib.match(/<label for="([^"]+)"/)?.[1];
   assert.ok(id && wib.includes(`<input id="${id}"`), 'the label names the input');
@@ -128,12 +128,12 @@ test('the editor uses the picker for both fields, with the invitation\u2019s zon
   // An event's start: an emptied picker sends none, which removes it; the empty field carries a hint, not a problem.
   assert.match(
     editor,
-    /<DateTimeInput label="Waktu mulai" value=\{e\.startAt\} zone=\{zone\} note=\{e\.startAt\?undefined:START_EMPTY_NOTE\} onChange=\{\(x\?:string\)=>patch\('events',arr\.map\(\(a:any,j:number\)=>j===i\?\{\.\.\.a,startAt:x\}:a\)\)\}\/>/,
+    /<DateTimeInput label="Start time" value=\{e\.startAt\} zone=\{zone\} note=\{e\.startAt\?undefined:START_EMPTY_NOTE\} onChange=\{\(x\?:string\)=>patch\('events',arr\.map\(\(a:any,j:number\)=>j===i\?\{\.\.\.a,startAt:x\}:a\)\)\}\/>/,
   );
   // The RSVP deadline: an emptied picker keeps an empty string, so the save is refused instead of keeping the old one unseen.
   assert.match(
     editor,
-    /<DateTimeInput label="Batas RSVP" value=\{v\.deadline\} zone=\{zone\} invalid note=\{v\.deadline===''\?DEADLINE_EMPTY_NOTE:undefined\} onChange=\{\(x\?:string\)=>patch\('rsvp',\{\.\.\.v,deadline:x\?\?''\}\)\}\/>/,
+    /<DateTimeInput label="RSVP deadline" value=\{v\.deadline\} zone=\{zone\} invalid note=\{v\.deadline===''\?DEADLINE_EMPTY_NOTE:undefined\} onChange=\{\(x\?:string\)=>patch\('rsvp',\{\.\.\.v,deadline:x\?\?''\}\)\}\/>/,
   );
   assert.match(editor, /const zone=section\('eventOperations'\)\.timezone;/, 'both pickers read the invitation\u2019s zone from the config the editor holds');
   assert.equal(editor.match(/<DateTimeInput /g)?.length, 2);

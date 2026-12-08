@@ -219,7 +219,7 @@ test('G-035: the editor offers the switch beside the guest language, saves an ex
   assert.match(render(true, undefined), /The classic layout has no share button/);
   assert.match(render(true, 'gapura'), /aria-describedby="[^"]+"/);
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
-  assert.match(editor, /\{guestShare && <Card title="Bagikan undangan"/);
+  assert.match(editor, /\{guestShare && <Card title="Share the invitation"/);
   assert.match(editor, /onChange=\{\(x\)=>patch\('settings',\{\.\.\.section\('settings'\),guestShare:x\}\)\}/);
   assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /guestShare=\{isFlagOn\('GUEST_SHARE'\)\}/);
 });

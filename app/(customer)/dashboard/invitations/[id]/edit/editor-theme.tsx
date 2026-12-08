@@ -29,7 +29,7 @@ export function ThemeSwitch({
   const current = options.find((option) => option.id === templateId);
   const someLocked = tier !== 'premium' && options.some((option) => option.tier === 'premium');
   const summary = current
-    ? `Dipakai: ${current.name}`
+    ? `In use: ${current.name}`
     : templateId
       ? `Theme #${templateId} is not in the catalog.`
       : 'No catalog theme is in use yet.';

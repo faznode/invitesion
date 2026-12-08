@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { corporateMarkOf, EVENT_CATEGORY_LABELS } from '../lib/invitation/corporate-mark';
+import { GUEST_COPY } from '../lib/invitation/guest-copy';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { safeImageSrc } from '../lib/invitation/image-url';
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
@@ -39,7 +40,10 @@ test('B-029: the guest page names a category with the words the editor shows the
   const editorLabels = Object.fromEntries(JSON.parse(list[1].replace(/'/g, '"')) as [string, string][]);
   const { other, ...named } = editorLabels;
   assert.ok(other, 'the editor offers "other"');
-  assert.deepEqual(EVENT_CATEGORY_LABELS, named);
+  // ADR-O25: the editor is English, so its names are the names the English guest page shows; the Indonesian guest
+  // page keeps its own list, and that list is one list.
+  assert.deepEqual(GUEST_COPY.en.corporate.categories, named);
+  assert.deepEqual(GUEST_COPY.id.corporate.categories, EVENT_CATEGORY_LABELS);
 });
 
 test('B-029: the mark is render-when-filled; the alt text names the organiser', () => {

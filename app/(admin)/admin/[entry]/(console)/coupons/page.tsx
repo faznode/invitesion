@@ -11,21 +11,21 @@ export const dynamic = 'force-dynamic';
 type Search = { created?: string; activated?: string; paused?: string; disabled?: string; error?: string };
 
 const ERRORS: Record<string, string> = {
-  code: 'Kode harus 3–32 karakter: huruf, angka atau tanda hubung.',
-  kind: 'Pilih jenis diskon.',
-  percent: 'Persentase harus bilangan bulat 1–99.',
-  amount: 'Nominal tidak valid (rupiah tanpa desimal; dolar paling banyak dua desimal).',
-  currency: 'Pilih mata uang untuk diskon nominal.',
-  tier: 'Paket tidak dikenal.',
-  window: 'Periode tidak valid: waktu mulai harus sebelum waktu berakhir.',
-  max: 'Kuota harus bilangan bulat 1 atau lebih, atau dikosongkan.',
-  per_customer: 'Batas per customer harus bilangan bulat 1 atau lebih.',
-  partner: 'Nama mitra paling banyak 64 karakter: huruf, angka, spasi dan . , & @ _ \' -',
-  duplicate: 'Kode itu sudah dipakai kupon lain (termasuk kupon yang dinonaktifkan).',
-  notfound: 'Kupon tidak ditemukan atau sudah dinonaktifkan permanen.',
+  code: 'The code must be 3–32 characters: letters, digits or hyphens.',
+  kind: 'Choose the kind of discount.',
+  percent: 'The percentage must be a whole number from 1 to 99.',
+  amount: 'The amount is not valid (rupiah without decimals; dollars with at most two decimals).',
+  currency: 'Choose the currency of a fixed-amount discount.',
+  tier: 'The package is not known.',
+  window: 'The period is not valid: it must start before it ends.',
+  max: 'The quota must be a whole number of 1 or more, or left empty.',
+  per_customer: 'The limit per customer must be a whole number of 1 or more.',
+  partner: 'The partner name has at most 64 characters: letters, digits, spaces and . , & @ _ \' -',
+  duplicate: 'Another coupon already uses that code (retired coupons included).',
+  notfound: 'The coupon was not found or is retired for good.',
 };
 
-const wib = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
+const wib = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
 
 function discountLabel(row: CouponListing): string {
   if (row.kind === 'percent') return `${row.percentOff}%`;
@@ -38,11 +38,11 @@ function paidRevenueLabel(row: CouponListing): string | null {
     row.paidIdr > 0 ? formatMoney(money(row.paidIdr, 'IDR'), 'id') : null,
     row.paidUsd > 0 ? formatMoney(money(row.paidUsd, 'USD'), 'id') : null,
   ].filter((part): part is string => part !== null);
-  return parts.length > 0 ? `${parts.join(' + ')} dibayar lewat kode ini` : null;
+  return parts.length > 0 ? `${parts.join(' + ')} paid through this code` : null;
 }
 
 function windowLabel(row: CouponListing): string {
-  if (!row.startsAt && !row.endsAt) return 'Tanpa batas waktu';
+  if (!row.startsAt && !row.endsAt) return 'No time limit';
   const from = row.startsAt ? wib.format(row.startsAt) : '…';
   const to = row.endsAt ? wib.format(row.endsAt) : '…';
   return `${from} – ${to} WIB`;
@@ -50,10 +50,10 @@ function windowLabel(row: CouponListing): string {
 
 function StatusBadge({ row }: { row: CouponListing }) {
   const [label, tone] = row.disabledAt
-    ? ['Nonaktif permanen', 'bg-slate-100 text-slate-600']
+    ? ['Retired', 'bg-slate-100 text-slate-600']
     : row.active
-      ? ['Aktif', 'bg-emerald-50 text-emerald-800']
-      : ['Belum aktif', 'bg-amber-50 text-amber-800'];
+      ? ['Active', 'bg-emerald-50 text-emerald-800']
+      : ['Not active yet', 'bg-amber-50 text-amber-800'];
   return <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}>{label}</span>;
 }
 
@@ -61,18 +61,18 @@ function Feedback({ feedback }: { feedback: Search }) {
   if (feedback.error) {
     return (
       <p role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        {ERRORS[feedback.error] ?? 'Permintaan tidak bisa diproses.'}
+        {ERRORS[feedback.error] ?? 'The request could not be processed.'}
       </p>
     );
   }
   const message = feedback.created
-    ? `Kupon ${feedback.created} dibuat dalam keadaan belum aktif. Aktifkan bila sudah siap.`
+    ? `Coupon ${feedback.created} was created inactive. Activate it when it is ready.`
     : feedback.activated
-      ? 'Kupon diaktifkan.'
+      ? 'Coupon activated.'
       : feedback.paused
-        ? 'Kupon dijeda. Pesanan yang sudah dibuat tetap dengan nominalnya.'
+        ? 'Coupon paused. Orders already created keep their amount.'
         : feedback.disabled
-          ? 'Kupon dinonaktifkan permanen. Kodenya tidak bisa dipakai lagi.'
+          ? 'Coupon retired for good. Its code cannot be used again.'
           : null;
   if (!message) return null;
   return (
@@ -88,33 +88,33 @@ const label = 'text-sm font-medium text-slate-800';
 function CreateForm() {
   return (
     <form action={createCouponAction} className="mt-6 rounded-xl border bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">Buat kupon</h2>
+      <h2 className="text-base font-semibold text-slate-900">Create a coupon</h2>
       <p className="mt-1 text-sm leading-6 text-slate-600">
-        Kupon baru selalu belum aktif. Diskon dihitung di server dari harga paket; customer hanya memasukkan kodenya.
+        A new coupon always starts inactive. The discount is computed on the server from the package price; the customer only enters the code.
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="code" className={label}>Kode</label>
+          <label htmlFor="code" className={label}>Code</label>
           <input id="code" name="code" required maxLength={32} autoComplete="off" spellCheck={false} className={`${field} font-mono uppercase`} />
         </div>
         <fieldset>
-          <legend className={label}>Jenis diskon</legend>
+          <legend className={label}>Kind of discount</legend>
           <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-800">
             <label className="flex items-center gap-2"><input type="radio" name="kind" value="percent" defaultChecked /> Persentase</label>
             <label className="flex items-center gap-2"><input type="radio" name="kind" value="fixed" /> Nominal</label>
           </div>
         </fieldset>
         <div>
-          <label htmlFor="percent" className={label}>Persentase (1–99, untuk jenis persentase)</label>
+          <label htmlFor="percent" className={label}>Percentage (1–99, for the percentage kind)</label>
           <input id="percent" name="percent" inputMode="numeric" className={field} />
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
           <div>
-            <label htmlFor="amount" className={label}>Nominal (untuk jenis nominal)</label>
+            <label htmlFor="amount" className={label}>Amount (for the fixed-amount kind)</label>
             <input id="amount" name="amount" inputMode="decimal" className={field} />
           </div>
           <div>
-            <label htmlFor="currency" className={label}>Mata uang</label>
+            <label htmlFor="currency" className={label}>Currency</label>
             <select id="currency" name="currency" defaultValue="IDR" className={field}>
               <option value="IDR">IDR</option>
               <option value="USD">USD</option>
@@ -122,43 +122,43 @@ function CreateForm() {
           </div>
         </div>
         <div>
-          <label htmlFor="tier" className={label}>Paket</label>
+          <label htmlFor="tier" className={label}>Package</label>
           <select id="tier" name="tier" defaultValue="" className={field}>
-            <option value="">Semua paket</option>
+            <option value="">All packages</option>
             <option value="standard">Standard</option>
             <option value="premium">Premium</option>
           </select>
         </div>
         <div>
-          <label htmlFor="maxRedemptions" className={label}>Kuota pemakaian (kosong = tanpa batas)</label>
+          <label htmlFor="maxRedemptions" className={label}>Redemption quota (empty = no limit)</label>
           <input id="maxRedemptions" name="maxRedemptions" inputMode="numeric" className={field} />
         </div>
         <div>
-          <label htmlFor="startsAt" className={label}>Mulai berlaku (WIB, opsional)</label>
+          <label htmlFor="startsAt" className={label}>Valid from (WIB, optional)</label>
           <input id="startsAt" name="startsAt" type="datetime-local" className={field} />
         </div>
         <div>
-          <label htmlFor="endsAt" className={label}>Berakhir (WIB, opsional)</label>
+          <label htmlFor="endsAt" className={label}>Ends (WIB, optional)</label>
           <input id="endsAt" name="endsAt" type="datetime-local" className={field} />
         </div>
         <div>
-          <label htmlFor="perCustomer" className={label}>Batas per customer</label>
+          <label htmlFor="perCustomer" className={label}>Limit per customer</label>
           <input id="perCustomer" name="perCustomer" inputMode="numeric" defaultValue="1" className={field} />
         </div>
         <div>
-          <label htmlFor="partner" className={label}>Mitra afiliasi (opsional)</label>
+          <label htmlFor="partner" className={label}>Affiliate partner (optional)</label>
           <input id="partner" name="partner" maxLength={64} autoComplete="off" aria-describedby="partnerHelp" className={field} />
           <p id="partnerHelp" className="mt-1.5 text-xs leading-5 text-slate-600">
-            Hanya tampil di konsol, untuk mencatat pemakaian kode milik mitra. Komisi dan pembayarannya diatur di luar sistem.
+            Shown in the console only, to record the use of a partner code. The commission and its payment are handled outside the system.
           </p>
         </div>
         <label className="flex items-start gap-2 self-end text-sm text-slate-800">
           <input type="checkbox" name="stackable" className="mt-1" />
-          <span>Boleh digabung dengan kupon lain yang juga boleh digabung</span>
+          <span>May be combined with other coupons that may be combined</span>
         </label>
       </div>
       <button type="submit" className="mt-5 inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
-        Buat kupon (belum aktif)
+        Create the coupon (inactive)
       </button>
     </form>
   );
@@ -173,20 +173,20 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
   return (
     <section className="p-4 lg:p-8">
       <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-700">Transaksi</p>
+        <p className="text-sm font-medium text-brand-700">Transactions</p>
         <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold">
           <TicketPercent className="h-6 w-6 text-brand-700" aria-hidden />
-          Kupon
+          Coupons
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Satu pemakaian dihitung selama pesanannya lunas, atau masih menunggu dan belum lewat batas bayar. Pesanan yang
-          gagal atau kedaluwarsa mengembalikan kuotanya. QRIS manual tidak punya batas bayar: pesanannya memegang kuota
-          sampai ditandai lunas atau ditutup tanpa pembayaran di halaman Pesanan.
+          A redemption counts while its order is paid, or is still pending and inside its payment deadline. An order that
+          failed or expired returns its quota. Manual QRIS has no payment deadline: its order holds the quota
+          until it is marked as paid or closed without payment on the Orders page.
         </p>
         <p className={`mt-3 inline-flex rounded-lg px-3 py-2 text-sm ${enabled ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
           {enabled
-            ? 'Kolom kupon tampil di halaman pembayaran (FLAG_COUPONS on).'
-            : 'Kolom kupon belum tampil di halaman pembayaran (FLAG_COUPONS off). Kupon bisa disiapkan lebih dulu.'}
+            ? 'The coupon field is shown on the checkout page (FLAG_COUPONS on).'
+            : 'The coupon field is not shown on the checkout page yet (FLAG_COUPONS off). Coupons can be prepared ahead.'}
         </p>
 
         <Feedback feedback={feedback} />
@@ -194,34 +194,34 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
 
         <div className="mt-6 overflow-x-auto rounded-xl border bg-white shadow-sm">
           <table className="w-full min-w-[60rem] text-left text-sm">
-            <caption className="sr-only">Daftar kupon</caption>
+            <caption className="sr-only">List of coupons</caption>
             <thead className="border-b bg-slate-50 text-xs text-muted-foreground">
               <tr>
-                <th scope="col" className="px-5 py-3 font-medium">Kode</th>
-                <th scope="col" className="px-5 py-3 font-medium">Diskon</th>
-                <th scope="col" className="px-5 py-3 font-medium">Berlaku</th>
-                <th scope="col" className="px-5 py-3 font-medium">Pemakaian</th>
+                <th scope="col" className="px-5 py-3 font-medium">Code</th>
+                <th scope="col" className="px-5 py-3 font-medium">Discount</th>
+                <th scope="col" className="px-5 py-3 font-medium">Valid</th>
+                <th scope="col" className="px-5 py-3 font-medium">Redemptions</th>
                 <th scope="col" className="px-5 py-3 font-medium">Status</th>
-                <th scope="col" className="px-5 py-3 font-medium">Aksi</th>
+                <th scope="col" className="px-5 py-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-6 text-center text-muted-foreground">Belum ada kupon.</td>
+                  <td colSpan={6} className="px-5 py-6 text-center text-muted-foreground">No coupons yet.</td>
                 </tr>
               )}
               {rows.map((row) => (
                 <tr key={row.id} className="align-top hover:bg-slate-50">
                   <td className="px-5 py-4">
                     <span className="font-mono text-xs font-semibold">{row.code}</span>
-                    {row.partner && <span className="block text-xs text-muted-foreground">Mitra: {row.partner}</span>}
+                    {row.partner && <span className="block text-xs text-muted-foreground">Partner: {row.partner}</span>}
                   </td>
                   <td className="px-5 py-4">
                     {discountLabel(row)}
                     <span className="block text-xs text-muted-foreground">
-                      {row.tier ? `Paket ${row.tier}` : 'Semua paket'}
-                      {row.stackable ? ' · bisa digabung' : ''}
+                      {row.tier ? `Package ${row.tier}` : 'All packages'}
+                      {row.stackable ? ' · combinable' : ''}
                     </span>
                   </td>
                   <td className="px-5 py-4 text-muted-foreground">{windowLabel(row)}</td>
@@ -229,7 +229,7 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
                     {row.live}
                     {row.maxRedemptions !== null ? ` / ${row.maxRedemptions}` : ''} terpakai
                     <span className="block text-xs text-muted-foreground">
-                      {row.paid} lunas · maks. {row.perCustomer} per customer
+                      {row.paid} paid · at most {row.perCustomer} per customer
                     </span>
                     {paidRevenueLabel(row) && <span className="block text-xs text-muted-foreground">{paidRevenueLabel(row)}</span>}
                   </td>
@@ -243,13 +243,13 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
                           <input type="hidden" name="id" value={row.id} />
                           {!row.active && <input type="hidden" name="active" value="on" />}
                           <button type="submit" className="min-h-9 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100">
-                            {row.active ? 'Jeda' : 'Aktifkan'}
+                            {row.active ? 'Pause' : 'Activate'}
                           </button>
                         </form>
                         <form action={disableCouponAction}>
                           <input type="hidden" name="id" value={row.id} />
-                          <button type="submit" aria-label={`Nonaktifkan permanen kupon ${row.code}`} className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-800 hover:bg-rose-50">
-                            Nonaktifkan permanen
+                          <button type="submit" aria-label={`Retire coupon ${row.code} for good`} className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-800 hover:bg-rose-50">
+                            Retire for good
                           </button>
                         </form>
                       </div>

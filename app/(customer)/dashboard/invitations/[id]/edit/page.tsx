@@ -1,9 +1,9 @@
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { redirect, notFound } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { db } from '@/lib/db/drizzle';
-import { mediaAssets } from '@/lib/db/schema';
+import { invitations, mediaAssets } from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
 import { getLocale } from '@/lib/locale-server';
 import { loadContentState, loadThemeTier } from '@/lib/invitation/content';
@@ -16,8 +16,12 @@ import { approvedCorpusOptions } from '@/lib/invitation/religious-text';
 import { ownerPreviewPath } from '@/lib/invitation/public-path';
 import { paletteTier } from '@/lib/invitation/theme-entitlement';
 import { themeSwitchOptions } from '@/lib/invitation/theme-switch';
+import { siteAddressOrNull } from '@/lib/invitation/link-preview';
+import { loadPublishedInvitationSummary } from '@/lib/invitation/public';
+import { getPublicOrigin } from '@/lib/invitation/public-url';
 import { InvitationEditor } from './editor';
 import type { PaletteOption } from './editor-appearance';
+import type { EditorLink } from './editor-link-preview';
 
 /** G-041: the colour choice, judged like the writers do (`paletteTier`); every registered palette is known. */
 const PALETTE_OPTIONS: PaletteOption[] = paletteIds.map((id) => {
@@ -31,6 +35,28 @@ export const dynamic = 'force-dynamic';
 async function passcodeProps(invitationId: number, userId: number) {
   const state = await loadPasscodeState(invitationId, userId);
   return { enabled: state?.enabled ?? false, setAt: state?.setAt?.toISOString() ?? null };
+}
+
+/**
+ * B.16, part 4: what the link preview card needs from the server. The editor did not know the invitation's address.
+ * Null (no card) when the site's address is not known. The image is offered only where its route answers: the route
+ * serves a published invitation, judged here by the route's own loader.
+ */
+async function linkProps(invitationId: number, userId: number): Promise<EditorLink | null> {
+  const [row] = await db
+    .select({ slug: invitations.slug })
+    .from(invitations)
+    .where(and(eq(invitations.id, invitationId), eq(invitations.userId, userId), isNull(invitations.deletedAt)))
+    .limit(1);
+  // The origin the app's own WhatsApp links carry, so the card names the link a guest receives.
+  const origin = siteAddressOrNull(await getPublicOrigin());
+  if (!row || !origin) return null;
+  return {
+    slug: row.slug,
+    origin,
+    imageServed: (await loadPublishedInvitationSummary(row.slug)) !== null,
+    inviteOnlyOn: isFlagOn('INVITE_ONLY_EVENTS'),
+  };
 }
 
 export default async function EditInvitationPage({
@@ -87,6 +113,7 @@ export default async function EditInvitationPage({
       historyHref={isFlagOn('VERSION_HISTORY') ? `/dashboard/invitations/${id}/history` : null}
       guestPasscode={isFlagOn('GUEST_PASSCODE') ? await passcodeProps(id, user.id) : null}
       postEventMemory={isFlagOn('POST_EVENT_MEMORY')}
+      link={await linkProps(id, user.id)}
       initialMedia={media.map((m) => ({
         id: m.id,
         url: m.url,

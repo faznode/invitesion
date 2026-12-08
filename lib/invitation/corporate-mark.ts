@@ -5,7 +5,8 @@ import { safeImageSrc } from './image-url';
 type EventCategory = NonNullable<NonNullable<DetailConfig['corporateProfile']>['eventCategory']>;
 
 /**
- * B-029: guest-facing names of the corporate event categories, the same words the editor offers the host. `other` has
+ * B-029: the Indonesian guest-facing names of the corporate event categories (`GUEST_COPY.id`). The editor offers the
+ * host the English names (`GUEST_COPY.en`); `tests/b029-mark.test.ts` holds both pairs equal. `other` has
  * no label on purpose: "Lainnya" tells a guest nothing, so the page shows no category at all.
  */
 export const EVENT_CATEGORY_LABELS: Record<Exclude<EventCategory, 'other'>, string> = {

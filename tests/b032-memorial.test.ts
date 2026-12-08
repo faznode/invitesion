@@ -217,7 +217,7 @@ test('B-032: the editor speaks of a memorial in its own words and offers the cou
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /if\(tab==='couple' && memorial\)/, 'the memorial profile form comes before the thanksgiving one');
   assert.ok(editor.indexOf("if(tab==='couple' && memorial)") < editor.indexOf("if(tab==='couple' && eventType==='tasyakuran')"));
-  assert.match(editor, /Tampilkan hitung mundur menuju acara pertama[^\n]*countdown:x\}/, 'the switch always sends a boolean');
+  assert.match(editor, /Show a countdown to the first event[^\n]*countdown:x\}/, 'the switch always sends a boolean');
   assert.match(editor, /corpusId:x\}/, "a cleared reference is sent as ''");
 });
 
@@ -313,7 +313,7 @@ test('I-11 / D-041: the frozen legacy layout keeps showing the typed quote, neve
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(
     editor,
-    /familyOf\(section\('theme'\)\?\.familyId\)\?'Teks terpilih tampil[^']*menggantikan quote di atas\.':'Tata letak klasik belum menampilkan teks terverifikasi/,
+    /familyOf\(section\('theme'\)\?\.familyId\)\?'The chosen text is shown[^']*in place of the quote above\.':'The classic layout does not show verified text yet/,
     'the replacement is promised only where the renderer picks a family',
   );
 });

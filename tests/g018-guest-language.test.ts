@@ -357,7 +357,7 @@ test('G-018: the editor offers the language beside the layout and says when the 
   assert.ok(unset.includes('<span lang="en"'), 'the English option is announced in English');
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /patch\('settings',\{\.\.\.section\('settings'\),language:x\}\)/, 'saved through the normal settings save, other settings kept');
-  assert.match(editor, /\{guestLanguage && <Card title="Bahasa halaman tamu"/, 'hidden with the flag off');
+  assert.match(editor, /\{guestLanguage && <Card title="Guest page language"/, 'hidden with the flag off');
   assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /guestLanguage=\{isFlagOn\('GUEST_LANGUAGE'\)\}/);
 });
 

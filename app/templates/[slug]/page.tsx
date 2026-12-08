@@ -6,9 +6,9 @@ import { getLocale } from '@/lib/locale-server';
 import PreviewClient from './preview-client';
 
 /**
- * Preview tema tanpa login, meniru undangan digital sungguhan.
- * Mendukung ?to=Nama+Tamu untuk personalisasi gate — sama seperti
- * link undangan asli yang dibagikan ke tamu.
+ * A theme preview without sign-in, in the shape of a real digital invitation.
+ * `?to=Guest+Name` personalises the gate, as the real invitation link
+ * sent to a guest does.
  *
  * B.12 (ADR-O22, D-090): an excluded category has no public page. Its template's address answers not found, exactly as
  * an unknown slug does; there is no "kept out of search but still open" state. A published invitation made from such

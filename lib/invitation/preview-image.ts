@@ -75,10 +75,15 @@ export function invitationShareTitle(model: PreviewImageModel, config: DetailCon
 /**
  * Open Graph + Twitter metadata for a published invitation page (both the general and the personal link). `coverOnly`
  * (G-047, a passcode-protected invitation, whether or not this visitor entered the code: unfurlers never do) keeps the
- * cover's title and names and drops the opening text and the date.
+ * cover's title and names and drops the opening text and the date. `inviteOnlyOn` is for a caller that cannot read the
+ * flag itself (the editor's link preview in the browser, B.16); left out, the flag is read here.
  */
-export function invitationShareMetadata(invitation: { slug: string; eventType: string }, config: DetailConfig, { coverOnly = false } = {}) {
-  const model = previewImageModel(invitation.eventType, config, undefined, coverOnly);
+export function invitationShareMetadata(
+  invitation: { slug: string; eventType: string },
+  config: DetailConfig,
+  { coverOnly = false, inviteOnlyOn }: { coverOnly?: boolean; inviteOnlyOn?: boolean } = {},
+) {
+  const model = previewImageModel(invitation.eventType, config, inviteOnlyOn, coverOnly);
   const title = invitationShareTitle(model, config);
   const description = coverOnly ? undefined : config.settings?.openingCopy?.trim() || undefined;
   const url = `${invitationPreviewImagePath(invitation.slug)}?v=${previewImageVersion(model)}`;

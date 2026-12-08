@@ -180,7 +180,7 @@ test('G-055: the opt-in is stored as an explicit boolean through the content sch
   const choice = source('app/(customer)/dashboard/invitations/[id]/edit/editor-card-export.tsx');
   assert.match(choice, /checked=\{value === true\}/, 'unset reads as off');
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
-  assert.match(editor, /\{cardExport && <Card title="Kartu cetak & e-card"/);
+  assert.match(editor, /\{cardExport && <Card title="Printed cards & e-cards"/);
   assert.match(editor, /onChange=\{\(x\)=>patch\('settings',\{\.\.\.section\('settings'\),cardExport:x\}\)\}/);
   assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /cardExport=\{isFlagOn\('CARD_EXPORT'\)\}/);
 });

@@ -10,12 +10,12 @@ import { ConsoleFilterBar, likePattern, readConsoleQuery } from '@/components/ad
 export const dynamic = 'force-dynamic';
 
 const SEGMENTS = [
-  { value: 'paid', label: 'Sudah bayar' },
-  { value: 'unpaid', label: 'Belum bayar' },
+  { value: 'paid', label: 'Has paid' },
+  { value: 'unpaid', label: 'Has not paid' },
 ] as const;
 
 const LIST_LIMIT = 200;
-const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
 export default async function CustomerPage({
   params,
@@ -72,19 +72,19 @@ export default async function CustomerPage({
   const total = tally?.total ?? 0;
   const paid = tally?.paid ?? 0;
   const chips = [
-    { value: null, label: 'Semua', count: total },
-    { value: 'paid', label: 'Sudah bayar', count: paid },
-    { value: 'unpaid', label: 'Belum bayar', count: total - paid },
+    { value: null, label: 'All', count: total },
+    { value: 'paid', label: 'Has paid', count: paid },
+    { value: 'unpaid', label: 'Has not paid', count: total - paid },
   ];
-  const heading = SEGMENTS.find((item) => item.value === segment)?.label ?? 'Semua customer';
+  const heading = SEGMENTS.find((item) => item.value === segment)?.label ?? 'All customers';
   const isFiltered = Boolean(segment || q);
 
   return (
     <section className="p-4 lg:p-8">
       <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-600">Ruang kerja</p>
+        <p className="text-sm font-medium text-brand-600">Workspace</p>
         <h1 className="mt-1 text-2xl font-semibold">Customer</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Kelola semua akun customer yang terdaftar, lengkap dengan undangan dan pembayarannya.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Every registered customer account, with its invitations and payments.</p>
 
         <div className="mt-6">
           <ConsoleFilterBar
@@ -94,8 +94,8 @@ export default async function CustomerPage({
             active={segment}
             q={q}
             searchId="customer-q"
-            searchLabel="Cari customer"
-            searchPlaceholder="Nama, email, atau telepon…"
+            searchLabel="Search customers"
+            searchPlaceholder="Name, email or phone…"
           />
         </div>
 
@@ -105,7 +105,7 @@ export default async function CustomerPage({
               {heading}
               <span className="ml-2 text-xs font-normal text-muted-foreground">
                 {rows.length}
-                {rows.length === LIST_LIMIT ? '+' : ''} akun{q ? ` untuk “${q}”` : ''}
+                {rows.length === LIST_LIMIT ? '+' : ''} accounts{q ? ` for “${q}”` : ''}
               </span>
             </h2>
             {isFiltered && (
@@ -126,28 +126,28 @@ export default async function CustomerPage({
                     </span>
                     <div className="min-w-0">
                       <Link href={detailHref(row.id)} className="font-medium text-slate-900 hover:text-brand-700 hover:underline">
-                        {row.name || 'Tanpa nama'}
+                        {row.name || 'No name'}
                       </Link>
                       <p className="mt-0.5 break-all text-xs text-muted-foreground">{row.email}</p>
                     </div>
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs">
                     <div>
-                      <dt className="text-muted-foreground">Undangan</dt>
+                      <dt className="text-muted-foreground">Invitations</dt>
                       <dd className="mt-0.5 font-medium tabular-nums text-slate-700">{invitationsByCustomer.get(row.id) ?? 0}</dd>
                     </div>
                     <div>
-                      <dt className="text-muted-foreground">Pesanan lunas</dt>
+                      <dt className="text-muted-foreground">Paid orders</dt>
                       <dd className="mt-0.5 font-medium tabular-nums text-slate-700">
                         {paidOrders ? `${paidOrders.n} · ${rupiah(paidOrders.amount)}` : '—'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-muted-foreground">Telepon</dt>
+                      <dt className="text-muted-foreground">Phone</dt>
                       <dd className="mt-0.5 font-medium text-slate-700">{row.phone || '—'}</dd>
                     </div>
                     <div>
-                      <dt className="text-muted-foreground">Bergabung</dt>
+                      <dt className="text-muted-foreground">Joined</dt>
                       <dd className="mt-0.5 font-medium text-slate-700">{dateFormat.format(row.createdAt)}</dd>
                     </div>
                   </dl>
@@ -161,10 +161,10 @@ export default async function CustomerPage({
               <thead className="border-b bg-slate-50 text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-medium">Customer</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Telepon</th>
-                  <th scope="col" className="px-5 py-3 text-right font-medium">Undangan</th>
-                  <th scope="col" className="px-5 py-3 text-right font-medium">Pesanan lunas</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Bergabung</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Phone</th>
+                  <th scope="col" className="px-5 py-3 text-right font-medium">Invitations</th>
+                  <th scope="col" className="px-5 py-3 text-right font-medium">Paid orders</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Joined</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -174,7 +174,7 @@ export default async function CustomerPage({
                     <tr key={row.id} className="hover:bg-slate-50">
                       <td className="px-5 py-4">
                         <Link href={detailHref(row.id)} className="font-medium hover:text-brand-700 hover:underline">
-                          {row.name || 'Tanpa nama'}
+                          {row.name || 'No name'}
                         </Link>
                         <p className="text-xs text-muted-foreground">{row.email}</p>
                       </td>
@@ -184,7 +184,7 @@ export default async function CustomerPage({
                         {paidOrders ? (
                           <>
                             <span className="font-medium text-slate-900">{rupiah(paidOrders.amount)}</span>
-                            <span className="block text-xs text-muted-foreground">{paidOrders.n} pesanan</span>
+                            <span className="block text-xs text-muted-foreground">{paidOrders.n} {paidOrders.n === 1 ? 'order' : 'orders'}</span>
                           </>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -200,7 +200,7 @@ export default async function CustomerPage({
 
           {rows.length === 0 && (
             <p className="p-10 text-center text-sm text-muted-foreground">
-              {isFiltered ? 'Tidak ada customer yang cocok dengan filter ini.' : 'Belum ada customer.'}
+              {isFiltered ? 'No customer matches this filter.' : 'No customers yet.'}
             </p>
           )}
         </div>

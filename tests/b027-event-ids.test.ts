@@ -54,7 +54,7 @@ test('the write path persists the ids readers saw and gives new events fresh ids
   assert.deepEqual(ids(saved.events).slice(0, 2), ['ev-2', 'ev-1']);
   assert.match(saved.events?.[2]?.id ?? '', FRESH);
   // Deleting ev-2 and adding an event never hands the new one ev-2.
-  const afterDelete = prepareConfigWrite(saved as Record<string, unknown>, { events: [saved.events![1], { title: 'Acara baru' }] });
+  const afterDelete = prepareConfigWrite(saved as Record<string, unknown>, { events: [saved.events![1], { title: 'New event' }] });
   assert.deepEqual(ids(afterDelete.events)[0], 'ev-1');
   assert.notEqual(afterDelete.events?.[1]?.id, 'ev-2');
   assert.match(afterDelete.events?.[1]?.id ?? '', FRESH);
@@ -106,7 +106,7 @@ test('eventsWithIds narrows a normalised list without losing events', () => {
 
 test('the editor mints an id for an added event, keys rows by id and moves events instead of renumbering them', () => {
   const editor = readFileSync(join(process.cwd(), 'app/(customer)/dashboard/invitations/[id]/edit/editor.tsx'), 'utf8');
-  assert.match(editor, /\{id:newEventId\(\),title:'Acara baru'\}/);
+  assert.match(editor, /\{id:newEventId\(\),title:'New event'\}/);
   assert.match(editor, /key=\{e\.id \?\? i\}/);
   assert.match(editor, /const move=\(i:number,d:number\)=>/);
 });

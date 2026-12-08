@@ -16,7 +16,7 @@ import { CATALOG_ADMIN_COPY } from '../copy';
 
 export const dynamic = 'force-dynamic';
 
-type Copy = (typeof CATALOG_ADMIN_COPY)['id'];
+type Copy = typeof CATALOG_ADMIN_COPY;
 
 const card = 'rounded-xl border bg-white p-5 shadow-sm';
 const heading = 'text-base font-semibold text-slate-900';
@@ -138,7 +138,7 @@ export default async function CatalogAdminDetailPage({ params }: { params: Promi
   assertAuthorizedAdmin(await getUser());
 
   const locale = await getLocale();
-  const copy = CATALOG_ADMIN_COPY[locale];
+  const copy = CATALOG_ADMIN_COPY;
   const seeded = await db.select({ id: templates.id, name: templates.name, isPremium: templates.isPremium }).from(templates);
   const detail = catalogAdminDetail(slug, seeded);
   if (!detail) notFound();

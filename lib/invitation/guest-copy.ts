@@ -538,7 +538,7 @@ const EN: GuestCopy = {
       conference: 'Conference',
       webinar: 'Webinar',
       gala_award: 'Gala / Award',
-      rups: "Shareholders' meeting",
+      rups: 'Shareholder meeting',
       training: 'Training',
     },
   },

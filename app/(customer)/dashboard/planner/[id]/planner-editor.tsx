@@ -115,7 +115,7 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
                 <span className={labelCls}>Coordinator phone</span>
                 <input
                   className={field}
-                  placeholder="mis. 0812xxxxxxx"
+                  placeholder="e.g. 0812xxxxxxx"
                   value={p.coordinatorPhone ?? ''}
                   onChange={(e) => setP((c) => ({ ...c, coordinatorPhone: e.target.value }))}
                 />

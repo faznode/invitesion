@@ -298,21 +298,21 @@ test('wiring: the Clerk proxy covers /media/protected (its general matcher skips
   const editor = read('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.deepEqual(
     [...editor.matchAll(/<ImageUpload label="([^"]+)" purpose="child-photo".*?patch\('(\w+)'/g)].map((m) => `${m[1]}:${m[2]}`),
-    ['Foto bayi:ceremonyProfile', 'Foto anak:ceremonyProfile', 'Foto:birthdayPerson'],
+    ['Photo of the baby:ceremonyProfile', 'Photo of the child:ceremonyProfile', 'Photo:birthdayPerson'],
     'aqiqah, khitanan and birthday fields',
   );
   // B-026 (D-047): the host's static QRIS image is the one other protected upload, on the gift tab, stored under the
   // protected namespace by its own branch of the upload route.
   assert.deepEqual(
     [...editor.matchAll(/<ImageUpload label="([^"]+)" purpose="gift-qris".*?patch\('(\w+)'/g)].map((m) => `${m[1]}:${m[2]}`),
-    ['Gambar QRIS statis (opsional):gift'],
+    ['Static QRIS image (optional):gift'],
     'the gift tab\u2019s QRIS field',
   );
   assert.match(upload, /if \(purpose === 'gift-qris'\) \{[\s\S]*?saveImage\(\(ext\) => protectedInvitationMediaKey\(id, ext\), file, QRIS_MAX_BYTES, QRIS_IMAGE_EXT\)/);
   assert.equal([...editor.matchAll(/<ImageUpload label="[^"]+" purpose=/g)].length, 4, 'no other upload field is protected');
   assert.equal([...editor.matchAll(/<ImageUpload /g)].length, 9, 'nine upload fields in all (B-032 added the memorial photo)');
-  assert.ok(!/label="Foto \(opsional\)" purpose=/.test(editor), 'the tasyakuran and memorial (adult) photos stay public');
-  assert.equal([...editor.matchAll(/<ImageUpload label="Foto \(opsional\)" invitationId=/g)].length, 2, 'both adult photos');
+  assert.ok(!/label="Photo \(optional\)" purpose=/.test(editor), 'the tasyakuran and memorial (adult) photos stay public');
+  assert.equal([...editor.matchAll(/<ImageUpload label="Photo \(optional\)" invitationId=/g)].length, 2, 'both adult photos');
   assert.match(read('app/media/[...path]/route.ts'), /user\.role === 'ADMIN'\) return false/);
   assert.throws(() => assertSafeKey('protected/../1/x.png'), InvalidKeyError);
 });
