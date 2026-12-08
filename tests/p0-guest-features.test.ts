@@ -216,9 +216,10 @@ test('B-011: wiring — one lookup rule for page and actions, flag-gated minting
   assert.equal(source('lib/invitation/roster-next.ts').match(/linkToken: input\.flags\.opaqueLinks \? newGuestLinkToken\(\) : null/g)?.length, 3);
   assert.equal(source('services/api/src/roster/http.rs').match(/request\.flags\.opaque_links\.then\(new_link_token\)/g)?.length, 3);
   // B.15 (D-098): `/dashboard/guests` is a chooser now and lists no guest, so the per-invitation roster is the one
-  // page that builds a personal link. The chooser's old action file is imported by no page; it stays for the database
-  // checks that drive it, and stays held to the same rule.
-  for (const file of ['app/(customer)/dashboard/guests/actions.ts', 'app/(customer)/dashboard/invitations/[id]/guests/actions.ts']) {
+  // page that builds a personal link, and its action file is the one entry that adds a guest by hand: the chooser's
+  // old action file is gone.
+  assert.equal(existsSync(join(process.cwd(), 'app/(customer)/dashboard/guests/actions.ts')), false, 'the all-guests list has no action file');
+  for (const file of ['app/(customer)/dashboard/invitations/[id]/guests/actions.ts']) {
     assert.match(source(file), /addRosterGuest\(/, file);
     assert.doesNotMatch(source(file), /insert\(guests\)|newGuestLinkToken/, file);
   }

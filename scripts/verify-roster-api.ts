@@ -177,7 +177,6 @@ async function freshWindow(margin: number) {
 async function main() {
   const { client: sql } = await import('../lib/db/drizzle');
   const scoped = await import('../app/(customer)/dashboard/invitations/[id]/guests/actions');
-  const global = await import('../app/(customer)/dashboard/guests/actions');
   const imports = await import('../app/(customer)/dashboard/invitations/[id]/guests/import/actions');
   const registration = await import('../app/(customer)/dashboard/invitations/[id]/guests/registration-actions');
   const publicForm = await import('../app/daftar/[token]/actions');
@@ -347,25 +346,27 @@ async function main() {
     }
     check(`both writers give the same notice and row in all ${addCases.length} add cases, each as expected`, addAgreed === addCases.length, `${addAgreed} / ${addCases.length}`);
 
-    // ── 2. The global list's add and sent, and the per-invitation operations with their CHECKIN rows ──
+    // ── 2. The roster's operations with their CHECKIN rows: two adds, sent, check-in, undo, check-in, sent again ──
+    // Until B.15 the two adds and the second `sent` went through the all-guests list's own actions. That list is a
+    // chooser now and its action file is gone: the roster's actions are the one entry, and the notices are the roster's.
     {
       const pair = await pairOf('operations');
       const result = await parity('operations', pair, async (inv, backend) => {
         const notices = [
-          await act(backend, () => global.addGuest(form({ invitationId: inv.id, name: 'Nina Global', phone: '0812 7777 8888', category: 'Kantor', guestCount: '2' }))),
-          await act(backend, () => global.addGuest(form({ invitationId: inv.id, name: 'Oki', phone: 'bukan nomor' }))),
+          await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Nina Operasi', phone: '0812 7777 8888', category: 'Kantor', guestCount: '2' }))),
+          await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Oki', phone: 'bukan nomor' }))),
         ];
         const [guestId] = await guestIds(inv.id);
         for (const operation of ['sent', 'checkin', 'undo-checkin', 'checkin']) {
           notices.push(await act(backend, () => scoped.updateGuestOperation(form({ invitationId: inv.id, guestId, operation }))));
         }
-        notices.push(await act(backend, () => global.markGuestSent(form({ invitationId: inv.id, guestId }))));
+        notices.push(await act(backend, () => scoped.updateGuestOperation(form({ invitationId: inv.id, guestId, operation: 'sent' }))));
         notices.push(await act(backend, () => scoped.updateGuestOperation(form({ invitationId: inv.id, guestId: guestId + 1_000_000, operation: 'sent' }))));
         return notices;
       });
       const g = result.state.guests[0];
-      check('global add, sent, check-in (with its CHECKIN row), undo, check-in again and a foreign guest agree through both writers',
-        result.agree && same(result.notices, ['/dashboard/guests?added=1', '/dashboard/guests?error=phone', '(no redirect)', '(no redirect)', '(no redirect)', '(no redirect)', '(no redirect)', '/dashboard/invitations/<id>/guests?error=notfound'])
+      check('an add, a refused add, sent, check-in (with its CHECKIN row), undo, check-in again, sent again and a foreign guest agree through both writers',
+        result.agree && same(result.notices, ['/dashboard/invitations/<id>/guests?added=1', '/dashboard/invitations/<id>/guests?error=phone', '(no redirect)', '(no redirect)', '(no redirect)', '(no redirect)', '(no redirect)', '/dashboard/invitations/<id>/guests?error=notfound'])
           && g?.sent === true && g?.checkedIn === true && same(result.state.events, ['CHECKIN', 'CHECKIN']),
         `${JSON.stringify(result.notices)} ${JSON.stringify(result.state.events)}`);
     }

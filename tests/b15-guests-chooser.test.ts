@@ -3,14 +3,13 @@
 // 1. Where the address leads is one pure rule: no invitation shows the empty state, one invitation goes straight to
 //    its roster, an old `?invitation=<id>` link goes to that roster with its filter, several show the chooser.
 // 2. The chooser writes nothing and lists no guest: no form, no action, no WhatsApp link, and it reads only the four
-//    columns its counts need (no name, no phone). The retired list's action file is still on disk, because three
-//    database checks drive its two actions (`scripts/verify-roster-api.ts`, `scripts/verify-team-access-api.ts`,
-//    `scripts/verify-workspaces.ts`); no page imports it, so the app serves neither. Removing it is the step's
-//    named leftover (`docs/build/progress.md`).
+//    columns its counts need (no name, no phone). The retired list's action file is gone since the step's clean-up
+//    (nineteenth session): the three database checks that drove its two actions drive the roster's actions instead
+//    (`scripts/verify-roster-api.ts`, `scripts/verify-team-access-api.ts`, `scripts/verify-workspaces.ts`).
 // 3. The roster carries what the retired list showed and it did not: the `Terkirim` tile.
 // The pin of manual Mark as sent is `tests/b15-mark-as-sent.test.ts`. Fictional data only.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -66,6 +65,9 @@ test('the chooser decides with the rule, links with it, and neither writes nor l
     return /dashboard\/guests\/actions['"]/.test(code) || (path.startsWith('app/(customer)/dashboard/guests/') && /from '\.\/actions'/.test(code));
   });
   assert.deepEqual(importers, [], 'the retired list\u2019s actions are imported by nothing the app serves');
+  // The step's clean-up (nineteenth session): the file itself is gone, and the chooser's folder holds its page only.
+  assert.equal(existsSync(join(process.cwd(), 'app/(customer)/dashboard/guests/actions.ts')), false, 'the retired list\u2019s action file is gone');
+  assert.deepEqual(readdirSync(join(process.cwd(), 'app/(customer)/dashboard/guests')), ['page.tsx'], 'the chooser is one page');
   assert.doesNotMatch(page, /guestWhatsApp|guestPath|guestLinkSegment|GuestWhatsAppAction|GuestFilters/, 'no guest row, no personal link');
   // Counts only: the four columns they need, never a whole guest row (names and phones stay in the roster).
   assert.match(page, /\.select\(\{ invitationId: guests\.invitationId, rsvpStatus: guests\.rsvpStatus, attendingCount: guests\.attendingCount, sentAt: guests\.sentAt \}\)/);

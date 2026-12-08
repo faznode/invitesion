@@ -3,7 +3,7 @@
 // the app behind that facade. Every owner write carries an Idempotency-Key; an unknown outcome is sent exactly once more
 // under the same key and then reported unconfirmed; problems map to the outcomes the TypeScript writer returns.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
 import { signServiceRequest } from '../lib/api/signature';
@@ -319,9 +319,8 @@ test('guards: each facade write picks one writer with no fallback, and every cal
   assert.doesNotMatch(roster, /\bcatch\b/, 'no fallback from one writer to the other');
 
   const callSites: Record<string, string[]> = {
-    // B.15 (D-098): `/dashboard/guests` is a chooser now and imports this file no longer; it stays for the database
-    // checks that drive its two actions (`tests/b15-guests-chooser.test.ts` holds that no page imports it).
-    'app/(customer)/dashboard/guests/actions.ts': ['addRosterGuest', 'rosterOperation'],
+    // B.15 (D-098): `/dashboard/guests` is a chooser and its action file is gone, so the roster's actions are the one
+    // entry for a hand-made add and for Mark as sent (`tests/b15-guests-chooser.test.ts`).
     'app/(customer)/dashboard/invitations/[id]/guests/actions.ts': ['addRosterGuest', 'rosterOperation', 'setRosterInvitedEvents', 'setRosterCategoryInvitation'],
     'app/(customer)/dashboard/invitations/[id]/guests/import/actions.ts': ['importRosterGuests', 'undoRosterImport'],
     'app/(customer)/dashboard/invitations/[id]/guests/registration-actions.ts': ['setRegistrationLink', 'decideRosterRegistration'],
@@ -337,7 +336,7 @@ test('guards: each facade write picks one writer with no fallback, and every cal
   const scoped = source('app/(customer)/dashboard/invitations/[id]/guests/actions.ts');
   assert.deepEqual(scoped.match(/\.update\(guests\)\.set\(\w+\)/g), ['.update(guests).set(update)']);
   assert.match(scoped, /const update = decideHostRsvp\(/);
-  assert.doesNotMatch(source('app/(customer)/dashboard/guests/actions.ts'), /@\/lib\/db\/(?:drizzle|schema)/, 'the global list writes nothing itself');
+  assert.equal(existsSync(join(process.cwd(), 'app/(customer)/dashboard/guests/actions.ts')), false, 'the all-guests list is a chooser: its action file is gone');
 });
 
 test('guards: the import and self-registration stay behind their flags (self-registration off by default)', () => {

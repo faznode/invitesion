@@ -184,7 +184,6 @@ async function main() {
   const { default: StaffLinkPage } = await import('../app/gabung/ruang/[token]/page');
   const { default: StaffJoinConfirmPage } = await import('../app/gabung/ruang/terima/page');
   const guestActions = await import('../app/(customer)/dashboard/invitations/[id]/guests/actions');
-  const globalGuestActions = await import('../app/(customer)/dashboard/guests/actions');
   const wishActions = await import('../app/(customer)/dashboard/invitations/[id]/wishes/actions');
   const { manualCheckIn } = await import('../app/(customer)/dashboard/invitations/[id]/checkin/actions');
   const { GET: exportRoute } = await import('../app/(customer)/dashboard/invitations/[id]/analytics/route');
@@ -636,7 +635,6 @@ async function main() {
       for (const backend of BACKENDS) {
         const added = {
           manager: await addGuestAs(manager, backend, CLIENT, `Tamu Manager ${backend}`),
-          globalManager: await act(manager, backend, () => globalGuestActions.addGuest(form({ invitationId: CLIENT, name: `Global Manager ${backend}`, phone: '', category: '', guestCount: '1' }))),
           desk: await addGuestAs(desk, backend, CLIENT, `Tamu Desk ${backend}`),
           outsider: await addGuestAs(outsider, backend, CLIENT, `Tamu Luar ${backend}`),
           rivalStaff: await addGuestAs(rivalStaff, backend, CLIENT, `Tamu Rival ${backend}`),
@@ -644,8 +642,8 @@ async function main() {
           forged: await addGuestAs(manager, backend, FOREIGN, `Palsu ${backend}`),
         };
         const names = await guestNames([CLIENT, PERSONAL, FOREIGN]);
-        check(`${backend}: adding a guest: a manager writes on a client invitation (its list and the global list); a desk, an outsider, another workspace's staff, the personal and the forged invitation are refused with nothing stored`,
-          k(added.manager).includes('added=1') && names.includes(`Tamu Manager ${backend}`) && k(added.globalManager).includes('added=1') && names.includes(`Global Manager ${backend}`)
+        check(`${backend}: adding a guest: a manager writes on a client invitation; a desk, an outsider, another workspace's staff, the personal and the forged invitation are refused with nothing stored`,
+          k(added.manager).includes('added=1') && names.includes(`Tamu Manager ${backend}`)
             && k(added.desk) === '/dashboard/invitations' && added.outsider.kind === 'redirect' && added.rivalStaff.kind === 'redirect' && added.personal.kind === 'redirect' && added.forged.kind === 'redirect'
             && !names.some((n) => [`Tamu Desk ${backend}`, `Tamu Luar ${backend}`, `Tamu Rival ${backend}`, `Pribadi ${backend}`, `Palsu ${backend}`].includes(n)),
           describeAll(added));

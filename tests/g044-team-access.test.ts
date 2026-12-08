@@ -114,7 +114,9 @@ test('guards: every entry that writes for a member asks the flag-aware guard fir
   const writes = /from '@\/lib\/invitation\/roster'|\b(?:writeHostRsvpThroughApi|moderateWishThroughApi|replyToWishThroughApi|createJoinLink|revokeTeamRow)\(/;
   const publicEntries = new Set(['app/daftar/[token]/actions.ts']);
   const writers = codeUnder('app').filter((file) => writes.test(source(file)) && !publicEntries.has(file));
-  assert.ok(writers.length >= 8, `found ${writers.length} writing entries`);
+  // Eight entries wrote for a member until step B.15's clean-up removed the all-guests list's action file (2026-12-08),
+  // the entry the s35 finding was about. Seven are left; fewer than that means the walk broke.
+  assert.ok(writers.length >= 7, `found ${writers.length} writing entries`);
   for (const file of writers) assert.match(source(file), /\baccessFor\(/, `${file} must ask accessFor (flag-aware) before writing`);
 
   const guarded = codeUnder('app').filter((file) => /\b(?:accessFor|invitationAccess)\(/.test(source(file)));

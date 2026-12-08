@@ -498,6 +498,30 @@ The turn started 07:36 UTC on the second turn's machine (booted 06:57 UTC). `.gi
 
 **Not verified:** a WITA or WIT event driven in a browser (the zone rule is held by the test's rendering and the pure functions); the `Expired` pill on a chooser card; the chooser's Indonesian wording on screen (the preview's host reads English).
 
+### Nineteenth session, first turn: B.15's clean-up (commits `28ddc8c`, `093921a`) and step B.16, part 1 of 4, on tree `13e5026` (commit `e060ad6`)
+The turn started 08:55 UTC on a machine booted 08:55 UTC. The workspace was a stock scaffold with no repository (handoff §8, case 3); `develop` was restored from the remote at `cd76cc9`, whose tree `3d4f41a` is the tree the eighteenth session ended at. Two tasks, each with its test first: the removal of the retired all-guests list's action file, and the sent filter on the roster. **Fixture level:** every check ran on fixtures; none is a staging or provider acceptance.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Job `rust`, first half (toolchain, fmt, clippy, the engine's tests, contract), on an export of the merged tree `3d4f41a` | **PARTIAL PASS in 321 s cold: 6 steps ok, the engine's suite 153 of 153** | 08:57:12 to 09:02:33 UTC |
+| The clean-up's pins before the deletion: `tests/b033-roster-writer.test.ts`, `tests/p0-guest-features.test.ts`, `tests/b15-guests-chooser.test.ts` | 3 of 37 fail, each because the retired action file was still on disk | 09:00:19 UTC |
+| The same after the deletion, with `tests/b15-mark-as-sent.test.ts`, `tests/b10-authorization-coverage.test.ts` and `tests/b018-whatsapp.test.ts` | 53 of 53; the coverage test reads 88 entry points in 24 route files and 24 action files (90 and 25 before: the two retired host actions) | 09:02:37 UTC |
+| `pnpm typecheck` after the deletion | exit 0: nothing imports the removed file | 09:01:45 UTC |
+| **Job `app` on an export of tree `782fbf2` (commit `28ddc8c`)** | **FAIL in 101 s at its unit tests, 1104 of 1105.** `tests/g044-team-access.test.ts` held a floor of eight entries that write for a member, and the retired file was the eighth. The six files run before the job did not include it | 09:02:52 to 09:04:33 UTC, no server on port 3000 |
+| Job `database` on the same export | **PASS in 21 s, 15 of 15 steps** (`scripts/verify-workspaces.ts` without the retired entry's row) | 09:04:33 to 09:04:54 UTC |
+| Job `rust` on the same export | **PASS in 180 s, 22 of 22 steps, the engine's suite 153 of 153.** Its roster, team access and workspaces steps drive the three changed scripts through both writers | 09:04:54 to 09:07:54 UTC, beside a unit-suite run |
+| `tests/b16-sent-filter.test.ts` before the code | 0 of 7: the exports did not exist | 09:04:24 UTC |
+| The same after the code | 6 of 7: one pin of the test was wrong (the search form is a GET with an `action`, which writes nothing); the pin was corrected, then 7 of 7 | 09:04:55 and 09:05:43 UTC |
+| `pnpm typecheck`, then `pnpm test`, in the repository, with the floor at seven (commit `093921a`) and part 1 | exit 0; **1112 of 1112** | 09:05:47 to 09:07:29 UTC |
+| `node scripts/check-docs-links.mjs` | 34 files, 0 unresolved in 1781 cited paths; each document that cites the removed path says it is absent | 09:08:00 UTC |
+| **Jobs `app`, `database` and `rust` on one export of tree `13e5026`** (commit `e060ad6`: the clean-up, the floor at seven, part 1) | **`app` PASS in 192 s, 7 of 7 steps, unit suite 1112 of 1112 on both clocks, 101 static pages, a build free of warnings; `database` PASS in 19 s, 15 of 15 steps; `rust` PASS in 171 s, 22 of 22 steps, the engine's suite 153 of 153** | 09:08:17 to 09:14:39 UTC; no server on port 3000 during `app`; `rust` beside the preview's server |
+| The preview after job `app` | started again with `pnpm run dev`; 200 on `/`, `/templates`, `/pricing`, `/robots.txt`, `/sitemap.xml` and `/preview-access` | 09:12:13 UTC |
+| The sent filter in a browser, as the fixture host, invitation 1 | the chips read 0 and 26; a guest added through the form makes them 1 and 26 and is the one row under `Belum dikirim`; `Tandai dikirim` empties that list and makes them 0 and 27, with the tile `Terkirim 27`; `Sudah dikirim` with `Hadir` gives `?rsvp=CONFIRMED&sent=sent` and 14 rows, and the search form carries both as hidden fields; at 375 px the chips keep their row with no sideways scroll | 09:12 to 09:14 UTC |
+
+**Not verified:** the two chips in English on screen (the roster passes Indonesian; the test renders both); the filter on a list of hundreds of guests; parts 2 to 4 of B.16, which are not built.
+
+**What the failed job taught:** two tests count files of a kind and hold a floor, `tests/b10-authorization-coverage.test.ts` (action files) and `tests/g044-team-access.test.ts` (entries that write for a member). A removal moves both. The whole unit suite must run in the repository before a job starts; the files believed to be touched are not the suite.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

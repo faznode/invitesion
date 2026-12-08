@@ -17,7 +17,7 @@
  *     racing one link, one account racing two links); leaving; cross-invitation tampering;
  *  2. the capability matrix at every entry (pages, actions, routes, the export) for the owner, a co-host, an usher, an
  *     outsider and an administrator holding a grant, through both writers; the usher's desk carries names only;
- *  3. FLAG_TEAM_ACCESS off: owner-only again at every entry, the global guest list included, with the grants kept;
+ *  3. FLAG_TEAM_ACCESS off: owner-only again at every entry, with the grants kept;
  *  4. a revoked member's replay: the Rust API (signed requests, the member's own token, the same key) and the TypeScript
  *     writer refuse the stored answer and a changed request alike and write nothing; the check-in route too; a caller
  *     who still has access replays; another member's request under the same key is judged afresh;
@@ -171,7 +171,6 @@ async function main() {
   const { GET: exportRoute } = await import('../app/(customer)/dashboard/invitations/[id]/analytics/route');
   const { manualCheckIn } = await import('../app/(customer)/dashboard/invitations/[id]/checkin/actions');
   const guestActions = await import('../app/(customer)/dashboard/invitations/[id]/guests/actions');
-  const globalGuestActions = await import('../app/(customer)/dashboard/guests/actions');
   const importActions = await import('../app/(customer)/dashboard/invitations/[id]/guests/import/actions');
   const registrationActions = await import('../app/(customer)/dashboard/invitations/[id]/guests/registration-actions');
   const wishActions = await import('../app/(customer)/dashboard/invitations/[id]/wishes/actions');
@@ -527,17 +526,14 @@ async function main() {
           usher: await act(usher, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Usher ${backend}`, phone: '', category: '', guestCount: '1' }))),
           outsider: await act(outsider, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Luar ${backend}`, phone: '', category: '', guestCount: '1' }))),
           admin: await act(admin, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Admin ${backend}`, phone: '', category: '', guestCount: '1' }))),
-          globalCohost: await act(cohost, backend, () => globalGuestActions.addGuest(form({ invitationId: A, name: `Global Cohost ${backend}`, phone: '', category: '', guestCount: '1' }))),
-          globalUsher: await act(usher, backend, () => globalGuestActions.addGuest(form({ invitationId: A, name: `Global Usher ${backend}`, phone: '', category: '', guestCount: '1' }))),
           crossCohost: await act(cohost, backend, () => guestActions.addScopedGuest(form({ invitationId: B, name: `Lintas ${backend}`, phone: '', category: '', guestCount: '1' }))),
         };
         const names = (await sql`select name from guests where invitation_id in (${A}, ${B})`).map((r) => r.name as string);
-        check(`${backend}: adding a guest (the invitation's list and the global list): a co-host writes; an usher, an outsider, an admin and another invitation are refused with nothing stored`,
+        check(`${backend}: adding a guest: a co-host writes; an usher, an outsider, an admin and another invitation are refused with nothing stored`,
           added.cohost.kind === 'redirect' && added.cohost.url.includes('added=1') && names.includes(`Tamu Cohost ${backend}`)
-            && added.globalCohost.kind === 'redirect' && added.globalCohost.url.includes('added=1') && names.includes(`Global Cohost ${backend}`)
             && added.usher.kind === 'redirect' && added.usher.url === '/dashboard/invitations' && added.outsider.kind === 'redirect' && added.admin.kind === 'redirect' && added.admin.url === '/sign-in'
-            && added.globalUsher.kind === 'redirect' && added.globalUsher.url.includes('error=') && added.crossCohost.kind === 'redirect'
-            && !names.some((n) => [`Tamu Usher ${backend}`, `Tamu Luar ${backend}`, `Tamu Admin ${backend}`, `Global Usher ${backend}`, `Lintas ${backend}`].includes(n)),
+            && added.crossCohost.kind === 'redirect'
+            && !names.some((n) => [`Tamu Usher ${backend}`, `Tamu Luar ${backend}`, `Tamu Admin ${backend}`, `Lintas ${backend}`].includes(n)),
           JSON.stringify(Object.fromEntries(Object.entries(added).map(([n, o]) => [n, describe(o)]))));
 
         const g = await guest(A, `Operasi ${backend}`);
@@ -608,8 +604,7 @@ async function main() {
         const g = await guest(A, 'Saat Mati');
         const refused = {
           scopedAdd: await act(cohost, 'next', () => guestActions.addScopedGuest(form({ invitationId: A, name: 'Mati Scoped', phone: '', category: '', guestCount: '1' }))),
-          globalAdd: await act(cohost, 'next', () => globalGuestActions.addGuest(form({ invitationId: A, name: 'Mati Global', phone: '', category: '', guestCount: '1' }))),
-          globalSent: await act(cohost, 'rust', () => globalGuestActions.markGuestSent(form({ invitationId: A, guestId: g.id }))),
+          sent: await act(cohost, 'rust', () => guestActions.updateGuestOperation(form({ invitationId: A, guestId: g.id, operation: 'sent' }))),
           rsvp: await act(cohost, 'rust', () => guestActions.updateGuestOperation(form({ invitationId: A, guestId: g.id, operation: 'CONFIRMED' }))),
           wish: await act(cohost, 'next', () => wishActions.moderateWish(form({ invitationId: A, wishId: wishA, action: 'hide' }))),
           manual: await act(usher, 'next', () => manualCheckIn(A, g.id)),
@@ -624,8 +619,8 @@ async function main() {
         const shared = await members.sharedInvitations(cohost.id);
         const [gRow] = await sql`select sent_at, rsvp_status, checked_in_at from guests where id = ${g.id}`;
         const names = (await sql`select name from guests where invitation_id = ${A} and name like 'Mati %'`).length;
-        check('flag off: every member entry is refused (both lists, the RSVP override, wishes, the desk and its route in both writers, pages, the export, the join pages) and nothing is written',
-          refused.scopedAdd.kind === 'redirect' && refused.globalAdd.kind === 'redirect' && refused.globalAdd.url.includes('error=') && refused.globalSent.kind === 'redirect'
+        check('flag off: every member entry is refused (the add and Mark as sent of the guest list, the RSVP override, wishes, the desk and its route in both writers, pages, the export, the join pages) and nothing is written',
+          refused.scopedAdd.kind === 'redirect' && refused.sent.kind === 'redirect'
             && refused.rsvp.kind === 'redirect' && refused.wish.kind === 'redirect' && refused.manual.kind === 'returned' && (refused.manual.value as { ok: boolean }).ok === false
             && refused.guestsPage.kind === 'notfound' && refused.deskPage.kind === 'notfound' && refused.teamPage.kind === 'notfound' && refused.joinPage.kind === 'notfound' && refused.accept.kind === 'notfound'
             && route.next.status === 404 && route.rust.status === 404 && csv.status === 404 && shared.length === 0

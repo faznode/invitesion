@@ -286,10 +286,12 @@ test('the listing is real: every route handler and every server action of the ap
   );
   // The whole reading, for a review: B10_LIST=1 npx tsx --test tests/b10-authorization-coverage.test.ts
   if (process.env.B10_LIST) for (const entry of ENTRIES) console.log(`${(guardOf(entry) ?? 'public').padEnd(9)} ${entry.kind.padEnd(13)} ${keyOf(entry)}`);
-  // AUD-07 read 24 route handlers and 25 action files on 2026-12-05. Fewer than that means the walk broke, not that
-  // the application shrank; more is expected as the product grows.
+  // AUD-07 read 24 route handlers and 25 action files on 2026-12-05. Since then the application shrank once, on
+  // purpose: step B.15's clean-up removed the retired all-guests list's action file with its two host actions
+  // (2026-12-08), which leaves 24 action files. Fewer than that means the walk broke; more is expected as the product
+  // grows.
   assert.ok(routeFiles.size >= 24, `route handlers found: ${routeFiles.size}`);
-  assert.ok(actionFiles.size >= 25, `'use server' files found: ${actionFiles.size}`);
+  assert.ok(actionFiles.size >= 24, `'use server' files found: ${actionFiles.size}`);
   const onDisk = FILES.filter((file) => file.startsWith('app/') && /\/route\.tsx?$/.test(file));
   assert.deepEqual([...routeFiles].sort(), onDisk.sort(), 'every route.ts exports at least one method the listing reads');
   for (const entry of ENTRIES) assert.ok(entry.resolved, `${keyOf(entry)} is exported from another file: write the handler here, where its guard can be read`);
