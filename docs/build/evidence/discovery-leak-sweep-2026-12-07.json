@@ -1,0 +1,342 @@
+{
+ "tool": "discovery-leak-sweep.ts",
+ "observedAt": "2026-12-07T03:18:14.927Z",
+ "base": "http://127.0.0.1:3000",
+ "excludedCategories": [
+  "aqiqah-khitanan",
+  "tahlilan",
+  "holiday-gathering",
+  "syukuran"
+ ],
+ "excludedTemplates": [
+  "barakah-mint",
+  "bintang-kecil",
+  "sakinah-sand",
+  "syukur-hangat",
+  "rumah-baru",
+  "teratai-subuh",
+  "halal-bihalal",
+  "natal-hangat",
+  "midnight-countdown",
+  "kurma-oasis",
+  "doa-khusyuk"
+ ],
+ "excludedEventTypes": [
+  "aqiqah-and-khitanan",
+  "syukuran",
+  "holiday-gatherings",
+  "celebrations-of-life"
+ ],
+ "crawl": {
+  "id": {
+   "pages": 175,
+   "servedLanguage": "id",
+   "sections": {
+    "/templates": 65,
+    "/weddings": 3,
+    "/": 1,
+    "/family": 3,
+    "/birthdays": 2,
+    "/business": 3,
+    "/features": 29,
+    "/event-types": 47,
+    "/community": 2,
+    "/pricing": 1,
+    "/resources": 18,
+    "/rsvp": 1
+   },
+   "failures": []
+  },
+  "en": {
+   "pages": 175,
+   "servedLanguage": "en",
+   "sections": {
+    "/templates": 65,
+    "/weddings": 3,
+    "/": 1,
+    "/birthdays": 2,
+    "/family": 3,
+    "/business": 3,
+    "/community": 2,
+    "/event-types": 47,
+    "/features": 29,
+    "/resources": 18,
+    "/pricing": 1,
+    "/rsvp": 1
+   },
+   "failures": []
+  }
+ },
+ "excludedPages": {
+  "id": [
+   {
+    "path": "/templates/barakah-mint",
+    "status": 404
+   },
+   {
+    "path": "/templates/bintang-kecil",
+    "status": 404
+   },
+   {
+    "path": "/templates/sakinah-sand",
+    "status": 404
+   },
+   {
+    "path": "/templates/syukur-hangat",
+    "status": 404
+   },
+   {
+    "path": "/templates/rumah-baru",
+    "status": 404
+   },
+   {
+    "path": "/templates/teratai-subuh",
+    "status": 404
+   },
+   {
+    "path": "/templates/halal-bihalal",
+    "status": 404
+   },
+   {
+    "path": "/templates/natal-hangat",
+    "status": 404
+   },
+   {
+    "path": "/templates/midnight-countdown",
+    "status": 404
+   },
+   {
+    "path": "/templates/kurma-oasis",
+    "status": 404
+   },
+   {
+    "path": "/templates/doa-khusyuk",
+    "status": 404
+   },
+   {
+    "path": "/event-types/aqiqah-and-khitanan",
+    "status": 404
+   },
+   {
+    "path": "/event-types/syukuran",
+    "status": 404
+   },
+   {
+    "path": "/event-types/holiday-gatherings",
+    "status": 404
+   },
+   {
+    "path": "/event-types/celebrations-of-life",
+    "status": 404
+   }
+  ],
+  "en": [
+   {
+    "path": "/templates/barakah-mint",
+    "status": 404
+   },
+   {
+    "path": "/templates/bintang-kecil",
+    "status": 404
+   },
+   {
+    "path": "/templates/sakinah-sand",
+    "status": 404
+   },
+   {
+    "path": "/templates/syukur-hangat",
+    "status": 404
+   },
+   {
+    "path": "/templates/rumah-baru",
+    "status": 404
+   },
+   {
+    "path": "/templates/teratai-subuh",
+    "status": 404
+   },
+   {
+    "path": "/templates/halal-bihalal",
+    "status": 404
+   },
+   {
+    "path": "/templates/natal-hangat",
+    "status": 404
+   },
+   {
+    "path": "/templates/midnight-countdown",
+    "status": 404
+   },
+   {
+    "path": "/templates/kurma-oasis",
+    "status": 404
+   },
+   {
+    "path": "/templates/doa-khusyuk",
+    "status": 404
+   },
+   {
+    "path": "/event-types/aqiqah-and-khitanan",
+    "status": 404
+   },
+   {
+    "path": "/event-types/syukuran",
+    "status": 404
+   },
+   {
+    "path": "/event-types/holiday-gatherings",
+    "status": 404
+   },
+   {
+    "path": "/event-types/celebrations-of-life",
+    "status": 404
+   }
+  ]
+ },
+ "excludedPagesReachable": {
+  "id": 0,
+  "en": 0
+ },
+ "listings": {
+  "/robots.txt": 404,
+  "/sitemap.xml": 404
+ },
+ "counts": {
+  "LINK": 0,
+  "TEXT": 0,
+  "WORD": 8,
+  "PAYLOAD": 2,
+  "PAGE": 0,
+  "LISTING": 0
+ },
+ "findings": [
+  {
+   "kind": "PAYLOAD",
+   "locale": "id",
+   "term": "syukuran",
+   "category": "syukuran",
+   "pages": [
+    "/event-types/wedding-anniversaries"
+   ],
+   "count": 2,
+   "snippet": "an undangan yang hangat — galeri kenangan, agenda syukuran, dan konfirmasi kehadiran keluarga serta sahabat."
+  },
+  {
+   "kind": "PAYLOAD",
+   "locale": "en",
+   "term": "syukuran",
+   "category": "syukuran",
+   "pages": [
+    "/event-types/wedding-anniversaries"
+   ],
+   "count": 2,
+   "snippet": "an undangan yang hangat — galeri kenangan, agenda syukuran, dan konfirmasi kehadiran keluarga serta sahabat."
+  },
+  {
+   "kind": "WORD",
+   "locale": "id",
+   "term": "aqiqah",
+   "category": "aqiqah-khitanan",
+   "pages": [
+    "/family",
+    "/family?category=baby-shower",
+    "/family?category=graduation"
+   ],
+   "count": 3,
+   "snippet": "Pink or Blue Standard Her name, and what it means Aqiqah invitations open with the baby: the full name, wh"
+  },
+  {
+   "kind": "WORD",
+   "locale": "en",
+   "term": "aqiqah",
+   "category": "aqiqah-khitanan",
+   "pages": [
+    "/family",
+    "/family?category=baby-shower",
+    "/family?category=graduation"
+   ],
+   "count": 3,
+   "snippet": "Pink or Blue Standard Her name, and what it means Aqiqah invitations open with the baby: the full name, wh"
+  },
+  {
+   "kind": "WORD",
+   "locale": "id",
+   "term": "holiday",
+   "category": "holiday-gathering",
+   "pages": [
+    "/event-types",
+    "/event-types/holiday-parties"
+   ],
+   "count": 2,
+   "snippet": "ums Field marketing Internal meetings & trainings Holiday parties Donor stewardship Enterprise Businesses F"
+  },
+  {
+   "kind": "WORD",
+   "locale": "en",
+   "term": "holiday",
+   "category": "holiday-gathering",
+   "pages": [
+    "/event-types",
+    "/event-types/holiday-parties"
+   ],
+   "count": 2,
+   "snippet": "ums Field marketing Internal meetings & trainings Holiday parties Donor stewardship Enterprise Businesses F"
+  },
+  {
+   "kind": "WORD",
+   "locale": "id",
+   "term": "syukuran",
+   "category": "syukuran",
+   "pages": [
+    "/templates/vine-ivy",
+    "/templates/golden-years",
+    "/templates/silver-years",
+    "/templates/pearl-koi",
+    "/event-types/wedding-anniversaries"
+   ],
+   "count": 5,
+   "snippet": "Hari 00 Jam 00 Menit 00 Detik Simpan di Kalender Syukuran Hari Jadi SABTU · 18.30 WIB Kediaman Keluarga Jl."
+  },
+  {
+   "kind": "WORD",
+   "locale": "en",
+   "term": "syukuran",
+   "category": "syukuran",
+   "pages": [
+    "/templates/silver-years",
+    "/templates/golden-years",
+    "/templates/vine-ivy",
+    "/templates/pearl-koi",
+    "/event-types/wedding-anniversaries"
+   ],
+   "count": 5,
+   "snippet": "00 Days 00 Hours 00 Mins 00 Secs Save to Calendar Syukuran Hari Jadi SABTU · 18.30 WIB Kediaman Keluarga Jl."
+  },
+  {
+   "kind": "WORD",
+   "locale": "id",
+   "term": "tasyakuran",
+   "category": "syukuran",
+   "pages": [
+    "/family",
+    "/family?category=baby-shower",
+    "/family?category=graduation"
+   ],
+   "count": 3,
+   "snippet": "sa syukur, kami mengundang Bapak/Ibu/Saudara/i ke tasyakuran aqiqah putri kami, Alana Putri Pratama , pada Min"
+  },
+  {
+   "kind": "WORD",
+   "locale": "en",
+   "term": "tasyakuran",
+   "category": "syukuran",
+   "pages": [
+    "/family",
+    "/family?category=baby-shower",
+    "/family?category=graduation"
+   ],
+   "count": 3,
+   "snippet": "sa syukur, kami mengundang Bapak/Ibu/Saudara/i ke tasyakuran aqiqah putri kami, Alana Putri Pratama , pada Min"
+  }
+ ]
+}

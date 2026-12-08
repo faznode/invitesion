@@ -1,0 +1,106 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { KeyRound, Loader2 } from 'lucide-react';
+
+const MIN = 6;
+const MAX = 32;
+const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+
+/**
+ * G-047 (D-069): the host's guest passcode, saved on its own request (`/api/invitations/<id>/passcode`), never by the
+ * content autosave: it is an access setting, not content, so it is neither versioned nor restored. The code is never
+ * shown again after saving (only a hash is kept); the host shares it with the guests together with the link.
+ */
+export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: number; initial: { enabled: boolean; setAt: string | null } }) {
+  const inputId = useId();
+  const [state, setState] = useState(initial);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const valid = /^[a-z0-9]+$/i.test(code.trim()) && code.trim().length >= MIN && code.trim().length <= MAX;
+
+  async function send(method: 'PUT' | 'DELETE') {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/invitations/${invitationId}/passcode`, {
+        method,
+        headers: method === 'PUT' ? { 'content-type': 'application/json' } : undefined,
+        body: method === 'PUT' ? JSON.stringify({ passcode: code }) : undefined,
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setMessage({ tone: 'error', text: body?.error?.code === 'INVALID_PASSCODE' ? `The passcode must be ${MIN}–${MAX} letters or digits.` : 'The passcode was not saved. Try again.' });
+        return;
+      }
+      setState({ enabled: body.data.enabled, setAt: body.data.setAt });
+      setCode('');
+      setMessage({ tone: 'ok', text: method === 'PUT' ? 'Passcode saved. Share this code together with the invitation link.' : 'Passcode turned off. The invitation is open to anyone who has its link.' });
+    } catch {
+      setMessage({ tone: 'error', text: 'The connection dropped. Check your internet, then try again.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <KeyRound className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+        {state.enabled ? `On${state.setAt ? ` since ${DATE.format(new Date(state.setAt))} WIB` : ''}` : 'Off: anyone who has the link can open the invitation.'}
+      </p>
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (valid && !busy) void send('PUT');
+        }}
+      >
+        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
+          {state.enabled ? 'Change the passcode' : 'Set a passcode'}
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id={inputId}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            minLength={MIN}
+            maxLength={MAX}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="mis. mawar2027"
+            aria-describedby={`${inputId}-hint`}
+            className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+          />
+          <button
+            type="submit"
+            disabled={!valid || busy}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+            Save the passcode
+          </button>
+        </div>
+        <p id={`${inputId}-hint`} className="text-xs leading-5 text-slate-500">
+          {MIN}–{MAX} letters or digits; upper or lower case makes no difference. Guests see only the cover until they enter this code. The code
+          cannot be seen again once it is saved.
+        </p>
+      </form>
+      {state.enabled && (
+        <button
+          type="button"
+          onClick={() => void send('DELETE')}
+          disabled={busy}
+          className="inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
+        >
+          Turn the passcode off
+        </button>
+      )}
+      <p role="status" className={`min-h-5 text-pretty text-sm leading-5 ${message?.tone === 'error' ? 'text-rose-700' : 'text-emerald-700'}`}>
+        {message?.text ?? ''}
+      </p>
+    </div>
+  );
+}
