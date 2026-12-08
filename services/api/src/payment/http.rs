@@ -5,8 +5,9 @@
 //!  3. the decision (`decision.rs`); a refusal rolls everything back, the event included, so a retry is judged afresh;
 //!  4. for FAILED / EXPIRED, the conditional transition `where status = 'PENDING'`;
 //!  5. for PAID: the invitation read under the lock a deletion takes, live rows only (B-031); the conditional
-//!     transition; the payment row; the activation when the decision allows it; the entitlement outbox row (`jobs`,
-//!     one per order).
+//!     transition, which stores the provider's transaction in its own column when the event names one (step M4,
+//!     `settled_transaction_id`); the payment row; the activation when the decision allows it; the entitlement outbox
+//!     row (`jobs`, one per order).
 //!
 //! An `Idempotency-Key` is recorded with the answer in the same transaction, so Next.js's single retry after an unknown
 //! outcome replays the committed answer instead of reporting a duplicate.
@@ -24,7 +25,7 @@ use utoipa::ToSchema;
 
 use super::decision::{
     Activation, ActivationKind, Decision, EventInput, EventStatus, InvitationInput, OrderInput, Paid,
-    decide_activation, decide_settlement,
+    decide_activation, decide_settlement, settled_transaction_id,
 };
 use super::outbox::{PAYMENT_SETTLED_JOB, PAYMENT_SETTLED_MAX_ATTEMPTS, dedupe_key};
 use crate::app::AppState;
@@ -198,7 +199,8 @@ async fn apply(
     };
 
     let order = sqlx::query!(
-        "select id, status, rail, amount, currency, invitation_id, template_id from orders where reference = $1 for update",
+        "select id, status, rail, amount, currency, invitation_id, template_id, provider_request_id \
+         from orders where reference = $1 for update",
         request.reference
     )
     .fetch_optional(&mut *tx)
@@ -239,7 +241,8 @@ async fn apply(
             }
         }
         Decision::Paid(_) => {
-            let activation = pay(&mut tx, order.id, &order_input, request, now).await?;
+            let request_id = order.provider_request_id.as_deref();
+            let activation = pay(&mut tx, order.id, &order_input, request_id, request, now).await?;
             SettlementResult {
                 applied: true,
                 order_id: Some(order.id),
@@ -283,6 +286,7 @@ async fn pay(
     tx: &mut Transaction<'_, Postgres>,
     order_id: i32,
     order: &OrderInput,
+    request_id: Option<&str>,
     request: &SettlementRequest,
     now: PrimitiveDateTime,
 ) -> Result<Activation, ApiError> {
@@ -305,12 +309,16 @@ async fn pay(
     };
     let activation = decide_activation(order.invitation_id, order.template_id, invitation.as_ref(), now);
 
+    // Step M4: the provider's transaction has a column of its own. `None` (the event names no id, or hands back the id
+    // the order already stores as its request) leaves the column as it is, as `applySettlement` does in Next.js.
+    let transaction_id = settled_transaction_id(request.provider_payment_id.as_deref(), request_id);
     let moved = sqlx::query!(
-        "update orders set status = 'PAID', paid_at = $2, provider_payment_id = coalesce($3, provider_payment_id) \
-         where id = $1 and status = 'PENDING'",
+        "update orders set status = 'PAID', paid_at = $2, provider_payment_id = coalesce($3, provider_payment_id), \
+         provider_transaction_id = coalesce($4, provider_transaction_id) where id = $1 and status = 'PENDING'",
         order_id,
         now,
-        request.provider_payment_id
+        request.provider_payment_id,
+        transaction_id
     )
     .execute(&mut **tx)
     .await

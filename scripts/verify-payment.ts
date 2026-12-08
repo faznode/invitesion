@@ -96,6 +96,13 @@ async function main() {
 
   const [order] = await db.select().from(orders).where(eq(orders.reference, reference));
   check('order paid exactly once', order.status === 'PAID' && order.paidAt !== null);
+  // Phase D, step M4: the provider's transaction has a column of its own. This order stores no request, so the id the
+  // event names is the transaction; the later event on the paid order did not replace it.
+  check(
+    'the paid order stores the provider’s transaction in its own column',
+    order.providerTransactionId === event.providerPaymentId,
+    `${order.providerTransactionId}`,
+  );
 
   // An amount that disagrees with the order.
   const shortRef = newReference();

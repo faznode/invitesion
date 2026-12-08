@@ -76,10 +76,13 @@ async function main() {
     invitationIds.push(row.id);
     return row.id as number;
   }
-  async function order(invitationId: number, { rail = 'qris', amount = 149_000, currency = 'IDR', templateId = t1 as number | null } = {}) {
+  async function order(
+    invitationId: number,
+    { rail = 'qris', amount = 149_000, currency = 'IDR', templateId = t1 as number | null, requestId = null as string | null } = {},
+  ) {
     const reference = `vne_b039_${tag}_${++serial}`;
-    const [row] = await sql`insert into orders (user_id, invitation_id, template_id, tier, amount, currency, rail, reference, status)
-      values (${user.id}, ${invitationId}, ${templateId}, 'standard', ${amount}, ${currency}, ${rail}, ${reference}, 'PENDING') returning id`;
+    const [row] = await sql`insert into orders (user_id, invitation_id, template_id, tier, amount, currency, rail, reference, status, provider_request_id)
+      values (${user.id}, ${invitationId}, ${templateId}, 'standard', ${amount}, ${currency}, ${rail}, ${reference}, 'PENDING', ${requestId}) returning id`;
     orderIds.push(row.id);
     return { id: row.id as number, reference };
   }
@@ -108,7 +111,10 @@ async function main() {
 
   /** What a writer leaves, without ids or times. */
   async function state(orderId: number, invitationId: number) {
-    const [o] = await sql`select status, paid_at is not null as paid, provider_payment_id from orders where id = ${orderId}`;
+    const [o] = await sql`select status, paid_at is not null as paid, provider_payment_id, provider_transaction_id, provider_request_id from orders where id = ${orderId}`;
+    // Step M4: the provider's transaction in its own column, named by what it equals, because the ids differ by writer.
+    const transaction =
+      o.provider_transaction_id === null ? null : o.provider_transaction_id === o.provider_payment_id ? 'the event’s id' : 'another id';
     const pays = await sql`select provider, transaction_id, status from payments where order_id = ${orderId}`;
     const events = await sql`select count(*)::int as n, count(order_id)::int as linked from payment_events where order_id = ${orderId} or event_id like ${`b039-${tag}-%`} and order_id = ${orderId}`;
     const outbox = await sql`select payload, max_attempts, done_at is null as due from jobs where kind = 'payment_settled' and dedupe_key = ${`order:${orderId}`}`;
@@ -118,7 +124,13 @@ async function main() {
       published_at = (select paid_at from orders where id = ${orderId}) as starts_at_payment
       from invitations where id = ${invitationId}`;
     return {
-      order: { status: o.status, paid: o.paid, providerId: o.provider_payment_id === null ? null : 'set' },
+      order: {
+        status: o.status as string,
+        paid: o.paid as boolean,
+        providerId: o.provider_payment_id === null ? null : 'set',
+        transaction,
+        request: o.provider_request_id === null ? null : 'set',
+      },
       payments: pays.map((p) => ({ provider: p.provider, transaction: p.transaction_id === null ? null : 'set', status: p.status })),
       events: events[0].n,
       outbox: outbox.map((j) => ({ activation: j.payload.activation, paymentLinked: typeof j.payload.paymentId === 'number', maxAttempts: j.max_attempts, due: j.due })),
@@ -177,6 +189,28 @@ async function main() {
       check(`${writer}: the same delivery again, through either writer, is a duplicate`, !again.applied && again.reason === 'duplicate' && !crossed.applied && crossed.reason === 'duplicate');
       const [{ n }] = await sql`select count(*)::int as n from payment_events where order_id = ${o.id}`;
       check(`${writer}: another event on the paid order is kept and changes nothing`, !late.applied && late.reason === 'already-final' && n === 2, `${n} events`);
+      check(`${writer}: the paid order stores the event’s transaction in its own column, and the later event does not replace it`,
+        after.order.transaction === 'the event’s id' && after.order.request === null, JSON.stringify(after.order));
+    }
+
+    {
+      // Phase D, step M4: the provider's transaction has a column of its own. An event that names a transaction stores
+      // it beside the order's stored request; an event that hands back the order’s own request (a confirmation by hand
+      // does) leaves the column empty. Both writers must leave the same.
+      const requestId = `req-b039-${tag}-${writer}-fictional`;
+      const invNamed = await invitation();
+      const oNamed = await order(invNamed, { requestId });
+      const namedOutcome = await settle(writer, paidEvent(oNamed.reference));
+      const invBack = await invitation();
+      const oBack = await order(invBack, { requestId });
+      const backOutcome = await settle(writer, paidEvent(oBack.reference, { providerPaymentId: requestId }));
+      const named = (await state(oNamed.id, invNamed)).order;
+      const back = (await state(oBack.id, invBack)).order;
+      s.transactionId = { named, back };
+      check(`${writer}: a paid order stores the event’s transaction beside its stored request`,
+        namedOutcome.applied && named.status === 'PAID' && named.transaction === 'the event’s id' && named.request === 'set', JSON.stringify(named));
+      check(`${writer}: an event that hands back the order’s own request leaves the transaction’s column empty`,
+        backOutcome.applied && back.status === 'PAID' && back.transaction === null && back.providerId === 'set' && back.request === 'set', JSON.stringify(back));
     }
 
     {

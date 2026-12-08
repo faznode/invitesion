@@ -116,3 +116,47 @@ The owner's instruction: continue, finish what is open, and leave the Mayar sand
 ## Next action (for the next session)
 1. `docs/build/progress.md` §2, "Left to do", is the order: job `app` on the tree first; the look at AR-57's two hosted-page states; both settlement writers storing the transaction's id in one commit (the six edits are listed there); M8's shared vectors; `edit/editor.tsx` with B.16 part 4.
 2. The Mayar sandbox steps stay parked until the owner says the account is verified.
+
+---
+
+# Third turn (2026-12-08, started 16:10 UTC)
+
+## Goal
+The owner's instruction: continue where the second turn stopped and finish what the brief leaves open, with the handoff, the ledger and the related files current before the turn ends. Taken from `docs/build/progress.md` §2, "Left to do": the jobs on the newest tree, and item 3, both settlement writers storing the transaction's id in one commit.
+
+## Start state
+- `git rev-parse --abbrev-ref HEAD`: `master` (the platform's branch, two commits; checked out by design). `develop`: `0e2f9a504eb32344f980c33d4b11c3ffb631ec5c`, tree `98fdb102b7e05817856e73cd2c61cde798fbb7ba`. The remote's `develop`: `c53724f`, unchanged.
+- The working files equalled `develop` (the session's index listed nothing). The machine was the second turn's, booted 15:50:30 UTC, 21 minutes old: PostgreSQL's data, the Rust toolchain and the session's index were all still under `/vercel/share/work`.
+
+## Progress log
+- 16:12:55 UTC. The pin first, red: 3 of 8 in `tests/m4-settlement-transaction-id.test.ts`. The case "neither writer stores the column" is replaced by three: both writers call the shared rule in the statement that pays the order; the two checks on a database read the column; the engine's query metadata describes the two changed statements.
+- 16:13 UTC. Both writers in one change. Next.js: `applySettlement` asks `settledTransactionId(event.providerPaymentId, order.providerRequestId)` and stores the answer in the update that sets PAID, with the stored column as the fallback. The engine: the locked read of the order also reads `provider_request_id`; `pay` takes it, asks `settled_transaction_id` and binds the answer as `$4` in `provider_transaction_id = coalesce($4, provider_transaction_id)`.
+- 16:13:47 UTC. The preview's server stopped, to give the jobs its memory (about 1 GB).
+- 16:14:24 UTC. Query metadata regenerated in 28 s on a database migrated by drizzle-kit: two descriptions replaced, the OpenAPI document and the client types unchanged. `pnpm typecheck` and `cargo fmt --check` exit 0.
+- 16:14:34 UTC. The pin green, 34 of 34 with M1's pin and the adapter's tests. Commit `ac26d79`, tree `ef38a73`, exported once.
+- 16:15:29 UTC. Job `database` PASS on the export, 15 of 15. 16:17:44 UTC. Job `rust`, first half, 6 of 6 steps ok, the engine's suite 154 of 154.
+- 16:17:06 UTC. **Job `app` FAILED on the export: 1188 of 1189.** An older pin, `tests/b039-payment-writer.test.ts`, reads the engine's statements in order by their literal text, and the line break put inside `from orders where reference = $1 for update` broke its match. Fixed by moving the break (commit `0abd4fa`, tree `7afafea`); the SQL and the metadata are unchanged.
+- 16:18 to 16:23 UTC. **All three jobs PASS in full on one export of tree `7afafea`:** `app` (195 s: 7 of 7 steps, 1189 of 1189 on both clocks, 101 static pages, a build free of warnings), `rust`'s second half (120 s: 18 steps ok, `payment end to end` with the three new cases through each writer and 19 scenarios compared), `database` (24 s, 15 of 15), `rust`'s first half (97 s: 6 of 6 steps, the engine's suite 154 of 154).
+- 16:22 UTC. AR-57 on the real page, first try: the preview's server with the Mayar acquirer selected showed "QRIS payment isn’t open yet" in both states. The fictional webhook token had 30 characters and the acquirer refuses one under 32: the page was right.
+- 16:24:36 UTC. **AR-57 confirmed on the real page in both hosted-page states**, with a 40-character token and a stored request shaped as a UUID: the retry state and the stored-page state each say one thing in the activation panel and the pay panel; the old words appear in neither. Read over HTTP as the fixture host; nothing pressed; nothing sent to Mayar.
+- 16:25 UTC. The preview's server started again with the default settings; `/`, `/templates` and `/pricing` answer 200.
+- 16:26:40 UTC. `pnpm test` whole in the repository on the turn's last files: 1189 of 1189.
+- **A fictional Mayar setting must still be a valid one:** the webhook token needs 32 characters or more and a stored request must be a UUID, or the page rightly shows the rail as not configured, or the retry. The first try of AR-57's check lost two minutes to a 30-character token.
+
+## Decisions taken as the engineer (each is one place to change)
+- **The column is written in the statement that pays the order, not in a statement of its own.** The order moves to PAID and gets its transaction in one update, under the condition `status = 'PENDING'`, so a paid order without the column means "the event named no transaction", never "a second statement did not run".
+- **An event on an order that is already final does not touch the column.** The decision ends before the paying statement, as before. A later event that names another transaction is kept as an event row and changes nothing on the order.
+- **The engine's statement keeps the literal text an older pin reads.** The pin was not loosened: where the line breaks is free, the text it reads is not.
+
+## Files changed in the third turn
+- Changed: `lib/payment/service.ts`, `lib/payment/settlement-decision.ts` (a comment), `services/api/src/payment/http.rs`, `services/api/src/payment/decision.rs` (a comment), two files replaced under `services/api/.sqlx/`, `scripts/verify-payment.ts`, `scripts/verify-payment-api.ts`, `tests/m4-settlement-transaction-id.test.ts`.
+- Documents: the ledger, `docs/build/verification-register.md`, `docs/build/phases.md` (M4), `docs/systems/payment.md`, `docs/DATABASE_SCHEMA.md`, the handoff, this worklog.
+
+## Blockers and notes
+- **Run `pnpm test` whole in the repository before a job, when a change touches text an older pin may read.** This turn skipped it to save 90 seconds and paid 131 seconds of a failed job. The job is the stronger proof; the suite is the cheaper warning.
+- **Two jobs ran beside each other without trouble this turn** (job `app` in its typecheck and unit suite beside the engine's compile; 4 GB, the preview's server stopped): `CI_COPY`, `CI_DB` and `CI_OUT` give each its own copy, database and output. A production build beside a compile was not tried on purpose.
+- **Nothing was sent to Mayar. No bundle was made.** The commits are local; the working files carry the work.
+
+## Next action (for the next session)
+1. `docs/build/progress.md` §2, "Left to do", is the order.
+2. The Mayar sandbox steps stay parked until the owner says the account is verified.

@@ -1,9 +1,10 @@
-// Phase D, step M4 (the part that needs no account), its first half: the rule for the id a paid settlement stores in
+// Phase D, step M4 (the part that needs no account): the rule for the id a paid settlement stores in
 // `orders.provider_transaction_id`, as one pure function per settlement writer, pinned by the `transactionId` cases of
 // `contracts/vectors/payment-settlement.json`. `services/api/tests/payment_vectors.rs` runs the same cases against the
-// engine's function. The writers themselves do not store the column yet: both start in one step, or neither does.
+// engine's function. Its second half: both writers store the column through that rule, in the statement that pays the
+// order; the two checks that run on a database read what each writer leaves, and the engine's query metadata follows.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { settledTransactionId } from '../lib/payment/settlement-decision';
@@ -69,12 +70,69 @@ test('M4: the engine holds the same rule and runs the same cases', () => {
   assert.match(harness, /settled_transaction_id\(/, 'and runs them through the engine’s rule');
 });
 
-test('M4: until one step changes both, neither settlement writer stores the column', () => {
+test('M4: both settlement writers store the column through the shared rule, in the statement that pays the order', () => {
   // The Next.js writer and the engine's write the same columns. A column one fills and the other leaves empty would make
   // an order depend on which writer settled it (`tests/m1-order-provider-columns.test.ts` holds "both or neither").
-  // When this test is replaced, the replacement pins both writers calling the shared rule, and the two checks that run
-  // on a database (`scripts/verify-payment.ts`, `scripts/verify-payment-api.ts`) read the column.
-  const next = /providerTransactionId:/.test(source('lib/payment/service.ts'));
-  const engine = /provider_transaction_id =/.test(source('services/api/src/payment/http.rs'));
-  assert.deepEqual({ next, engine }, { next: false, engine: false });
+  const next = source('lib/payment/service.ts');
+  assert.match(
+    next,
+    /const transactionId = settledTransactionId\(event\.providerPaymentId, order\.providerRequestId\);/,
+    'the Next.js writer asks the shared rule with the event’s id and the order’s stored request',
+  );
+  assert.match(
+    next,
+    /status: 'PAID',\s+paidAt,\s+providerPaymentId: event\.providerPaymentId \?\? order\.providerPaymentId,\s+providerTransactionId: transactionId \?\? order\.providerTransactionId,/,
+    'and stores the answer in the update that pays the order; no answer leaves the column as it is',
+  );
+  assert.equal(next.match(/providerTransactionId:/g)?.length, 1, 'one statement of the Next.js writer writes the column');
+
+  const engine = source('services/api/src/payment/http.rs');
+  assert.match(
+    engine,
+    /select id, status, rail, amount, currency, invitation_id, template_id, provider_request_id \\\s+from orders where reference = \$1 for update/,
+    'the engine reads the stored request with the order, under the same lock',
+  );
+  // `tests/b039-payment-writer.test.ts` reads the engine's statements in their order by this literal text: a line break
+  // inside it failed job `app` once (2026-12-08, tree `ef38a73`), so the break sits before it.
+  assert.ok(engine.includes('from orders where reference = $1 for update'), 'the locked read keeps the text the order pin reads');
+  assert.match(
+    engine,
+    /settled_transaction_id\(request\.provider_payment_id\.as_deref\(\), request_id\)/,
+    'the engine’s writer asks the shared rule with the event’s id and the order’s stored request',
+  );
+  assert.match(
+    engine,
+    /update orders set status = 'PAID', paid_at = \$2, provider_payment_id = coalesce\(\$3, provider_payment_id\), \\\s+provider_transaction_id = coalesce\(\$4, provider_transaction_id\) where id = \$1 and status = 'PENDING'/,
+    'and stores the answer in the update that pays the order; no answer leaves the column as it is',
+  );
+  assert.equal(engine.match(/provider_transaction_id = /g)?.length, 1, 'one statement of the engine writes the column');
+});
+
+test('M4: the checks that run on a database read the column each writer leaves', () => {
+  const single = source('scripts/verify-payment.ts');
+  assert.match(
+    single,
+    /order\.providerTransactionId === event\.providerPaymentId/,
+    'the Next.js writer’s check compares the stored id with the event’s',
+  );
+  const both = source('scripts/verify-payment-api.ts');
+  assert.match(both, /provider_transaction_id, provider_request_id from orders where id =/, 'the two-writer check reads the column');
+  assert.match(both, /hands back the order’s own request/, 'and holds the case of the order’s own request handed back');
+});
+
+test('M4: the engine’s query metadata describes the two changed statements', () => {
+  // `services/api/.sqlx` is what the engine compiles against without a database. A writer changed without it fails the
+  // contract check of job `rust`; this test says so earlier, in the unit suite.
+  const dir = join(root, 'services/api/.sqlx');
+  const queries = readdirSync(dir)
+    .filter((name) => name.startsWith('query-'))
+    .map((name) => (JSON.parse(readFileSync(join(dir, name), 'utf8')) as { query: string }).query);
+  assert.ok(
+    queries.some((q) => /provider_transaction_id = coalesce\(\$4, provider_transaction_id\)/.test(q)),
+    'the update that pays the order',
+  );
+  assert.ok(
+    queries.some((q) => /template_id, provider_request_id from orders where reference = \$1 for update/.test(q)),
+    'the order read under its lock',
+  );
 });

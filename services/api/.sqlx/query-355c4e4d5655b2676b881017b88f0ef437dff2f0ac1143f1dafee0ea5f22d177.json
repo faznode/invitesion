@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select id, status, rail, amount, currency, invitation_id, template_id from orders where reference = $1 for update",
+  "query": "select id, status, rail, amount, currency, invitation_id, template_id, provider_request_id from orders where reference = $1 for update",
   "describe": {
     "columns": [
       {
@@ -79,6 +79,17 @@
             "name": "template_id"
           }
         }
+      },
+      {
+        "ordinal": 7,
+        "name": "provider_request_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "provider_request_id"
+          }
+        }
       }
     ],
     "parameters": {
@@ -93,8 +104,9 @@
       false,
       false,
       true,
+      true,
       true
     ]
   },
-  "hash": "1a752005931af65d41f7978d7d74e646a01a5dd2bf5204573d44f07b641c2ae7"
+  "hash": "355c4e4d5655b2676b881017b88f0ef437dff2f0ac1143f1dafee0ea5f22d177"
 }

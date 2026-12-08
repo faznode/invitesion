@@ -17,6 +17,7 @@ import {
   decideSettlement,
   orderMoney,
   paymentSettledDedupeKey,
+  settledTransactionId,
   type Activation,
   type PaymentSettledPayload,
 } from './settlement-decision';
@@ -330,12 +331,17 @@ export async function applySettlement(event: SettlementEvent): Promise<SettleOut
         break;
     }
 
+    // Phase D, step M4: the provider's transaction has a column of its own. The shared rule answers null when the event
+    // names no id, or hands back the id the order already stores as its request (a confirmation by hand does); the
+    // column then stays as it is. The engine's writer stores the same (`pay` in services/api/src/payment/http.rs).
+    const transactionId = settledTransactionId(event.providerPaymentId, order.providerRequestId);
     const moved = await tx
       .update(orders)
       .set({
         status: 'PAID',
         paidAt,
         providerPaymentId: event.providerPaymentId ?? order.providerPaymentId,
+        providerTransactionId: transactionId ?? order.providerTransactionId,
       })
       .where(and(eq(orders.id, order.id), eq(orders.status, 'PENDING')))
       .returning({ id: orders.id });

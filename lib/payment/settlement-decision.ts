@@ -121,8 +121,9 @@ export function decideSettlement(input: SettlementInput): SettlementDecision {
  * transaction). It is not one when the event hands back the id the order already stores as its request: a confirmation
  * by hand passes the order's own stored id, and a card event names the session the order opened. An empty id is no id.
  * Shared with the Rust writer (`settled_transaction_id`, `services/api/src/payment/decision.rs`) through the
- * `transactionId` cases of `contracts/vectors/payment-settlement.json`. Neither settlement writer calls it yet: both
- * start storing the column in one step, or neither does (`tests/m4-settlement-transaction-id.test.ts`).
+ * `transactionId` cases of `contracts/vectors/payment-settlement.json`. Both settlement writers call it in the
+ * statement that pays the order: `applySettlement` in `service.ts` and `pay` in the engine's `http.rs`
+ * (`tests/m4-settlement-transaction-id.test.ts`).
  */
 export function settledTransactionId(
   eventProviderPaymentId: string | null | undefined,
