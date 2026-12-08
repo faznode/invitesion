@@ -1,0 +1,1 @@
+{"code": "RSV", "name": "RSVPify", "observed_at_utc": "2026-12-04T20:19:25+00:00", "method": "profile-reads.py (Android UA, plain GET, manual redirects)", "pages": [{"url": "https://rsvpify.com/robots.txt", "at_utc": "2026-12-04T20:19:28+00:00", "status": 200, "content_type": "text/plain"}], "robots": {"https://rsvpify.com": "rules (robots.txt 200, 135 lines)"}}
