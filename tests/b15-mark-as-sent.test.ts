@@ -3,7 +3,7 @@
 // 1. Manual "Mark as sent" stays on the per-invitation roster: one form per guest posts the operation `sent` to
 //    `updateGuestOperation`, which hands it to the roster writer, which stamps `sentAt`.
 // 2. The `Sent` counter stays on a page a host reaches. When this pin was written only the all-guests page showed it;
-//    the change that turned that page into a chooser added the `Terkirim` tile to the roster, which is the branch the
+//    the change that turned that page into a chooser added the `Sent` tile to the roster, which is the branch the
 //    second test takes now (`tests/b15-guests-chooser.test.ts` holds the chooser and the six tiles).
 // A pin of behaviour that exists, so it was green on its first run by design; the last test shows that each pin bites.
 // Fictional data only.
@@ -20,7 +20,7 @@ const allGuests = source('app/(customer)/dashboard/guests/page.tsx');
 
 /** The roster's button: a form per guest that posts the operation `sent` to `updateGuestOperation`. */
 const hasMarkAsSent = (page: string) =>
-  /<Op id=\{id\} guest=\{g\.id\} value="sent" label=\{g\.sentAt\?'Kirim ulang':'Tandai dikirim'\}\/>/.test(page) &&
+  /<Op id=\{id\} guest=\{g\.id\} value="sent" label=\{g\.sentAt\?'Mark as sent again':'Mark as sent'\}\/>/.test(page) &&
   /function Op\([^)]*\)\{return <form action=\{updateGuestOperation\}>.*<input type="hidden" name="operation" value=\{value\}\/>/.test(page);
 /** A count of the guests whose invitation was marked as sent. */
 const hasSentCounter = (page: string) => /\.filter\(\(?x\)?\s*=>\s*x\.sentAt\)\.length/.test(page);
@@ -48,7 +48,7 @@ test('the Sent counter is on a page a host reaches: the all-guests page until it
     assert.match(allGuests, /<Metric label=\{en \? 'Sent' : 'Terkirim'\} value=\{rows\.filter\(\(x\) => x\.sentAt\)\.length\}\/>/);
     assert.match(allGuests, /<form action=\{markGuestSent\}>/);
   } else {
-    assert.match(roster, /\['Terkirim',rows\.filter\(x=>x\.sentAt\)\.length\]/, 'the roster carries the counter the chooser no longer shows');
+    assert.match(roster, /\['Sent',rows\.filter\(x=>x\.sentAt\)\.length\]/, 'the roster carries the counter the chooser no longer shows');
   }
 });
 
@@ -56,7 +56,7 @@ test('each pin bites: a roster without the operation, a page without the counter
   assert.equal(hasMarkAsSent(roster.replace('value="sent"', 'value="seen"')), false);
   assert.equal(hasMarkAsSent(roster.replace('<form action={updateGuestOperation}>', '<form>')), false);
   assert.equal(hasMarkAsSent(''), false);
-  assert.equal(hasSentCounter("const metrics=[['Total tamu',rows.length],['Check-in',rows.filter(x=>x.checkedInAt).length]];"), false);
-  assert.equal(hasSentCounter("const metrics=[['Terkirim',rows.filter(x=>x.sentAt).length]];"), true, 'the shape the roster will carry');
+  assert.equal(hasSentCounter("const metrics=[['Total guests',rows.length],['Check-in',rows.filter(x=>x.checkedInAt).length]];"), false);
+  assert.equal(hasSentCounter("const metrics=[['Sent',rows.filter(x=>x.sentAt).length]];"), true, 'the shape the roster will carry');
   assert.equal(hasSentCounter('rows.filter((x) => x.sentAt).length'), true, 'the shape the all-guests page carries');
 });

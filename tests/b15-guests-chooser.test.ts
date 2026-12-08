@@ -6,7 +6,7 @@
 //    columns its counts need (no name, no phone). The retired list's action file is gone since the step's clean-up
 //    (nineteenth session): the three database checks that drove its two actions drive the roster's actions instead
 //    (`scripts/verify-roster-api.ts`, `scripts/verify-team-access-api.ts`, `scripts/verify-workspaces.ts`).
-// 3. The roster carries what the retired list showed and it did not: the `Terkirim` tile.
+// 3. The roster carries what the retired list showed and it did not: the `Sent` tile.
 // The pin of manual Mark as sent is `tests/b15-mark-as-sent.test.ts`. Fictional data only.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -77,11 +77,11 @@ test('the chooser decides with the rule, links with it, and neither writes nor l
   assert.match(page, /\.where\(and\(eq\(invitations\.userId, user\.id\), isNull\(invitations\.deletedAt\)\)\)/);
 });
 
-test('the roster shows six tiles, Terkirim among them', () => {
+test('the roster shows six tiles, Sent among them', () => {
   const roster = source(ROSTER);
   assert.match(
     roster,
-    /const metrics=\[\['Total tamu',rows\.length\],\['Hadir',rsvp\.CONFIRMED\],\['Mungkin',rsvp\.MAYBE\],\['Terkirim',rows\.filter\(x=>x\.sentAt\)\.length\],\['Check-in',rows\.filter\(x=>x\.checkedInAt\)\.length\],\['Undangan dibuka',rows\.reduce\(\(n,x\)=>n\+x\.openedCount,0\)\]\];/,
+    /const metrics=\[\['Total guests',rows\.length\],\['Confirmed',rsvp\.CONFIRMED\],\['Maybe',rsvp\.MAYBE\],\['Sent',rows\.filter\(x=>x\.sentAt\)\.length\],\['Checked in',rows\.filter\(x=>x\.checkedInAt\)\.length\],\['Invitation opens',rows\.reduce\(\(n,x\)=>n\+x\.openedCount,0\)\]\];/,
   );
   assert.match(roster, /<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">\{metrics\.map\(/, 'six tiles: two, three, then six in a row');
 });

@@ -6,16 +6,13 @@ export type RsvpFilter = (typeof RSVP_FILTERS)[number];
 
 /**
  * B.16 (D-098): whether the invitation was marked as sent to a guest. That is the stamp `guests.sent_at` and nothing
- * else: `unsent` is "Belum dikirim" (no stamp), `sent` is "Sudah dikirim". A copied link, an opened page or an answer is
+ * else: `unsent` is "Not sent yet" (no stamp), `sent` is "Sent". A copied link, an opened page or an answer is
  * neither; only manual Mark as sent writes the stamp.
  */
 export const SENT_FILTERS = ['unsent', 'sent'] as const;
 export type SentFilter = (typeof SENT_FILTERS)[number];
 
-const SENT_LABEL: Record<SentFilter, { id: string; en: string }> = {
-  unsent: { id: 'Belum dikirim', en: 'Not sent yet' },
-  sent: { id: 'Sudah dikirim', en: 'Sent' },
-};
+const SENT_LABEL: Record<SentFilter, string> = { unsent: 'Not sent yet', sent: 'Sent' };
 
 const RSVP_TONE: Record<string, string> = {
   CONFIRMED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
@@ -88,7 +85,6 @@ export function GuestFilters({
   active,
   q,
   shown,
-  en,
   sent = null,
   sentCounts: sending,
 }: {
@@ -99,20 +95,19 @@ export function GuestFilters({
   active: RsvpFilter | null;
   q: string;
   shown: number;
-  en: boolean;
   sent?: SentFilter | null;
   sentCounts?: Record<SentFilter, number>;
 }) {
   const href = (rsvp: RsvpFilter | null) => guestFilterHref(basePath, baseParams, { rsvp, sent, q });
   const chips = [
-    { value: null, label: en ? 'All' : 'Semua', n: total },
-    ...RSVP_FILTERS.map((value) => ({ value, label: rsvpStatusLabel(value, en ? 'en' : 'id'), n: counts[value] })),
+    { value: null, label: 'All', n: total },
+    ...RSVP_FILTERS.map((value) => ({ value, label: rsvpStatusLabel(value, 'en'), n: counts[value] })),
   ];
   // There are two sending states and no "all" chip: choosing the chip in force again takes the filter off.
   const sendingChips = sending
     ? SENT_FILTERS.map((value) => ({
         value,
-        label: SENT_LABEL[value][en ? 'en' : 'id'],
+        label: SENT_LABEL[value],
         n: sending[value],
         isActive: value === sent,
         href: guestFilterHref(basePath, baseParams, { rsvp: active, sent: value === sent ? null : value, q }),
@@ -128,7 +123,7 @@ export function GuestFilters({
         {active && <input type="hidden" name="rsvp" value={active} />}
         {sent && <input type="hidden" name="sent" value={sent} />}
         <label htmlFor="guest-q" className="sr-only">
-          {en ? 'Search guests' : 'Cari tamu'}
+          Search guests
         </label>
         <input
           id="guest-q"
@@ -136,14 +131,14 @@ export function GuestFilters({
           type="search"
           defaultValue={q}
           maxLength={64}
-          placeholder={en ? 'Name, number, or category…' : 'Nama, nomor, atau kategori…'}
+          placeholder="Name, number, or category…"
           className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
         />
         <button type="submit" className="h-10 shrink-0 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-          {en ? 'Search' : 'Cari'}
+          Search
         </button>
       </form>
-      <nav aria-label={en ? 'Filter by answer' : 'Filter jawaban RSVP'} className="flex flex-wrap gap-2">
+      <nav aria-label="Filter by answer" className="flex flex-wrap gap-2">
         {chips.map((chip) => {
           const isActive = chip.value === active;
           return (
@@ -162,7 +157,7 @@ export function GuestFilters({
         })}
       </nav>
       {sendingChips.length > 0 && (
-        <nav aria-label={en ? 'Filter by sending' : 'Filter pengiriman'} className="flex flex-wrap gap-2">
+        <nav aria-label="Filter by sending" className="flex flex-wrap gap-2">
           {sendingChips.map((chip) => (
             <Link
               key={chip.value}
@@ -179,7 +174,7 @@ export function GuestFilters({
         </nav>
       )}
       {(active || sent || q) && (
-        <p className="text-xs text-slate-500">{en ? `Showing ${shown} of ${total} guests` : `Menampilkan ${shown} dari ${total} tamu`}</p>
+        <p className="text-xs text-slate-500">{`Showing ${shown} of ${total} guests`}</p>
       )}
     </div>
   );

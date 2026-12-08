@@ -242,7 +242,7 @@ function FollowUpList({ kind, items, invitationId, zone }: { kind: FollowUpKind;
                     : `Terakhir dibuka ${item.openedAt ? moment(item.openedAt, zone) : '—'} · ${item.openedCount}× dibuka`}
                 </p>
               </div>
-              <GuestWhatsAppAction action={item.whatsApp} en={false} className="inline-flex min-h-10 w-fit items-center gap-1 rounded-lg border border-emerald-200 px-3 text-xs font-bold text-emerald-700">
+              <GuestWhatsAppAction action={item.whatsApp} className="inline-flex min-h-10 w-fit items-center gap-1 rounded-lg border border-emerald-200 px-3 text-xs font-bold text-emerald-700">
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 Ingatkan
               </GuestWhatsAppAction>

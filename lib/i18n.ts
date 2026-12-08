@@ -21,9 +21,19 @@ export function localeFromAcceptLanguage(value?: string | null): Locale | null {
   return firstLanguage === 'en' || firstLanguage.startsWith('en-') ? 'en' : 'id';
 }
 
-/** Auto policy: trusted geo -> browser preference -> Indonesian default. */
-export function resolveLocale(country?: string | null, acceptLanguage?: string | null): Locale {
-  return localeFromCountry(country) ?? localeFromAcceptLanguage(acceptLanguage) ?? 'id';
+/**
+ * The source language (ADR-O25, the owner's rule of 2026-12-08). Every text is written in English, and the owner's
+ * translation system produces the other languages from it.
+ */
+export const SOURCE_LOCALE: Locale = 'en';
+
+/**
+ * Auto policy: the source language for every visitor, until the translation system ships. A visitor's own choice in the
+ * language switcher still wins (proxy.ts). The two readers above are kept for that system, which will choose by place
+ * and browser again.
+ */
+export function resolveLocale(): Locale {
+  return SOURCE_LOCALE;
 }
 
 export function invitationStatusLabel(status: string, locale: Locale) {

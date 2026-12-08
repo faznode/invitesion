@@ -46,6 +46,19 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**IN FLIGHT: the nineteenth session's second turn, started 2026-12-08 09:23 UTC.** Two things. (a) A new owner rule arrived with this turn's message and is applied from now on: **English is the source language of the repository (ADR-O25 in `decisions.md`).** No Indonesian in file names, identifiers, comments, documents or any text a screen shows; the owner's translation system produces Indonesian later, from the English source. (b) Step B.16 continues under that rule: part 2 (the tone presets, English only now: Formal, Warm, Brief) and part 3 (the copy fallback); part 4 (the link preview) after them. The turn's checklist; every unticked line is left to do:
+1. [ ] The check that holds the rule: `scripts/check-english-only.mjs`, its recorded remainder `scripts/english-only-baseline.json` and `tests/english-only.test.ts`.
+2. [ ] B.16 part 2, the test first (`tests/b16-tone-presets.test.ts`): the three presets in `lib/invitation/whatsapp.ts`, then the template editor with its live preview on the roster (`components/dashboard/whatsapp-template-editor.tsx`).
+3. [ ] B.16 part 3: `components/dashboard/guest-copy-message.tsx`, shown for a guest without a number.
+4. [ ] The roster's own files in English: the roster page, `components/dashboard/guest-filters.tsx`, `components/dashboard/guest-whatsapp-action.tsx`, `lib/invitation/roster-notices.ts`.
+5. [ ] The automatic language choice is English (`lib/i18n.ts`, `lib/locale-server.ts`, `proxy.ts`).
+6. [ ] `pnpm typecheck`, `pnpm test` whole, the three jobs on one export, the roster driven in a browser.
+7. [ ] Records: this page, `decisions.md` (ADR-O25), `verification-register.md` §2, `phases.md` (B.16's row), the worklog.
+
+**If this turn ends before line 7:** the files named above that exist are on disk as they were left; run `pnpm typecheck && pnpm test` first and read the unticked lines as the work.
+
+**As the first turn left this section (09:19 UTC):**
+
 **B.15's one clean-up is DONE on tree `13e5026` (commits `28ddc8c` and `093921a`; 2026-12-08, 08:59 to 09:14 UTC, nineteenth session, first turn). Nothing of it is left. The retired guest list's action file `app/(customer)/dashboard/guests/actions.ts` is absent from the tree from this task on; the three database checks that drove its `addGuest` and `markGuestSent` drive the per-invitation actions instead.**
 
 **This turn's record.** The turn started 08:55 UTC on a machine booted 08:55 UTC. The workspace was a stock scaffold with no repository (handoff §8, case 3); `develop` was restored from the remote at `cd76cc9`, the owner's merge of the eighteenth session, whose tree `3d4f41a` is the tree that session ended at (its commit `c4fa33c`), so nothing was restored from a bundle. The brief and the eighteenth session's three transcripts were read in full; the state they describe is the state of this page. The restore stops the preview's server; job `rust`'s cold first half was started on an export of the merged tree at 08:57 UTC, so the engine is compiled when the clean-up's own run needs it.

@@ -88,9 +88,8 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     uiTerms: [
       { text: 'Tamu & RSVP', source: 'lib/i18n.ts' },
       { text: 'Guests & RSVP', source: 'lib/i18n.ts' },
-      { text: 'Tambah tamu', source: `${DASHBOARD}/invitations/[id]/guests/page.tsx` },
-      { text: 'Simpan tamu', source: `${DASHBOARD}/invitations/[id]/guests/page.tsx` },
-      { text: 'Nomor WhatsApp tidak valid', source: 'components/dashboard/guest-whatsapp-action.tsx' },
+      { text: 'Add a guest', source: `${DASHBOARD}/invitations/[id]/guests/page.tsx` },
+      { text: 'Save guest', source: `${DASHBOARD}/invitations/[id]/guests/page.tsx` },
       { text: 'Invalid WhatsApp number', source: 'components/dashboard/guest-whatsapp-action.tsx' },
     ],
     copy: {
@@ -99,9 +98,9 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         summary: 'Setiap tamu mendapat tautan personal yang menyapa namanya. Anda mengirimnya sendiri lewat WhatsApp.',
         steps: [
           'Buka “Tamu & RSVP” di menu dasbor, atau halaman tamu pada undangan Anda.',
-          'Di bagian “Tambah tamu”, isi nama tamu dan nomor WhatsApp-nya bila ada, lalu tekan “Simpan tamu”.',
+          'Di bagian “Add a guest”, isi nama tamu dan nomor WhatsApp-nya bila ada, lalu tekan “Save guest”.',
           'Tekan tombol WhatsApp di baris tamu. WhatsApp Anda terbuka dengan pesan yang sudah berisi tautan personal tamu itu; periksa lalu kirim.',
-          'Bila muncul “Nomor WhatsApp tidak valid”, perbaiki nomornya di daftar tamu lalu coba lagi.',
+          'Bila muncul “Invalid WhatsApp number”, perbaiki nomornya di daftar tamu lalu coba lagi.',
         ],
         notes: ['Tamu tidak perlu akun: tautan personal cukup untuk membuka undangan dan menjawab RSVP.'],
       },
@@ -110,7 +109,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         summary: 'Every guest gets a personal link that greets them by name. You send it yourself through WhatsApp.',
         steps: [
           'Open “Guests & RSVP” in the dashboard menu, or the guests page of your invitation.',
-          'In “Tambah tamu” (add a guest), enter the guest’s name and WhatsApp number if you have it, then press “Simpan tamu” (save guest).',
+          'In “Add a guest”, enter the guest’s name and WhatsApp number if you have it, then press “Save guest”.',
           'Press the WhatsApp button on the guest’s row. Your WhatsApp opens with a message that already holds that guest’s personal link; check it and send it.',
           'If you see “Invalid WhatsApp number”, correct the number in the guest list and try again.',
         ],

@@ -127,16 +127,14 @@ async function handleRequest(getAuth: SessionReader, request: NextRequest) {
   // Language resolution, in order of trust:
   // 1. An explicit visitor choice from the site's language switcher
   //    (`locale-pref`, set client-side) always wins — a person outranks a guess.
-  // 2. Geo country from the trusted CDN header.
-  // 3. Browser Accept-Language.
-  // 4. Indonesian default.
+  // 2. The source language, English, for everyone else (ADR-O25): the owner's translation system will choose by
+  //    place and browser again when it ships.
   // The auto-managed `locale` cookie remains a mirror of the resolved value for
   // server components rendered outside middleware; it is never read as intent.
-  const country = request.headers.get('x-vercel-ip-country') ?? request.headers.get('cf-ipcountry');
   const pref = request.cookies.get('locale-pref')?.value;
   const locale = pref === 'en' || pref === 'id'
     ? pref
-    : resolveLocale(country, request.headers.get('accept-language'));
+    : resolveLocale();
   // Brand-neutral header names on purpose. These once carried the old product
   // name, which meant a rebrand reached into the wire protocol between
   // middleware and server components for no reason. Named after what they carry.

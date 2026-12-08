@@ -263,7 +263,7 @@ test('B-034: hostile names stay text, an impossible number shows the hint, a mis
   const items = followUpItems(rows, { origin: ORIGIN, slug: 'budi-sari' });
   const html = renderToStaticMarkup(createElement(HostInsights, props({ lists: { unopened: items, unanswered: [] } })));
   assert.ok(!html.includes('<img src=x') && html.includes('&lt;img src=x onerror=alert(1)&gt;'));
-  assert.ok(html.includes('Nomor WhatsApp tidak valid'));
+  assert.ok(html.includes('Invalid WhatsApp number'));
   assert.ok(html.includes('Tanpa nomor WhatsApp'));
   assert.match(html, /dir="auto">ليلى</);
   assert.ok(html.includes('Tidak ada tamu yang membuka undangan tanpa menjawab.'));

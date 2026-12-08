@@ -85,8 +85,8 @@ test('B-027: the action checks the flag before any write; the dashboard counts a
     assert.ok(flag > 0 && decision.indexOf(use) > flag, `${use}: passes the flag`);
   }
   const page = source('app/(customer)/dashboard/invitations/[id]/guests/page.tsx');
-  assert.match(page, /\['Mungkin',rsvp\.MAYBE\]/);
-  assert.match(page, /value="MAYBE" label="Mungkin"/);
+  assert.match(page, /\['Maybe',rsvp\.MAYBE\]/);
+  assert.match(page, /value="MAYBE" label="Maybe"/);
   // D-037: the dashboard's statuses go through `decideHostRsvp` (R-03, shared with the Rust writer); "mungkin" is one of them.
   assert.match(source('app/(customer)/dashboard/invitations/[id]/guests/actions.ts'), /isHostRsvpStatus\(status\)/);
   assert.match(source('lib/invitation/rsvp-decision.ts'), /\['PENDING', 'CONFIRMED', 'DECLINED', 'MAYBE'\]/);

@@ -25,16 +25,16 @@ export function rosterNotice(outcome: { kind: string; reason?: string }): string
 }
 
 const MESSAGES: Record<string, string> = {
-  name: 'Nama wajib diisi, paling banyak 150 karakter.',
-  phone: 'Nomor WhatsApp tidak valid. Pakai nomor seluler, misalnya 0812-3456-7890 atau +62 812-3456-7890.',
-  seats: 'Jumlah tamu harus angka 1 sampai 50.',
-  category: 'Kategori paling banyak 50 karakter.',
-  full: 'Daftar tamu undangan ini sudah mencapai 3.000 tamu, batas untuk satu undangan.',
-  duplicate: 'Orang dengan nomor (atau nama) ini sudah ada di daftar tamu. Tolak permintaannya bila memang sama.',
+  name: 'A name is required, 150 characters at most.',
+  phone: 'This is not a valid WhatsApp number. Use a mobile number, for example 0812-3456-7890 or +62 812-3456-7890.',
+  seats: 'The number of guests must be between 1 and 50.',
+  category: 'A category is 50 characters at most.',
+  full: 'This guest list has reached 3,000 guests, the limit for one invitation.',
+  duplicate: 'Someone with this number (or name) is already on the guest list. Reject the request if it is the same person.',
   unconfirmed:
-    'Perubahan belum bisa dipastikan tersimpan karena gangguan sambungan. Periksa daftar tamu, lalu ulangi bila belum berubah.',
-  import: 'Impor ini sudah dibatalkan atau tidak ditemukan.',
-  invalid: 'Data tidak valid atau tamu tidak ditemukan.',
+    'The change could not be confirmed as saved because the connection was interrupted. Check the guest list, then try again if it has not changed.',
+  import: 'This import was already undone, or it was not found.',
+  invalid: 'The data is not valid, or the guest was not found.',
 };
 
 /** The message for an `error` query value; unknown values read as the generic one. */
