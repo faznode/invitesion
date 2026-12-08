@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 
 use invitesion_api::payment::decision::{
     Activation, Decision, EventInput, EventStatus, InvitationInput, OrderInput, Paid, decide_settlement,
+    settled_transaction_id,
 };
 use serde_json::{Value, json};
 use time::{Date, Month, PrimitiveDateTime, Time};
@@ -146,5 +147,20 @@ fn the_vectors_cover_every_outcome_and_activation() {
         cases.iter().filter_map(|case| case["expect"]["activation"]["kind"].as_str()).collect();
     for kind in ["activated", "no_invitation", "not_live", "already_published", "theme_mismatch"] {
         assert!(activations.contains(kind), "{kind}");
+    }
+}
+
+/// Step M4: the id a paid settlement stores in `orders.provider_transaction_id`, on the cases the TypeScript suite runs
+/// (`tests/m4-settlement-transaction-id.test.ts`). A JSON null is `None` on both sides.
+#[test]
+fn every_transaction_id_vector_matches() {
+    let vectors = vectors();
+    let cases = vectors["transactionId"]["cases"].as_array().unwrap();
+    assert!(cases.len() >= 8, "{} cases", cases.len());
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let stored =
+            settled_transaction_id(case["eventProviderPaymentId"].as_str(), case["orderProviderRequestId"].as_str());
+        assert_eq!(stored, case["expect"].as_str(), "{name}");
     }
 }

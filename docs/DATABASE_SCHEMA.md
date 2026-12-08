@@ -204,7 +204,7 @@ orders
   provider_request_id varchar(200) NULL     ← M1 (0032): the provider's record of what it was asked to collect (Mayar's payment request),
   provider_checkout_url text NULL           ←   and the address of the page where the customer pays it. `createOrder` stores both when
                                             ←   the charge is opened; a view of the checkout reads them and asks the provider nothing
-  provider_transaction_id varchar(200) NULL ← M1 (0032): the provider's record of the payment that settled the order. The column exists;
+  provider_transaction_id varchar(200) NULL ← M1 (0032): the provider's record of the payment that settled the order. The column exists, and since the same session's second turn so does its rule on both sides (`settledTransactionId` and `settled_transaction_id`, on the `transactionId` cases of `contracts/vectors/payment-settlement.json`);
                                             ←   both settlement writers fill it in a later step, at once. `provider_payment_id` is written as before
 
 coupons                        ← G-053 (0029, D-066): dibuat admin, SELALU belum aktif sampai diaktifkan di konsol

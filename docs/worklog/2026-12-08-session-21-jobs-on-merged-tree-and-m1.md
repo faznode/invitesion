@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-08 — Session 21: the two open jobs on the merged tree, and step M1
 > WHAT: Worksheet of the eighth engineer session. Restores `develop` in a fresh sandbox at the owner's merge of the twentieth session, reads the brief and that session's three transcripts in full, runs the two jobs that session left open (`app` and `rust`) so that steps B.8 and B.18 can close, and builds step M1: the order stores the provider's request and its hosted page in columns of their own (migration 0032).
-> STATUS: HANDED OFF after the first turn. Steps B.8 and B.18 are DONE (jobs `app` and `rust` PASS); step M1 is DONE on tree `731c5d5` (commit `29ee5fd`), with all three jobs passing in full on that tree. Nothing is in flight; the live state is `docs/build/progress.md` §2.
+> STATUS: HANDED OFF after the second turn (its section is at the end of this file): AR-57 is fixed in code and proven by its test, with the look in a browser left; the rule for the settled transaction's id exists on both sides on shared vectors, and neither settlement writer stores the column yet; the machine was replaced during the turn. As the first turn left it: HANDED OFF after the first turn. Steps B.8 and B.18 are DONE (jobs `app` and `rust` PASS); step M1 is DONE on tree `731c5d5` (commit `29ee5fd`), with all three jobs passing in full on that tree. Nothing is in flight; the live state is `docs/build/progress.md` §2.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/engineer-handoff-prompt.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/audit-register.md, docs/build/decisions.md, docs/systems/payment.md, docs/DATABASE_SCHEMA.md, AGENTS.md
 > GREP: worklog, session 21, B.8, B.18, M1, M2, migration 0032, provider_request_id, provider_checkout_url, provider_transaction_id, job app, job rust, job database, Mayar, hosted page, case 3
@@ -69,3 +69,50 @@ The owner's instruction: read the brief and the previous session's transcripts i
 2. When the owner's Mayar account answers: the setup in the handoff, then the sandbox steps M3 to M7.
 3. Buildable before that: AR-57 (the activation panel's wording on an acquirer that hosts its page), then the transaction's id through both settlement writers (shared vectors first), then M8's shared vectors.
 4. Then `edit/editor.tsx` together with B.16 part 4.
+
+---
+
+# Second turn (2026-12-08, started 15:46 UTC)
+
+## Goal
+The owner's instruction: continue, finish what is open, and leave the Mayar sandbox parked until the account is verified. So the turn took the first turn's buildable list in its order: AR-57, then the transaction's id through both settlement writers.
+
+## Start state, and the machine that was replaced
+- 15:46 UTC: `.git` was the platform's snapshot (handoff §8, case 2) on the first turn's machine; the working files were the first turn's end. `develop` fetched at `c53724f`; the first turn returned as one commit with tree `3c8dd8f`, the tree the first turn reported. Nothing lost.
+- **Between 15:51:40 and 15:52:00 UTC the machine was replaced (case 5).** One command failed with "Failed to create terminal"; the next ran on a machine one minute old. The working files were the turn's start again; `/vercel/share/work` was gone (PostgreSQL, the Rust toolchain, the session's index, the two commits `d3b5860` and `fa2d2b6`). What was written after the replacement stayed.
+- Recovery, about two minutes: every lost file written again from the turn's own transcript; `develop` fetched again (the platform's `origin` is its own bundle on the new machine, so the project's remote is `upstream` there); PostgreSQL installed again (28 s); the Rust toolchain installed again (18 s).
+
+## Progress log
+- [x] 15:47:45 UTC: the first turn returned as one commit; its tree equals the first turn's last tree.
+- [x] 15:48 UTC: the task written into `docs/build/progress.md` §2 before the first change of product code.
+- [x] 15:48:49 UTC: AR-57's test first, red (its module was absent). 15:49:34 UTC: 8 of 8. `pnpm typecheck` exit 0 at 15:50:02 UTC.
+- [x] 15:52:19 UTC: the transaction's id, its vectors and test first, red (the function was absent).
+- [x] 15:52:27 UTC: the replaced machine noticed (the work folder was missing). 15:53 to 15:54 UTC: everything written again.
+- [x] 15:54:18 UTC: 60 of 60 across the five test files the two changes touch. 15:54:56 UTC: `pnpm typecheck` exit 0.
+- [x] 15:54:52 UTC: `cargo fmt --check` exit 0; the engine's vector test started cold.
+- [x] 15:55:43 UTC: the running preview read as the fixture customer with one seeded waiting order: 200, and the panel in its closed state, which is right on the default settings.
+- [x] 15:56:01 UTC: `pnpm test` whole, 1185 of 1185. 15:56:23 UTC: one test added that renders the panel itself in each state, 9 of 9 in its file. 15:57:32 UTC: `pnpm typecheck` exit 0 on the last files.
+- The lines after this one are in `docs/build/progress.md` §5: the second whole run and how the engine's test ended.
+
+## Decisions taken as the engineer (each is one place to change)
+- **The panel is told which pay panel the page shows, not the acquirer's name.** `qrisChargeShown` reads the page's own three values, in the page's order of precedence, so the two cannot drift apart silently: the test reads that order from the page.
+- **The retry keeps `paymentOpen` false** (there is nothing to pay on) and gets its own words, since "Nothing to do yet" beside a "Try again" button was the finding.
+- **The words name no acquirer.** "The payment page" is true of any acquirer that hosts its page.
+- **The transaction's id: an event that hands back the order's own request names no transaction.** A confirmation by hand passes the id the order stores; under a plain "store what the event names" rule that would put a request's id into the transaction's column. Ids are compared exactly, and an empty id is no id.
+- **Rule and vectors first, writers later, both in one commit.** The engine's writer needs its query metadata regenerated against a migrated database and the end-to-end job to prove it; on a machine replaced mid-turn, with the engine compiling cold, that did not fit, and one writer alone would break "both or neither". So no writer changed.
+- **The preview was not restarted with the Mayar acquirer selected.** After a replaced machine, with minutes left, a turn that ended early would have left the owner's preview on fictional Mayar settings. The look is left to do, named in the ledger.
+
+## Files changed in the second turn
+- New: `lib/payment/activation-wording.ts`, `tests/ar57-activation-wording.test.ts`, `tests/m4-settlement-transaction-id.test.ts`.
+- Changed: `app/(customer)/dashboard/invitations/[id]/checkout/checkout-progress.tsx`, the checkout page beside it, `lib/payment/settlement-decision.ts`, `contracts/vectors/payment-settlement.json`, `services/api/src/payment/decision.rs`, `services/api/tests/payment_vectors.rs`.
+- Documents: the ledger, `docs/build/verification-register.md`, `docs/build/audit-register.md` (AR-57), `docs/build/phases.md` (M3, M4), `docs/systems/payment.md`, the handoff, `docs/INDEX.md`, this worklog.
+
+## Blockers and notes
+- **Job `database` PASSED on this turn's files (27 s, 15 of 15, 15:58:56 UTC) and the engine's vector test passed cold (3 of 3, 15:58:13 UTC). Jobs `app` and `rust` did not run as jobs.** Run job `app` first next turn, then job `rust` in both halves.
+- **A memory write was tried once more, at 15:58 UTC, and failed with the same platform error.** Nothing depends on it.
+- **One waiting order was seeded into the preview's fixture database** (fictional; it goes when the preview's server restarts).
+- **Nothing was sent to Mayar. No bundle was made.** The commits are local; the working files carry the work.
+
+## Next action (for the next session)
+1. `docs/build/progress.md` §2, "Left to do", is the order: job `app` on the tree first; the look at AR-57's two hosted-page states; both settlement writers storing the transaction's id in one commit (the six edits are listed there); M8's shared vectors; `edit/editor.tsx` with B.16 part 4.
+2. The Mayar sandbox steps stay parked until the owner says the account is verified.

@@ -22,6 +22,7 @@ import { getProvider, railStatus } from '@/lib/payment/registry';
 import { orderCouponLines } from '@/lib/payment/service';
 import { isRailOpen, railForCurrency, type OrderStatus, type PaymentRail } from '@/lib/payment/types';
 import { startCheckout } from './actions';
+import { qrisChargeShown } from '@/lib/payment/activation-wording';
 import { CheckoutProgress } from './checkout-progress';
 import { couponNotice } from './coupon-notice';
 import { OrderSummary } from './order-summary';
@@ -198,6 +199,10 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
     }
   }
 
+  // Which of the three pay panels below this page shows for a waiting QRIS charge, so the activation panel beside it
+  // describes that one (AR-57): a code here, the acquirer's page, or the retry.
+  const qrisCharge = qrisChargeShown({ qrSvg, payUrl, payRetry });
+
   const pending = order?.status === 'PENDING' && invitation.status !== 'PUBLISHED';
 
   return (
@@ -281,6 +286,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
               receiptLabel={receiptNumber !== null ? formatReceiptNumber(receiptNumber) : null}
               amountLabel={quote ?? amount}
               paymentOpen={railOpen && (!(order?.status === 'PENDING' && order.rail === 'qris') || qrSvg !== null || payUrl !== null)}
+              qrisCharge={qrisCharge}
             />
           </aside>
 

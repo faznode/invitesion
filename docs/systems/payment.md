@@ -435,6 +435,21 @@ Kupon G-053 dan kredit G-052 di bagian masing-masing.
 - Auto-create akun dari pembayaran (untuk pembeli yang belum punya akun). Saat ini order selalu
   dimiliki user yang sudah login.
 
+## The activation panel's words on a waiting charge (AR-57, 2026-12-08)
+The checkout page shows one of three pay panels for a waiting QRIS order, and the activation panel beside it describes that one. The page classifies what it shows with `qrisChargeShown({ qrSvg, payUrl, payRetry })` and hands the answer to the panel as `qrisCharge`; the words are in `lib/payment/activation-wording.ts` and nowhere else.
+
+| What the page shows | `qrisCharge` | `paymentOpen` | The waiting step | "Next" |
+|---|---|---|---|---|
+| A QRIS code rendered here (the manual driver) | `code` | true | "Scan the QR · pay by …" | "Scan the QR with any banking or e-wallet app." |
+| A button to the acquirer's hosted page (Mayar) | `page` | true | "Payment page · pay by …" | "Open the payment page and scan its QRIS code with any banking or e-wallet app." |
+| "Try again": the acquirer's page is not known yet | `retry` | false | "Payment page is being prepared" | "The payment page is still being prepared. Nothing was charged. Press “Try again” in a minute." |
+| Nothing: the rail cannot take money yet | null | false | "Payment isn’t open yet" | "Nothing to do yet. Your order is saved and nothing was charged." |
+
+The card rail keeps "Finish on Stripe" and "Finish paying on Stripe.". A new pay panel on the page needs a new value here first: `tests/ar57-activation-wording.test.ts` pins the words, the page's order of precedence and the rendered panel.
+
+## The provider's transaction on a paid order (step M4, first half, 2026-12-08)
+`orders.provider_transaction_id` (migration 0032) is **not written yet**. Its rule exists on both sides, as one pure function per settlement writer on shared cases: `settledTransactionId` (`lib/payment/settlement-decision.ts`) and `settled_transaction_id` (`services/api/src/payment/decision.rs`), with the cases in `contracts/vectors/payment-settlement.json`, section `transactionId`. A paid settlement stores the id its event names, unless that id is empty or is the id the order already stores as its request (`orders.provider_request_id`): a confirmation by hand hands back the order's own id, and a card event names the session the order opened, and neither is a transaction. In those cases the column is left as it is. Both writers start storing the column in one commit, or neither does; the exact edits are in `docs/build/progress.md` §2, "Left to do".
+
 ## Currency by country and the launch switch (step B.8, ADR-O26, 2026-12-08)
 This section is newer than the text above and wins where they differ.
 - **The currency follows the country of the visitor's IP address**, not the language: Indonesia is quoted and charged in IDR, every other country in USD. `currencyForCountry` in `lib/pricing.ts` is the rule; `lib/geo/country.ts` reads the country from the header the hosting edge sets (`x-vercel-ip-country` on Vercel, or the header named in `GEO_COUNTRY_HEADER`); `getVisitorCurrency` in `lib/pricing-server.ts` is what every page and the checkout action call. A visitor whose country is not known is quoted in IDR.

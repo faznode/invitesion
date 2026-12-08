@@ -115,6 +115,23 @@ export function decideSettlement(input: SettlementInput): SettlementDecision {
 }
 
 /** The entitlement outbox row a paid settlement writes in its own transaction (`jobs`, one per order). */
+/**
+ * Phase D, step M4: the id a paid settlement stores in `orders.provider_transaction_id`, or null to leave the column as
+ * it is. The event's id is the provider's transaction when the provider settles the order (Mayar's webhook names its
+ * transaction). It is not one when the event hands back the id the order already stores as its request: a confirmation
+ * by hand passes the order's own stored id, and a card event names the session the order opened. An empty id is no id.
+ * Shared with the Rust writer (`settled_transaction_id`, `services/api/src/payment/decision.rs`) through the
+ * `transactionId` cases of `contracts/vectors/payment-settlement.json`. Neither settlement writer calls it yet: both
+ * start storing the column in one step, or neither does (`tests/m4-settlement-transaction-id.test.ts`).
+ */
+export function settledTransactionId(
+  eventProviderPaymentId: string | null | undefined,
+  orderProviderRequestId: string | null | undefined,
+): string | null {
+  if (!eventProviderPaymentId) return null;
+  return eventProviderPaymentId === orderProviderRequestId ? null : eventProviderPaymentId;
+}
+
 export const PAYMENT_SETTLED_JOB = 'payment_settled';
 export const PAYMENT_SETTLED_MAX_ATTEMPTS = 20;
 
