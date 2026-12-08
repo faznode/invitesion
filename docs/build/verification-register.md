@@ -439,6 +439,41 @@ The step is taken in three parts (`progress.md` §2). Part 1: no save the Manage
 | After the jobs | the preview's own server, started again with its default flags, answers 200 on `/`, `/templates`, `/pricing`, `/robots.txt`, `/sitemap.xml` and `/preview-access` | the turn's output, 06:43 UTC |
 | `pnpm test` and the docs link check on the turn's last working files | recorded in `progress.md` §5 with the turn's last commit | — |
 
+### Eighteenth session, second turn: step B.15, part 2 of 3, on tree `fde2d9c` (commit `270d79d`)
+Part 2, the consolidation: the Manage Center's launch grid holds no card that opens nothing live, and what stays stands in four lifecycle groups under a header that names the invitation's state (CW-27; `navigation-map.md` N-1). Files: `lib/invitation/manage-panel.ts` (the rule: `manageLifecycle`, `manageGroups`, `MANAGE_PANEL_DEFAULTS`, `MANAGE_MODULE_ALIASES`), `app/(customer)/dashboard/invitations/[id]/manage/page.tsx`, `app/(customer)/dashboard/invitations/[id]/manage/manage-center.tsx`, `app/(customer)/dashboard/invitations/[id]/manage/module-config-panel.tsx`, `tests/b15-manage-center-groups.test.ts` (new). The turn began on the platform's snapshot of `.git` (handoff §8, case 2): `develop` was restored from the remote (`01a20b5`) and the first turn's bundle (`c57f27d`), and the working files hashed to its tree `2d728b1` before anything changed.
+
+| Check | Result | Evidence |
+|---|---|---|
+| `tests/b15-manage-center-groups.test.ts` before the code | 0 of 7: `manageLifecycle` and `manageGroups` did not exist, and the page passed neither the status nor the three flags | the turn's output, 07:15 UTC |
+| The same test after it | 7 of 7. It walks all 192 states of the grid (3 states of the invitation × 64 combinations of the six flags): every card opens a page whose `page.tsx` exists or a panel whose untouched save `detailConfigSchema` accepts; no state holds a retired card or the same card twice; no group is ever an empty heading. With part 1's test and the five older tests that read the changed files (`tests/b024-checkin-writer.test.ts`, `tests/b027-question-authoring.test.ts`, `tests/b027-questions-repair.test.ts`, `tests/b034-host-analytics.test.ts`, `tests/g045-host-logs.test.ts`): 71 of 71, with no older test edited | the turn's output, 07:16 UTC |
+| `pnpm typecheck` | exit 0 | the turn's output, 07:16 UTC |
+| In a browser on the preview, as the fixture host, with the default flags | Invitation 1 (`/sari-and-raka`): the pill `Live`; `Edit` and `Preview` in the header and no `Checkout`; Customize & Setup: Invitation Website, Registration & RSVP, Settings · Guests & Share: Guests, Wishes, Cards · Day-of & Operations: Planner, Check-in · Insights & History: Analytics & Export, History. Invitation 2 (`/raka-turns-seven`): the pill `Draft`; `Checkout` in the header and as the fourth card of the first group. Invitation 3 (`/mama-papa-30`): `Live`, no `Checkout`. One full-page capture read at 1297 px wide: four headed groups, nothing overlapping | the turn's output, 07:17 to 07:18 UTC |
+| Every target of invitation 1's header and grid, fetched as that host | 200 for each of the eleven: the profile, the editor, `/preview/1`, the two panels, `guests`, `wishes`, `cards`, `planner`, `insights`, `history` | the turn's output, 07:18 UTC |
+| Old addresses, invitation 2, served HTML | `checkout` 200. `?module=custom-questions` shows the Registration & RSVP panel (the alias); `?module=registration-rsvp` and `?module=settings` show their own panels; `?module=communications`, `seating`, `meals-dietary` and `tickets-donations` answer 200 with the overview and none of the four retired panels | the turn's output, 07:18 UTC |
+
+**What this proves and what it does not.** At fixture level the grid a host sees holds only cards that lead somewhere, and the header says which state the invitation is in. Seen rendered: the states `Live` and `Draft` and the cards the default flags give. **Not seen rendered:** the pill `Expired` (no fixture invitation is past its period) and the cards behind flags that are off in the preview (Kenangan, Team, the day-of logs, the scanner); the test holds each of them as data (the card exists, its page exists, and for Cards, History and Kenangan the page answers not found without the same flag), not as a screen. No panel save was sent in this turn: part 1 proved the saves and part 2 changed none. Not built: part 3. The rows for the jobs on tree `fde2d9c` follow, each written when its result was read.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Job `app` on an export of tree `fde2d9c`, with no server on port 3000 | PASS in 193 s, 7 of 7 steps; the unit suite 1082 of 1082 on the real clock and on the skewed one (1075 before, the part's 7); the production build free of warnings, 101 static pages | the turn's output, 07:19 to 07:22 UTC |
+| Job `database` on the same export | PASS in 20 s, 15 of 15 | the turn's output, 07:22 UTC |
+| Job `rust` on the same export, beside the preview's server and a run of the unit suite | PASS in 164 s with the engine already compiled, 22 of 22 steps, the engine's suite 153 of 153 | the turn's output, 07:22 to 07:25 UTC |
+| After job `app` | the preview's own server, started again with its default flags at 07:22 UTC, answers 200 on `/`, `/templates`, `/pricing`, `/robots.txt`, `/sitemap.xml` and `/preview-access` | the turn's output, 07:24 UTC |
+
+### Eighteenth session, second turn: step B.15, part 3, two items that change no screen: the pair of pure functions for the pickers, and the pin
+**Not a finished part.** Built: `lib/invitation/datetime-local.ts` (`toDateTimeLocal`, `fromDateTimeLocal`, `pickerZone`), which nothing imports yet, with `tests/b15-datetime-local.test.ts`; and `tests/b15-mark-as-sent.test.ts`, the table's last row. Not started: the two inputs in the editor and the `/dashboard/guests` chooser.
+
+| Check | Result | Evidence |
+|---|---|---|
+| The defect, against `detailConfigSchema` | `rsvp.deadline` as a `datetime-local` input holds it (`2027-06-12T10:00`) is refused (`invalid_string`); with an offset (`+07:00`, `Z`, `-04:00`, `+05:45`) it is accepted | a probe, the turn's output, 07:22 UTC; the test repeats it |
+| `tests/b15-datetime-local.test.ts` before the module | could not load: `lib/invitation/datetime-local` did not exist | the turn's output, 07:23 UTC |
+| The same test after it | 8 of 8: the wall-clock reading in the event's zone; the stored offset for the three Indonesian zones, for New York in both seasons, for Kathmandu and for UTC; a round trip over 6 zones and 6 times; the names WIB, WITA and WIT; the fallback to Asia/Jakarta; unreadable input; a time a clock change skips. Every value it stores is accepted by the schema, and for the Indonesian zones it is the offset the guest page reads as that zone | the turn's output, 07:24 UTC |
+| `pnpm typecheck` | exit 0 | the turn's output, 07:24 UTC |
+| `pnpm test` on the turn's last code (part 2, the pair and both new tests) | 1090 of 1090 in 67 s (1082 in job `app`, the pair's 8) | the turn's output, 07:25 UTC |
+| `tests/b15-mark-as-sent.test.ts`, added after that run: a pin of behaviour that exists, so green on its first run by design | 3 of 3. The roster's button posts the operation `sent` to `updateGuestOperation`, the action hands it to the roster writer, the writer stamps `sentAt`; a `Sent` counter is on the all-guests page or on the roster; and each pin answers false on a source without the operation or without the counter. `pnpm typecheck` exit 0 after it, and `pnpm test` on the turn's last code 1093 of 1093 (07:30 UTC). **Found: the per-invitation roster holds no `Sent` counter today** (0 matches in its page, 1 in the all-guests page) | the turn's output, 07:28 UTC |
+
+**What this proves and what it does not.** The conversion is right at unit level. Nothing a host sees changed: the editor still shows the two raw ISO inputs. Job `app` was not run again after this item: its last pass is tree `fde2d9c`, which holds neither the module nor its test. The whole unit suite on the turn's last code is the next row.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

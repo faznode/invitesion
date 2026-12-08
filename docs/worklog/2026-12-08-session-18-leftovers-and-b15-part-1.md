@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-08 — Session 18: the leftovers of session 17, and step B.15 part 1
 > WHAT: Worksheet of the fifth engineer session. Restores `develop` in a fresh sandbox at the owner's merge of session 17, reads the brief and session 17's three transcripts in full, closes that session's three leftovers (jobs `app` and `rust` on the merged tree; the first-run host on `/preview-access`), and takes step B.15 in three parts, building part 1: the strict-schema traps of the Manage Center and the editor, the shared version guard, the check-in opt-in.
-> STATUS: HANDED OFF after the first turn (the leftovers closed; B.15 part 1 DONE on tree `6cc8e7b`, jobs `app`, `database` and `rust` green on it; parts 2 and 3 not started). The live state is `docs/build/progress.md` §2.
+> STATUS: HANDED OFF after the second turn (B.15 part 2 DONE on tree `fde2d9c`, jobs `app`, `database` and `rust` green on it; of part 3 the pair of pure functions for the pickers and the Mark as sent pin are built, and no screen is changed yet; the second turn is the last section of this file). After the first turn: the leftovers closed; B.15 part 1 DONE on tree `6cc8e7b`, the three jobs green on it. The live state is `docs/build/progress.md` §2.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/engineer-handoff-prompt.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/audit-register.md, docs/build/navigation-map.md, docs/build/design-system.md, AGENTS.md
 > GREP: worklog, session 18, B.15, part 1, manage center, module-config-panel, AR-43, AR-45, AR-46, AR-47, CW-28, expectedVersion, check-in opt-in, streaming platform, preview-access, new-host, leftovers, case 3
@@ -80,5 +80,45 @@ The turn's last checks and its last commit are in `docs/build/progress.md` §5, 
 
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2: it says what of this turn is finished and what is left.
-2. B.15 part 2, then part 3, each from the list in §2 and the step's row in `docs/build/phases.md`.
+2. B.15 part 3 (part 2 is done: the second turn, below): the two inputs in the editor on the pair of functions that is built, then the `/dashboard/guests` chooser, which adds the `Sent` counter to the roster (the pin is built and fails otherwise); from the list in §2 and the step's row in `docs/build/phases.md`.
 3. Then B.16 → B.9. Never run job `app` while a server listens on port 3000; `scripts/ci/local.sh` refuses it.
+
+## Second turn (07:09 to 07:30 UTC): B.15 part 2, and the first item of part 3
+
+### Start state (recorded before any change)
+- Sandbox: the platform's snapshot of `.git` (handoff §8, **case 2**): branch `master`, one commit `be0f160` "Initial commit from v0", no remote; the project's files present. The machine booted 06:58 UTC and the turn started on it at 07:09 UTC. This time `/vercel/share/work` was still on the disk, with the toolchains and the first turn's bundle, and the dependencies were still installed.
+- `develop` restored without touching a file: `origin/develop` fetched at `01a20b5` (the owner had not merged since), the bundle fetched into `develop` at `c57f27d`; `HEAD` left on the platform's branch; the project's `.gitignore` put back from `develop`.
+- `git rev-parse develop 'develop^{tree}'`: `c57f27d2a43228930fcf0fdd416d74bf366021fb`, `2d728b17aa872743accd88131a050db68e4ce62a`. The working files, staged into the session's index, hash to the same tree: nothing of the first turn was missing.
+- PostgreSQL was not running and was started on its kept data folder. The preview's server was up and answered 200 on `/`, `/templates` and `/pricing`.
+
+### Progress log
+- [x] 07:12 UTC: part 2 written into `docs/build/progress.md` as in flight, before the first change.
+- [x] 07:15 UTC: the test first, red: `tests/b15-manage-center-groups.test.ts`, 0 of 7.
+- [x] 07:16 UTC: the code. The test 7 of 7; with part 1's test and the five older tests that read these files 71 of 71; `pnpm typecheck` exit 0.
+- [x] 07:17 to 07:18 UTC: in a browser as the fixture host: the pills `Live` and `Draft`, the four groups, Checkout for the draft only; every target of the live invitation 200; the old addresses.
+- [x] 07:18 UTC: commit `270d79d`, tree `fde2d9c`; the preview's server stopped; the tree exported.
+- [x] 07:19 to 07:25 UTC: jobs `app` (193 s, 7 of 7, 1082 of 1082 on both clocks, 101 static pages), `database` (20 s, 15 of 15) and `rust` (164 s, 22 of 22, the engine's suite 153 of 153) PASS on that export. The preview's server started again at 07:22 UTC and answers 200.
+- [x] 07:23 to 07:24 UTC: part 3's first item. `tests/b15-datetime-local.test.ts` red (its module did not exist), then `lib/invitation/datetime-local.ts`: 8 of 8; `pnpm typecheck` exit 0.
+- [x] 07:25 UTC: `pnpm test` on the turn's last code: 1090 of 1090.
+- [x] 07:27 UTC: records, the docs link check (0 unresolved), and commit `15b79af`, tree `7ca1a84`.
+- [x] 07:28 UTC: part 3's pin: `tests/b15-mark-as-sent.test.ts`, 3 of 3; `pnpm typecheck` exit 0. It found that the per-invitation roster has no `Sent` counter today; only the all-guests page shows one, so the chooser change adds it to the roster.
+- [x] 07:30 UTC: the pin's records and the turn's last commit.
+
+### Files changed
+- `lib/invitation/manage-panel.ts`: `manageLifecycle`, `manageGroups`, `MANAGE_PANEL_DEFAULTS`, `MANAGE_MODULE_ALIASES`.
+- `app/(customer)/dashboard/invitations/[id]/manage/page.tsx`: selects `status` and `expiresAt`; passes the state and three more flags.
+- `app/(customer)/dashboard/invitations/[id]/manage/manage-center.tsx`: renders the rule's groups; the state pill, Preview and Checkout in the header; four new cards; five cards gone.
+- `app/(customer)/dashboard/invitations/[id]/manage/module-config-panel.tsx`: four panel branches gone; one door to the registration panel.
+- `tests/b15-manage-center-groups.test.ts`: new, 7 tests.
+- `lib/invitation/datetime-local.ts`: new, imported by nothing yet. `tests/b15-datetime-local.test.ts`: new, 8 tests.
+- `tests/b15-mark-as-sent.test.ts`: new, 3 tests; a pin, it changes no product file.
+- Documents: the ledger, the verification register, the build order, the navigation map, the design system's build note, the handoff prompt, the index, this worklog.
+
+### Decisions taken as the engineer (each is one place to change)
+The list for part 2 is in `docs/build/progress.md` §2 ("The engineer's readings in it"). Beside it, for the pair: the zone field in Settings is free text, so `pickerZone` also reads WIB, WITA and WIT, and falls back to Asia/Jakarta for a name nobody knows.
+
+### Blockers and notes
+- Five older tests read the Manage Center's files, not the four the first turn listed: `tests/b034-host-analytics.test.ts` is the fifth. None was edited.
+- Not seen rendered: the pill `Expired` and the cards behind flags that are off in the preview. The test holds them as data.
+- The two inputs in the editor were left for the next turn on purpose: they need a save driven in a browser and job `app` on their tree, and the machine was 26 minutes old when the pair was done.
+- Memory writes: none made. The memory folder holds no file, and everything a next session needs is in the repository.

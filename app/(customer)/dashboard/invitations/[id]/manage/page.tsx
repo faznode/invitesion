@@ -7,6 +7,7 @@ import { invitations } from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
 import { loadContentState } from '@/lib/invitation/content';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
+import { manageLifecycle } from '@/lib/invitation/manage-panel';
 import { ManageCenter } from './manage-center';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function InvitationManagePage({
   if (!Number.isInteger(id) || id <= 0) notFound();
 
   const [row] = await db
-    .select({ id: invitations.id, slug: invitations.slug })
+    .select({ id: invitations.id, slug: invitations.slug, status: invitations.status, expiresAt: invitations.expiresAt })
     .from(invitations)
     .where(and(eq(invitations.id, id), eq(invitations.userId, user.id), isNull(invitations.deletedAt)))
     .limit(1);
@@ -40,5 +41,7 @@ export default async function InvitationManagePage({
   const { module } = await searchParams;
   // The guest page's lenient read (S18-Q4): one section that fails today's rules no longer empties the whole editor.
   const { config } = normalizeStoredConfig(invitation.config ?? {});
-  return <ManageCenter invitationId={row.id} slug={row.slug} module={module} config={config} version={invitation.version} guestPassOn={isFlagOn('GUEST_PASS')} teamOn={isFlagOn('TEAM_ACCESS')} hostLogsOn={isFlagOn('HOST_LOGS')} />;
+  // B.15, part 2: the header's state from the stored status and the active-period rule, read once per request; the
+  // three launch flags are the ones the Cards, History and Kenangan pages answer not found without.
+  return <ManageCenter invitationId={row.id} slug={row.slug} module={module} config={config} version={invitation.version} lifecycle={manageLifecycle(row, new Date())} guestPassOn={isFlagOn('GUEST_PASS')} teamOn={isFlagOn('TEAM_ACCESS')} hostLogsOn={isFlagOn('HOST_LOGS')} cardExportOn={isFlagOn('CARD_EXPORT')} versionHistoryOn={isFlagOn('VERSION_HISTORY')} postEventMemoryOn={isFlagOn('POST_EVENT_MEMORY')} />;
 }
