@@ -1,0 +1,9 @@
+# Step A.10 (AR-26): the toolchain job `rust` last passed on. `rust-version` in Cargo.toml is the oldest compiler the
+# crate accepts; this file names the one a fresh machine installs, so a build never depends on that day's stable.
+# rustup reads this file from the directory a command runs in. Job `rust` runs cargo from the repository root, so it
+# reads the channel here and names it through RUSTUP_TOOLCHAIN (scripts/ci/rust.sh).
+# To move to a newer release: change the channel, run the job, and commit both when it passes.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

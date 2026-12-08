@@ -1,0 +1,287 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the site header */
+/* critique: a plain paper bar, never a floating pill: the wordmark, four words and one action. The janur marker is the header's one moving part; it follows the pointer like a highlighter pen and rests under the page you are on. The occasions tray opens like a card pulled from an envelope. */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--paper);
+  /* Short enough that the bar's ink (which switches at once) and its ground never disagree for long. */
+  transition: transform 460ms var(--ease-out-soft), box-shadow 260ms ease, background-color 320ms ease;
+}
+/* At the top of a page whose first screen has its own ground (an occasion), the bar sits on that ground. */
+.header[data-scrolled='false'] { background-color: var(--top-ground, var(--paper)); }
+.header[data-scrolled='true'] { box-shadow: 0 18px 34px -30px color-mix(in oklab, var(--ink) 55%, transparent); }
+/*
+ * Over a dark hero field the bar inverts until the page scrolls: light ink, the mark included (its colour reads --ink),
+ * and the action as a light pill. Scoped to the bar, so the occasions tray below keeps its paper surface.
+ */
+[data-top='dark'] .header[data-scrolled='false'] .bar {
+  --ink: var(--top-ink);
+  --ink-2: var(--top-ink-2);
+  --paper: var(--top-ground);
+  --mist: color-mix(in oklab, var(--top-ink) 14%, transparent);
+  --mist-2: color-mix(in oklab, var(--top-ink) 24%, transparent);
+  color: var(--top-ink);
+}
+/* Light letters on the janur highlighter would not read; on the dark bar the marker becomes an underline. */
+[data-top='dark'] .header[data-scrolled='false'] .marker { height: 4px; bottom: 6px; }
+.header[data-hidden='true'] { transform: translateY(-100%); }
+
+.bar { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); min-height: 76px; }
+.brand { flex: none; }
+
+/* ── Desktop nav and its marker ─────────────────────────────────────── */
+.nav { position: relative; display: none; align-items: center; gap: 2px; }
+@media (min-width: 1024px) { .nav { display: flex; } }
+
+.navLink {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: 560 0.96875rem/1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.navLink[aria-current='page'] { font-weight: 700; }
+.navLink:focus-visible { outline: 3px solid var(--janur); outline-offset: 2px; }
+.navLink svg { width: 16px; height: 16px; transition: transform 320ms var(--ease-out-soft); }
+.navLink[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.marker {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  z-index: 0;
+  width: 100px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--janur);
+  opacity: var(--mo, 0);
+  transform: translateX(var(--mx, 0px)) scaleX(var(--ms, 0.4)) skewX(-10deg);
+  transform-origin: 0 50%;
+  transition: transform 480ms var(--ease-spring), opacity 220ms ease;
+  pointer-events: none;
+}
+
+/* ── Actions ────────────────────────────────────────────────────────── */
+.actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.signIn {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.96875rem;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.signIn:hover { background: var(--mist); }
+.signIn:focus-visible { outline: 3px solid var(--janur); outline-offset: 2px; }
+@media (min-width: 1024px) { .signIn { display: inline-flex; } }
+.menuBtn { display: inline-grid; }
+@media (min-width: 1024px) { .menuBtn { display: none; } }
+
+/* ── The occasions tray ─────────────────────────────────────────────── */
+.panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 6px);
+  padding-bottom: 24px;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 520ms;
+}
+.panel[data-open='true'] { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--ink) 10%, transparent), 0 32px 64px -28px color-mix(in oklab, var(--ink) 40%, transparent);
+  clip-path: inset(0 0 100% 0 round 30px);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: clip-path 520ms var(--ease-out-soft), opacity 220ms ease, transform 520ms var(--ease-out-soft);
+}
+.panel[data-open='true'] .sheet { clip-path: inset(-40px -40px -90px -40px round 30px); opacity: 1; transform: none; }
+
+/*
+ * The occasions as one calm list: photo, name, what it covers, how many designs. A row takes its occasion's own colours
+ * (lib/catalog/dna.ts) only on hover, focus or when it is the current page, so the tray reads as one piece until the
+ * visitor points somewhere. Built from the registry, so a new family needs no menu work.
+ */
+.list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 4px; list-style: none; }
+.item {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 200ms ease, transform 300ms var(--ease-out-soft);
+}
+.panel[data-open='true'] .item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 360ms ease calc(var(--i, 0) * 40ms + 80ms), transform 520ms var(--ease-out-soft) calc(var(--i, 0) * 40ms + 80ms);
+}
+.row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+.row:hover, .row:focus-visible, .row[aria-current='page'] { background: var(--col-ground); color: var(--col-ink); }
+.row:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rowThumb {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 16px -10px color-mix(in oklab, var(--ink) 55%, transparent);
+  transition: rotate 380ms var(--ease-spring), transform 380ms var(--ease-spring);
+}
+.row:hover .rowThumb, .row:focus-visible .rowThumb { rotate: -4deg; transform: scale(1.06); }
+.rowText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rowTitle { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
+.rowBlurb { overflow: hidden; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.rowCount { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row:hover :is(.rowBlurb, .rowCount),
+.row:focus-visible :is(.rowBlurb, .rowCount),
+.row[aria-current='page'] :is(.rowBlurb, .rowCount) { color: var(--col-ink-2); }
+.rowArrow { width: 18px; height: 18px; opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 260ms var(--ease-out-soft); }
+.row:hover .rowArrow, .row:focus-visible .rowArrow { opacity: 1; transform: none; }
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--mist);
+}
+.asideGroup { display: flex; flex-direction: column; gap: 10px; }
+.asideLabel { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; }
+.asideCta { align-self: flex-start; margin-top: auto; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.quick a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, transform 200ms var(--ease-out-soft);
+}
+.quick a:hover { background: var(--col-ground); color: var(--col-ink); }
+.quick a:active { transform: scale(0.96); }
+.quick a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.quickDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--col-ground);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--col-ink) 40%, transparent);
+}
+.styles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.styles a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 200ms var(--ease-out-soft);
+}
+.styles a:hover { background: var(--janur); }
+.styles a:active { transform: scale(0.96); }
+.styles a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ── Phone sheet ────────────────────────────────────────────────────── */
+.phone {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 12px var(--gutter) 24px;
+  background: var(--paper);
+  overflow-y: auto;
+  animation: phoneIn 380ms var(--ease-out-soft);
+}
+.phoneTop { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.phoneLabel { margin: 6px 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); }
+.phoneGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.phoneTile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 124px;
+  padding: 14px;
+  border-radius: 22px;
+  --ink: var(--col-ink);
+  --ink-2: var(--col-ink-2);
+  background: var(--col-ground, var(--mist));
+  color: var(--ink);
+  text-decoration: none;
+  animation: tileIn 560ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 80ms);
+}
+.phoneTile:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.phoneTile b { display: block; font-size: 1.0625rem; line-height: 1.15; letter-spacing: -0.02em; }
+.phoneTile small { display: block; margin-top: 3px; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.phoneLinks { display: flex; flex-direction: column; }
+.phoneLinks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 4px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.phoneLinks a:focus-visible { outline: 3px solid var(--janur); }
+.phoneLinks svg { width: 20px; height: 20px; }
+
+@keyframes phoneIn { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes tileIn { from { opacity: 0; transform: translateY(18px) rotate(-1.5deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .header, .marker, .sheet, .item, .row, .rowThumb, .rowArrow { transition: none; }
+  .panel[data-open='true'] .item { transition: none; }
+  .phone, .phoneTile { animation: none; }
+}
