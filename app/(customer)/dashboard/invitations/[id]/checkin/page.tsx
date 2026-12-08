@@ -7,9 +7,11 @@ import { getUser } from '@/lib/db/queries';
 import { db } from '@/lib/db/drizzle';
 import { guests } from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
+import { loadEditorContent } from '@/lib/invitation/content';
 import { passCheckInEnabled, passLookupKey, passManualAllowed, passSigningSecret } from '@/lib/invitation/guest-pass';
 import { can } from '@/lib/invitation/members';
 import { accessFor } from '@/lib/invitation/members-db';
+import { ModuleConfigPanel } from '../manage/module-config-panel';
 import { CheckinScanner, type RosterEntry } from './checkin-scanner';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +37,10 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
     : { href: '/dashboard', label: 'Dasbor' };
 
   const enabled = passCheckInEnabled(invitation.config);
+  // AR-46 (B.15): the switch is on this page, where its absence is reported; the link this replaced led to the Manage
+  // Center, whose check-in card led back here. Only the owner's content state carries the version a save is checked
+  // against, so a co-host or an usher is still told to ask the owner.
+  const optIn = access.role === 'owner' && !enabled ? await loadEditorContent(id, user.id) : null;
   const rows = enabled
     ? await db
         .select({ id: guests.id, name: guests.name, passId: guests.passId, checkedInAt: guests.checkedInAt })
@@ -69,9 +75,13 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
                 <p className="text-sm leading-6 text-slate-600">
                   Aktifkan check-in untuk undangan ini agar setiap tamu mendapat QR pass di tautan pribadinya.
                 </p>
-                <Link href={`/dashboard/invitations/${id}/manage`} className="inline-flex min-h-11 w-fit items-center rounded-lg bg-brand-600 px-4 text-sm font-bold text-white">
-                  Buka pengaturan check-in
-                </Link>
+                {optIn ? (
+                  <ModuleConfigPanel invitationId={id} module="check-in" initial={optIn.config} version={optIn.version} guestPassOn reloadAfterSave />
+                ) : (
+                  <a href={`/dashboard/invitations/${id}/manage?module=check-in`} className="inline-flex min-h-11 w-fit items-center rounded-lg bg-brand-600 px-4 text-sm font-bold text-white">
+                    Buka pengaturan check-in
+                  </a>
+                )}
               </>
             ) : (
               <p className="text-sm leading-6 text-slate-600">Minta pemilik undangan mengaktifkan check-in di pengaturan undangan.</p>

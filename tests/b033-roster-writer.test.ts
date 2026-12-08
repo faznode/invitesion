@@ -319,6 +319,8 @@ test('guards: each facade write picks one writer with no fallback, and every cal
   assert.doesNotMatch(roster, /\bcatch\b/, 'no fallback from one writer to the other');
 
   const callSites: Record<string, string[]> = {
+    // B.15 (D-098): `/dashboard/guests` is a chooser now and imports this file no longer; it stays for the database
+    // checks that drive its two actions (`tests/b15-guests-chooser.test.ts` holds that no page imports it).
     'app/(customer)/dashboard/guests/actions.ts': ['addRosterGuest', 'rosterOperation'],
     'app/(customer)/dashboard/invitations/[id]/guests/actions.ts': ['addRosterGuest', 'rosterOperation', 'setRosterInvitedEvents', 'setRosterCategoryInvitation'],
     'app/(customer)/dashboard/invitations/[id]/guests/import/actions.ts': ['importRosterGuests', 'undoRosterImport'],

@@ -11,6 +11,14 @@ const CHOICES = [
     text: 'Sari’s workspace: her invitations, guest lists and replies.',
     sticker: '/site/stickers/envelope.webp',
   },
+  // B.14: the first-run state of the dashboard, for the owner's review.
+  {
+    role: 'new-host',
+    tone: 'host',
+    title: 'Start as a new host',
+    text: 'Dewi has just signed in and has no invitation yet: the first-run view.',
+    sticker: '/site/stickers/party-hat.webp',
+  },
   {
     role: 'admin',
     tone: 'admin',
