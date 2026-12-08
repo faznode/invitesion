@@ -338,10 +338,10 @@ async function main() {
     const partyPath = `/dashboard/invitations/${party.id}/logs`;
     const kParty = randomUUID();
     o = await act(actions.recordGiftAction, { invitationId: party.id, requestKey: kParty, guestId: '', giverName: 'Om Hadi', kind: 'present', amount: '', note: '', side: 'bride' });
-    check('I-04: a family side on a birthday is refused by the writer, nothing stored', o.kind === 'redirect' && o.url === `${partyPath}?error=gift-side#kado` && (await sideOf(kParty)) === undefined, describe(o));
+    check('I-04: a family side on a birthday is refused by the writer, nothing stored', o.kind === 'redirect' && o.url === `${partyPath}?error=gift-side#gifts` && (await sideOf(kParty)) === undefined, describe(o));
     o = await act(actions.recordGiftAction, { invitationId: party.id, requestKey: kParty, guestId: '', giverName: 'Om Hadi', kind: 'present', amount: '', note: '' });
     const partyGift = (await giftRows(party.id))[0];
-    check('I-04: the same gift without a side is recorded on the birthday', o.kind === 'redirect' && o.url === `${partyPath}?notice=gift-recorded#kado` && partyGift !== undefined && (await sideOf(kParty)) === null, describe(o));
+    check('I-04: the same gift without a side is recorded on the birthday', o.kind === 'redirect' && o.url === `${partyPath}?notice=gift-recorded#gifts` && partyGift !== undefined && (await sideOf(kParty)) === null, describe(o));
     const k1Gift = (await giftRows(mine.id, k1))[0].id as number;
     const updateValues = (side?: string) => ({ invitationId: mine.id, giftId: k1Gift, giverName: 'Budi Hartono', kind: 'envelope', amount: '500.000', note: '', ...(side === undefined ? {} : { side }) });
     o = await act(actions.updateGiftAction, updateValues('bride'));
@@ -351,7 +351,7 @@ async function main() {
     o = await act(actions.updateGiftAction, updateValues(''));
     check('I-04: choosing "not decided" clears it', redirectedTo(o, 'notice=gift-saved', 'gifts') && (await sideOf(k1)) === null, describe(o));
     o = await act(actions.updateGiftAction, { invitationId: party.id, giftId: partyGift.id as number, giverName: 'Om Hadi', kind: 'present', amount: '', note: '', side: 'groom' });
-    check('I-04: a correction adding a side on a birthday is refused, the entry unchanged', o.kind === 'redirect' && o.url === `${partyPath}?error=gift-side#kado` && (await sideOf(kParty)) === null, describe(o));
+    check('I-04: a correction adding a side on a birthday is refused, the entry unchanged', o.kind === 'redirect' && o.url === `${partyPath}?error=gift-side#gifts` && (await sideOf(kParty)) === null, describe(o));
     const weddingPage = await outcome(() => page(mine.id));
     const weddingSides = propsOf(weddingPage.kind === 'returned' ? weddingPage.value : null, 'GiftsSection')?.sides as { applies: boolean; labels: Record<string, string>; order: string[] } | undefined;
     const partyPage = await outcome(() => page(party.id));
@@ -362,7 +362,7 @@ async function main() {
     const weddingGifts = propsOf(weddingPage.kind === 'returned' ? weddingPage.value : null, 'GiftsSection');
     const totalsText = weddingGifts ? textOf(GiftsSection(weddingGifts as Parameters<typeof GiftsSection>[0])) : '';
     check('I-04: the rendered totals: each family in the couple\u2019s order, then the unattributed entries with their noted sum',
-      totalsText.includes('Keluarga Sari (mempelai wanita)0 catatanKeluarga Budi (mempelai pria)1 catatan · Rp 300.000Belum ditentukan3 catatan · Rp 1.750.000'), totalsText.slice(0, 400));
+      totalsText.includes('Keluarga Sari (mempelai wanita)0 recordsKeluarga Budi (mempelai pria)1 record · Rp 300.000Not set3 records · Rp 1.750.000'), totalsText.slice(0, 400));
     const ordered = await invitation(owner, 'order', { settings: { title: 'Tanpa nama' }, couple: { displayOrder: 'groom-first' } });
     const orderedPage = await outcome(() => page(ordered.id));
     const orderedSides = propsOf(orderedPage.kind === 'returned' ? orderedPage.value : null, 'GiftsSection')?.sides as { order: string[]; labels: Record<string, string> } | undefined;
