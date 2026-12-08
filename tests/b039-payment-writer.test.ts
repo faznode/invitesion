@@ -195,7 +195,10 @@ test('both writers move the order only from PENDING and write the outbox row ins
 
 test('the checkout form carries a fresh key and the action binds it to the server-computed intent', () => {
   const page = source('app/(customer)/dashboard/invitations/[id]/checkout/page.tsx');
-  assert.equal(page.match(/name="checkoutKey"/g)?.length, 2, 'the new attempt and the Stripe resume both carry a key');
+  // Three forms start a checkout: the new attempt, the Stripe resume, and (Phase D, M2) the retry of a waiting QRIS order
+  // whose acquirer has not named its payment page yet. Each carries a key, and the two resumes carry the order's own.
+  assert.equal(page.match(/name="checkoutKey"/g)?.length, 3, 'the new attempt, the Stripe resume and the QRIS retry each carry a key');
+  assert.equal(page.match(/name="checkoutKey" value=\{order\.checkoutKey \?\? checkoutKey\}/g)?.length, 2, 'a resume submits under the key of its order');
   assert.match(page, /const checkoutKey = randomUUID\(\);/);
   const action = source('app/(customer)/dashboard/invitations/[id]/checkout/actions.ts');
   assert.match(action, /normalizeCheckoutKey\(formData\.get\('checkoutKey'\)\) \?\? randomUUID\(\)/);

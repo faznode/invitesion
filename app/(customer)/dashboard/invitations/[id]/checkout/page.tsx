@@ -17,6 +17,7 @@ import { formatReceiptNumber } from '@/lib/payment/receipt-format';
 import { ownerReceiptNumberForOrder } from '@/lib/payment/receipts';
 import { OwnershipError, requireOwnedInvitation } from '@/lib/invitation/service';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
+import { QrisProvider } from '@/lib/payment/qris-provider';
 import { getProvider, railStatus } from '@/lib/payment/registry';
 import { orderCouponLines } from '@/lib/payment/service';
 import { isRailOpen, railForCurrency, type OrderStatus, type PaymentRail } from '@/lib/payment/types';
@@ -151,22 +152,40 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
   // payload never has to reach the browser as data.
   let qrSvg: string | null = null;
   let qrisNote: string | null = null;
+  // An acquirer that hosts its own payment page (Mayar) gives that page's address instead of a code to render here.
+  let payUrl: string | null = null;
+  // Such an acquirer has no page for this order yet (its answer was lost, or it could not be asked): the customer can
+  // ask again under the order's own key, which opens the page once and stores it.
+  let payRetry = false;
   if (order?.status === 'PENDING' && order.rail === 'qris') {
     const status = railStatus('qris');
     if (status.available) {
       const provider = getProvider('qris');
-      const handle = await provider.createCharge({
-        reference: order.reference,
-        price: money(order.amount, currency),
-        description: `Invitation activation /${invitation.slug}`,
-        customerEmail: user.email,
-        successUrl: '',
-        cancelUrl: '',
-      });
-      if (handle.qrisPayload) {
-        qrSvg = await QRCode.toString(handle.qrisPayload, { type: 'svg', margin: 1, width: 240 });
+      try {
+        const handle = await provider.createCharge({
+          reference: order.reference,
+          price: money(order.amount, currency),
+          description: `Invitation activation /${invitation.slug}`,
+          customerEmail: user.email,
+          successUrl: '',
+          cancelUrl: '',
+          // This page stores nothing, so the acquirer may read the order's stored charge and may not open a new one.
+          resume: { providerPaymentId: order.providerPaymentId, expiresAt: order.expiresAt, readOnly: true },
+        });
+        if (handle.qrisPayload) {
+          qrSvg = await QRCode.toString(handle.qrisPayload, { type: 'svg', margin: 1, width: 240 });
+        } else if (handle.redirectUrl && new URL(handle.redirectUrl).protocol === 'https:') {
+          payUrl = handle.redirectUrl;
+        } else {
+          payRetry = provider instanceof QrisProvider && provider.settlesAutomatically;
+        }
+        qrisNote = status.note ?? null;
+      } catch (error) {
+        // The acquirer refused this order's charge (for example its payment request is closed). An operator's matter:
+        // the customer reads that payment is not open, and nothing was charged.
+        console.error('[checkout] the QRIS charge of a waiting order could not be read', error);
+        qrisNote = 'unavailable';
       }
-      qrisNote = status.note ?? null;
     } else {
       qrisNote = status.reason;
     }
@@ -254,7 +273,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
               templateLabel={templateLabel}
               receiptLabel={receiptNumber !== null ? formatReceiptNumber(receiptNumber) : null}
               amountLabel={quote ?? amount}
-              paymentOpen={railOpen && (!(order?.status === 'PENDING' && order.rail === 'qris') || qrSvg !== null)}
+              paymentOpen={railOpen && (!(order?.status === 'PENDING' && order.rail === 'qris') || qrSvg !== null || payUrl !== null)}
             />
           </aside>
 
@@ -403,6 +422,50 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                       {'I’ve paid, check status'}
                     </Link>
                   </div>
+                ) : payUrl ? (
+                  // The acquirer hosts the payment (Mayar): the code is on its page, and only its confirmed payment settles the order.
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
+                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-900">
+                      <QrCode className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                      Pay with QRIS
+                    </p>
+                    <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">
+                      {'The QRIS code is on Mayar’s secure payment page, with the amount already set.'}
+                    </p>
+                    <a
+                      href={payUrl}
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
+                    >
+                      Open the payment page
+                    </a>
+                    <p className="mt-3 text-xs leading-5 text-slate-500">
+                      This page updates once the payment is confirmed.
+                    </p>
+                    <Link
+                      href={`${checkoutPath}?ref=${encodeURIComponent(order.reference)}`}
+                      className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      {'I’ve paid, check status'}
+                    </Link>
+                  </div>
+                ) : payRetry ? (
+                  // The payment page of this order is not known yet. Asking again under the order's key opens it once.
+                  <form action={startCheckout} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <input type="hidden" name="invitationId" value={invitationId} />
+                    <input type="hidden" name="checkoutKey" value={order.checkoutKey ?? checkoutKey} />
+                    {couponLines.length > 0 && <input type="hidden" name="couponCodes" value={couponLines.map((line) => line.code).join(' ')} />}
+                    <p className="text-sm leading-6 text-slate-600">
+                      The payment page is still being prepared. Nothing was charged. Try again in a minute.
+                    </p>
+                    <button
+                      type="submit"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
+                    >
+                      Try again
+                    </button>
+                  </form>
                 ) : order.rail === 'stripe' && !railOpen ? (
                   // B.8: an unpaid order on the card rail, which the launch switch keeps closed. Nothing can collect it.
                   <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">

@@ -93,7 +93,9 @@ test('B.8: the checkout action charges, and every page that shows a price quotes
   );
   assert.match(source(`${CHECKOUT}/page.tsx`), /const quoteCurrency = await getVisitorCurrency\(\);/, 'the checkout page quotes in it');
   assert.match(source('app/(customer)/dashboard/templates/page.tsx'), /const currency = await getVisitorCurrency\(\);/, 'the theme list prices in it');
-  assert.match(source('lib/pricing-server.ts'), /return currencyForCountry\(await getVisitorCountry\(\)\);/, 'one function turns the request into the currency');
+  // ADR-O27: the same function makes the exchange rate current before it hands the currency out, so the pin reads the
+  // assignment; the country is still the only thing that chooses the currency.
+  assert.match(source('lib/pricing-server.ts'), /const currency = currencyForCountry\(await getVisitorCountry\(\)\);\n(.*\n)?  return currency;/, 'one function turns the request into the currency');
   for (const path of PUBLIC_PRICE_PAGES) assert.match(source(path), /await getVisitorCurrency\(\)/, `${path} prices for the visitor`);
 });
 

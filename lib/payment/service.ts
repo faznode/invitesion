@@ -123,7 +123,15 @@ export async function createOrder({
   const keyedOrder = (executor: Pick<typeof db, 'select'>) =>
     checkoutKey && invitationId !== null
       ? executor
-          .select({ id: orders.id, reference: orders.reference, status: orders.status, checkoutIntent: orders.checkoutIntent, amount: orders.amount })
+          .select({
+            id: orders.id,
+            reference: orders.reference,
+            status: orders.status,
+            checkoutIntent: orders.checkoutIntent,
+            amount: orders.amount,
+            providerPaymentId: orders.providerPaymentId,
+            expiresAt: orders.expiresAt,
+          })
           .from(orders)
           .where(and(eq(orders.userId, userId), eq(orders.invitationId, invitationId), eq(orders.checkoutKey, checkoutKey)))
           .limit(1)
@@ -212,6 +220,9 @@ export async function createOrder({
     customerEmail,
     successUrl,
     cancelUrl,
+    // A resumed order hands the provider what it stored, so a provider with a record of its own per order (Mayar's
+    // payment request) reads that record back and never opens a second one.
+    resume: resumed && existing ? { providerPaymentId: existing.providerPaymentId, expiresAt: existing.expiresAt } : null,
   });
 
   if (handle.providerPaymentId || handle.expiresAt) {

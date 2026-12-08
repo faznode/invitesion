@@ -586,6 +586,24 @@ Two machines, 2026-12-08, from 14:03 UTC. `.git` was the platform's snapshot (ha
 
 **Not proven:** jobs `rust` and `app`; a production build; two of the three checks that now open the switch for themselves (`scripts/verify-payment-api.ts` and `scripts/verify-receipts.ts` run in job `rust`; `scripts/verify-checkout-key.ts` passed in job `database`); a refused submit of the checkout action driven end to end (it is read in the code and pinned by the test). On Vercel the platform sets the country header; that was not exercised here.
 
+### Twentieth session, third turn: the Mayar QRIS acquirer as code (M2, part of M8) and the quote at the market rate (B.18, ADR-O27) on tree `26bc086` (commit `9b72bd5`); job `database` PASS, jobs `app` and `rust` not run
+2026-12-08, 14:35 to 14:50 UTC, on the second turn's machine (booted 14:07 UTC). After the last edit of the records: `pnpm typecheck` exit 0, the docs link check 0 unresolved, the English-only check OK at 6,850 lines in 352 files, and the three tests that read documents with the four payment and quote tests, 72 of 72 (14:49 UTC). Evidence level: code, unit tests on fictional answers, and the database checks. **Nothing was sent to Mayar. Job `database` passes on this tree's code; jobs `app` and `rust` did not run.**
+
+| What | Result |
+|---|---|
+| Mayar's public pages, read 14:37 to 14:40 UTC | The documentation index; Headless API V2: introduction (Bearer key, the two base addresses, the answer envelope), create a single payment request, its detail, change its status, transaction detail, the rate limit; the webhook page. The webhook page documents events and a payload and **no signature**; the create page lists 409 and 429 for a duplicate and says a return address can be refused |
+| `pnpm typecheck` | exit 0, 14:43:33 UTC |
+| `tests/mayar-adapter.test.ts` | 20 of 20, 14:43:19 UTC. **Written with the code and green on its first run: not red first.** Every provider answer in it is fictional and labelled so |
+| `tests/fx-quote.test.ts` | 14 of 14, 14:43:19 UTC; not red first either |
+| The whole unit suite, first run | 1163 of 1165, 14:45:06 UTC. The two failures were pins on text this turn changed with reason (`tests/b039-payment-writer.test.ts`: the checkout page holds three forms with a checkout key, not two; `tests/b8-currency-follows-country.test.ts`: `getVisitorCurrency` assigns before it returns). Both pins follow: 19 of 19 in the two files, 14:45:38 UTC |
+| The whole unit suite, on the turn's last files | 1165 of 1165, `pnpm test` exit 0, 14:47:30 to 14:48:47 UTC |
+| Job `database`, on one export of the working files (the code of tree `26bc086`; the records were being written) | **PASS, 28 s, 14:48:03 to 14:48:31 UTC, 15 of 15 steps:** migrate from empty, no drift, and every check, `verify-checkout-key` and `verify-coupons` among them, which create orders through the changed `createOrder` |
+| Can the adapter's tests fail? Two changes to `lib/payment/mayar-acquirer.ts`, each put back at once and the file compared equal afterwards, 14:48:58 UTC | With the token gate letting an empty token through: 1 of 20 fails (the token test). With an unpaid transaction counted as paid: 1 of 20 fails (the test of what pays nothing) |
+| The preview's server, read with `curl`, 14:44 UTC | `/`, `/pricing` and `/templates` answer 200 with the country header `US`. `/pricing` with the header `ID`, and with no header: "IDR 149,000" and "IDR 299,000", no dollar figure. With the header `US`, and with `SG`: "$8.11" and "$16.27", no rupiah figure. 149,000 / 18,375 = 8.1088 and 299,000 / 18,375 = 16.2721 |
+| The rate source, through `refreshFxRate` in a plain Node process, 14:44 UTC | `{"idrPerUsd":18375,"asOf":"2026-12-07","source":"live"}`: the real source's answer passes the real parser. **The live rate equals the pinned figure today, so the page alone does not show which of the two the preview's server used** |
+
+**Not verified.** Any call to Mayar. The checkout page's two new states in a browser (they need `QRIS_ACQUIRER=mayar` and an answering Mayar). A production build of this tree (job `app`). The engine's end-to-end steps (job `rust`), which hold the two payment checks that have not run since the order writer changed (`scripts/verify-payment-api.ts`, `scripts/verify-receipts.ts`). Step B.8 therefore stays IN FLIGHT.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { MayarQrisAcquirer } from './mayar-acquirer';
+import { isMayarEnvironment, MayarClient } from './mayar-client';
 import { ManualQrisAcquirer, QrisProvider, type QrisAcquirer } from './qris-provider';
 import { StripeProvider } from './stripe-provider';
 import { isRailOpen, ProviderError, RailClosedError, type PaymentProvider, type PaymentRail } from './types';
@@ -40,9 +42,11 @@ function buildQris(): QrisProvider {
 /**
  * Selects the QRIS acquirer.
  *
- * Only the manual merchant-QR driver exists today. When an acquirer is chosen,
- * add its adapter here and set `QRIS_ACQUIRER` — nothing else in the system needs
- * to change, which is the whole point of the `QrisAcquirer` interface.
+ * `manual` (the default) is the merchant-QR driver with operator confirmation.
+ * `mayar` is the launch acquirer (ADR-O14): built from Mayar's public pages and
+ * not yet run against Mayar. `QRIS_ACQUIRER=manual` is the rollback. Nothing else
+ * in the system changes with the choice, which is the whole point of the
+ * `QrisAcquirer` interface.
  */
 function resolveQrisAcquirer(): QrisAcquirer {
   const configured = process.env.QRIS_ACQUIRER?.trim() || 'manual';
@@ -58,8 +62,28 @@ function resolveQrisAcquirer(): QrisAcquirer {
     return new ManualQrisAcquirer(staticPayload);
   }
 
+  if (configured === 'mayar') {
+    // Phase D (ADR-O14). Each variable is named when it is missing, and the environment is never guessed: a production
+    // key must not reach the sandbox address, nor the reverse.
+    const apiKey = process.env.MAYAR_API_KEY?.trim();
+    const environment = process.env.MAYAR_ENV?.trim();
+    const webhookToken = process.env.MAYAR_WEBHOOK_TOKEN?.trim();
+    if (!apiKey) throw new ProviderError('MAYAR_API_KEY is not set; QRIS payment through Mayar is unavailable');
+    if (!isMayarEnvironment(environment)) {
+      throw new ProviderError('MAYAR_ENV must be "sandbox" or "production"; it selects the address the key is sent to');
+    }
+    if (!webhookToken) {
+      // Mayar's notifications carry no signature. Without the token anyone could make the handler ask Mayar.
+      throw new ProviderError('MAYAR_WEBHOOK_TOKEN is not set; the webhook address could not be told from any other caller');
+    }
+    return new MayarQrisAcquirer(new MayarClient({ apiKey, environment }), {
+      webhookToken,
+      returnToCheckout: process.env.MAYAR_REDIRECT_URL?.trim() === 'on',
+    });
+  }
+
   throw new ProviderError(
-    `Unknown QRIS_ACQUIRER "${configured}". Only "manual" is implemented; add an adapter for your ` +
+    `Unknown QRIS_ACQUIRER "${configured}". "manual" and "mayar" are implemented; add an adapter for another ` +
       'acquirer in lib/payment/ and register it here.',
   );
 }

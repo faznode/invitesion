@@ -98,3 +98,30 @@ The owner answered Q-O13 at the start of the turn (ADR-O26): the currency follow
 1. Install the Rust toolchain again and run jobs `rust` and `app` on the newest tree; then set B.8 to DONE.
 2. `edit/editor.tsx` together with B.16 part 4.
 3. `docs/build/progress.md` §2 has the rest.
+
+## Third turn (14:35 to 14:50 UTC): the Mayar QRIS acquirer as code, and the price in the other currency as a quote
+
+### The owner's instruction
+The Mayar account is fully usable in about two days: build the payment adapter now from Mayar's documentation. The price of a design is not raised; a visitor quoted in the other currency sees the price converted at the current market rate, in both directions (the example: USD 30 is about IDR 500,000). The card adapter for international payment comes later; this turn is Mayar for QRIS. Update the handoff, the progress page and the related files before the turn ends. Recorded as ADR-O27; the engineer's readings are D-108.
+
+### Start state
+`.git` intact: `master` (the platform's branch) checked out, `develop` at `d2f9f66` (tree `b815060`). The machine is the second turn's (booted 14:07 UTC). PostgreSQL's data folder is kept; the Rust toolchain is not installed. The preview's server answers.
+
+### What was built (commit `9b72bd5`, tree `26bc086`, 18 paths)
+- **`lib/payment/mayar-client.ts`:** Mayar's Headless API V2 over `fetch`: create a payment request restricted to QRIS, read it, read a transaction, close a request. A failure is one of four kinds by what the caller may do next (refused, not found, unavailable, outcome unknown). An id is written into an address only when it has the shape of an id.
+- **`lib/payment/mayar-acquirer.ts`:** the acquirer behind `QrisAcquirer`. One payment request per order; the hosted page's address; a stored request is read back and never opened twice; a caller that stores nothing never opens one. A notification needs the token of the webhook's address and is only a hint: the settlement event is built from Mayar's answer to the server's key, with the order's reference read from Mayar's own record. `checkPaymentRequest` and `closePaymentRequest` exist for the sweep and the administrator's check; nothing calls them yet.
+- **Wiring:** `QRIS_ACQUIRER=mayar` in `lib/payment/registry.ts` (three variables, each named when missing); the webhook route hands the address's token to the adapter and answers 500 when Mayar cannot be asked; `createOrder` hands a resumed order's stored charge to the provider; the checkout page shows the hosted page's button, or a retry while the page is not known.
+- **`lib/fx/quote.ts`, `lib/fx/rate-source.ts`, `lib/pricing.ts`, `lib/pricing-server.ts`:** one price list in rupiah; the US dollar figure is its quote at a rate read hourly from a public source, with a pinned figure until one is read.
+
+### Checks
+`pnpm typecheck` exit 0 (14:43:33 UTC). The two new tests 34 of 34 (14:43:19 UTC), written with the code and green on their first run, so not red first. The whole suite first failed 2 of 1165 on two pins this turn's changes moved with reason; both follow. The whole suite on the turn's last files: 1165 of 1165 (14:47:30 to 14:48:47 UTC). Job `database` PASS on one export of the working files (15 of 15, 14:48:31 UTC), the checks that create orders among them. Two changes to the acquirer, each put back at once, make its tests fail (the token gate; an unpaid transaction counted as paid). Both price views read from the preview's server (`verification-register.md` §2). **Jobs `app` and `rust` did not run. Nothing was sent to Mayar.**
+
+### What went wrong
+- The turn's first note said `.git` was the platform's snapshot (case 2). It was read off the checked-out branch alone; `develop` was there all along. Corrected in `progress.md` §2. The message of commit `9b72bd5` repeats the mistake in one sentence and is left as written: history is not rewritten.
+- A first filter for prices matched the framework's own markers; the second one read the figures.
+
+### Next action after the third turn
+1. Jobs `app` and `rust` on one export of the newest tree (`database` passed; the two close B.8 and are this turn's first production build).
+2. Step M1 (the migration the acquirer waits for).
+3. When the owner's Mayar account answers: the setup and the ten open points in `docs/systems/payment.md`, then the sandbox steps M3 to M7.
+4. `docs/build/progress.md` §2 has the rest.

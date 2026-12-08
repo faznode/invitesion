@@ -1,17 +1,19 @@
+import { convert, currentFxRate, type FxRate } from '@/lib/fx/quote';
 import { formatMoney, money, type Currency, type Money } from '@/lib/payment/money';
 
 /**
  * Single place for invitation activation pricing.
  *
  * One-time payment per invitation (locked decision #1) — never a subscription.
- * Two currencies because there are two payment rails: IDR is collected over
- * QRIS through Mayar, USD over the card rail, which opens later
- * (`FLAG_CARD_RAIL`). The visitor's country decides the currency
- * (`currencyForCountry`) and the currency decides the rail, so the price shown
- * and the way it is charged can never disagree.
  *
- * The figures below are mocks (the owner, 2026-12-08, ADR-O26): the real price
- * list replaces them here, in this one place.
+ * **One price list, in one currency (ADR-O27; the owner, 2026-12-08).** The list below is in rupiah. The price in the
+ * other currency is not a second list: it is the same price converted at the current market rate (`lib/fx/`), so it
+ * follows the market and is never raised by hand. The visitor's country decides the currency (`currencyForCountry`,
+ * ADR-O26) and the currency decides the rail, so the price shown and the way it is charged can never disagree: IDR is
+ * collected over QRIS through Mayar, USD over the card rail, which opens later (`FLAG_CARD_RAIL`).
+ *
+ * The figures below are mocks (the owner, 2026-12-08, ADR-O26): the real price list replaces them here, in this one
+ * place.
  *
  * These figures were previously inlined in the customer theme catalog, and the
  * marketing pricing page separately advertised "Rp0 / GRATIS". Whoever settles
@@ -23,15 +25,22 @@ import { formatMoney, money, type Currency, type Money } from '@/lib/payment/mon
 
 export type Tier = 'standard' | 'premium';
 
-const PRICES: Record<Currency, Record<Tier, number>> = {
-  IDR: { standard: 149_000, premium: 299_000 },
-  // Set independently of the exchange rate: international customers are a
-  // different market, and a floating conversion would make prices move daily.
-  USD: { standard: 1900, premium: 3900 },
-};
+/**
+ * The currency the price list is written in. Every other currency is a quote of it at the market rate. To list in US
+ * dollars instead, change this constant and the figures of `LIST` together; the conversion works in both directions.
+ */
+export const LIST_CURRENCY: Currency = 'IDR';
 
-export function priceFor(tier: Tier, currency: Currency): Money {
-  return money(PRICES[currency][tier], currency);
+const LIST: Record<Tier, number> = { standard: 149_000, premium: 299_000 };
+
+/**
+ * The price of a tier in `currency`: the list price itself in the list currency, and its quote at `rate` in the other.
+ * `rate` defaults to the rate this process holds, which the server refreshes before it prices a page
+ * (`getVisitorCurrency` in `lib/pricing-server.ts`).
+ */
+export function priceFor(tier: Tier, currency: Currency, rate: FxRate = currentFxRate()): Money {
+  const list = money(LIST[tier], LIST_CURRENCY);
+  return currency === LIST_CURRENCY ? list : convert(list, currency, rate.idrPerUsd);
 }
 
 export function tierFor(isPremium: boolean): Tier {
@@ -74,6 +83,6 @@ export function tierPriceLabel(tier: Tier, currency: Currency, locale: 'id' | 'e
  * Prefer `priceFor`, which carries its currency.
  */
 export const ACTIVATION_PRICE_IDR = {
-  standard: PRICES.IDR.standard,
-  premium: PRICES.IDR.premium,
+  standard: LIST.standard,
+  premium: LIST.premium,
 } as const;

@@ -18,6 +18,59 @@
 > `invitation-research/09-masterplan/10-data-privacy-security-payments.md` §4 (D-074); langkah kerja M1–M9:
 > `invitation-research/09-masterplan/06-backlog.md`, L4.
 
+## The Mayar QRIS adapter: built as code, never called against Mayar (2026-12-08, English; wins over the plan below)
+The owner asked for the adapter before the Mayar account exists (ADR-O27; steps M2 and M8 of `docs/build/phases.md`). It is written from Mayar's public pages, read 2026-12-08 (Headless API V2), and proven against labelled fictional answers in `tests/mayar-adapter.test.ts`. **Nothing has been sent to Mayar. Built is not accepted.**
+
+**Where it is.** `lib/payment/mayar-client.ts` (the HTTP calls) and `lib/payment/mayar-acquirer.ts` (the acquirer behind `QrisAcquirer`). `QRIS_ACQUIRER=mayar` selects it in `lib/payment/registry.ts`; `QRIS_ACQUIRER=manual` is the default and the rollback. It stays one rail, `qris`.
+
+**Environment.**
+```
+QRIS_ACQUIRER=mayar
+MAYAR_ENV=sandbox            # or production; never guessed, so a key cannot reach the wrong address
+MAYAR_API_KEY=               # a "Read & Write" key from Mayar's dashboard for that environment
+MAYAR_WEBHOOK_TOKEN=         # 32 random characters or more
+MAYAR_REDIRECT_URL=off       # "on" only after the sandbox shows a payment request keeps a return address
+```
+The address to register at Mayar: `https://<site>/api/payments/qris/webhook?token=<MAYAR_WEBHOOK_TOKEN>`.
+
+**The journey.**
+1. **Order to payment request.** `createOrder` writes the order, then the acquirer creates one payment request at Mayar: the order's exact amount in whole rupiah, restricted to `qris`, a window of 60 minutes, the customer's e-mail (LK-17), and the order's reference in the request's description and extra data. The request's id and the window's end are stored on the order.
+2. **Payment.** The customer pays on Mayar's hosted page; the checkout sends them there and shows the page's button on a waiting order.
+3. **Never a second request.** A repeated submit and every view of the checkout page hand the acquirer what the order stores; it reads the stored request back. The checkout page stores nothing, so it may read and never open one.
+4. **An unknown outcome.** A 409, a 429 or no answer on create means the request may exist. The order keeps waiting with no page; the checkout says the page is still being prepared and offers a retry under the order's own key. A request whose address was never handed out cannot be paid, so a later second request is safe.
+5. **Notification, verification, settlement.** Mayar's webhook page documents no signature, so a notification is a hint. The route hands the adapter the token of the address; without it the request is refused (400). Then the adapter asks Mayar with the server's key and builds the settlement event from that answer alone: the transaction must be paid; the amount is what Mayar says was collected; the reference is read from Mayar's record, never from the notification. The event's id is `mayar:<transaction id>:paid`, so a repeated, late or replayed notification is the same event. The one settlement writer (`settle`) then compares the amount with the order and does the rest in one transaction, as for every rail.
+6. **When Mayar cannot be asked** the route answers 500 and writes nothing, so the notification can be sent again.
+
+| Verified at Mayar | The adapter | The order |
+|---|---|---|
+| transaction paid, a reference of ours | a settlement event | paid by the settlement writer when the amount equals the order's; another amount stays pending (409) and needs a person |
+| transaction unpaid, expired, or a status the pages do not name | nothing | stays as it is |
+| paid, and Mayar's record names no order of ours | nothing, and one log line without personal data | untouched |
+| Mayar holds no such record (a forged notification) | nothing | untouched |
+
+**What the code does not do yet.** The columns of step M1: today `orders.provider_payment_id` holds the payment request's id while the order waits and the transaction's id once it is paid. The expiry sweep (M5) and the administrator's "check with Mayar" (M7): `checkPaymentRequest` and `closePaymentRequest` exist for them and nothing calls them. Reconciliation. The engine's own copy of the client.
+
+**Not stated by Mayar's pages; settle each in the sandbox before production.**
+1. Whether the answer to a create restricted to `qris` carries the QR string (the page says the method "determines the payment code returned", and documents only an id, a transaction id and a link). Until it does, the customer pays on Mayar's page.
+2. Whether the hosted page offers QRIS alone. The page says the link follows the methods of the account's settings; today a payment by another method for the exact amount settles the order.
+3. Which field of a notification names the transaction and which the request. The adapter asks Mayar about each plausible one.
+4. Whether the extra data of a request comes back on its transaction. If not, the reference is read from the request's description.
+5. Whether a payment request keeps a return address (`MAYAR_REDIRECT_URL`).
+6. Whether Mayar sends a notification again by itself after an answer that is not 2xx.
+7. That the amount paid equals the amount asked (the create page says fees are not charged to the customer on payment requests).
+8. How long the duplicate window on create is, and what a 409 keys on.
+9. How a payment is made in the sandbox.
+10. The status words in practice. The adapter treats `paid` and `settled` as paid, and `unpaid`, `paid`, `closed` as a request's states.
+
+## The price in the other currency: a quote at the market rate (ADR-O27, 2026-12-08, English; wins over the older text below)
+The price list is written once, in rupiah (`LIST_CURRENCY` and the figures in `lib/pricing.ts`; the figures are still mocks). The price in US dollars is not a second list: `priceFor` converts the rupiah price at the rate in hand, to the nearest cent, so the dollar figure follows the market and is never set by hand. The conversion works in both directions (`convert` in `lib/fx/quote.ts`).
+
+- **The rate** is read by `refreshFxRate` (`lib/fx/rate-source.ts`) from a public reference-rate source that needs no key, once an hour. When the source fails, the last rate read stays in use and the source is asked again five minutes later. A process that has read none quotes with the pinned figure in `lib/fx/quote.ts`. A rate outside 1,000 to 100,000 rupiah per dollar is treated as a broken source.
+- **`FX_IDR_PER_USD`** pins a rate and asks nobody. **`FX_RATE_URL`** names another source whose answer has the same shape.
+- **Where it is made current:** `getVisitorCurrency` (`lib/pricing-server.ts`), which every page that shows a price and the checkout action already call, refreshes the rate before it hands out a currency other than the list's. A visitor quoted in rupiah costs no request.
+- **A charge in rupiah never depends on the rate.** An order stores its own amount and currency; settlement compares with the order, never with the list.
+- **Open with the card rail.** While `FLAG_CARD_RAIL` is off no order in US dollars is written, so the dollar figure is display only. Before that rail opens, an order in US dollars must be written at the rate its page quoted: the page and the action can otherwise read two rates an hour apart, and the customer would be charged a figure they did not see.
+
 ## Mayar QRIS untuk launch (rencana; belum diimplementasi)
 Ringkasan untuk yang mengerjakan kode di folder `lib/payment/`. Semua poin berasal dari dokumentasi publik Mayar yang
 dibaca 2026-12-04; belum ada satu pun panggilan ke Mayar.
