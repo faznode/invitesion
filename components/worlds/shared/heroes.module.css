@@ -1,0 +1,191 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the six world heroes, one anatomy each */
+/* critique: six occasions, six compositions, six objects, and now six living fields. Every hero sits on its occasion at full strength (lib/catalog/dna.ts → palette.hero) with its own procedural scene growing around the words: roses opening round the wedding altar, confetti and streamers over the party poster, a family tree leafing out round the nursery, satin ribbons through the launch room, lanterns and fireworks over the night market, paper planes over the reply desk. The scene keeps to the side the words are not on; cards printed on the field keep the page's own ink. */
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4px; }
+.posterImage { width: 58%; height: auto; max-width: 260px; }
+
+/* ── The living field every hero stands on ──────────────────────────── */
+.living {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: var(--world-hero);
+  --ink: var(--world-hero-ink);
+  --ink-2: var(--world-hero-ink-2);
+  color: var(--ink);
+}
+.living > .inner { position: relative; z-index: 1; }
+.ambient { z-index: 0; }
+.living .fieldBtn { --btn-bg: var(--world-hero-ink); --btn-fg: var(--world-hero); }
+.living .fieldQuiet { background: color-mix(in oklab, var(--world-hero-ink) 14%, transparent); color: var(--world-hero-ink); }
+.living .fieldQuiet:hover { background: color-mix(in oklab, var(--world-hero-ink) 24%, transparent); }
+/* A card printed on the field takes the page's ink and paper back. */
+.living .paper { --ink: var(--world-ink); --ink-2: var(--world-ink-2); color: var(--ink); }
+.fill { min-height: min(calc(100svh - 76px), 880px); display: flex; flex-direction: column; justify-content: center; }
+
+/* ── Weddings: the altar in a garden ────────────────────────────────── */
+.wed { padding-block: clamp(32px, 4vw, 56px) clamp(64px, 7vw, 104px); }
+.wedInner { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 2.4vw, 28px); text-align: center; }
+.wedTitle { max-width: 13em; font-size: calc(clamp(2.5rem, 5vw, 4.5rem) * var(--head-scale, 1)); }
+.altar { position: relative; display: flex; justify-content: center; width: 100%; }
+.arch {
+  position: relative;
+  width: clamp(240px, 26vw, 360px);
+  height: clamp(300px, 40svh, 430px);
+  border-radius: 999px 999px 12px 12px;
+  background: var(--world-field);
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--world-field) 18%, transparent), 0 40px 80px -40px rgb(10 0 4 / 0.7);
+  overflow: clip;
+}
+.archStage { position: absolute; inset: 0; }
+.sideCard {
+  position: absolute;
+  top: 50%;
+  width: clamp(132px, 12.5vw, 176px);
+  aspect-ratio: 5 / 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  background: var(--paper);
+  border-radius: var(--r-inner, 8px);
+  box-shadow: 0 2px 6px rgb(20 0 8 / 0.18), 0 30px 50px -24px rgb(20 0 8 / 0.6);
+  text-align: center;
+}
+.sideLeft { right: calc(50% + clamp(120px, 13vw, 180px) + 14px); translate: 0 -42%; rotate: -7deg; }
+.sideRight { left: calc(50% + clamp(120px, 13vw, 180px) + 14px); translate: 0 -30%; rotate: 6deg; }
+.sideCard b { font: italic 600 clamp(1.25rem, 1.7vw, 1.625rem) / 1 var(--font-cormorant); color: var(--ink); }
+.sideCard span { font-size: 0.8125rem; line-height: 1.35; color: var(--ink-2); }
+.sideChips { display: flex; gap: 4px; }
+.sideChips i { padding: 4px 8px; border-radius: 999px; background: var(--mist); color: var(--ink); font-size: 0.75rem; font-style: normal; font-weight: 600; }
+.sideChips i:first-child { background: var(--ink); color: var(--paper); }
+@media (prefers-reduced-motion: no-preference) {
+  .sideLeft { animation: fromBehindLeft calc(1100ms * var(--tempo, 1)) var(--ease-world, var(--ease-out-soft)) 400ms both; }
+  .sideRight { animation: fromBehindRight calc(1100ms * var(--tempo, 1)) var(--ease-world, var(--ease-out-soft)) 560ms both; }
+}
+@keyframes fromBehindLeft { from { opacity: 0; translate: 60% -36%; rotate: 0deg; } }
+@keyframes fromBehindRight { from { opacity: 0; translate: -60% -26%; rotate: 0deg; } }
+@media (max-width: 760px) { .sideCard { display: none; } }
+.wedLead { margin-inline: auto; color: var(--ink); }
+.wedActions { justify-content: center; }
+
+/* ── Birthdays: the party poster ────────────────────────────────────── */
+.party { padding-block: clamp(8px, 2vw, 24px) clamp(40px, 5vw, 72px); }
+.partyGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
+@media (min-width: 960px) { .partyGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; min-height: min(calc(100svh - 110px), 760px); } }
+.partyText { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.partyTitle { font-size: clamp(2.75rem, 6.4vw, 5.5rem); line-height: 0.94; }
+.partyLead { color: var(--ink); }
+.partyStage { position: relative; height: clamp(520px, 74svh, 680px); }
+.balloonStage { position: absolute; inset: 0 0 30% 0; }
+.partyCard {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(176px, 40%, 240px);
+  translate: -46% 0;
+  rotate: -4deg;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px rgb(60 20 0 / 0.16), 0 34px 60px -26px rgb(60 20 0 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) { .partyCard { animation: bounceUp calc(1000ms * var(--tempo, 1)) var(--ease-world, var(--ease-spring)) 250ms both; } }
+@keyframes bounceUp { from { opacity: 0; translate: -46% 30%; rotate: -14deg; } }
+.popBtn { position: absolute; right: 0; bottom: 22%; z-index: 3; background: var(--paper); color: var(--world-ink); }
+.popBtn:hover { background: var(--world-ground); }
+
+/* ── Family: the nursery in the garden ──────────────────────────────── */
+.nursery { padding-bottom: clamp(40px, 5vw, 72px); }
+.nurseryGrid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 960px) { .nurseryGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; min-height: min(calc(100svh - 110px), 740px); } }
+.nurseryText { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: clamp(16px, 4vw, 64px); }
+/* Two lines at every width: 39 characters set a step below the other worlds' heads, which suits its quiet. */
+.nurseryTitle { font-size: clamp(2.25rem, 4.1vw, 3.75rem); line-height: 1.02; }
+/* Elder-friendly: the family world reads a step larger. */
+.nurseryLead { font-size: clamp(1.125rem, 1.4vw, 1.3125rem); color: var(--ink); max-width: 40ch; }
+/* A window onto the table: the family's own photograph under a soft arch, with the tree growing round it. */
+.nurseryWindow {
+  position: relative;
+  order: -1;
+  justify-self: center;
+  width: min(100%, 400px);
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border: 8px solid var(--paper);
+  border-radius: 999px 999px 28px 28px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 2px 6px color-mix(in oklab, var(--ink) 14%, transparent),
+    0 44px 80px -40px color-mix(in oklab, var(--ink) 60%, transparent);
+}
+/* Daylight from the upper left and a little shade at the sill, so the photo sits behind glass rather than on top. */
+.nurseryWindow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 22% 8%, color-mix(in oklab, var(--paper) 30%, transparent), transparent 60%),
+    linear-gradient(to top, color-mix(in oklab, var(--ink) 24%, transparent), transparent 40%);
+}
+.nurseryPhoto { object-fit: cover; }
+@media (min-width: 960px) { .nurseryWindow { order: 0; align-self: center; width: min(100%, 460px); } }
+
+/* ── Business: the venue plan ───────────────────────────────────────── */
+.venue { padding-block: clamp(16px, 3vw, 40px) clamp(48px, 6vw, 88px); }
+.venueGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
+@media (min-width: 1024px) { .venueGrid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; min-height: min(calc(100svh - 130px), 720px); } }
+.venueText { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.venueTitle { font-size: clamp(2.5rem, 4.6vw, 4.25rem); }
+.venueLead { color: var(--ink); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 460px; margin: 10px 0 0; }
+.kpi { padding: 14px 16px; border-radius: var(--r-inner, 6px); background: color-mix(in oklab, var(--world-hero-ink) 12%, transparent); }
+.kpi dt { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.kpi dd { margin: 6px 0 0; font: 760 clamp(1.5rem, 2vw, 1.875rem) / 1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.venuePanel { display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 1.6vw, 20px); border-radius: var(--r-card, 10px); background: var(--paper); box-shadow: 0 2px 6px rgb(4 10 40 / 0.2), 0 40px 70px -34px rgb(4 10 40 / 0.7); }
+.venueHead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.venueHead b { display: block; font-size: 1.0625rem; letter-spacing: -0.02em; }
+.venueHead small { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--ink-2); }
+.seatsStage { height: clamp(260px, 34svh, 360px); border-radius: var(--r-inner, 6px); background: var(--world-ground); }
+.venueFoot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 640px) { .venueFoot { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.arrival { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--r-inner, 6px); background: var(--mist); }
+@media (prefers-reduced-motion: no-preference) { .arrival:first-child { animation: arrive calc(600ms * var(--tempo, 1)) var(--ease-world, var(--ease-out-soft)); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(-10px); } }
+.arrival b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; }
+.arrival small { display: block; font-size: 0.75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.initials { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-inner, 6px); background: var(--world-accent); color: var(--world-on-accent); font: 700 0.75rem / 1 var(--font-display); }
+.trial { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+
+/* ── Community: the night market ────────────────────────────────────── */
+.night { padding-block: clamp(150px, 17vw, 220px) clamp(56px, 7vw, 104px); }
+.festoonStage { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: clamp(220px, 28vw, 360px); }
+.nightGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; }
+@media (min-width: 960px) { .nightGrid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; } }
+.nightText { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.nightTitle { font-size: calc(clamp(3rem, 7vw, 6.5rem) * var(--head-scale, 1)); line-height: 0.9; }
+.living .nightBtn { --btn-bg: var(--world-accent); --btn-fg: var(--world-on-accent); }
+/* Without WebGL the string is still there, drawn flat and lit. */
+.wire { position: absolute; inset: 0; width: 100%; height: 60%; }
+.wire path { fill: none; stroke: var(--world-hero-ink-2); stroke-width: 1.5; opacity: 0.5; }
+.bulb { position: absolute; width: 12px; height: 16px; translate: -50% 0; border-radius: 50% 50% 46% 46%; background: var(--world-accent); }
+
+/* ── RSVP: the reply desk ───────────────────────────────────────────── */
+.desk { padding-block: clamp(24px, 3.4vw, 48px) clamp(56px, 6vw, 88px); }
+.deskHead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: clamp(24px, 3vw, 40px); }
+@media (min-width: 960px) { .deskHead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; } }
+.deskTitle { font-size: clamp(2.5rem, 5vw, 4.5rem); max-width: 12em; }
+.deskAside { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.deskAside p { color: var(--ink); }
+.deskGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 960px) { .deskGrid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.deskSide { display: flex; flex-direction: column; gap: 14px; }
+.stampStage { height: clamp(220px, 24vw, 290px); border-radius: var(--r-card, 22px); background: color-mix(in oklab, var(--world-hero-ink) 10%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sideLeft, .sideRight, .partyCard, .arrival:first-child { animation: none; }
+}
