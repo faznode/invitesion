@@ -95,3 +95,15 @@ The turn's last checks and its last commit are in `docs/build/progress.md` §5, 
 
 **Next action.** `docs/build/progress.md` §2, "Left to do": B.16 part 4, then step B.17 a surface at a time, then B.9.
 
+
+## Third turn (2026-12-08, 10:43 to 11:08 UTC)
+
+**Started from.** `develop` at `a3d34e6`, a clean working tree, on a machine booted 10:36 UTC; PostgreSQL was started again, nothing was restored.
+
+**Done.** Job `rust` passed on tree `60049c2`, the run the second turn left open. Step B.17, surface 1: 40 of the dashboard's 61 files carry no flagged line (commit `6445b27`, tree `1c75c49`), and three tools for the rest of the step are in `scripts/dev/`: `keep-english-branch.mjs`, `translate-lines.mjs`, `translate-pins.mjs`. Query names, anchors and export file names of the translated pages are English, with their writers and the two database checks that read them (commits `6f6748d`, `5cbbf70`).
+
+**Verified.** `pnpm typecheck` exit 0 and `pnpm test` 1121 of 1121 on tree `1c75c49`; job `rust` PASS on that tree; job `database` PASS on tree `d8e0397` after two failures at `verify-host-logs`. Job `app` did not run. Three pages were read in a browser.
+
+**Not done.** B.16 part 4 was not started. Sixteen dashboard files were put back because their tests quote them, and `edit/editor.tsx` was not translated. The words the check misses are not added to its list.
+
+**Next action.** `docs/build/progress.md` §2, "Left to do": job `app` first, then the sixteen files each with its test.

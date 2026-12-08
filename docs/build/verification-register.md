@@ -522,6 +522,15 @@ The turn started 08:55 UTC on a machine booted 08:55 UTC. The workspace was a st
 
 **What the failed job taught:** two tests count files of a kind and hold a floor, `tests/b10-authorization-coverage.test.ts` (action files) and `tests/g044-team-access.test.ts` (entries that write for a member). A removal moves both. The whole unit suite must run in the repository before a job starts; the files believed to be touched are not the suite.
 
+### Nineteenth session, third turn: job `rust` on tree `60049c2`; step B.17, surface 1 (the dashboard), part done on tree `1c75c49` (commit `6445b27`)
+- **Job `rust` on one export of tree `60049c2` (commit `a3d34e6`): PASS**, 164 s, 10:45:02 to 10:47:46 UTC, every step ok. This is the run the second turn left open.
+- **On tree `1c75c49`: `pnpm typecheck` exit 0 (11:01:12 UTC), `pnpm test` 1121 of 1121 (11:02:23 UTC)**, `node scripts/check-english-only.mjs` OK, `node scripts/check-docs-links.mjs` 0 unresolved. The first whole run after the translation failed 24 of 1121: tests that quote a screen's text. Seven test files were translated with their screens; 16 source files were put back to `a3d34e6` with their tests (`progress.md` §2 names them).
+- **Job `rust` on one export of tree `1c75c49`: PASS**, 168 s, 11:03:09 to 11:05:57 UTC.
+- **Job `database`: FAILED on trees `1c75c49` and `2f0c957`** at `verify-host-logs` (the script held the earlier anchors and the earlier words of the gift totals); **PASS on one export of tree `d8e0397` (commit `5cbbf70`)**, 18 s, 11:06:53 UTC.
+- **Job `app`: not run this turn.** The production build of the translated tree is not proven.
+- **In a browser**, the fixture host, invitation 1, 11:01 UTC: `/insights`, `/wishes` and `/manage` read English and the document says `lang="en"`. `/logs`, `/checkin` and `/team` answer the not-found page for the fixture (flags off), so those three translated pages were not seen; the other translated pages were not opened.
+- The remainder: 7,110 lines in 369 files and 3 names (7,686 in 410 when the turn started).
+
 ### Nineteenth session, second turn: the English-only check (ADR-O25), step B.16 parts 2 and 3, the roster in English, on tree `e4d8c8e` (commit `1e3a63c`)
 One machine (the first turn's, booted 08:55 UTC), 2026-12-08, 09:23 to 09:46 UTC. `.git` was the platform's snapshot; `develop` was restored from the remote, and the first turn returned as commit `921dbb0`, tree `57e2e7d`.
 
