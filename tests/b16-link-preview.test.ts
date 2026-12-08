@@ -101,6 +101,25 @@ test('B.16 part 4: the image is asked for under the address of saved content onl
   assert.doesNotMatch(card, /src=\{(livePath|preview\.image\.path)\}/);
 });
 
+test('B.16 part 4: a passcode changed in this visit reaches the link preview, and its card keeps it across sections', () => {
+  // The passcode card saves on its own request, so the page's own state is the one it was opened with. The editor
+  // holds the state the server last answered with: the preview follows it, and so does the card when its section is
+  // opened again (the card is mounted only while its section is shown).
+  const passcode = read(`${EDIT}/editor-passcode.tsx`);
+  assert.match(passcode, /onChange\?: \(state: GuestPasscodeState\) => void/, 'the card reports its state');
+  assert.match(
+    passcode,
+    /const next = \{ enabled: body\.data\.enabled, setAt: body\.data\.setAt \};\s+setState\(next\);\s+onChange\?\.\(next\);/,
+    'the state the server answered with, and only once it has answered',
+  );
+  const editor = read(`${EDIT}/editor.tsx`);
+  assert.match(editor, /const \[passcode, setPasscode\] = useState\(guestPasscode \?\? null\)/, 'the editor holds the state');
+  assert.match(editor, /coverOnly=\{passcode\?\.enabled === true\}/, 'the preview follows the held state');
+  assert.doesNotMatch(editor, /coverOnly=\{guestPasscode/, 'never the state the page was opened with');
+  assert.match(editor, /guestPasscode=\{passcode\} onPasscode=\{setPasscode\}/, 'the section is handed the held state');
+  assert.match(editor, /<GuestPasscodeChoice invitationId=\{invitationId\} initial=\{guestPasscode\} onChange=\{onPasscode\}\/>/);
+});
+
 test('B.16 part 4: the card promises no search result, because the guest pages ask not to be listed', () => {
   for (const page of ['app/i/[slug]/page.tsx', 'app/i/[slug]/[guestSlug]/page.tsx', 'lib/invitation/guest-gate.ts']) {
     assert.match(read(page), /robots: \{ index: false, follow: false \}/, page);

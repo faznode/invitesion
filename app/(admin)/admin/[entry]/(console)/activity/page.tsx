@@ -14,11 +14,11 @@ const FEED_LIMIT = 60;
 const TIME_ZONE = 'Asia/Jakarta';
 
 const KIND = {
-  signup: { label: 'Customer baru', tone: 'bg-sky-50 text-sky-700 ring-sky-200' },
-  invitation: { label: 'Undangan dibuat', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
-  published: { label: 'Undangan terbit', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  order: { label: 'Pesanan dibuat', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  paid: { label: 'Pembayaran lunas', tone: 'bg-brand-100 text-brand-700 ring-brand-100' },
+  signup: { label: 'New customer', tone: 'bg-sky-50 text-sky-700 ring-sky-200' },
+  invitation: { label: 'Invitation created', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  published: { label: 'Invitation published', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  order: { label: 'Order created', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  paid: { label: 'Payment received', tone: 'bg-brand-100 text-brand-700 ring-brand-100' },
 } as const;
 
 // `href` is relative to this page (`orders?q=…`), so each event opens its filtered list under the private admin path.
@@ -27,8 +27,8 @@ type ActivityEvent = { key: string; at: Date; kind: keyof typeof KIND; title: st
 const listHref = (list: 'customers' | 'invitations' | 'orders', q: string | null) => (q ? `${list}?q=${encodeURIComponent(q)}` : list);
 
 const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
-const dayLabel = new Intl.DateTimeFormat('id-ID', { timeZone: TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const timeLabel = new Intl.DateTimeFormat('id-ID', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const timeLabel = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 
 function groupByDay(events: ActivityEvent[], now: Date) {
   const today = dayKey.format(now);
@@ -36,7 +36,7 @@ function groupByDay(events: ActivityEvent[], now: Date) {
   const groups = new Map<string, { key: string; label: string; events: ActivityEvent[] }>();
   for (const event of events) {
     const key = dayKey.format(event.at);
-    const label = key === today ? 'Hari ini' : key === yesterday ? 'Kemarin' : dayLabel.format(event.at);
+    const label = key === today ? 'Today' : key === yesterday ? 'Yesterday' : dayLabel.format(event.at);
     const group = groups.get(key) ?? { key, label, events: [] };
     group.events.push(event);
     groups.set(key, group);
@@ -92,25 +92,25 @@ async function loadActivity(): Promise<ActivityEvent[]> {
       at: row.at,
       kind: 'invitation' as const,
       title: `/${row.slug}`,
-      detail: `Acara ${row.eventType}`,
+      detail: `Event type: ${row.eventType}`,
       href: listHref('invitations', row.slug),
     })),
     ...published.flatMap((row) =>
       row.at
-        ? [{ key: `published-${row.id}`, at: row.at, kind: 'published' as const, title: `/${row.slug}`, detail: 'Bisa dibuka oleh tamu', href: listHref('invitations', row.slug) }]
+        ? [{ key: `published-${row.id}`, at: row.at, kind: 'published' as const, title: `/${row.slug}`, detail: 'Guests can open it', href: listHref('invitations', row.slug) }]
         : [],
     ),
     ...placed.map((row) => ({
       key: `order-${row.id}`,
       at: row.at,
       kind: 'order' as const,
-      title: row.reference ?? `Pesanan #${row.id}`,
-      detail: `Paket ${row.tier ?? '—'} · ${rupiah(row.amount)}`,
+      title: row.reference ?? `Order #${row.id}`,
+      detail: `Package ${row.tier ?? '—'} · ${rupiah(row.amount)}`,
       href: listHref('orders', row.reference),
     })),
     ...paid.flatMap((row) =>
       row.at
-        ? [{ key: `paid-${row.id}`, at: row.at, kind: 'paid' as const, title: row.reference ?? `Pesanan #${row.id}`, detail: rupiah(row.amount), href: listHref('orders', row.reference) }]
+        ? [{ key: `paid-${row.id}`, at: row.at, kind: 'paid' as const, title: row.reference ?? `Order #${row.id}`, detail: rupiah(row.amount), href: listHref('orders', row.reference) }]
         : [],
     ),
   ];
@@ -129,7 +129,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const searched = events.filter((event) => !needle || event.title.toLowerCase().includes(needle) || event.detail.toLowerCase().includes(needle));
   const visible = searched.filter((event) => !kind || event.kind === kind).slice(0, FEED_LIMIT);
   const chips = [
-    { value: null, label: 'Semua', count: searched.length },
+    { value: null, label: 'All', count: searched.length },
     ...kinds.map((value) => ({ value, label: KIND[value].label, count: searched.filter((event) => event.kind === value).length })),
   ];
   const groups = groupByDay(visible, new Date());
@@ -137,28 +137,28 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <section className="p-4 lg:p-8">
       <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-medium text-brand-600">Ruang kerja</p>
-        <h1 className="mt-1 text-2xl font-semibold">Aktivitas</h1>
+        <p className="text-sm font-medium text-brand-600">Workspace</p>
+        <h1 className="mt-1 text-2xl font-semibold">Activity</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Peristiwa terbaru di seluruh sistem: pendaftaran customer, undangan, pesanan, dan pembayaran. Waktu dalam WIB.
+          The latest events across the system: customer sign-ups, invitations, orders and payments. Times are in WIB.
         </p>
 
         <div className="mt-6">
           <ConsoleFilterBar
-            label="Filter jenis aktivitas"
+            label="Filter by kind of activity"
             param="kind"
             chips={chips}
             active={kind}
             q={q}
             searchId="activity-q"
-            searchLabel="Cari aktivitas"
-            searchPlaceholder="Slug, referensi, atau email…"
+            searchLabel="Search activity"
+            searchPlaceholder="Slug, reference or email…"
           />
         </div>
 
         {groups.length === 0 ? (
           <p className="mt-8 rounded-xl border border-dashed bg-white p-10 text-center text-sm text-muted-foreground">
-            {kind || q ? 'Tidak ada aktivitas yang cocok dengan filter ini.' : 'Belum ada aktivitas.'}
+            {kind || q ? 'No activity matches this filter.' : 'No activity yet.'}
           </p>
         ) : (
           <div className="mt-8 flex flex-col gap-8">
@@ -193,7 +193,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         )}
 
         <p className="mt-6 text-xs text-muted-foreground">
-          Setiap jenis memuat hingga {PER_SOURCE} peristiwa terbaru; tampil maksimal {FEED_LIMIT}.
+          Each kind loads up to {PER_SOURCE} of its latest events; at most {FEED_LIMIT} are shown.
         </p>
       </div>
     </section>

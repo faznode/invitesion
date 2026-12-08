@@ -10,18 +10,18 @@ import { invitationPath } from '@/lib/invitation/public-path';
 
 export const dynamic = 'force-dynamic';
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
 const ORDER_STATUS: Record<string, { label: string; tone: string }> = {
-  PENDING: { label: 'Menunggu', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  PAID: { label: 'Lunas', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  FAILED: { label: 'Gagal', tone: 'bg-rose-50 text-rose-700 ring-rose-200' },
-  EXPIRED: { label: 'Kedaluwarsa', tone: 'bg-slate-100 text-slate-600 ring-slate-200' },
+  PENDING: { label: 'Pending', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  PAID: { label: 'Paid', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  FAILED: { label: 'Failed', tone: 'bg-rose-50 text-rose-700 ring-rose-200' },
+  EXPIRED: { label: 'Expired', tone: 'bg-slate-100 text-slate-600 ring-slate-200' },
 };
 
 function invitationBadge(status: string) {
-  if (status === 'PUBLISHED') return { label: 'Terbit', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' };
-  if (status === 'DRAFT') return { label: 'Draf', tone: 'bg-slate-100 text-slate-600 ring-slate-200' };
+  if (status === 'PUBLISHED') return { label: 'Live', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' };
+  if (status === 'DRAFT') return { label: 'Draft', tone: 'bg-slate-100 text-slate-600 ring-slate-200' };
   return { label: status, tone: 'bg-amber-50 text-amber-800 ring-amber-200' };
 }
 
@@ -110,38 +110,38 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             {(customer.name || customer.email).slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-slate-900">{customer.name || 'Tanpa nama'}</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">{customer.name || 'No name'}</h1>
             <p className="mt-1 break-all text-sm text-muted-foreground">
               {customer.email}
-              {customer.phone ? ` · ${customer.phone}` : ''} · bergabung {dateFormat.format(customer.createdAt)}
+              {customer.phone ? ` · ${customer.phone}` : ''} · joined {dateFormat.format(customer.createdAt)}
             </p>
           </div>
         </header>
 
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-muted-foreground">Undangan aktif</dt>
+            <dt className="text-xs font-medium text-muted-foreground">Active invitations</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{invitationRows.length}</dd>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-muted-foreground">Tamu di semua undangan</dt>
+            <dt className="text-xs font-medium text-muted-foreground">Guests across all invitations</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{totalGuests}</dd>
           </div>
           <div className="col-span-2 rounded-xl border bg-white p-4 shadow-sm sm:col-span-1">
-            <dt className="text-xs font-medium text-muted-foreground">Total dibayar</dt>
+            <dt className="text-xs font-medium text-muted-foreground">Total paid</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{rupiah(totalPaid)}</dd>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {paidOrders.length} dari {orderRows.length} pesanan lunas
+              {paidOrders.length} of {orderRows.length} orders paid
             </p>
           </div>
         </dl>
 
         <section aria-labelledby="customer-invitations" className="mt-8 overflow-hidden rounded-xl border bg-white shadow-sm">
           <h2 id="customer-invitations" className="border-b px-4 py-3 text-sm font-semibold sm:px-5">
-            Undangan
+            Invitations
           </h2>
           {invitationRows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-muted-foreground">Belum ada undangan aktif.</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">No active invitations yet.</p>
           ) : (
             <ul className="divide-y">
               {invitationRows.map((row) => {
@@ -158,12 +158,12 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                       </Link>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         <span className="capitalize">{row.eventType}</span>
-                        {row.templateName ? ` · ${row.templateName}` : ''} · dibuat {dateFormat.format(row.createdAt)}
+                        {row.templateName ? ` · ${row.templateName}` : ''} · created {dateFormat.format(row.createdAt)}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <p className="text-xs tabular-nums text-slate-600">
-                        {tally ? `${tally.total} tamu · ${tally.confirmed} hadir` : 'Belum ada tamu'}
+                        {tally ? `${tally.total} guests · ${tally.confirmed} attending` : 'No guests yet'}
                       </p>
                       <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badge.tone}`}>{badge.label}</span>
                       {row.status === 'PUBLISHED' && (
@@ -173,7 +173,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                           rel="noopener noreferrer"
                           className="text-xs font-semibold text-brand-700 hover:underline"
                         >
-                          Buka<span className="sr-only"> undangan /{row.slug}</span>
+                          Open<span className="sr-only"> invitation /{row.slug}</span>
                         </a>
                       )}
                     </div>
@@ -186,10 +186,10 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
 
         <section aria-labelledby="customer-orders" className="mt-6 overflow-hidden rounded-xl border bg-white shadow-sm">
           <h2 id="customer-orders" className="border-b px-4 py-3 text-sm font-semibold sm:px-5">
-            Pesanan
+            Orders
           </h2>
           {orderRows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-muted-foreground">Belum ada pesanan.</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">No orders yet.</p>
           ) : (
             <ul className="divide-y">
               {orderRows.map((row) => {
@@ -201,11 +201,11 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                         href={consoleHref(row.reference ? `orders?q=${encodeURIComponent(row.reference)}` : 'orders')}
                         className="break-all font-mono text-xs font-medium text-slate-900 hover:text-brand-700 hover:underline"
                       >
-                        {row.reference ?? `Pesanan #${row.id}`}
+                        {row.reference ?? `Order #${row.id}`}
                       </Link>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        Paket {row.tier ?? '—'} · dibuat {dateFormat.format(row.createdAt)}
-                        {row.paidAt ? ` · lunas ${dateFormat.format(row.paidAt)}` : ''}
+                        Package {row.tier ?? '—'} · created {dateFormat.format(row.createdAt)}
+                        {row.paidAt ? ` · paid ${dateFormat.format(row.paidAt)}` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">

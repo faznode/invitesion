@@ -14,10 +14,10 @@ export const dynamic = 'force-dynamic';
 type Search = { confirmed?: string; activated?: string; closed?: string; notice?: string; error?: string; status?: string; q?: string };
 
 const ORDER_FILTERS = [
-  { status: 'PENDING', label: 'Menunggu' },
-  { status: 'PAID', label: 'Lunas' },
-  { status: 'FAILED', label: 'Gagal' },
-  { status: 'EXPIRED', label: 'Kedaluwarsa' },
+  { status: 'PENDING', label: 'Pending' },
+  { status: 'PAID', label: 'Paid' },
+  { status: 'FAILED', label: 'Failed' },
+  { status: 'EXPIRED', label: 'Expired' },
 ] as const;
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -36,7 +36,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     (await db.select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status)).map((row) => [String(row.status), row.n]),
   );
   const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
-  const chips = [{ status: null, label: 'Semua', n: total }, ...ORDER_FILTERS.map((filter) => ({ ...filter, n: counts.get(filter.status) ?? 0 }))];
+  const chips = [{ status: null, label: 'All', n: total }, ...ORDER_FILTERS.map((filter) => ({ ...filter, n: counts.get(filter.status) ?? 0 }))];
 
   // Surfaced rather than assumed: an operator needs to know whether QRIS orders
   // will settle on their own or are waiting on them.
@@ -46,21 +46,21 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   return (
     <section className="p-4 lg:p-8">
       <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-700">Transaksi</p>
-        <h1 className="mt-1 text-2xl font-semibold">Pesanan &amp; Pembayaran</h1>
+        <p className="text-sm font-medium text-brand-700">Transactions</p>
+        <h1 className="mt-1 text-2xl font-semibold">Orders &amp; payments</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          QRIS untuk pembayaran lokal (IDR), Stripe untuk internasional.
+          QRIS for local payments (IDR), Stripe for international ones.
         </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <RailCard icon={<QrCode className="h-4 w-4" />} label="QRIS · lokal (IDR)" status={qris} />
-          <RailCard icon={<CreditCard className="h-4 w-4" />} label="Stripe · internasional" status={stripe} />
+          <RailCard icon={<QrCode className="h-4 w-4" />} label="QRIS · local (IDR)" status={qris} />
+          <RailCard icon={<CreditCard className="h-4 w-4" />} label="Stripe · international" status={stripe} />
         </div>
 
         <Feedback feedback={feedback} />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="Filter status pesanan" className="flex flex-wrap gap-2">
+          <nav aria-label="Filter by order status" className="flex flex-wrap gap-2">
             {chips.map((chip) => {
               const active = chip.status === statusFilter;
               const params = new URLSearchParams();
@@ -85,19 +85,19 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <form method="get" role="search" className="flex gap-2">
             {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
             <label htmlFor="order-q" className="sr-only">
-              Cari referensi pesanan
+              Search by order reference
             </label>
             <input
               id="order-q"
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="Cari referensi…"
+              placeholder="Search a reference…"
               maxLength={64}
               className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:w-56"
             />
             <button type="submit" className="min-h-9 shrink-0 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700">
-              Cari
+              Search
             </button>
           </form>
         </div>
@@ -106,13 +106,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <table className="min-w-[56rem] w-full text-left text-sm">
             <thead className="border-b bg-slate-50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-5 py-3 font-medium">Referensi</th>
-                <th className="px-5 py-3 font-medium">Jalur</th>
-                <th className="px-5 py-3 font-medium">Paket</th>
-                <th className="px-5 py-3 font-medium">Nominal</th>
+                <th className="px-5 py-3 font-medium">Reference</th>
+                <th className="px-5 py-3 font-medium">Rail</th>
+                <th className="px-5 py-3 font-medium">Package</th>
+                <th className="px-5 py-3 font-medium">Amount</th>
                 <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">Dibuat</th>
-                <th className="px-5 py-3 font-medium">Aksi</th>
+                <th className="px-5 py-3 font-medium">Created</th>
+                <th className="px-5 py-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -128,7 +128,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                       {formatMoney(money(row.amount, currency), 'id')}
                       {row.listAmount !== null && (
                         <span className="block text-xs text-muted-foreground">
-                          kupon · dari {formatMoney(money(row.listAmount, currency), 'id')}
+                          coupon · from {formatMoney(money(row.listAmount, currency), 'id')}
                         </span>
                       )}
                     </td>
@@ -145,7 +145,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                         {row.status}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-muted-foreground">{row.createdAt.toLocaleDateString('id-ID')}</td>
+                    <td className="px-5 py-4 text-muted-foreground">{row.createdAt.toLocaleDateString('en-GB')}</td>
                     <td className="px-5 py-4">
                       {awaitingManual ? (
                         <div className="flex flex-wrap gap-2">
@@ -156,7 +156,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                               className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                              Tandai lunas
+                              Mark as paid
                             </button>
                           </form>
                           {/* G-053: an abandoned manual order would otherwise hold its coupon redemption for good. */}
@@ -164,11 +164,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                             <input type="hidden" name="reference" value={row.reference} />
                             <button
                               type="submit"
-                              aria-label={`Tutup tanpa bayar: order ${row.reference}`}
+                              aria-label={`Close without payment: order ${row.reference}`}
                               className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-300 px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
                             >
                               <XCircle className="h-3.5 w-3.5" aria-hidden />
-                              Tutup tanpa bayar
+                              Close without payment
                             </button>
                           </form>
                         </div>
@@ -182,16 +182,16 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-center text-sm text-muted-foreground">
-                    Tidak ada pesanan yang cocok.{' '}
+                    No order matches.{' '}
                     <Link href="?" className="font-semibold text-brand-700 underline underline-offset-2">
-                      Tampilkan semua
+                      Show all
                     </Link>
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
-          {rows.length === 0 && <p className="p-12 text-center text-sm text-muted-foreground">Belum ada order.</p>}
+          {rows.length === 0 && <p className="p-12 text-center text-sm text-muted-foreground">No orders yet.</p>}
         </div>
       </div>
     </section>
@@ -215,11 +215,11 @@ function RailCard({
       </div>
       {status.available ? (
         <>
-          <p className="mt-2 text-xs font-medium text-emerald-700">Aktif</p>
+          <p className="mt-2 text-xs font-medium text-emerald-700">Active</p>
           {status.note && <p className="mt-1 text-[11px] leading-5 text-amber-700">{status.note}</p>}
         </>
       ) : (
-        <p className="mt-2 text-[11px] leading-5 text-rose-700">Tidak aktif — {status.reason}</p>
+        <p className="mt-2 text-[11px] leading-5 text-rose-700">Not active — {status.reason}</p>
       )}
     </div>
   );
@@ -229,53 +229,53 @@ function Feedback({ feedback }: { feedback: Search }) {
   if (feedback.confirmed) {
     return (
       <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-        Order {feedback.confirmed} ditandai lunas.{' '}
+        Order {feedback.confirmed} was marked as paid.{' '}
         {feedback.activated === '0'
-          ? 'Undangan terkait tidak diterbitkan otomatis (sudah tayang, dihapus, atau temanya berbeda); pemilik bisa menerbitkannya.'
-          : 'Undangan terkait diterbitkan.'}
+          ? 'Its invitation was not published automatically (it is already live, was deleted, or has another theme); the owner can publish it.'
+          : 'Its invitation was published.'}
       </p>
     );
   }
   if (feedback.closed) {
     return (
       <p role="status" className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800">
-        Order {feedback.closed} ditutup tanpa pembayaran. Kupon yang dipakainya kembali tersedia, dan customer bisa memulai
-        pembayaran baru. Kalau transfernya ternyata masuk, order ini tidak lagi bisa ditandai lunas: tangani manual.
+        Order {feedback.closed} was closed without payment. The coupon it used is available again, and the customer can start
+        a new payment. If the transfer arrives after all, this order can no longer be marked as paid: handle it by hand.
       </p>
     );
   }
   if (feedback.error === 'unconfirmed') {
     return (
       <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        Hasilnya belum terkonfirmasi. Muat ulang daftar ini; kalau order masih tertunda, konfirmasi sekali lagi (aman, tidak tercatat ganda).
+        The result is not confirmed yet. Reload this list; if the order is still pending, confirm once more (it is safe: nothing is recorded twice).
       </p>
     );
   }
   if (feedback.error === 'rail') {
     return (
       <p className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        Jalur pembayaran tidak cocok dengan order. Tidak ditandai lunas — periksa manual.
+        The payment rail does not match the order. Not marked as paid — check by hand.
       </p>
     );
   }
   if (feedback.notice === 'duplicate' || feedback.notice === 'already-final') {
     return (
       <p className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-        Order itu sudah diproses sebelumnya. Tidak ada perubahan.
+        That order was already processed. Nothing changed.
       </p>
     );
   }
   if (feedback.error === 'amount') {
     return (
       <p className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        Nominal tidak cocok dengan order. Tidak ditandai lunas — periksa manual.
+        The amount does not match the order. Not marked as paid — check by hand.
       </p>
     );
   }
   if (feedback.error) {
     return (
       <p className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        Aksi itu tidak bisa diselesaikan.
+        That action could not be completed.
       </p>
     );
   }

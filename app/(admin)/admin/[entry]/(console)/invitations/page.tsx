@@ -10,14 +10,14 @@ import { ConsoleFilterBar, likePattern, readConsoleQuery } from '@/components/ad
 export const dynamic = 'force-dynamic';
 
 const FILTERS = [
-  { value: 'DRAFT', label: 'Draf' },
-  { value: 'PUBLISHED', label: 'Terbit' },
-  { value: 'DELETED', label: 'Dihapus' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'PUBLISHED', label: 'Live' },
+  { value: 'DELETED', label: 'Deleted' },
 ] as const;
 type Filter = (typeof FILTERS)[number]['value'];
 
 const LIST_LIMIT = 200;
-const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
 function filterWhere(filter: Filter | null) {
   if (filter === 'DELETED') return isNotNull(invitations.deletedAt);
@@ -27,14 +27,14 @@ function filterWhere(filter: Filter | null) {
 
 // The administrator sees every row, deleted and purged ones included, each marked as such.
 function statusBadge(row: { status: string; deletedAt: Date | null; purgedAt: Date | null }) {
-  if (row.purgedAt) return { label: 'Dihapus permanen', tone: 'bg-rose-50 text-rose-700 ring-rose-200' };
-  if (row.deletedAt) return { label: 'Dihapus', tone: 'bg-rose-50 text-rose-700 ring-rose-200' };
-  if (row.status === 'PUBLISHED') return { label: 'Terbit', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' };
-  if (row.status === 'DRAFT') return { label: 'Draf', tone: 'bg-slate-100 text-slate-600 ring-slate-200' };
+  if (row.purgedAt) return { label: 'Permanently deleted', tone: 'bg-rose-50 text-rose-700 ring-rose-200' };
+  if (row.deletedAt) return { label: 'Deleted', tone: 'bg-rose-50 text-rose-700 ring-rose-200' };
+  if (row.status === 'PUBLISHED') return { label: 'Live', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' };
+  if (row.status === 'DRAFT') return { label: 'Draft', tone: 'bg-slate-100 text-slate-600 ring-slate-200' };
   return { label: row.status, tone: 'bg-amber-50 text-amber-800 ring-amber-200' };
 }
 
-export default async function UndanganPage({
+export default async function InvitationsPage({
   params,
   searchParams,
 }: {
@@ -84,30 +84,30 @@ export default async function UndanganPage({
     .limit(LIST_LIMIT);
 
   const chips = [
-    { value: null, label: 'Semua', count: tally?.total ?? 0 },
-    { value: 'DRAFT', label: 'Draf', count: tally?.draft ?? 0 },
-    { value: 'PUBLISHED', label: 'Terbit', count: tally?.published ?? 0 },
-    { value: 'DELETED', label: 'Dihapus', count: tally?.deleted ?? 0 },
+    { value: null, label: 'All', count: tally?.total ?? 0 },
+    { value: 'DRAFT', label: 'Draft', count: tally?.draft ?? 0 },
+    { value: 'PUBLISHED', label: 'Live', count: tally?.published ?? 0 },
+    { value: 'DELETED', label: 'Deleted', count: tally?.deleted ?? 0 },
   ];
-  const heading = FILTERS.find((item) => item.value === filter)?.label ?? 'Semua undangan';
+  const heading = FILTERS.find((item) => item.value === filter)?.label ?? 'All invitations';
   const isFiltered = Boolean(filter || q);
 
   return (
     <section className="p-4 lg:p-8">
       <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-600">Ruang kerja</p>
-        <h1 className="mt-1 text-2xl font-semibold">Undangan</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Semua undangan yang dibuat customer. Cari berdasarkan slug, nama, atau email pemilik.</p>
+        <p className="text-sm font-medium text-brand-600">Workspace</p>
+        <h1 className="mt-1 text-2xl font-semibold">Invitations</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Every invitation customers have created. Search by slug, name or the email of the owner.</p>
 
         <div className="mt-6">
           <ConsoleFilterBar
-            label="Filter status undangan"
+            label="Filter by invitation status"
             chips={chips}
             active={filter}
             q={q}
             searchId="invitation-q"
-            searchLabel="Cari undangan"
-            searchPlaceholder="Slug, nama, atau email…"
+            searchLabel="Search invitations"
+            searchPlaceholder="Slug, name or email…"
           />
         </div>
 
@@ -117,7 +117,7 @@ export default async function UndanganPage({
               {heading}
               <span className="ml-2 text-xs font-normal text-muted-foreground">
                 {rows.length}
-                {rows.length === LIST_LIMIT ? '+' : ''} undangan{q ? ` untuk “${q}”` : ''}
+                {rows.length === LIST_LIMIT ? '+' : ''} invitations{q ? ` for “${q}”` : ''}
               </span>
             </h2>
             {isFiltered && (
@@ -136,13 +136,13 @@ export default async function UndanganPage({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate font-medium text-slate-900">/{row.slug}</p>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{row.ownerEmail ?? 'Tanpa pemilik'}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{row.ownerEmail ?? 'No owner'}</p>
                     </div>
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badge.tone}`}>{badge.label}</span>
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs">
                     <div>
-                      <dt className="text-muted-foreground">Acara</dt>
+                      <dt className="text-muted-foreground">Event</dt>
                       <dd className="mt-0.5 font-medium capitalize text-slate-700">{row.eventType}</dd>
                     </div>
                     <div>
@@ -150,15 +150,15 @@ export default async function UndanganPage({
                       <dd className="mt-0.5 truncate font-medium text-slate-700">{row.templateName ?? '—'}</dd>
                     </div>
                     <div>
-                      <dt className="text-muted-foreground">Dibuat</dt>
+                      <dt className="text-muted-foreground">Created</dt>
                       <dd className="mt-0.5 font-medium text-slate-700">{dateFormat.format(row.createdAt)}</dd>
                     </div>
                     {live && (
                       <div>
-                        <dt className="text-muted-foreground">Halaman</dt>
+                        <dt className="text-muted-foreground">Page</dt>
                         <dd className="mt-0.5">
                           <a href={invitationPath(row.slug)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">
-                            Buka undangan
+                            Open the invitation
                           </a>
                         </dd>
                       </div>
@@ -173,13 +173,13 @@ export default async function UndanganPage({
             <table className="w-full min-w-[42rem] text-left text-sm">
               <thead className="border-b bg-slate-50 text-xs text-muted-foreground">
                 <tr>
-                  <th scope="col" className="px-5 py-3 font-medium">Undangan</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Pemilik</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Invitation</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Owner</th>
                   <th scope="col" className="hidden px-5 py-3 font-medium lg:table-cell">Template</th>
                   <th scope="col" className="px-5 py-3 font-medium">Status</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Dibuat</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Created</th>
                   <th scope="col" className="px-5 py-3 font-medium">
-                    <span className="sr-only">Aksi</span>
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
@@ -199,17 +199,17 @@ export default async function UndanganPage({
                       <td className="px-5 py-4">
                         {row.ownerId ? (
                           <Link href={customerHref(row.ownerId)} className="font-medium text-slate-700 hover:text-brand-700 hover:underline">
-                            {row.ownerName || 'Tanpa nama'}
+                            {row.ownerName || 'No name'}
                           </Link>
                         ) : (
-                          <p className="font-medium text-slate-700">Tanpa pemilik</p>
+                          <p className="font-medium text-slate-700">No owner</p>
                         )}
                         <p className="text-xs text-muted-foreground">{row.ownerEmail ?? '—'}</p>
                       </td>
                       <td className="hidden px-5 py-4 text-muted-foreground lg:table-cell">{row.templateName ?? '—'}</td>
                       <td className="px-5 py-4">
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badge.tone}`}>{badge.label}</span>
-                        {live && row.publishedAt && <p className="mt-1 whitespace-nowrap text-xs text-muted-foreground">sejak {dateFormat.format(row.publishedAt)}</p>}
+                        {live && row.publishedAt && <p className="mt-1 whitespace-nowrap text-xs text-muted-foreground">since {dateFormat.format(row.publishedAt)}</p>}
                       </td>
                       <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">{dateFormat.format(row.createdAt)}</td>
                       <td className="px-5 py-4 text-right">
@@ -220,7 +220,7 @@ export default async function UndanganPage({
                             rel="noopener noreferrer"
                             className="text-xs font-semibold text-brand-700 hover:underline"
                           >
-                            Buka<span className="sr-only"> undangan /{row.slug}</span>
+                            Open<span className="sr-only"> invitation /{row.slug}</span>
                           </a>
                         )}
                       </td>
@@ -233,7 +233,7 @@ export default async function UndanganPage({
 
           {rows.length === 0 && (
             <p className="p-12 text-center text-sm text-muted-foreground">
-              {isFiltered ? 'Tidak ada undangan yang cocok dengan filter ini.' : 'Belum ada undangan.'}
+              {isFiltered ? 'No invitation matches this filter.' : 'No invitations yet.'}
             </p>
           )}
         </div>

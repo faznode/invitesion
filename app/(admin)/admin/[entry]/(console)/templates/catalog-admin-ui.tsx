@@ -2,7 +2,7 @@ import { ownerReviewStatus, type ArtReviewState, type SeededState } from '@/lib/
 import type { TemplatePalette } from '@/lib/invitation/templates';
 import type { CATALOG_ADMIN_COPY } from './copy';
 
-type Copy = (typeof CATALOG_ADMIN_COPY)['id'];
+type Copy = typeof CATALOG_ADMIN_COPY;
 
 const badge = 'inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium';
 

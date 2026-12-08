@@ -5,14 +5,20 @@ import { KeyRound, Loader2 } from 'lucide-react';
 
 const MIN = 6;
 const MAX = 32;
-const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /**
  * G-047 (D-069): the host's guest passcode, saved on its own request (`/api/invitations/<id>/passcode`), never by the
  * content autosave: it is an access setting, not content, so it is neither versioned nor restored. The code is never
  * shown again after saving (only a hash is kept); the host shares it with the guests together with the link.
  */
-export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: number; initial: { enabled: boolean; setAt: string | null } }) {
+export type GuestPasscodeState = { enabled: boolean; setAt: string | null };
+
+/**
+ * `onChange` hands the editor the state the server answered with (B.16, part 4): the link preview shows the cover alone
+ * behind a passcode, and this card is mounted only while its section is shown, so the editor keeps the state.
+ */
+export function GuestPasscodeChoice({ invitationId, initial, onChange }: { invitationId: number; initial: GuestPasscodeState; onChange?: (state: GuestPasscodeState) => void }) {
   const inputId = useId();
   const [state, setState] = useState(initial);
   const [code, setCode] = useState('');
@@ -34,7 +40,9 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
         setMessage({ tone: 'error', text: body?.error?.code === 'INVALID_PASSCODE' ? `The passcode must be ${MIN}–${MAX} letters or digits.` : 'The passcode was not saved. Try again.' });
         return;
       }
-      setState({ enabled: body.data.enabled, setAt: body.data.setAt });
+      const next = { enabled: body.data.enabled, setAt: body.data.setAt };
+      setState(next);
+      onChange?.(next);
       setCode('');
       setMessage({ tone: 'ok', text: method === 'PUT' ? 'Passcode saved. Share this code together with the invitation link.' : 'Passcode turned off. The invitation is open to anyone who has its link.' });
     } catch {
@@ -70,7 +78,7 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="mis. mawar2027"
+            placeholder="e.g. rose2027"
             aria-describedby={`${inputId}-hint`}
             className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
           />

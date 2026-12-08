@@ -33,7 +33,7 @@ export default async function CatalogAdminPage({
   assertAuthorizedAdmin(await getUser());
 
   const locale = await getLocale();
-  const copy = CATALOG_ADMIN_COPY[locale];
+  const copy = CATALOG_ADMIN_COPY;
   const seeded = await db.select({ id: templates.id, name: templates.name, isPremium: templates.isPremium }).from(templates);
   const report = catalogManifestReport();
   const rows = catalogAdminRows(seeded, report);

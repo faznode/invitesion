@@ -26,18 +26,18 @@ export default async function SecurityPage() {
   return (
     <section className="p-4 lg:p-8">
       <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-medium text-brand-600">Keamanan</p>
-        <h1 className="mt-1 text-2xl font-semibold">Akun &amp; keamanan</h1>
+        <p className="text-sm font-medium text-brand-600">Security</p>
+        <h1 className="mt-1 text-2xl font-semibold">Account &amp; security</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Password, verifikasi email, autentikasi dua faktor, dan sesi aktif.
+          Password, email verification, two-factor authentication and active sessions.
         </p>
 
         <p className="mt-6 flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600 shadow-sm">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
           <span>
-            Hak akses admin <strong>tidak</strong> diatur di sini maupun di Clerk. Role diberikan
-            langsung pada baris database, supaya batas hak akses tetap berada di dalam sistem kita
-            sendiri.
+            Admin access is <strong>not</strong> set here, nor in Clerk. A role is given
+            directly on the database row, so that the boundary of access stays inside our own
+            system.
           </span>
         </p>
 

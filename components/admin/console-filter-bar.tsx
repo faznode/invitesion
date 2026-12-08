@@ -27,7 +27,7 @@ export function ConsoleFilterBar({
   searchId,
   searchLabel,
   searchPlaceholder,
-  submitLabel = 'Cari',
+  submitLabel = 'Search',
 }: {
   label: string;
   chips: ConsoleFilterChip[];
