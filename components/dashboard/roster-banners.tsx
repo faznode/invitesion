@@ -9,7 +9,7 @@ type Query = {
   rejected?: string;
 };
 
-const count = (value: string | undefined) => (value && /^\d+$/.test(value) ? Number(value).toLocaleString('id-ID') : null);
+const count = (value: string | undefined) => (value && /^\d+$/.test(value) ? Number(value).toLocaleString('en-US') : null);
 const STATUS = 'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700';
 
 /** B-033: the guest list's notices after an import, its undo, a registration-link change or a decision. */
@@ -18,20 +18,20 @@ export function RosterBanners({ q, invitationId, undo }: { q: Query; invitationI
   const skipped = count(q.skipped);
   const undone = count(q.undone);
   const kept = count(q.kept);
-  const registration = { open: 'Pendaftaran dibuka.', rotate: 'Link pendaftaran diganti; link lama tidak berlaku lagi.', close: 'Pendaftaran ditutup.' }[q.registration ?? ''];
+  const registration = { open: 'Registration is open.', rotate: 'The registration link was replaced; the old link no longer works.', close: 'Registration is closed.' }[q.registration ?? ''];
   return (
     <>
       {imported !== null && (
         <div role="status" className={`${STATUS} flex flex-wrap items-center gap-3`}>
           <span>
-            {imported} tamu diimpor{skipped && skipped !== '0' ? `, ${skipped} baris dilewati` : ''}.
+            {imported} guests imported{skipped && skipped !== '0' ? `, ${skipped} rows skipped` : ''}.
           </span>
           {q.batch && (
             <form action={undo}>
               <input type="hidden" name="invitationId" value={invitationId} />
               <input type="hidden" name="batchId" value={q.batch} />
               <button className="min-h-10 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">
-                Batalkan impor ini
+                Undo this import
               </button>
             </form>
           )}
@@ -39,8 +39,8 @@ export function RosterBanners({ q, invitationId, undo }: { q: Query; invitationI
       )}
       {undone !== null && (
         <p role="status" className={STATUS}>
-          Impor dibatalkan: {undone} tamu dihapus
-          {kept && kept !== '0' ? `, ${kept} tamu tetap disimpan karena sudah dikirimi, membuka, menjawab, check-in, atau menulis ucapan` : ''}.
+          Import undone: {undone} guests removed
+          {kept && kept !== '0' ? `, ${kept} guests kept because they were sent their invitation, opened it, answered, checked in or wrote a wish` : ''}.
         </p>
       )}
       {registration && (
@@ -50,12 +50,12 @@ export function RosterBanners({ q, invitationId, undo }: { q: Query; invitationI
       )}
       {q.approved && (
         <p role="status" className={STATUS}>
-          Permintaan disetujui; tamu masuk daftar.
+          Request approved; the guest is on the list.
         </p>
       )}
       {q.rejected && (
         <p role="status" className={STATUS}>
-          Permintaan ditolak dan datanya dihapus.
+          Request rejected, and its data deleted.
         </p>
       )}
     </>

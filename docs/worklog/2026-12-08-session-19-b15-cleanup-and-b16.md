@@ -75,3 +75,23 @@ The turn's last checks and its last commit are in `docs/build/progress.md` §5, 
 1. Read `docs/build/progress.md` §2: it says what of this turn is finished and what is left.
 2. B.16 part 2, the three tone presets: the data and its test first, then the inline template editor on the roster. Then part 3 (the copy fallback) and part 4 (the link preview); §2 has the cut under "Left to do for B.16".
 3. Run `pnpm test` whole in the repository before a job. Never run job `app` while a server listens on port 3000; `scripts/ci/local.sh` refuses it.
+
+## Second turn (2026-12-08, 09:23 to 09:46 UTC)
+**Goal.** Continue step B.16 and apply the owner's new rule of this turn: English is the source language of the repository (ADR-O25).
+
+**Start state.** The first turn's machine. `.git` was the platform's one-commit snapshot; `develop` was restored from the remote at `cd76cc9`, and the first turn's work returned as commit `921dbb0` (tree `57e2e7d`). PostgreSQL and the preview's server were running.
+
+**Progress log.**
+- 09:23 The task written into `docs/build/progress.md` §2 before any code.
+- 09:27 `scripts/check-english-only.mjs`, `tests/english-only.test.ts`; first measure 7,873 lines in 421 files, three route folders.
+- 09:28 `tests/b16-tone-presets.test.ts`, red at 09:28:29 UTC.
+- 09:29 to 09:35 The presets and the default message in `lib/invitation/whatsapp.ts`; the template editor and the copy button under `components/dashboard/`; the roster's files in English; the automatic language choice; the pins of nine older tests and three quoted labels of the help article.
+- 09:35 to 09:37 `pnpm typecheck` exit 0, `pnpm test` 1121 of 1121, the roster driven in a browser. Commit `1e3a63c`, tree `e4d8c8e`; the three jobs started on one export of it at 09:37:27 UTC.
+- 09:38 to 09:45 While the jobs ran: `AGENTS.md` in English with the rule as hard rule 7; four more roster files in English; the records.
+
+**Decisions taken as the engineer.** D-106 in `docs/build/decisions.md`, seven readings, each one place to change.
+
+**Files changed.** New: `scripts/check-english-only.mjs`, `scripts/english-only-baseline.json`, `tests/english-only.test.ts`, `tests/b16-tone-presets.test.ts`, `components/dashboard/whatsapp-template-editor.tsx`, `components/dashboard/guest-copy-message.tsx`. Changed: `lib/invitation/whatsapp.ts`, `lib/invitation/roster-notices.ts`, `lib/i18n.ts`, `lib/locale-server.ts`, `proxy.ts`, `lib/help/articles.ts`, the roster page with `answer-summary.tsx`, `event-access.tsx` and `registration-actions.ts` beside it, `components/dashboard/guest-filters.tsx`, `components/dashboard/guest-whatsapp-action.tsx`, `components/dashboard/host-insights.tsx`, `components/dashboard/roster-banners.tsx`, `components/dashboard/registration-panel.tsx`, nine tests, `AGENTS.md`, and the documents under `docs/build/`.
+
+**Next action.** `docs/build/progress.md` §2, "Left to do": B.16 part 4, then step B.17 a surface at a time, then B.9.
+

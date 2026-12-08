@@ -522,6 +522,22 @@ The turn started 08:55 UTC on a machine booted 08:55 UTC. The workspace was a st
 
 **What the failed job taught:** two tests count files of a kind and hold a floor, `tests/b10-authorization-coverage.test.ts` (action files) and `tests/g044-team-access.test.ts` (entries that write for a member). A removal moves both. The whole unit suite must run in the repository before a job starts; the files believed to be touched are not the suite.
 
+### Nineteenth session, second turn: the English-only check (ADR-O25), step B.16 parts 2 and 3, the roster in English, on tree `e4d8c8e` (commit `1e3a63c`)
+One machine (the first turn's, booted 08:55 UTC), 2026-12-08, 09:23 to 09:46 UTC. `.git` was the platform's snapshot; `develop` was restored from the remote, and the first turn returned as commit `921dbb0`, tree `57e2e7d`.
+
+| Check | Result | Where |
+|---|---|---|
+| Red first | `tests/b16-tone-presets.test.ts` 0 of 5, and one of the four tests of `tests/english-only.test.ts` failing, at 09:28:29 UTC, before any code of parts 2 and 3 existed | the turn's transcript |
+| `pnpm typecheck` | exit 0, 09:36 UTC | `$WORK/tmp/s19t2-tc.txt` |
+| `pnpm test` | **1121 of 1121**, 09:35:31 to 09:36:44 UTC (1112 before the turn; nine new tests) | `$WORK/tmp/s19t2-unit.txt` |
+| `node scripts/check-english-only.mjs` | OK. Remainder: 7,797 lines in 415 files and three route folders (first measure: 7,873 in 421) | the unit suite runs it |
+| `node scripts/check-docs-links.mjs` | 0 unresolved in 1832 cited paths | |
+| Browser, the fixture host, invitation 1, 880 px wide, 09:34 to 09:36 UTC | The roster reads English and the document says `lang="en"`. Warm was chosen, previewed, saved, and found in another guest's WhatsApp link with that guest's name and link. A guest without a number was copied for and is still listed under "Not sent yet" | `progress.md` §2, line 6 |
+| Jobs `app`, `database`, `rust` on one export of tree `e4d8c8e` | **started 09:37:27 UTC with no server on port 3000; not finished when this line was written. If it still reads so, run the three jobs again.** | `$WORK/logs/s19t2-chain.out` |
+| After the jobs' tree: four more roster files in English, `AGENTS.md` in English, the records | **`pnpm typecheck` and `pnpm test` on the final files: not finished when this line was written.** The jobs did not run on these files | |
+
+**What this does not prove.** A fixture run is not staging or production acceptance. The language change was read on the roster and on the document's `lang`; the public pages and the invitation pages were not read in a browser after it. The partial save of one key through the detail route was exercised by the browser run; no unit test posts to the route. The check is a word list: a file it passes may still hold a word of another language that the list does not carry.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

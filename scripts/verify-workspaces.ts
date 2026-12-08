@@ -621,10 +621,10 @@ async function main() {
       const deskPageEn = await workspacePage(desk);
       jar.delete('locale');
       const deskTreeEn = deskPageEn.kind === 'returned' ? treeJson(deskPageEn.value) : '';
-      check('the workspace page in English: the desk sees the English headings, action and role name and no Indonesian heading; Indonesian stays the default',
-        deskTreeEn.includes('Workspaces you staff') && deskTreeEn.includes('Open the check-in desk') && deskTreeEn.includes('Guest desk staff')
-          && !deskTreeEn.includes('Ruang kerja tempat Anda bertugas') && deskTree.includes('Ruang kerja tempat Anda bertugas') && deskTree.includes('Staf meja tamu'),
-        deskTreeEn.slice(0, 300));
+      // ADR-O25: English is the source language, so the page reads English with no cookie as well as with the English one.
+      check('the workspace page reads English by default and with the English cookie (ADR-O25): the desk sees the English headings, action and role name',
+        [deskTree, deskTreeEn].every((tree) => tree.includes('Workspaces you staff') && tree.includes('Open the check-in desk') && tree.includes('Guest desk staff')),
+        deskTree.slice(0, 300));
 
       const csv = { manager: await exportCsv(manager, CLIENT), desk: await exportCsv(desk, CLIENT), outsider: await exportCsv(outsider, CLIENT), personal: await exportCsv(manager, PERSONAL), admin: await exportCsv(admin, CLIENT) };
       check('the guest export: a manager gets the CSV; a desk, an outsider and the personal invitation are 404; an administrator is 403',
@@ -730,7 +730,7 @@ async function main() {
       check('a disabled workspace: its staff hold nothing (the guard, the desk, the dashboard, each writer); no link, assignment or join; the owner keeps the invitation and sees the disabled notice',
         disabled.access === null && disabled.ownerAccess === 'owner' && disabled.deskPage === 'notfound' && disabled.shared === 0 && disabled.link === 'notfound'
           && disabled.assign === false && disabled.preview === 'invalid' && disabled.join === 'invalid' && BACKENDS.every((b) => disabled[`checkin-${b}`] === false)
-          && ownerView.kind === 'returned' && ownerTree.includes('sedang dinonaktifkan') && propsOf(ownerView.value, 'OwnerSections') === null && k(ownerAdd).includes('added=1'),
+          && ownerView.kind === 'returned' && ownerTree.includes('This workspace is disabled') && propsOf(ownerView.value, 'OwnerSections') === null && k(ownerAdd).includes('added=1'),
         JSON.stringify({ disabled, ownerAdd: describe(ownerAdd) }));
       await sql`update workspaces set disabled_at = null where id = ${W}`;
       check('enabled again: the desk works again', (await checkInAs(desk, 'next', CLIENT, budi)) === true);

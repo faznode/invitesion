@@ -30,7 +30,7 @@ export async function registrationLinkAction(formData: FormData) {
   const outcome = await setRegistrationLink(caller, { invitationId, action });
   if (outcome.kind === 'signin') redirect('/sign-in');
   revalidatePath(path);
-  redirect(`${path}?${rosterNotice(outcome) ?? `registration=${action}`}#pendaftaran`);
+  redirect(`${path}?${rosterNotice(outcome) ?? `registration=${action}`}#registration`);
 }
 
 export async function registrationDecisionAction(formData: FormData) {
@@ -41,5 +41,5 @@ export async function registrationDecisionAction(formData: FormData) {
   const outcome = await decideRosterRegistration(caller, { invitationId, registrationId, decision });
   if (outcome.kind === 'signin') redirect('/sign-in');
   revalidatePath(path);
-  redirect(`${path}?${rosterNotice(outcome) ?? `${outcome.kind}=1`}#pendaftaran`);
+  redirect(`${path}?${rosterNotice(outcome) ?? `${outcome.kind}=1`}#registration`);
 }

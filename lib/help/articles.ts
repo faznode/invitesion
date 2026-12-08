@@ -125,7 +125,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     uiTerms: [
       { text: 'Analytics & Export', source: `${DASHBOARD}/invitations/[id]/manage/manage-center.tsx` },
       { text: 'Belum membuka', source: 'components/dashboard/host-insights.tsx' },
-      { text: 'Belum menjawab', source: `${DASHBOARD}/invitations/[id]/guests/answer-summary.tsx` },
+      { text: 'No answer yet', source: `${DASHBOARD}/invitations/[id]/guests/answer-summary.tsx` },
       { text: 'Unduh CSV', source: 'components/dashboard/host-insights.tsx' },
     ],
     copy: {
@@ -135,7 +135,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         steps: [
           'Buka pusat kontrol undangan Anda, lalu kartu “Analytics & Export”.',
           'Lihat jumlah tamu yang sudah membuka undangan dan jawaban RSVP mereka.',
-          'Gunakan daftar “Belum membuka” dan “Belum menjawab” untuk menindaklanjuti tamu lewat WhatsApp.',
+          'Gunakan daftar “Belum membuka” dan “No answer yet” untuk menindaklanjuti tamu lewat WhatsApp.',
           'Tekan “Unduh CSV” pada daftar untuk menyimpannya di perangkat Anda.',
         ],
         notes: ['Pembukaan dihitung oleh Invitesion sendiri, tanpa layanan analitik pihak ketiga.'],
@@ -146,7 +146,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         steps: [
           'Open your invitation’s control centre, then the “Analytics & Export” card.',
           'See how many guests have opened the invitation and their RSVP answers.',
-          'Use the “Belum membuka” (not opened yet) and “Belum menjawab” (not answered yet) lists to follow up with guests through WhatsApp.',
+          'Use the “Belum membuka” (not opened yet) and “No answer yet” (not answered yet) lists to follow up with guests through WhatsApp.',
           'Press “Unduh CSV” (download CSV) on a list to save it on your device.',
         ],
         notes: ['Opens are counted by Invitesion itself, without a third-party analytics service.'],

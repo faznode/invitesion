@@ -1,113 +1,115 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# AGENTS.md — Router Undangan Digital Platform
-> WHAT: Router utama. Ngarahin tiap agent ke docs/skill/tool yang tepat sebelum kerja.
+# AGENTS.md — Router of the digital invitation platform
+> WHAT: The main router. It points every agent to the right document, skill or tool before work starts.
 > STATUS: LOCKED
 > OWNER: Architect
 > DEPS: AGENT_WORKFLOW.md, docs/INDEX.md, docs/build/README.md
-> GREP: router, agents, roles, rules, workflow, stack, git, skills, research, harness
-> UPDATED: 2026-12-05 (sesi kelima: keputusan owner ADR-O22 sampai ADR-O24, tidak ada kategori tersembunyi; baris router design system ditambahkan. Sebelumnya: panduan build pindah ke docs/build/; invitation-research/ dibekukan; router riset menunjuk ke docs/build/competitor-workflows.md dan tools/research/)
+> GREP: router, agents, roles, rules, workflow, stack, git, skills, research, harness, english
+> UPDATED: 2026-12-08 (nineteenth session: this file is English, and the English-only rule ADR-O25 is hard rule 7. Before: the fifth session's owner decisions ADR-O22 to ADR-O24, no hidden categories; the design system's router row; the build guide moved to docs/build/; invitation-research/ frozen; the research router points to docs/build/competitor-workflows.md and tools/research/)
 
-## Apa ini
-Platform SaaS undangan digital Indonesia untuk semua jenis acara (pernikahan, ulang tahun, acara keluarga, bisnis, komunitas) + AI agent ecosystem. One-time payment, bukan subscription. Detail keputusan: `docs/PROJECT_OVERVIEW.md`.
+## What this is
+A SaaS platform for digital invitations in Indonesia, for every kind of event (weddings, birthdays, family events, business, community), with an ecosystem of AI agents. One-time payment, not a subscription. The decisions in detail: `docs/PROJECT_OVERVIEW.md`.
 
-**Cakupan niche (keputusan owner, 2026-12-05):** semua niche yang dilayani kompetitor, pada daftar peluncuran berisi 23 kategori aktif. **Tidak ada kategori tersembunyi (diperbarui owner pada sesi kelima, 2026-12-05):** empat kategori **dikecualikan** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`): tidak tampil, tidak dipromosikan, tidak dikembangkan, dan tautan template langsung **tidak bisa** dipakai membuat undangan baru untuk kategori itu. RSVP tetap fitur produk. Undangan nyata yang sudah terbit tetap bisa dibuka lewat tautannya selama masa aktifnya (paling lama 12 bulan). Undangan, desain template dan contoh situs yang ada sekarang adalah mock; desain final dibuat owner secara terpisah. Keputusan dan daftar peluncuran: `docs/build/decisions.md` (ADR-O22 sampai ADR-O24, §7); kontrak: `docs/build/contracts.md` §9 sampai §11. Model niche: `docs/build/reference/08-template-system-and-harness.md`. Kebocoran yang diketahui: `docs/build/leak-register.md`.
+**Niche scope (owner's decision, 2026-12-05):** every niche the competitors serve, on a launch list of 23 active categories. **There are no hidden categories (updated by the owner in the fifth session, 2026-12-05):** four categories are **excluded** (`aqiqah-khitanan`, `tahlilan`, `holiday-gathering`, `syukuran`): not shown, not promoted, not developed, and a direct template link **cannot** be used to create a new invitation for them. RSVP remains a product feature. A real invitation that is already published stays reachable by its link during its active period (12 months at most). The invitations, template designs and example sites that exist now are mocks; the owner creates the final designs separately. Decisions and the launch list: `docs/build/decisions.md` (ADR-O22 to ADR-O24, §7); contracts: `docs/build/contracts.md` §9 to §11. The niche model: `docs/build/reference/08-template-system-and-harness.md`. Known leaks: `docs/build/leak-register.md`.
 
-**JANGAN mulai kerja sebelum baca doc yang relevan lewat tabel router di bawah.**
+**Do NOT start work before reading the relevant document through the router table below.**
 
-## Tim & routing
-| Butuh | Agent | Model |
+## Team & routing
+| Need | Agent | Model |
 |---|---|---|
-| Rencana, arsitektur, breakdown task | **Architect** | opus-4.8 |
-| Riset (kompetitor, API, teknis) | **Oracle** | research |
-| Eksekusi kode / implementasi | **Operator** | opus-4.8 |
-| Review kualitas/security tiap milestone | **Guardian** | opus-4.8 |
-| Simpan/ambil knowledge | **Vault** | memory |
+| Plan, architecture, task breakdown | **Architect** | opus-4.8 |
+| Research (competitors, APIs, technical) | **Oracle** | research |
+| Code execution / implementation | **Operator** | opus-4.8 |
+| Quality and security review at every milestone | **Guardian** | opus-4.8 |
+| Storing and retrieving knowledge | **Vault** | memory |
 
-Alur baku ada di `AGENT_WORKFLOW.md`. Koordinasi lintas-agent lewat Kanban board.
+The standard flow is in `AGENT_WORKFLOW.md`. Coordination across agents goes through the Kanban board.
 
-## Doc router (task → baca dulu)
-| Kalau kerjain… | Baca |
+## Doc router (task → read first)
+| When you work on… | Read |
 |---|---|
 | Auth / user / role | `docs/systems/auth.md` |
 | Payment / order / webhook | `docs/systems/payment.md` |
-| AI agent (design/revisi) | `docs/systems/ai-agents.md` |
-| Design Agent detail (intake/schema) | `docs/systems/design-agent.md` |
-| Katalog & filter template | `docs/systems/template-catalog.md` |
-| Memori customer / after-sales / recall | `docs/systems/customer-memory.md` |
-| Kirim WA (tautan `wa.me`; pengiriman otomatis menunggu keputusan owner Q-O18) | `docs/systems/wa-delivery.md` |
+| AI agent (design / revision) | `docs/systems/ai-agents.md` |
+| Design Agent in detail (intake / schema) | `docs/systems/design-agent.md` |
+| Template catalog & filters | `docs/systems/template-catalog.md` |
+| Customer memory / after-sales / recall | `docs/systems/customer-memory.md` |
+| Sending by WhatsApp (`wa.me` links; automatic sending waits for the owner's decision Q-O18) | `docs/systems/wa-delivery.md` |
 | Guest / slug / RSVP / import | `docs/systems/guest-management.md` |
-| Skema database | `docs/DATABASE_SCHEMA.md` |
-| Arsitektur panel/template | `docs/PROJECT_OVERVIEW.md` |
-| Design system: token, tipografi, wordmark, komponen, pola tiap layar, state | `docs/build/design-system.md` |
-| Kategori aktif / dikecualikan, kontrak template dan mock, masa aktif 12 bulan | `docs/build/contracts.md` §9 sampai §11 |
-| Review kode | `docs/review/review-personas.md` |
-| **Urutan build, keputusan, gate, runbook (mulai di sini)** | `docs/build/README.md` |
+| Database schema | `docs/DATABASE_SCHEMA.md` |
+| Panel and template architecture | `docs/PROJECT_OVERVIEW.md` |
+| Design system: tokens, typography, wordmark, components, the pattern of each screen, states | `docs/build/design-system.md` |
+| Active and excluded categories, the template and mock contract, the 12-month active period | `docs/build/contracts.md` §9 to §11 |
+| Code review | `docs/review/review-personas.md` |
+| **Build order, decisions, gates, runbook (start here)** | `docs/build/README.md` |
 | **Live progress (read first when resuming): done, in flight, next. Update it when a task starts and when it ends** | `docs/build/progress.md` |
-| Index semua doc | `docs/INDEX.md` |
-| Riset kompetitor / reverse engineering | `docs/build/competitor-workflows.md` (metode, matriks, temuan) + `tools/research/` (pelacak alur, REA) |
-| Template baru / harness / QA gates | `tools/template-harness/` + skill `invitesion-template-harness` |
-| Skill pihak ketiga (install/update) | `SKILLS-LOCK.md`, `docs/skills-registry.md` |
+| **English only: the check, and the remainder still to translate** | `scripts/check-english-only.mjs`, `scripts/english-only-baseline.json` |
+| Index of every document | `docs/INDEX.md` |
+| Competitor research / reverse engineering | `docs/build/competitor-workflows.md` (method, matrix, findings) + `tools/research/` (flow tracer, REA) |
+| A new template / harness / QA gates | `tools/template-harness/` + skill `invitesion-template-harness` |
+| Third-party skills (install / update) | `SKILLS-LOCK.md`, `docs/skills-registry.md` |
 
-## Hard rules (wajib, diadopsi dari setup Jamon Holmgren)
-1. **Selalu JALANIN app-nya.** Jangan cuma nulis kode — run, test, fix sendiri sambil jalan. Deliverable = artifact yang jalan, bukan deskripsi.
-2. **Self-healing docs.** Abis ngubah sistem apapun, UPDATE doc-nya di sesi yang sama. Tiap doc wajib punya 7-baris summary greppable di atas (lihat format file ini).
-3. **Cross-agent review tiap milestone** (research → plan → impl → wrap-up). Guardian review, penulis ≠ reviewer session.
-4. **Commit worklog.** Tiap sesi implementasi isi worksheet dari `docs/worklog/_TEMPLATE.md`, commit bareng kerjaan. Kalau gagal di tengah, agent lain bisa nerusin dari worksheet.
-5. **Test targeted pas implementasi**, commit bareng kode. Bukan belakangan.
-6. Kalau nemu keputusan yang belum final, cek bagian **OPEN ITEMS** di `docs/PROJECT_OVERVIEW.md` — jangan asal tebak.
+## Hard rules (mandatory, adopted from Jamon Holmgren's setup)
+1. **Always RUN the app.** Do not only write code: run it, test it, fix it as you go. The deliverable is a working artifact, not a description.
+2. **Self-healing docs.** After changing any system, UPDATE its document in the same session. Every document carries a greppable seven-line summary at the top (see this file's format).
+3. **Cross-agent review at every milestone** (research → plan → implementation → wrap-up). Guardian reviews; the author is never the reviewing session.
+4. **Commit the worklog.** Every implementation session fills a worksheet from `docs/worklog/_TEMPLATE.md` and commits it with the work. If a session fails halfway, another agent continues from the worksheet.
+5. **Targeted tests during implementation**, committed with the code. Not afterwards.
+6. When you meet a decision that is not final, check **OPEN ITEMS** in `docs/PROJECT_OVERVIEW.md`; do not guess.
+7. **English only (owner, 2026-12-08; ADR-O25).** English is the source language of the repository: file names, identifiers, comments, documents and every text a screen shows. Write nothing in another language; the owner's translation system produces Indonesian from the English source. Translate what your work passes, then lower the recorded remainder with `node scripts/check-english-only.mjs --write`. The check runs in `pnpm test`.
 
 ## Stack
-**Terpasang hari ini** (verifikasi `package.json` dan `services/api/Cargo.toml`, 2026-11-06):
-Next.js 16.4.5 (App Router, `proxy.ts`, tanpa Cache Components) · React 19.3.1 · TS · Tailwind 4 + Radix/shadcn ·
-**Drizzle** + PostgreSQL (drizzle-kit satu-satunya pemilik migrasi) · **Clerk** (auth) · qrcode.
+**Installed today** (verified against `package.json` and `services/api/Cargo.toml`, 2026-11-06):
+Next.js 16.4.5 (App Router, `proxy.ts`, without Cache Components) · React 19.3.1 · TS · Tailwind 4 + Radix/shadcn ·
+**Drizzle** + PostgreSQL (drizzle-kit is the only owner of migrations) · **Clerk** (auth) · qrcode.
 
-**API domain Rust (ADR-A2):** `services/api` (axum 0.8, sqlx 0.9, utoipa; Rust 1.99) menjadi penulis per domain di
-balik `BACKEND_<DOMAIN>=next|rust` (default `next`, tanpa fallback): views (R-02), RSVP (R-03) dan ucapan (R-04). Next.js memanggilnya
-hanya dari server dengan tanda tangan layanan; klien bertipe dari `lib/api/schema.d.ts` (dibangkitkan dari
-`services/api/openapi.json`). Belum di-deploy. Detail: `services/api/README.md`.
+**Rust domain API (ADR-A2):** `services/api` (axum 0.8, sqlx 0.9, utoipa; Rust 1.99) is the writer per domain behind
+`BACKEND_<DOMAIN>=next|rust` (default `next`, no fallback): views (R-02), RSVP (R-03) and wishes (R-04). Next.js calls it
+only from the server with a service signature; the client is typed from `lib/api/schema.d.ts` (generated from
+`services/api/openapi.json`). Not deployed yet. Details: `services/api/README.md`.
 
-**Payment (2026-07-27):** QRIS untuk lokal (IDR) · Stripe untuk internasional. **Midtrans
-tidak dipakai.** Keduanya diimplementasi tanpa SDK — REST + signing sendiri, diuji terhadap
-vektor resmi. Detail & batasan: `docs/systems/payment.md`.
+**Payment (2026-07-27):** QRIS for local payments (IDR) · Stripe for international ones. **Midtrans
+is not used.** Both are implemented without an SDK (REST and our own signing) and tested against
+the official vectors. Details and limits: `docs/systems/payment.md`.
 
-**Payment untuk launch (keputusan owner, 2026-12-04):** **Mayar** untuk QRIS saat launch; gateway lain
-(termasuk Stripe) ditunda sampai owner memutuskan. Adapter Mayar **belum ada kodenya**; rail QRIS manual dan
-adapter Stripe tetap ada sebagai jalur kompatibilitas. Rencana dan sumber resmi:
-`docs/build/reference/10-data-privacy-security-payments.md` §4. Urutan kerja menuju launch
-(satu-satunya): `docs/build/phases.md`, Fase A–F.
+**Payment for launch (owner's decision, 2026-12-04):** **Mayar** for QRIS at launch; other gateways
+(Stripe included) are postponed until the owner decides. The Mayar adapter **has no code yet**; the manual QRIS rail and
+the Stripe adapter stay as compatibility paths. The plan and the official sources:
+`docs/build/reference/10-data-privacy-security-payments.md` §4. The one order of work towards launch:
+`docs/build/phases.md`, Phases A–F.
 
-**Backend (keputusan owner, 2026-12-05):** **Rust tetap fondasi mesin backend** (`services/api`), dibangun untuk
-skala. Next.js menampilkan; mesin Rust memutuskan dan menulis; PostgreSQL menyimpan; drizzle-kit satu-satunya
-pemilik migrasi. Arsitektur dan urutan peralihan:
+**Backend (owner's decision, 2026-12-05):** **Rust stays the foundation of the backend engine** (`services/api`), built for
+scale. Next.js displays; the Rust engine decides and writes; PostgreSQL stores; drizzle-kit is the only
+owner of migrations. The architecture and the order of the cutover:
 `docs/build/reference/09-backend-and-frontend-architecture.md`.
 
-**Auth (2026-07-27):** **Clerk** pegang kredensial/sesi/reset-password/MFA; tabel `users` lokal
-tetap identitas domain lewat `clerk_user_id`. **Role tetap di database, bukan di Clerk.**
-Detail: `docs/systems/auth.md`.
+**Auth (2026-07-27):** **Clerk** holds credentials, sessions, password reset and MFA; the local `users` table
+stays the domain identity through `clerk_user_id`. **Roles stay in the database, not in Clerk.**
+Details: `docs/systems/auth.md`.
 
-**Storage:** disk lokal (dev) atau S3-compatible (produksi), lewat `lib/storage/`.
+**Storage:** local disk (development) or S3-compatible storage (production), through `lib/storage/`.
 
-**Job latar:** tabel `jobs` di PostgreSQL + runner Rust (`services/api/src/bin/jobs.rs`: varian gambar, purge,
-kuitansi). **Tanpa Redis / BullMQ.** Runner belum dijadwalkan di mana pun (LK-22).
+**Background jobs:** the `jobs` table in PostgreSQL and a Rust runner (`services/api/src/bin/jobs.rs`: image variants, purge,
+receipts). **No Redis / BullMQ.** The runner is not scheduled anywhere yet (LK-22).
 
-**Direncanakan, belum ada kodenya:** LangGraph (orkestrasi agent). Pengiriman WA otomatis adalah keputusan
-owner (Q-O18) dan hanya lewat platform resmi; gateway tidak resmi tidak dipakai. Tabel DB-nya sudah ada
-(`agent_tasks`, `wa_log`) tetapi belum ditulisi kode.
+**Planned, no code yet:** LangGraph (agent orchestration). Automatic WhatsApp sending is the owner's decision
+(Q-O18) and only through the official platform; unofficial gateways are not used. Its database tables exist
+(`agent_tasks`, `wa_log`) but no code writes them yet.
 
-> Blok ini sebelumnya menyebut Next 14 + Prisma + Midtrans dan mengirim agent ke arah yang
-> salah. Kalau menambah dependency, pindahkan barisnya dari "direncanakan" ke "terpasang"
-> di sesi yang sama.
+> This block once named Next 14 + Prisma + Midtrans and sent agents in the wrong
+> direction. When you add a dependency, move its line from "planned" to "installed"
+> in the same session.
 
-## Verifikasi wajib sebelum bilang selesai
+## Verification required before saying done
 ```
 pnpm typecheck && pnpm test && pnpm build
-npx tsx scripts/verify-payment.ts      # butuh database
-npx tsx scripts/verify-view-dedupe.ts  # butuh database (B-017a)
+npx tsx scripts/verify-payment.ts      # needs a database
+npx tsx scripts/verify-view-dedupe.ts  # needs a database (B-017a)
 ```
 
 ## Git
-Commits pakai identity **Whyme** `<nodexone@users.noreply.github.com>`. Push ke branch baru, jangan langsung main. Commit conventions: `feat:` `fix:` `refactor:` `docs:` `chore:`.
-**Agent runs:** jangan pernah `git push`, force-push, rebase, atau rewrite history — manusia yang push.
+Commits use the identity **Whyme** `<nodexone@users.noreply.github.com>`. Push to a new branch, never straight to main. Commit conventions: `feat:` `fix:` `refactor:` `docs:` `chore:`.
+**Agent runs:** never `git push`, force-push, rebase or rewrite history: a human pushes.
 
 ## Research, skills & template harness (added 2026-10-29, English)
 - **Where things live:** the build guide → `docs/build/` (start at `docs/build/README.md`; the one build order is `docs/build/phases.md`); competitor research → `docs/build/competitor-workflows.md`, its evidence in `docs/build/evidence/`, its tools in `tools/research/`; skills → `.agents/skills/` (Claude Code reads the same skills through `.claude/skills/` symlinks); template harness → `tools/template-harness/`; dogfood templates → `templates/_harness-samples/`. `invitation-research/` is the frozen archive of the earlier research: nothing reads it, the owner removes it by hand, and nothing new goes into it.

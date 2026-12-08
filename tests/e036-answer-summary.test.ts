@@ -81,11 +81,11 @@ test('rendered summary: hostile text stays inert, RTL text resolves its own dire
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.match(html, /<span dir="auto"[^>]*>حلال<\/span>/);
   assert.match(html, /<th scope="row" dir="auto"[^>]*>حفل<\/th>/);
-  assert.match(html, /2 <span[^>]*>\(5 orang\)<\/span>/);
+  assert.match(html, /2 <span[^>]*>\(5 people\)<\/span>/);
   assert.match(html, /1 \(100%\)/);
   assert.equal(renderToStaticMarkup(createElement(AnswerOverview, { questions: [], events: [] })), '');
   const guest = renderToStaticMarkup(createElement(GuestAnswers, { lines: [{ key: 'q', label: 'Catatan', value: 'baris 1\nbaris 2 <b>' }] }));
-  assert.match(guest, /<summary[^>]*>Jawaban tamu \(1\)<\/summary>/);
+  assert.match(guest, /<summary[^>]*>Answers of this guest \(1\)<\/summary>/);
   assert.ok(guest.includes('baris 1\nbaris 2 &lt;b&gt;'));
   assert.equal(renderToStaticMarkup(createElement(GuestAnswers, { lines: [] })), '');
 });
