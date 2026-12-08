@@ -16,6 +16,7 @@ import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
 import { worldTemplates } from '@/lib/catalog/worlds';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'Birthday party invitations',
@@ -27,7 +28,7 @@ type Query = { searchParams: Promise<{ category?: string; style?: string }> };
 
 export default async function BirthdaysPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
-  const items = toCatalogItems(worldTemplates('birthdays'), locale);
+  const items = toCatalogItems(worldTemplates('birthdays'), locale, await getVisitorCurrency());
   return (
     <SiteShell world="birthdays">
       <WorldFrame world="birthdays" fontClass={birthdaysType.variable}>

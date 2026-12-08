@@ -77,7 +77,7 @@ test('journey: the page feeds the panel from stored rows and quotes with the ser
   assert.ok(call.length > 0, 'the page derives the journey');
   assert.doesNotMatch(call, /query\.|searchParams|paid=/, 'no browser input reaches the journey');
   assert.match(page, /activationPrice\(template\?\.isPremium \?\? false, quoteCurrency\)/, 'the quote uses the server price');
-  assert.match(page, /currencyForLocale\(en \? 'en' : 'id'\)/, 'in the currency the action charges');
+  assert.match(page, /const quoteCurrency = await getVisitorCurrency\(\);/, 'in the currency the action charges');
   assert.match(action, /activationPrice\(isPremium, currency\)/, 'the action still computes its own price');
   assert.doesNotMatch(source('lib/payment/checkout-journey.ts'), /searchParams|URLSearchParams|formData/);
 });

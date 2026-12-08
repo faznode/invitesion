@@ -19,6 +19,7 @@ import {
 import { WORLDS } from '@/lib/catalog/worlds';
 import { getThemeArt } from '@/lib/invitation/theme-art';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'Invitation templates for every occasion',
@@ -54,7 +55,7 @@ export default async function TemplatesPage({ searchParams }: Query) {
   const [locale, raw] = await Promise.all([getLocale(), searchParams]);
   const filters = parseCatalogFilters({ get: (name) => (typeof raw[name] === 'string' ? (raw[name] as string) : null) });
   const counts = catalogGroupCounts();
-  const items = toCatalogItems(filterCatalog({ ...filters, category: 'all', style: 'all' }), locale);
+  const items = toCatalogItems(filterCatalog({ ...filters, category: 'all', style: 'all' }), locale, await getVisitorCurrency());
   const world = filters.group === 'all' ? null : WORLD_BY_GROUP.get(filters.group);
   const groupLabel = (id: CatalogGroupId) => WORLD_BY_GROUP.get(id)?.label ?? CATALOG_GROUPS.find((group) => group.id === id)!.label.en;
 

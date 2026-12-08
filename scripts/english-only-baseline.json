@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 6885,
+  "lines": 6850,
   "files": {
     ".env.example": 1,
     "AGENT_WORKFLOW.md": 13,
@@ -16,7 +16,6 @@
     "app/(admin)/admin/[entry]/(console)/orders/page.tsx": 31,
     "app/(admin)/admin/[entry]/(console)/security/page.tsx": 5,
     "app/(admin)/admin/[entry]/(console)/templates/copy.ts": 61,
-    "app/(customer)/dashboard/invitations/[id]/checkout/page.tsx": 33,
     "app/(customer)/dashboard/invitations/[id]/edit/editor.tsx": 82,
     "app/(customer)/dashboard/invitations/[id]/guests/page.tsx": 1,
     "app/(customer)/dashboard/invitations/[id]/manage/module-config-panel.tsx": 1,
@@ -172,7 +171,7 @@
     "lib/db/schema.ts": 10,
     "lib/dev/fixture-seed.ts": 4,
     "lib/flags.ts": 9,
-    "lib/help/articles.ts": 59,
+    "lib/help/articles.ts": 57,
     "lib/i18n.ts": 4,
     "lib/invitation/answer-summary.ts": 2,
     "lib/invitation/autosave.ts": 1,

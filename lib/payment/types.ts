@@ -1,3 +1,4 @@
+import { isFlagOn } from '../flags';
 import type { Currency, Money } from './money';
 
 /**
@@ -108,10 +109,31 @@ export interface PaymentProvider {
 /**
  * Rail selection.
  *
- * IDR is collected over QRIS; everything else goes to Stripe. Deliberately
- * driven by the currency of the order rather than by IP geolocation, so the
- * amount the customer was quoted and the rail they pay on can never disagree.
+ * IDR is collected over QRIS; everything else goes to the card rail. Driven by
+ * the currency of the order and by nothing else: the visitor's country decides
+ * the currency once (`currencyForCountry` in `lib/pricing.ts`, ADR-O26), and the
+ * rail follows the amount that was quoted, so the two can never disagree.
  */
 export function railForCurrency(currency: Currency): PaymentRail {
   return currency === 'IDR' ? 'qris' : 'stripe';
+}
+
+/**
+ * The launch switch (step B.8, ADR-O26; closes AR-21).
+ *
+ * QRIS through Mayar is the launch rail and is always open. The card rail, which collects from visitors outside
+ * Indonesia, opens with `FLAG_CARD_RAIL=on`. Until then it is unreachable: `createOrder` writes no order on it,
+ * `getProvider` builds no provider for it, its webhook is refused, and the checkout page says card payment is not open
+ * yet instead of offering a payment.
+ */
+export function isRailOpen(rail: PaymentRail, env: Record<string, string | undefined> = process.env): boolean {
+  return rail === 'qris' || isFlagOn('CARD_RAIL', env);
+}
+
+/** A rail the launch switch keeps closed. A `ProviderError`, so every caller that handles an unusable rail handles it. */
+export class RailClosedError extends ProviderError {
+  constructor(readonly rail: PaymentRail) {
+    super(`The ${rail} rail is closed (FLAG_CARD_RAIL); no order is taken on it`);
+    this.name = 'RailClosedError';
+  }
 }

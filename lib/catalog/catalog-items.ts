@@ -10,6 +10,7 @@ import {
   type TemplateStyleTag,
 } from '@/lib/invitation/templates';
 import { tierPriceLabel } from '@/lib/pricing';
+import type { Currency } from '@/lib/payment/money';
 
 /** The serialisable slice of a template that public catalogs render (client components receive only this). */
 export type CatalogItem = {
@@ -43,10 +44,10 @@ export function initialFilters(items: readonly CatalogItem[], query: { category?
   return { initialCategory: category, initialStyle: style };
 }
 
-export function toCatalogItems(templates: readonly InvitationTemplate[], locale: Locale = 'en'): CatalogItem[] {
+export function toCatalogItems(templates: readonly InvitationTemplate[], locale: Locale, currency: Currency): CatalogItem[] {
   const wizard = isFlagOn('CREATION_WIZARD');
-  const standard = tierPriceLabel('standard', locale);
-  const premium = tierPriceLabel('premium', locale);
+  const standard = tierPriceLabel('standard', currency, locale);
+  const premium = tierPriceLabel('premium', currency, locale);
   return templates.map((template) => {
     const art = getThemeArt(template);
     return {

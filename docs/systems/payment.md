@@ -369,7 +369,7 @@ Kupon G-053 dan kredit G-052 di bagian masing-masing.
 
 - `lib/payment/checkout-journey.ts` (`checkoutJourney`) menurunkan panel aktivasi di halaman checkout dari baris tersimpan saja:
   status undangan, order terakhir, nomor kuitansi. Tidak menerima input browser (`?paid=1` tetap bukan bukti pembayaran).
-- Sebelum ada order, harga yang tampil dihitung dengan `activationPrice` + `currencyForLocale` yang sama dengan `startCheckout`;
+- Sebelum ada order, harga yang tampil dihitung dengan `activationPrice` + `getVisitorCurrency` (step B.8, ADR-O26: the currency follows the visitor's country) yang sama dengan `startCheckout`;
   action tetap menghitung ulang sebelum `createOrder`.
 - Alasan rail untuk operator (mis. `QRIS_STATIC_PAYLOAD` belum diisi) tidak lagi tampil ke customer; tetap terlihat di halaman Orders konsol.
 - Worklog: `docs/worklog/2026-12-02-pass-4-checkout-journey.md`. Test: `tests/checkout-journey.test.ts`.
@@ -381,3 +381,11 @@ Kupon G-053 dan kredit G-052 di bagian masing-masing.
   belum ada Checkout Session nyata yang dibuat.
 - Auto-create akun dari pembayaran (untuk pembeli yang belum punya akun). Saat ini order selalu
   dimiliki user yang sudah login.
+
+## Currency by country and the launch switch (step B.8, ADR-O26, 2026-12-08)
+This section is newer than the text above and wins where they differ.
+- **The currency follows the country of the visitor's IP address**, not the language: Indonesia is quoted and charged in IDR, every other country in USD. `currencyForCountry` in `lib/pricing.ts` is the rule; `lib/geo/country.ts` reads the country from the header the hosting edge sets (`x-vercel-ip-country` on Vercel, or the header named in `GEO_COUNTRY_HEADER`); `getVisitorCurrency` in `lib/pricing-server.ts` is what every page and the checkout action call. A visitor whose country is not known is quoted in IDR.
+- **The rail follows the currency:** IDR over QRIS (Mayar is the launch acquirer; the code still runs on the manual driver until its adapter is built), USD over the card rail.
+- **The launch switch:** `FLAG_CARD_RAIL` is off. While it is off, `isRailOpen` (`lib/payment/types.ts`) is false for the card rail: `createOrder` refuses before its first write, `getProvider` builds no provider, the webhook is refused, and the checkout page says card payment is not open yet. The settlement writers are unchanged: no order is born on a closed rail, so there is nothing for them to settle.
+- **The figures in `lib/pricing.ts` are mocks.** The real price list replaces them there.
+- Test: `tests/b8-currency-follows-country.test.ts`.

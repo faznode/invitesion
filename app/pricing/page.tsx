@@ -7,19 +7,21 @@ import { PlanSheets, PriceTag } from '@/components/site/pricing/plan-sheets';
 import { SiteShell } from '@/components/site/site-shell';
 import s from '@/components/site/site.module.css';
 import { getLocale } from '@/lib/locale-server';
-import { tierPriceLabel } from '@/lib/pricing';
+import { HOME_CURRENCY, tierPriceLabel } from '@/lib/pricing';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'Pricing: pay once per invitation',
-  description: `Drafts and previews are free. Publish with Standard (${tierPriceLabel('standard', 'en')}) or Premium (${tierPriceLabel('premium', 'en')}): one payment, live for 12 months, no subscription.`,
+  description: `Drafts and previews are free. Publish with Standard (${tierPriceLabel('standard', HOME_CURRENCY, 'en')}) or Premium (${tierPriceLabel('premium', HOME_CURRENCY, 'en')}): one payment, live for 12 months, no subscription.`,
   alternates: { canonical: '/pricing' },
 };
 
 export default async function PricingPage() {
   const locale = await getLocale();
+  const currency = await getVisitorCurrency();
   return (
     <SiteShell>
-      <PageHero title="Pay once, share for a year" lead="Drafts are free; you pay only when guests can open it." tint="butter" aside={<PriceTag locale={locale} />}>
+      <PageHero title="Pay once, share for a year" lead="Drafts are free; you pay only when guests can open it." tint="butter" aside={<PriceTag locale={locale} currency={currency} />}>
         <Link href="/sign-up" className={s.btn}>
           Start a free draft <ArrowRight aria-hidden="true" />
         </Link>
@@ -27,7 +29,7 @@ export default async function PricingPage() {
           Browse templates
         </Link>
       </PageHero>
-      <PlanSheets locale={locale} />
+      <PlanSheets locale={locale} currency={currency} />
       <FaqNotes />
     </SiteShell>
   );

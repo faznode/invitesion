@@ -7,7 +7,8 @@ import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { db } from '@/lib/db/drizzle';
 import { invitations, templates } from '@/lib/db/schema';
 import { getLocale } from '@/lib/locale-server';
-import { activationPrice, currencyForLocale } from '@/lib/pricing';
+import { activationPrice } from '@/lib/pricing';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 import { formatMoney } from '@/lib/payment/money';
 import { useTemplate } from './actions';
 import { workspaceThemeList } from './theme-list';
@@ -21,11 +22,9 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
 
   const en = (await getLocale()) === 'en';
   const query = await searchParams;
-  // Billing currency follows the locale, so the price shown is the price
-  // charged and the rail is implied by it: IDR over QRIS, USD over Stripe.
-  // Previously this formatted IDR figures with en-US, showing an English visitor
-  // Indonesian prices under a US format.
-  const currency = currencyForLocale(en ? 'en' : 'id');
+  // B.8 (ADR-O26): the billing currency follows the visitor's country, so the price shown is the price charged and the
+  // rail is implied by it: IDR over QRIS, USD over the card rail. The language only decides how the amount is written.
+  const currency = await getVisitorCurrency();
   const price = (isPremium: boolean) => formatMoney(activationPrice(isPremium, currency), en ? 'en' : 'id');
 
   const catalog = await db.select().from(templates).orderBy(desc(templates.createdAt));

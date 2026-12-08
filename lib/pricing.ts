@@ -5,8 +5,13 @@ import { formatMoney, money, type Currency, type Money } from '@/lib/payment/mon
  *
  * One-time payment per invitation (locked decision #1) — never a subscription.
  * Two currencies because there are two payment rails: IDR is collected over
- * QRIS, everything else over Stripe. The currency decides the rail, so the price
- * shown and the way it is charged can never disagree.
+ * QRIS through Mayar, USD over the card rail, which opens later
+ * (`FLAG_CARD_RAIL`). The visitor's country decides the currency
+ * (`currencyForCountry`) and the currency decides the rail, so the price shown
+ * and the way it is charged can never disagree.
+ *
+ * The figures below are mocks (the owner, 2026-12-08, ADR-O26): the real price
+ * list replaces them here, in this one place.
  *
  * These figures were previously inlined in the customer theme catalog, and the
  * marketing pricing page separately advertised "Rp0 / GRATIS". Whoever settles
@@ -37,22 +42,31 @@ export function activationPrice(isPremium: boolean, currency: Currency = 'IDR'):
   return priceFor(tierFor(isPremium), currency);
 }
 
+/** The home market (ADR-O26). Its currency is quoted where the visitor's country is not known, and in static text. */
+export const HOME_COUNTRY = 'ID';
+export const HOME_CURRENCY: Currency = 'IDR';
+
 /**
- * Billing currency for a visitor.
+ * Billing currency for a visitor (step B.8; ADR-O26, the owner's answer to Q-O13 on 2026-12-08).
  *
- * Follows the resolved locale rather than IP geolocation, so the price on the
- * page is by construction the price charged — one signal drives both.
+ * The country of the visitor's IP address decides it, not the language of the page: Indonesia is quoted and charged in
+ * rupiah, every other country in US dollars. A visitor whose country no trusted source names (`lib/geo/country.ts`)
+ * gets the home market's currency, the one whose rail is open at launch.
+ *
+ * Every page that shows a price and the checkout action call this through `getVisitorCurrency`
+ * (`lib/pricing-server.ts`), so the price on the page is by construction the price charged: one signal drives both.
  */
-export function currencyForLocale(locale: 'id' | 'en'): Currency {
-  return locale === 'id' ? 'IDR' : 'USD';
+export function currencyForCountry(country: string | null): Currency {
+  return country === null || country === HOME_COUNTRY ? HOME_CURRENCY : 'USD';
 }
 
 /**
- * The price string marketing pages show for a tier (B-002, ADR-O02): the amount checkout charges for the visitor's
- * locale, formatted the same way. Copy never carries a price literal.
+ * The price string marketing pages show for a tier (B-002, ADR-O02): the amount checkout charges in `currency`, written
+ * the way `locale` writes a number. Copy never carries a price literal. The two parameters are separate on purpose: a
+ * language never chooses a currency (AR-56).
  */
-export function tierPriceLabel(tier: Tier, locale: 'id' | 'en'): string {
-  return formatMoney(priceFor(tier, currencyForLocale(locale)), locale);
+export function tierPriceLabel(tier: Tier, currency: Currency, locale: 'id' | 'en'): string {
+  return formatMoney(priceFor(tier, currency), locale);
 }
 
 /**

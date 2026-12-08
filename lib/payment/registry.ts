@@ -2,10 +2,13 @@ import 'server-only';
 
 import { ManualQrisAcquirer, QrisProvider, type QrisAcquirer } from './qris-provider';
 import { StripeProvider } from './stripe-provider';
-import { ProviderError, type PaymentProvider, type PaymentRail } from './types';
+import { isRailOpen, ProviderError, RailClosedError, type PaymentProvider, type PaymentRail } from './types';
 
 /**
  * Provider wiring.
+ *
+ * B.8 (ADR-O26): a rail the launch switch keeps closed gets no provider at all (`isRailOpen` in `./types`). The card
+ * rail is closed until `FLAG_CARD_RAIL=on`, whatever keys are set, so it is unreachable at launch.
  *
  * Configuration problems surface here, at first use, with a message that names
  * the missing variable. The alternative — a provider that constructs happily and
@@ -62,6 +65,7 @@ function resolveQrisAcquirer(): QrisAcquirer {
 }
 
 export function getProvider(rail: PaymentRail): PaymentProvider {
+  if (!isRailOpen(rail)) throw new RailClosedError(rail);
   if (rail === 'stripe') return (stripe ??= buildStripe());
   return (qris ??= buildQris());
 }

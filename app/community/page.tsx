@@ -14,6 +14,7 @@ import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
 import { worldTemplates } from '@/lib/catalog/worlds';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'Community, reunion and show invitations',
@@ -25,7 +26,7 @@ type Query = { searchParams: Promise<{ category?: string; style?: string }> };
 
 export default async function CommunityPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
-  const items = toCatalogItems(worldTemplates('community-entertainment'), locale);
+  const items = toCatalogItems(worldTemplates('community-entertainment'), locale, await getVisitorCurrency());
   return (
     <SiteShell world="community-entertainment">
       <WorldFrame world="community-entertainment" fontClass={communityType.variable}>

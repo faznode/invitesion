@@ -10,7 +10,8 @@ import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { orders, templates } from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
 import { getLocale } from '@/lib/locale-server';
-import { activationPrice, currencyForLocale } from '@/lib/pricing';
+import { activationPrice } from '@/lib/pricing';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 import { checkoutJourney } from '@/lib/payment/checkout-journey';
 import { formatReceiptNumber } from '@/lib/payment/receipt-format';
 import { ownerReceiptNumberForOrder } from '@/lib/payment/receipts';
@@ -18,7 +19,7 @@ import { OwnershipError, requireOwnedInvitation } from '@/lib/invitation/service
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
 import { getProvider, railStatus } from '@/lib/payment/registry';
 import { orderCouponLines } from '@/lib/payment/service';
-import type { OrderStatus, PaymentRail } from '@/lib/payment/types';
+import { isRailOpen, railForCurrency, type OrderStatus, type PaymentRail } from '@/lib/payment/types';
 import { startCheckout } from './actions';
 import { CheckoutProgress } from './checkout-progress';
 import { couponNotice } from './coupon-notice';
@@ -31,11 +32,11 @@ type Params = {
   searchParams: Promise<{ ref?: string; paid?: string; cancelled?: string; error?: string; reason?: string }>;
 };
 
-const ORDER_STATUS: Record<OrderStatus, { en: string; id: string; tone: string }> = {
-  PENDING: { en: 'Awaiting payment', id: 'Menunggu pembayaran', tone: 'bg-amber-50 text-amber-800' },
-  PAID: { en: 'Paid', id: 'Lunas', tone: 'bg-emerald-50 text-emerald-800' },
-  FAILED: { en: 'Failed', id: 'Gagal', tone: 'bg-rose-50 text-rose-800' },
-  EXPIRED: { en: 'Expired', id: 'Kedaluwarsa', tone: 'bg-slate-100 text-slate-700' },
+const ORDER_STATUS: Record<OrderStatus, { en: string; tone: string }> = {
+  PENDING: { en: 'Awaiting payment', tone: 'bg-amber-50 text-amber-800' },
+  PAID: { en: 'Paid', tone: 'bg-emerald-50 text-emerald-800' },
+  FAILED: { en: 'Failed', tone: 'bg-rose-50 text-rose-800' },
+  EXPIRED: { en: 'Expired', tone: 'bg-slate-100 text-slate-700' },
 };
 
 /**
@@ -107,13 +108,18 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
   const attemptOver = order?.status === 'FAILED' || order?.status === 'EXPIRED';
 
   // Before an order holds the amount, the quote comes from the same server-side price `startCheckout` charges (template
-  // tier + locale currency), so what the customer reads is what the order will say; the action recomputes it anyway.
-  const quoteCurrency = currencyForLocale(en ? 'en' : 'id');
+  // tier + the currency of the visitor's country: B.8, ADR-O26), so what the customer reads is what the order will say;
+  // the action recomputes it anyway.
+  const quoteCurrency = await getVisitorCurrency();
   const quote =
     invitation.status !== 'PUBLISHED' && (!order || attemptOver)
       ? formatMoney(activationPrice(template?.isPremium ?? false, quoteCurrency), en ? 'en' : 'id')
       : null;
-  const rail: PaymentRail = order?.rail === 'stripe' || order?.rail === 'qris' ? order.rail : quoteCurrency === 'IDR' ? 'qris' : 'stripe';
+  // The rail the customer pays on: an order's own while it stands, otherwise the one the quoted currency implies.
+  const orderRail: PaymentRail | null = order?.rail === 'stripe' || order?.rail === 'qris' ? order.rail : null;
+  const rail: PaymentRail = orderRail && !attemptOver ? orderRail : railForCurrency(quoteCurrency);
+  // B.8: the launch switch. On a rail it keeps closed the page offers no payment and says why; no order is written.
+  const railOpen = isRailOpen(rail);
 
   // G-050: a paid order links to its receipt once the jobs runner has issued it. The settlement itself usually publishes
   // the invitation, so the live state carries the link as well as the paid-but-not-live one.
@@ -126,8 +132,8 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
         className="mt-3 inline-flex text-sm font-semibold text-emerald-900 underline underline-offset-2 hover:text-emerald-950"
       >
         {receiptNumber !== null
-          ? `${en ? 'View receipt' : 'Lihat kuitansi'} ${formatReceiptNumber(receiptNumber)}`
-          : en ? 'Receipt being prepared: see your receipts' : 'Kuitansi sedang disiapkan: lihat daftar kuitansi'}
+          ? `${'View receipt'} ${formatReceiptNumber(receiptNumber)}`
+          : 'Receipt being prepared: see your receipts'}
       </Link>
     ) : null;
 
@@ -135,11 +141,11 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
   const journey = checkoutJourney({
     invitationStatus: invitation.status,
     publishedAt: invitation.publishedAt ?? null,
-    order: order && orderStatus ? { status: orderStatus, rail, createdAt: order.createdAt, paidAt: order.paidAt, expiresAt: order.expiresAt } : null,
+    order: order && orderStatus ? { status: orderStatus, rail: orderRail ?? rail, createdAt: order.createdAt, paidAt: order.paidAt, expiresAt: order.expiresAt } : null,
     receiptsEnabled,
     receiptNumber,
   });
-  const templateLabel = template ? `${template.name} · ${template.isPremium ? 'Premium' : en ? 'Standard' : 'Standar'}` : null;
+  const templateLabel = template ? `${template.name} · ${template.isPremium ? 'Premium' : 'Standard'}` : null;
 
   // Rendered server-side into an SVG: no client-side QR library, and the raw
   // payload never has to reach the browser as data.
@@ -152,7 +158,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
       const handle = await provider.createCharge({
         reference: order.reference,
         price: money(order.amount, currency),
-        description: `Aktivasi undangan /${invitation.slug}`,
+        description: `Invitation activation /${invitation.slug}`,
         customerEmail: user.email,
         successUrl: '',
         cancelUrl: '',
@@ -171,9 +177,9 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
   return (
     <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
       <div className="mx-auto max-w-5xl">
-        <nav aria-label={en ? 'Breadcrumb' : 'Navigasi'} className="flex min-w-0 items-center gap-1.5 text-sm">
+        <nav aria-label={'Breadcrumb'} className="flex min-w-0 items-center gap-1.5 text-sm">
           <Link href="/dashboard/invitations" className="shrink-0 font-semibold text-slate-600 hover:text-brand-700">
-            {en ? 'My invitations' : 'Undangan saya'}
+            My invitations
           </Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           <Link
@@ -184,33 +190,27 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
           </Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           <span aria-current="page" className="shrink-0 font-semibold text-slate-900">
-            {en ? 'Activate' : 'Aktivasi'}
+            Activate
           </span>
         </nav>
 
         <h1 className="mt-4 text-balance text-2xl font-bold tracking-tight text-slate-900">
-          {en ? 'Activate invitation' : 'Aktivasi undangan'}
+          Activate invitation
         </h1>
         <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">
-          {en
-            ? 'Pay once, and your invitation link goes live for your guests.'
-            : 'Bayar sekali, lalu tautan undanganmu tayang untuk para tamu.'}
+          Pay once, and your invitation link goes live for your guests.
         </p>
 
         <div className="mt-5 flex flex-col gap-3 empty:hidden">
           {query.error === 'rail' && (
             <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-              {en
-                ? 'Payment is not available right now. Please contact support.'
-                : 'Pembayaran belum tersedia saat ini. Silakan hubungi kami.'}
+              Payment is not available right now. Please contact support.
             </p>
           )}
 
           {query.error === 'changed' && (
             <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              {en
-                ? 'The price or theme changed since this page was opened. Nothing was charged; check the amount below and continue.'
-                : 'Harga atau tema berubah sejak halaman ini dibuka. Belum ada tagihan; periksa nominal di bawah lalu lanjutkan.'}
+              The price or theme changed since this page was opened. Nothing was charged; check the amount below and continue.
             </p>
           )}
 
@@ -222,26 +222,20 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
 
           {query.error === 'closed' && (
             <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              {en
-                ? 'That payment attempt has ended. Start a new one below.'
-                : 'Percobaan pembayaran itu sudah berakhir. Mulai yang baru di bawah.'}
+              That payment attempt has ended. Start a new one below.
             </p>
           )}
 
           {/* A return URL is where the provider sent the browser, never proof: these notices only explain the stored state. */}
           {query.cancelled === '1' && pending && (
             <p role="status" className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-              {en
-                ? 'You left the payment page, so nothing was charged. You can pick up where you left off below.'
-                : 'Kamu keluar dari halaman pembayaran, jadi belum ada tagihan. Lanjutkan lagi di bawah.'}
+              You left the payment page, so nothing was charged. You can pick up where you left off below.
             </p>
           )}
 
           {query.paid === '1' && pending && (
             <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              {en
-                ? 'Thanks! We’re waiting for the payment provider to confirm. This page shows “Paid” as soon as it does.'
-                : 'Terima kasih! Kami menunggu konfirmasi dari penyedia pembayaran. Halaman ini menampilkan “Lunas” begitu terkonfirmasi.'}
+              {'Thanks! We’re waiting for the payment provider to confirm. This page shows “Paid” as soon as it does.'}
             </p>
           )}
         </div>
@@ -260,7 +254,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
               templateLabel={templateLabel}
               receiptLabel={receiptNumber !== null ? formatReceiptNumber(receiptNumber) : null}
               amountLabel={quote ?? amount}
-              paymentOpen={!(order?.status === 'PENDING' && order.rail === 'qris') || qrSvg !== null}
+              paymentOpen={railOpen && (!(order?.status === 'PENDING' && order.rail === 'qris') || qrSvg !== null)}
             />
           </aside>
 
@@ -273,6 +267,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
               premium={template?.isPremium ?? false}
               quote={quote}
               rail={rail}
+              railOpen={railOpen}
               couponsEnabled={couponsEnabled}
             />
 
@@ -280,9 +275,20 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                 <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  {en ? 'This invitation is already live.' : 'Undangan ini sudah tayang.'}
+                  This invitation is already live.
                 </p>
                 {receiptLink}
+              </div>
+            ) : (!order || attemptOver) && !railOpen ? (
+              // B.8 (ADR-O26): the card rail is not open yet, so there is nothing to pay with and no order is written.
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+                <p className="flex items-start gap-2 font-semibold">
+                  <Clock3 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                  Card payment for customers outside Indonesia is not open yet.
+                </p>
+                <p className="mt-2">
+                  Nothing was charged, and your draft is saved. The price above is what you pay once card payment opens.
+                </p>
               </div>
             ) : !order || attemptOver ? (
               <form action={startCheckout} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -290,18 +296,18 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                 <input type="hidden" name="checkoutKey" value={checkoutKey} />
                 {attemptOver && (
                   <p className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">
-                    {en ? 'Your previous payment attempt ended without a payment.' : 'Percobaan pembayaran sebelumnya berakhir tanpa pembayaran.'}
+                    Your previous payment attempt ended without a payment.
                   </p>
                 )}
                 <p className="text-sm leading-6 text-slate-600">
                   {rail === 'qris'
-                    ? en ? 'Next you’ll get a QRIS code to scan. The amount is already in it.' : 'Berikutnya kamu dapat kode QRIS untuk discan. Nominalnya sudah ada di dalam kode.'
-                    : en ? 'Next you’ll pay by card on Stripe’s secure page.' : 'Berikutnya kamu bayar pakai kartu di halaman aman Stripe.'}
+                    ? 'Next you’ll get a QRIS code to scan. The amount is already in it.'
+                    : 'Next you’ll pay by card on Stripe’s secure page.'}
                 </p>
                 {couponsEnabled && (
                   <div className="mt-4">
                     <label htmlFor="couponCodes" className="text-sm font-medium text-slate-800">
-                      {en ? 'Coupon code (optional)' : 'Kode kupon (opsional)'}
+                      Coupon code (optional)
                     </label>
                     <input
                       id="couponCodes"
@@ -315,9 +321,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                       className="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500"
                     />
                     <p id="couponCodesHelp" className="mt-1.5 text-xs leading-5 text-slate-600">
-                      {en
-                        ? 'The discount is checked on our side and shown with the amount before you pay.'
-                        : 'Diskon diperiksa di sistem kami dan ditampilkan bersama nominal sebelum kamu membayar.'}
+                      The discount is checked on our side and shown with the amount before you pay.
                     </p>
                   </div>
                 )}
@@ -325,23 +329,23 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                   type="submit"
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
                 >
-                  {attemptOver ? (en ? 'Start a new payment' : 'Mulai pembayaran baru') : en ? 'Continue to payment' : 'Lanjut ke pembayaran'}
+                  {attemptOver ? 'Start a new payment' : 'Continue to payment'}
                 </button>
               </form>
             ) : (
               <>
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">{en ? 'Your order' : 'Pesananmu'}</h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Your order</h2>
                   {order.listAmount !== null && (
                     <dl className="mt-3 flex flex-col gap-1.5 border-b border-slate-100 pb-3 text-sm">
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="text-slate-500">{en ? 'Price' : 'Harga'}</dt>
+                        <dt className="text-slate-500">Price</dt>
                         <dd className="tabular-nums text-slate-800">{show(order.listAmount)}</dd>
                       </div>
                       {couponLines.map((line) => (
                         <div key={line.code} className="flex items-center justify-between gap-3">
                           <dt className="text-slate-500">
-                            {en ? 'Coupon' : 'Kupon'} <span className="font-mono text-slate-700">{line.code}</span>
+                            Coupon <span className="font-mono text-slate-700">{line.code}</span>
                           </dt>
                           <dd className="tabular-nums text-emerald-800">{`−${show(line.discount)}`}</dd>
                         </div>
@@ -349,50 +353,46 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                     </dl>
                   )}
                   <div className="mt-3 flex items-center justify-between gap-3">
-                    <span className="text-sm text-slate-500">{order.listAmount !== null ? 'Total' : en ? 'Amount' : 'Nominal'}</span>
+                    <span className="text-sm text-slate-500">{order.listAmount !== null ? 'Total' : 'Amount'}</span>
                     <span className="text-lg font-bold tabular-nums text-slate-900">{amount}</span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-sm text-slate-500">{en ? 'Reference' : 'Referensi'}</span>
+                    <span className="text-sm text-slate-500">Reference</span>
                     <span className="font-mono text-xs text-slate-700">{order.reference}</span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <span className="text-sm text-slate-500">Status</span>
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${orderStatus ? ORDER_STATUS[orderStatus].tone : ''}`}>
-                      {orderStatus ? (en ? ORDER_STATUS[orderStatus].en : ORDER_STATUS[orderStatus].id) : order.status}
+                      {orderStatus ? ORDER_STATUS[orderStatus].en : order.status}
                     </span>
                   </div>
                 </div>
 
                 {order.status === 'PAID' ? (
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
-                    <p>{en ? 'Payment confirmed. Your invitation is live.' : 'Pembayaran terkonfirmasi. Undangan kamu sudah tayang.'}</p>
+                    <p>Payment confirmed. Your invitation is live.</p>
                     {receiptLink}
                   </div>
                 ) : qrSvg ? (
                   <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
                     <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-900">
                       <QrCode className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                      {en ? 'Scan with any QRIS app' : 'Scan pakai aplikasi apa pun yang mendukung QRIS'}
+                      Scan with any QRIS app
                     </p>
                     {/* Server-rendered SVG from our own encoder; no third-party image host. */}
                     <div
                       className="mx-auto mt-4 w-[240px] rounded-xl bg-white p-2 ring-1 ring-slate-200"
                       role="img"
-                      aria-label={en ? `QRIS code for ${amount}` : `Kode QRIS untuk ${amount}`}
+                      aria-label={`QRIS code for ${amount}`}
                       dangerouslySetInnerHTML={{ __html: qrSvg }}
                     />
                     <p className="mt-4 text-xs leading-6 text-slate-500">
-                      {en
-                        ? 'The amount is already embedded in the code — no need to type it.'
-                        : 'Nominal sudah tertanam di dalam kode — tidak perlu diketik manual.'}
+                      The amount is already embedded in the code — no need to type it.
                     </p>
                     {qrisNote && (
                       <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-left text-xs leading-5 text-amber-800">
                         <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        {en
-                          ? 'Payment is verified manually, so activation can take a short while after you pay.'
-                          : 'Pembayaran diverifikasi manual, jadi aktivasi bisa perlu waktu sebentar setelah kamu bayar.'}
+                        Payment is verified manually, so activation can take a short while after you pay.
                       </p>
                     )}
                     <Link
@@ -400,9 +400,15 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                       className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
                     >
                       <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                      {en ? 'I’ve paid, check status' : 'Sudah bayar, cek status'}
+                      {'I’ve paid, check status'}
                     </Link>
                   </div>
+                ) : order.rail === 'stripe' && !railOpen ? (
+                  // B.8: an unpaid order on the card rail, which the launch switch keeps closed. Nothing can collect it.
+                  <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+                    <Clock3 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    Card payment isn’t open yet. Nothing was charged, and your order is saved here.
+                  </p>
                 ) : order.rail === 'stripe' && order.status === 'PENDING' ? (
                   // Resumes the same order under its own key: Stripe returns the session it already opened for this reference.
                   <form action={startCheckout} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -411,31 +417,25 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                     {/* G-053: the order's own codes, so the resubmitted intent matches and the same order resumes. */}
                     {couponLines.length > 0 && <input type="hidden" name="couponCodes" value={couponLines.map((line) => line.code).join(' ')} />}
                     <p className="text-sm leading-6 text-slate-600">
-                      {en
-                        ? 'Complete the payment on Stripe. This page updates once the payment is confirmed.'
-                        : 'Selesaikan pembayaran di Stripe. Halaman ini akan berubah setelah pembayaran terkonfirmasi.'}
+                      Complete the payment on Stripe. This page updates once the payment is confirmed.
                     </p>
                     <button
                       type="submit"
                       className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
                     >
-                      {en ? 'Continue to Stripe' : 'Lanjut ke Stripe'}
+                      Continue to Stripe
                     </button>
                   </form>
                 ) : order.rail === 'stripe' ? (
                   <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-                    {en
-                      ? 'Complete the payment on the Stripe page that was opened. This page updates once payment is confirmed.'
-                      : 'Selesaikan pembayaran di halaman Stripe yang terbuka. Halaman ini akan berubah setelah pembayaran terkonfirmasi.'}
+                    Complete the payment on the Stripe page that was opened. This page updates once payment is confirmed.
                   </p>
                 ) : (
                   // The rail's own reason (e.g. a missing QRIS merchant string) is operator setup and already shows on the
                   // console's Orders page; the customer gets what it means for them.
                   <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
                     <Clock3 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {en
-                      ? 'QRIS payment isn’t open yet. Nothing was charged, and your order is saved here.'
-                      : 'Pembayaran QRIS belum dibuka. Belum ada tagihan, dan pesananmu tersimpan di sini.'}
+                    {'QRIS payment isn’t open yet. Nothing was charged, and your order is saved here.'}
                   </p>
                 )}
               </>

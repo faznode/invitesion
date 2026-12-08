@@ -10,6 +10,8 @@ type Props = {
   /** Server-computed with the same `activationPrice` the checkout action charges; null once an order holds the amount. */
   quote: string | null;
   rail: PaymentRail;
+  /** B.8: false while the launch switch keeps this rail closed; the summary then promises no way to pay. */
+  railOpen: boolean;
   couponsEnabled: boolean;
 };
 
@@ -19,7 +21,7 @@ function usableThumbnail(value: string | null): string | null {
 }
 
 /** "What you're paying for": the template, its tier, what activation includes and how the customer pays. */
-export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote, rail, couponsEnabled }: Props) {
+export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote, rail, railOpen, couponsEnabled }: Props) {
   const image = usableThumbnail(thumbnail);
   const name = templateName ?? 'Your invitation';
 
@@ -77,11 +79,13 @@ export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote
           )}
           {rail === 'qris'
             ? 'Pay with QRIS from any banking or e-wallet app'
-            : 'Pay by card on Stripe'}
+            : railOpen
+              ? 'Pay by card on Stripe'
+              : 'Card payment opens later'}
         </li>
       </ul>
 
-      {quote && couponsEnabled && (
+      {quote && couponsEnabled && railOpen && (
         <p className="mt-3 text-xs leading-5 text-slate-500">
           Have a coupon? Add it below; the discount shows before you pay.
         </p>

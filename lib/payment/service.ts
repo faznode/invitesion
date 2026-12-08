@@ -21,7 +21,7 @@ import {
   type PaymentSettledPayload,
 } from './settlement-decision';
 import { settleThroughApi } from './settlement-api';
-import { railForCurrency, type ChargeHandle, type SettlementEvent } from './types';
+import { isRailOpen, RailClosedError, railForCurrency, type ChargeHandle, type SettlementEvent } from './types';
 
 export { AmountMismatchError, OrderNotFoundError, RailMismatchError, SettlementUnconfirmedError } from './errors';
 
@@ -113,6 +113,9 @@ export async function createOrder({
   couponsOpen?: boolean;
 }): Promise<CheckoutStart> {
   const rail = railForCurrency(price.currency);
+  // B.8 (ADR-O26): a rail the launch switch keeps closed takes no order. Refused before the first write, so no order is
+  // left pending on a rail that cannot collect it (AR-21).
+  if (!isRailOpen(rail)) throw new RailClosedError(rail);
   const codes = [...couponCodes];
   const intent = checkoutKey
     ? checkoutIntentHash({ invitationId, templateId, tier, amount: price.amount, currency: price.currency, rail, coupons: codes })

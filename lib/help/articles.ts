@@ -273,9 +273,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     needs: ['coupons'],
     routes: ['/dashboard/invitations/[id]/checkout'],
     uiTerms: [
-      { text: 'Kode kupon (opsional)', source: `${DASHBOARD}/invitations/[id]/checkout/page.tsx` },
       { text: 'Coupon code (optional)', source: `${DASHBOARD}/invitations/[id]/checkout/page.tsx` },
-      { text: 'Lanjut ke pembayaran', source: `${DASHBOARD}/invitations/[id]/checkout/page.tsx` },
       { text: 'Continue to payment', source: `${DASHBOARD}/invitations/[id]/checkout/page.tsx` },
     ],
     copy: {
@@ -284,8 +282,8 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         summary: 'Kode kupon dari Invitesion memotong harga saat Anda mengaktifkan undangan.',
         steps: [
           'Buka halaman aktivasi undangan Anda.',
-          'Isi “Kode kupon (opsional)” dengan kode yang Anda terima.',
-          'Tekan “Lanjut ke pembayaran”. Potongan dihitung di server dan tampil pada order setelah order dibuat.',
+          'Isi “Coupon code (optional)” dengan kode yang Anda terima.',
+          'Tekan “Continue to payment”. Potongan dihitung di server dan tampil pada order setelah order dibuat.',
           'Kode yang tidak berlaku ditolak dengan pesan, dan tidak ada order yang dibuat.',
         ],
         notes: ['Kode pada order yang belum dibayar tidak bisa diganti. Setiap kode punya aturan sendiri, misalnya masa berlaku dan batas pemakaian.'],

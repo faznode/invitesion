@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Instrument_Serif, Manrope, Plus_Jakarta_Sans } from 'next/font/google';
 import { guestDocumentLanguage } from '@/lib/invitation/guest-document-language';
 import { getLocale } from '@/lib/locale-server';
-import { tierPriceLabel } from '@/lib/pricing';
+import { HOME_CURRENCY, tierPriceLabel } from '@/lib/pricing';
 
 /*
  * Two families build the platform: Plus Jakarta Sans (drawn by Tokotype in Jakarta) for every word the platform says,
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     default: 'Invitesion — Digital invitations, RSVP and guest lists',
     template: '%s · Invitesion',
   },
-  description: `Design an invitation, send every guest a personal link and watch the RSVPs arrive in one list. Free to draft; pay once from ${tierPriceLabel('standard', 'en')} when you share.`,
+  description: `Design an invitation, send every guest a personal link and watch the RSVPs arrive in one list. Free to draft; pay once from ${tierPriceLabel('standard', HOME_CURRENCY, 'en')} when you share.`,
   openGraph: {
     title: 'Invitesion — Digital invitations, RSVP and guest lists',
     description: 'One invitation page, one personal link per guest, one RSVP list that keeps itself up to date.',

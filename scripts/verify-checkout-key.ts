@@ -53,6 +53,8 @@ async function main() {
   env.QRIS_STATIC_PAYLOAD = qrBody + crc16(qrBody);
   env.STRIPE_SECRET_KEY = 'sk_test_b039_synthetic_no_account';
   env.STRIPE_WEBHOOK_SECRET = 'whsec_b039_synthetic_0123456789abcdef';
+  // B.8: this check drives the card rail, which the launch switch keeps closed otherwise.
+  env.FLAG_CARD_RAIL = 'on';
 
   const sessions = new Map<string, string>();
   const stripeKeys: string[] = [];

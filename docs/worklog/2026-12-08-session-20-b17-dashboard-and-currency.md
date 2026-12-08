@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-08 — Session 20: the dashboard's last files in English, and the checkout's currency
 > WHAT: Worksheet of the seventh engineer session. Restores `develop` in a fresh sandbox at the nineteenth session's last commit, reads the brief and that session's three transcripts in full, proves the production build that session left open, translates 15 of the 16 dashboard files it had put back, each with its test, and finds and closes AR-56 (the checkout action charged in USD for every visitor).
-> STATUS: HANDED OFF after the first turn. Step B.17, surface 1, is done except two files, on tree `320d1f7` (commit `6f7e7b2`). The next work is step B.8. The live state is `docs/build/progress.md` §2.
+> STATUS: HANDED OFF after the second turn. Step B.8 is built and unit-proven on tree `413124d` (commit `29f5df7`); job `database` passes on it; jobs `rust` and `app` did not run, because the machine was replaced during the turn. As the first turn left it: HANDED OFF after the first turn. Step B.17, surface 1, is done except two files, on tree `320d1f7` (commit `6f7e7b2`). The next work is step B.8. The live state is `docs/build/progress.md` §2.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/engineer-handoff-prompt.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/audit-register.md, docs/build/decisions.md, AGENTS.md
 > GREP: worklog, session 20, B.17, english only, dashboard, keep-english-branch, translate-lines, AR-56, currency, currencyForLocale, checkout action, USD, IDR, B.8, case 3
@@ -69,3 +69,32 @@ The owner's instruction: read the brief and the previous session's transcripts i
 2. **Step B.8**, with the default "rupiah for everyone": its row in `docs/build/phases.md` names its two files and its test.
 3. Then the checkout page, then `edit/editor.tsx` together with B.16 part 4.
 4. Read the diff of every run of `scripts/dev/keep-english-branch.mjs` for anything that is not a word.
+
+## Second turn (2026-12-08, from 14:03 UTC): step B.8 with the owner's answer
+The owner answered Q-O13 at the start of the turn (ADR-O26): the currency follows the country of the visitor's IP address. Indonesia is shown IDR and pays by QRIS through Mayar; every other country is shown USD, and card payment is added later. Every current design and price is a mock.
+
+- [x] 14:03 UTC: the sandbox was the platform's snapshot (handoff §8, case 2) on a machine booted 14:02 UTC. The working files gave tree `e3e575f`, the first turn's end. `develop` restored on `d9c30a3` with the first turn as one commit.
+- [x] 14:04 to 14:06 UTC: the brief's B.8, AR-21, AR-56 and every reader of the currency read against the tree.
+- [x] 14:06 UTC: the task written into `docs/build/progress.md` §2 as in flight, before the first change of product code.
+- [x] 14:07:42 UTC: the test first, red: `tests/b8-currency-follows-country.test.ts`, 4 of 9 failing.
+- [x] **14:07:42 to 14:08:38 UTC: the machine was replaced (handoff §8, case 5).** Two edits answered with an error. The ledger entry, three new files and three edits were gone; the work folder with PostgreSQL, the Rust toolchain and the logs was gone. Everything lost was written again from the turn's own record by 14:10:55 UTC, and `develop` was restored again (commit `dcd3393`, tree `e3e575f`).
+- [x] 14:08 to 14:10 UTC: the readers (the checkout action, the checkout page, the theme list), the public site's price call sites with one checked script (twenty files, every replacement counted), the launch switch, the checkout page in English with `keep-english-branch.mjs` (37 choices; its diff read: words only).
+- [x] 14:11:10 UTC: B.8's test with six neighbours, 91 of 91. 14:11:33 UTC: `pnpm typecheck` exit 0.
+- [x] 14:12 to 14:13 UTC: both views read from the preview's server with a country header: prices on four public pages and the theme list, and the checkout page of the fixture's draft.
+- [x] 14:13:20 UTC: `pnpm test` 1128 of 1131: three pins had to follow (the English-only remainder, two quoted labels of the help article, the flag inventory). 14:15:19 UTC: **1131 of 1131**.
+- [x] 14:15:20 UTC: commit `29f5df7`, tree `413124d`, 39 paths.
+- [x] Records: ADR-O26, D-107, Q-O13, AR-21, AR-56, the build order, the verification register, the ledger, the handoff, this worklog.
+- [x] 14:18:00 UTC: PostgreSQL installed again (37 s). 14:18:26 UTC: `pnpm test` with the records written, 1131 of 1131. 14:18:37 UTC: **job `database` PASS, 15 of 15**, `verify-checkout-key` among them.
+- [ ] **Jobs `rust` and `app`: not run.** The Rust toolchain went with the machine, and the production build was not started on a machine that had just been replaced.
+
+### Decisions taken as the engineer in the second turn (D-107)
+- A visitor whose country is not known is quoted in IDR, the home market's currency and the one whose rail is open.
+- USD comes from the price table, not from an exchange rate.
+- While the card rail is closed, a visitor outside Indonesia is quoted in USD and cannot pay yet; QRIS in rupiah is not offered instead.
+- The country is trusted only from the header the hosting edge sets; a production build on a host that sets none ignores a header a client sends.
+- Static page descriptions quote the home currency.
+
+### Next action after the second turn
+1. Install the Rust toolchain again and run jobs `rust` and `app` on the newest tree; then set B.8 to DONE.
+2. `edit/editor.tsx` together with B.16 part 4.
+3. `docs/build/progress.md` §2 has the rest.
