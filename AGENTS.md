@@ -94,6 +94,8 @@ Details: `docs/systems/auth.md`.
 
 **Storage:** local disk (development) or S3-compatible storage (production), through `lib/storage/`.
 
+**Hosting (owner's decisions, 2026-12-08; ADR-O28 to ADR-O30):** one Linux server the owner buys runs the web application, the engine, the jobs runner and the database, with uploads on its disk; **Cloudflare** stands in front of it. Nothing is deployed and no server exists yet. The kit and its preflight check: `deploy/README.md`; the page for the server day: `docs/build/phase-c-readiness.md`.
+
 **Background jobs:** the `jobs` table in PostgreSQL and a Rust runner (`services/api/src/bin/jobs.rs`: image variants, purge,
 receipts). **No Redis / BullMQ.** The runner is not scheduled anywhere yet (LK-22).
 

@@ -99,3 +99,21 @@ Second turn (D-111; each is one place to change):
 2. When the owner's server exists: `docs/build/phase-c-readiness.md` §7, then `deploy/README.md`.
 3. Buildable before that: M8's shared vectors; then `edit/editor.tsx` together with B.16 part 4. The bind address for the engine (AR-58) is done since the second turn. On the day the server exists, ask the owner two things: which server, and which content network (Q-O25).
 4. The Mayar sandbox steps stay parked until the owner says the account is verified.
+
+## Third turn (2026-12-08, started 19:36 UTC on a machine booted at 19:35:33 UTC)
+**Started from:** `.git` intact (handoff §8, case 1); `develop` at `1aad040`, tree `57e0e28`, equal to the working files.
+
+**The owner's answer:** the content network is Cloudflare, and the server runs the web application, the engine and what else the project needs (ADR-O30; the readings are D-112).
+
+**Done, in the order of work:**
+1. **Cloudflare in the kit, the pins first** (red at 19:38:18 UTC, one case in each file; 24 of 24 at 19:38:44 UTC). `deploy/caddy/Caddyfile.behind-cdn` holds Cloudflare's 22 published ranges in both lists, read at 19:36:59 UTC and compared with the fetched list by `diff`; Caddy 2.11.9 accepts the file. `deploy/env/web.env.example` and `deploy/README.md` name Cloudflare.
+2. **A finding from Cloudflare's own page, AR-59 (open):** its address ranges are shared by all its customers, so the ranges are not proof that a request came through this site's zone. The choice that closes it is the owner's (Q-O26): Authenticated Origin Pulls, or a tunnel.
+3. **Step M8's shared vectors:** `contracts/vectors/mayar-answers.json` (three base answers, seventeen cases), read by `tests/mayar-adapter.test.ts` (22 of 22). Not seen red before the file existed; shown to bite three ways afterwards (`docs/build/verification-register.md` §2).
+4. **`edit/editor.tsx`, its frame and first screen in English:** 82 flagged lines became 28; the recorded remainder is lowered; one pin follows the first screen's title. Looked at in a browser as the fixture host: the English title, three groups and fourteen cards, no error in the page.
+5. **One command for the server day, the pin first** (red at 19:49:04 UTC, 3 of 3 at 19:49:30 UTC): `scripts/deploy/cloudflare-ranges.ts` compares both lists of a proxy file with the lists Cloudflare publishes. Run for real: the shipped file equals the published list (exit 0); a changed copy is told what to add and to remove (exit 1).
+
+**The whole unit suite on the turn's last code:** 1217 of 1217 (19:49:56 to 19:51:10 UTC); `pnpm typecheck` exit 0. **Commits on `develop`:** `2b7cd22`, `318a633`, then the command with its records.
+
+**Checks:** `docs/build/verification-register.md` §2 has the table; `docs/build/progress.md` §5 has the whole unit suite and the two document checks on the turn's last files. Jobs `app`, `database` and `rust` did not run.
+
+**Left to do, in order:** the per-section forms of `edit/editor.tsx` (28 flagged lines, about two hundred strings), then B.16, part 4 (the link preview); `docs/build/progress.md` §2 has the read-ahead for both. On the server day: which server, and Q-O26.

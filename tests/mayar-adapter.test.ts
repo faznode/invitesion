@@ -18,13 +18,26 @@ import {
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
-// Fictional throughout.
-const REQUEST_ID = '6f8c19ff-5b97-4792-aa89-d2a12797b356';
-const TRANSACTION_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
-const OTHER_ID = '0d4c2a6e-1f3b-4c5d-8e7f-9a0b1c2d3e4f';
-const REFERENCE = 'vne_0123456789abcdef01234567';
+// Fictional throughout. Step M8: the ids and the three base answers exist once, in the shared vector file, with the cases
+// of the step and what an adapter must conclude from each. This file reads them, so a second adapter (the engine's, if
+// D-081 is approved) is held to the same answers; no file under `services/api` names Mayar today.
+type BaseAnswer = 'created' | 'paymentRequest' | 'transaction';
+type VectorAnswer = { base: BaseAnswer; over?: Record<string, unknown> } | { status: number; body?: unknown; headers?: Record<string, string> } | 'no answer';
+type VectorCase = {
+  name: string;
+  operation: 'create' | 'submit' | 'pullCheck' | 'notification';
+  answers: Record<string, VectorAnswer>;
+  expect: Record<string, unknown>;
+};
+const VECTORS = JSON.parse(source('contracts/vectors/mayar-answers.json')) as {
+  fictional: boolean;
+  ids: { requestId: string; transactionId: string; otherId: string; reference: string; link: string };
+  amount: number;
+  answers: Record<BaseAnswer, { fictional: boolean; writtenFrom: string; data: Record<string, unknown> }>;
+  cases: VectorCase[];
+};
+const { requestId: REQUEST_ID, transactionId: TRANSACTION_ID, otherId: OTHER_ID, reference: REFERENCE, link: LINK } = VECTORS.ids;
 const TOKEN = 'fictional-webhook-token-0123456789abcdef';
-const LINK = 'https://fictional-merchant.myr.id/pl/rqp9x2k7m3a';
 const NOW = new Date('2026-12-08T10:00:00.000Z');
 const WINDOW_END = new Date(NOW.getTime() + MAYAR_PAYMENT_WINDOW_MINUTES * 60_000);
 
@@ -50,30 +63,11 @@ function fakeMayar(routes: Record<string, Answer | Answer[]>, environment: 'sand
 }
 
 const ok = (data: unknown): Answer => ({ status: 200, body: { statusCode: 200, messages: 'success', data } });
-const created = ok({ id: REQUEST_ID, transactionId: TRANSACTION_ID, link: LINK });
-const paymentRequest = (over: Record<string, unknown> = {}): Answer =>
-  ok({
-    id: REQUEST_ID,
-    type: 'payment_request',
-    amount: 149_000,
-    status: 'unpaid',
-    name: 'Invitation activation /budi-sari',
-    description: `Order ${REFERENCE}`,
-    transactions: [],
-    linkPayment: LINK,
-    ...over,
-  });
-const transaction = (over: Record<string, unknown> = {}): Answer =>
-  ok({
-    id: TRANSACTION_ID,
-    amount: 149_000,
-    status: 'paid',
-    paymentMethod: 'QRIS',
-    extraData: { reference: REFERENCE },
-    paymentLink: { id: REQUEST_ID, amount: 149_000, status: 'active', type: 'payment_request' },
-    customer: { name: 'Budi', email: 'budi@example.com', mobile: '081200000001' },
-    ...over,
-  });
+// The three base answers, each wrapped as Mayar wraps an answer; a test names only what it changes.
+const base = (name: BaseAnswer, over: Record<string, unknown> = {}): Answer => ok({ ...VECTORS.answers[name].data, ...over });
+const created = base('created');
+const paymentRequest = (over: Record<string, unknown> = {}): Answer => base('paymentRequest', over);
+const transaction = (over: Record<string, unknown> = {}): Answer => base('transaction', over);
 
 const charge = (over: Partial<ChargeRequest> = {}): ChargeRequest => ({
   reference: REFERENCE,
@@ -344,6 +338,61 @@ test('the pull check: what asking Mayar about an order’s request finds', async
   assert.equal((await acquirerFor(bare.client).checkPaymentRequest(REQUEST_ID)).state, 'unresolved', 'paid with no transaction named needs a person');
   const gone = fakeMayar({});
   assert.equal((await acquirerFor(gone.client).checkPaymentRequest(REQUEST_ID)).state, 'unresolved');
+});
+
+test('M8: every case of the shared vectors concludes what the file says, from answers labelled fictional', async () => {
+  assert.equal(VECTORS.fictional, true);
+  assert.equal(VECTORS.amount, 149_000);
+  for (const [name, answer] of Object.entries(VECTORS.answers)) {
+    assert.equal(answer.fictional, true, name);
+    assert.match(answer.writtenFrom, /Mayar's public pages/, `${name} names what it was written from`);
+  }
+  // The cases the step's row names are each present under their own name.
+  const names = VECTORS.cases.map((c) => c.name);
+  assert.equal(new Set(names).size, names.length, 'each case is named once');
+  const needed = ['paid', 'unpaid', 'expired', 'closed', 'another amount', 'an unknown status', 'another method', 'a 409 on a create', 'a 429 on a create', 'no answer on a create'];
+  for (const name of needed) assert.ok(names.includes(name), name);
+
+  const routeOf = (key: string) => key.replace('{requestId}', REQUEST_ID).replace('{transactionId}', TRANSACTION_ID);
+  const answerOf = (answer: VectorAnswer): Answer => (answer === 'no answer' ? answer : 'base' in answer ? base(answer.base, answer.over) : answer);
+  for (const c of VECTORS.cases) {
+    const routes = Object.fromEntries(Object.entries(c.answers).map(([key, answer]) => [routeOf(key), answerOf(answer)]));
+    const acquirer = acquirerFor(fakeMayar(routes).client);
+    let concluded: Record<string, unknown>;
+    if (c.operation === 'create') {
+      const result = await acquirer.createQr(charge());
+      concluded = result.providerPaymentId ? { outcome: 'opened', providerPaymentId: result.providerPaymentId, redirectUrl: result.redirectUrl } : { outcome: 'unknown' };
+      if (!result.providerPaymentId) assert.deepEqual(result, { payload: null, redirectUrl: null, providerPaymentId: null, expiresAt: null }, c.name);
+    } else if (c.operation === 'submit') {
+      concluded = await acquirer.createQr(charge({ resume: STORED })).then(
+        (result) => ({ outcome: 'offered', redirectUrl: result.redirectUrl }),
+        (error: Error) => ({ outcome: 'refused', why: /closed at Mayar/.test(error.message) ? 'closed' : /another amount/.test(error.message) ? 'another amount' : error.message }),
+      );
+    } else if (c.operation === 'pullCheck') {
+      concluded = { state: (await acquirer.checkPaymentRequest(REQUEST_ID)).state };
+    } else {
+      const event = await acquirer.parseCallback(notification({ id: TRANSACTION_ID }), fromAddress()).catch((error: unknown) => {
+        if (error instanceof VerificationUnavailableError) return 'ask again' as const;
+        throw error;
+      });
+      if (event === 'ask again') concluded = { outcome: 'ask again' };
+      else if (event === null) concluded = { outcome: 'nothing' };
+      else {
+        assert.equal(event.status, 'PAID', c.name);
+        assert.deepEqual(event.paid, money(Number(c.expect.amount), 'IDR'), `${c.name}: the amount is the one Mayar says was collected`);
+        concluded = {
+          outcome: 'paid',
+          amount: c.expect.amount,
+          currency: 'IDR',
+          reference: event.reference,
+          providerPaymentId: event.providerPaymentId,
+          eventId: event.eventId,
+          paymentMethod: (event.raw as unknown as Record<string, unknown>).paymentMethod,
+        };
+      }
+    }
+    assert.deepEqual(concluded, c.expect, c.name);
+  }
 });
 
 test('closing a request reports what Mayar says', async () => {

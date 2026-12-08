@@ -98,6 +98,14 @@ test('C0 kit: the engine binds the address its settings name, and the kit names 
   }
 });
 
+// Cloudflare's published address ranges as read on 2026-12-08 at 19:36:59 UTC (15 of IPv4, 7 of IPv6).
+const CLOUDFLARE_RANGES_2026_12_08 = [
+  '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+  '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+  '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+  '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+];
+
 test('C0 kit: behind a content network the proxy believes only that network, and takes the country header from anyone else', () => {
   // The owner's answer of 2026-12-08 (ADR-O29): a content network stands in front of the server. The country it names
   // chooses the currency (ADR-O26), so a visitor who reaches the server directly must not be able to write it.
@@ -113,9 +121,14 @@ test('C0 kit: behind a content network the proxy believes only that network, and
   // The addresses Caddy believes a forwarded address from, and the addresses whose country header is kept, are one list.
   assert.ok(believed && believed.length > 0, 'trusted_proxies names its ranges');
   assert.deepEqual(kept, believed);
-  // As shipped the list is documentation space (RFC 5737, RFC 3849): no real network is believed until the owner's
-  // network is entered, so the file fails closed.
-  for (const range of believed ?? []) assert.match(range, /^(192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|2001:db8:)/, range);
+  // The owner's answer of 2026-12-08 (ADR-O30): the network is Cloudflare. The list is the one Cloudflare publishes
+  // (https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, read 2026-12-08 at 19:36:59 UTC; its API,
+  // https://api.cloudflare.com/client/v4/ips, answered the same list). It is pinned whole: a range added to the file by
+  // hand would let whoever sends from it choose a visitor's currency, and a range dropped would cost its visitors theirs.
+  // When Cloudflare changes its list, the file and this pin change in one commit, from those two addresses.
+  assert.deepEqual([...(believed ?? [])].sort(), [...CLOUDFLARE_RANGES_2026_12_08].sort());
+  // No documentation address is left behind (RFC 5737, RFC 3849): one would be a range that belongs to nobody.
+  for (const range of believed ?? []) assert.doesNotMatch(range, /^(192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|2001:db8:)/, range);
 
   // The header taken away is the header the web template names: the two files cannot name two different ones.
   const named = /^# GEO_COUNTRY_HEADER=(\S+)$/m.exec(read('deploy/env/web.env.example'))?.[1].toLowerCase();

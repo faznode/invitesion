@@ -295,8 +295,12 @@ test('C0 preflight: behind a content network the count of proxies and the countr
 test('C0 preflight: the proxy file is read beside the country header, because a visitor must not write his own country', () => {
   const plain = readFileSync('deploy/caddy/Caddyfile', 'utf8');
   const network = readFileSync('deploy/caddy/Caddyfile.behind-cdn', 'utf8');
-  // The network's own ranges entered in place of the documentation addresses (a fictional range that is neither).
-  const entered = network.split('192.0.2.0/24 2001:db8::/32').join('198.18.0.0/15');
+  // As shipped the file holds Cloudflare's published ranges (ADR-O30). `blank` is the same file with the documentation
+  // addresses it held before the network was chosen, which belong to nobody.
+  const list = /trusted_proxies static (.+)$/m.exec(network)![1];
+  const entered = network;
+  const blank = network.split(list).join('192.0.2.0/24 2001:db8::/32');
+  assert.notEqual(list, '192.0.2.0/24 2001:db8::/32', 'the shipped file names a real network');
   const said = (proxy: string, change: Settings = {}) =>
     preflight({ web: web(change), engine: engine(), proxy }).findings.filter((f) => f.where === 'together');
   const reasons = (findings: Finding[]) => findings.map((f) => f.reason).join(' ');
@@ -307,12 +311,12 @@ test('C0 preflight: the proxy file is read beside the country header, because a 
   assert.match(reasons(said(plain)), /Caddyfile\.behind-cdn/);
   // With no header named nothing a visitor writes is believed, whichever file is installed.
   assert.deepEqual(said(plain, { GEO_COUNTRY_HEADER: undefined, TRUSTED_PROXY_HOPS: '1' }), []);
-  // As shipped the file believes nobody, so every visitor is quoted in rupiah.
-  assert.match(reasons(said(network)), /documentation addresses.*rupiah/);
+  // A file that still holds the documentation addresses believes nobody, so every visitor is quoted in rupiah.
+  assert.match(reasons(said(blank)), /documentation addresses.*rupiah/);
   // Another header named than the one the file takes away.
   assert.match(reasons(said(entered, { GEO_COUNTRY_HEADER: 'x-country' })), /another header/);
   // The two lists are one list.
-  assert.match(reasons(said(entered.replace('trusted_proxies static 198.18.0.0/15', 'trusted_proxies static 198.19.0.0/16'))), /two lists differ/);
+  assert.match(reasons(said(entered.replace(`trusted_proxies static ${list}`, 'trusted_proxies static 198.19.0.0/16'))), /two lists differ/);
 
   // Warnings all: the proxy file never fails the check, and a check that is given no proxy file says nothing of one.
   for (const proxy of [plain, network, entered]) assert.equal(preflight({ web: web(), engine: engine(), proxy }).ok, true);

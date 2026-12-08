@@ -716,6 +716,30 @@ One machine (booted 15:19 UTC), 2026-12-08, from 15:19 UTC. The workspace was a 
 
 **Not run, and why.** Jobs `database` and `rust`: no migration, no file under `services/api` and no script they run changed; the kit reads the engine's source and changes none of it. Anything on a server: none exists. **Not proven:** that the units start, that the timer's pass makes an image variant and a receipt, that Caddy obtains its certificate. Those are step C0's own acceptance, on the server.
 
+### Twenty-second session, third turn: Cloudflare in the kit (ADR-O30), M8's shared vectors, and the editor's frame in English
+Machine booted at 19:35:33 UTC; `.git` intact (handoff §8, case 1), `develop` at `1aad040` (tree `57e0e28`), equal to the working files. Nothing ran on a server; three public addresses of Cloudflare were read and nothing else was sent to it; nothing was sent to Mayar.
+
+| What | Result | When (UTC, 2026-12-08) |
+|---|---|---|
+| Cloudflare's published address ranges, read | `https://www.cloudflare.com/ips-v4` (15 ranges) and `https://www.cloudflare.com/ips-v6` (7 ranges), HTTP 200 each; `https://api.cloudflare.com/client/v4/ips` answered the same 22 ranges | 19:36:59 |
+| The kit's pins, red first | `tests/c0-deploy-kit.test.ts` and `tests/c0-deploy-preflight.test.ts`: one case red in each, because the shipped proxy file still held the documentation addresses | 19:38:18 |
+| The kit's pins, green | 24 of 24 | 19:38:44 |
+| The proxy file against the fetched list | both lists of `deploy/caddy/Caddyfile.behind-cdn`, sorted, equal the fetched list (`diff` of 22 lines, no difference) | 19:38:44 |
+| Caddy 2.11.9 reads the proxy file | `caddy adapt --validate`, exit 0 | 19:38:44 |
+| Step M8, `tests/mayar-adapter.test.ts` | 22 of 22. **Not seen red before the vector file existed:** the file was written in the same step as the first run. Shown to bite afterwards: with the file absent the test file cannot load (0 pass, 1 fail); with "another method" expected to pay nothing, 21 pass and 1 fails; with a 409 expected to open a request, 21 pass and 1 fails; as written 22 of 22, and the file was restored byte for byte | 19:40:25 to 19:40:43 |
+| `pnpm typecheck` | exit 0 | 19:40:49 |
+| The editor's frame in English | the 18 test files that name the editor, with `tests/english-only.test.ts`: 176 of 178. The two failures were the recorded remainder (82 lines recorded for `edit/editor.tsx`, 28 found) and one pin of the first screen's title in `tests/s53-dashboard-a11y.test.ts`. The remainder was lowered with the check's own command (6796 lines in 352 files, 3 names) and the pin follows the title. **The whole unit suite then failed on one case, 1213 of 1214 (19:42:57 to 19:44:07):** the changed pin is a line of a test file that is itself on the list, so that file's count fell from 3 to 2 after the first lowering. Lowered a second time (6795 lines in 352 files, 3 names); `tests/english-only.test.ts` and `tests/s53-dashboard-a11y.test.ts` 9 of 9 at 19:44:35 | 19:41:53 to 19:44:35 |
+| The preview's server | `/`, `/preview-access` and `/templates` answer 200 | 19:42:24 |
+| `pnpm typecheck`, on the turn's last code | exit 0 | 19:45:08 |
+| `pnpm test`, whole, on the turn's last code | 1214 of 1214 | 19:45:13 to 19:46:26 |
+| The docs link check | 3 unresolved (this turn's own citations of the kit's index from three documents), corrected; then 0 unresolved in 2345 cited paths | 19:45:23, 19:45:46 |
+| The English-only check | OK; the remainder is 6795 lines in 352 files, 3 names | 19:45:23 |
+| The command that compares the proxy file with Cloudflare's lists, the pin first | `tests/c0-cloudflare-ranges.test.ts`: red at 19:49:04 (the module was absent: 0 pass, 1 fail), 3 of 3 at 19:49:30. **Run for real against Cloudflare's two addresses:** `npx tsx scripts/deploy/cloudflare-ranges.ts` on the shipped file prints that it holds the 22 published ranges, exit 0; on a copy that lacks `131.0.72.0/22` and holds `198.18.0.0/15` it names the one to add and the one to remove in both lists, exit 1; on a missing file, exit 2 | 19:49:04 to 19:49:33 |
+| After that command was added: `pnpm typecheck`; `pnpm test`, whole; Caddy on the proxy file whose comment changed; the docs link check; the English-only check | exit 0; **1217 of 1217**; `caddy adapt --validate` exit 0; 0 unresolved in 2351 cited paths; OK | 19:49:50; 19:49:56 to 19:51:10; 19:50:01 |
+| The editor's first screen in a browser | as the fixture host, invitation 1: the title "Edit your invitation", the three groups (Invitation content, Look & media, Guest interaction) and fourteen cards in English; the page reports no error. No section's form was opened | 19:47 |
+
+**Not run in this turn:** jobs `app`, `database` and `rust`. No file under `services/api` changed. Of the web application one file changed, `edit/editor.tsx`: its strings, not its logic; no production build ran on it. **Not tried, because no account and no server exist:** anything on Cloudflare's side (the proxied DNS record, the Managed Transform that adds the country header, Authenticated Origin Pulls, a tunnel).
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

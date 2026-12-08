@@ -23,7 +23,7 @@ Phase C has eight steps (`phases.md`). **C0** deploys the engine and the jobs ru
 | The production keys of the sign-in provider, and its issuer and key address for the engine's owner tokens | the owner | not issued |
 | Two random secrets of at least 32 bytes: the service secret and the guest pass secret | generated on the server | never committed |
 | Where uploads are kept: the server's disk, or a bucket | the owner | **decided: the server's disk** (ADR-O29), as the kit's templates say |
-| A content network in front of the server, with its published address ranges and the header it sets for a visitor's country | the owner | **decided: there is one** (ADR-O29); **which one is open** (Q-O25) |
+| A content network in front of the server, with its published address ranges and the header it sets for a visitor's country | the owner | **decided: Cloudflare** (ADR-O29, ADR-O30); the kit holds its published address ranges and its country header (twenty-second session, third turn). **Open: how the server knows a request came through this site's zone, not merely from a Cloudflare address** (Q-O26, AR-59) |
 | Unit files, a schedule for the runner, a reverse proxy, settings templates | the repository | **prepared**: `deploy/` |
 | A check of the settings before anything starts | the repository | **prepared**: `scripts/deploy/preflight.ts` |
 
@@ -57,7 +57,7 @@ These are observations from this repository's own jobs, not a load test. The san
 - **AUD-10 is half closed:** deploy and schedule configuration is tracked now; it is not deployed. **LK-22 stays open** until the timer runs on a server and a paid order has its receipt.
 
 ## 7. The day the server exists
-1. Name the server and the content network (§5 a and c; Q-O25). (d) can wait for the first rehearsal, and (e) is set up once the server runs.
+1. Name the server (§5 a). The content network is named: Cloudflare (ADR-O30; Q-O25 is answered). Choose between Authenticated Origin Pulls and a Cloudflare Tunnel (Q-O26; AR-59 says why), and compare the proxy file with Cloudflare's two published lists (`npx tsx scripts/deploy/cloudflare-ranges.ts`, exit 0 when they are equal): when they differ from `deploy/caddy/Caddyfile.behind-cdn`, the file and its pin change together (`../../deploy/README.md`, "Behind a content network"). (d) can wait for the first rehearsal, and (e) is set up once the server runs.
 2. Follow `../../deploy/README.md`, "The order, once". Step 4 there is the preflight check; nothing starts before it accepts.
 3. Record step C0's three acceptance points in `verification-register.md` §2, then set C0 to DONE in `phases.md` and in `progress.md`.
 4. Then C1: one line in the web application's settings, the check, a restart, that domain's checks (`production-runbook.md` §4).
