@@ -61,39 +61,39 @@ type Props = {
 };
 type ThemeChoices = { options: ThemeSwitchOption[]; tier: Tier; palettes: PaletteOption[] };
 const modules = [
-  ['settings', 'Control center'], ['couple', 'Pengantin'], ['theme', 'Tema & Cover'], ['events', 'Acara'], ['music', 'Musik'], ['greetings', 'Ucapan & Doa'], ['gift', 'Kado'], ['rsvp', 'RSVP'], ['gallery', 'Galeri'], ['guestbook', 'Buku Tamu'], ['eventPlanner', 'Event Planner'], ['streaming', 'Streaming'], ['story', 'Kisah cinta'], ['instagramStory', 'Instagram Story'], ['quote', 'Quote'], ['whatsapp', 'WhatsApp'],
+  ['settings', 'Control center'], ['couple', 'Couple'], ['theme', 'Theme & cover'], ['events', 'Events'], ['music', 'Music'], ['greetings', 'Wishes & prayers'], ['gift', 'Gifts'], ['rsvp', 'RSVP'], ['gallery', 'Gallery'], ['guestbook', 'Guestbook'], ['eventPlanner', 'Event planner'], ['streaming', 'Streaming'], ['story', 'Love story'], ['instagramStory', 'Instagram Story'], ['quote', 'Quote'], ['whatsapp', 'WhatsApp'],
 ] as const;
 type Tab = typeof modules[number][0];
 
-// Deskripsi singkat tiap section, tampil di bawah judul saat mengedit biar
-// tidak polosan. 'couple' di-override per tipe event lewat coupleDesc().
+// One short description per section, shown under its title while it is edited.
+// 'couple' is replaced per event type by coupleDesc().
 const SECTION_DESC: Partial<Record<Tab, string>> = {
-  couple: 'Lengkapi identitas kedua mempelai. Data ini yang tampil paling utama di undangan.',
-  theme: 'Atur tema, palet warna, gambar cover, dan headline undangan.',
-  events: 'Tambahkan jadwal acara: nama, tanggal, waktu, lokasi, dan tautan Maps.',
-  music: 'Pilih musik latar yang diputar saat tamu membuka undangan.',
-  greetings: 'Kelola kolom ucapan dan doa yang bisa diisi tamu.',
-  gift: 'Sediakan info rekening atau e-wallet untuk tamu yang ingin mengirim hadiah.',
-  rsvp: 'Atur konfirmasi kehadiran tamu beserta batas waktunya.',
-  gallery: 'Unggah foto-foto yang tampil di galeri undangan. Urutan mengikuti urutan unggah.',
-  guestbook: 'Atur judul, teks pengantar, dan moderasi buku tamu.',
-  eventPlanner: 'Catatan persiapan internal acara. Tidak tampil ke tamu.',
-  streaming: 'Bagikan tautan live streaming acara untuk tamu yang hadir online.',
-  story: 'Ceritakan perjalanan kisah cinta pasangan.',
-  instagramStory: 'Atur hashtag dan filter Instagram Story untuk acaramu.',
-  quote: 'Kutipan atau pesan pembuka yang tampil di awal undangan.',
-  whatsapp: 'Susun template pesan untuk mengirim undangan ke tamu via WhatsApp.',
+  couple: 'Fill in who the couple are. These details are the first thing guests see on the invitation.',
+  theme: 'Set the theme, the colour palette, the cover image and the headline.',
+  events: 'Add each event: its name, date, time, place and a Maps link.',
+  music: 'Choose the background music that plays when a guest opens the invitation.',
+  greetings: 'Manage the wishes and prayers guests can leave.',
+  gift: 'Give the bank account or e-wallet details for guests who want to send a gift.',
+  rsvp: 'Set up attendance confirmation and its deadline.',
+  gallery: 'Upload the photos shown in the gallery. They appear in the order you upload them.',
+  guestbook: 'Set the title, the introduction and the moderation of the guestbook.',
+  eventPlanner: 'Internal preparation notes. Guests never see them.',
+  streaming: 'Share the live stream link for guests who join online.',
+  story: 'Tell the story of how the couple got here.',
+  instagramStory: 'Set the hashtag and the Instagram Story filter for your event.',
+  quote: 'A quote or an opening message shown at the start of the invitation.',
+  whatsapp: 'Write the message template for sending the invitation to guests over WhatsApp.',
 };
-const coupleDesc = (eventType: string) => eventType === 'birthday' ? 'Isi data orang yang berulang tahun beserta pesannya.'
-  : eventType === 'aqiqah' ? 'Lengkapi profil bayi dan orang tua sebagai pengundang.'
-  : eventType === 'khitanan' ? 'Lengkapi profil anak yang dikhitan dan orang tua pengundang.'
-  : eventType === 'tasyakuran' ? 'Isi data tuan rumah dan detail syukuran yang digelar.'
-  : eventType === 'corporate' ? 'Isi identitas penyelenggara, PIC, dan deskripsi acara.'
+const coupleDesc = (eventType: string) => eventType === 'birthday' ? 'Fill in who is celebrating the birthday, and their message.'
+  : eventType === 'aqiqah' ? 'Fill in the profile of the baby and of the parents who invite.'
+  : eventType === 'khitanan' ? 'Fill in the profile of the child and of the parents who invite.'
+  : eventType === 'tasyakuran' ? 'Fill in the host and the details of the thanksgiving.'
+  : eventType === 'corporate' ? 'Fill in the organiser, the contact person and the description of the event.'
   : SECTION_DESC.couple!;
 // B-032: a memorial is described in its own words, never as a thanksgiving.
 const MEMORIAL_DESC: Partial<Record<Tab, string>> = {
-  couple: 'Nama yang dikenang dan keluarga yang mengundang. Semua teks di undangan ditulis sendiri oleh keluarga.',
-  events: 'Tambahkan malam tahlilan, doa bersama, atau acara lain: nama, tanggal, waktu, lokasi, dan tautan Maps.',
+  couple: 'The person remembered and the family who invite. Every text on the invitation is written by the family.',
+  events: 'Add the tahlilan evening, a shared prayer or another gathering: its name, date, time, place and a Maps link.',
 };
 const sectionDesc = (tab: Tab, eventType: string, memorial = false) =>
   (memorial ? MEMORIAL_DESC[tab] : undefined) ?? (tab === 'couple' ? coupleDesc(eventType) : SECTION_DESC[tab]);
@@ -157,9 +157,9 @@ function ImageUpload({ label, value, onChange, invitationId, hint, purpose, acce
       const fd = new FormData(); fd.append('file', file); if (purpose) fd.append('purpose', purpose);
       const r = await fetch(`/api/invitations/${invitationId}/upload`, { method: 'POST', body: fd });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErr(j?.error?.message || 'Gagal mengunggah. Coba lagi.'); return; }
+      if (!r.ok) { setErr(j?.error?.message || 'The upload failed. Try again.'); return; }
       onChange(j.data.url);
-    } catch { setErr('Gagal mengunggah. Coba lagi.'); }
+    } catch { setErr('The upload failed. Try again.'); }
     finally { setBusy(false); }
   }
   return <div className="space-y-1.5"><span className="text-xs font-semibold text-slate-700">{label}</span>
@@ -167,11 +167,11 @@ function ImageUpload({ label, value, onChange, invitationId, hint, purpose, acce
       {value ? <img src={value} alt="" className="h-16 w-16 shrink-0 rounded-lg border border-slate-200 object-cover" /> : <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-400"><ImagePlus className="h-5 w-5" /></div>}
       <div className="min-w-0 flex-1">
         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}<span>{busy ? 'Mengunggah…' : value ? 'Ganti gambar' : 'Unggah gambar'}</span>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}<span>{busy ? 'Uploading…' : value ? 'Replace image' : 'Upload image'}</span>
           <input type="file" accept={accept} className="hidden" disabled={busy} onChange={e=>{const f=e.target.files?.[0]; if(f) pick(f); e.currentTarget.value='';}} />
         </label>
-        {value && <button type="button" onClick={()=>onChange('')} className="ml-2 text-sm font-medium text-slate-400 transition hover:text-rose-600">Hapus</button>}
-        <p className="mt-1 text-xs text-slate-400">{err ? <span className="text-rose-600">{err}</span> : (hint || 'PNG, JPG, WEBP, GIF, atau SVG • maks 5MB')}</p>
+        {value && <button type="button" onClick={()=>onChange('')} className="ml-2 text-sm font-medium text-slate-400 transition hover:text-rose-600">Remove</button>}
+        <p className="mt-1 text-xs text-slate-400">{err ? <span className="text-rose-600">{err}</span> : (hint || 'PNG, JPG, WEBP, GIF or SVG • 5 MB at most')}</p>
       </div>
     </div>
   </div>;
@@ -180,8 +180,8 @@ function ImageUpload({ label, value, onChange, invitationId, hint, purpose, acce
 // the start for real (the events array is replaced whole). An RSVP deadline cannot be removed yet: the save merge keeps
 // a key a save leaves out, so leaving it out would keep the old deadline in force while this screen showed none
 // (AR-55); an empty string is refused instead, and the field says so.
-const START_EMPTY_NOTE = 'Belum ada waktu. Pilih tanggal dan jam acara ini.';
-const DEADLINE_EMPTY_NOTE = 'Batas RSVP belum bisa dikosongkan dari sini. Pilih tanggal; perubahan belum tersimpan selama kolom ini kosong.';
+const START_EMPTY_NOTE = 'No time yet. Choose the date and the time of this event.';
+const DEADLINE_EMPTY_NOTE = 'The RSVP deadline cannot be cleared from here yet. Choose a date; the change is not saved while this field is empty.';
 function Input({ label, value, onChange, placeholder, type='text' }: any) { return <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">{label}</span><input type={type} value={value ?? ''} placeholder={placeholder} onChange={e=>onChange(e.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100" /></label> }
 function Area({ label, value, onChange, placeholder }: any) { return <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">{label}</span><textarea value={value ?? ''} placeholder={placeholder} onChange={e=>onChange(e.target.value)} className="min-h-24 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100" /></label> }
 function Toggle({ label, checked, onChange }: any) { return <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3 text-sm font-medium"><span>{label}</span><input type="checkbox" checked={!!checked} onChange={e=>onChange(e.target.checked)} className="h-4 w-4 accent-brand-600" /></label> }
@@ -202,11 +202,11 @@ export function InvitationEditor({ invitationId, previewHref, embedPreviewHref, 
   const saving = save.snapshot.status === 'saving';
   const blocked = save.snapshot.status === 'conflict';
   // B-025: a gallery video is a media row too (`type: 'video'`); the guest page turns a YouTube or Vimeo link into a facade.
-  async function addGallery(url:string, type:'photo'|'video'='photo'){ const next=(Math.max(0,...media.map(m=>m.uploadSequence||0))+1); const r=await fetch(`/api/invitations/${invitationId}/media`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type,url,uploadSequence:next,source:'web'})}); if(r.ok){const x=await r.json();setMedia(m=>[...m,x.data]);}else setNotice(type==='video'?'URL video tidak valid / gagal disimpan.':'URL gambar tidak valid / gagal disimpan.'); }
+  async function addGallery(url:string, type:'photo'|'video'='photo'){ const next=(Math.max(0,...media.map(m=>m.uploadSequence||0))+1); const r=await fetch(`/api/invitations/${invitationId}/media`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type,url,uploadSequence:next,source:'web'})}); if(r.ok){const x=await r.json();setMedia(m=>[...m,x.data]);}else setNotice(type==='video'?'The video address is not valid, or it could not be saved.':'The image address is not valid, or it could not be saved.'); }
   // B-032 (G-060): a memorial (tahlilan) is never labelled as a thanksgiving.
   const memorial = isMemorial(config);
-  const profileLabel = memorial ? MEMORIAL_COPY.profileTab : isBirthday ? 'Yang berulang tahun' : eventType === 'aqiqah' ? 'Bayi & keluarga' : eventType === 'khitanan' ? 'Anak & keluarga' : eventType === 'tasyakuran' ? 'Tuan rumah & syukuran' : isCorporate ? 'Penyelenggara' : 'Pengantin';
-  const eventLabel = memorial ? 'Rangkaian acara' : isBirthday ? 'Detail pesta' : eventType === 'aqiqah' ? 'Acara aqiqah' : eventType === 'khitanan' ? 'Acara khitanan' : eventType === 'tasyakuran' ? 'Rangkaian syukuran' : isCorporate ? 'Agenda acara' : 'Acara';
+  const profileLabel = memorial ? MEMORIAL_COPY.profileTab : isBirthday ? 'Birthday person' : eventType === 'aqiqah' ? 'Baby & family' : eventType === 'khitanan' ? 'Child & family' : eventType === 'tasyakuran' ? 'Host & thanksgiving' : isCorporate ? 'Organiser' : 'Couple';
+  const eventLabel = memorial ? 'Order of events' : isBirthday ? 'Party details' : eventType === 'aqiqah' ? 'Aqiqah event' : eventType === 'khitanan' ? 'Khitanan event' : eventType === 'tasyakuran' ? 'Thanksgiving events' : isCorporate ? 'Event agenda' : 'Events';
   const visibleModules = modules.filter(([id]) => moduleVisible(eventType, id)).map(([id, label]) => [id, id === 'couple' ? profileLabel : id === 'events' ? eventLabel : label] as const);
   const title = visibleModules.find(x=>x[0]===tab)?.[1];
   const onEdit = tab !== 'settings';
@@ -234,7 +234,7 @@ export function InvitationEditor({ invitationId, previewHref, embedPreviewHref, 
   return <section className="min-h-full bg-slate-50/70">
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className={`mx-auto flex items-center gap-3 px-4 py-2.5 lg:px-6 ${wide ? 'max-w-[88rem]' : 'max-w-5xl'}`}>{backButton}<div className="ml-auto min-w-0"><SaveStatus save={save} en={en} compact /></div></div></header>
     {tab === 'settings'
-      ? <div className="mx-auto max-w-5xl p-4 lg:p-6"><ConflictBanner save={save} en={en} /><div className="mb-7"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><h1 className="text-2xl font-bold text-slate-900">Mulai edit undangan</h1><p className="mt-2 text-sm text-slate-500">{autosave ? 'Pilih bagian yang ingin kamu lengkapi. Setiap perubahan tersimpan otomatis.' : 'Pilih bagian yang ingin kamu lengkapi. Setiap perubahan disimpan lewat tombol Simpan di bawah field.'}</p></div>{/* G-046: the editor's first screen also leads to the history, so an owner finds it without opening a section first. */}{historyHref && <a href={historyHref} className="inline-flex min-h-11 w-fit shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"><History className="h-4 w-4" aria-hidden="true" />Version history</a>}</div></div>{notice&&<span role="alert" className="mb-4 inline-block rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{notice}</span>}<ControlCenter open={setTab} eventType={eventType} memorial={memorial} guestLanguage={guestLanguage} /></div>
+      ? <div className="mx-auto max-w-5xl p-4 lg:p-6"><ConflictBanner save={save} en={en} /><div className="mb-7"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><h1 className="text-2xl font-bold text-slate-900">Edit your invitation</h1><p className="mt-2 text-sm text-slate-500">{autosave ? 'Choose the section you want to fill in. Every change is saved automatically.' : 'Choose the section you want to fill in. A change is saved with the Save button under the fields.'}</p></div>{/* G-046: the editor's first screen also leads to the history, so an owner finds it without opening a section first. */}{historyHref && <a href={historyHref} className="inline-flex min-h-11 w-fit shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"><History className="h-4 w-4" aria-hidden="true" />Version history</a>}</div></div>{notice&&<span role="alert" className="mb-4 inline-block rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{notice}</span>}<ControlCenter open={setTab} eventType={eventType} memorial={memorial} guestLanguage={guestLanguage} /></div>
       : wide ? <div className="mx-auto flex max-w-[88rem] items-start gap-6 p-4 lg:p-6">{editMain}<PreviewPane href={embedPreviewHref} version={save.snapshot.baseVersion} showCover={tab === 'theme'} en={en} /></div> : editMain}
   </section>;
 }
@@ -242,30 +242,30 @@ export function InvitationEditor({ invitationId, previewHref, embedPreviewHref, 
 function ControlCenter({ open, eventType, memorial = false, guestLanguage = false }: { open: (tab: Tab) => void; eventType: string; memorial?: boolean; guestLanguage?: boolean }) {
   type Item = [Tab, string, string, any];
   const isBirthday = eventType === 'birthday'; const isCeremony = ['aqiqah','tasyakuran','khitanan'].includes(eventType); const isCorporate = eventType === 'corporate';
-  const person: Item = memorial ? ['couple', MEMORIAL_COPY.profileTab, 'Nama yang dikenang, keluarga, foto, dan pesan keluarga.', UsersRound] : isBirthday ? ['couple', 'Yang berulang tahun', 'Nama, usia, tanggal lahir, orang tua, foto, dan pesan.', PartyPopper] : eventType === 'aqiqah' ? ['couple','Bayi & keluarga','Nama bayi, orang tua, tanggal lahir, dan doa.', Heart] : eventType === 'khitanan' ? ['couple','Anak & keluarga','Nama anak, orang tua, usia, foto, dan pesan.', UserRound] : eventType === 'tasyakuran' ? ['couple','Tuan rumah & syukuran','Tuan rumah, keluarga, dan pesan syukur.', UsersRound] : isCorporate ? ['couple','Penyelenggara','Nama organisasi, PIC, logo, dan deskripsi acara.', UsersRound] : ['couple', 'Pengantin', 'Nama mempelai, orang tua, urutan anak, foto, dan Instagram.', Heart];
+  const person: Item = memorial ? ['couple', MEMORIAL_COPY.profileTab, 'The person remembered, the family, a photo and the family’s message.', UsersRound] : isBirthday ? ['couple', 'Birthday person', 'Name, age, date of birth, parents, photo and message.', PartyPopper] : eventType === 'aqiqah' ? ['couple','Baby & family','The baby’s name, the parents, the date of birth and a prayer.', Heart] : eventType === 'khitanan' ? ['couple','Child & family','The child’s name, the parents, age, photo and message.', UserRound] : eventType === 'tasyakuran' ? ['couple','Host & thanksgiving','The host, the family and a message of thanks.', UsersRound] : isCorporate ? ['couple','Organiser','Organisation name, contact person, logo and event description.', UsersRound] : ['couple', 'Couple', 'Names, parents, birth order, photos and Instagram.', Heart];
   const groups: Array<{ title: string; description: string; items: Item[] }> = [
-    { title: 'Isi undangan', description: 'Informasi inti yang dibaca tamu di halaman undangan.', items: [
-      person, ['events', memorial ? 'Rangkaian acara' : isBirthday ? 'Detail pesta' : eventType === 'aqiqah' ? 'Acara aqiqah' : eventType === 'khitanan' ? 'Acara khitanan' : eventType === 'tasyakuran' ? 'Rangkaian syukuran' : isCorporate ? 'Agenda acara' : 'Acara', 'Tanggal, waktu, lokasi, alamat, dan Maps.', CalendarDays],
-      ['quote', 'Quote', 'Kutipan atau pesan pembuka.', Quote],
-      ['story', 'Kisah cinta', 'Cerita perjalanan pasangan.', Heart] as Item,
+    { title: 'Invitation content', description: 'The core information guests read on the invitation page.', items: [
+      person, ['events', memorial ? 'Order of events' : isBirthday ? 'Party details' : eventType === 'aqiqah' ? 'Aqiqah event' : eventType === 'khitanan' ? 'Khitanan event' : eventType === 'tasyakuran' ? 'Thanksgiving events' : isCorporate ? 'Event agenda' : 'Events', 'Date, time, place, address and Maps.', CalendarDays],
+      ['quote', 'Quote', 'A quote or an opening message.', Quote],
+      ['story', 'Love story', 'The story of the couple.', Heart] as Item,
     ] },
-    { title: 'Tampilan & media', description: 'Atur kesan visual dan elemen pendukung undangan.', items: [
-      ['theme', 'Tema & Cover', guestLanguage ? 'Tema, warna, bahasa tamu, gambar cover, dan headline.' : 'Tema, warna, gambar cover, dan headline.', Sparkles],
-      ['gallery', 'Galeri', 'Foto dengan urutan upload yang terjaga.', Images],
-      ['music', 'Musik', 'Musik latar undangan.', Music2],
-      ['instagramStory', 'Instagram Story', 'Hashtag dan tautan filter.', Clapperboard],
-      ['streaming', 'Streaming', 'Link live streaming acara.', Radio],
+    { title: 'Look & media', description: 'Set the look of the invitation and the media that support it.', items: [
+      ['theme', 'Theme & cover', guestLanguage ? 'Theme, colours, guest language, cover image and headline.' : 'Theme, colours, cover image and headline.', Sparkles],
+      ['gallery', 'Gallery', 'Photos, kept in the order they were uploaded.', Images],
+      ['music', 'Music', 'Background music of the invitation.', Music2],
+      ['instagramStory', 'Instagram Story', 'Hashtag and filter link.', Clapperboard],
+      ['streaming', 'Streaming', 'Live stream link of the event.', Radio],
     ] },
-    { title: 'Interaksi tamu', description: 'Bagian yang digunakan tamu saat menerima undangan.', items: [
-      ['rsvp', 'RSVP', 'Konfirmasi kehadiran dan batas waktu.', UsersRound],
-      ['greetings', 'Ucapan & Doa', 'Kolom ucapan dari pengunjung.', MessageCircleHeart],
-      ['gift', 'Kado', 'Rekening, e-wallet, atau alamat hadiah.', Gift],
-      ['guestbook', 'Buku Tamu', 'Judul, pengantar, dan moderasi ucapan.', FileText],
-      ['whatsapp', 'WhatsApp', 'Template pesan untuk kirim ke tamu.', MessageSquareText],
+    { title: 'Guest interaction', description: 'The parts guests use when they receive the invitation.', items: [
+      ['rsvp', 'RSVP', 'Attendance confirmation and its deadline.', UsersRound],
+      ['greetings', 'Wishes & prayers', 'Wishes left by visitors.', MessageCircleHeart],
+      ['gift', 'Gifts', 'Bank account, e-wallet or gift address.', Gift],
+      ['guestbook', 'Guestbook', 'Title, introduction and moderation of wishes.', FileText],
+      ['whatsapp', 'WhatsApp', 'Message template for sending to guests.', MessageSquareText],
     ] },
   ];
   const visibleGroups = groups.map(g => ({ ...g, items: g.items.filter(([id]) => moduleVisible(eventType, id)) })).filter(g => g.items.length > 0);
-  return <div className="space-y-8">{visibleGroups.map((group) => <section key={group.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="mb-4 border-b border-slate-100 pb-4"><h2 className="text-base font-bold text-slate-900">{group.title}</h2><p className="mt-1 text-sm text-slate-500">{group.description}</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{group.items.map(([tab, title, description, Icon]) => <button type="button" onClick={() => open(tab)} key={tab} className="group min-h-36 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-left transition hover:border-brand-400 hover:bg-brand-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"><div className="flex items-start justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-lg border border-brand-100 bg-white text-brand-600"><Icon className="h-5 w-5" /></span><span aria-hidden className="text-lg text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600">→</span></div><h3 className="mt-4 font-bold text-slate-900 group-hover:text-brand-700">{title}{notShownToGuests(tab, eventType) && <span className="ml-2 inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 align-middle text-xs font-semibold text-amber-800">Belum tampil</span>}</h3><p className="mt-1 text-sm leading-5 text-slate-500">{description}</p></button>)}</div></section>)}</div>
+  return <div className="space-y-8">{visibleGroups.map((group) => <section key={group.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="mb-4 border-b border-slate-100 pb-4"><h2 className="text-base font-bold text-slate-900">{group.title}</h2><p className="mt-1 text-sm text-slate-500">{group.description}</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{group.items.map(([tab, title, description, Icon]) => <button type="button" onClick={() => open(tab)} key={tab} className="group min-h-36 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-left transition hover:border-brand-400 hover:bg-brand-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"><div className="flex items-start justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-lg border border-brand-100 bg-white text-brand-600"><Icon className="h-5 w-5" /></span><span aria-hidden className="text-lg text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600">→</span></div><h3 className="mt-4 font-bold text-slate-900 group-hover:text-brand-700">{title}{notShownToGuests(tab, eventType) && <span className="ml-2 inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 align-middle text-xs font-semibold text-amber-800">Not shown yet</span>}</h3><p className="mt-1 text-sm leading-5 text-slate-500">{description}</p></button>)}</div></section>)}</div>
 }
 
 function EditorTab({tab,section,patch,media,addGallery,open,eventType,invitationId,themes,corpus,memorial,guestLanguage,guestShare,cardExport,guestPasscode,postEventMemory}:{tab:Tab;section:any;patch:any;media:Asset[];addGallery:(url:string,type?:'photo'|'video')=>void;open:(tab:Tab)=>void;eventType:string;invitationId:number;themes:ThemeChoices;corpus:CorpusOption[];memorial:boolean;guestLanguage:boolean;guestShare:boolean;cardExport:boolean;guestPasscode:{enabled:boolean;setAt:string|null}|null;postEventMemory:boolean}){

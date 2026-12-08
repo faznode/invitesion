@@ -1,6 +1,7 @@
 //! Configuration from the environment. The service refuses to start without a database URL and a strong service
 //! secret (fail closed); owner-token verification is optional until the first owner endpoint ships behind a flag.
 
+use std::net::{IpAddr, Ipv4Addr};
 use std::time::Duration;
 
 use sqlx::PgPool;
@@ -29,6 +30,10 @@ pub struct Config {
     /// set secret must be strong, and a previous one needs a current one.
     pub guest_pass_secrets: Vec<Vec<u8>>,
     pub owner_tokens: Option<OwnerTokenConfig>,
+    /// AR-58: the address the standalone server binds (`BIND_ADDRESS`). Unset it is every interface, which a
+    /// container's port mapping needs; beside the web application on one server it is loopback, so the port never
+    /// answers from outside.
+    pub bind_address: IpAddr,
     pub port: u16,
     /// 0 behind a transaction pooler (the ADR-A2 default): no named prepared statements survive a pooled connection.
     pub statement_cache_capacity: usize,
@@ -90,6 +95,10 @@ impl Config {
             (Some(_), None) => return Err(ConfigError::Missing("OWNER_TOKEN_JWKS_URL")),
         };
 
+        let bind_address = match non_empty(env, "BIND_ADDRESS") {
+            Some(raw) => raw.parse().map_err(|_| ConfigError::Invalid("BIND_ADDRESS"))?,
+            None => IpAddr::V4(Ipv4Addr::UNSPECIFIED),
+        };
         let port = match non_empty(env, "PORT") {
             Some(raw) => raw.parse().map_err(|_| ConfigError::Invalid("PORT"))?,
             None => 8080,
@@ -118,6 +127,7 @@ impl Config {
             service_secrets,
             guest_pass_secrets,
             owner_tokens,
+            bind_address,
             port,
             statement_cache_capacity,
             limits,

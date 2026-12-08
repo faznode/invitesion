@@ -107,6 +107,7 @@ The contract is `openapi.json` (OpenAPI 3.1, generated from the code). Errors ar
 | `GUEST_PASS_SECRET` | for guest passes, ≥ 32 bytes | Verifies guest passes; the same value as Next.js, which signs them. Without it the check-in endpoint answers 503 `guest_pass.not_configured` |
 | `GUEST_PASS_SECRET_PREVIOUS` | during a rotation (needs `GUEST_PASS_SECRET`) | Also accepted, so passes issued before a rotation still scan |
 | `PORT` | no (8080) | Standalone server port |
+| `BIND_ADDRESS` | no (`0.0.0.0`) | Standalone server bind address: an IPv4 or IPv6 address. Unset, every interface, which a container's port mapping needs. Beside the web application on one server set `127.0.0.1`, so the port never answers from outside (AR-58; `deploy/env/engine.env.example`). A name, a port or brackets are refused at start |
 | `DATABASE_STATEMENT_CACHE` | no (0) | Prepared-statement cache; keep 0 behind a transaction pooler |
 | `RUST_LOG` | no | Log filter (default `info,sqlx=warn`); logs are JSON lines |
 | `UPLOAD_ROOT` or `S3_*` | jobs runner: one of them | The upload store, as in Next.js (`S3_*` all four together; the purge needs list and delete) |

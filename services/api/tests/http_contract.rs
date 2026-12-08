@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use http_body_util::BodyExt;
-use invitesion_api::config::Config;
+use invitesion_api::config::{Config, ConfigError};
 use invitesion_api::limits::Limits;
 use invitesion_api::openapi::document_json;
 use invitesion_api::problem::PROBLEM_CONTENT_TYPE;
@@ -158,6 +158,33 @@ fn configuration_fails_closed() {
     assert_eq!(config.service_secrets.len(), 2);
     assert_eq!(config.statement_cache_capacity, 0, "safe behind a transaction pooler by default");
     assert_eq!(config.port, 8080);
+}
+
+/// AR-58: the address the standalone server binds is a setting. Unset it is every interface, as it always was, so a
+/// container's port mapping keeps working; a server that runs the engine beside the web application names loopback.
+#[test]
+fn the_bind_address_is_a_setting_and_defaults_to_every_interface() {
+    use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+    let strong = "s".repeat(32);
+    let unset = [("DATABASE_URL", "postgres://x@127.0.0.1/db"), ("INTERNAL_API_SECRET", strong.as_str())];
+    assert_eq!(Config::from_lookup(&lookup(&unset)).expect("valid").bind_address, IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+
+    let with = |address: &str| {
+        let pairs = [
+            ("DATABASE_URL", "postgres://x@127.0.0.1/db"),
+            ("INTERNAL_API_SECRET", strong.as_str()),
+            ("BIND_ADDRESS", address),
+        ];
+        Config::from_lookup(&lookup(&pairs)).map(|config| config.bind_address)
+    };
+    assert_eq!(with("  "), Ok(IpAddr::V4(Ipv4Addr::UNSPECIFIED)), "blank is unset");
+    assert_eq!(with("127.0.0.1"), Ok(IpAddr::V4(Ipv4Addr::LOCALHOST)));
+    assert_eq!(with(" ::1 "), Ok(IpAddr::V6(Ipv6Addr::LOCALHOST)), "trimmed, like every setting");
+    // A name, a port and brackets are refused by name, before anything is bound.
+    for refused in ["localhost", "127.0.0.1:8080", "[::1]", "every"] {
+        assert_eq!(with(refused), Err(ConfigError::Invalid("BIND_ADDRESS")), "{refused}");
+    }
 }
 
 /// Contract drift: the committed document must equal the one generated from the code.

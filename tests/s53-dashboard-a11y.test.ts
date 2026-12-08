@@ -60,6 +60,6 @@ test('small brand text in the customer dashboard uses brand-700, never brand-600
 test("each editor screen's title is its one h1", () => {
   const editor = read('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.equal((editor.match(/<h1\b/g) ?? []).length, 2, 'the first screen and the section screen, never both at once');
-  assert.match(editor, /<h1 className="text-2xl font-bold text-slate-900">Mulai edit undangan<\/h1>/);
+  assert.match(editor, /<h1 className="text-2xl font-bold text-slate-900">Edit your invitation<\/h1>/);
   assert.match(editor, /<h1 className="text-2xl font-bold leading-tight text-slate-900">\{title\}<\/h1>/);
 });

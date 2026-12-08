@@ -13,11 +13,11 @@ async fn main() {
         tracing::error!(%error, "startup refused");
         std::process::exit(2);
     });
-    let listener = tokio::net::TcpListener::bind(("0.0.0.0", config.port)).await.unwrap_or_else(|error| {
-        tracing::error!(%error, port = config.port, "bind failed");
+    let listener = tokio::net::TcpListener::bind((config.bind_address, config.port)).await.unwrap_or_else(|error| {
+        tracing::error!(%error, address = %config.bind_address, port = config.port, "bind failed");
         std::process::exit(2);
     });
-    tracing::info!(port = config.port, "listening");
+    tracing::info!(address = %config.bind_address, port = config.port, "listening");
     axum::serve(listener, router(state)).with_graceful_shutdown(shutdown()).await.unwrap_or_else(|error| {
         tracing::error!(%error, "server stopped");
         std::process::exit(1);

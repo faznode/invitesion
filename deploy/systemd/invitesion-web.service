@@ -1,0 +1,33 @@
+# The web application: the Next.js production server (`next start`) of the build in /opt/invitesion/app.
+# Install as /etc/systemd/system/invitesion-web.service. Never started from the sandbox; see deploy/README.md.
+#
+# It listens on loopback only: the reverse proxy (deploy/caddy/Caddyfile) is the one public door.
+# Build before the first start and after every update, with the same settings loaded, because the settings whose
+# names start with NEXT_PUBLIC_ are written into the build:
+#   cd /opt/invitesion/app && set -a && . /etc/invitesion/web.env && set +a && pnpm build
+#
+# The program this unit starts runs `node`, which systemd looks for on the system path (/usr/bin or
+# /usr/local/bin). A Node.js installed by a version manager into a home directory is not found.
+
+[Unit]
+Description=Invitesion web application (Next.js)
+After=network-online.target postgresql.service invitesion-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=invitesion
+Group=invitesion
+WorkingDirectory=/opt/invitesion/app
+EnvironmentFile=/etc/invitesion/web.env
+Environment=NODE_ENV=production
+ExecStart=/opt/invitesion/app/node_modules/.bin/next start --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

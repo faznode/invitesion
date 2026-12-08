@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 6850,
+  "lines": 6795,
   "files": {
     ".env.example": 1,
     "AGENT_WORKFLOW.md": 13,
@@ -16,7 +16,7 @@
     "app/(admin)/admin/[entry]/(console)/orders/page.tsx": 31,
     "app/(admin)/admin/[entry]/(console)/security/page.tsx": 5,
     "app/(admin)/admin/[entry]/(console)/templates/copy.ts": 61,
-    "app/(customer)/dashboard/invitations/[id]/edit/editor.tsx": 82,
+    "app/(customer)/dashboard/invitations/[id]/edit/editor.tsx": 28,
     "app/(customer)/dashboard/invitations/[id]/guests/page.tsx": 1,
     "app/(customer)/dashboard/invitations/[id]/manage/module-config-panel.tsx": 1,
     "app/(customer)/dashboard/invitations/[id]/team/actions.ts": 1,
@@ -343,7 +343,7 @@
     "tests/s22-kartu-desktop.test.ts": 3,
     "tests/s23r-corporate-cover.test.ts": 6,
     "tests/s24-phone-covers.test.ts": 9,
-    "tests/s53-dashboard-a11y.test.ts": 3,
+    "tests/s53-dashboard-a11y.test.ts": 2,
     "tests/upload-image-url.test.ts": 2,
     "tests/w15-create-cta.test.ts": 1,
     "tests/w16-admin-overview-links.test.ts": 1,
