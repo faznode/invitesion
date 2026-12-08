@@ -69,8 +69,23 @@ The owner's instruction: read the brief and the previous session's transcripts i
 - **Six lines in five other dashboard files are still on the recorded remainder**; `node scripts/check-english-only.mjs --report` lists them.
 - **No bundle was made**, as the owner asked. The commits are local on `develop`; what carries the work is the working files as they stand when the turn ends.
 
+## Second turn (21:32 UTC): B.16, part 4, the link preview card
+Start state: the machine booted at 20:30 UTC, 62 minutes old. `.git` was the platform's snapshot (handoff §8, case 2) with no bundle on disk; `origin/develop` at `d4c65ef`; the working files differed from it by the first turn's 20 paths, returned as one commit, `570498b` (tree `7be6b3f`).
+- [x] 21:33 UTC: `develop` restored; PostgreSQL started on its kept data folder; the preview's server was up.
+- [x] 21:35:08 UTC: the card's test red (5 of 9); 21:35:42 UTC: 9 of 9; `pnpm typecheck` exit 0 at 21:35:54 UTC. Commit `f75196d` (tree `c3c108e`).
+- [x] 21:36:50 UTC: job `app` on tree `c3c108e`: FAILED at the unit suite, 1225 of 1226. The new read of `invitations` lacked the deleted-row guard (B-031). Fixed and pinned: commit `ce23ba6` (tree `bbf7a51`).
+- [x] 21:36:54 to 21:41:14 UTC: the card read in a browser on invitations 1, 2 and 3 of the fixture host, at 1280 and 390 px, and compared with the page's own metadata.
+- [x] 21:39:41 UTC: the origin taken from `getPublicOrigin`, the one rule for it. Commit `532fcbb` (tree `25c4d1d`).
+- [x] 21:41:48 UTC: `Dipakai` on the theme card reads `In use`. Commit `ac5f046` (tree `bfb7a83`).
+- [x] 21:42 to 21:47 UTC: job `database` PASS on tree `bfb7a83`. Job `app`: each of its seven steps passed on that tree, in two runs. Beside the preview's server the production build was killed for memory, twice (exit 137; the kernel log names `next-build`); with the server stopped the build passed alone, free of warnings, 101 static pages. The preview's server was started again at 21:47 UTC.
+- [x] 21:48:12 to 21:51:14 UTC: job `app` PASS whole on tree `bfb7a83` (182 s, 7 of 7 steps, the unit suite 1227 of 1227 on both clocks, 101 static pages, a build free of warnings), with the preview's server stopped and started again after it. **B.16 is DONE.**
+
+Files changed in the second turn. Code: `app/(customer)/dashboard/invitations/[id]/edit/editor-link-preview.tsx` (new), `page.tsx`, `editor.tsx` and `editor-theme.tsx` beside it, `lib/invitation/link-preview.ts`, `lib/invitation/preview-image.ts`. Tests: `tests/b16-link-preview.test.ts`, `tests/b17-editor-theme-summary.test.ts` (new). Documents: `docs/build/progress.md`, `docs/build/verification-register.md`, `docs/build/phases.md`, `docs/build/engineer-handoff-prompt.md`, `docs/systems/guest-management.md`, this file.
+
+Notes of the second turn. The card shows no search result, although the step's row names one: the guest pages ask search engines not to list them. The image is asked for under the address of saved content only. The passcode's state reaches the card when the page is opened, not when it changes. No bundle had survived the first turn: the commits of this turn each have one, and a bundle still goes with the machine.
+
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2: nothing is in flight, and "Left to do" is the order.
-2. B.16, part 4, the link preview, then the step's closing.
+2. B.16, part 4, is built (second turn). B.16 is DONE on tree `bfb7a83`. The small item left of part 4 is the passcode's state reaching the link preview in the same visit (`docs/build/progress.md` §2 has the read-ahead).
 3. Then the words the English-only list misses, surfaces 2 to 7 of B.17, and B.9.
 4. When the owner's server exists: `docs/build/phase-c-readiness.md` §7. When the Mayar account is verified: the sandbox steps M3 to M7.
