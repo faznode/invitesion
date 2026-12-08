@@ -1,0 +1,32 @@
+# The engine: the Rust domain API (services/api, binary invitesion-api). Phase C, step C0.
+# Install as /etc/systemd/system/invitesion-api.service. Never started from the sandbox; see deploy/README.md.
+#
+# The binary listens on every interface (AR-58), on the port PORT names. Only the web application on this server
+# calls it, so the firewall admits nothing to that port from outside (deploy/README.md, "The firewall").
+
+[Unit]
+Description=Invitesion engine (invitesion-api)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=invitesion
+Group=invitesion
+EnvironmentFile=/etc/invitesion/engine.env
+ExecStart=/opt/invitesion/bin/invitesion-api
+Restart=on-failure
+RestartSec=2
+# The engine writes its log to standard output as JSON lines; the journal keeps it.
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+# The one folder outside its own that this program may write: the upload store, when the disk is the store.
+# The leading minus lets the unit start where that folder does not exist, because a bucket is the store.
+ReadWritePaths=-/var/lib/invitesion/uploads
+
+[Install]
+WantedBy=multi-user.target

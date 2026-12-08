@@ -1,0 +1,30 @@
+# The jobs runner: one pass of the due jobs (image variants, receipts, purges, the settlement outbox) and of the
+# retention sweep (services/api, binary invitesion-jobs). Phase C, step C0; closes LK-22 once it runs on a server.
+# Install as /etc/systemd/system/invitesion-jobs.service. Never started from the sandbox; see deploy/README.md.
+#
+# It runs once and ends: invitesion-jobs.timer is the schedule, so this unit is started by the timer and enabled
+# by nothing else. The binary ends with 2 on a configuration it refuses and with 1 on a failed pass; either way the
+# next minute runs it again, and `systemctl status invitesion-jobs` shows the last result.
+
+[Unit]
+Description=Invitesion jobs runner, one pass (invitesion-jobs)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=invitesion
+Group=invitesion
+EnvironmentFile=/etc/invitesion/engine.env
+ExecStart=/opt/invitesion/bin/invitesion-jobs
+TimeoutStartSec=300
+# One JSON summary line per pass on standard output; the journal keeps it.
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+# The one folder outside its own that this program may write: the upload store, when the disk is the store.
+# The leading minus lets the unit start where that folder does not exist, because a bucket is the store.
+ReadWritePaths=-/var/lib/invitesion/uploads

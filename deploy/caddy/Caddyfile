@@ -1,0 +1,17 @@
+# The one public door of the server: Caddy 2 answers on ports 80 and 443, obtains and renews the certificate by
+# itself, and hands every request to the web application on loopback. Install as /etc/caddy/Caddyfile.
+#
+# Replace the name below with the site's own, after its DNS record points at this server: Caddy asks for a
+# certificate for exactly this name when it starts.
+#
+# The engine is not named in this file on purpose. Only the web application calls it, on this server, and nothing
+# from outside may reach it (deploy/README.md, "The firewall").
+#
+# Caddy writes the visitor's address into X-Forwarded-For and discards what a client sent, so the web application
+# counts one proxy: TRUSTED_PROXY_HOPS=1 in web.env. With another proxy or a content network in front of Caddy,
+# count that one too, and name the header it sets for the visitor's country in GEO_COUNTRY_HEADER.
+
+invitesion.example.invalid {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}

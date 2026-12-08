@@ -1,0 +1,697 @@
+{
+  "note": "Public pages only. One flow = a start page and the controls a visitor would press next. The tracer stops at the first sign-in wall, never follows sample, showcase, preview or result pages, and checks robots.txt before every navigation. Own-fixture flows run against the local preview in fixture mode (fictional data).",
+  "flows": [
+    {
+      "id": "F-INV-01",
+      "platform": "invitesion (own fixture)",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "firstParty": true,
+      "start": "http://127.0.0.1:3000/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "^/templates$|templat|tema"
+        },
+        {
+          "label": "start creating",
+          "match": "^/buat|buat|create|mulai"
+        }
+      ]
+    },
+    {
+      "id": "F-INV-02",
+      "platform": "invitesion (own fixture)",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "firstParty": true,
+      "start": "http://127.0.0.1:3000/pricing",
+      "hops": [
+        {
+          "label": "start creating",
+          "match": "^/buat|buat|create|mulai"
+        }
+      ]
+    },
+    {
+      "id": "F-INV-03",
+      "platform": "invitesion (own fixture)",
+      "actor": "guest",
+      "flow": "guest journey",
+      "firstParty": true,
+      "start": "http://127.0.0.1:3000/i/mama-papa-30",
+      "hops": []
+    },
+    {
+      "id": "F-EVT-01",
+      "platform": "evite",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://www.evite.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "invitation|browse|design|card"
+        },
+        {
+          "label": "start creating",
+          "match": "create|get started|start|customi[sz]e|personali[sz]e|make"
+        }
+      ]
+    },
+    {
+      "id": "F-RSV-01",
+      "platform": "rsvpify",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://rsvpify.com/",
+      "hops": [
+        {
+          "label": "product tour",
+          "match": "feature|how it works|rsvp|registration|event"
+        },
+        {
+          "label": "start creating",
+          "match": "get started|start|create|sign up|try"
+        }
+      ]
+    },
+    {
+      "id": "F-PTF-01",
+      "platform": "partiful",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://partiful.com/",
+      "hops": [
+        {
+          "label": "start creating",
+          "match": "create|host|start|new|make"
+        }
+      ]
+    },
+    {
+      "id": "F-LMA-01",
+      "platform": "luma",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://lu.ma/",
+      "hops": [
+        {
+          "label": "start creating",
+          "match": "create|host|start|new"
+        }
+      ]
+    },
+    {
+      "id": "F-PPO-01",
+      "platform": "paperlesspost",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://www.paperlesspost.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "invitation|cards|flyer|browse|design"
+        },
+        {
+          "label": "start creating",
+          "match": "customi[sz]e|create|start|personali[sz]e|make"
+        }
+      ]
+    },
+    {
+      "id": "F-PCB-01",
+      "platform": "punchbowl",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://www.punchbowl.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "invitation|browse|design|card"
+        },
+        {
+          "label": "start creating",
+          "match": "customi[sz]e|create|start|personali[sz]e|make"
+        }
+      ]
+    },
+    {
+      "id": "F-VID-01",
+      "platform": "viding",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://viding.co/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog|undangan digital"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-STM-01",
+      "platform": "satumomen",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://satumomen.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-SIT-01",
+      "platform": "sitemu",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://sitemu.id/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-PAL-01",
+      "platform": "paleo",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://paleo.id/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-WEV-01",
+      "platform": "wevitation",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://wevitation.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-EVT-02",
+      "platform": "evite",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://www.evite.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|premium|plans?|pro\\b"
+        }
+      ]
+    },
+    {
+      "id": "F-RSV-02",
+      "platform": "rsvpify",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://rsvpify.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|plans?"
+        }
+      ]
+    },
+    {
+      "id": "F-PPO-02",
+      "platform": "paperlesspost",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://www.paperlesspost.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|coins|plans?"
+        }
+      ]
+    },
+    {
+      "id": "F-VID-02",
+      "platform": "viding",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://viding.co/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing"
+        }
+      ]
+    },
+    {
+      "id": "F-STM-02",
+      "platform": "satumomen",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://satumomen.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing"
+        }
+      ]
+    },
+    {
+      "id": "F-SIT-02",
+      "platform": "sitemu",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://sitemu.id/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing"
+        }
+      ]
+    },
+    {
+      "id": "F-EVT-03",
+      "platform": "evite",
+      "actor": "host (visitor)",
+      "flow": "host setup (birthday)",
+      "start": "https://www.evite.com/",
+      "hops": [
+        {
+          "label": "category: birthday",
+          "match": "birthday"
+        },
+        {
+          "label": "start creating",
+          "match": "create|get started|customi[sz]e|personali[sz]e|make"
+        }
+      ]
+    },
+    {
+      "id": "F-EVT-04",
+      "platform": "evite",
+      "actor": "host (visitor)",
+      "flow": "host setup (business)",
+      "start": "https://www.evite.com/",
+      "hops": [
+        {
+          "label": "category: business",
+          "match": "professional|business|corporate|office"
+        },
+        {
+          "label": "start creating",
+          "match": "create|get started|customi[sz]e|personali[sz]e|make"
+        }
+      ]
+    },
+    {
+      "id": "F-PPO-03",
+      "platform": "paperlesspost",
+      "actor": "host (visitor)",
+      "flow": "host setup (business)",
+      "start": "https://www.paperlesspost.com/",
+      "hops": [
+        {
+          "label": "category: business",
+          "match": "business|corporate|professional"
+        },
+        {
+          "label": "start creating",
+          "match": "make your own|customi[sz]e|personali[sz]e|create|get started"
+        }
+      ]
+    },
+    {
+      "id": "F-PCB-02",
+      "platform": "punchbowl",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://www.punchbowl.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|membership|plans?|premium|upgrade"
+        }
+      ]
+    },
+    {
+      "id": "F-PCB-03",
+      "platform": "punchbowl",
+      "actor": "host (visitor)",
+      "flow": "host setup (birthday)",
+      "start": "https://www.punchbowl.com/",
+      "hops": [
+        {
+          "label": "category: birthday",
+          "match": "birthday"
+        },
+        {
+          "label": "start creating",
+          "match": "customi[sz]e|personali[sz]e|create|get started|use this"
+        }
+      ]
+    },
+    {
+      "id": "F-LMA-02",
+      "platform": "luma",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://lu.ma/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|plus|plans?"
+        }
+      ]
+    },
+    {
+      "id": "F-GRV-01",
+      "platform": "greenvelope",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://www.greenvelope.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "invitation|browse|design|card"
+        },
+        {
+          "label": "start creating",
+          "match": "customi[sz]e|personali[sz]e|create|get started|start"
+        }
+      ]
+    },
+    {
+      "id": "F-GRV-02",
+      "platform": "greenvelope",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://www.greenvelope.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|plans?|price"
+        }
+      ]
+    },
+    {
+      "id": "F-JOY-01",
+      "platform": "joy",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://withjoy.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "invitation|save the date|card|design"
+        },
+        {
+          "label": "start creating",
+          "match": "create|get started|start|customi[sz]e"
+        }
+      ]
+    },
+    {
+      "id": "F-ZOL-01",
+      "platform": "zola",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://www.zola.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "invit|paper|save the date"
+        },
+        {
+          "label": "start creating",
+          "match": "customi[sz]e|personali[sz]e|create|get started"
+        }
+      ]
+    },
+    {
+      "id": "F-RSV-03",
+      "platform": "rsvpify",
+      "actor": "host (visitor)",
+      "flow": "host setup (retry, third pass)",
+      "start": "https://rsvpify.com/",
+      "hops": [
+        {
+          "label": "features",
+          "match": "feature|product|how it works"
+        },
+        {
+          "label": "start creating",
+          "match": "create|get started|start|try"
+        }
+      ]
+    },
+    {
+      "id": "F-PTF-02",
+      "platform": "partiful",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://partiful.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "pricing|plans?|premium|plus"
+        }
+      ]
+    },
+    {
+      "id": "F-IDI-01",
+      "platform": "indoinvite",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://indoinvite.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-IDI-02",
+      "platform": "indoinvite",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://indoinvite.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing|price|biaya"
+        }
+      ]
+    },
+    {
+      "id": "F-IVT-01",
+      "platform": "invitato",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://invitato.net/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-IVT-02",
+      "platform": "invitato",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://invitato.net/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing|price|biaya"
+        }
+      ]
+    },
+    {
+      "id": "F-IID-01",
+      "platform": "invi.id",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://invi.id/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-IID-02",
+      "platform": "invi.id",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://invi.id/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing|price|biaya"
+        }
+      ]
+    },
+    {
+      "id": "F-KAT-01",
+      "platform": "katsudoto",
+      "actor": "host (visitor)",
+      "flow": "host setup",
+      "start": "https://katsudoto.id/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-KAT-02",
+      "platform": "katsudoto",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://katsudoto.id/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing|price|biaya"
+        }
+      ]
+    },
+    {
+      "id": "F-PAL-02",
+      "platform": "paleo",
+      "actor": "host (visitor)",
+      "flow": "host setup (app-first wording)",
+      "start": "https://paleo.id/",
+      "hops": [
+        {
+          "label": "product or features",
+          "match": "fitur|harga|paket|aplikasi|download|undangan"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-VID-03",
+      "platform": "viding",
+      "actor": "host (visitor)",
+      "flow": "payment and activation (product wording)",
+      "start": "https://viding.co/",
+      "hops": [
+        {
+          "label": "products",
+          "match": "produk|product|paket|layanan|harga|price"
+        }
+      ]
+    },
+    {
+      "id": "F-SIT-03",
+      "platform": "sitemu",
+      "actor": "host (visitor)",
+      "flow": "payment and activation (named page)",
+      "start": "https://sitemu.id/product",
+      "hops": [
+        {
+          "label": "order",
+          "match": "pesan|order|beli|pilih|buat|checkout"
+        }
+      ]
+    },
+    {
+      "id": "F-SIT-04",
+      "platform": "sitemu",
+      "actor": "host (visitor)",
+      "flow": "host setup (free invitation, named page)",
+      "start": "https://sitemu.id/undangan-digital-gratis",
+      "hops": [
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|daftar|bikin"
+        }
+      ]
+    },
+    {
+      "id": "F-WEV-02",
+      "platform": "wevitation",
+      "actor": "host (visitor)",
+      "flow": "payment and activation",
+      "start": "https://wevitation.com/",
+      "hops": [
+        {
+          "label": "pricing",
+          "match": "harga|paket|pricing|price|biaya"
+        }
+      ]
+    },
+    {
+      "id": "F-STM-03",
+      "platform": "satumomen",
+      "actor": "host (visitor)",
+      "flow": "host setup (retry, third pass)",
+      "start": "https://satumomen.com/",
+      "hops": [
+        {
+          "label": "catalog",
+          "match": "tema|template|desain|katalog"
+        },
+        {
+          "label": "start creating",
+          "match": "buat|coba|mulai|pesan|order|daftar|bikin"
+        }
+      ]
+    }
+  ]
+}
