@@ -27,7 +27,7 @@ export function ModuleConfigPanel({invitationId,module,initial,version:initialVe
    const questions:CustomQuestion[]=value?.customQuestions??[];
    const issues=validateQuestions(questions);
    const stored=storedRegistrationForm(value??{},questions);
-   if(issues.length||!stored.valid){setShowIssues(true);setNotice({ok:false,text:issues.length?`Belum tersimpan: ${issues.length} isian pertanyaan perlu diperbaiki.`:'Belum tersimpan: periksa isian formulir.'});return;}
+   if(issues.length||!stored.valid){setShowIssues(true);setNotice({ok:false,text:issues.length?`Not saved: ${issues.length} question fields need fixing.`:'Not saved: check the form fields.'});return;}
    value=stored.value;
   }
   setSaving(true);setNotice(null);
@@ -36,11 +36,11 @@ export function ModuleConfigPanel({invitationId,module,initial,version:initialVe
   if(r.ok){
    const saved=await r.json().catch(()=>null);
    if(typeof saved?.version==='number')setVersion(saved.version);
-   set(key,value);setShowIssues(false);setNotice({ok:true,text:'Tersimpan.'});
+   set(key,value);setShowIssues(false);setNotice({ok:true,text:'Saved.'});
    if(reloadAfterSave)window.location.reload();
   }
-  else if(r.status===409)setNotice({ok:false,text:'Undangan ini berubah di tab atau perangkat lain. Muat ulang halaman ini, lalu simpan lagi.'});
-  else setNotice({ok:false,text:'Gagal menyimpan. Periksa isian.'});
+  else if(r.status===409)setNotice({ok:false,text:'This invitation changed in another tab or on another device. Reload this page, then save again.'});
+  else setNotice({ok:false,text:'Could not save. Check the fields.'});
  }
  const wrap=(key:string,title:string,body:React.ReactNode,fallback?:unknown)=><section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"><h3 className="font-bold text-slate-900">{title}</h3><div className="mt-4 space-y-4">{body}</div><div className="mt-5 flex items-center gap-3">{notice&&(notice.ok?<span role="status" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700"><Check className="h-4 w-4" aria-hidden/>{notice.text}</span>:<span role="alert" className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700"><AlertCircle className="h-4 w-4" aria-hidden/>{notice.text}</span>)}<button onClick={()=>save(key,fallback)} disabled={saving} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-bold text-white disabled:opacity-60">{saving?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4"/>}Simpan</button></div></section>;
  const field=(label:string,value:any,onChange:(v:string)=>void,type='text')=><label className="block"><span className="text-xs font-semibold text-slate-700">{label}</span><input className={input} type={type} value={value??''} onChange={e=>onChange(e.target.value)}/></label>;
@@ -53,12 +53,12 @@ export function ModuleConfigPanel({invitationId,module,initial,version:initialVe
   // the guest page, so the panel offers no input for them. What is already stored stays stored: the save sends the
   // section it loaded with the questions replaced.
   const storedOnly=storedOnlyNotice('registrationForm','id')?.fields??[];
-  return wrap('registrationForm','Form registrasi & pertanyaan custom',<>
-   {toggle('Ajukan pertanyaan di form RSVP tamu',x.enabled,v=>set('registrationForm',{...x,enabled:v}))}
+  return wrap('registrationForm','Registration form & custom questions',<>
+   {toggle('Ask questions in the RSVP form of guests',x.enabled,v=>set('registrationForm',{...x,enabled:v}))}
    <QuestionEditor questions={x.customQuestions??[]} showIssues={showIssues} onChange={(next)=>set('registrationForm',{...x,customQuestions:next})}/>
    <div className="space-y-3 rounded-lg border border-dashed border-slate-300 p-3">
-    <p className="text-xs leading-5 text-slate-600">Batas waktu yang berlaku untuk tamu adalah batas RSVP, diatur di editor pada bagian RSVP. Belum tampil atau berlaku di undangan, jadi tidak diatur di sini: {storedOnly.join(', ')}.</p>
-    <a href={`/dashboard/invitations/${invitationId}/edit`} className={link}>Atur batas RSVP di editor</a>
+    <p className="text-xs leading-5 text-slate-600">The deadline that applies to guests is the RSVP deadline, set in the editor under RSVP. Not shown or applied on the invitation yet, so not set here: {storedOnly.join(', ')}.</p>
+    <a href={`/dashboard/invitations/${invitationId}/edit`} className={link}>Set the RSVP deadline in the editor</a>
    </div>
   </>,x)}
  // B.15, part 2: the panels of Meals & Dietary, Communications, the seating placeholder and Tickets & Donations left
@@ -66,9 +66,9 @@ export function ModuleConfigPanel({invitationId,module,initial,version:initialVe
  // tables for the day-of logs are added on the logs page itself.
  // AR-46 (B.15): the desk link opens the scanner when passes are on. On the scanner's own page the link is left out:
  // the page reloads after the save and shows the scanner itself.
- if(module==='check-in'){const x=config.checkInSettings??{enabled:false,allowManual:true,requireQr:false};return wrap('checkInSettings','Pengaturan check-in',<>{toggle('Aktifkan check-in',x.enabled,v=>set('checkInSettings',{...x,enabled:v}))}{toggle('Izinkan check-in manual',x.allowManual??true,v=>set('checkInSettings',{...x,allowManual:v}))}{toggle('Wajib QR',x.requireQr??false,v=>set('checkInSettings',{...x,requireQr:v}))}{!reloadAfterSave&&<a href={`/dashboard/invitations/${invitationId}/${guestPassOn?'checkin':'guests'}`} className={link}>Buka meja check-in</a>}</>,x)}
- if(module==='analytics-export')return <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"><h3 className="font-bold text-slate-900">Analytics & export</h3><p className="mt-2 text-sm text-slate-600">Download snapshot tamu, RSVP, pengiriman, dan check-in untuk operasional event.</p><a href={`/dashboard/invitations/${invitationId}/analytics`} className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-bold text-white">Download CSV tamu</a></section>;
+ if(module==='check-in'){const x=config.checkInSettings??{enabled:false,allowManual:true,requireQr:false};return wrap('checkInSettings','Check-in settings',<>{toggle('Aktifkan check-in',x.enabled,v=>set('checkInSettings',{...x,enabled:v}))}{toggle('Izinkan check-in manual',x.allowManual??true,v=>set('checkInSettings',{...x,allowManual:v}))}{toggle('QR required',x.requireQr??false,v=>set('checkInSettings',{...x,requireQr:v}))}{!reloadAfterSave&&<a href={`/dashboard/invitations/${invitationId}/${guestPassOn?'checkin':'guests'}`} className={link}>Open the check-in desk</a>}</>,x)}
+ if(module==='analytics-export')return <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"><h3 className="font-bold text-slate-900">Analytics & export</h3><p className="mt-2 text-sm text-slate-600">Download a snapshot of guests, RSVP, sending and check-in for running the event.</p><a href={`/dashboard/invitations/${invitationId}/analytics`} className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-bold text-white">Download the guest CSV</a></section>;
  // AR-43 (B.15): the fields `eventOperations` has, from the reviewed list; the schema is strict and refuses any other.
- if(module==='settings'){const x=config.eventOperations??{enabled:false};return wrap('eventOperations','Operasional event',<>{toggle('Aktifkan workspace operasional',x.enabled,v=>set('eventOperations',{...x,enabled:v}))}{EVENT_OPERATIONS_FIELDS.map(f=><div key={f.key}>{field(f.label,x[f.key]??'',v=>set('eventOperations',{...x,[f.key]:v}),f.type)}</div>)}<div className="flex flex-wrap gap-2"><a href={`/dashboard/invitations/${invitationId}/manage?module=check-in`} className={link}>Pengaturan check-in</a><a href={`/dashboard/invitations/${invitationId}/edit`} className={link}>Kode akses & privasi tamu: buka editor</a></div></>,x)}
+ if(module==='settings'){const x=config.eventOperations??{enabled:false};return wrap('eventOperations','Event operations',<>{toggle('Turn on the operations workspace',x.enabled,v=>set('eventOperations',{...x,enabled:v}))}{EVENT_OPERATIONS_FIELDS.map(f=><div key={f.key}>{field(f.label,x[f.key]??'',v=>set('eventOperations',{...x,[f.key]:v}),f.type)}</div>)}<div className="flex flex-wrap gap-2"><a href={`/dashboard/invitations/${invitationId}/manage?module=check-in`} className={link}>Check-in settings</a><a href={`/dashboard/invitations/${invitationId}/edit`} className={link}>Passcode & guest privacy: open the editor</a></div></>,x)}
  return null;
 }

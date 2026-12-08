@@ -8,12 +8,12 @@ const field = 'h-11 rounded-lg border px-3 text-sm outline-none focus:border-bra
 /** G-045 (D-058): each guest's table, seat and souvenir, one small form per change. */
 export function GuestsSection({ invitationId, guests, tables, focus }: { invitationId: number; guests: GuestLogRow[]; tables: SeatingTable[]; focus: number | null }) {
   return (
-    <section id="tamu" aria-labelledby="guests-title" className="flex scroll-mt-6 flex-col gap-4 rounded-xl border bg-white p-5">
+    <section id="guests" aria-labelledby="guests-title" className="flex scroll-mt-6 flex-col gap-4 rounded-xl border bg-white p-5">
       <div className="flex flex-col gap-1">
         <h2 id="guests-title" className="font-bold text-slate-900">
-          Tempat duduk & suvenir
+          Seats & souvenirs
         </h2>
-        <p className="text-sm leading-6 text-slate-600">Pilih meja dan kursi setiap tamu, lalu tandai suvenir saat diberikan. Waktu pertama suvenir tetap tercatat.</p>
+        <p className="text-sm leading-6 text-slate-600">Choose a table and a seat for each guest, then mark the souvenir when it is handed over. The first time a souvenir was given stays on record.</p>
       </div>
 
       {guests.length ? (
@@ -32,16 +32,16 @@ export function GuestsSection({ invitationId, guests, tables, focus }: { invitat
                     {guest.name}
                   </span>
                   <span className="text-xs text-slate-600">
-                    {[guest.category, guest.checkedInAt ? `Check-in ${wib(guest.checkedInAt)} WIB` : 'Belum check-in'].filter(Boolean).join(' · ')}
+                    {[guest.category, guest.checkedInAt ? `Check-in ${wib(guest.checkedInAt)} WIB` : 'Not checked in'].filter(Boolean).join(' · ')}
                   </span>
                 </div>
                 <form action={assignSeatAction} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="invitationId" value={invitationId} />
                   <input type="hidden" name="guestId" value={guest.guestId} />
                   <label className="flex flex-col gap-1">
-                    <span className="sr-only">Meja untuk {guest.name}</span>
+                    <span className="sr-only">Table for {guest.name}</span>
                     <select name="tableId" defaultValue={guest.tableId ?? ''} className={`${field} w-44 bg-white`}>
-                      <option value="">Belum ada meja</option>
+                      <option value="">No table yet</option>
                       {tables.map((table) => (
                         <option key={table.id} value={table.id}>
                           {table.name}
@@ -50,11 +50,11 @@ export function GuestsSection({ invitationId, guests, tables, focus }: { invitat
                     </select>
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="sr-only">Kursi untuk {guest.name}</span>
+                    <span className="sr-only">Seat for {guest.name}</span>
                     <input name="seat" maxLength={SEAT_MAX} defaultValue={guest.seat ?? ''} placeholder="Kursi" autoComplete="off" className={`${field} w-24`} />
                   </label>
                   <button className="min-h-11 rounded-lg border px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                    Simpan<span className="sr-only">: tempat duduk {guest.name}</span>
+                    Save<span className="sr-only">: the seat of {guest.name}</span>
                   </button>
                 </form>
                 <form action={souvenirAction} className="flex items-center gap-2">
@@ -70,7 +70,7 @@ export function GuestsSection({ invitationId, guests, tables, focus }: { invitat
                   <button
                     className={`min-h-11 rounded-lg px-3 text-xs font-bold ${guest.souvenirAt ? 'border text-slate-700 hover:bg-slate-50' : 'bg-brand-700 text-white hover:bg-brand-800'}`}
                   >
-                    {guest.souvenirAt ? 'Batalkan suvenir' : 'Suvenir diberikan'}
+                    {guest.souvenirAt ? 'Undo souvenir' : 'Souvenir given'}
                     <span className="sr-only">: {guest.name}</span>
                   </button>
                 </form>
@@ -79,7 +79,7 @@ export function GuestsSection({ invitationId, guests, tables, focus }: { invitat
           </ul>
         </>
       ) : (
-        <p className="text-sm text-slate-600">Belum ada tamu. Tambahkan tamu di daftar tamu lebih dulu.</p>
+        <p className="text-sm text-slate-600">No guests yet. Add guests to the guest list first.</p>
       )}
     </section>
   );

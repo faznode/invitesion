@@ -188,8 +188,8 @@ test('the desk: a stored batch refused after revocation leaves the outbox and sa
   // s35 browser acceptance: an usher offline, revoked by the owner, back online. The route's 404 also covers passes
   // switched off, so the notice names both; 409 is the invitation's own opt-in and keeps its own words.
   const scanner = source('app/(customer)/dashboard/invitations/[id]/checkin/checkin-scanner.tsx');
-  assert.match(scanner, /response\.status === 409\s*\?\s*'QR pass sedang dinonaktifkan untuk undangan ini\.'/);
-  assert.match(scanner, /response\.status === 404\s*\?\s*'Check-in tidak terkirim: akses Anda ke undangan ini sudah berakhir, atau QR pass sedang dinonaktifkan\.'/);
+  assert.match(scanner, /response\.status === 409\s*\?\s*'The QR pass is turned off for this invitation\.'/);
+  assert.match(scanner, /response\.status === 404\s*\?\s*'The check-ins were not sent: your access to this invitation has ended, or the QR pass is turned off\.'/);
   assert.match(scanner, /batch\.scans\.forEach\(\(scan\) => updateLine\(scan\.id, \{ outcome: 'refused' \}\)\);\s*setQueue\(settle\(queueRef\.current, batch\.key\)\);/);
 });
 

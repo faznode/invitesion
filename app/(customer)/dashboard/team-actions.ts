@@ -12,5 +12,5 @@ export async function leaveTeamAction(formData: FormData) {
   const invitationId = Number(formData.get('invitationId'));
   const left = Number.isInteger(invitationId) && invitationId > 0 && (await leaveTeam(user.id, invitationId));
   revalidatePath('/dashboard');
-  redirect(left ? '/dashboard?keluar=1' : '/dashboard');
+  redirect(left ? '/dashboard?left=1' : '/dashboard');
 }

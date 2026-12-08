@@ -13,35 +13,35 @@ import { TablesSection } from './tables-section';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Meja, suvenir & kado', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Tables, souvenirs & gifts', robots: { index: false, follow: false } };
 
 const NOTICES: Record<string, string> = {
-  'table-added': 'Meja ditambahkan.',
-  'table-saved': 'Meja disimpan.',
-  'table-deleted': 'Meja dihapus. Tamu di meja itu kini belum mendapat meja.',
-  'seat-saved': 'Tempat duduk tamu disimpan.',
-  'souvenir-given': 'Suvenir dicatat sudah diberikan.',
-  'souvenir-already': 'Suvenir tamu ini sudah tercatat sebelumnya; waktu pertama tetap dipakai.',
-  'souvenir-cleared': 'Catatan suvenir dibatalkan.',
-  'gift-recorded': 'Kado dicatat.',
-  'gift-replayed': 'Kado ini sudah tercatat; tidak ada catatan ganda.',
-  'gift-saved': 'Catatan kado disimpan.',
-  'gift-deleted': 'Catatan kado dihapus.',
+  'table-added': 'Table added.',
+  'table-saved': 'Table saved.',
+  'table-deleted': 'Table deleted. The guests at that table have no table now.',
+  'seat-saved': 'The seat of the guest is saved.',
+  'souvenir-given': 'The souvenir is recorded as given.',
+  'souvenir-already': 'The souvenir of this guest was already recorded; the first time is kept.',
+  'souvenir-cleared': 'The souvenir record is undone.',
+  'gift-recorded': 'Gift recorded.',
+  'gift-replayed': 'This gift was already recorded; there is no double record.',
+  'gift-saved': 'Gift record saved.',
+  'gift-deleted': 'Gift record deleted.',
 };
 
 const ERRORS: Record<string, string> = {
-  'table-invalid': 'Nama meja wajib (paling banyak 60 karakter), kapasitas kosong atau 1–100.',
-  'table-duplicate': 'Sudah ada meja dengan nama itu.',
-  'table-full': 'Sudah 200 meja; hapus yang tidak dipakai lebih dulu.',
-  'table-notfound': 'Meja itu tidak ditemukan. Mungkin sudah dihapus.',
-  'seat-invalid': 'Pilih meja dari daftar; label kursi paling banyak 20 karakter.',
-  'guest-notfound': 'Tamu atau meja itu tidak ditemukan di undangan ini.',
-  'gift-invalid': 'Periksa isian kado: jenis wajib, nominal angka rupiah saja, catatan paling banyak 300 karakter.',
-  'gift-giver': 'Pilih tamu atau tulis nama pemberi.',
-  'gift-key-reused': 'Formulir ini sudah dipakai untuk kado lain. Muat ulang halaman lalu catat lagi.',
-  'gift-full': 'Sudah 5.000 catatan kado untuk undangan ini.',
-  'gift-notfound': 'Catatan kado atau tamu itu tidak ditemukan di undangan ini.',
-  'gift-side': 'Pihak keluarga hanya bisa dipilih pada undangan pernikahan.',
+  'table-invalid': 'A table name is required (at most 60 characters); the capacity is empty or 1–100.',
+  'table-duplicate': 'A table with that name already exists.',
+  'table-full': 'There are 200 tables already; delete the ones not in use first.',
+  'table-notfound': 'That table was not found. It may already have been deleted.',
+  'seat-invalid': 'Choose a table from the list; a seat label has at most 20 characters.',
+  'guest-notfound': 'That guest or table was not found on this invitation.',
+  'gift-invalid': 'Check the gift fields: a kind is required, the amount is rupiah digits only, a note has at most 300 characters.',
+  'gift-giver': 'Choose a guest or write the name of the giver.',
+  'gift-key-reused': 'This form was already used for another gift. Reload the page, then record it again.',
+  'gift-full': 'This invitation already has 5,000 gift records.',
+  'gift-notfound': 'That gift record or guest was not found on this invitation.',
+  'gift-side': 'A family side can be chosen on a wedding invitation only.',
 };
 
 /**
@@ -51,7 +51,7 @@ const ERRORS: Record<string, string> = {
  */
 function importNotice(added: string | undefined): string {
   const count = parseId(added ?? '');
-  return count ? `${count} meja disalin dari rencana tempat duduk.` : 'Semua meja dari rencana tempat duduk sudah ada di daftar.';
+  return count ? `${count} tables copied from the seating plan.` : 'Every table of the seating plan is already on the list.';
 }
 
 export default async function HostLogsPage({
@@ -84,9 +84,9 @@ export default async function HostLogsPage({
             Control center
           </Link>
           <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{access.invitation.slug}</p>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Meja, suvenir & kado</h1>
+          <h1 className="text-balance text-2xl font-bold text-slate-950">Tables, souvenirs & gifts</h1>
           <p className="text-pretty text-sm leading-6 text-slate-600">
-            Catatan hari acara yang hanya Anda lihat. Tamu, halaman undangan, dan meja check-in tidak pernah menampilkan meja, suvenir, atau kado.
+            Records of the event day that only you see. Guests, the invitation page and the check-in desk never show tables, souvenirs or gifts.
           </p>
         </header>
 
@@ -103,10 +103,10 @@ export default async function HostLogsPage({
 
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ['Tamu bermeja', `${totals.seated} / ${totals.guests}`],
-            ['Suvenir diberikan', `${totals.souvenirs} / ${totals.guests}`],
-            ['Catatan kado', String(totals.gifts)],
-            ['Nominal tercatat', totals.noted ? rupiah(totals.amount) : '—'],
+            ['Guests with a table', `${totals.seated} / ${totals.guests}`],
+            ['Souvenirs given', `${totals.souvenirs} / ${totals.guests}`],
+            ['Gift records', String(totals.gifts)],
+            ['Amount recorded', totals.noted ? rupiah(totals.amount) : '—'],
           ].map(([label, value]) => (
             <div key={label} className="flex flex-col gap-1 rounded-xl border bg-white p-4">
               <dt className="text-xs font-semibold text-slate-600">{label}</dt>
@@ -118,11 +118,11 @@ export default async function HostLogsPage({
         <div className="flex flex-wrap gap-2">
           <a href={`${base}/logs/export?kind=seating`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden="true" />
-            Unduh meja & suvenir (CSV)
+            Download tables & souvenirs (CSV)
           </a>
           <a href={`${base}/logs/export?kind=gifts`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden="true" />
-            Unduh catatan kado (CSV)
+            Download gift records (CSV)
           </a>
         </div>
 

@@ -18,7 +18,7 @@ type Params = { params: Promise<{ number: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const number = parseReceiptNumber((await params).number);
   return {
-    title: number === null ? 'Kuitansi' : `Kuitansi ${formatReceiptNumber(number)}`,
+    title: number === null ? 'Receipt' : `Receipt ${formatReceiptNumber(number)}`,
     robots: { index: false, follow: false },
   };
 }
@@ -41,26 +41,26 @@ export default async function ReceiptPage({ params }: Params) {
 
   const en = (await getLocale()) === 'en';
   const currency = isCurrency(receipt.currency) ? receipt.currency : 'IDR';
-  const amount = formatMoney(money(receipt.amount, currency), en ? 'en' : 'id');
-  const when = new Intl.DateTimeFormat(en ? 'en-GB' : 'id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+  const amount = formatMoney(money(receipt.amount, currency), 'en');
+  const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
   const printed = formatReceiptNumber(receipt.number);
 
   const fields: Array<[string, string, boolean]> = [
-    [en ? 'Status' : 'Status', en ? 'Paid' : 'Lunas', false],
-    [en ? 'Paid on' : 'Dibayar', `${when.format(receipt.paidAt)} WIB`, false],
-    [en ? 'Order reference' : 'Referensi order', receipt.reference, true],
-    [en ? 'Method' : 'Metode', railLabel(receipt.rail, en), false],
+    ['Status', 'Paid', false],
+    ['Paid on', `${when.format(receipt.paidAt)} WIB`, false],
+    ['Order reference', receipt.reference, true],
+    ['Method', railLabel(receipt.rail, en), false],
   ];
-  if (receipt.transactionId) fields.push([en ? 'Transaction ID' : 'ID transaksi', receipt.transactionId, true]);
+  if (receipt.transactionId) fields.push(['Transaction ID', receipt.transactionId, true]);
 
   return (
     <section className="min-h-full bg-slate-50/70 p-4 lg:p-8 print:bg-white print:p-0">
       <div className="mx-auto max-w-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link href="/dashboard/receipts" className="text-sm font-semibold text-slate-600 hover:text-brand-700">
-            ← {en ? 'Receipts' : 'Kuitansi'}
+            ← Receipts
           </Link>
-          <PrintButton label={en ? 'Print or save as PDF' : 'Cetak atau simpan PDF'} />
+          <PrintButton label={'Print or save as PDF'} />
         </div>
 
         <article
@@ -71,7 +71,7 @@ export default async function ReceiptPage({ params }: Params) {
             <div>
               <Wordmark href={null} size="sm" />
               <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {en ? 'Payment receipt' : 'Kuitansi pembayaran'}
+                Payment receipt
               </p>
             </div>
             <div className="text-right">
@@ -79,7 +79,7 @@ export default async function ReceiptPage({ params }: Params) {
                 {printed}
               </h1>
               <p className="mt-1 text-xs text-slate-500">
-                {en ? 'Issued' : 'Terbit'} {when.format(receipt.issuedAt)} WIB
+                Issued {when.format(receipt.issuedAt)} WIB
               </p>
             </div>
           </header>
@@ -94,11 +94,11 @@ export default async function ReceiptPage({ params }: Params) {
           </dl>
 
           <table className="w-full border-t border-slate-200 text-sm">
-            <caption className="sr-only">{en ? 'What was paid' : 'Yang dibayar'}</caption>
+            <caption className="sr-only">What was paid</caption>
             <thead>
               <tr className="text-left text-xs text-slate-500">
-                <th scope="col" className="py-3 font-medium">{en ? 'Description' : 'Uraian'}</th>
-                <th scope="col" className="py-3 text-right font-medium">{en ? 'Amount' : 'Jumlah'}</th>
+                <th scope="col" className="py-3 font-medium">Description</th>
+                <th scope="col" className="py-3 text-right font-medium">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -116,9 +116,7 @@ export default async function ReceiptPage({ params }: Params) {
           </table>
 
           <p className="mt-6 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500 text-pretty">
-            {en
-              ? 'This receipt is made from the payment record of the order above. It is not a tax invoice.'
-              : 'Kuitansi ini dibuat dari catatan pembayaran order di atas. Bukan faktur pajak.'}
+            This receipt is made from the payment record of the order above. It is not a tax invoice.
           </p>
         </article>
       </div>

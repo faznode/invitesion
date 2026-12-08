@@ -18,30 +18,30 @@ export const dynamic = 'force-dynamic';
 const PAGE_SIZE = 200;
 
 const FILTERS = [
-  ['all', 'Semua'],
-  ['pending', 'Menunggu'],
-  ['visible', 'Tampil'],
-  ['hidden', 'Disembunyikan'],
+  ['all', 'All'],
+  ['pending', 'Waiting'],
+  ['visible', 'Shown'],
+  ['hidden', 'Hidden'],
 ] as const;
 type Filter = (typeof FILTERS)[number][0];
 
-const STATE_LABEL: Record<WishState, string> = { VISIBLE: 'Tampil', PENDING: 'Menunggu persetujuan', HIDDEN: 'Disembunyikan' };
+const STATE_LABEL: Record<WishState, string> = { VISIBLE: 'Shown', PENDING: 'Waiting for approval', HIDDEN: 'Hidden' };
 const STATE_STYLE: Record<WishState, string> = {
   VISIBLE: 'bg-emerald-50 text-emerald-700',
   PENDING: 'bg-amber-50 text-amber-800',
   HIDDEN: 'bg-slate-100 text-slate-600',
 };
 const DONE: Record<string, string> = {
-  show: 'Ucapan ditampilkan di undangan.',
-  hide: 'Ucapan disembunyikan dari undangan.',
-  delete: 'Ucapan dihapus.',
-  reply: 'Balasan disimpan.',
-  unreply: 'Balasan dihapus.',
+  show: 'The wish is shown on the invitation.',
+  hide: 'The wish is hidden from the invitation.',
+  delete: 'The wish is deleted.',
+  reply: 'The reply is saved.',
+  unreply: 'The reply is deleted.',
 };
 const ERROR: Record<string, string> = {
-  invalid: 'Balasan paling banyak 1.000 karakter.',
-  notfound: 'Ucapan tidak ditemukan. Mungkin sudah dihapus.',
-  unconfirmed: 'Perubahan belum bisa dipastikan tersimpan karena gangguan sambungan. Periksa daftar, lalu ulangi bila belum berubah.',
+  invalid: 'A reply has at most 1,000 characters.',
+  notfound: 'The wish was not found. It may already have been deleted.',
+  unconfirmed: 'The change could not be confirmed as saved because the connection was disturbed. Check the list, then repeat it if nothing changed.',
 };
 
 export default async function WishesPage({
@@ -90,12 +90,12 @@ export default async function WishesPage({
         <header>
           <Link href={owner ? `/dashboard/invitations/${id}/manage` : '/dashboard'} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {owner ? 'Control center' : 'Dasbor'}
+            {owner ? 'Control center' : 'Dashboard'}
           </Link>
           <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{inv.slug}</p>
-          <h1 className="mt-1 text-2xl font-bold text-balance text-slate-950">Ucapan & Doa</h1>
+          <h1 className="mt-1 text-2xl font-bold text-balance text-slate-950">Wishes & prayers</h1>
           <p className="mt-2 text-sm leading-relaxed text-pretty text-slate-500">
-            Setujui, sembunyikan, hapus, atau balas ucapan tamu. Balasanmu tampil di bawah ucapan yang tampil di undangan.
+            Approve, hide, delete or reply to the wishes of guests. Your reply appears under a wish that is shown on the invitation.
           </p>
         </header>
 
@@ -103,14 +103,14 @@ export default async function WishesPage({
           <Settings2 className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
           <p className="flex-1 text-sm leading-relaxed text-slate-700">
             {!rules.enabled
-              ? 'Buku tamu sedang ditutup: tamu tidak bisa mengirim ucapan baru.'
-              : `${rules.moderation ? 'Ucapan baru menunggu persetujuanmu sebelum tampil.' : 'Ucapan baru langsung tampil.'} ${
-                  rules.visibility === 'host' ? 'Hanya kamu yang bisa membaca ucapan; undangan tidak menampilkan daftarnya.' : 'Semua tamu bisa membaca ucapan yang tampil.'
+              ? 'The guestbook is closed: guests cannot send new wishes.'
+              : `${rules.moderation ? 'A new wish waits for your approval before it is shown.' : 'A new wish is shown at once.'} ${
+                  rules.visibility === 'host' ? 'Only you can read the wishes; the invitation does not show the list.' : 'Every guest can read the wishes that are shown.'
                 }`}
           </p>
           {owner && (
             <Link href={`/dashboard/invitations/${id}/edit`} className="inline-flex min-h-10 shrink-0 items-center rounded-lg border px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
-              Ubah di editor (Buku Tamu)
+              Change it in the editor (Guestbook)
             </Link>
           )}
         </div>
@@ -125,11 +125,11 @@ export default async function WishesPage({
         )}
         {q.error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {ERROR[q.error] ?? 'Permintaan tidak valid.'}
+            {ERROR[q.error] ?? 'The request is not valid.'}
           </p>
         )}
 
-        <nav aria-label="Saring ucapan" className="flex flex-wrap gap-2">
+        <nav aria-label="Filter wishes" className="flex flex-wrap gap-2">
           {FILTERS.map(([value, label]) => (
             <Link
               key={value}
@@ -165,19 +165,19 @@ export default async function WishesPage({
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       {state !== 'VISIBLE' && (
-                        <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="show" label={state === 'PENDING' ? 'Setujui' : 'Tampilkan lagi'} icon="show" />
+                        <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="show" label={state === 'PENDING' ? 'Approve' : 'Show again'} icon="show" />
                       )}
                       {state !== 'HIDDEN' && (
-                        <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="hide" label="Sembunyikan" icon="hide" />
+                        <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="hide" label="Hide" icon="hide" />
                       )}
                       <details className="group">
                         <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-bold text-red-700 hover:bg-red-50">
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Hapus
+                          Delete
                         </summary>
                         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-red-50 p-3">
-                          <span className="text-xs text-red-800">Hapus permanen ucapan dari {wish.name}?</span>
-                          <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="delete" label="Ya, hapus" icon="delete" />
+                          <span className="text-xs text-red-800">Delete the wish from {wish.name} for good?</span>
+                          <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="delete" label="Yes, delete" icon="delete" />
                         </div>
                       </details>
                     </div>
@@ -187,7 +187,7 @@ export default async function WishesPage({
                       <input type="hidden" name="wishId" value={wish.id} />
                       <input type="hidden" name="filter" value={filter} />
                       <label htmlFor={`reply-${wish.id}`} className="text-xs font-semibold text-slate-700">
-                        {wish.hostReply ? 'Balasanmu' : 'Balas ucapan ini'}
+                        {wish.hostReply ? 'Your reply' : 'Reply to this wish'}
                       </label>
                       <textarea
                         id={`reply-${wish.id}`}
@@ -195,15 +195,15 @@ export default async function WishesPage({
                         rows={2}
                         maxLength={REPLY_MAX_LENGTH}
                         defaultValue={wish.hostReply ?? ''}
-                        placeholder="Terima kasih atas doanya…"
+                        placeholder="Thank you for your kind wishes…"
                         className="w-full rounded-lg border p-3 text-sm leading-relaxed outline-none focus:border-brand-600"
                       />
                       <div className="flex flex-wrap items-center gap-2">
                         <button className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-xs font-bold text-white hover:bg-brand-700">
                           <MessageSquareReply className="h-3.5 w-3.5" aria-hidden="true" />
-                          Simpan balasan
+                          Save the reply
                         </button>
-                        {wish.hostReply && <span className="text-xs text-slate-500">Kosongkan lalu simpan untuk menghapus balasan.</span>}
+                        {wish.hostReply && <span className="text-xs text-slate-500">Empty it and save to delete the reply.</span>}
                       </div>
                     </form>
                   </article>
@@ -213,12 +213,12 @@ export default async function WishesPage({
           </ul>
         ) : (
           <p className="rounded-xl border bg-white p-8 text-center text-sm text-slate-500">
-            {filter === 'all' ? 'Belum ada ucapan untuk undangan ini.' : 'Tidak ada ucapan di bagian ini.'}
+            {filter === 'all' ? 'No wishes for this invitation yet.' : 'No wishes in this section.'}
           </p>
         )}
         {counts[filter] > rows.length && (
           <p className="text-center text-sm text-slate-500">
-            Menampilkan {rows.length} ucapan terbaru dari {counts[filter]}.
+            Showing the newest {rows.length} of {counts[filter]} wishes.
           </p>
         )}
       </div>

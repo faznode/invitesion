@@ -30,15 +30,15 @@ async function ownerOf(formData: FormData) {
  */
 export async function createTeamLink(_previous: CreateLinkState, formData: FormData): Promise<CreateLinkState> {
   const owner = await ownerOf(formData);
-  if (!owner) return { status: 'error', message: 'Undangan tidak ditemukan, atau fitur tim belum aktif.' };
+  if (!owner) return { status: 'error', message: 'The invitation was not found, or the team feature is not on yet.' };
   const role = formData.get('role');
-  if (!isMemberRole(role)) return { status: 'error', message: 'Pilih peran untuk tautan ini.' };
+  if (!isMemberRole(role)) return { status: 'error', message: 'Choose a role for this link.' };
   const label = normalizeLabel(formData.get('label'));
-  if (!label) return { status: 'error', message: 'Tulis untuk siapa tautan ini, paling banyak 60 karakter.' };
+  if (!label) return { status: 'error', message: 'Write who this link is for, at most 60 characters.' };
   const outcome = await createJoinLink(owner.user.id, owner.invitationId, { role, label });
-  if (outcome.kind === 'notfound') return { status: 'error', message: 'Undangan tidak ditemukan.' };
+  if (outcome.kind === 'notfound') return { status: 'error', message: 'The invitation was not found.' };
   if (outcome.kind === 'full') {
-    return { status: 'error', message: `Tim sudah berisi ${MAX_TEAM_ROWS} anggota dan tautan aktif. Cabut yang tidak dipakai lebih dulu.` };
+    return { status: 'error', message: `The team already has ${MAX_TEAM_ROWS} members and active links. Revoke the ones not in use first.` };
   }
   const url = `${await getPublicOrigin()}/gabung/${outcome.token}`;
   revalidatePath(`/dashboard/invitations/${owner.invitationId}/team`);

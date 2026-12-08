@@ -51,7 +51,7 @@ async function followUpExport(userId: number, id: number, list: string): Promise
   return new Response(followUpCsv(rows, items), {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
-      'content-disposition': `attachment; filename="${data.invitation.slug}-${list === 'unopened' ? 'belum-membuka' : 'belum-menjawab'}.csv"`,
+      'content-disposition': `attachment; filename="${data.invitation.slug}-${list === 'unopened' ? 'not-opened' : 'not-answered'}.csv"`,
     },
   });
 }

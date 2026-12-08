@@ -29,7 +29,7 @@ export function TeamInvite({ invitationId }: { invitationId: number }) {
           Ajak anggota tim
         </h2>
         <p className="text-sm leading-6 text-slate-600">
-          Buat tautan untuk satu orang. Tautan berlaku {JOIN_LINK_TTL_DAYS} hari, hanya bisa dipakai satu akun, dan hanya ditampilkan sekali.
+          Create a link for one person. The link works for {JOIN_LINK_TTL_DAYS} days, for one account only, and is shown only once.
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export function TeamInvite({ invitationId }: { invitationId: number }) {
                       <li key={line} className="flex gap-2 text-slate-500">
                         <ShieldX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                         <span>
-                          <span className="sr-only">Tidak termasuk: </span>
+                          <span className="sr-only">Not included: </span>
                           {line}
                         </span>
                       </li>
@@ -75,20 +75,20 @@ export function TeamInvite({ invitationId }: { invitationId: number }) {
         </fieldset>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-slate-800">Untuk siapa tautan ini</span>
+          <span className="text-sm font-semibold text-slate-800">Who this link is for</span>
           <input
             name="label"
             required
             maxLength={LABEL_MAX_CHARS}
-            placeholder="Contoh: Rina, meja tamu pria"
+            placeholder="Example: Rina, guest desk"
             autoComplete="off"
             className="h-11 rounded-lg border px-3 text-sm outline-none focus:border-brand-700"
           />
-          <span className="text-xs text-slate-500">Hanya Anda yang melihat catatan ini.</span>
+          <span className="text-xs text-slate-500">Only you see this note.</span>
         </label>
 
         <button type="submit" disabled={pending} className="min-h-11 w-full rounded-lg bg-brand-700 px-4 text-sm font-bold text-white disabled:opacity-60 sm:w-fit">
-          {pending ? 'Membuat tautan…' : 'Buat tautan'}
+          {pending ? 'Creating the link…' : 'Create link'}
         </button>
       </form>
 
@@ -101,20 +101,20 @@ export function TeamInvite({ invitationId }: { invitationId: number }) {
         {state.status === 'created' && (
           <div className="flex flex-col gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
             <p className="text-sm font-semibold text-emerald-900">
-              Tautan {ROLE_COPY[state.role].name} untuk {state.label} siap. Kirim sekarang: tautan ini tidak bisa ditampilkan lagi.
+              The {ROLE_COPY[state.role].name} link for {state.label} is ready. Send it now: this link cannot be shown again.
             </p>
             <label className="flex flex-col gap-1.5">
-              <span className="sr-only">Tautan bergabung</span>
+              <span className="sr-only">Join link</span>
               <input readOnly value={state.url} onFocus={(event) => event.currentTarget.select()} className="h-11 rounded-lg border border-emerald-300 bg-white px-3 font-mono text-xs text-slate-800" />
             </label>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => copy(state.url)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-300 bg-white px-4 text-sm font-bold text-emerald-900">
                 {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                {copied ? 'Tersalin' : 'Salin tautan'}
+                {copied ? 'Copied' : 'Copy link'}
               </button>
               <a href={state.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-bold text-white">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Kirim lewat WhatsApp
+                Send via WhatsApp
               </a>
             </div>
           </div>

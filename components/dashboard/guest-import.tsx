@@ -44,11 +44,11 @@ export function GuestImport({ invitationId, preview, commit }: Props) {
     <div className="flex flex-col gap-6">
       <div className="rounded-xl border bg-white p-5">
         <label htmlFor={textId} className="text-sm font-bold text-slate-900">
-          Data tamu
+          Guest data
         </label>
         <p id={hintId} className="mt-1 text-xs leading-relaxed text-slate-500">
-          Salin sel dari spreadsheet (dengan atau tanpa baris judul) lalu tempel di sini, atau pilih file CSV. Pemisah koma, titik koma,
-          dan tab dikenali otomatis.
+          Copy cells from a spreadsheet (with or without a header row) and paste them here, or choose a CSV file. Commas, semicolons
+          and tabs are recognised as separators automatically.
         </p>
         <textarea
           id={textId}
@@ -58,12 +58,12 @@ export function GuestImport({ invitationId, preview, commit }: Props) {
           rows={10}
           spellCheck={false}
           className="mt-3 w-full rounded-lg border p-3 font-mono text-sm leading-relaxed outline-none focus:border-brand-600"
-          placeholder={'Nama\tWhatsApp\tKategori\tJumlah\nBudi Santoso\t0812-3456-7890\tKeluarga\t2'}
+          placeholder={'Name\tWhatsApp\tCategory\tGuests\nBudi Santoso\t0812-3456-7890\tFamily\t2'}
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-semibold text-slate-700 focus-within:ring-2 focus-within:ring-brand-600 hover:bg-slate-50">
             <FileUp className="h-4 w-4" aria-hidden="true" />
-            Pilih file CSV
+            Choose a CSV file
             <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onChange={onFile} className="sr-only" />
           </label>
           <button
@@ -86,7 +86,7 @@ function Preview({ invitationId, text, answer, commit }: { invitationId: number;
     return (
       <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
         {importErrorMessage(answer.error)}
-        {answer.rowCount ? ` (${answer.rowCount.toLocaleString('id-ID')} baris)` : ''}
+        {answer.rowCount ? ` (${answer.rowCount.toLocaleString('en-GB')} rows)` : ''}
       </p>
     );
   }
@@ -96,9 +96,9 @@ function Preview({ invitationId, text, answer, commit }: { invitationId: number;
     <div className="flex flex-col gap-4 rounded-xl border bg-white p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <h2 className="mr-2 font-bold text-slate-900">Pratinjau</h2>
-        <Count tone="ok" label="siap diimpor" value={summary.ok} />
-        <Count tone="skip" label="duplikat" value={summary.duplicate} />
-        <Count tone="bad" label="tidak valid" value={summary.invalid} />
+        <Count tone="ok" label="ready to import" value={summary.ok} />
+        <Count tone="skip" label="duplicates" value={summary.duplicate} />
+        <Count tone="bad" label="invalid" value={summary.invalid} />
       </div>
       {refusal && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -107,15 +107,15 @@ function Preview({ invitationId, text, answer, commit }: { invitationId: number;
       )}
       <div className="max-h-[28rem] overflow-auto rounded-lg border">
         <table className="w-full min-w-[40rem] text-left text-sm">
-          <caption className="sr-only">Hasil pemeriksaan tiap baris</caption>
+          <caption className="sr-only">The result of checking each row</caption>
           <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th scope="col" className="px-3 py-2">Baris</th>
+              <th scope="col" className="px-3 py-2">Row</th>
               <th scope="col" className="px-3 py-2">Nama</th>
               <th scope="col" className="px-3 py-2">WhatsApp</th>
-              <th scope="col" className="px-3 py-2">Kategori</th>
-              <th scope="col" className="px-3 py-2">Jumlah</th>
-              <th scope="col" className="px-3 py-2">Hasil</th>
+              <th scope="col" className="px-3 py-2">Category</th>
+              <th scope="col" className="px-3 py-2">Guests</th>
+              <th scope="col" className="px-3 py-2">Result</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -136,7 +136,7 @@ function Preview({ invitationId, text, answer, commit }: { invitationId: number;
         <input type="hidden" name="invitationId" value={invitationId} />
         <input type="hidden" name="text" value={text} />
         <ImportButton count={summary.ok} disabled={Boolean(summary.refusal) || summary.ok === 0} />
-        <p className="text-xs leading-relaxed text-slate-500">Baris duplikat dan tidak valid dilewati. Impor bisa dibatalkan dari daftar tamu.</p>
+        <p className="text-xs leading-relaxed text-slate-500">Duplicate and invalid rows are skipped. The import can be undone from the guest list.</p>
       </form>
     </div>
   );
@@ -150,7 +150,7 @@ function ImportButton({ count, disabled }: { count: number; disabled: boolean })
       disabled={disabled || pending}
       className="min-h-11 rounded-lg bg-brand-600 px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {pending ? 'Mengimpor…' : `Impor ${count.toLocaleString('id-ID')} tamu`}
+      {pending ? 'Importing…' : `Import ${count.toLocaleString('en-GB')} guests`}
     </button>
   );
 }
@@ -170,9 +170,9 @@ function Count({ tone, label, value }: { tone: keyof typeof TONES; label: string
 }
 
 function Verdict({ verdict }: { verdict: ImportRowVerdict }) {
-  if (verdict.status === 'ok') return <span className="text-xs font-semibold text-emerald-700">Siap diimpor ({verdict.slug})</span>;
+  if (verdict.status === 'ok') return <span className="text-xs font-semibold text-emerald-700">Ready to import ({verdict.slug})</span>;
   if (verdict.status === 'duplicate') {
-    return <span className="text-xs font-semibold text-amber-800">Dilewati: {verdict.of === 'roster' ? 'sudah ada di daftar' : 'sama dengan baris di atas'}</span>;
+    return <span className="text-xs font-semibold text-amber-800">Skipped: {verdict.of === 'roster' ? 'already on the list' : 'same as a row above'}</span>;
   }
-  return <span className="text-xs font-semibold text-red-700">Dilewati: {REASON_LABELS[verdict.reason]}</span>;
+  return <span className="text-xs font-semibold text-red-700">Skipped: {REASON_LABELS[verdict.reason]}</span>;
 }

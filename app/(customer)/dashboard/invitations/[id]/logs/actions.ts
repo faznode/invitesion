@@ -45,16 +45,16 @@ export async function addTableAction(formData: FormData) {
   const { ownerId, invitationId, path } = await ownerOf(formData);
   const name = requiredText(formData.get('name'), TABLE_NAME_MAX);
   const capacity = parseCapacity(formData.get('capacity'));
-  if (!name.ok || !capacity.ok) back(path, 'error=table-invalid', 'meja');
+  if (!name.ok || !capacity.ok) back(path, 'error=table-invalid', 'tables');
   const outcome = await addTable(ownerId, invitationId, { name: name.value, capacity: capacity.value });
-  back(path, outcome.kind === 'saved' ? 'notice=table-added' : `error=table-${outcome.kind}`, 'meja');
+  back(path, outcome.kind === 'saved' ? 'notice=table-added' : `error=table-${outcome.kind}`, 'tables');
 }
 
 /** The tables planned in the manage centre (`config.seatingPlan`), read from the stored invitation, never the form. */
 export async function importPlanTablesAction(formData: FormData) {
   const { ownerId, invitationId, path, config } = await ownerOf(formData);
   const outcome = await importTables(ownerId, invitationId, planTables(config));
-  back(path, outcome.kind === 'imported' ? `notice=tables-imported&added=${outcome.added}` : `error=table-${outcome.kind}`, 'meja');
+  back(path, outcome.kind === 'imported' ? `notice=tables-imported&added=${outcome.added}` : `error=table-${outcome.kind}`, 'tables');
 }
 
 export async function updateTableAction(formData: FormData) {
@@ -62,16 +62,16 @@ export async function updateTableAction(formData: FormData) {
   const tableId = parseId(formData.get('tableId'));
   const name = requiredText(formData.get('name'), TABLE_NAME_MAX);
   const capacity = parseCapacity(formData.get('capacity'));
-  if (tableId === null || !name.ok || !capacity.ok) back(path, 'error=table-invalid', 'meja');
+  if (tableId === null || !name.ok || !capacity.ok) back(path, 'error=table-invalid', 'tables');
   const outcome = await updateTable(ownerId, invitationId, tableId, { name: name.value, capacity: capacity.value });
-  back(path, outcome.kind === 'saved' ? 'notice=table-saved' : `error=table-${outcome.kind}`, 'meja');
+  back(path, outcome.kind === 'saved' ? 'notice=table-saved' : `error=table-${outcome.kind}`, 'tables');
 }
 
 export async function deleteTableAction(formData: FormData) {
   const { ownerId, invitationId, path } = await ownerOf(formData);
   const tableId = parseId(formData.get('tableId'));
   const outcome = tableId === null ? 'notfound' : await deleteTable(ownerId, invitationId, tableId);
-  back(path, outcome === 'deleted' ? 'notice=table-deleted' : 'error=table-notfound', 'meja');
+  back(path, outcome === 'deleted' ? 'notice=table-deleted' : 'error=table-notfound', 'tables');
 }
 
 export async function assignSeatAction(formData: FormData) {
@@ -80,9 +80,9 @@ export async function assignSeatAction(formData: FormData) {
   const rawTable = formData.get('tableId');
   const tableId = rawTable === '' || rawTable === null ? null : parseId(rawTable);
   const seat = optionalText(formData.get('seat'), SEAT_MAX);
-  if (guestId === null || (rawTable !== '' && rawTable !== null && tableId === null) || !seat.ok) back(path, 'error=seat-invalid', 'tamu');
+  if (guestId === null || (rawTable !== '' && rawTable !== null && tableId === null) || !seat.ok) back(path, 'error=seat-invalid', 'guests');
   const outcome = await assignSeat(ownerId, invitationId, guestId, { tableId, seat: seat.value });
-  back(path, outcome === 'saved' ? `notice=seat-saved&guest=${guestId}` : 'error=guest-notfound', 'tamu');
+  back(path, outcome === 'saved' ? `notice=seat-saved&guest=${guestId}` : 'error=guest-notfound', 'guests');
 }
 
 export async function souvenirAction(formData: FormData) {
@@ -90,8 +90,8 @@ export async function souvenirAction(formData: FormData) {
   const guestId = parseId(formData.get('guestId'));
   const given = formData.get('given') === '1';
   const outcome = guestId === null ? { kind: 'notfound' as const } : await setSouvenir(ownerId, invitationId, guestId, given);
-  if (outcome.kind === 'notfound') back(path, 'error=guest-notfound', 'tamu');
-  back(path, `notice=${outcome.kind === 'given' ? (outcome.first ? 'souvenir-given' : 'souvenir-already') : 'souvenir-cleared'}&guest=${guestId}`, 'tamu');
+  if (outcome.kind === 'notfound') back(path, 'error=guest-notfound', 'guests');
+  back(path, `notice=${outcome.kind === 'given' ? (outcome.first ? 'souvenir-given' : 'souvenir-already') : 'souvenir-cleared'}&guest=${guestId}`, 'guests');
 }
 
 export async function recordGiftAction(formData: FormData) {
@@ -105,7 +105,7 @@ export async function recordGiftAction(formData: FormData) {
   const note = optionalText(formData.get('note'), GIFT_NOTE_MAX);
   const side = parseFamilySide(formData.get('side'));
   if (!requestKey.ok || (rawGuest !== '' && rawGuest !== null && guestId === null) || !giverName.ok || !isGiftKind(kind) || !amount.ok || !note.ok || !side.ok) {
-    back(path, 'error=gift-invalid', 'kado');
+    back(path, 'error=gift-invalid', 'gifts');
   }
   const outcome = await recordGift(ownerId, invitationId, {
     requestKey: requestKey.value,
@@ -116,7 +116,7 @@ export async function recordGiftAction(formData: FormData) {
     note: note.value,
     side: side.value,
   });
-  back(path, outcome.kind === 'recorded' || outcome.kind === 'replayed' ? `notice=gift-${outcome.kind}` : `error=gift-${outcome.kind}`, 'kado');
+  back(path, outcome.kind === 'recorded' || outcome.kind === 'replayed' ? `notice=gift-${outcome.kind}` : `error=gift-${outcome.kind}`, 'gifts');
 }
 
 export async function updateGiftAction(formData: FormData) {
@@ -129,14 +129,14 @@ export async function updateGiftAction(formData: FormData) {
   // I-04: a form without the field (an invitation that is not a wedding) keeps the stored side; an empty choice clears it.
   const rawSide = formData.get('side');
   const side = rawSide === null ? { ok: true as const, value: undefined } : parseFamilySide(rawSide);
-  if (giftId === null || !giverName.ok || !isGiftKind(kind) || !amount.ok || !note.ok || !side.ok) back(path, 'error=gift-invalid', 'kado');
+  if (giftId === null || !giverName.ok || !isGiftKind(kind) || !amount.ok || !note.ok || !side.ok) back(path, 'error=gift-invalid', 'gifts');
   const outcome = await updateGift(ownerId, invitationId, giftId, { giverName: giverName.value, kind, amount: amount.value, note: note.value, side: side.value });
-  back(path, outcome === 'saved' ? 'notice=gift-saved' : `error=gift-${outcome}`, 'kado');
+  back(path, outcome === 'saved' ? 'notice=gift-saved' : `error=gift-${outcome}`, 'gifts');
 }
 
 export async function deleteGiftAction(formData: FormData) {
   const { ownerId, invitationId, path } = await ownerOf(formData);
   const giftId = parseId(formData.get('giftId'));
   const outcome = giftId === null ? 'notfound' : await deleteGift(ownerId, invitationId, giftId);
-  back(path, outcome === 'deleted' ? 'notice=gift-deleted' : 'error=gift-notfound', 'kado');
+  back(path, outcome === 'deleted' ? 'notice=gift-deleted' : 'error=gift-notfound', 'gifts');
 }

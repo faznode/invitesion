@@ -10,7 +10,7 @@ import { getPublicOrigin } from '@/lib/invitation/public-url';
 import { whatsAppShareLink } from '@/lib/invitation/whatsapp';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Analitik & tindak lanjut' };
+export const metadata: Metadata = { title: 'Insights & follow-up' };
 
 /**
  * B-034: the analytics and follow-up lists for one invitation, for its owner or a co-host (G-044, D-057: `insights`);

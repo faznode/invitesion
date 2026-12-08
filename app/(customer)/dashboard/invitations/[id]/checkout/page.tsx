@@ -216,7 +216,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
 
           {query.error === 'coupon' && (
             <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              {couponNotice(query.reason, en)}
+              {couponNotice(query.reason)}
             </p>
           )}
 

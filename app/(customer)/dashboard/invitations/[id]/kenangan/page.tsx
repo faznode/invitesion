@@ -15,11 +15,11 @@ import { deleteGuestPhotoAsHost, reviewGuestPhotoAsHost } from './actions';
 export const dynamic = 'force-dynamic';
 
 const GROUPS: { review: PhotoReview; title: string }[] = [
-  { review: 'pending', title: 'Menunggu persetujuan' },
-  { review: 'visible', title: 'Tampil di undangan' },
-  { review: 'hidden', title: 'Disembunyikan' },
+  { review: 'pending', title: 'Waiting for approval' },
+  { review: 'visible', title: 'Shown on the invitation' },
+  { review: 'hidden', title: 'Hidden' },
 ];
-const DONE: Record<string, string> = { visible: 'Foto ditampilkan di undangan.', hidden: 'Foto disembunyikan.', deleted: 'Foto dihapus.' };
+const DONE: Record<string, string> = { visible: 'The photo is shown on the invitation.', hidden: 'The photo is hidden.', deleted: 'The photo is deleted.' };
 const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /**
@@ -52,20 +52,20 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
         <header>
           <Link href={`/dashboard/invitations/${id}/edit`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Kembali ke editor
+            Back to the editor
           </Link>
           <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="mt-1 text-balance text-2xl font-bold text-slate-950">Foto tamu</h1>
+          <h1 className="mt-1 text-balance text-2xl font-bold text-slate-950">Guest photos</h1>
           <p className="mt-2 text-pretty text-sm leading-relaxed text-slate-500">
-            Foto yang dikirim tamu dari tautan pribadinya setelah acara. Foto baru menunggu persetujuanmu; hanya foto yang tampil yang bisa dilihat tamu lain.
+            Photos that guests send from their personal link after the event. A new photo waits for your approval; other guests can see only the photos that are shown.
           </p>
         </header>
 
         {!settings.photos && (
           <p role="status" className="rounded-lg border bg-white p-4 text-pretty text-sm leading-relaxed text-slate-700">
             {settings.enabled
-              ? 'Pengiriman foto tamu sedang dimatikan di editor (Ucapan & Doa → Kenangan setelah acara). Foto yang sudah ada tetap tersimpan dan tidak tampil.'
-              : 'Kenangan setelah acara sedang dimatikan di editor. Foto yang sudah ada tetap tersimpan dan tidak tampil.'}
+              ? 'Guest photo sending is turned off in the editor (Wishes & prayers → Memories after the event). Photos already sent stay stored and are not shown.'
+              : 'Memories after the event are turned off in the editor. Photos already sent stay stored and are not shown.'}
           </p>
         )}
         {query.done && DONE[query.done] && (
@@ -75,14 +75,14 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
         )}
         {query.error && (
           <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-            Foto itu tidak ditemukan. Mungkin sudah dihapus.
+            That photo was not found. It may already have been deleted.
           </p>
         )}
 
         {photos.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-xl border bg-white p-8 text-center">
             <ImageIcon className="h-6 w-6 text-slate-400" aria-hidden="true" />
-            <p className="text-sm text-slate-600">Belum ada foto dari tamu.</p>
+            <p className="text-sm text-slate-600">No photos from guests yet.</p>
           </div>
         ) : (
           GROUPS.map(({ review, title }) => {
@@ -95,10 +95,10 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
                 </h2>
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {group.map((photo) => {
-                    const name = (photo.guestId !== null && names.get(photo.guestId)) || 'Tamu';
+                    const name = (photo.guestId !== null && names.get(photo.guestId)) || 'Guest';
                     return (
                       <li key={photo.id} className="flex flex-col gap-3 rounded-xl border bg-white p-3">
-                        <img src={photo.url} alt={`Foto dari ${name}`} loading="lazy" className="aspect-square w-full rounded-lg bg-slate-100 object-cover" />
+                        <img src={photo.url} alt={`Photo from ${name}`} loading="lazy" className="aspect-square w-full rounded-lg bg-slate-100 object-cover" />
                         <p className="text-sm text-slate-700">
                           <span className="font-semibold text-slate-900">{name}</span> · {DATE.format(photo.createdAt)} WIB
                         </p>
@@ -110,7 +110,7 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
                               <input type="hidden" name="decision" value="visible" />
                               <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700">
                                 <Eye className="h-4 w-4" aria-hidden="true" />
-                                Tampilkan
+                                Show
                               </button>
                             </form>
                           )}
@@ -121,7 +121,7 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
                               <input type="hidden" name="decision" value="hidden" />
                               <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                                 <EyeOff className="h-4 w-4" aria-hidden="true" />
-                                Sembunyikan
+                                Hide
                               </button>
                             </form>
                           )}
@@ -130,7 +130,7 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
                             <input type="hidden" name="photoId" value={photo.id} />
                             <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50">
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              Hapus
+                              Delete
                             </button>
                           </form>
                         </div>

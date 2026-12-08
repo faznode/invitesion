@@ -97,7 +97,7 @@ test('an empty field carries a hint, or a problem where the save refuses it; an 
 
   const unreadable = render({ value: '1 Agustus 2026 pukul 10' });
   assert.match(unreadable, /value=""/);
-  assert.match(unreadable, /Waktu yang tersimpan tidak terbaca\. Pilih ulang waktunya\./);
+  assert.match(unreadable, /The saved time cannot be read\. Choose the time again\./);
   assert.match(unreadable, /aria-invalid="true"/);
 });
 
@@ -110,7 +110,7 @@ test('why an emptied RSVP deadline is refused rather than left out: the save mer
 });
 
 test('an emptied start is removed for real: an event may have none, and a save replaces the events array whole', () => {
-  assert.equal(detailConfigSchema.partial().safeParse({ events: [{ id: 'e1', title: 'Acara baru' }] }).success, true, 'the start is optional');
+  assert.equal(detailConfigSchema.partial().safeParse({ events: [{ id: 'e1', title: 'Event baru' }] }).success, true, 'the start is optional');
   const stored = { events: [{ id: 'e1', title: 'Akad', startAt: '2026-08-01T10:00:00+07:00' }] };
   const emptied = mergeDetailConfig(stored, { events: [{ id: 'e1', title: 'Akad' }] }) as { events: { startAt?: string }[] };
   assert.equal(emptied.events[0].startAt, undefined, 'nothing of the old start is kept');

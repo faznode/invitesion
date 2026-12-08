@@ -24,19 +24,19 @@ export function ThemeSwitch({
   onPick: (option: ThemeSwitchOption) => void;
 }) {
   const group = useId();
-  if (!options.length) return <p className="text-sm text-slate-500">Belum ada tema katalog untuk jenis acara ini.</p>;
+  if (!options.length) return <p className="text-sm text-slate-500">There is no catalog theme for this kind of event yet.</p>;
 
   const current = options.find((option) => option.id === templateId);
   const someLocked = tier !== 'premium' && options.some((option) => option.tier === 'premium');
   const summary = current
     ? `Dipakai: ${current.name}`
     : templateId
-      ? `Tema #${templateId} tidak ada di katalog.`
-      : 'Belum memakai tema katalog.';
+      ? `Theme #${templateId} is not in the catalog.`
+      : 'No catalog theme is in use yet.';
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-xs font-semibold text-slate-700">Tema katalog</legend>
+      <legend className="text-xs font-semibold text-slate-700">Catalog theme</legend>
       <div className="grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
         {options.map((option) => {
           const locked = option.tier === 'premium' && tier !== 'premium';
@@ -70,8 +70,8 @@ export function ThemeSwitch({
               <span className="min-w-0 flex-1">
                 <span className={`block text-sm leading-5 font-medium text-pretty ${locked ? 'text-slate-500' : 'text-slate-900'}`}>{option.name}</span>
                 <span className="block text-xs text-slate-500">
-                  {option.tier === 'premium' ? 'Premium' : 'Standar'}
-                  {locked ? <span className="sr-only"> · perlu upgrade</span> : null}
+                  {option.tier === 'premium' ? 'Premium' : 'Standard'}
+                  {locked ? <span className="sr-only"> · needs an upgrade</span> : null}
                 </span>
               </span>
               {chosen ? (
@@ -84,7 +84,7 @@ export function ThemeSwitch({
         })}
       </div>
       <p className="text-xs leading-5 text-pretty text-slate-500">
-        {summary} · Palet: {paletteId ?? 'bawaan'}.{someLocked ? ' Tema Premium terbuka setelah paket di-upgrade.' : ''}
+        {summary} · Palette: {paletteId ?? 'default'}.{someLocked ? ' Premium themes open after the plan is upgraded.' : ''}
       </p>
     </fieldset>
   );

@@ -49,6 +49,19 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Nineteenth session, third turn, started 2026-12-08 10:43 UTC. IN FLIGHT, three tasks, in this order: (a) job `rust` on tree `60049c2` (commit `a3d34e6`), started 10:45:02 UTC on one export; (b) step B.17, surface 1: the dashboard under `app/(customer)` and `components/dashboard` (766 lines in 58 files and 67 lines in 3 files when the turn started); (c) step B.16, part 4: the link preview in the editor, the test first, then the step's closing.**
+
+**This turn's record.** The machine was booted 10:36 UTC (seven minutes old). `.git` was intact: branch `develop`, head `a3d34e6`, a clean working tree, the four local commits of the second turn on top of `cd76cc9`; nothing was restored. `/vercel/share/work` had kept the Rust toolchain with its warm target folder and PostgreSQL's data folder; PostgreSQL was not running and was started with `bash scripts/dev/local-stack.sh pg` (16.16 on port 5433, databases `invitesion` and `invitesion_ci`). The platform's dev server was listening on port 3000. The measure at the start: `node scripts/check-english-only.mjs --report` says 7,686 lines in 410 files and 3 names.
+
+The turn's checklist; every unticked line is left to do:
+1. [ ] Job `rust` on one export of tree `60049c2` (`$WORK/s19t3-src-60049c2`; the chain's result is `$WORK/logs/s19t3-chain.out`).
+2. [ ] **B.17, surface 1, the tool:** `scripts/dev/keep-english-branch.mjs`, which reads a file with the TypeScript parser and replaces every choice between two languages (`en ? english : other`, and the same choice written on `locale`) by its English branch, then removes a chooser nothing reads any more. It changes no text by pattern matching, so a file it leaves flagged is read and translated by hand.
+3. [ ] **B.17, surface 1, the files:** every file under `app/(customer)` and `components/dashboard` on the remainder, the tests that pin their texts, and `node scripts/check-english-only.mjs --write`.
+4. [ ] **B.16, part 4:** the link preview card in `app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`; the WhatsApp tab names `{name}` and `{link}`.
+5. [ ] `pnpm typecheck`, `pnpm test` whole, the dashboard driven in a browser as the fixture host; then the records (this page, `phases.md`, `verification-register.md` §2, the worklog).
+
+**As the second turn left this section (09:46 UTC):**
+
 **Step B.16, parts 2 and 3, are DONE on tree `e4d8c8e` (commit `1e3a63c`), and the English-only rule (ADR-O25) is in force with its check; nineteenth session, second turn, 2026-12-08, 09:23 to 09:46 UTC. B.16 stays IN FLIGHT for part 4 (the link preview) and the step's closing. Step B.17, the translation of the remainder, is IN FLIGHT: its check and its first surface are done.**
 
 **This turn's record.** The turn started 09:23 UTC on the first turn's machine (booted 08:55 UTC, 28 minutes old). `.git` was the platform's snapshot (handoff §8, case 2: branch `master`, one commit, no remote), with the project's files, PostgreSQL and the preview's server as the first turn left them; no bundle existed, because the owner asked for none. `develop` was restored from the remote at `cd76cc9`, and the first turn's five local commits returned as one commit, `921dbb0` (tree `57e2e7d`), whose 21 changed paths are exactly the first turn's files; the project's `.gitignore` was put back. The owner's message of this turn carried a new rule, recorded as ADR-O25: English is the source language of the repository.

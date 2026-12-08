@@ -92,12 +92,12 @@ test('the picker shows locked Premium themes as unavailable and the chosen theme
   assert.equal(radios.filter((tag) => /\sdisabled=""/.test(tag)).length, options.filter((o) => o.tier === 'premium').length);
   assert.ok(radios.some((tag) => tag.includes(`value="${free.id}"`) && /\schecked=""/.test(tag)), 'the used theme is checked');
   assert.ok(radios.some((tag) => tag.includes(`value="${paid.id}"`) && /\sdisabled=""/.test(tag)), 'a Premium theme is locked');
-  assert.match(standard, /<legend[^>]*>Tema katalog<\/legend>/);
-  assert.match(standard, /perlu upgrade/);
-  assert.match(standard, /Tema Premium terbuka setelah paket di-upgrade\./);
+  assert.match(standard, /<legend[^>]*>Catalog theme<\/legend>/);
+  assert.match(standard, /needs an upgrade/);
+  assert.match(standard, /Premium themes open after the plan is upgraded\./);
   const premium = render('premium');
   assert.ok(!/\sdisabled=""/.test(premium), 'a Premium entitlement locks nothing');
-  assert.ok(!premium.includes('perlu upgrade'));
+  assert.ok(!premium.includes('needs an upgrade'));
 });
 
 test('a switch writes the config only: neither writer touches invitations.template_id, and payment keys on it', () => {

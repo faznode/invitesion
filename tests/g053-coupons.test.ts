@@ -181,15 +181,12 @@ test('G-053 console: the create form is parsed strictly; amounts in the currency
 
 test('G-053 notices: every refusal, the closed flag and a malformed field say nothing was charged; inactive reads as unknown', () => {
   for (const reason of [...COUPON_REFUSALS, 'unavailable', 'invalid']) {
-    for (const en of [true, false]) {
-      const notice = couponNotice(reason, en);
-      assert.match(notice, en ? / Nothing was charged\.$/ : / Belum ada tagihan\.$/, `${reason} ${en}`);
-    }
+    assert.match(couponNotice(reason), / Nothing was charged\.$/, reason);
   }
   // A code that exists but is not active must not be told apart from one that does not exist.
-  assert.equal(couponNotice('inactive', true), couponNotice('unknown', true));
-  assert.equal(couponNotice('malformed', false), couponNotice('unknown', false));
-  assert.notEqual(couponNotice('unavailable', true), couponNotice('unknown', true));
+  assert.equal(couponNotice('inactive'), couponNotice('unknown'));
+  assert.equal(couponNotice('malformed'), couponNotice('unknown'));
+  assert.notEqual(couponNotice('unavailable'), couponNotice('unknown'));
 });
 
 test('G-053 server side: the discount is decided under the coupons row locks, from the server price, never the form', () => {

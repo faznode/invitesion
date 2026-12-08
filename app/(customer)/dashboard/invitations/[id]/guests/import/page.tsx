@@ -28,15 +28,15 @@ export default async function GuestImportPage({ params, searchParams }: { params
         <header>
           <Link href={`/dashboard/invitations/${id}/guests`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Tamu, RSVP & Check-in
+            Guests, RSVP & Check-in
           </Link>
           <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-950">Impor tamu</h1>
+          <h1 className="mt-1 text-2xl font-bold text-slate-950">Import guests</h1>
           <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-slate-500">
-            Tempel daftar dari Excel atau Google Sheets, atau pilih file CSV. Kolomnya: nama, nomor WhatsApp, kategori, jumlah tamu
-            (urutan bebas bila ada baris judul). Pratinjau menandai nomor yang tidak valid dan tamu yang sudah ada; hanya baris yang
-            lolos yang diimpor, sekaligus dan bisa dibatalkan. Paling banyak {ROSTER_LIMITS.maxImportRows.toLocaleString('id-ID')} baris
-            per impor dan {ROSTER_LIMITS.maxGuests.toLocaleString('id-ID')} tamu per undangan.
+            Paste a list from Excel or Google Sheets, or choose a CSV file. Its columns: name, WhatsApp number, category, number of guests
+            (in any order when there is a header row). The preview marks invalid numbers and guests already on the list; only the rows that
+            pass are imported, all at once, and the import can be undone. At most {ROSTER_LIMITS.maxImportRows.toLocaleString('en-GB')} rows
+            per import and {ROSTER_LIMITS.maxGuests.toLocaleString('en-GB')} guests per invitation.
           </p>
         </header>
         {error && (

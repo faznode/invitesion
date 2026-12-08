@@ -35,6 +35,6 @@ export async function acceptJoin(formData: FormData) {
   if (!token) redirect('/gabung/terima');
   const outcome = await acceptJoinLink(user.id, token);
   await clearJoinToken();
-  if (outcome.kind === 'joined' || outcome.kind === 'already') redirect(`/dashboard?bergabung=${outcome.invitationId}`);
+  if (outcome.kind === 'joined' || outcome.kind === 'already') redirect(`/dashboard?joined=${outcome.invitationId}`);
   redirect(`/gabung/terima?status=${outcome.kind}`);
 }

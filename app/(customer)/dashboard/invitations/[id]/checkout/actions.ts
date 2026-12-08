@@ -73,7 +73,7 @@ export async function startCheckout(formData: FormData): Promise<void> {
   }
 
   const locale = await getLocale();
-  const currency = currencyForLocale(locale === 'en' ? 'en' : 'id');
+  const currency = currencyForLocale('en');
   const price = activationPrice(isPremium, currency);
   const origin = await getPublicOrigin();
 
@@ -99,7 +99,7 @@ export async function startCheckout(formData: FormData): Promise<void> {
       templateId: invitation.templateId ?? null,
       price,
       tier: tierFor(isPremium),
-      description: `Aktivasi undangan /${invitation.slug}`,
+      description: `Invitation activation /${invitation.slug}`,
       customerEmail: user.email,
       successUrl: `${origin}${checkoutPath}?paid=1`,
       cancelUrl: `${origin}${checkoutPath}?cancelled=1`,

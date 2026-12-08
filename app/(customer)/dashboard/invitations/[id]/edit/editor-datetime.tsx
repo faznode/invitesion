@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import { fromDateTimeLocal, pickerZoneFor, pickerZoneLabel, toDateTimeLocal } from '@/lib/invitation/datetime-local';
 
-const UNREADABLE_NOTE = 'Waktu yang tersimpan tidak terbaca. Pilih ulang waktunya.';
+const UNREADABLE_NOTE = 'The saved time cannot be read. Choose the time again.';
 
 /**
  * Step B.15, part 3 (CW-23, CW-29): a date and a time chosen from the browser's picker and kept as the value the

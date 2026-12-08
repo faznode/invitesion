@@ -19,9 +19,9 @@ import { invitationTemplates } from '@/lib/invitation/templates';
  * straight into the editor. The invitation stays DRAFT until payment, so this
  * is deliberately free of any billing side effect.
  *
- * Kategori tema kini datang dari katalog (11 nilai, mis. 'baby-shower',
- * 'holiday-gathering'); resolveEventType memetakannya ke 6 event type inti
- * yang dipahami pipeline undangan, sekaligus tetap menerima baris seed lama.
+ * A theme's category now comes from the catalog (11 values, such as 'baby-shower',
+ * 'holiday-gathering'); resolveEventType maps it to the 6 core event types
+ * the invitation pipeline understands, and still accepts the older seed rows.
  *
  * B-037: with `FLAG_CREATION_WIZARD` on, a theme the catalog knows (rows are matched to the catalog by name, as
  * `template-sync.ts` stores them) opens the wizard instead, so the host types names and a date before the draft exists.

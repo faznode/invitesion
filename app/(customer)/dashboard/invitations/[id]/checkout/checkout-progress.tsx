@@ -20,17 +20,17 @@ type Props = {
   paymentOpen: boolean;
 };
 
-const PHASE: Record<JourneyPhase, { en: string; id: string; tone: string }> = {
-  quote: { en: 'Not paid yet', id: 'Belum dibayar', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
-  awaiting: { en: 'Awaiting payment', id: 'Menunggu pembayaran', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  over: { en: 'Attempt ended', id: 'Percobaan berakhir', tone: 'bg-rose-50 text-rose-800 ring-rose-200' },
-  settling: { en: 'Paid', id: 'Lunas', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
-  live: { en: 'Live', id: 'Tayang', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
+const PHASE: Record<JourneyPhase, { en: string; tone: string }> = {
+  quote: { en: 'Not paid yet', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  awaiting: { en: 'Awaiting payment', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  over: { en: 'Attempt ended', tone: 'bg-rose-50 text-rose-800 ring-rose-200' },
+  settling: { en: 'Paid', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
+  live: { en: 'Live', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
 };
 
 function when(date: Date | null, en: boolean): string | null {
   if (!date) return null;
-  return new Intl.DateTimeFormat(en ? 'en-GB' : 'id-ID', {
+  return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -42,25 +42,25 @@ function when(date: Date | null, en: boolean): string | null {
 function title(step: JourneyStep, en: boolean, orderStatus: OrderStatus | null): string {
   switch (step.id) {
     case 'draft':
-      return en ? 'Draft ready' : 'Draf siap';
+      return 'Draft ready';
     case 'order':
-      return step.state === 'current' ? (en ? 'Review and pay' : 'Periksa dan bayar') : en ? 'Order placed' : 'Pesanan dibuat';
+      return step.state === 'current' ? 'Review and pay' : 'Order placed';
     case 'payment':
-      if (step.state === 'current') return en ? 'Waiting for payment' : 'Menunggu pembayaran';
+      if (step.state === 'current') return 'Waiting for payment';
       if (step.state === 'failed') {
-        return orderStatus === 'EXPIRED' ? (en ? 'Payment window expired' : 'Waktu bayar habis') : en ? 'Payment failed' : 'Pembayaran gagal';
+        return orderStatus === 'EXPIRED' ? 'Payment window expired' : 'Payment failed';
       }
-      return en ? 'Payment confirmed' : 'Pembayaran terkonfirmasi';
+      return 'Payment confirmed';
     case 'receipt':
-      return step.state === 'current' ? (en ? 'Preparing receipt' : 'Menyiapkan kuitansi') : en ? 'Receipt issued' : 'Kuitansi terbit';
+      return step.state === 'current' ? 'Preparing receipt' : 'Receipt issued';
     case 'live':
-      return step.state === 'current' ? (en ? 'Going live' : 'Menuju tayang') : en ? 'Invitation live' : 'Undangan tayang';
+      return step.state === 'current' ? 'Going live' : 'Invitation live';
   }
 }
 
 function detail(step: JourneyStep, props: Props): string | null {
   const { en, rail, reference, expiresAt, templateLabel, receiptLabel } = props;
-  if (step.state === 'skipped') return en ? 'Not recorded' : 'Tidak tercatat';
+  if (step.state === 'skipped') return 'Not recorded';
   const at = when(step.at, en);
   switch (step.id) {
     case 'draft':
@@ -70,22 +70,22 @@ function detail(step: JourneyStep, props: Props): string | null {
       return at ?? reference;
     case 'payment':
       if (step.state === 'current') {
-        if (!props.paymentOpen) return en ? 'Payment isn’t open yet' : 'Pembayaran belum dibuka';
+        if (!props.paymentOpen) return 'Payment isn’t open yet';
         const due = expiresAt && expiresAt.getTime() > Date.now() ? when(expiresAt, en) : null;
         if (rail === 'qris') {
-          return due ? (en ? `Scan the QR · pay by ${due}` : `Scan QR · bayar sebelum ${due}`) : en ? 'Scan the QR to pay' : 'Scan QR untuk membayar';
+          return due ? `Scan the QR · pay by ${due}` : 'Scan the QR to pay';
         }
-        return en ? 'Finish on Stripe' : 'Selesaikan di Stripe';
+        return 'Finish on Stripe';
       }
-      if (step.state === 'failed') return en ? 'Ended without a payment' : 'Berakhir tanpa pembayaran';
+      if (step.state === 'failed') return 'Ended without a payment';
       return step.state === 'done' ? at : null;
     case 'receipt':
       if (step.state === 'done') return receiptLabel;
-      if (step.state === 'current') return en ? 'Being prepared' : 'Sedang disiapkan';
+      if (step.state === 'current') return 'Being prepared';
       return null;
     case 'live':
       if (step.state === 'done') return at;
-      return step.state === 'current' ? (en ? 'Publishing after payment' : 'Dipublikasikan setelah pembayaran') : null;
+      return step.state === 'current' ? 'Publishing after payment' : null;
   }
 }
 
@@ -93,20 +93,20 @@ function next(props: Props): string {
   const { journey, en, rail } = props;
   switch (journey.phase) {
     case 'quote':
-      return en ? 'Check the price, then continue to payment.' : 'Cek harga, lalu lanjut ke pembayaran.';
+      return 'Check the price, then continue to payment.';
     case 'awaiting':
       if (!props.paymentOpen) {
-        return en ? 'Nothing to do yet. Your order is saved and nothing was charged.' : 'Belum ada yang perlu dilakukan. Pesananmu tersimpan dan belum ada tagihan.';
+        return 'Nothing to do yet. Your order is saved and nothing was charged.';
       }
       return rail === 'qris'
-        ? en ? 'Scan the QR with any banking or e-wallet app.' : 'Scan QR pakai aplikasi bank atau e-wallet apa pun.'
-        : en ? 'Finish paying on Stripe.' : 'Selesaikan pembayaran di Stripe.';
+        ? 'Scan the QR with any banking or e-wallet app.'
+        : 'Finish paying on Stripe.';
     case 'over':
-      return en ? 'Start a new payment below.' : 'Mulai pembayaran baru di bawah.';
+      return 'Start a new payment below.';
     case 'settling':
-      return en ? 'Payment is in. Your link goes live next.' : 'Pembayaran masuk. Tautanmu tayang berikutnya.';
+      return 'Payment is in. Your link goes live next.';
     case 'live':
-      return en ? 'Your invitation is live. Share the link with your guests.' : 'Undanganmu sudah tayang. Bagikan tautannya ke tamu.';
+      return 'Your invitation is live. Share the link with your guests.';
   }
 }
 
@@ -142,12 +142,12 @@ function StepIcon({ state }: { state: JourneyStep['state'] }) {
   return <span className="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200 bg-white" />;
 }
 
-const STATE_LABEL: Record<JourneyStep['state'], { en: string; id: string }> = {
-  done: { en: 'done', id: 'selesai' },
-  current: { en: 'in progress', id: 'sedang berjalan' },
-  failed: { en: 'ended', id: 'berakhir' },
-  upcoming: { en: 'not started', id: 'belum mulai' },
-  skipped: { en: 'not recorded', id: 'tidak tercatat' },
+const STATE_LABEL: Record<JourneyStep['state'], { en: string; }> = {
+  done: { en: 'done' },
+  current: { en: 'in progress' },
+  failed: { en: 'ended' },
+  upcoming: { en: 'not started' },
+  skipped: { en: 'not recorded' },
 };
 
 /**
@@ -163,16 +163,16 @@ export function CheckoutProgress(props: Props) {
       <header className="border-b border-slate-100 px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="activation-title" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            {en ? 'Activation' : 'Aktivasi'}
+            Activation
           </h2>
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${phase.tone}`}>
-            {en ? phase.en : phase.id}
+            {phase.en}
           </span>
         </div>
         <p className="mt-1.5 truncate font-mono text-sm font-medium text-slate-900">/{slug}</p>
       </header>
 
-      <ol className="flex flex-col px-5 pt-4" aria-label={en ? 'Activation steps' : 'Langkah aktivasi'}>
+      <ol className="flex flex-col px-5 pt-4" aria-label={'Activation steps'}>
         {journey.steps.map((step, index) => {
           const last = index === journey.steps.length - 1;
           const text = detail(step, props);
@@ -198,7 +198,7 @@ export function CheckoutProgress(props: Props) {
                   }`}
                 >
                   {title(step, en, props.orderStatus)}
-                  <span className="sr-only">{`, ${en ? STATE_LABEL[step.state].en : STATE_LABEL[step.state].id}`}</span>
+                  <span className="sr-only">{`, ${STATE_LABEL[step.state].en}`}</span>
                 </p>
                 {text && <p className="truncate text-xs leading-5 text-slate-500">{text}</p>}
               </div>
@@ -208,7 +208,7 @@ export function CheckoutProgress(props: Props) {
       </ol>
 
       <footer className="border-t border-slate-100 bg-slate-50/70 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{en ? 'Next' : 'Berikutnya'}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Next</p>
         <p className="mt-1 text-sm leading-6 text-slate-800" aria-live="polite">
           {next(props)}
         </p>
@@ -217,21 +217,21 @@ export function CheckoutProgress(props: Props) {
             href={`/preview/${invitationId}`}
             className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
           >
-            {en ? 'Preview' : 'Pratinjau'}
+            Preview
           </Link>
           {journey.phase === 'live' ? (
             <Link
               href={`/i/${slug}`}
               className="inline-flex min-h-9 items-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
             >
-              {en ? 'Open live page' : 'Buka halaman tayang'}
+              Open live page
             </Link>
           ) : (
             <Link
               href={`/dashboard/invitations/${invitationId}/edit`}
               className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
             >
-              {en ? 'Edit content' : 'Edit konten'}
+              Edit content
             </Link>
           )}
         </div>

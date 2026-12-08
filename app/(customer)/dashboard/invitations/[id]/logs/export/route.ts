@@ -24,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   return new Response(body, {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
-      'content-disposition': `attachment; filename="${access.invitation.slug}-${kind === 'seating' ? 'meja-suvenir' : 'kado'}.csv"`,
+      'content-disposition': `attachment; filename="${access.invitation.slug}-${kind === 'seating' ? 'tables-souvenirs' : 'gifts'}.csv"`,
       'cache-control': 'private, no-store',
     },
   });

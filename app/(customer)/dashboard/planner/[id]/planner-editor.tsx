@@ -24,7 +24,6 @@ type Props = {
 };
 
 export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
-  const en = locale === 'en';
   const [p, setP] = useState<Planner>(initial ?? {});
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -46,8 +45,8 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
     setSaving(false);
     setNotice(
       r.ok
-        ? en ? 'Saved.' : 'Tersimpan.'
-        : en ? 'Could not save. Check the fields.' : 'Gagal menyimpan. Periksa isian.',
+        ? 'Saved.'
+        : 'Could not save. Check the fields.',
     );
   }
 
@@ -64,7 +63,7 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <ChevronLeft className="h-4 w-4" />
-            {en ? 'All events' : 'Semua acara'}
+            All events
           </Link>
         </div>
       </header>
@@ -73,21 +72,19 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
         <div className="mb-6 border-b border-slate-200 pb-4">
           <h1 className="text-2xl font-bold leading-tight text-slate-900">Event Planner</h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            {en
-              ? 'Internal prep for /' + slug + '. Not shown to guests.'
-              : 'Persiapan internal untuk /' + slug + '. Tidak tampil ke tamu.'}
+            {'Internal prep for /' + slug + '. Not shown to guests.'}
           </p>
         </div>
 
         <div className="space-y-4">
           {/* Coordinator & basics */}
           <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-            <h2 className="font-bold text-slate-900">{en ? 'Coordinator & notes' : 'Koordinator & catatan'}</h2>
+            <h2 className="font-bold text-slate-900">{'Coordinator & notes'}</h2>
             <p className="mt-1 text-sm text-slate-500">
-              {en ? 'Who runs the event and any prep notes.' : 'Siapa yang mengatur acara dan catatan persiapan.'}
+              Who runs the event and any prep notes.
             </p>
             <label className="mt-5 flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3 text-sm font-medium">
-              <span>{en ? 'Enable Event Planner' : 'Aktifkan Event Planner'}</span>
+              <span>Enable Event Planner</span>
               <input
                 type="checkbox"
                 checked={!!p.enabled}
@@ -97,25 +94,25 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
             </label>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5">
-                <span className={labelCls}>{en ? 'Event name' : 'Nama event'}</span>
+                <span className={labelCls}>Event name</span>
                 <input
                   className={field}
-                  placeholder={en ? 'e.g. Fitri & Andi Wedding' : 'mis. Pernikahan Fitri & Andi'}
+                  placeholder={'e.g. Fitri & Andi Wedding'}
                   value={p.eventName ?? ''}
                   onChange={(e) => setP((c) => ({ ...c, eventName: e.target.value }))}
                 />
               </label>
               <label className="block space-y-1.5">
-                <span className={labelCls}>{en ? 'Coordinator name' : 'Nama koordinator'}</span>
+                <span className={labelCls}>Coordinator name</span>
                 <input
                   className={field}
-                  placeholder={en ? 'e.g. Dina (WO)' : 'mis. Dina (WO)'}
+                  placeholder={'e.g. Dina (WO)'}
                   value={p.coordinatorName ?? ''}
                   onChange={(e) => setP((c) => ({ ...c, coordinatorName: e.target.value }))}
                 />
               </label>
               <label className="block space-y-1.5">
-                <span className={labelCls}>{en ? 'Coordinator phone' : 'Nomor koordinator'}</span>
+                <span className={labelCls}>Coordinator phone</span>
                 <input
                   className={field}
                   placeholder="mis. 0812xxxxxxx"
@@ -125,10 +122,10 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
               </label>
             </div>
             <label className="mt-4 block space-y-1.5">
-              <span className={labelCls}>{en ? 'Notes' : 'Catatan event'}</span>
+              <span className={labelCls}>Notes</span>
               <textarea
                 className="min-h-24 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
-                placeholder={en ? 'Rundown, vendor contacts, reminders…' : 'Rundown, kontak vendor, pengingat…'}
+                placeholder={'Rundown, vendor contacts, reminders…'}
                 value={p.notes ?? ''}
                 onChange={(e) => setP((c) => ({ ...c, notes: e.target.value }))}
               />
@@ -139,9 +136,9 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
           <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-slate-900">{en ? 'Preparation checklist' : 'Checklist persiapan'}</h2>
+                <h2 className="font-bold text-slate-900">Preparation checklist</h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  {en ? 'Track prep tasks toward the event.' : 'Lacak tugas persiapan menuju hari-H.'}
+                  Track prep tasks toward the event.
                 </p>
               </div>
               {items.length > 0 && (
@@ -161,14 +158,14 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
                   />
                   <input
                     value={x.title}
-                    placeholder={en ? 'Task title…' : 'Judul tugas…'}
+                    placeholder={'Task title…'}
                     onChange={(e) => setItems(items.map((q, j) => (j === i ? { ...q, title: e.target.value } : q)))}
                     className={`min-w-0 flex-1 bg-transparent text-sm outline-none ${x.done ? 'text-slate-400 line-through' : 'text-slate-800'}`}
                   />
                   <button
                     type="button"
                     onClick={() => setItems(items.filter((_, j) => j !== i))}
-                    aria-label={en ? 'Remove task' : 'Hapus tugas'}
+                    aria-label={'Remove task'}
                     className="shrink-0 rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -177,7 +174,7 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
               ))}
               {!items.length && (
                 <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-sm text-slate-400">
-                  {en ? 'No tasks yet.' : 'Belum ada tugas.'}
+                  No tasks yet.
                 </p>
               )}
             </div>
@@ -187,7 +184,7 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm font-bold text-brand-700 transition hover:border-brand-400 hover:bg-brand-100"
             >
               <Plus className="h-4 w-4" />
-              {en ? 'Add task' : 'Tambah tugas'}
+              Add task
             </button>
           </section>
 
@@ -200,7 +197,7 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
               </span>
             ) : (
               <span className="text-sm text-slate-500">
-                {en ? 'Save your changes when you’re done.' : 'Simpan perubahan setelah selesai.'}
+                {'Save your changes when you’re done.'}
               </span>
             )}
             <button
@@ -209,7 +206,7 @@ export function PlannerEditor({ invitationId, slug, locale, initial }: Props) {
               className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              {saving ? (en ? 'Saving…' : 'Menyimpan…') : en ? 'Save' : 'Simpan'}
+              {saving ? 'Saving…' : 'Save'}
             </button>
           </div>
         </div>

@@ -21,12 +21,12 @@ function usableThumbnail(value: string | null): string | null {
 /** "What you're paying for": the template, its tier, what activation includes and how the customer pays. */
 export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote, rail, couponsEnabled }: Props) {
   const image = usableThumbnail(thumbnail);
-  const name = templateName ?? (en ? 'Your invitation' : 'Undanganmu');
+  const name = templateName ?? 'Your invitation';
 
   return (
     <section aria-labelledby="summary-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 id="summary-title" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-        {en ? 'What you’re paying for' : 'Yang kamu bayar'}
+        {'What you’re paying for'}
       </h2>
 
       <div className="mt-3 flex items-start gap-4">
@@ -49,12 +49,12 @@ export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote
               premium ? 'bg-brand-50 text-brand-700 ring-brand-100' : 'bg-slate-50 text-slate-700 ring-slate-200'
             }`}
           >
-            {premium ? 'Premium' : en ? 'Standard' : 'Standar'}
+            {premium ? 'Premium' : 'Standard'}
           </span>
         </div>
         {quote && (
           <div className="shrink-0 text-right">
-            <p className="text-xs text-slate-500">{en ? 'Price' : 'Harga'}</p>
+            <p className="text-xs text-slate-500">Price</p>
             <p className="text-lg font-bold tabular-nums text-slate-900">{quote}</p>
           </div>
         )}
@@ -63,11 +63,11 @@ export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote
       <ul className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
         <li className="flex items-center gap-2.5">
           <CalendarCheck className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-          {en ? 'Live for 12 months once payment is confirmed' : 'Tayang 12 bulan setelah pembayaran terkonfirmasi'}
+          Live for 12 months once payment is confirmed
         </li>
         <li className="flex items-center gap-2.5">
           <Receipt className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-          {en ? 'One-time payment' : 'Bayar sekali'}
+          One-time payment
         </li>
         <li className="flex items-center gap-2.5">
           {rail === 'qris' ? (
@@ -76,14 +76,14 @@ export function OrderSummary({ en, slug, templateName, thumbnail, premium, quote
             <CreditCard className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           )}
           {rail === 'qris'
-            ? en ? 'Pay with QRIS from any banking or e-wallet app' : 'Bayar pakai QRIS dari aplikasi bank atau e-wallet'
-            : en ? 'Pay by card on Stripe' : 'Bayar pakai kartu di Stripe'}
+            ? 'Pay with QRIS from any banking or e-wallet app'
+            : 'Pay by card on Stripe'}
         </li>
       </ul>
 
       {quote && couponsEnabled && (
         <p className="mt-3 text-xs leading-5 text-slate-500">
-          {en ? 'Have a coupon? Add it below; the discount shows before you pay.' : 'Punya kupon? Masukkan di bawah; diskonnya tampil sebelum kamu bayar.'}
+          Have a coupon? Add it below; the discount shows before you pay.
         </p>
       )}
     </section>

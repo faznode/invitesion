@@ -13,7 +13,7 @@ const optional = (max: number) => z.string().trim().max(max).optional().or(z.lit
 
 const schema = z.object({
   name: z.string().trim().min(2, 'nama minimal 2 karakter').max(100),
-  email: z.string().trim().email('email tidak valid'),
+  email: z.string().trim().email('invalid email'),
   phone: optional(30),
   whatsapp: optional(30),
   instagram: optional(100),

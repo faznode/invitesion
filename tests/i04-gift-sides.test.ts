@@ -79,7 +79,7 @@ test('the writer: a side only on a wedding, part of the replay comparison, kept 
   const actions = source(`${LOGS}/actions.ts`);
   assert.match(actions, /const side = parseFamilySide\(formData\.get\('side'\)\);/, 'recording: no field is unattributed');
   assert.match(actions, /const side = rawSide === null \? \{ ok: true as const, value: undefined \} : parseFamilySide\(rawSide\);/, 'correcting: no field keeps the side');
-  assert.match(source(`${LOGS}/page.tsx`), /'gift-side': 'Pihak keluarga hanya bisa dipilih pada undangan pernikahan\.'/);
+  assert.match(source(`${LOGS}/page.tsx`), /'gift-side': 'A family side can be chosen on a wedding invitation only\.'/);
   assert.match(source(`${LOGS}/export/route.ts`), /giftsCsv\(logs\.gifts, sideLabels\(access\.invitation\.config\)\)/);
 });
 

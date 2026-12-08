@@ -16,7 +16,7 @@ import { CheckinScanner, type RosterEntry } from './checkin-scanner';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Meja check-in', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Check-in desk', robots: { index: false, follow: false } };
 
 /**
  * B-024 (D-056): the host's scanner. The page hands the scanner each guest's display name under a one-way key of the
@@ -33,8 +33,8 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
   if (!access) notFound();
   const invitation = access.invitation;
   const back = can(access.role, 'guests')
-    ? { href: `/dashboard/invitations/${id}/guests`, label: 'Tamu, RSVP & Check-in' }
-    : { href: '/dashboard', label: 'Dasbor' };
+    ? { href: `/dashboard/invitations/${id}/guests`, label: 'Guests, RSVP & Check-in' }
+    : { href: '/dashboard', label: 'Dashboard' };
 
   const enabled = passCheckInEnabled(invitation.config);
   // AR-46 (B.15): the switch is on this page, where its absence is reported; the link this replaced led to the Manage
@@ -64,27 +64,27 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
             {back.label}
           </Link>
           <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="text-2xl font-bold text-slate-950">Meja check-in</h1>
-          <p className="text-sm leading-6 text-slate-500">Pindai QR pass tamu, atau cari namanya bila QR tidak terbaca.</p>
+          <h1 className="text-2xl font-bold text-slate-950">Check-in desk</h1>
+          <p className="text-sm leading-6 text-slate-500">Scan the QR pass of a guest, or search by name when the QR cannot be read.</p>
         </header>
         {!enabled ? (
           <div className="flex flex-col gap-3 rounded-xl border bg-white p-5">
-            <h2 className="font-bold text-slate-900">QR pass belum diaktifkan</h2>
+            <h2 className="font-bold text-slate-900">The QR pass is not turned on yet</h2>
             {access.role === 'owner' ? (
               <>
                 <p className="text-sm leading-6 text-slate-600">
-                  Aktifkan check-in untuk undangan ini agar setiap tamu mendapat QR pass di tautan pribadinya.
+                  Turn on check-in for this invitation so that every guest gets a QR pass on their personal link.
                 </p>
                 {optIn ? (
                   <ModuleConfigPanel invitationId={id} module="check-in" initial={optIn.config} version={optIn.version} guestPassOn reloadAfterSave />
                 ) : (
                   <a href={`/dashboard/invitations/${id}/manage?module=check-in`} className="inline-flex min-h-11 w-fit items-center rounded-lg bg-brand-600 px-4 text-sm font-bold text-white">
-                    Buka pengaturan check-in
+                    Open the check-in settings
                   </a>
                 )}
               </>
             ) : (
-              <p className="text-sm leading-6 text-slate-600">Minta pemilik undangan mengaktifkan check-in di pengaturan undangan.</p>
+              <p className="text-sm leading-6 text-slate-600">Ask the owner of the invitation to turn on check-in in the invitation settings.</p>
             )}
           </div>
         ) : (

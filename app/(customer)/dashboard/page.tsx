@@ -18,7 +18,7 @@ const toneOf = (status: string) => statusTone[status as keyof typeof statusTone]
 
 type Step = { href: string; icon: typeof Users; title: string; body: string; done: boolean };
 
-export default async function CustomerDashboardPage({ searchParams }: { searchParams: Promise<{ bergabung?: string; keluar?: string }> }) {
+export default async function CustomerDashboardPage({ searchParams }: { searchParams: Promise<{ joined?: string; left?: string }> }) {
   const user = await getUser();
   if (!user) redirect('/sign-in');
   if (user.role === 'ADMIN') redirect(getPrivateAdminPath() ?? '/sign-in');
@@ -34,12 +34,12 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
   const [shared, q] = await Promise.all([sharedInvitations(user.id), searchParams]);
   const team = (
     <>
-      {q.keluar && (
+      {q.left && (
         <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
           {en ? 'You left the team.' : 'Anda sudah keluar dari tim.'}
         </p>
       )}
-      <SharedInvitations items={shared} joined={Number(q.bergabung) || null} en={en} />
+      <SharedInvitations items={shared} joined={Number(q.joined) || null} en={en} />
     </>
   );
   const current = items[0];

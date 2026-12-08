@@ -400,7 +400,7 @@ async function main() {
       const cleared = cookieSets.at(-1);
       const [usherRow] = await sql`select user_id, accepted_at from invitation_members where token_hash = ${joinTokenHash(token)}`;
       check('after sign-in the usher accepts from the cookie (a POST): the grant is theirs, the cookie is cleared, the dashboard welcomes them',
-        accepted.kind === 'redirect' && accepted.url === `/dashboard?bergabung=${A}` && usherRow?.user_id === usher.id && usherRow.accepted_at !== null
+        accepted.kind === 'redirect' && accepted.url === `/dashboard?joined=${A}` && usherRow?.user_id === usher.id && usherRow.accepted_at !== null
           && cleared?.name === 'inv_join' && cleared.options.maxAge === 0 && !jar.has('inv_join'),
         JSON.stringify({ accepted: describe(accepted), cleared }));
 
@@ -414,7 +414,7 @@ async function main() {
       const second = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Link kedua' });
       const memberTry = second.kind === 'created' ? await act(usher, 'next', () => joinActions.acceptJoin(form({ token: second.token }))) : null;
       check('a second tap by the same account lands as joined; another account is told the link is invalid; the owner and an admin cannot join; a member cannot take a second role',
-        again.kind === 'redirect' && again.url === `/dashboard?bergabung=${A}` && stranger.kind === 'redirect' && stranger.url === '/gabung/terima?status=invalid'
+        again.kind === 'redirect' && again.url === `/dashboard?joined=${A}` && stranger.kind === 'redirect' && stranger.url === '/gabung/terima?status=invalid'
           && ownerTry?.kind === 'redirect' && ownerTry.url === '/gabung/terima?status=owner' && adminTry?.kind === 'redirect' && adminTry.url === '/gabung/terima?status=admin'
           && adminCleared && memberTry?.kind === 'redirect' && memberTry.url === '/gabung/terima?status=member' && (await liveGrants(A)) === 1,
         JSON.stringify({ again: describe(again), stranger: describe(stranger), owner: ownerTry && describe(ownerTry), admin: adminTry && describe(adminTry), member: memberTry && describe(memberTry) }));
@@ -757,7 +757,7 @@ async function main() {
       const afterLeave = await page(usher, () => CheckinPage(params(A)));
       const shared = await members.sharedInvitations(usher.id);
       check('an usher leaves: their grant ends, a second leave changes nothing, the desk is 404 and the dashboard no longer lists it',
-        left.kind === 'redirect' && left.url === '/dashboard?keluar=1' && leftAgain.kind === 'redirect' && leftAgain.url === '/dashboard' && afterLeave.kind === 'notfound'
+        left.kind === 'redirect' && left.url === '/dashboard?left=1' && leftAgain.kind === 'redirect' && leftAgain.url === '/dashboard' && afterLeave.kind === 'notfound'
           && !shared.some((s) => s.invitationId === A) && (await members.invitationAccess(cohost.id, A))?.role === 'cohost',
         JSON.stringify({ left: describe(left), leftAgain: describe(leftAgain), afterLeave: describe(afterLeave), shared }));
     }

@@ -6,7 +6,7 @@ import { AutosaveController, saveResultOf, type AutosaveSnapshot, type SaveReque
 
 /**
  * B-035: the editor's side of the save loop (`lib/invitation/autosave.ts`): the request, the status line, the conflict
- * banner and the side-by-side preview. `auto` is `FLAG_EDITOR_AUTOSAVE`; off keeps the manual "Simpan" button as the only
+ * banner and the side-by-side preview. `auto` is `FLAG_EDITOR_AUTOSAVE`; off keeps the manual "Save" button as the only
  * trigger. Both modes send the version the editor loaded or last saved.
  */
 
@@ -99,9 +99,7 @@ export function useEditorSave<C extends object>({
     flush: () => controller.flush(),
     overwrite: () => controller.overwrite(),
     reload: () => {
-      const message = en
-        ? 'Your unsaved changes in this tab will be discarded. Load the latest version?'
-        : 'Perubahan yang belum tersimpan di tab ini akan dibuang. Muat versi terbaru?';
+      const message = 'Your unsaved changes in this tab will be discarded. Load the latest version?';
       if (controller.snapshot().dirty && !window.confirm(message)) return;
       leaving.current = true;
       window.location.reload();
@@ -110,43 +108,41 @@ export function useEditorSave<C extends object>({
 }
 
 function clock(at: number, en: boolean) {
-  return new Intl.DateTimeFormat(en ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit' }).format(at);
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(at);
 }
 
 function statusText(snapshot: AutosaveSnapshot, en: boolean): string {
   const { status, problem, auto, savedAt } = snapshot;
-  if (status === 'saving') return en ? 'Saving…' : 'Menyimpan…';
-  if (status === 'conflict') return en ? 'A newer version exists' : 'Ada versi yang lebih baru';
+  if (status === 'saving') return 'Saving…';
+  if (status === 'conflict') return 'A newer version exists';
   if (status === 'dirty') {
-    if (auto) return en ? 'Saving shortly…' : 'Sebentar lagi disimpan…';
-    return en ? 'You have unsaved changes.' : 'Ada perubahan yang belum disimpan.';
+    if (auto) return 'Saving shortly…';
+    return 'You have unsaved changes.';
   }
   if (status === 'failed' && problem) {
     switch (problem.reason) {
       case 'invalid':
-        return en ? 'Not saved yet: a field is not valid.' : 'Belum tersimpan: ada isian yang belum valid.';
+        return 'Not saved yet: a field is not valid.';
       case 'media':
-        return en ? 'Not saved yet: that image cannot be used here.' : 'Belum tersimpan: gambar itu tidak bisa dipakai di bagian ini.';
+        return 'Not saved yet: that image cannot be used here.';
       case 'theme':
-        return en
-          ? 'Not saved yet: that theme, palette or layout choice is not available for this invitation.'
-          : 'Belum tersimpan: tema, palet, atau pilihan tata letak itu tidak tersedia untuk undangan ini.';
+        return 'Not saved yet: that theme, palette or layout choice is not available for this invitation.';
       case 'signin':
-        return en ? 'Your session ended. Sign in again, then save.' : 'Sesi berakhir. Masuk lagi, lalu simpan.';
+        return 'Your session ended. Sign in again, then save.';
       case 'notfound':
-        return en ? 'This invitation was not found.' : 'Undangan ini tidak ditemukan.';
+        return 'This invitation was not found.';
       case 'unconfirmed':
-        return en ? 'The save was not confirmed. Your changes are kept here.' : 'Penyimpanan belum terkonfirmasi. Perubahanmu tetap di sini.';
+        return 'The save was not confirmed. Your changes are kept here.';
       case 'network':
       case 'server':
-        if (auto) return en ? 'Could not save. Your changes are kept; retrying…' : 'Gagal menyimpan. Perubahanmu tetap di sini, mencoba lagi…';
-        return en ? 'Could not save. Your changes are kept; try again.' : 'Gagal menyimpan. Perubahanmu tetap di sini, coba lagi.';
+        if (auto) return 'Could not save. Your changes are kept; retrying…';
+        return 'Could not save. Your changes are kept; try again.';
     }
   }
-  if (savedAt !== null) return en ? `Saved at ${clock(savedAt, en)}` : `Tersimpan pukul ${clock(savedAt, en)}`;
+  if (savedAt !== null) return `Saved at ${clock(savedAt, en)}`;
   return auto
-    ? en ? 'Changes save automatically.' : 'Perubahan tersimpan otomatis.'
-    : en ? 'Save your changes when you\u2019re done.' : 'Simpan perubahan setelah selesai.';
+    ? 'Changes save automatically.'
+    : 'Save your changes when you\u2019re done.';
 }
 
 /**
@@ -180,7 +176,7 @@ export function SaveStatus({ save, en, compact = false, live = true }: { save: E
           className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-semibold text-brand-700 underline underline-offset-2 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-          {en ? 'Try again' : 'Coba lagi'}
+          Try again
         </button>
       )}
     </span>
@@ -196,12 +192,10 @@ export function ConflictBanner({ save, en }: { save: EditorSave; en: boolean }) 
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <div className="min-w-0 space-y-1 leading-6">
           <p className="font-semibold">
-            {en ? 'This invitation was just changed in another tab or device.' : 'Undangan ini baru saja diubah di tab atau perangkat lain.'}
+            This invitation was just changed in another tab or device.
           </p>
           <p>
-            {en
-              ? 'Your changes in this tab are not saved yet, and nothing was overwritten. Choose which version to keep.'
-              : 'Perubahanmu di tab ini belum disimpan, dan tidak ada yang tertimpa. Pilih versi yang dipakai.'}
+            Your changes in this tab are not saved yet, and nothing was overwritten. Choose which version to keep.
           </p>
         </div>
       </div>
@@ -211,14 +205,14 @@ export function ConflictBanner({ save, en }: { save: EditorSave; en: boolean }) 
           onClick={save.reload}
           className="inline-flex min-h-10 items-center rounded-lg border border-amber-300 bg-white px-3.5 text-sm font-semibold text-amber-950 shadow-sm transition hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
         >
-          {en ? 'Load the latest version' : 'Muat versi terbaru'}
+          Load the latest version
         </button>
         <button
           type="button"
           onClick={save.overwrite}
           className="inline-flex min-h-10 items-center rounded-lg bg-amber-900 px-3.5 text-sm font-semibold text-amber-50 shadow-sm transition hover:bg-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
         >
-          {en ? 'Keep this tab\u2019s version' : 'Simpan versi di tab ini'}
+          {'Keep this tab\u2019s version'}
         </button>
       </div>
     </div>
@@ -249,10 +243,10 @@ export function PreviewPane({ href, version, showCover, en }: { href: string; ve
   }
 
   return (
-    <aside aria-label={en ? 'Preview' : 'Pratinjau'} className="sticky top-16 hidden h-[calc(100vh-5rem)] w-[400px] shrink-0 flex-col gap-2 lg:flex">
+    <aside aria-label={'Preview'} className="sticky top-16 hidden h-[calc(100vh-5rem)] w-[400px] shrink-0 flex-col gap-2 lg:flex">
       <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-sm font-bold text-slate-900">{en ? 'Preview' : 'Pratinjau'}</h2>
-        <span className="text-xs text-slate-500">{en ? 'Shows the last saved version' : 'Menampilkan versi tersimpan terakhir'}</span>
+        <h2 className="text-sm font-bold text-slate-900">Preview</h2>
+        <span className="text-xs text-slate-500">Shows the last saved version</span>
       </div>
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {[shown, ...(loading !== null ? [loading] : [])].map((v) => (
@@ -263,7 +257,7 @@ export function PreviewPane({ href, version, showCover, en }: { href: string; ve
               else frames.current.delete(v);
             }}
             src={srcOf(v)}
-            title={en ? 'Invitation preview' : 'Pratinjau undangan'}
+            title={'Invitation preview'}
             onLoad={() => loaded(v)}
             className={`absolute inset-0 h-full w-full ${v === shown ? '' : 'invisible'}`}
             aria-hidden={v === shown ? undefined : true}

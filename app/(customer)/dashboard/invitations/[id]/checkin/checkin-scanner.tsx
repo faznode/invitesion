@@ -20,14 +20,14 @@ const RETRY_MS = 10_000;
 const REPEAT_MS = 3000;
 
 const TITLES: Record<Outcome, string> = {
-  'checked-in': 'Selamat datang',
-  already: 'Sudah check-in',
-  queued: 'Tersimpan, menunggu sinyal',
-  expired: 'Pass sudah tidak berlaku',
-  invalid: 'Pass tidak dikenali',
-  unknown: 'Pass bukan untuk acara ini',
-  'not-a-pass': 'Bukan QR pass undangan',
-  refused: 'Check-in ditolak',
+  'checked-in': 'Welcome',
+  already: 'Already checked in',
+  queued: 'Saved, waiting for a signal',
+  expired: 'The pass is no longer valid',
+  invalid: 'The pass is not recognised',
+  unknown: 'The pass is not for this event',
+  'not-a-pass': 'Not an invitation QR pass',
+  refused: 'Check-in refused',
 };
 
 // White text needs 4.5:1 for the small lines on these screens: emerald-700 and rose-700 give it, the 600s do not.
@@ -43,11 +43,11 @@ const SCREENS: Record<Outcome, string> = {
 };
 
 const MANUAL_REFUSALS: Record<Exclude<ManualCheckInResult, { ok: true }>['reason'], string> = {
-  signin: 'Sesi berakhir. Masuk lagi untuk check-in.',
-  off: 'QR pass sedang dinonaktifkan.',
-  notfound: 'Tamu tidak ditemukan di undangan ini.',
-  'manual-off': 'Check-in manual dinonaktifkan untuk undangan ini.',
-  unconfirmed: 'Check-in belum bisa dipastikan. Periksa lagi sebelum mengulang.',
+  signin: 'Your session ended. Sign in again to check guests in.',
+  off: 'The QR pass is turned off.',
+  notfound: 'The guest was not found on this invitation.',
+  'manual-off': 'Manual check-in is turned off for this invitation.',
+  unconfirmed: 'The check-in could not be confirmed. Check again before repeating it.',
 };
 
 const clock = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -142,7 +142,7 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
           continue;
         }
         if (response.status === 401) {
-          setNotice('Sesi berakhir. Masuk lagi untuk menyinkronkan check-in yang tersimpan.');
+          setNotice('Your session ended. Sign in again to sync the saved check-ins.');
           break;
         }
         if (response.status === 429 || response.status >= 500) break;
@@ -150,10 +150,10 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
         // G-044 (D-057): a 404 is also a member whose access ended while the desk was open; it must not say which.
         setNotice(
           response.status === 409
-            ? 'QR pass sedang dinonaktifkan untuk undangan ini.'
+            ? 'The QR pass is turned off for this invitation.'
             : response.status === 404
-              ? 'Check-in tidak terkirim: akses Anda ke undangan ini sudah berakhir, atau QR pass sedang dinonaktifkan.'
-              : 'Sebagian pindaian ditolak.',
+              ? 'The check-ins were not sent: your access to this invitation has ended, or the QR pass is turned off.'
+              : 'Some scans were refused.',
         );
         batch.scans.forEach((scan) => updateLine(scan.id, { outcome: 'refused' }));
         setQueue(settle(queueRef.current, batch.key));
@@ -305,7 +305,7 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
         setQuery('');
       } else setNotice(MANUAL_REFUSALS[result.reason]);
     } catch {
-      setNotice('Tidak tersambung. Check-in manual membutuhkan sinyal.');
+      setNotice('Not connected. Manual check-in needs a signal.');
     } finally {
       setManualPending(null);
     }
@@ -322,18 +322,18 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4">
         <p className="text-sm text-slate-600">
-          <span className="text-2xl font-bold text-slate-950">{checkedIn}</span> / {roster.length} tamu sudah check-in
+          <span className="text-2xl font-bold text-slate-950">{checkedIn}</span> / {roster.length} guests checked in
         </p>
         <p className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${online ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
           {online ? <Wifi className="h-4 w-4" aria-hidden="true" /> : <WifiOff className="h-4 w-4" aria-hidden="true" />}
-          {online ? 'Tersambung' : 'Tanpa sinyal'}
-          {queue.scans.length > 0 && ` · ${queue.scans.length} menunggu sinkron`}
+          {online ? 'Connected' : 'No signal'}
+          {queue.scans.length > 0 && ` · ${queue.scans.length} waiting to sync`}
         </p>
       </div>
 
       {!passesShown && (
         <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
-          Rahasia QR pass (GUEST_PASS_SECRET) belum diatur, jadi tamu belum bisa membuka QR pass mereka.
+          The QR pass secret (GUEST_PASS_SECRET) is not set, so guests cannot open their QR pass yet.
         </p>
       )}
       {notice && (
@@ -345,23 +345,23 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
       <section aria-labelledby="camera-title" className="flex flex-col gap-3 rounded-xl border bg-white p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="camera-title" className="font-bold text-slate-900">
-            Kamera
+            Camera
           </h2>
           {camera === 'on' ? (
             <button type="button" onClick={() => stopCamera.current()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-bold text-slate-700">
               <CameraOff className="h-4 w-4" aria-hidden="true" />
-              Hentikan
+              Stop
             </button>
           ) : (
             <button type="button" onClick={() => void startCamera()} disabled={camera === 'starting'} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-bold text-white disabled:opacity-60">
               <Camera className="h-4 w-4" aria-hidden="true" />
-              {camera === 'starting' ? 'Membuka kamera…' : 'Mulai pindai'}
+              {camera === 'starting' ? 'Opening the camera…' : 'Start scanning'}
             </button>
           )}
         </div>
-        <video ref={videoRef} muted playsInline aria-label="Pratinjau kamera pemindai" className={`aspect-square w-full rounded-lg bg-slate-900 object-cover sm:aspect-video ${camera === 'on' ? '' : 'hidden'}`} />
+        <video ref={videoRef} muted playsInline aria-label="Preview of the scanner camera" className={`aspect-square w-full rounded-lg bg-slate-900 object-cover sm:aspect-video ${camera === 'on' ? '' : 'hidden'}`} />
         {camera === 'unavailable' && (
-          <p className="text-sm leading-6 text-slate-600">Kamera tidak tersedia atau izinnya ditolak. Gunakan pemindai genggam, tempel kode, atau cari nama tamu.</p>
+          <p className="text-sm leading-6 text-slate-600">The camera is not available or its permission was refused. Use a handheld scanner, paste the code, or search by guest name.</p>
         )}
       </section>
 
@@ -375,10 +375,10 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
         }}
       >
         <label htmlFor="pass-code" className="font-bold text-slate-900">
-          Kode pass
+          Pass code
         </label>
         <p id="pass-code-hint" className="text-sm leading-6 text-slate-500">
-          Untuk pemindai genggam: arahkan ke QR dan kode masuk otomatis.
+          For a handheld scanner: point it at the QR and the code is entered automatically.
         </p>
         <div className="flex gap-2">
           <input
@@ -394,7 +394,7 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
             className="h-11 min-w-0 flex-1 rounded-lg border px-3 font-mono text-sm outline-none focus:border-brand-600"
           />
           <button type="submit" className="min-h-11 rounded-lg border px-4 text-sm font-bold text-slate-700">
-            Proses
+            Process
           </button>
         </div>
       </form>
@@ -402,12 +402,12 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
       {manual && (
         <section aria-labelledby="manual-title" className="flex flex-col gap-3 rounded-xl border bg-white p-4">
           <h2 id="manual-title" className="font-bold text-slate-900">
-            Cari nama tamu
+            Search by guest name
           </h2>
           <label className="relative block">
-            <span className="sr-only">Nama tamu</span>
+            <span className="sr-only">Guest name</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ketik minimal 2 huruf" className="h-11 w-full rounded-lg border pl-9 pr-3 text-sm outline-none focus:border-brand-600" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type at least 2 letters" className="h-11 w-full rounded-lg border pl-9 pr-3 text-sm outline-none focus:border-brand-600" />
           </label>
           {matches.length > 0 && (
             <ul className="divide-y rounded-lg border">
@@ -423,21 +423,21 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
                     </span>
                   ) : (
                     <button type="button" disabled={!online || manualPending !== null} onClick={() => void checkInManually(entry)} className="min-h-11 shrink-0 rounded-lg border px-3 text-xs font-bold text-slate-700 disabled:opacity-50">
-                      {manualPending === entry.id ? 'Menyimpan…' : 'Check-in'}
+                      {manualPending === entry.id ? 'Saving…' : 'Check in'}
                     </button>
                   )}
                 </li>
               ))}
             </ul>
           )}
-          {!online && <p className="text-xs text-slate-500">Check-in manual membutuhkan sinyal; pindaian QR tetap tersimpan.</p>}
+          {!online && <p className="text-xs text-slate-500">Manual check-in needs a signal; QR scans are still saved.</p>}
         </section>
       )}
 
       {log.length > 0 && (
         <section aria-labelledby="log-title" className="flex flex-col gap-2 rounded-xl border bg-white p-4">
           <h2 id="log-title" className="font-bold text-slate-900">
-            Pindaian terakhir
+            Latest scans
           </h2>
           <ul className="divide-y">
             {log.map((line) => (
@@ -467,8 +467,8 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
               {greeting.name}
             </p>
           )}
-          {greeting.outcome === 'already' && greeting.at && <p className="text-base">sejak pukul {timeOf(greeting.at)}</p>}
-          <p className="text-sm">Ketuk untuk lanjut</p>
+          {greeting.outcome === 'already' && greeting.at && <p className="text-base">since {timeOf(greeting.at)}</p>}
+          <p className="text-sm">Tap to continue</p>
         </div>
       )}
     </div>

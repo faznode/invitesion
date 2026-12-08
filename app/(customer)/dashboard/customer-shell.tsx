@@ -25,18 +25,17 @@ type CustomerShellProps = {
 export function CustomerShell({ children, locale, user, receiptsEnabled = false, workspacesEnabled = false, fixture = false }: CustomerShellProps) {
   const path = usePathname();
   const router = useRouter();
-  const en = locale === 'en';
   const [open, setOpen] = useState(false);
 
   const items: ReadonlyArray<readonly [string, LucideIcon, string]> = [
-    ['/dashboard', LayoutDashboard, en ? 'Overview' : 'Ringkasan'],
-    ['/dashboard/invitations', FileText, en ? 'My invitations' : 'Undangan saya'],
-    ['/dashboard/guests', Users, en ? 'Guests & RSVP' : 'Tamu & RSVP'],
-    ['/dashboard/templates', Palette, en ? 'Choose a theme' : 'Pilih tema'],
-    ...(receiptsEnabled ? [['/dashboard/receipts', ReceiptText, en ? 'Receipts' : 'Kuitansi'] as const] : []),
-    ...(workspacesEnabled ? [['/dashboard/workspace', Briefcase, en ? 'Workspace' : 'Ruang kerja'] as const] : []),
+    ['/dashboard', LayoutDashboard, 'Overview'],
+    ['/dashboard/invitations', FileText, 'My invitations'],
+    ['/dashboard/guests', Users, 'Guests & RSVP'],
+    ['/dashboard/templates', Palette, 'Choose a theme'],
+    ...(receiptsEnabled ? [['/dashboard/receipts', ReceiptText, 'Receipts'] as const] : []),
+    ...(workspacesEnabled ? [['/dashboard/workspace', Briefcase, 'Workspace'] as const] : []),
   ];
-  const displayName = user?.name?.trim() || user?.email || (en ? 'Your account' : 'Akun kamu');
+  const displayName = user?.name?.trim() || user?.email || 'Your account';
   const initials = displayName.slice(0, 1).toUpperCase();
   const profileActive = path === '/dashboard/profile';
 
@@ -53,7 +52,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
   );
 
   const nav = (
-    <nav aria-label={en ? 'Main navigation' : 'Navigasi utama'} className="flex flex-col gap-1">
+    <nav aria-label={'Main navigation'} className="flex flex-col gap-1">
       {items.map(([href, Icon, label]) => {
         // An invitation's editor, guests or check-in keep "My invitations" lit; Overview lights only on itself.
         const active = href === '/dashboard' ? path === href : path === href || path.startsWith(`${href}/`);
@@ -82,7 +81,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
         {avatar}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{displayName}</span>
-          <span className="flex items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400"><Mail className="h-3 w-3 shrink-0" aria-hidden />{en ? 'Profile & account' : 'Profil & akun'}</span>
+          <span className="flex items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400"><Mail className="h-3 w-3 shrink-0" aria-hidden />{'Profile & account'}</span>
         </span>
         <UserRound className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
       </Link>
@@ -93,7 +92,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
         className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
       >
         <LogOut className="h-4 w-4" aria-hidden />
-        {en ? 'Sign out' : 'Keluar'}
+        Sign out
       </SignOutButton>
     </div>
   );
@@ -112,14 +111,14 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
           ref={drawer.triggerRef}
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={en ? 'Open menu' : 'Buka menu'}
+          aria-label={'Open menu'}
           aria-expanded={open}
           className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
         >
           <Menu className="h-5 w-5" aria-hidden />
         </button>
         <span aria-hidden className="flex-1" />
-        <Link href="/dashboard/profile" aria-label={en ? 'Profile & account' : 'Profil & akun'} className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+        <Link href="/dashboard/profile" aria-label={'Profile & account'} className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
           {avatar}
         </Link>
       </header>
@@ -141,7 +140,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={en ? 'Menu' : 'Menu'}
+          aria-label={'Menu'}
           className={`absolute inset-y-0 left-0 flex w-[17rem] max-w-[82%] flex-col border-r border-slate-200 bg-white px-4 py-4 shadow-xl transition-transform duration-200 ease-out dark:border-slate-800 dark:bg-slate-950 ${open ? 'translate-x-0' : '-translate-x-full'}`}
         >
           <div className="mb-6 flex items-center justify-between">
@@ -150,7 +149,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
               ref={drawer.initialFocusRef}
               type="button"
               onClick={drawer.close}
-              aria-label={en ? 'Close menu' : 'Tutup menu'}
+              aria-label={'Close menu'}
               className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               <X className="h-5 w-5" aria-hidden />

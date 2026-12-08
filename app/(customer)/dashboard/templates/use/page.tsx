@@ -13,16 +13,16 @@ import { getTemplateBySlug } from '@/lib/invitation/templates';
 export const dynamic = 'force-dynamic';
 
 /**
- * Pintu masuk dari katalog publik: /dashboard/templates/use?slug=<tema>.
+ * The way in from the public catalog: /dashboard/templates/use?slug=<theme>.
  *
- * B-037: dengan `FLAG_CREATION_WIZARD` menyala, katalog menautkan wizard (`/buat/<tema>`) langsung, dan tautan lama ke
- * sini (bookmark, tab yang masih terbuka) diteruskan ke wizard yang sama: nama, tanggal, dan tema dulu, simpan setelah
- * masuk. Saat flag mati, jalur lama berlaku persis seperti sebelumnya: middleware memagari /dashboard, lalu draf kosong
- * dari tema dibuat lewat fasad pembuatan (`creation.ts`, satu penulis per `BACKEND_CONTENT`).
+ * B-037: with `FLAG_CREATION_WIZARD` on, the catalog links to the wizard (`/buat/<theme>`) directly, and an older link to
+ * this page (a bookmark, a tab left open) is forwarded to the same wizard: names, date and theme first, saved after
+ * sign-in. With the flag off, the earlier path works exactly as before: the middleware guards /dashboard, then an empty draft
+ * of the theme is created through the creation facade (`creation.ts`, one writer per `BACKEND_CONTENT`).
  *
- * getTemplateRowBySlug meng-upsert baris DB dari katalog kode saat itu juga,
- * sehingga deep-link tetap bekerja meski `pnpm db:seed:templates` belum pernah
- * dijalankan di environment tersebut.
+ * getTemplateRowBySlug upserts the database row from the code catalog on the spot,
+ * so a deep link keeps working even where `pnpm db:seed:templates` has never
+ * been run in that environment.
  */
 export default async function UseTemplateFromCatalog({
   searchParams,

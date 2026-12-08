@@ -52,7 +52,6 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Choose a theme', source: 'lib/i18n.ts' },
       { text: 'Gunakan tema', source: `${DASHBOARD}/templates/page.tsx` },
       { text: 'Use theme', source: `${DASHBOARD}/templates/page.tsx` },
-      { text: 'Pratinjau undangan', source: `${DASHBOARD}/invitations/[id]/edit/editor-save.tsx` },
       { text: 'Invitation preview', source: `${DASHBOARD}/invitations/[id]/edit/editor-save.tsx` },
     ],
     copy: {
@@ -63,7 +62,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
           'Masuk ke akun Anda, lalu buka “Pilih tema” di menu dasbor.',
           'Pilih tema yang cocok dengan acara Anda dan tekan “Gunakan tema”. Undangan baru dimulai sebagai draf.',
           'Isi nama, tanggal, waktu dan lokasi acara di editor, lalu simpan perubahan.',
-          'Buka “Pratinjau undangan” untuk melihat tampilan yang akan diterima tamu sebelum undangan diterbitkan.',
+          'Buka “Invitation preview” untuk melihat tampilan yang akan diterima tamu sebelum undangan diterbitkan.',
         ],
         notes: ['Tema masih bisa diganti dari editor selama tier undangan Anda mencakup tema tersebut.'],
       },
@@ -124,9 +123,9 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     routes: ['/dashboard/invitations/[id]/insights', '/dashboard/invitations/[id]/manage'],
     uiTerms: [
       { text: 'Analytics & Export', source: `${DASHBOARD}/invitations/[id]/manage/manage-center.tsx` },
-      { text: 'Belum membuka', source: 'components/dashboard/host-insights.tsx' },
+      { text: 'Not opened yet', source: 'components/dashboard/host-insights.tsx' },
       { text: 'No answer yet', source: `${DASHBOARD}/invitations/[id]/guests/answer-summary.tsx` },
-      { text: 'Unduh CSV', source: 'components/dashboard/host-insights.tsx' },
+      { text: 'Download CSV', source: 'components/dashboard/host-insights.tsx' },
     ],
     copy: {
       id: {
@@ -135,8 +134,8 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         steps: [
           'Buka pusat kontrol undangan Anda, lalu kartu “Analytics & Export”.',
           'Lihat jumlah tamu yang sudah membuka undangan dan jawaban RSVP mereka.',
-          'Gunakan daftar “Belum membuka” dan “No answer yet” untuk menindaklanjuti tamu lewat WhatsApp.',
-          'Tekan “Unduh CSV” pada daftar untuk menyimpannya di perangkat Anda.',
+          'Gunakan daftar “Not opened yet” dan “No answer yet” untuk menindaklanjuti tamu lewat WhatsApp.',
+          'Tekan “Download CSV” pada daftar untuk menyimpannya di perangkat Anda.',
         ],
         notes: ['Pembukaan dihitung oleh Invitesion sendiri, tanpa layanan analitik pihak ketiga.'],
       },
@@ -146,8 +145,8 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         steps: [
           'Open your invitation’s control centre, then the “Analytics & Export” card.',
           'See how many guests have opened the invitation and their RSVP answers.',
-          'Use the “Belum membuka” (not opened yet) and “No answer yet” (not answered yet) lists to follow up with guests through WhatsApp.',
-          'Press “Unduh CSV” (download CSV) on a list to save it on your device.',
+          'Use the “Not opened yet” (not opened yet) and “No answer yet” (not answered yet) lists to follow up with guests through WhatsApp.',
+          'Press “Download CSV” (download CSV) on a list to save it on your device.',
         ],
         notes: ['Opens are counted by Invitesion itself, without a third-party analytics service.'],
       },
@@ -160,10 +159,10 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     routes: ['/dashboard/invitations/[id]/wishes'],
     uiTerms: [
       { text: 'Wishes', source: `${DASHBOARD}/invitations/[id]/manage/manage-center.tsx` },
-      { text: 'Sembunyikan', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
-      { text: 'Tampilkan lagi', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
-      { text: 'Balas ucapan ini', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
-      { text: 'Hapus', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
+      { text: 'Hide', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
+      { text: 'Show again', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
+      { text: 'Reply to this wish', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
+      { text: 'Delete', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
     ],
     copy: {
       id: {
@@ -171,9 +170,9 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         summary: 'Atur ucapan yang tampil di undangan dan balas ucapan tamu dari halaman ucapan.',
         steps: [
           'Buka pusat kontrol undangan Anda, lalu kartu “Wishes”.',
-          'Tekan “Sembunyikan” agar sebuah ucapan tidak tampil bagi tamu; “Tampilkan lagi” memunculkannya kembali.',
-          'Tekan “Balas ucapan ini” untuk menulis balasan Anda.',
-          'Tekan “Hapus” lalu konfirmasi untuk menghapus ucapan secara permanen.',
+          'Tekan “Hide” agar sebuah ucapan tidak tampil bagi tamu; “Show again” memunculkannya kembali.',
+          'Tekan “Reply to this wish” untuk menulis balasan Anda.',
+          'Tekan “Delete” lalu konfirmasi untuk menghapus ucapan secara permanen.',
         ],
       },
       en: {
@@ -181,9 +180,9 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         summary: 'Choose which wishes appear on the invitation and reply to guests from the wishes page.',
         steps: [
           'Open your invitation’s control centre, then the “Wishes” card.',
-          'Press “Sembunyikan” (hide) so a wish no longer appears to guests; “Tampilkan lagi” (show again) brings it back.',
-          'Press “Balas ucapan ini” (reply to this wish) to write your reply.',
-          'Press “Hapus” (delete) and confirm to delete a wish permanently.',
+          'Press “Hide” (hide) so a wish no longer appears to guests; “Show again” (show again) brings it back.',
+          'Press “Reply to this wish” (reply to this wish) to write your reply.',
+          'Press “Delete” (delete) and confirm to delete a wish permanently.',
         ],
       },
     },
@@ -195,7 +194,6 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     needs: ['resellerWorkspace', 'checkInScanner', 'whatsappLinks'],
     routes: ['/dashboard/workspace', '/gabung/ruang/[token]'],
     uiTerms: [
-      { text: 'Ruang kerja', source: `${DASHBOARD}/customer-shell.tsx` },
       { text: 'Workspace', source: `${DASHBOARD}/customer-shell.tsx` },
       { text: 'Buat ruang kerja', source: `${DASHBOARD}/workspace/page.tsx` },
       { text: 'Create workspace', source: `${DASHBOARD}/workspace/page.tsx` },
@@ -218,7 +216,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         title: 'Menjalankan ruang kerja reseller',
         summary: 'Kelola undangan klien bersama staf. Anda tetap pemilik setiap undangan; staf hanya mendapat akses sesuai perannya.',
         steps: [
-          'Buka “Ruang kerja” di menu dasbor, isi nama ruang kerja, lalu tekan “Buat ruang kerja”.',
+          'Buka “Workspace” di menu dasbor, isi nama ruang kerja, lalu tekan “Buat ruang kerja”.',
           'Pilih salah satu undangan Anda, tulis nama klien, lalu tekan “Jadikan undangan klien”.',
           'Di bagian staf, tulis untuk siapa tautannya, pilih peran “Pengelola klien” (tamu, ucapan, insight dan meja check-in) atau “Staf meja tamu” (meja check-in saja), lalu tekan “Buat tautan”.',
           'Tautan hanya ditampilkan sekali. Kirim lewat WhatsApp; staf membukanya, masuk ke akunnya, lalu menekan “Terima dan bergabung”.',
@@ -246,11 +244,8 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     needs: ['receipts'],
     routes: ['/dashboard/receipts', '/dashboard/receipts/[number]'],
     uiTerms: [
-      { text: 'Kuitansi', source: `${DASHBOARD}/customer-shell.tsx` },
       { text: 'Receipts', source: `${DASHBOARD}/customer-shell.tsx` },
-      { text: 'Cetak atau simpan PDF', source: `${DASHBOARD}/receipts/[number]/page.tsx` },
       { text: 'Print or save as PDF', source: `${DASHBOARD}/receipts/[number]/page.tsx` },
-      { text: 'Minta kuitansi', source: `${DASHBOARD}/receipts/page.tsx` },
       { text: 'Request receipt', source: `${DASHBOARD}/receipts/page.tsx` },
     ],
     copy: {
@@ -258,10 +253,10 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
         title: 'Mengunduh kuitansi pembayaran',
         summary: 'Setiap pembayaran yang lunas mendapat kuitansi bernomor yang bisa dicetak atau disimpan sebagai PDF.',
         steps: [
-          'Buka “Kuitansi” di menu dasbor.',
+          'Buka “Receipts” di menu dasbor.',
           'Pilih nomor kuitansi untuk membukanya.',
-          'Tekan “Cetak atau simpan PDF”, lalu pilih printer atau simpan sebagai PDF di dialog cetak.',
-          'Pembayaran lama tanpa kuitansi menampilkan “Minta kuitansi”; kuitansinya terbit setelah diproses.',
+          'Tekan “Print or save as PDF”, lalu pilih printer atau simpan sebagai PDF di dialog cetak.',
+          'Pembayaran lama tanpa kuitansi menampilkan “Request receipt”; kuitansinya terbit setelah diproses.',
         ],
         notes: ['Kuitansi hanya berisi data pembayaran dan bukan faktur pajak.'],
       },

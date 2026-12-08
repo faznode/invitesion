@@ -23,18 +23,18 @@ export function GuestFilter() {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="relative block">
-        <span className="sr-only">Cari nama tamu</span>
+        <span className="sr-only">Search by guest name</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(event) => filter(event.target.value)}
-          placeholder="Cari nama tamu"
+          placeholder="Search by guest name"
           className="h-11 w-full rounded-lg border pl-9 pr-3 text-sm outline-none focus:border-brand-700"
         />
       </label>
       <p aria-live="polite" className="text-xs text-slate-600">
-        {shown === null ? '' : `${shown} tamu cocok`}
+        {shown === null ? '' : `${shown} ${shown === 1 ? 'guest matches' : 'guests match'}`}
       </p>
     </div>
   );

@@ -11,12 +11,12 @@ import { TeamInvite } from './team-invite';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Tim & penerima tamu', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Team & ushers', robots: { index: false, follow: false } };
 
 const STATE_STYLE: Record<TeamRowState, { label: string; tone: string }> = {
-  active: { label: 'Aktif', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
-  pending: { label: 'Menunggu', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  expired: { label: 'Kedaluwarsa', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  active: { label: 'Active', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
+  pending: { label: 'Pending', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  expired: { label: 'Expired', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
 };
 
 const when = (at: Date) => at.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
@@ -43,20 +43,20 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
             Control center
           </Link>
           <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{access.invitation.slug}</p>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Tim & penerima tamu</h1>
+          <h1 className="text-balance text-2xl font-bold text-slate-950">Team & ushers</h1>
           <p className="text-pretty text-sm leading-6 text-slate-600">
-            Ajak co-host untuk ikut mengelola tamu, atau penerima tamu yang hanya memegang meja check-in. Isi, desain, pembayaran dan tim tetap di tangan Anda.
+            Invite a co-host to help manage guests, or an usher who only works the check-in desk. Content, design, payment and the team stay in your hands.
           </p>
         </header>
 
         {q.revoked && (
           <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-            Akses dicabut. Orang itu tidak bisa lagi membuka undangan ini.
+            Access revoked. That person can no longer open this invitation.
           </p>
         )}
         {q.error && (
           <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-            Anggota atau tautan itu tidak ditemukan. Mungkin sudah dicabut.
+            That member or link was not found. It may already have been revoked.
           </p>
         )}
 
@@ -65,9 +65,9 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
         <section aria-labelledby="team-list-title" className="overflow-hidden rounded-xl border bg-white">
           <div className="flex flex-col gap-1 border-b p-5">
             <h2 id="team-list-title" className="font-bold text-slate-900">
-              Anggota dan tautan
+              Members and links
             </h2>
-            <p className="text-sm leading-6 text-slate-600">Periksa email setiap anggota. Bila bukan orang yang Anda kirimi tautan, cabut aksesnya.</p>
+            <p className="text-sm leading-6 text-slate-600">Check the email of every member. If it is not the person you sent the link to, revoke the access.</p>
           </div>
           {team.length ? (
             <ul className="divide-y">
@@ -76,7 +76,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
               ))}
             </ul>
           ) : (
-            <p className="p-5 text-sm text-slate-600">Belum ada anggota. Undangan ini hanya bisa dibuka oleh Anda.</p>
+            <p className="p-5 text-sm text-slate-600">No members yet. Only you can open this invitation.</p>
           )}
         </section>
       </div>
@@ -86,7 +86,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
 
 function TeamItem({ row, invitationId }: { row: TeamRow; invitationId: number }) {
   const state = STATE_STYLE[row.state];
-  const action = row.state === 'active' ? 'Cabut akses' : row.state === 'pending' ? 'Batalkan tautan' : 'Hapus';
+  const action = row.state === 'active' ? 'Revoke access' : row.state === 'pending' ? 'Cancel the link' : 'Remove';
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
       <UserRound className="hidden h-5 w-5 shrink-0 text-slate-500 sm:block" aria-hidden="true" />
@@ -98,10 +98,10 @@ function TeamItem({ row, invitationId }: { row: TeamRow; invitationId: number })
         </p>
         <p className="break-words text-xs leading-5 text-slate-600">
           {row.member
-            ? `${row.member.name ? `${row.member.name} · ` : ''}${row.member.email}${row.acceptedAt ? ` · bergabung ${when(row.acceptedAt)}` : ''}`
+            ? `${row.member.name ? `${row.member.name} · ` : ''}${row.member.email}${row.acceptedAt ? ` · joined ${when(row.acceptedAt)}` : ''}`
             : row.state === 'pending'
-              ? `Tautan belum dipakai · berlaku sampai ${when(row.expiresAt)}`
-              : `Tautan tidak dipakai sampai ${when(row.expiresAt)}`}
+              ? `Link not used yet · works until ${when(row.expiresAt)}`
+              : `Link was not used by ${when(row.expiresAt)}`}
         </p>
       </div>
       <form action={revokeTeamMember}>

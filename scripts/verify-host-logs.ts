@@ -227,26 +227,26 @@ async function main() {
     check('before any table exists the page offers both planned tables', propsOf(first.kind === 'returned' ? first.value : null, 'TablesSection')?.planPending === 2);
 
     let o = await act(actions.addTableAction, { invitationId: mine.id, name: '  Mawar   Rahasia ', capacity: '2' });
-    check('a table is added, its name cleaned', redirectedTo(o, 'notice=table-added', 'meja') && (await tableId(mine.id, 'Mawar Rahasia')) !== null, describe(o));
+    check('a table is added, its name cleaned', redirectedTo(o, 'notice=table-added', 'tables') && (await tableId(mine.id, 'Mawar Rahasia')) !== null, describe(o));
     o = await act(actions.addTableAction, { invitationId: mine.id, name: 'Mawar Rahasia', capacity: '' });
-    check('the same name again is refused as a duplicate', redirectedTo(o, 'error=table-duplicate', 'meja'), describe(o));
+    check('the same name again is refused as a duplicate', redirectedTo(o, 'error=table-duplicate', 'tables'), describe(o));
     o = await act(actions.addTableAction, { invitationId: mine.id, name: 'Kenanga', capacity: '0' });
-    check('a capacity outside 1–100 is refused', redirectedTo(o, 'error=table-invalid', 'meja') && (await tableId(mine.id, 'Kenanga')) === null, describe(o));
+    check('a capacity outside 1–100 is refused', redirectedTo(o, 'error=table-invalid', 'tables') && (await tableId(mine.id, 'Kenanga')) === null, describe(o));
 
     o = await act(actions.importPlanTablesAction, { invitationId: mine.id });
     const mawar = await tableId(mine.id, 'Mawar Rahasia');
     const melati = await tableId(mine.id, 'Melati Rahasia');
     const mawarCapacity = (await sql`select capacity from seating_tables where id = ${mawar}`)[0]?.capacity;
-    check('the planned tables are copied from the stored invitation: only the missing one, an existing one untouched', redirectedTo(o, 'notice=tables-imported&added=1', 'meja') && melati !== null && mawarCapacity === 2, describe(o));
+    check('the planned tables are copied from the stored invitation: only the missing one, an existing one untouched', redirectedTo(o, 'notice=tables-imported&added=1', 'tables') && melati !== null && mawarCapacity === 2, describe(o));
     o = await act(actions.importPlanTablesAction, { invitationId: mine.id });
-    check('copying again adds nothing', redirectedTo(o, 'notice=tables-imported&added=0', 'meja') && Number((await sql`select count(*)::int as n from seating_tables where invitation_id = ${mine.id}`)[0].n) === 2, describe(o));
+    check('copying again adds nothing', redirectedTo(o, 'notice=tables-imported&added=0', 'tables') && Number((await sql`select count(*)::int as n from seating_tables where invitation_id = ${mine.id}`)[0].n) === 2, describe(o));
     const afterImport = await outcome(() => page(mine.id));
     check('the page then offers nothing to copy', propsOf(afterImport.kind === 'returned' ? afterImport.value : null, 'TablesSection')?.planPending === 0);
 
     o = await act(actions.updateTableAction, { invitationId: mine.id, tableId: melati, name: 'Mawar Rahasia', capacity: '6' });
-    check('renaming onto another table\u2019s name is refused', redirectedTo(o, 'error=table-duplicate', 'meja') && (await tableId(mine.id, 'Melati Rahasia')) === melati, describe(o));
+    check('renaming onto another table\u2019s name is refused', redirectedTo(o, 'error=table-duplicate', 'tables') && (await tableId(mine.id, 'Melati Rahasia')) === melati, describe(o));
     o = await act(actions.updateTableAction, { invitationId: mine.id, tableId: melati, name: 'Melati Rahasia', capacity: '3' });
-    check('a table\u2019s capacity is saved', redirectedTo(o, 'notice=table-saved', 'meja') && (await sql`select capacity from seating_tables where id = ${melati}`)[0]?.capacity === 3, describe(o));
+    check('a table\u2019s capacity is saved', redirectedTo(o, 'notice=table-saved', 'tables') && (await sql`select capacity from seating_tables where id = ${melati}`)[0]?.capacity === 3, describe(o));
 
     for (const [who, seat] of [
       [budi, 'Kursi-77Q'],
@@ -254,22 +254,22 @@ async function main() {
       [hostile, ''],
     ] as const) {
       o = await act(actions.assignSeatAction, { invitationId: mine.id, guestId: who.id, tableId: mawar, seat });
-      check(`a guest is seated at Mawar${seat ? ` (${seat})` : ''}`, redirectedTo(o, `notice=seat-saved&guest=${who.id}`, 'tamu'), describe(o));
+      check(`a guest is seated at Mawar${seat ? ` (${seat})` : ''}`, redirectedTo(o, `notice=seat-saved&guest=${who.id}`, 'guests'), describe(o));
     }
     const seated = await outcome(() => page(mine.id));
     const tablesShown = (propsOf(seated.kind === 'returned' ? seated.value : null, 'TablesSection')?.tables ?? []) as { id: number; assigned: number; over: boolean }[];
     check('three guests at a table for two are shown over capacity', tablesShown.find((t) => t.id === mawar)?.assigned === 3 && tablesShown.find((t) => t.id === mawar)?.over === true);
     o = await act(actions.assignSeatAction, { invitationId: mine.id, guestId: sari.id, tableId: mawar, seat: 'A2' });
-    check('saving the same seat again changes nothing', redirectedTo(o, `notice=seat-saved&guest=${sari.id}`, 'tamu') && (await seatOf(sari.id))?.seat === 'A2', describe(o));
+    check('saving the same seat again changes nothing', redirectedTo(o, `notice=seat-saved&guest=${sari.id}`, 'guests') && (await seatOf(sari.id))?.seat === 'A2', describe(o));
 
     o = await act(actions.souvenirAction, { invitationId: mine.id, guestId: budi.id, given: '1' });
     const givenAt = ms((await seatOf(budi.id))?.souvenir_at);
-    check('a souvenir is marked handed out', redirectedTo(o, `notice=souvenir-given&guest=${budi.id}`, 'tamu') && Number.isFinite(givenAt), describe(o));
+    check('a souvenir is marked handed out', redirectedTo(o, `notice=souvenir-given&guest=${budi.id}`, 'guests') && Number.isFinite(givenAt), describe(o));
     await new Promise((resolve) => setTimeout(resolve, 15));
     o = await act(actions.souvenirAction, { invitationId: mine.id, guestId: budi.id, given: '1' });
-    check('marking it again keeps the first time', redirectedTo(o, `notice=souvenir-already&guest=${budi.id}`, 'tamu') && ms((await seatOf(budi.id))?.souvenir_at) === givenAt, describe(o));
+    check('marking it again keeps the first time', redirectedTo(o, `notice=souvenir-already&guest=${budi.id}`, 'guests') && ms((await seatOf(budi.id))?.souvenir_at) === givenAt, describe(o));
     o = await act(actions.souvenirAction, { invitationId: mine.id, guestId: budi.id, given: '0' });
-    check('a souvenir mark can be cleared', redirectedTo(o, `notice=souvenir-cleared&guest=${budi.id}`, 'tamu') && (await seatOf(budi.id))?.souvenir_at === null, describe(o));
+    check('a souvenir mark can be cleared', redirectedTo(o, `notice=souvenir-cleared&guest=${budi.id}`, 'guests') && (await seatOf(budi.id))?.souvenir_at === null, describe(o));
     const base = Date.parse('2026-12-12T12:00:00Z');
     const taps = await Promise.all(Array.from({ length: 8 }, (_, i) => writer.setSouvenir(owner.id, mine.id, sari.id, true, new Date(base + i * 1000))));
     const firsts = taps.filter((t) => t.kind === 'given' && t.first);
@@ -280,20 +280,20 @@ async function main() {
     const k1 = randomUUID();
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k1, guestId: budi.id, giverName: '', kind: 'envelope', amount: 'Rp 500.000', note: '' });
     const k1Rows = await giftRows(mine.id, k1);
-    check('a gift from a listed guest is recorded under the guest\u2019s name', redirectedTo(o, 'notice=gift-recorded', 'kado') && k1Rows.length === 1 && k1Rows[0].giver_name === 'Budi Hartono' && Number(k1Rows[0].amount) === 500_000, describe(o));
+    check('a gift from a listed guest is recorded under the guest\u2019s name', redirectedTo(o, 'notice=gift-recorded', 'gifts') && k1Rows.length === 1 && k1Rows[0].giver_name === 'Budi Hartono' && Number(k1Rows[0].amount) === 500_000, describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k1, guestId: budi.id, giverName: '', kind: 'envelope', amount: '500.000', note: '' });
-    check('the same submission again is answered as already recorded, one row', redirectedTo(o, 'notice=gift-replayed', 'kado') && (await giftRows(mine.id, k1)).length === 1, describe(o));
+    check('the same submission again is answered as already recorded, one row', redirectedTo(o, 'notice=gift-replayed', 'gifts') && (await giftRows(mine.id, k1)).length === 1, describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k1, guestId: budi.id, giverName: '', kind: 'envelope', amount: '600.000', note: '' });
-    check('the same key with a different amount is refused, the first entry unchanged', redirectedTo(o, 'error=gift-key-reused', 'kado') && Number((await giftRows(mine.id, k1))[0].amount) === 500_000, describe(o));
+    check('the same key with a different amount is refused, the first entry unchanged', redirectedTo(o, 'error=gift-key-reused', 'gifts') && Number((await giftRows(mine.id, k1))[0].amount) === 500_000, describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: '', kind: 'present', amount: '', note: '' });
-    check('a gift with neither a guest nor a giver is refused', redirectedTo(o, 'error=gift-giver', 'kado'), describe(o));
+    check('a gift with neither a guest nor a giver is refused', redirectedTo(o, 'error=gift-giver', 'gifts'), describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: 'Pemberi', kind: 'cash', amount: '', note: '' });
-    check('an unknown gift kind is refused', redirectedTo(o, 'error=gift-invalid', 'kado'), describe(o));
+    check('an unknown gift kind is refused', redirectedTo(o, 'error=gift-invalid', 'gifts'), describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: 'Pemberi', kind: 'envelope', amount: '1.5', note: '' });
-    check('an amount that is not whole rupiah is refused', redirectedTo(o, 'error=gift-invalid', 'kado'), describe(o));
+    check('an amount that is not whole rupiah is refused', redirectedTo(o, 'error=gift-invalid', 'gifts'), describe(o));
     const k4 = randomUUID();
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k4, guestId: '', giverName: '+Pemberi Rahasia', kind: 'present', amount: '', note: '@Catatan-Rahasia-Kado' });
-    check('a gift from a typed giver with a note and no amount is recorded', redirectedTo(o, 'notice=gift-recorded', 'kado') && (await giftRows(mine.id, k4))[0]?.amount === null, describe(o));
+    check('a gift from a typed giver with a note and no amount is recorded', redirectedTo(o, 'notice=gift-recorded', 'gifts') && (await giftRows(mine.id, k4))[0]?.amount === null, describe(o));
     const k5 = randomUUID();
     const resends = await Promise.all(
       Array.from({ length: 6 }, () => writer.recordGift(owner.id, mine.id, { requestKey: k5, guestId: sari.id, giverName: null, kind: 'transfer', amount: 1_000_000, note: null, side: null })),
@@ -302,14 +302,14 @@ async function main() {
       resends.map((r) => r.kind).join(','));
     const k4Id = (await giftRows(mine.id, k4))[0].id as number;
     o = await act(actions.updateGiftAction, { invitationId: mine.id, giftId: k4Id, giverName: '+Pemberi Rahasia', kind: 'present', amount: '250.000', note: '@Catatan-Rahasia-Kado' });
-    check('a gift entry is corrected', redirectedTo(o, 'notice=gift-saved', 'kado') && Number((await giftRows(mine.id, k4))[0].amount) === 250_000, describe(o));
+    check('a gift entry is corrected', redirectedTo(o, 'notice=gift-saved', 'gifts') && Number((await giftRows(mine.id, k4))[0].amount) === 250_000, describe(o));
 
     // ── 2. The exports ─────────────────────────────────────────────────────────────────────────────────────────────────
     let response = (await exportOf(mine.id, 'seating')) as Response;
     let body = await response.text();
     const seatingLines = body.split('\n');
     check('the seating export downloads as private CSV', response.status === 200 && response.headers.get('content-type') === 'text/csv; charset=utf-8' && response.headers.get('cache-control') === 'private, no-store' &&
-      response.headers.get('content-disposition') === `attachment; filename="${mine.slug}-meja-suvenir.csv"`, `${response.status} ${response.headers.get('content-disposition')}`);
+      response.headers.get('content-disposition') === `attachment; filename="${mine.slug}-tables-souvenirs.csv"`, `${response.status} ${response.headers.get('content-disposition')}`);
     check('it lists every guest of this invitation once, with table, seat and souvenir', seatingLines.length === 4 && body.includes('"Budi Hartono","","Mawar Rahasia","Kursi-77Q","Belum"') && body.includes('"Sari Wulandari","","Mawar Rahasia","A2","Ya"'), body);
     check('the seating export neutralises a formula name and carries no phone or other invitation', body.includes(`"'=HYPERLINK(""https://evil.example"",""klik"")"`) && !body.includes('0812') && !body.includes('Rahasia Tamu Lain'));
     response = (await exportOf(mine.id, 'gifts')) as Response;
@@ -328,13 +328,13 @@ async function main() {
     };
     const k6 = randomUUID();
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Keluarga Pak RT', kind: 'envelope', amount: '300.000', note: '', side: 'groom' });
-    check('I-04: a gift on a wedding is attributed to the groom\u2019s family', redirectedTo(o, 'notice=gift-recorded', 'kado') && (await sideOf(k6)) === 'groom', describe(o));
+    check('I-04: a gift on a wedding is attributed to the groom\u2019s family', redirectedTo(o, 'notice=gift-recorded', 'gifts') && (await sideOf(k6)) === 'groom', describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Keluarga Pak RT', kind: 'envelope', amount: '300.000', note: '', side: 'bride' });
-    check('I-04: the same key with the other family is a reused key; the side stays', redirectedTo(o, 'error=gift-key-reused', 'kado') && (await sideOf(k6)) === 'groom', describe(o));
+    check('I-04: the same key with the other family is a reused key; the side stays', redirectedTo(o, 'error=gift-key-reused', 'gifts') && (await sideOf(k6)) === 'groom', describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Keluarga Pak RT', kind: 'envelope', amount: '300.000', note: '', side: 'groom' });
-    check('I-04: the identical resend is answered as already recorded', redirectedTo(o, 'notice=gift-replayed', 'kado') && (await giftRows(mine.id, k6)).length === 1, describe(o));
+    check('I-04: the identical resend is answered as already recorded', redirectedTo(o, 'notice=gift-replayed', 'gifts') && (await giftRows(mine.id, k6)).length === 1, describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: 'Sepupu', kind: 'envelope', amount: '', note: '', side: 'cousin' });
-    check('I-04: a value other than bride or groom is refused', redirectedTo(o, 'error=gift-invalid', 'kado'), describe(o));
+    check('I-04: a value other than bride or groom is refused', redirectedTo(o, 'error=gift-invalid', 'gifts'), describe(o));
     const partyPath = `/dashboard/invitations/${party.id}/logs`;
     const kParty = randomUUID();
     o = await act(actions.recordGiftAction, { invitationId: party.id, requestKey: kParty, guestId: '', giverName: 'Om Hadi', kind: 'present', amount: '', note: '', side: 'bride' });
@@ -345,11 +345,11 @@ async function main() {
     const k1Gift = (await giftRows(mine.id, k1))[0].id as number;
     const updateValues = (side?: string) => ({ invitationId: mine.id, giftId: k1Gift, giverName: 'Budi Hartono', kind: 'envelope', amount: '500.000', note: '', ...(side === undefined ? {} : { side }) });
     o = await act(actions.updateGiftAction, updateValues('bride'));
-    check('I-04: an entry recorded before is attributed later', redirectedTo(o, 'notice=gift-saved', 'kado') && (await sideOf(k1)) === 'bride', describe(o));
+    check('I-04: an entry recorded before is attributed later', redirectedTo(o, 'notice=gift-saved', 'gifts') && (await sideOf(k1)) === 'bride', describe(o));
     o = await act(actions.updateGiftAction, updateValues());
-    check('I-04: a correction from a form without the field keeps the side', redirectedTo(o, 'notice=gift-saved', 'kado') && (await sideOf(k1)) === 'bride', describe(o));
+    check('I-04: a correction from a form without the field keeps the side', redirectedTo(o, 'notice=gift-saved', 'gifts') && (await sideOf(k1)) === 'bride', describe(o));
     o = await act(actions.updateGiftAction, updateValues(''));
-    check('I-04: choosing "not decided" clears it', redirectedTo(o, 'notice=gift-saved', 'kado') && (await sideOf(k1)) === null, describe(o));
+    check('I-04: choosing "not decided" clears it', redirectedTo(o, 'notice=gift-saved', 'gifts') && (await sideOf(k1)) === null, describe(o));
     o = await act(actions.updateGiftAction, { invitationId: party.id, giftId: partyGift.id as number, giverName: 'Om Hadi', kind: 'present', amount: '', note: '', side: 'groom' });
     check('I-04: a correction adding a side on a birthday is refused, the entry unchanged', o.kind === 'redirect' && o.url === `${partyPath}?error=gift-side#kado` && (await sideOf(kParty)) === null, describe(o));
     const weddingPage = await outcome(() => page(mine.id));
@@ -437,9 +437,9 @@ async function main() {
     check('nothing changed on either invitation after the forged ids', (await snapshot(mine.id)) === mineBefore && (await snapshot(theirs.id)) === theirsBefore);
     as(owner);
     o = await act(actions.updateGiftAction, { invitationId: mine.id, giftId: theirGift, giverName: 'Dicuri', kind: 'other', amount: '', note: '' });
-    check('the owner cannot correct the outsider\u2019s gift through their own invitation', redirectedTo(o, 'error=gift-notfound', 'kado') && (await snapshot(theirs.id)) === theirsBefore, describe(o));
+    check('the owner cannot correct the outsider\u2019s gift through their own invitation', redirectedTo(o, 'error=gift-notfound', 'gifts') && (await snapshot(theirs.id)) === theirsBefore, describe(o));
     o = await act(actions.deleteTableAction, { invitationId: mine.id, tableId: theirTable ?? 0 });
-    check('nor delete the outsider\u2019s table', redirectedTo(o, 'error=table-notfound', 'meja') && (await snapshot(theirs.id)) === theirsBefore, describe(o));
+    check('nor delete the outsider\u2019s table', redirectedTo(o, 'error=table-notfound', 'tables') && (await snapshot(theirs.id)) === theirsBefore, describe(o));
 
     // ── 4. Flag off: owner-only surfaces gone, rows kept ───────────────────────────────────────────────────────────────
     env.FLAG_HOST_LOGS = 'off';
@@ -484,10 +484,10 @@ async function main() {
     // ── 6. A deleted table and a deleted gift ──────────────────────────────────────────────────────────────────────────
     as(owner);
     o = await act(actions.deleteGiftAction, { invitationId: mine.id, giftId: k4Id });
-    check('a gift entry is deleted', redirectedTo(o, 'notice=gift-deleted', 'kado') && (await giftRows(mine.id, k4)).length === 0, describe(o));
+    check('a gift entry is deleted', redirectedTo(o, 'notice=gift-deleted', 'gifts') && (await giftRows(mine.id, k4)).length === 0, describe(o));
     o = await act(actions.deleteTableAction, { invitationId: mine.id, tableId: mawar });
     const unseated = await sql`select guest_id from guest_logs where invitation_id = ${mine.id} and (table_id is not null or seat is not null)`;
-    check('a deleted table leaves its guests unseated with no stale seat label, the souvenir kept', redirectedTo(o, 'notice=table-deleted', 'meja') && unseated.length === 0 && ms((await seatOf(sari.id))?.souvenir_at) === storedSari,
+    check('a deleted table leaves its guests unseated with no stale seat label, the souvenir kept', redirectedTo(o, 'notice=table-deleted', 'tables') && unseated.length === 0 && ms((await seatOf(sari.id))?.souvenir_at) === storedSari,
       `${describe(o)} ${unseated.length} still seated`);
     check('the outsider\u2019s rows were never touched', (await snapshot(theirs.id)) === theirsBefore);
   } finally {

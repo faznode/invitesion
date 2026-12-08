@@ -17,15 +17,15 @@ export function SharedInvitations({ items, joined, en }: { items: SharedInvitati
     <section aria-labelledby="shared-invitations-title" className="flex flex-col gap-4 rounded-xl border bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-1">
         <h2 id="shared-invitations-title" className="font-bold text-slate-900">
-          {en ? 'Shared with you' : 'Dibagikan dengan Anda'}
+          Shared with you
         </h2>
         <p className="text-sm leading-6 text-slate-600">
-          {en ? "Other people's invitations where you are on the team." : 'Undangan milik orang lain tempat Anda menjadi anggota tim.'}
+          {"Other people's invitations where you are on the team."}
         </p>
       </div>
       {welcome && (
         <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-          {en ? `You joined the team of /${welcome.slug}.` : `Anda sudah bergabung dengan tim /${welcome.slug}.`}
+          {`You joined the team of /${welcome.slug}.`}
         </p>
       )}
       <ul className="flex flex-col divide-y">
@@ -41,32 +41,32 @@ export function SharedInvitations({ items, joined, en }: { items: SharedInvitati
                 {can(item.role, 'checkin') && (
                   <a href={`${base}/checkin`} className={entry}>
                     <ScanLine className="h-4 w-4 text-brand-700" aria-hidden="true" />
-                    {en ? 'Check-in desk' : 'Meja check-in'}
+                    Check-in desk
                   </a>
                 )}
                 {can(item.role, 'guests') && (
                   <Link href={`${base}/guests`} className={entry}>
                     <Users className="h-4 w-4 text-brand-700" aria-hidden="true" />
-                    {en ? 'Guests & RSVP' : 'Tamu & RSVP'}
+                    {'Guests & RSVP'}
                   </Link>
                 )}
                 {can(item.role, 'wishes') && (
                   <Link href={`${base}/wishes`} className={entry}>
                     <MessageSquare className="h-4 w-4 text-brand-700" aria-hidden="true" />
-                    {en ? 'Wishes' : 'Ucapan'}
+                    Wishes
                   </Link>
                 )}
                 {can(item.role, 'insights') && (
                   <Link href={`${base}/insights`} className={entry}>
                     <BarChart3 className="h-4 w-4 text-brand-700" aria-hidden="true" />
-                    {en ? 'Insights' : 'Statistik'}
+                    Insights
                   </Link>
                 )}
                 <form action={leaveTeamAction}>
                   <input type="hidden" name="invitationId" value={item.invitationId} />
                   <button className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900">
                     <LogOut className="h-4 w-4" aria-hidden="true" />
-                    {en ? 'Leave team' : 'Keluar dari tim'}
+                    Leave team
                     <span className="sr-only"> /{item.slug}</span>
                   </button>
                 </form>

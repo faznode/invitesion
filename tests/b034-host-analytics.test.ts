@@ -235,22 +235,22 @@ function props(overrides: Partial<HostInsightsProps> = {}): HostInsightsProps {
 
 test('B-034: the page shows the counts, both lists with one-tap reminders and their exports, and the digest', () => {
   const html = renderToStaticMarkup(createElement(HostInsights, props()));
-  assert.match(html, /<h1[^>]*>Analitik &amp; tindak lanjut<\/h1>/);
-  for (const [label, value] of [['Tamu', '10'], ['Sudah membuka', '6'], ['Sudah menjawab', '4'], ['Hadir', '3 orang'], ['Belum menjawab', '2'], ['Belum membuka', '3']]) {
+  assert.match(html, /<h1[^>]*>Insights &amp; follow-up<\/h1>/);
+  for (const [label, value] of [['Guests', '10'], ['Opened', '6'], ['Answered', '4'], ['Confirmed', '3 people'], ['Not answered yet', '2'], ['Not opened yet', '3']]) {
     assert.match(html, new RegExp(`<dt[^>]*>${label}</dt><dd[^>]*>${value}</dd>`), label);
   }
-  assert.match(html, /Belum membuka <span[^>]*>\(3\)<\/span>/);
-  assert.match(html, /Belum menjawab <span[^>]*>\(2\)<\/span>/);
-  const reminders = [...html.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)"[^>]*>(?:(?!<\/a>).)*Ingatkan<\/a>/g)].map((m) => m[1]);
+  assert.match(html, /Not opened yet <span[^>]*>\(3\)<\/span>/);
+  assert.match(html, /Not answered yet <span[^>]*>\(2\)<\/span>/);
+  const reminders = [...html.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)"[^>]*>(?:(?!<\/a>).)*Remind<\/a>/g)].map((m) => m[1]);
   assert.equal(reminders.length, 5, 'one reminder per follow-up guest with a usable number');
   assert.ok(reminders.every((href) => href.startsWith('https://wa.me/6281234567890?text=Halo%20')));
   assert.ok(html.includes('href="/dashboard/invitations/42/analytics?list=unopened"') && html.includes('href="/dashboard/invitations/42/analytics?list=unanswered"'));
-  assert.ok(html.includes('Ditandai dikirim 1 Nov, 09.00 WIB') && html.includes('Belum ditandai dikirim'));
-  assert.ok(html.includes('Terakhir dibuka 2 Nov, 17.00 WIB · 3× dibuka'), 'times in the host zone (10:00 UTC is 17.00 WIB)');
-  assert.match(html, /Total 12 kunjungan: 10 dari tautan personal, 2 dari tautan umum\./);
-  assert.match(html, /6 kunjungan · 5 tamu/);
+  assert.ok(html.includes('Marked as sent 1 Nov, 09.00 WIB') && html.includes('Not marked as sent yet'));
+  assert.ok(html.includes('Last opened 2 Nov, 17.00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17.00 WIB)');
+  assert.match(html, /12 visits in total: 10 from personal links, 2 from the general link\./);
+  assert.match(html, /6 visits · 5 guests/);
   assert.match(html, /<th scope="row"[^>]*>Kantor<\/th>/);
-  assert.match(html, /<th scope="row"[^>]*>Tanpa kelompok<\/th>/);
+  assert.match(html, /<th scope="row"[^>]*>No group<\/th>/);
   assert.match(html, /<th scope="row"[^>]*>Akad Nikah<\/th><td[^>]*>10<\/td><td[^>]*>4 \(7\)<\/td>/);
   assert.ok(html.includes('Ringkasan RSVP · Budi &amp; Sari'));
   assert.ok(html.includes('href="https://wa.me/?text=Ringkasan%20RSVP'));
@@ -264,12 +264,12 @@ test('B-034: hostile names stay text, an impossible number shows the hint, a mis
   const html = renderToStaticMarkup(createElement(HostInsights, props({ lists: { unopened: items, unanswered: [] } })));
   assert.ok(!html.includes('<img src=x') && html.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(html.includes('Invalid WhatsApp number'));
-  assert.ok(html.includes('Tanpa nomor WhatsApp'));
+  assert.ok(html.includes('No WhatsApp number'));
   assert.match(html, /dir="auto">ليلى</);
-  assert.ok(html.includes('Tidak ada tamu yang membuka undangan tanpa menjawab.'));
+  assert.ok(html.includes('No guest has opened the invitation without answering.'));
   assert.ok(!html.includes('analytics?list=unanswered'), 'no export link for an empty list');
   const empty = renderToStaticMarkup(createElement(HostInsights, props({ groups: [], events: [] })));
-  assert.ok(empty.includes('Belum ada tamu.') && !empty.includes('Per acara'));
+  assert.ok(empty.includes('No guests yet.') && !empty.includes('By event'));
 });
 
 test('B-034: the page, the export and the loader are owner-scoped and reuse the B-018 builder', () => {

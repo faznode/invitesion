@@ -31,14 +31,14 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
       });
       const body = await response.json().catch(() => null);
       if (!response.ok) {
-        setMessage({ tone: 'error', text: body?.error?.code === 'INVALID_PASSCODE' ? `Kode akses harus ${MIN}–${MAX} huruf atau angka.` : 'Kode akses belum tersimpan. Coba lagi.' });
+        setMessage({ tone: 'error', text: body?.error?.code === 'INVALID_PASSCODE' ? `The passcode must be ${MIN}–${MAX} letters or digits.` : 'The passcode was not saved. Try again.' });
         return;
       }
       setState({ enabled: body.data.enabled, setAt: body.data.setAt });
       setCode('');
-      setMessage({ tone: 'ok', text: method === 'PUT' ? 'Kode akses tersimpan. Bagikan kode ini bersama tautan undangan.' : 'Kode akses dimatikan. Undangan terbuka untuk siapa pun yang punya tautannya.' });
+      setMessage({ tone: 'ok', text: method === 'PUT' ? 'Passcode saved. Share this code together with the invitation link.' : 'Passcode turned off. The invitation is open to anyone who has its link.' });
     } catch {
-      setMessage({ tone: 'error', text: 'Koneksi terputus. Periksa internet, lalu coba lagi.' });
+      setMessage({ tone: 'error', text: 'The connection dropped. Check your internet, then try again.' });
     } finally {
       setBusy(false);
     }
@@ -48,7 +48,7 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
     <div className="flex flex-col gap-4">
       <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
         <KeyRound className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-        {state.enabled ? `Aktif${state.setAt ? ` sejak ${DATE.format(new Date(state.setAt))} WIB` : ''}` : 'Tidak aktif: siapa pun yang punya tautan bisa membuka undangan.'}
+        {state.enabled ? `On${state.setAt ? ` since ${DATE.format(new Date(state.setAt))} WIB` : ''}` : 'Off: anyone who has the link can open the invitation.'}
       </p>
       <form
         className="flex flex-col gap-2"
@@ -58,7 +58,7 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
         }}
       >
         <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
-          {state.enabled ? 'Ganti kode akses' : 'Buat kode akses'}
+          {state.enabled ? 'Change the passcode' : 'Set a passcode'}
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
@@ -80,12 +80,12 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-            Simpan kode akses
+            Save the passcode
           </button>
         </div>
         <p id={`${inputId}-hint`} className="text-xs leading-5 text-slate-500">
-          {MIN}–{MAX} huruf atau angka; huruf besar atau kecil sama saja. Tamu hanya melihat cover sampai memasukkan kode ini. Kode
-          tidak bisa dilihat lagi setelah disimpan.
+          {MIN}–{MAX} letters or digits; upper or lower case makes no difference. Guests see only the cover until they enter this code. The code
+          cannot be seen again once it is saved.
         </p>
       </form>
       {state.enabled && (
@@ -95,7 +95,7 @@ export function GuestPasscodeChoice({ invitationId, initial }: { invitationId: n
           disabled={busy}
           className="inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
         >
-          Matikan kode akses
+          Turn the passcode off
         </button>
       )}
       <p role="status" className={`min-h-5 text-pretty text-sm leading-5 ${message?.tone === 'error' ? 'text-rose-700' : 'text-emerald-700'}`}>
