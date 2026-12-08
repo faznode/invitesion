@@ -8,36 +8,22 @@ import { createStaffLinkAction, type StaffLinkState } from './actions';
 const INITIAL: StaffLinkState = { status: 'idle' };
 
 const COPY = {
-  id: {
-    labelField: 'Untuk siapa',
-    labelPlaceholder: 'Rina, staf meja tamu',
-    roleField: 'Peran',
-    submit: 'Buat tautan',
-    pending: 'Membuat…',
-    createdBefore: 'Tautan untuk',
-    createdAs: 'sebagai',
-    createdAfter: 'Salin sekarang: tautan ini tidak bisa ditampilkan lagi dan berlaku 7 hari untuk satu akun.',
-    urlLabel: 'Tautan bergabung',
-    whatsapp: 'Kirim lewat WhatsApp',
-  },
-  en: {
-    labelField: 'For whom',
-    labelPlaceholder: 'Rina, guest desk',
-    roleField: 'Role',
-    submit: 'Create link',
-    pending: 'Creating…',
-    createdBefore: 'Link for',
-    createdAs: 'as',
-    createdAfter: 'Copy it now: this link cannot be shown again and works for 7 days, for one account.',
-    urlLabel: 'Join link',
-    whatsapp: 'Send via WhatsApp',
-  },
+  labelField: 'For whom',
+  labelPlaceholder: 'Rina, guest desk',
+  roleField: 'Role',
+  submit: 'Create link',
+  pending: 'Creating…',
+  createdBefore: 'Link for',
+  createdAs: 'as',
+  createdAfter: 'Copy it now: this link cannot be shown again and works for 7 days, for one account.',
+  urlLabel: 'Join link',
+  whatsapp: 'Send via WhatsApp',
 } as const;
 
 /** G-052 (D-067): the owner makes a one-time staff link; the secret is shown here once and never again. */
 export function StaffLinkForm({ locale, roleNames }: { locale: Locale; roleNames: Record<WorkspaceRole, string> }) {
   const [state, action, pending] = useActionState(createStaffLinkAction, INITIAL);
-  const copy = COPY[locale];
+  const copy = COPY;
   return (
     <div className="flex flex-col gap-4">
       <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">

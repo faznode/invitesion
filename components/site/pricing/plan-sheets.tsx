@@ -3,6 +3,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { getMarketingCopy } from '@/app/marketing-copy';
 import type { Locale } from '@/lib/i18n';
 import { tierPriceLabel } from '@/lib/pricing';
+import type { Currency } from '@/lib/payment/money';
 import { SectionHead } from '../marks';
 import p from '../page.module.css';
 import s from '../site.module.css';
@@ -11,12 +12,12 @@ import s from '../site.module.css';
  * The price, set large because it is the offer. Amounts come from `lib/pricing.ts` through `tierPriceLabel`, so they
  * always equal what checkout charges (B-002).
  */
-export function PriceTag({ locale }: { locale: Locale }) {
+export function PriceTag({ locale, currency }: { locale: Locale; currency: Currency }) {
   return (
     <div className={p.priceTag}>
       <span className={p.priceTagHole} aria-hidden="true" />
       <p className={p.priceTagFrom}>Publish from</p>
-      <p className={p.priceTagAmount}>{tierPriceLabel('standard', locale)}</p>
+      <p className={p.priceTagAmount}>{tierPriceLabel('standard', currency, locale)}</p>
       <p className={p.priceTagNote}>once per invitation, live for 12 months</p>
       <p className={p.priceTagFoot}>
         <span>Drafts</span>
@@ -30,8 +31,8 @@ export function PriceTag({ locale }: { locale: Locale }) {
  * Draft, Standard and Premium side by side. The item lists are the claims-checked marketing copy (B-022 cross-checks
  * every line against a shipped capability), so this page can never promise more than the product does.
  */
-export function PlanSheets({ locale }: { locale: Locale }) {
-  const copy = getMarketingCopy(locale);
+export function PlanSheets({ locale, currency }: { locale: Locale; currency: Currency }) {
+  const copy = getMarketingCopy(locale, currency);
   const plans = [
     { name: 'Draft and preview', price: locale === 'id' ? 'Gratis' : 'Free', per: 'while you prepare', desc: copy.pricingPlanBody, items: copy.pricingIncluded, className: s.fieldMist },
     { name: 'Standard', price: copy.tierStandardPrice, per: 'per invitation, live 12 months', desc: copy.tierStandardDesc, items: copy.tierStandardItems, className: s.fieldButter },

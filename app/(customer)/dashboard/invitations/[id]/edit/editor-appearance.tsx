@@ -30,14 +30,14 @@ export const fontPairingPick = (pairing: FontPairing) => ({ fontPairing: pairing
 export type PaletteOption = { id: string; tier: Tier; bg: string; accent: string; ink: string };
 
 const ORDER_LABELS: Record<SectionOrderOption, { name: string; hint: string }> = {
-  standard: { name: 'Urutan bawaan', hint: 'Bagian tampil sesuai urutan tata letak.' },
-  'story-first': { name: 'Cerita & galeri dulu', hint: 'Cerita dan galeri tampil sebelum jadwal acara.' },
-  'photos-last': { name: 'Galeri di akhir', hint: 'Galeri tampil setelah bagian lain, sebelum hadiah dan RSVP.' },
+  standard: { name: 'Default order', hint: 'Sections appear in the order of the layout.' },
+  'story-first': { name: 'Story & gallery first', hint: 'The story and the gallery appear before the event schedule.' },
+  'photos-last': { name: 'Gallery last', hint: 'The gallery appears after the other sections, before gifts and RSVP.' },
 };
 
 const FONT_LABELS: Record<FontPairing, { name: string; hint: string }> = {
-  'serif-display': { name: 'Serif untuk judul', hint: 'Judul bergaya klasik, teks tetap mudah dibaca.' },
-  sans: { name: 'Sans untuk semua teks', hint: 'Judul dan teks memakai huruf modern yang sama.' },
+  'serif-display': { name: 'Serif for headings', hint: 'Headings in a classic style, text that stays easy to read.' },
+  sans: { name: 'Sans for all text', hint: 'Headings and text share one modern typeface.' },
 };
 
 const paletteName = (id: string) => id.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
@@ -102,7 +102,7 @@ export function LayoutChoices({
   const fontGroup = useId();
   const manifest = familyId ? FAMILY_MANIFESTS[familyId] : undefined;
   if (!manifest) {
-    return <p className="text-xs leading-5 text-pretty text-slate-500">Pilih tata letak desain untuk mengatur urutan bagian dan pasangan huruf.</p>;
+    return <p className="text-xs leading-5 text-pretty text-slate-500">Choose a design layout to set the order of sections and the font pairing.</p>;
   }
   const currentOrder = (SECTION_ORDER_OPTIONS as readonly string[]).includes(sectionOrder ?? '') ? sectionOrder : DEFAULT_SECTION_ORDER;
   const defaultPairing = manifest.fontPairings[0];
@@ -110,7 +110,7 @@ export function LayoutChoices({
   return (
     <div className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-slate-700">Urutan bagian</legend>
+        <legend className="mb-1 text-xs font-semibold text-slate-700">Section order</legend>
         {SECTION_ORDER_OPTIONS.map((option) => (
           <ChoiceCard
             key={option}
@@ -124,7 +124,7 @@ export function LayoutChoices({
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-slate-700">Pasangan huruf</legend>
+        <legend className="mb-1 text-xs font-semibold text-slate-700">Font pairing</legend>
         {manifest.fontPairings.map((pairing) => (
           <ChoiceCard
             key={pairing}
@@ -161,7 +161,7 @@ export function PaletteChoice({
   const someLocked = tier !== 'premium' && options.some((option) => option.tier === 'premium');
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-xs font-semibold text-slate-700">Palet warna</legend>
+      <legend className="text-xs font-semibold text-slate-700">Colour palette</legend>
       <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-1">
         {options.map((option) => {
           const locked = option.tier === 'premium' && tier !== 'premium';
@@ -174,8 +174,8 @@ export function PaletteChoice({
               <span className="min-w-0 flex-1">
                 <span className={`block text-sm leading-5 font-medium ${locked ? 'text-slate-500' : 'text-slate-900'}`}>{paletteName(option.id)}</span>
                 <span className="block text-xs text-slate-500">
-                  {option.tier === 'premium' ? 'Premium' : 'Standar'}
-                  {locked ? <span className="sr-only"> · perlu upgrade</span> : null}
+                  {option.tier === 'premium' ? 'Premium' : 'Standard'}
+                  {locked ? <span className="sr-only"> · needs an upgrade</span> : null}
                 </span>
               </span>
             </ChoiceCard>
@@ -183,8 +183,8 @@ export function PaletteChoice({
         })}
       </div>
       <p className="text-xs leading-5 text-pretty text-slate-500">
-        {paletteId && !known ? `Palet "${paletteId}" tidak dikenal; undangan memakai Ivory sampai kamu memilih palet. ` : ''}
-        {someLocked ? 'Palet Premium terbuka setelah paket di-upgrade.' : 'Semua palet tersedia untuk paketmu.'}
+        {paletteId && !known ? `The palette "${paletteId}" is not known; the invitation uses Ivory until you choose a palette. ` : ''}
+        {someLocked ? 'Premium palettes open after the plan is upgraded.' : 'Every palette is available on your plan.'}
       </p>
     </fieldset>
   );

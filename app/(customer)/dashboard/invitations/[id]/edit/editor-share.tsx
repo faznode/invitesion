@@ -14,7 +14,7 @@ export function GuestShareChoice({ value, familyId, onChange }: { value?: boolea
   return (
     <div className="flex flex-col gap-2">
       <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium has-focus-visible:ring-2 has-focus-visible:ring-brand-200">
-        <span>Tampilkan tombol bagikan di halaman tamu</span>
+        <span>Show the share button on the guest page</span>
         <input
           type="checkbox"
           checked={value !== false}
@@ -25,8 +25,8 @@ export function GuestShareChoice({ value, familyId, onChange }: { value?: boolea
       </label>
       <p id={hintId} className="text-pretty text-xs leading-5 text-slate-500">
         {classic
-          ? 'Tata letak klasik tidak menampilkan tombol bagikan. Pilih tata letak Gapura, Kartu, Riang, atau Lontar di atas agar tombol ini tampil.'
-          : 'Tamu membagikan tautan undangan umum, tidak pernah tautan pribadinya. Gambar Status / Story hanya memuat nama, tanggal, dan warna undangan, sama seperti pratinjau tautan.'}
+          ? 'The classic layout has no share button. Choose the Gapura, Kartu, Riang or Lontar layout above to show it.'
+          : 'Guests share the general link of the invitation, never their personal link. The Status / Story image carries only the names, the date and the colours of the invitation, the same as the link preview.'}
       </p>
     </div>
   );

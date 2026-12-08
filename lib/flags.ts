@@ -4,6 +4,13 @@
  * Rollback for a flagged backlog item = set its variable to `off` and redeploy.
  */
 const DEFAULTS = {
+  /**
+   * B.8 (ADR-O26): the card rail, which collects from visitors outside Indonesia. Off at launch: QRIS through Mayar is
+   * the one open rail, no order is written in a currency the card rail would collect, and the checkout says card payment
+   * is not open yet (`isRailOpen` in `lib/payment/types.ts`). On also needs the card provider's configuration
+   * (`lib/payment/registry.ts`). Rollback = off.
+   */
+  CARD_RAIL: false,
   /** B-008: countdown and add-to-calendar on guest pages. */
   GUEST_CALENDAR: true,
   /** B-011: new guests receive an opaque link token instead of a name-derived slug. */

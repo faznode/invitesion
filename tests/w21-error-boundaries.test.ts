@@ -20,11 +20,8 @@ const read = (path: string) => readFileSync(path, 'utf8');
 function dashboardErrorProblems(text: string): string[] {
   const found: string[] = [];
   if (!text.startsWith("'use client';")) found.push('not a client component');
-  if (!text.includes("title: 'Halaman ini gagal dimuat'")) found.push('no Indonesian copy');
+  if (/useSyncExternalStore|documentElement\.lang|\n\s*(id|en): \{/.test(text)) found.push('a second language beside the source language');
   if (!text.includes("title: 'This page failed to load'")) found.push('no English copy');
-  if (!text.includes('useSyncExternalStore(subscribe, documentLanguage, serverLanguage)') || !text.includes("const serverLanguage = (): Language => 'id';")) {
-    found.push('the language does not follow the document');
-  }
   if (!text.includes('onClick={() => retry()}')) found.push('retry is not wired');
   if (!/<h1[\s>]/.test(text)) found.push('no h1');
   if (/<main[\s>]/.test(text)) found.push('a second main');
@@ -64,7 +61,7 @@ function gateProblems(text: string): string[] {
 
 const streamsAboveGate = (exists: (path: string) => boolean) => ABOVE_GATE.filter(exists);
 
-test('the dashboard boundary: client, bilingual from the document language, an h1, retry, inside the shell', () => {
+test('the dashboard boundary: client, one English copy (ADR-O25), an h1, retry, inside the shell', () => {
   assert.ok(existsSync(DASHBOARD_ERROR), DASHBOARD_ERROR);
   assert.deepEqual(dashboardErrorProblems(read(DASHBOARD_ERROR)), []);
 });
@@ -83,9 +80,8 @@ test('the invitation pages load below a layout that decides access first; nothin
 test('mutation controls: each pin fails on exactly its own defect', () => {
   const boundary = read(DASHBOARD_ERROR);
   assert.deepEqual(dashboardErrorProblems(boundary.replace("'use client';", '')), ['not a client component']);
-  assert.deepEqual(dashboardErrorProblems(boundary.replace("title: 'This page failed to load'", "title: 'Halaman ini gagal dimuat'")), ['no English copy']);
-  assert.deepEqual(dashboardErrorProblems(boundary.replace("title: 'Halaman ini gagal dimuat'", "title: 'This page failed to load'")), ['no Indonesian copy']);
-  assert.deepEqual(dashboardErrorProblems(boundary.replace("(): Language => 'id';", "(): Language => 'en';")), ['the language does not follow the document']);
+  assert.deepEqual(dashboardErrorProblems(boundary.replace("title: 'This page failed to load'", "title: 'Other words'")), ['no English copy']);
+  assert.deepEqual(dashboardErrorProblems(boundary.replace('const COPY = {', 'const COPY = {\n  id: {},')), ['a second language beside the source language']);
   assert.deepEqual(dashboardErrorProblems(boundary.replace('onClick={() => retry()}', 'onClick={() => undefined}')), ['retry is not wired']);
   assert.deepEqual(dashboardErrorProblems(boundary.replace('<h1 ', '<h2 ').replace('</h1>', '</h2>')), ['no h1']);
   assert.deepEqual(dashboardErrorProblems(boundary.replace('<section ', '<main><section ')), ['a second main']);

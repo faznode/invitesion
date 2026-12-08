@@ -111,15 +111,15 @@ test('G-046: the owner page explains what a restore keeps before anyone confirms
   const page = source('app/(customer)/dashboard/invitations/[id]/history/page.tsx');
   assert.match(page, /if \(!isFlagOn\('VERSION_HISTORY'\)\) notFound\(\);/);
   assert.match(page, /const history = await loadVersionHistory\(id, user\.id, \{ before, limit: HISTORY_PAGE_SIZE \}\);\n  if \(!history\) notFound\(\);/);
-  assert.match(page, /Daftar tamu, jawaban RSVP, ucapan, foto yang diunggah, dan pembayaran tidak berubah\./);
+  assert.match(page, /The guest list, RSVP answers, wishes, uploaded photos and payments do not change\./);
   const button = source('app/(customer)/dashboard/invitations/[id]/history/restore-version.tsx');
   assert.match(button, /body: JSON\.stringify\(\{ expectedVersion: currentVersion \}\)/);
   assert.match(button, /<p role="status"/, 'the outcome is announced');
   // A success is announced by the page's region, which outlives the restored row's button (gone once that row is current).
-  assert.match(button, /announceRestored\(`Versi \$\{versionNo\} dipulihkan dan disimpan sebagai versi \$\{body\?\.version\}\.`\);\n\s*setStep\('idle'\);\n\s*router\.refresh\(\);/);
+  assert.match(button, /announceRestored\(`Version \$\{versionNo\} is restored and saved as version \$\{body\?\.version\}\.`\);\n\s*setStep\('idle'\);\n\s*router\.refresh\(\);/);
   assert.match(button, /export function HistoryAnnouncer\(/);
   assert.match(page, /<HistoryAnnouncer>\n\s*<ol /, 'the region wraps the list, outside every row');
-  assert.match(button, /Ya, pulihkan/, 'an explicit confirmation');
+  assert.match(button, /Yes, restore/, 'an explicit confirmation');
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /\{historyHref && <a href=\{historyHref\}/, 'a plain link, so the unsaved-changes guard still asks');
   // The editor's first screen (the section list) renders without the section footer, so it carries its own link.

@@ -13,7 +13,7 @@ export function CardExportChoice({ value, cardsHref, onChange }: { value?: boole
   return (
     <div className="flex flex-col gap-2">
       <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium has-focus-visible:ring-2 has-focus-visible:ring-brand-200">
-        <span>Izinkan kartu cetak & e-card</span>
+        <span>Allow printed cards & e-cards</span>
         <input
           type="checkbox"
           checked={value === true}
@@ -23,12 +23,12 @@ export function CardExportChoice({ value, cardsHref, onChange }: { value?: boole
         />
       </label>
       <p id={hintId} className="text-pretty text-xs leading-5 text-slate-500">
-        Kartu A6 siap cetak dengan kode QR ke undangan yang sudah aktif. E-card umum hanya memuat nama, tanggal, dan warna
-        undangan; kartu per tamu, dengan nama dan tautan pribadinya, hanya bisa diunduh pemilik.
+        A6 cards ready to print, with a QR code to the invitation once it is live. The general e-card carries only the names, the date and the
+        colours of the invitation; a card per guest, with the name and personal link of that guest, can be downloaded by the owner only.
       </p>
       {value === true && (
         <Link href={cardsHref} className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-brand-700 underline underline-offset-2">
-          Buka halaman kartu (simpan dulu perubahan)
+          Open the cards page (save your changes first)
         </Link>
       )}
     </div>

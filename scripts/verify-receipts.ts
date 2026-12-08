@@ -47,6 +47,8 @@ async function main() {
   if (!jobsBin || !existsSync(jobsBin)) throw new Error(`JOBS_BIN must name the invitesion-jobs binary (got "${jobsBin}")`);
   env.STRIPE_SECRET_KEY = 'sk_test_g050_synthetic_no_account';
   env.STRIPE_WEBHOOK_SECRET = 'whsec_g050_synthetic_0123456789abcdef';
+  // B.8: this check drives the card rail, which the launch switch keeps closed otherwise.
+  env.FLAG_CARD_RAIL = 'on';
   // D-065 (6): the flag gates the owner's surfaces, never the issuing. This run keeps it off to prove that.
   delete env.FLAG_RECEIPTS;
 

@@ -5,7 +5,7 @@ import { normalizeStoredConfig } from './content-read';
  * page, the route and the tests share one reading of a version.
  */
 
-/** Versions listed per page; older ones are reached with `?sebelum=<number>`. */
+/** Versions listed per page; older ones are reached with `?before=<number>`. */
 export const HISTORY_PAGE_SIZE = 30;
 
 /** The editor's names for the config's sections; a section without one is shown by its key. */
@@ -75,7 +75,7 @@ export function versionTime(createdAt: Date): string {
   return `${VERSION_TIME.format(createdAt)} WIB`;
 }
 
-/** `?sebelum=` as a version number, or undefined for the first page. */
+/** `?before=` as a version number, or undefined for the first page. */
 export function historyCursor(raw: string | string[] | undefined): number | undefined {
   const value = Array.isArray(raw) ? raw[0] : raw;
   const n = Number(value);

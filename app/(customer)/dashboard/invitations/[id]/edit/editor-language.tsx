@@ -6,8 +6,8 @@ import { familyOf } from '@/lib/invitation/families';
 type GuestLanguage = 'id' | 'en';
 
 const OPTIONS: readonly { value: GuestLanguage; label: string; note: string }[] = [
-  { value: 'id', label: 'Bahasa Indonesia', note: 'Bawaan setiap undangan.' },
-  { value: 'en', label: 'English', note: 'Label, tanggal, dan pemberitahuan dalam bahasa Inggris.' },
+  { value: 'id', label: 'Indonesian', note: 'The default of every invitation.' },
+  { value: 'en', label: 'English', note: 'Labels, dates and notices in English.' },
 ];
 
 /**
@@ -23,7 +23,7 @@ export function GuestLanguageChoice({ value, familyId, onChange }: { value?: str
   const classic = !familyOf(familyId);
   return (
     <fieldset aria-describedby={hintId} className="space-y-3">
-      <legend className="text-xs font-semibold text-slate-700">Bahasa untuk tamu</legend>
+      <legend className="text-xs font-semibold text-slate-700">Language for guests</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {OPTIONS.map((option) => (
           <label
@@ -49,8 +49,8 @@ export function GuestLanguageChoice({ value, familyId, onChange }: { value?: str
       </div>
       <p id={hintId} className="text-pretty text-xs leading-5 text-slate-500">
         {classic
-          ? 'Tata letak klasik selalu tampil dalam Bahasa Indonesia. Pilih tata letak Gapura, Kartu, Riang, atau Lontar di atas agar pilihan bahasa berlaku.'
-          : 'Berlaku juga untuk judul halaman, tautan pratinjau, file kalender, dan QR pass. Teks yang kamu tulis sendiri (nama, judul, ucapan, nama acara) tidak diterjemahkan.'}
+          ? 'The classic layout is always shown in Indonesian. Choose the Gapura, Kartu, Riang or Lontar layout above for the language choice to apply.'
+          : 'It also applies to the page title, the link preview, the calendar file and the QR pass. Text you write yourself (names, titles, greetings, event names) is not translated.'}
       </p>
     </fieldset>
   );

@@ -19,7 +19,7 @@ const classNames = new Proxy({}, { get: (_target, key) => (typeof key === 'strin
 const { WorldCatalog, isPlainClick } = require('../components/worlds/shared/world-catalog') as typeof import('../components/worlds/shared/world-catalog');
 
 const LAYOUTS = ['suite', 'party', 'album', 'ledger', 'posters', 'replies', 'shelf'] as const;
-const items = toCatalogItems(discoverableTemplates);
+const items = toCatalogItems(discoverableTemplates, 'en', 'IDR');
 const render = (layout: (typeof LAYOUTS)[number]) => renderToStaticMarkup(createElement(WorldCatalog, { title: 'Designs', lead: 'Every design.', items, layout }));
 const anchors = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map((match) => match[0]);
 const templateLinks = (html: string) => anchors(html).filter((tag) => /\bhref="\/templates\/[a-z0-9-]+"/.test(tag));

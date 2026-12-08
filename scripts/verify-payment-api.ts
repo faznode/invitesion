@@ -46,6 +46,8 @@ async function main() {
   // The registry builds the Stripe rail from these on first use; synthetic values, no account behind them.
   env.STRIPE_SECRET_KEY = 'sk_test_b039_synthetic_no_account';
   env.STRIPE_WEBHOOK_SECRET = STRIPE_SECRET;
+  // B.8: this check drives the card rail, which the launch switch keeps closed otherwise.
+  env.FLAG_CARD_RAIL = 'on';
 
   const { client: sql } = await import('@/lib/db/drizzle');
   const service = await import('@/lib/payment/service');

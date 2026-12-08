@@ -73,10 +73,15 @@ is not used.** Both are implemented without an SDK (REST and our own signing) an
 the official vectors. Details and limits: `docs/systems/payment.md`.
 
 **Payment for launch (owner's decision, 2026-12-04):** **Mayar** for QRIS at launch; other gateways
-(Stripe included) are postponed until the owner decides. The Mayar adapter **has no code yet**; the manual QRIS rail and
+(Stripe included) are postponed until the owner decides. The Mayar adapter **exists as code since 2026-12-08 and has never been called against Mayar** (`lib/payment/mayar-client.ts`, `lib/payment/mayar-acquirer.ts`, chosen with `QRIS_ACQUIRER=mayar`; `manual` is the default and the rollback); the manual QRIS rail and
 the Stripe adapter stay as compatibility paths. The plan and the official sources:
 `docs/build/reference/10-data-privacy-security-payments.md` §4. The one order of work towards launch:
 `docs/build/phases.md`, Phases A–F.
+
+**Currency and price (owner's decisions, 2026-12-08; ADR-O26, ADR-O27):** the visitor's country decides the currency
+(Indonesia in IDR over QRIS, every other country in USD; the card rail is closed until `FLAG_CARD_RAIL=on`). The price
+list is written once, in rupiah; the price in US dollars is a quote of it at the market rate (`lib/fx/`), read hourly
+from a public source, never a second price list. Details: `docs/systems/payment.md`.
 
 **Backend (owner's decision, 2026-12-05):** **Rust stays the foundation of the backend engine** (`services/api`), built for
 scale. Next.js displays; the Rust engine decides and writes; PostgreSQL stores; drizzle-kit is the only

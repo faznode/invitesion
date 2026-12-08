@@ -7,7 +7,8 @@ import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { db } from '@/lib/db/drizzle';
 import { invitations, templates } from '@/lib/db/schema';
 import { getLocale } from '@/lib/locale-server';
-import { activationPrice, currencyForLocale } from '@/lib/pricing';
+import { activationPrice } from '@/lib/pricing';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 import { formatMoney } from '@/lib/payment/money';
 import { useTemplate } from './actions';
 import { workspaceThemeList } from './theme-list';
@@ -21,11 +22,9 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
 
   const en = (await getLocale()) === 'en';
   const query = await searchParams;
-  // Billing currency follows the locale, so the price shown is the price
-  // charged and the rail is implied by it: IDR over QRIS, USD over Stripe.
-  // Previously this formatted IDR figures with en-US, showing an English visitor
-  // Indonesian prices under a US format.
-  const currency = currencyForLocale(en ? 'en' : 'id');
+  // B.8 (ADR-O26): the billing currency follows the visitor's country, so the price shown is the price charged and the
+  // rail is implied by it: IDR over QRIS, USD over the card rail. The language only decides how the amount is written.
+  const currency = await getVisitorCurrency();
   const price = (isPremium: boolean) => formatMoney(activationPrice(isPremium, currency), en ? 'en' : 'id');
 
   const catalog = await db.select().from(templates).orderBy(desc(templates.createdAt));
@@ -36,24 +35,22 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
     <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
       <div className="mx-auto max-w-6xl space-y-8">
         <header>
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{en ? 'Catalog' : 'Katalog'}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{en ? 'Choose a theme' : 'Pilih tema'}</h1>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Catalog</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Choose a theme</h1>
           <p className="mt-1 text-sm text-slate-500">
-            {en
-              ? 'Pick a theme to start a draft invitation. The invitation goes live after payment.'
-              : 'Pilih tema untuk memulai draf undangan. Undangan tayang setelah pembayaran.'}
+            Pick a theme to start a draft invitation. The invitation goes live after payment.
           </p>
         </header>
 
         {query.error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {en ? 'That theme could not be used. Please pick another one.' : 'Tema itu tidak bisa digunakan. Silakan pilih tema lain.'}
+            That theme could not be used. Please pick another one.
           </p>
         )}
 
         {owned.length > 0 && (
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">{en ? 'Your themes' : 'Tema kamu'}</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Your themes</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {owned.map((template) => (
                 <article key={template.id} className="overflow-hidden rounded-xl border-2 border-emerald-200 bg-white shadow-sm">
@@ -62,7 +59,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-semibold text-slate-900">{template.name}</h3>
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
-                        <Check className="h-3 w-3" aria-hidden /> {en ? 'In use' : 'Dipakai'}
+                        <Check className="h-3 w-3" aria-hidden /> In use
                       </span>
                     </div>
                     <p className="mt-1 text-xs capitalize text-slate-500">{template.category}</p>
@@ -70,7 +67,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
                       href="/dashboard/invitations"
                       className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-slate-900 text-xs font-semibold text-white transition hover:bg-slate-800"
                     >
-                      {en ? 'Open my invitations' : 'Buka undangan saya'}
+                      Open my invitations
                     </Link>
                   </div>
                 </article>
@@ -81,8 +78,8 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
 
         <div>
           <h2 className="mb-3 text-sm font-semibold text-slate-900">
-            {en ? 'Available themes' : 'Tema tersedia'}
-            <span className="ml-1 text-xs font-normal text-slate-500">{en ? 'activated after payment' : 'aktif setelah pembayaran'}</span>
+            Available themes
+            <span className="ml-1 text-xs font-normal text-slate-500">activated after payment</span>
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -106,7 +103,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
                       type="submit"
                       className="min-h-10 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                     >
-                      {en ? 'Use theme' : 'Gunakan tema'}
+                      Use theme
                     </button>
                   </form>
                 </div>
@@ -118,12 +115,8 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
           {!available.length && (
             <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
               {offered === 0
-                ? en
-                  ? 'No themes are published yet. Please check back soon.'
-                  : 'Belum ada tema yang tersedia. Silakan cek kembali nanti.'
-                : en
-                  ? 'You are already using every available theme.'
-                  : 'Semua tema yang tersedia sudah kamu pakai.'}
+                ? 'No themes are published yet. Please check back soon.'
+                : 'You are already using every available theme.'}
             </p>
           )}
         </div>

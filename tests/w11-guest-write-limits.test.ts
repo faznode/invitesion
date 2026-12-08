@@ -124,7 +124,7 @@ test('the flag: GUEST_WRITE_LIMITS is on by default and FLAG_GUEST_WRITE_LIMITS=
   assert.equal(isFlagOn('GUEST_WRITE_LIMITS', { FLAG_GUEST_WRITE_LIMITS: 'off' }), false);
   assert.equal(isFlagOn('GUEST_WRITE_LIMITS', { FLAG_GUEST_WRITE_LIMITS: '0' }), false);
   const flags = source('lib/flags.ts');
-  assert.equal(flags.match(/^ {2}[A-Z_]+: (?:true|false),$/gm)?.length, 30, 'the flag inventory: 30 flags');
+  assert.equal(flags.match(/^ {2}[A-Z_]+: (?:true|false),$/gm)?.length, 31, 'the flag inventory: 31 flags (CARD_RAIL joined with step B.8, off)');
   assert.equal(flags.match(/^ {2}[A-Z_]+: true,$/gm)?.length, 17, '17 of them on by default');
 });
 

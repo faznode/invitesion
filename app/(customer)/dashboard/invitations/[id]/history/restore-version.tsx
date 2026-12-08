@@ -36,13 +36,13 @@ export function HistoryAnnouncer({ children }: { children: ReactNode }) {
 
 /** Each refusal in the owner's words, with what to do next. */
 const REFUSALS: Record<string, string> = {
-  VERSION_CONFLICT: 'Undangan baru saja berubah di tab atau perangkat lain. Muat ulang halaman ini, lalu coba lagi.',
-  ALREADY_CURRENT: 'Versi ini sudah menjadi versi saat ini.',
-  UNRESTORABLE: 'Versi ini tidak bisa dipulihkan karena isinya tidak lagi sesuai format undangan saat ini.',
-  INVALID_MEDIA: 'Versi ini memakai foto yang sudah dihapus atau tidak boleh dipakai di sini, jadi tidak bisa dipulihkan.',
-  THEME_NOT_ENTITLED: 'Versi ini memakai tema yang tidak termasuk paket undangan ini, jadi tidak bisa dipulihkan.',
-  SAVE_UNCONFIRMED: 'Pemulihan belum bisa dipastikan. Muat ulang halaman untuk melihat versi terbaru sebelum mencoba lagi.',
-  UNAUTHENTICATED: 'Sesi berakhir. Masuk lagi, lalu coba lagi.',
+  VERSION_CONFLICT: 'The invitation just changed in another tab or on another device. Reload this page, then try again.',
+  ALREADY_CURRENT: 'This version is already the current one.',
+  UNRESTORABLE: 'This version cannot be restored because its content no longer fits the current invitation format.',
+  INVALID_MEDIA: 'This version uses a photo that was deleted or may not be used here, so it cannot be restored.',
+  THEME_NOT_ENTITLED: 'This version uses a theme that is not part of the plan of this invitation, so it cannot be restored.',
+  SAVE_UNCONFIRMED: 'The restore could not be confirmed. Reload the page to see the latest version before trying again.',
+  UNAUTHENTICATED: 'Your session ended. Sign in again, then try again.',
 };
 
 /**
@@ -74,14 +74,14 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
       });
       const body = await response.json().catch(() => null);
       if (response.ok) {
-        announceRestored(`Versi ${versionNo} dipulihkan dan disimpan sebagai versi ${body?.version}.`);
+        announceRestored(`Version ${versionNo} is restored and saved as version ${body?.version}.`);
         setStep('idle');
         router.refresh();
         return;
       }
-      setMessage(REFUSALS[body?.error?.code] ?? 'Pemulihan gagal. Coba lagi.');
+      setMessage(REFUSALS[body?.error?.code] ?? 'The restore failed. Try again.');
     } catch {
-      setMessage('Koneksi terputus. Periksa internet, lalu coba lagi.');
+      setMessage('The connection dropped. Check your internet, then try again.');
     }
     setStep('idle');
     startButton.current?.focus();
@@ -90,15 +90,15 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
   return (
     <div className="flex flex-col items-start gap-2 sm:items-end">
       {step === 'confirm' ? (
-        <div role="group" aria-label={`Pulihkan versi ${versionNo}?`} className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-slate-700">Pulihkan versi {versionNo}?</span>
+        <div role="group" aria-label={`Restore version ${versionNo}?`} className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-slate-700">Restore version {versionNo}?</span>
           <button
             ref={confirmButton}
             type="button"
             onClick={restore}
             className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            Ya, pulihkan
+            Yes, restore
           </button>
           <button
             type="button"
@@ -108,7 +108,7 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
             }}
             className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            Batal
+            Cancel
           </button>
         </div>
       ) : (
@@ -120,7 +120,7 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
         >
           {step === 'busy' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
-          {step === 'busy' ? 'Memulihkan…' : 'Pulihkan versi ini'}
+          {step === 'busy' ? 'Restoring…' : 'Restore this version'}
         </button>
       )}
       <p role="status" className="min-h-5 text-pretty text-sm leading-5 text-rose-700">

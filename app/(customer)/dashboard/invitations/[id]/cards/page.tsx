@@ -13,13 +13,13 @@ import { loadCardGuests } from '@/lib/invitation/print-card-db';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Kartu cetak & e-card', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Printed cards & e-cards', robots: { index: false, follow: false } };
 
 /** Why the cards are not offered, in the owner's words: each reason names what would make them available. */
 const UNAVAILABLE: Record<'draft' | 'expired' | 'off', string> = {
-  draft: 'Kartu tersedia setelah undangan diaktifkan, karena kode QR di kartu harus membuka undangan yang sudah bisa dibuka tamu.',
-  expired: 'Masa aktif undangan ini sudah berakhir, jadi kode QR tidak lagi membuka undangan yang aktif. Kartu tidak dibuat.',
-  off: 'Kartu cetak & e-card belum diizinkan. Nyalakan di editor, bagian Tema & Cover, lalu simpan.',
+  draft: 'Cards are available once the invitation is live, because the QR code on a card must open an invitation that guests can already open.',
+  expired: 'The active period of this invitation has ended, so the QR code no longer opens a live invitation. No cards are made.',
+  off: 'Printed cards & e-cards are not allowed yet. Turn them on in the editor, under Theme & Cover, then save.',
 };
 
 /**
@@ -50,13 +50,13 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
         <header className="flex flex-col gap-2">
           <Link href={`${base}/edit`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Kembali ke editor
+            Back to the editor
           </Link>
           <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Kartu cetak & e-card</h1>
+          <h1 className="text-balance text-2xl font-bold text-slate-950">Printed cards & e-cards</h1>
           <p className="text-pretty text-sm leading-6 text-slate-600">
-            Kartu ukuran A6 (10,5 × 14,8 cm) siap cetak, dengan kode QR yang membuka undangan ini. Cocok untuk tamu yang lebih nyaman
-            menerima undangan kertas.
+            A6 cards (10.5 × 14.8 cm) ready to print, with a QR code that opens this invitation. They suit guests who would rather
+            receive an invitation on paper.
           </p>
         </header>
 
@@ -65,7 +65,7 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
             <p className="text-pretty">{UNAVAILABLE[reason]}</p>
             {reason === 'off' && (
               <Link href={`${base}/edit`} className="inline-flex min-h-11 w-fit items-center font-semibold underline underline-offset-2">
-                Buka editor
+                Open the editor
               </Link>
             )}
           </div>
@@ -74,25 +74,25 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
             {/* G-047 (D-069): the public e-card shows the date to anyone it reaches, so a protected invitation has none. */}
             {passcodeGateActive(invitation) ? (
               <p role="status" className="rounded-lg border border-slate-200 bg-white p-4 text-pretty text-sm leading-6 text-slate-700">
-                E-card umum tidak tersedia selama kode akses tamu aktif, karena gambarnya bisa dibuka siapa saja tanpa kode. Kartu
-                per tamu di bawah tetap bisa diunduh.
+                The general e-card is not available while the guest passcode is on, because anyone could open its image without the code. The cards
+                per guest below can still be downloaded.
               </p>
             ) : (
             <section aria-labelledby="ecard-heading" className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-start sm:p-6">
               <img
                 src={eCard}
-                alt="E-card undangan: nama, tanggal, dan kode QR ke tautan undangan umum"
+                alt="The e-card of the invitation: names, date and a QR code to the general invitation link"
                 width={248}
                 height={350}
                 className="h-auto w-48 shrink-0 rounded-md border border-slate-200 sm:w-56"
               />
               <div className="flex flex-col gap-3">
                 <h2 id="ecard-heading" className="text-lg font-bold text-slate-950">
-                  E-card umum
+                  General e-card
                 </h2>
                 <p className="text-pretty text-sm leading-6 text-slate-600">
-                  Boleh dibagikan ke siapa saja. Isinya hanya nama, tanggal, dan warna undangan, dan kode QR-nya membuka tautan
-                  undangan umum, bukan tautan pribadi tamu.
+                  It may be shared with anyone. It carries only the names, the date and the colours of the invitation, and its QR code opens the general
+                  invitation link, not the personal link of a guest.
                 </p>
                 <a
                   href={eCard}
@@ -100,7 +100,7 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
                   className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  Unduh e-card
+                  Download the e-card
                 </a>
               </div>
             </section>
@@ -108,17 +108,17 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
 
             <section aria-labelledby="guest-cards-heading" className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
               <h2 id="guest-cards-heading" className="text-lg font-bold text-slate-950">
-                Kartu per tamu
+                Cards per guest
               </h2>
               <p className="text-pretty text-sm leading-6 text-slate-600">
-                Setiap kartu memuat nama tamu, dan kode QR-nya membuka tautan pribadi tamu itu (untuk RSVP dan ucapan). Berikan
-                hanya kepada tamu yang bersangkutan.
+                Each card carries the name of a guest, and its QR code opens the personal link of that guest (for RSVP and wishes). Give it
+                only to that guest.
               </p>
               {guests.length === 0 ? (
                 <p className="text-sm text-slate-600">
-                  Belum ada tamu.{' '}
+                  No guests yet.{' '}
                   <Link href={`${base}/guests`} className="font-semibold text-brand-700 underline underline-offset-2">
-                    Tambah tamu
+                    Add guests
                   </Link>
                 </p>
               ) : (
@@ -133,7 +133,7 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
                           </span>
                           {!printable && (
                             <span className="text-xs leading-5 text-slate-600">
-                              Nama ini tidak bisa dicetak dengan huruf kartu; kartu tetap memuat kode QR pribadinya.
+                              This name cannot be printed in the typeface of the card; the card still carries the personal QR code.
                             </span>
                           )}
                         </div>
@@ -143,7 +143,7 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
                         >
                           <Download className="h-4 w-4" aria-hidden="true" />
                           <span>
-                            Unduh kartu<span className="sr-only"> untuk {guest.name}</span>
+                            Download the card<span className="sr-only"> for {guest.name}</span>
                           </span>
                         </a>
                       </li>

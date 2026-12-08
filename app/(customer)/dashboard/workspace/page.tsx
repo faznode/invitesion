@@ -26,104 +26,59 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: `${COPY[locale].eyebrow} · Invitesion`, robots: { index: false, follow: false } };
+  return { title: `${COPY.eyebrow} · Invitesion`, robots: { index: false, follow: false } };
 }
 
 type NoticeKey = 'created' | 'revoked' | 'assigned' | 'unassigned' | 'left' | 'joined' | 'name' | 'exists' | 'client' | 'notfound';
 const SUCCESS_NOTICES = ['created', 'revoked', 'assigned', 'unassigned', 'left', 'joined'] as const satisfies readonly NoticeKey[];
 const ERROR_NOTICES = ['name', 'exists', 'client', 'notfound'] as const satisfies readonly NoticeKey[];
 
-/** Every string the page shows, per locale. The Indonesian copy is the page's original copy. */
+/** Every string the page shows, in the source language (ADR-O25). */
 const COPY = {
-  id: {
-    eyebrow: 'Ruang kerja',
-    defaultTitle: 'Ruang kerja reseller',
-    intro:
-      'Kelola undangan klien bersama staf. Anda tetap pemilik setiap undangan: isi, tema, pembayaran dan publikasi hanya bisa diubah dari akun Anda.',
-    notices: {
-      created: 'Ruang kerja dibuat. Tambahkan undangan klien dan staf di bawah.',
-      revoked: 'Akses dicabut. Staf tersebut ditolak sejak permintaan berikutnya.',
-      assigned: 'Undangan klien disimpan.',
-      unassigned: 'Undangan dikembalikan menjadi undangan pribadi. Staf tidak lagi bisa membukanya.',
-      left: 'Anda sudah keluar dari ruang kerja itu.',
-      joined: 'Anda sudah bergabung. Undangan klien ruang kerja itu ada di bawah.',
-      name: 'Nama ruang kerja harus 2 sampai 80 karakter.',
-      exists: 'Akun ini sudah memiliki ruang kerja.',
-      client: 'Tulis nama klien, 2 sampai 80 karakter.',
-      notfound: 'Perubahan tidak dapat disimpan. Muat ulang halaman lalu coba lagi.',
-    } satisfies Record<NoticeKey, string>,
-    disabled: 'Ruang kerja ini sedang dinonaktifkan. Staf tidak bisa membuka undangan klien sampai diaktifkan kembali.',
-    createHeading: 'Buat ruang kerja',
-    createHelp: 'Satu akun memiliki satu ruang kerja. Nama ini terlihat oleh staf yang Anda undang.',
-    nameLabel: 'Nama ruang kerja',
-    namePlaceholder: 'Studio Undangan Melati',
-    createButton: 'Buat ruang kerja',
-    staffedHeading: 'Ruang kerja tempat Anda bertugas',
-    rolePrefix: 'Peran',
-    noClients: 'Belum ada undangan klien di ruang kerja ini.',
-    openDesk: 'Buka meja check-in',
-    manageGuests: 'Kelola tamu',
-    leave: 'Keluar dari ruang kerja ini',
-    unnamedClient: 'Tanpa nama klien',
-    clientsHeading: 'Undangan klien',
-    clientsEmpty: 'Belum ada. Pilih salah satu undangan Anda di bawah untuk dikelola bersama staf.',
-    open: 'Buka',
-    openInvitation: 'undangan',
-    makePersonal: 'Jadikan pribadi',
-    invitationLabel: 'Undangan',
-    clientLabel: 'Nama klien',
-    assignButton: 'Jadikan undangan klien',
-    staffHeading: 'Staf',
-    staffEmpty: 'Belum ada staf atau tautan aktif.',
-    revoke: 'Cabut',
-    states: { active: 'Aktif', pending: 'Menunggu diterima', expired: 'Tautan kedaluwarsa' } satisfies Record<TeamRowState, string>,
-  },
-  en: {
-    eyebrow: 'Workspace',
-    defaultTitle: 'Reseller workspace',
-    intro:
-      'Manage client invitations with your staff. You remain the owner of every invitation: content, theme, payment and publishing can only be changed from your account.',
-    notices: {
-      created: 'Workspace created. Add client invitations and staff below.',
-      revoked: 'Access revoked. That staff member is refused from their next request.',
-      assigned: 'Client invitation saved.',
-      unassigned: 'The invitation is personal again. Staff can no longer open it.',
-      left: 'You have left that workspace.',
-      joined: "You have joined. That workspace's client invitations are below.",
-      name: 'A workspace name must be 2 to 80 characters.',
-      exists: 'This account already has a workspace.',
-      client: "Write the client's name, 2 to 80 characters.",
-      notfound: 'The change could not be saved. Reload the page and try again.',
-    } satisfies Record<NoticeKey, string>,
-    disabled: 'This workspace is disabled. Staff cannot open client invitations until it is enabled again.',
-    createHeading: 'Create a workspace',
-    createHelp: 'One account owns one workspace. Staff you invite see this name.',
-    nameLabel: 'Workspace name',
-    namePlaceholder: 'Melati Invitation Studio',
-    createButton: 'Create workspace',
-    staffedHeading: 'Workspaces you staff',
-    rolePrefix: 'Role',
-    noClients: 'This workspace has no client invitations yet.',
-    openDesk: 'Open the check-in desk',
-    manageGuests: 'Manage guests',
-    leave: 'Leave this workspace',
-    unnamedClient: 'No client name',
-    clientsHeading: 'Client invitations',
-    clientsEmpty: 'None yet. Choose one of your invitations below to manage it with your staff.',
-    open: 'Open',
-    openInvitation: 'invitation',
-    makePersonal: 'Make personal',
-    invitationLabel: 'Invitation',
-    clientLabel: 'Client name',
-    assignButton: 'Make it a client invitation',
-    staffHeading: 'Staff',
-    staffEmpty: 'No staff or active links yet.',
-    revoke: 'Revoke',
-    states: { active: 'Active', pending: 'Waiting to be accepted', expired: 'Link expired' } satisfies Record<TeamRowState, string>,
-  },
+  eyebrow: 'Workspace',
+  defaultTitle: 'Reseller workspace',
+  intro:
+    'Manage client invitations with your staff. You remain the owner of every invitation: content, theme, payment and publishing can only be changed from your account.',
+  notices: {
+    created: 'Workspace created. Add client invitations and staff below.',
+    revoked: 'Access revoked. That staff member is refused from their next request.',
+    assigned: 'Client invitation saved.',
+    unassigned: 'The invitation is personal again. Staff can no longer open it.',
+    left: 'You have left that workspace.',
+    joined: "You have joined. That workspace's client invitations are below.",
+    name: 'A workspace name must be 2 to 80 characters.',
+    exists: 'This account already has a workspace.',
+    client: "Write the client's name, 2 to 80 characters.",
+    notfound: 'The change could not be saved. Reload the page and try again.',
+  } satisfies Record<NoticeKey, string>,
+  disabled: 'This workspace is disabled. Staff cannot open client invitations until it is enabled again.',
+  createHeading: 'Create a workspace',
+  createHelp: 'One account owns one workspace. Staff you invite see this name.',
+  nameLabel: 'Workspace name',
+  namePlaceholder: 'Melati Invitation Studio',
+  createButton: 'Create workspace',
+  staffedHeading: 'Workspaces you staff',
+  rolePrefix: 'Role',
+  noClients: 'This workspace has no client invitations yet.',
+  openDesk: 'Open the check-in desk',
+  manageGuests: 'Manage guests',
+  leave: 'Leave this workspace',
+  unnamedClient: 'No client name',
+  clientsHeading: 'Client invitations',
+  clientsEmpty: 'None yet. Choose one of your invitations below to manage it with your staff.',
+  open: 'Open',
+  openInvitation: 'invitation',
+  makePersonal: 'Make personal',
+  invitationLabel: 'Invitation',
+  clientLabel: 'Client name',
+  assignButton: 'Make it a client invitation',
+  staffHeading: 'Staff',
+  staffEmpty: 'No staff or active links yet.',
+  revoke: 'Revoke',
+  states: { active: 'Active', pending: 'Waiting to be accepted', expired: 'Link expired' } satisfies Record<TeamRowState, string>,
 } as const;
 
-type PageCopy = (typeof COPY)[Locale];
+type PageCopy = typeof COPY;
 
 function noticeFrom(params: Record<string, string | undefined>, copy: PageCopy): { text: string; error: boolean } | null {
   const error = ERROR_NOTICES.find((key) => params.error === key);
@@ -135,7 +90,7 @@ function noticeFrom(params: Record<string, string | undefined>, copy: PageCopy):
 /**
  * G-052 (D-067): the reseller workspace. Its owner names it, makes their own invitations client invitations and
  * manages staff links; staff see the client invitations of the workspaces they staff, each opening on the page their
- * role allows. Administrator accounts and the flag off: 404. Indonesian or English with the dashboard's locale.
+ * role allows. Administrator accounts and the flag off: 404. English, the source language (ADR-O25).
  */
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!isFlagOn('WORKSPACES')) notFound();
@@ -144,7 +99,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
   if (user.role === 'ADMIN') notFound();
 
   const [owned, memberships, params, locale] = await Promise.all([ownedWorkspace(user.id), workspaceMemberships(user.id), searchParams, getLocale()]);
-  const copy = COPY[locale];
+  const copy = COPY;
   const roles = workspaceRoleCopy(locale);
   const notice = noticeFrom(params, copy);
   const staffed = await Promise.all(memberships.map(async (membership) => ({ membership, invitations: await clientInvitations(membership.workspaceId) })));
@@ -245,7 +200,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
 function ClientName({ invitation, locale }: { invitation: ClientInvitation; locale: Locale }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="break-words font-semibold text-foreground">{invitation.clientLabel ?? COPY[locale].unnamedClient}</span>
+      <span className="break-words font-semibold text-foreground">{invitation.clientLabel ?? COPY.unnamedClient}</span>
       <span className="break-words text-sm text-muted-foreground">
         /{invitation.slug} · {invitationStatusLabel(invitation.status, locale)}
       </span>
@@ -255,7 +210,7 @@ function ClientName({ invitation, locale }: { invitation: ClientInvitation; loca
 
 async function OwnerSections({ workspaceId, ownerId, locale }: { workspaceId: number; ownerId: number; locale: Locale }) {
   const [clients, assignable, staff] = await Promise.all([clientInvitations(workspaceId), assignableInvitations(ownerId), workspaceStaff(workspaceId)]);
-  const copy = COPY[locale];
+  const copy = COPY;
   const roles = workspaceRoleCopy(locale);
   return (
     <>

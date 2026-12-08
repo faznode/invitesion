@@ -7,6 +7,8 @@
  *
  *   1. a choice           en ? 'Guests' : 'Other'                       -> 'Guests'
  *                         (also isEn, isEnglish, !en, x === 'en', x !== 'en', x === 'id')
+ *                         but never a choice between the two locale codes, en ? 'en' : 'id': that is not a text.
+ *                         Its reader names a currency or a number format for the visitor (AR-56).
  *   2. the helper         t(locale, 'Other', 'Guests')                  -> 'Guests'
  *                         (only where `t` is imported from the locale helpers)
  *   3. a copy map         const COPY = { id: {...}, en: {...} }        -> const COPY = {...}   (the English one)
@@ -81,6 +83,20 @@ export function englishBranchOf(condition) {
   return null;
 }
 
+/**
+ * True when both halves of a conditional are the bare locale codes, as in `en ? 'en' : 'id'`. Such a choice is not a
+ * text: its reader turns the code into a currency or a number format for the visitor, so keeping "the English half"
+ * changes what a customer is charged (AR-56: it did, in the checkout action). The tool leaves it as written.
+ */
+export function isLocaleCodeChoice(node) {
+  const isCode = (branch) => {
+    let inner = branch;
+    while (ts.isParenthesizedExpression(inner)) inner = inner.expression;
+    return ts.isStringLiteralLike(inner) && /^(en|id)$/.test(inner.text);
+  };
+  return isCode(node.whenTrue) && isCode(node.whenFalse);
+}
+
 /** An expression that needs no parentheses wherever a parenthesised expression stood. */
 function standsAlone(node) {
   return (
@@ -109,7 +125,7 @@ function keepEnglishOnce(file, text) {
   const edits = [];
   const keptOf = (node) => {
     if (ts.isConditionalExpression(node)) {
-      const branch = englishBranchOf(node.condition);
+      const branch = isLocaleCodeChoice(node) ? null : englishBranchOf(node.condition);
       return branch ? (branch === 'true' ? node.whenTrue : node.whenFalse) : null;
     }
     if (translator && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't' && node.arguments.length === 3) {

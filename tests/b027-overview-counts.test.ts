@@ -37,9 +37,9 @@ test('E-033 wiring: the overview and the guest page read the shared summary and 
   for (const path of ['app/(customer)/dashboard/page.tsx', 'app/(customer)/dashboard/guests/page.tsx']) {
     const page = source(path);
     assert.match(page, /rsvpSummary\(/, `${path}: uses the shared summary`);
-    assert.doesNotMatch(page, /rsvpStatus === 'CONFIRMED'\)\.length/, `${path}: no page-local "hadir" count left`);
-    for (const label of ['Hadir', 'Mungkin', 'Belum menjawab']) assert.ok(page.includes(`'${label}'`), `${path}: ${label}`);
-    assert.match(page, /seatsUnknown/, `${path}: a "hadir" without a count is disclosed`);
+    assert.doesNotMatch(page, /rsvpStatus === 'CONFIRMED'\)\.length/, `${path}: no page-local count of confirmed guests left`);
+    for (const label of ['Confirmed', 'Maybe', 'No reply yet']) assert.ok(page.includes(`'${label}'`), `${path}: ${label}`);
+    assert.match(page, /seatsUnknown/, `${path}: a confirmed guest without a count is disclosed`);
   }
-  assert.ok(source('app/(customer)/dashboard/page.tsx').includes("'Tidak hadir'"), 'overview: declines shown');
+  assert.ok(source('app/(customer)/dashboard/page.tsx').includes("'Declined'"), 'overview: declines shown');
 });

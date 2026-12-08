@@ -125,12 +125,12 @@ test('the English role copy mirrors the Indonesian line for line, and the locale
   assert.equal(workspaceRoleCopy('id'), WORKSPACE_ROLE_COPY);
 });
 
-test('the workspace page and its staff form carry both locales with the same keys (s42)', () => {
+test('the workspace page and its staff form carry one copy, the English one (ADR-O25; s42 had two)', () => {
   const page = readFileSync(join(process.cwd(), 'app/(customer)/dashboard/workspace/page.tsx'), 'utf8');
   const form = readFileSync(join(process.cwd(), 'app/(customer)/dashboard/workspace/staff-link-form.tsx'), 'utf8');
   for (const source of [page, form]) {
-    assert.match(source, /const COPY = \{\s*id: \{/);
-    assert.match(source, /\n  en: \{/);
+    assert.match(source, /const COPY = \{/);
+    assert.doesNotMatch(source, /\n\s*(id|en): \{/, 'one language, with no chooser beside it');
   }
   assert.match(page, /getLocale\(\)/);
   assert.match(page, /'joined'/, 'the joined notice key is English');

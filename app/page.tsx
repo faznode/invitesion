@@ -10,6 +10,7 @@ import type { FanCard } from '@/components/three/scenes/occasion-fan';
 import { discoverableTemplates } from '@/lib/catalog/discovery';
 import { occasionIndex, REGISTER_LABEL } from '@/lib/catalog/dna';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: { absolute: 'Invitesion — Digital invitations, RSVP and guest lists for every event' },
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const locale = await getLocale();
+  const currency = await getVisitorCurrency();
   const entries = occasionIndex();
   const cards: FanCard[] = entries.map(({ id, cover, dna }) => ({
     id,
@@ -59,9 +61,9 @@ export default async function HomePage() {
       <div className="py-[clamp(56px,6.4vw,96px)]">
         <CapabilitiesMenu />
       </div>
-      <Itinerary locale={locale} />
+      <Itinerary locale={locale} currency={currency} />
       <Testimonials />
-      <PricingMenu locale={locale} />
+      <PricingMenu locale={locale} currency={currency} />
       <FaqNotes />
       <div className="pb-[clamp(40px,5vw,72px)] pt-[clamp(56px,6.4vw,96px)]">
         <CreateCta />

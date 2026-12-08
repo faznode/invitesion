@@ -93,7 +93,8 @@ function next(props: Props): string {
   const { journey, en, rail } = props;
   switch (journey.phase) {
     case 'quote':
-      return 'Check the price, then continue to payment.';
+      // B.8: on a rail the launch switch keeps closed there is nothing to continue to.
+      return props.paymentOpen ? 'Check the price, then continue to payment.' : 'Card payment is not open yet. Your draft is saved.';
     case 'awaiting':
       if (!props.paymentOpen) {
         return 'Nothing to do yet. Your order is saved and nothing was charged.';

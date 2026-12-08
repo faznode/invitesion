@@ -73,7 +73,7 @@ test('one rule: Details is done exactly when the invitations page shows no publi
 
 test('the dashboard derives step 1 from the stored config; no step of the strip is written as never done by hand', () => {
   const page = source(DASHBOARD);
-  assert.match(page, /title: en \? 'Details' : 'Detail',[^}]*done: detailsReady\(current\.eventType, current\.config\) \}/);
+  assert.match(page, /title: 'Details',[^}]*done: detailsReady\(current\.eventType, current\.config\) \}/);
   assert.match(page, /import \{ detailsReady \} from '@\/lib\/invitation\/readiness';/);
   // The preview step keeps `done: false`: nothing stored says a host has looked at the preview.
   assert.equal((page.match(/done: false/g) ?? []).length, 1, 'only the preview step, which has no stored state');
@@ -90,7 +90,6 @@ test('both signed-in empty states lead to /dashboard/templates', () => {
   const empty = invitations.slice(start, invitations.indexOf('</section>', start));
   assert.match(empty, /<Link\s+href="\/dashboard\/templates"/, 'the invitations list with no invitation');
   assert.match(empty, /Choose a theme/, 'the same words as the dashboard’s first-run link');
-  assert.match(empty, /Pilih tema/);
 });
 
 /** Every source file under `app/`, as repository paths. */

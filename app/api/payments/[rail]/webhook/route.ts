@@ -6,7 +6,13 @@ import {
   SettlementUnconfirmedError,
   settle,
 } from '@/lib/payment/service';
-import { ProviderError, WebhookVerificationError, type PaymentRail } from '@/lib/payment/types';
+import {
+  ProviderError,
+  VerificationUnavailableError,
+  WEBHOOK_TOKEN_HEADER,
+  WebhookVerificationError,
+  type PaymentRail,
+} from '@/lib/payment/types';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -55,10 +61,23 @@ export async function POST(request: Request, { params }: Ctx) {
     return json({ error: 'Payment rail unavailable' }, 500);
   }
 
+  // A provider whose notifications carry no signature (Mayar) is told apart by a token in the address it was given.
+  // Only the address may carry it: a header of that name sent by the caller is dropped first.
+  const headers = new Headers(request.headers);
+  headers.delete(WEBHOOK_TOKEN_HEADER);
+  const token = new URL(request.url).searchParams.get('token');
+  if (token) headers.set(WEBHOOK_TOKEN_HEADER, token);
+
   let event;
   try {
-    event = await provider.parseWebhook(rawBody, request.headers);
+    event = await provider.parseWebhook(rawBody, headers);
   } catch (error) {
+    if (error instanceof VerificationUnavailableError) {
+      // The provider could not be asked whether this payment is real. 500, so the notification can be sent again;
+      // nothing was written.
+      console.error(`[payments] ${rail} notification could not be verified now: ${error.message}`);
+      return json({ error: 'Verification unavailable' }, 500);
+    }
     if (error instanceof WebhookVerificationError) {
       // Forged, malformed, or replayed. This will never become valid, so tell the
       // provider to stop.

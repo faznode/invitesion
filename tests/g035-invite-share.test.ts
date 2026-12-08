@@ -215,8 +215,8 @@ test('G-035: the editor offers the switch beside the guest language, saves an ex
   const render = (value?: boolean, familyId?: string) => renderToStaticMarkup(createElement(GuestShareChoice, { value, familyId, onChange: () => {} }));
   assert.match(render(undefined, 'gapura'), /type="checkbox"[^>]*checked=""/, 'unset reads as shown');
   assert.doesNotMatch(render(false, 'gapura'), /checked=""/, 'hidden');
-  assert.match(render(true, 'kartu'), /tautan undangan umum, tidak pernah tautan pribadinya/);
-  assert.match(render(true, undefined), /Tata letak klasik tidak menampilkan tombol bagikan/);
+  assert.match(render(true, 'kartu'), /the general link of the invitation, never their personal link/);
+  assert.match(render(true, undefined), /The classic layout has no share button/);
   assert.match(render(true, 'gapura'), /aria-describedby="[^"]+"/);
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /\{guestShare && <Card title="Bagikan undangan"/);

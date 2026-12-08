@@ -13,6 +13,7 @@ import { WeddingDay, WeddingWishes } from '@/components/worlds/weddings/stories'
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
 import { worldTemplates } from '@/lib/catalog/worlds';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'Wedding invitations with RSVP',
@@ -24,7 +25,7 @@ type Query = { searchParams: Promise<{ category?: string; style?: string }> };
 
 export default async function WeddingsPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
-  const items = toCatalogItems(worldTemplates('weddings'), locale);
+  const items = toCatalogItems(worldTemplates('weddings'), locale, await getVisitorCurrency());
   return (
     <SiteShell world="weddings">
       <WorldFrame world="weddings">

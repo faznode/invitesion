@@ -23,7 +23,7 @@ import { isRsvpStatus, rsvpAttendance, rsvpDefaultCount } from '../lib/invitatio
 import { catalogDefaultConfig, presetConfigFromTemplateDefaults } from '../lib/invitation/template-defaults';
 import { invitationTemplates } from '../lib/invitation/templates';
 import { formatMoney } from '../lib/payment/money';
-import { currencyForLocale, priceFor, tierPriceLabel } from '../lib/pricing';
+import { priceFor, tierPriceLabel } from '../lib/pricing';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { FAMILY_IDS } from '../lib/invitation/families';
 import { LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
@@ -71,20 +71,22 @@ test('B-001: createInvitation and the catalog sync use the shared helpers', () =
 
 // ── B-002: marketing prices come from lib/pricing.ts; no free plan is claimed ──
 
-test('B-002: tier prices in the copy equal what checkout charges for the locale', () => {
+test('B-002: tier prices in the copy equal what checkout charges in the visitor’s currency (B.8)', () => {
   for (const locale of ['id', 'en'] as const) {
-    const copy = getMarketingCopy(locale);
-    const currency = currencyForLocale(locale);
-    assert.equal(copy.tierStandardPrice, formatMoney(priceFor('standard', currency), locale));
-    assert.equal(copy.tierPremiumPrice, formatMoney(priceFor('premium', currency), locale));
-    assert.equal(copy.tierStandardPrice, tierPriceLabel('standard', locale));
+    for (const currency of ['IDR', 'USD'] as const) {
+      const copy = getMarketingCopy(locale, currency);
+      assert.equal(copy.tierStandardPrice, formatMoney(priceFor('standard', currency), locale));
+      assert.equal(copy.tierPremiumPrice, formatMoney(priceFor('premium', currency), locale));
+      assert.equal(copy.tierStandardPrice, tierPriceLabel('standard', currency, locale));
+    }
   }
-  assert.match(getMarketingCopy('en').tierStandardPrice, /^\$/, 'English visitors are charged in USD');
+  assert.match(getMarketingCopy('en', 'USD').tierStandardPrice, /^\$/, 'a visitor outside Indonesia is quoted in USD');
+  assert.doesNotMatch(getMarketingCopy('en', 'IDR').tierStandardPrice, /\$/, 'an English page read in Indonesia is quoted in rupiah');
 });
 
 test('B-002: no page claims a free plan or carries a price literal', () => {
   for (const locale of ['id', 'en'] as const) {
-    const copy = getMarketingCopy(locale);
+    const copy = getMarketingCopy(locale, 'IDR');
     const text = JSON.stringify(copy);
     assert.doesNotMatch(text, /Rp\s?0\b/);
     assert.ok(!['GRATIS', 'FREE'].includes(copy.pricingBadge), `badge ${copy.pricingBadge}`);

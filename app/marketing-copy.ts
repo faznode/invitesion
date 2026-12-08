@@ -1,6 +1,7 @@
 import type { Locale } from '@/lib/i18n';
 import type { CapabilityId } from '@/lib/marketing/capabilities';
 import { tierPriceLabel } from '@/lib/pricing';
+import type { Currency } from '@/lib/payment/money';
 
 export type HeroSlideTheme = 'wedding' | 'rsvp' | 'whatsapp' | 'party';
 export type HeroSlide = { theme: HeroSlideTheme; tag: string; q: string; a: string };
@@ -300,11 +301,14 @@ export const marketingClaimNeeds = {
   roadmapItems: [['whatsappAutomation'], ['seatingLog', 'giftLog'], ['guestPass', 'checkInScanner'], ['resellerWorkspace', 'workspaceCredits']],
 } as const satisfies Record<string, readonly (readonly CapabilityId[])[]>;
 
-/** Copy for one locale; tier prices come from `lib/pricing.ts` so they always equal what checkout charges (B-002). */
-export function getMarketingCopy(locale: Locale) {
+/**
+ * Copy for one locale, priced in the visitor's currency (B.8, ADR-O26). Tier prices come from `lib/pricing.ts`, so they
+ * always equal what checkout charges (B-002).
+ */
+export function getMarketingCopy(locale: Locale, currency: Currency) {
   return {
     ...marketingCopy[locale],
-    tierStandardPrice: tierPriceLabel('standard', locale),
-    tierPremiumPrice: tierPriceLabel('premium', locale),
+    tierStandardPrice: tierPriceLabel('standard', currency, locale),
+    tierPremiumPrice: tierPriceLabel('premium', currency, locale),
   };
 }

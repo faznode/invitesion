@@ -168,7 +168,7 @@ test('G-055: the owner page lists guests only when cards are available and says 
   assert.match(page, /accessFor\(user\.id, id, 'manage'\)/);
   assert.match(page, /const guests = available \? await loadCardGuests\(id\) : \[\];/);
   for (const reason of ['draft', 'expired', 'off']) assert.match(page, new RegExp(`${reason}: '`), reason);
-  assert.match(page, /<span className="sr-only"> untuk \{guest\.name\}<\/span>/, 'each download names its guest for a screen reader');
+  assert.match(page, /<span className="sr-only"> for \{guest\.name\}<\/span>/, 'each download names its guest for a screen reader');
 });
 
 test('G-055: the opt-in is stored as an explicit boolean through the content schema, never shown to guests', () => {

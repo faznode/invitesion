@@ -350,10 +350,10 @@ test('G-018: the editor offers the language beside the layout and says when the 
   assert.deepEqual(checked(unset), ['id'], 'unset reads as Indonesian');
   assert.deepEqual(checked(render('id', 'gapura')), ['id']);
   assert.deepEqual(checked(render('en', 'gapura')), ['en']);
-  assert.match(unset, /<legend[^>]*>Bahasa untuk tamu<\/legend>/);
+  assert.match(unset, /<legend[^>]*>Language for guests<\/legend>/);
   assert.match(unset, /<fieldset aria-describedby="[^"]+"/);
-  assert.ok(render('en', undefined).includes('Tata letak klasik selalu tampil dalam Bahasa Indonesia'));
-  assert.ok(!unset.includes('Tata letak klasik'));
+  assert.ok(render('en', undefined).includes('The classic layout is always shown in Indonesian'));
+  assert.ok(!unset.includes('The classic layout'));
   assert.ok(unset.includes('<span lang="en"'), 'the English option is announced in English');
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /patch\('settings',\{\.\.\.section\('settings'\),language:x\}\)/, 'saved through the normal settings save, other settings kept');

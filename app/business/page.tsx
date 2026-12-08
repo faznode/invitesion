@@ -12,6 +12,7 @@ import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
 import { worldTemplates } from '@/lib/catalog/worlds';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 import { claimStatus, STATUS_LABEL } from '@/lib/marketing/capabilities';
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ type Query = { searchParams: Promise<{ category?: string; style?: string }> };
 
 export default async function BusinessPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
-  const items = toCatalogItems(worldTemplates('business-organizations'), locale);
+  const items = toCatalogItems(worldTemplates('business-organizations'), locale, await getVisitorCurrency());
   const checkIn = claimStatus(['guestPass', 'checkInScanner']);
   return (
     <SiteShell world="business-organizations">

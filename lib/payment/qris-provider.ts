@@ -33,9 +33,14 @@ export interface QrisAcquirer {
    */
   readonly supportsWebhook: boolean;
 
-  /** Produces the payload the customer scans. */
+  /**
+   * Produces what the customer pays with: the payload to scan, for an acquirer whose QR is rendered in-app, or the
+   * address of the acquirer's own payment page (`redirectUrl`), for one that hosts it (Mayar). Both are null while an
+   * acquirer cannot name either; the order then keeps waiting.
+   */
   createQr(request: ChargeRequest): Promise<{
-    payload: string;
+    payload: string | null;
+    redirectUrl?: string | null;
     providerPaymentId: string | null;
     expiresAt: Date | null;
   }>;
@@ -93,12 +98,12 @@ export class QrisProvider implements PaymentProvider {
   }
 
   async createCharge(request: ChargeRequest): Promise<ChargeHandle> {
-    const { payload, providerPaymentId, expiresAt } = await this.acquirer.createQr(request);
+    const { payload, redirectUrl, providerPaymentId, expiresAt } = await this.acquirer.createQr(request);
     return {
       rail: this.rail,
       providerPaymentId,
-      // QRIS is rendered in-app; there is nowhere to redirect to.
-      redirectUrl: null,
+      // The merchant-QR driver is rendered in-app and has nowhere to send the customer; Mayar hosts its own page.
+      redirectUrl: redirectUrl ?? null,
       qrisPayload: payload,
       expiresAt,
     };

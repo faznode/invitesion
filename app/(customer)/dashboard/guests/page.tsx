@@ -63,20 +63,20 @@ export default async function CustomerGuests({ searchParams }: { searchParams: P
     <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <header>
-          <p className="text-sm font-semibold text-brand-600">{en ? 'Guest management' : 'Manajemen tamu'}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{en ? 'Guests & RSVP' : 'Tamu & RSVP'}</h1>
+          <p className="text-sm font-semibold text-brand-600">Guest management</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{'Guests & RSVP'}</h1>
           <p className="mt-2 text-pretty text-sm leading-relaxed text-slate-500">
             {entry.kind === 'empty'
-              ? en ? 'Every invitation has its own guest list. Yours will appear here.' : 'Setiap undangan punya daftar tamunya sendiri. Daftar tamumu akan muncul di sini.'
-              : en ? 'Every invitation has its own guest list. Choose the one you want to manage.' : 'Setiap undangan punya daftar tamunya sendiri. Pilih undangan yang ingin dikelola.'}
+              ? 'Every invitation has its own guest list. Yours will appear here.'
+              : 'Every invitation has its own guest list. Choose the one you want to manage.'}
           </p>
         </header>
 
         {entry.kind === 'empty' ? (
           <div className="rounded-xl border border-dashed bg-white p-10 text-center">
-            <p className="text-sm leading-relaxed text-slate-500">{en ? 'Create an invitation first; its guest list comes with it.' : 'Buat undangan terlebih dahulu; daftar tamunya ikut dibuat.'}</p>
+            <p className="text-sm leading-relaxed text-slate-500">Create an invitation first; its guest list comes with it.</p>
             <Link href="/dashboard/templates" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700">
-              {en ? 'Choose a template' : 'Pilih template'}
+              Choose a template
             </Link>
           </div>
         ) : (
@@ -85,14 +85,14 @@ export default async function CustomerGuests({ searchParams }: { searchParams: P
               const rows = byInvitation.get(inv.id) ?? [];
               const summary = rsvpSummary(rows);
               const sent = rows.reduce((count, row) => count + (row.sentAt ? 1 : 0), 0);
-              const people = en ? `${summary.seats} ${summary.seats === 1 ? 'person' : 'people'}` : `${summary.seats} orang`;
-              const seatsHint = summary.seatsUnknown ? `${people} · ${summary.seatsUnknown} ${en ? 'without a count' : 'tanpa jumlah'}` : people;
+              const people = `${summary.seats} ${summary.seats === 1 ? 'person' : 'people'}`;
+              const seatsHint = summary.seatsUnknown ? `${people} · ${summary.seatsUnknown} ${'without a count'}` : people;
               const counts: [label: string, value: number, hint?: string][] = [
-                [en ? 'Total guests' : 'Total tamu', summary.total],
-                [en ? 'Attending' : 'Hadir', summary.counts.CONFIRMED, summary.counts.CONFIRMED ? seatsHint : undefined],
-                [en ? 'Maybe' : 'Mungkin', summary.counts.MAYBE],
-                [en ? 'No reply yet' : 'Belum menjawab', summary.counts.PENDING],
-                [en ? 'Sent' : 'Terkirim', sent],
+                ['Total guests', summary.total],
+                ['Confirmed', summary.counts.CONFIRMED, summary.counts.CONFIRMED ? seatsHint : undefined],
+                ['Maybe', summary.counts.MAYBE],
+                ['No reply yet', summary.counts.PENDING],
+                ['Sent', sent],
               ];
               const badge = LIFECYCLE_BADGE[manageLifecycle(inv, now)];
               // The names the invitation carries; without any, its address is the title, so two cards never read the same.
@@ -123,7 +123,7 @@ export default async function CustomerGuests({ searchParams }: { searchParams: P
                       ))}
                     </dl>
                     <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-                      {en ? 'Open guest list' : 'Buka daftar tamu'}
+                      Open guest list
                       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
                     </p>
                   </Link>

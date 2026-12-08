@@ -21,7 +21,7 @@ import {
   type PaymentSettledPayload,
 } from './settlement-decision';
 import { settleThroughApi } from './settlement-api';
-import { railForCurrency, type ChargeHandle, type SettlementEvent } from './types';
+import { isRailOpen, RailClosedError, railForCurrency, type ChargeHandle, type SettlementEvent } from './types';
 
 export { AmountMismatchError, OrderNotFoundError, RailMismatchError, SettlementUnconfirmedError } from './errors';
 
@@ -113,6 +113,9 @@ export async function createOrder({
   couponsOpen?: boolean;
 }): Promise<CheckoutStart> {
   const rail = railForCurrency(price.currency);
+  // B.8 (ADR-O26): a rail the launch switch keeps closed takes no order. Refused before the first write, so no order is
+  // left pending on a rail that cannot collect it (AR-21).
+  if (!isRailOpen(rail)) throw new RailClosedError(rail);
   const codes = [...couponCodes];
   const intent = checkoutKey
     ? checkoutIntentHash({ invitationId, templateId, tier, amount: price.amount, currency: price.currency, rail, coupons: codes })
@@ -120,7 +123,15 @@ export async function createOrder({
   const keyedOrder = (executor: Pick<typeof db, 'select'>) =>
     checkoutKey && invitationId !== null
       ? executor
-          .select({ id: orders.id, reference: orders.reference, status: orders.status, checkoutIntent: orders.checkoutIntent, amount: orders.amount })
+          .select({
+            id: orders.id,
+            reference: orders.reference,
+            status: orders.status,
+            checkoutIntent: orders.checkoutIntent,
+            amount: orders.amount,
+            providerPaymentId: orders.providerPaymentId,
+            expiresAt: orders.expiresAt,
+          })
           .from(orders)
           .where(and(eq(orders.userId, userId), eq(orders.invitationId, invitationId), eq(orders.checkoutKey, checkoutKey)))
           .limit(1)
@@ -209,6 +220,9 @@ export async function createOrder({
     customerEmail,
     successUrl,
     cancelUrl,
+    // A resumed order hands the provider what it stored, so a provider with a record of its own per order (Mayar's
+    // payment request) reads that record back and never opens a second one.
+    resume: resumed && existing ? { providerPaymentId: existing.providerPaymentId, expiresAt: existing.expiresAt } : null,
   });
 
   if (handle.providerPaymentId || handle.expiresAt) {

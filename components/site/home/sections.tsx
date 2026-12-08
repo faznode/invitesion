@@ -4,6 +4,7 @@ import { ArrowRight, Check, CheckCheck, Minus, Plus } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
 import { tierPriceLabel } from '@/lib/pricing';
+import type { Currency } from '@/lib/payment/money';
 import { SectionHead, Spark } from '../marks';
 import s from '../site.module.css';
 import { EnvelopeSuite } from './envelope/envelope-suite';
@@ -156,7 +157,7 @@ export function CapabilitiesMenu() {
 /* ── From blank page to a full house: one evening, told in light ─────── */
 type HouseStep = { text: string; value: string; needs?: readonly CapabilityId[] };
 
-export function Itinerary({ locale }: { locale: Locale }) {
+export function Itinerary({ locale, currency }: { locale: Locale; currency: Currency }) {
   const note = (needs?: readonly CapabilityId[]) => {
     if (!needs) return undefined;
     const status = claimStatus(needs);
@@ -176,7 +177,7 @@ export function Itinerary({ locale }: { locale: Locale }) {
           { text: 'Preview it as a guest', value: 'free', needs: ['draftPreview'] },
         ]),
         phase('weekend', 'This weekend', [
-          { text: 'Pay once to publish', value: `from ${tierPriceLabel('standard', locale)}` },
+          { text: 'Pay once to publish', value: `from ${tierPriceLabel('standard', currency, locale)}` },
           { text: 'Send personal links', value: 'your WhatsApp', needs: ['personalLinks', 'whatsappLinks'] },
         ]),
         phase('day', 'Until the day', [
@@ -191,9 +192,9 @@ export function Itinerary({ locale }: { locale: Locale }) {
 }
 
 /* ── Prices like a menu ──────────────────────────────────────────────── */
-export function PricingMenu({ locale }: { locale: Locale }) {
-  const standard = tierPriceLabel('standard', locale);
-  const premium = tierPriceLabel('premium', locale);
+export function PricingMenu({ locale, currency }: { locale: Locale; currency: Currency }) {
+  const standard = tierPriceLabel('standard', currency, locale);
+  const premium = tierPriceLabel('premium', currency, locale);
   return (
     <section className={s.section} aria-labelledby="pricing-title" id="pricing">
       <div className={`${s.wrap} ${m.prices}`}>

@@ -6,26 +6,28 @@ import { redirect } from 'next/navigation';
 import { db } from '@/lib/db/drizzle';
 import { templates } from '@/lib/db/schema';
 import { getUser } from '@/lib/db/queries';
-import { getLocale } from '@/lib/locale-server';
 import { OwnershipError, requireOwnedInvitation } from '@/lib/invitation/service';
 import { getPublicOrigin } from '@/lib/invitation/public-url';
 import { isFlagOn } from '@/lib/flags';
-import { activationPrice, currencyForLocale, tierFor } from '@/lib/pricing';
+import { activationPrice, tierFor } from '@/lib/pricing';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 import { normalizeCheckoutKey } from '@/lib/payment/checkout-key';
 import { CouponRefusedError, normalizeCouponCodes } from '@/lib/payment/coupons';
 import { CheckoutClosedError, CheckoutConflictError, createOrder, hasPaidOrder } from '@/lib/payment/service';
-import { ProviderError } from '@/lib/payment/types';
+import { ProviderError, RailClosedError } from '@/lib/payment/types';
 
 /**
  * Starts payment for an invitation.
  *
- * The price is computed **server-side** from the template tier and the resolved
- * locale. Nothing about the amount comes from the form: a client that could post
- * its own price could buy a premium invitation for one rupiah.
+ * The price is computed **server-side** from the template tier and the country
+ * of the visitor's IP address (B.8, ADR-O26). Nothing about the amount comes
+ * from the form: a client that could post its own price could buy a premium
+ * invitation for one rupiah.
  *
- * The rail follows from the currency (IDR → QRIS, otherwise Stripe), so a
+ * The rail follows from the currency (IDR → QRIS, otherwise the card rail), so a
  * customer can never be quoted in one currency and charged on a rail that
- * settles in another.
+ * settles in another. While the launch switch keeps the card rail closed,
+ * `createOrder` writes nothing for it and the checkout page says so.
  *
  * B-039: the form carries the checkout key its page rendered, so a double tap or a
  * resubmitted page reaches the same order (`createOrder`). A form without a valid
@@ -72,8 +74,8 @@ export async function startCheckout(formData: FormData): Promise<void> {
     isPremium = template?.isPremium ?? false;
   }
 
-  const locale = await getLocale();
-  const currency = currencyForLocale('en');
+  // B.8 (ADR-O26): the currency follows the visitor's country, read where the checkout page read its quote.
+  const currency = await getVisitorCurrency();
   const price = activationPrice(isPremium, currency);
   const origin = await getPublicOrigin();
 
@@ -111,6 +113,8 @@ export async function startCheckout(formData: FormData): Promise<void> {
     if (error instanceof CouponRefusedError) redirect(`${checkoutPath}?error=coupon&reason=${error.reason}`);
     if (error instanceof CheckoutConflictError) redirect(`${checkoutPath}?error=changed`);
     if (error instanceof CheckoutClosedError) redirect(`${checkoutPath}?error=closed`);
+    // B.8: the card rail is not open yet. Nothing was written; the page says so in place of a payment.
+    if (error instanceof RailClosedError) redirect(checkoutPath);
     if (error instanceof ProviderError) {
       // A rail that is not configured is an operator problem, not the customer's.
       // Say so plainly instead of showing a generic failure.

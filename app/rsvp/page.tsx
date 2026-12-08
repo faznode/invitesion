@@ -10,6 +10,7 @@ import { WorldFrame } from '@/components/worlds/shared/world-frame';
 import { initialFilters, toCatalogItems } from '@/lib/catalog/catalog-items';
 import { worldTemplates } from '@/lib/catalog/worlds';
 import { getLocale } from '@/lib/locale-server';
+import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'RSVP and guest list',
@@ -21,7 +22,7 @@ type Query = { searchParams: Promise<{ category?: string; style?: string }> };
 
 export default async function RsvpPage({ searchParams }: Query) {
   const [locale, query] = await Promise.all([getLocale(), searchParams]);
-  const items = toCatalogItems(worldTemplates('rsvp'), locale);
+  const items = toCatalogItems(worldTemplates('rsvp'), locale, await getVisitorCurrency());
   return (
     <SiteShell world="rsvp">
       <WorldFrame world="rsvp">

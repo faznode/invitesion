@@ -52,22 +52,20 @@ export default async function CustomerInvitations({
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-              {en ? 'My workspace' : 'Ruang saya'}
+              My workspace
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-              {en ? 'My Invitations' : 'Undangan saya'}
+              My Invitations
             </h1>
             <p className="mt-1.5 text-sm text-slate-500">
-              {en
-                ? 'Manage your digital invitation and its event preparation separately.'
-                : 'Kelola undangan digital dan persiapan acaranya secara terpisah.'}
+              Manage your digital invitation and its event preparation separately.
             </p>
           </div>
           <Link
             href="/dashboard/templates"
             className="inline-flex w-fit items-center gap-2 rounded-lg bg-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            + {en ? 'Build an event' : 'Buat event'}
+            + Build an event
           </Link>
         </header>
 
@@ -104,14 +102,14 @@ export default async function CustomerInvitations({
 
                 <h2 className="mt-5 truncate text-lg font-bold text-slate-900">/{r.slug}</h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  {en ? 'Created' : 'Dibuat'}{' '}
-                  {r.createdAt.toLocaleDateString(en ? 'en-GB' : 'id-ID')}
+                  Created{' '}
+                  {r.createdAt.toLocaleDateString('en-GB')}
                 </p>
 
                 {isPublished && r.expiresAt && (
                   <p className="mt-1 text-xs text-slate-500">
-                    {en ? 'Active until' : 'Aktif sampai'}{' '}
-                    {r.expiresAt.toLocaleDateString(en ? 'en-GB' : 'id-ID')}
+                    Active until{' '}
+                    {r.expiresAt.toLocaleDateString('en-GB')}
                   </p>
                 )}
 
@@ -120,7 +118,7 @@ export default async function CustomerInvitations({
                     href={`/dashboard/invitations/${r.id}/manage`}
                     className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-900 px-3 text-sm font-semibold text-white transition hover:bg-slate-800"
                   >
-                    {en ? 'Open control center' : 'Buka pusat kontrol'}
+                    Open control center
                   </Link>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -128,7 +126,7 @@ export default async function CustomerInvitations({
                       href={`/dashboard/invitations/${r.id}/edit`}
                       className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                     >
-                      {en ? 'Edit invitation' : 'Edit undangan'}
+                      Edit invitation
                     </Link>
                     <Link
                       href={`/dashboard/invitations/${r.id}/planner`}
@@ -156,12 +154,12 @@ export default async function CustomerInvitations({
 
           {!rows.length && (
             <div className="col-span-full flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
-              <p>{en ? 'No invitations yet.' : 'Belum ada undangan.'}</p>
+              <p>No invitations yet.</p>
               <Link
                 href="/dashboard/templates"
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
-                {en ? 'Choose a theme' : 'Pilih tema'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Choose a theme <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -196,7 +194,7 @@ function PublishControl({
           className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
         >
           <ExternalLink className="h-4 w-4" />
-          {en ? 'View live page' : 'Lihat halaman live'}
+          View live page
         </a>
         <form action={unpublish}>
           <input type="hidden" name="invitationId" value={id} />
@@ -204,7 +202,7 @@ function PublishControl({
             type="submit"
             className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
           >
-            {en ? 'Unpublish' : 'Tarik dari publik'}
+            Unpublish
           </button>
         </form>
       </div>
@@ -219,7 +217,7 @@ function PublishControl({
           disabled
           className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-400"
         >
-          {en ? 'Publish' : 'Terbitkan'}
+          Publish
         </button>
         <ul className="mt-2 space-y-1 text-[11px] leading-5 text-amber-700">
           {blockers.map((reason) => (
@@ -240,10 +238,10 @@ function PublishControl({
           href={`/dashboard/invitations/${id}/checkout`}
           className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
         >
-          {en ? 'Activate & publish' : 'Aktivasi & terbitkan'}
+          {'Activate & publish'}
         </Link>
         <p className="mt-2 text-[11px] leading-5 text-slate-500">
-          {en ? 'One-time payment, active for 12 months.' : 'Bayar sekali, aktif 12 bulan.'}
+          One-time payment, active for 12 months.
         </p>
       </div>
     );
@@ -256,7 +254,7 @@ function PublishControl({
         type="submit"
         className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
       >
-        {en ? 'Publish invitation' : 'Terbitkan undangan'}
+        Publish invitation
       </button>
     </form>
   );
@@ -279,7 +277,7 @@ function DeletedCard({
   purgeAfter: Date;
   en: boolean;
 }) {
-  const date = purgeAfter.toLocaleDateString(en ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = purgeAfter.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <article className="flex flex-col rounded-xl border border-dashed border-rose-200 bg-rose-50/40 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -288,15 +286,13 @@ function DeletedCard({
           {eventType}
         </span>
         <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-semibold text-rose-700">
-          {en ? 'Deleted' : 'Dihapus'}
+          Deleted
         </span>
       </div>
 
       <h2 className="mt-5 truncate text-lg font-bold text-slate-500">/{slug}</h2>
       <p className="mt-2 text-pretty text-xs leading-5 text-slate-600">
-        {en
-          ? `Guests can no longer open this invitation. It will be deleted permanently on or after ${date}; until then you can restore it.`
-          : `Tamu tidak bisa lagi membuka undangan ini. Undangan akan dihapus permanen pada atau setelah ${date}; sebelum itu Anda bisa memulihkannya.`}
+        {`Guests can no longer open this invitation. It will be deleted permanently on or after ${date}; until then you can restore it.`}
       </p>
 
       <form action={restoreInvitation} className="mt-5">
@@ -306,7 +302,7 @@ function DeletedCard({
           className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          {en ? 'Restore invitation' : 'Pulihkan undangan'}
+          Restore invitation
         </button>
       </form>
     </article>
@@ -318,29 +314,27 @@ function DeletedCard({
  * deliberate steps and works without client JavaScript. Shown only while the flag is on and the window is set.
  */
 function DeleteControl({ id, windowDays, en }: { id: number; windowDays: number; en: boolean }) {
-  const days = en ? `${windowDays} ${windowDays === 1 ? 'day' : 'days'}` : `${windowDays} hari`;
+  const days = `${windowDays} ${windowDays === 1 ? 'day' : 'days'}`;
   return (
     <details className="mt-1 border-t border-slate-100 pt-3">
       <summary className="inline-flex min-h-10 w-full cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 [&::-webkit-details-marker]:hidden">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
-        {en ? 'Delete invitation' : 'Hapus undangan'}
+        Delete invitation
       </summary>
       <form action={deleteInvitation} className="mt-2 grid gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3">
         <input type="hidden" name="invitationId" value={id} />
         <p className="text-pretty text-[11px] leading-5 text-rose-900">
-          {en
-            ? `Guests lose access at once: the invitation link, personal links and passes stop working, and its photos are no longer served (a copy a guest's browser already saved may still show). You can restore it for ${days}; after that its guests, wishes, statistics, logs, version history and photos are deleted permanently. Payment records are kept.`
-            : `Tamu langsung kehilangan akses: tautan undangan, tautan pribadi, dan pass berhenti berfungsi, dan fotonya tidak lagi disajikan (salinan yang sudah tersimpan di peramban tamu mungkin masih tampil). Anda bisa memulihkannya selama ${days}; setelah itu tamu, ucapan, statistik, catatan, riwayat versi, dan fotonya dihapus permanen. Catatan pembayaran tetap disimpan.`}
+          {`Guests lose access at once: the invitation link, personal links and passes stop working, and its photos are no longer served (a copy a guest's browser already saved may still show). You can restore it for ${days}; after that its guests, wishes, statistics, logs, version history and photos are deleted permanently. Payment records are kept.`}
         </p>
         <label className="flex items-start gap-2 text-[11px] font-medium leading-5 text-rose-900">
           <input type="checkbox" name="confirm" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-rose-600" />
-          {en ? 'I understand that guests lose access now.' : 'Saya mengerti tamu langsung kehilangan akses.'}
+          I understand that guests lose access now.
         </label>
         <button
           type="submit"
           className="inline-flex min-h-10 items-center justify-center rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
         >
-          {en ? 'Delete' : 'Hapus'}
+          Delete
         </button>
       </form>
     </details>
@@ -351,69 +345,63 @@ function Feedback({ feedback, en }: { feedback: Search; en: boolean }) {
   if (feedback.deleted) {
     return (
       <p role="status" className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-        {en
-          ? 'Invitation deleted. Guests can no longer open it; you can restore it from its card until the date shown.'
-          : 'Undangan dihapus. Tamu tidak bisa lagi membukanya; Anda bisa memulihkannya dari kartunya sampai tanggal yang tertera.'}
+        Invitation deleted. Guests can no longer open it; you can restore it from its card until the date shown.
       </p>
     );
   }
   if (feedback.restored) {
     return (
       <p role="status" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-        {en ? 'Invitation restored. Its links work again as before.' : 'Undangan dipulihkan. Tautannya berfungsi lagi seperti sebelumnya.'}
+        Invitation restored. Its links work again as before.
       </p>
     );
   }
   if (feedback.error === 'purged') {
     return (
       <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        {en ? 'This invitation has already been deleted permanently.' : 'Undangan ini sudah dihapus permanen.'}
+        This invitation has already been deleted permanently.
       </p>
     );
   }
   if (feedback.error === 'unconfirmed') {
     return (
       <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        {en ? 'Tick the confirmation box to delete the invitation.' : 'Centang kotak konfirmasi untuk menghapus undangan.'}
+        Tick the confirmation box to delete the invitation.
       </p>
     );
   }
   if (feedback.error === 'deletion-off') {
     return (
       <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        {en ? 'Deleting invitations is not available yet.' : 'Penghapusan undangan belum tersedia.'}
+        Deleting invitations is not available yet.
       </p>
     );
   }
   if (feedback.published) {
     return (
       <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-        {en
-          ? 'Invitation published. The guest link is live for 12 months.'
-          : 'Undangan terbit. Tautan tamu aktif selama 12 bulan.'}
+        Invitation published. The guest link is live for 12 months.
       </p>
     );
   }
   if (feedback.unpublished) {
     return (
       <p className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-        {en
-          ? 'Invitation is back to draft. Its active period was not reset.'
-          : 'Undangan kembali ke draf. Masa aktifnya tidak direset.'}
+        Invitation is back to draft. Its active period was not reset.
       </p>
     );
   }
   if (feedback.error === 'incomplete') {
     return (
       <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        {(en ? 'Cannot publish yet: ' : 'Belum bisa terbit: ') + (feedback.why ?? '')}
+        {'Cannot publish yet: ' + (feedback.why ?? '')}
       </p>
     );
   }
   if (feedback.error) {
     return (
       <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        {en ? 'That action could not be completed.' : 'Aksi tersebut tidak bisa diselesaikan.'}
+        That action could not be completed.
       </p>
     );
   }

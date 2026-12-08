@@ -245,7 +245,7 @@ test('G-041: the editor offers only contract options and locks Premium palettes 
   assert.doesNotMatch(input(standard, 'sage'), /disabled=""/);
   const premium = renderToStaticMarkup(createElement(PaletteChoice, { options, tier: 'premium', paletteId: 'neon', onPick: () => {} }));
   assert.doesNotMatch(premium, /disabled=""/);
-  assert.match(premium, /tidak dikenal/, 'an unknown stored palette is named');
+  assert.match(premium, /is not known/, 'an unknown stored palette is named');
   const page = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/page.tsx', 'utf8');
   assert.match(page, /paletteIds\.map/, 'the editor lists the registered palettes');
 });

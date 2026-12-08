@@ -25,7 +25,7 @@ function ctaProblems(text: string): string[] {
   const link = /<Link\s+href="([^"]+)"[\s\S]*?<\/Link>/.exec(text.slice(text.indexOf('<header')))?.[0] ?? '';
   const found: string[] = [];
   if (!link.includes('href="/dashboard/templates"')) found.push('the CTA does not reach the theme catalog');
-  if (!link.includes("en ? 'Build an event' : 'Buat event'")) found.push('the CTA lost its labels');
+  if (!link.includes('Build an event')) found.push('the CTA lost its labels');
   return found;
 }
 
@@ -35,7 +35,7 @@ const localStorageWriters = (files: Record<string, string>) =>
 const blueprintLinks = (files: Record<string, string>) =>
   Object.keys(files).filter((path) => !path.startsWith(BLUEPRINT) && /["'`]\/dashboard\/event-blueprint\b/.test(files[path])).sort();
 
-test('"+ Buat event" / "Build an event" links to the theme catalog', () => {
+test('"Build an event" links to the theme catalog', () => {
   assert.deepEqual(ctaProblems(readFileSync(INVITATIONS, 'utf8')), []);
 });
 
