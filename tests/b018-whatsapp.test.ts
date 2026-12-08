@@ -96,7 +96,10 @@ test('B-018: a guest row shows the link, a visible hint for an impossible number
 });
 
 test('B-018: both guest lists use the one builder with the host\u2019s template and the personal link; no other builder remains', () => {
-  for (const page of ['app/(customer)/dashboard/guests/page.tsx', 'app/(customer)/dashboard/invitations/[id]/guests/page.tsx']) {
+  // B.15 (D-098): `/dashboard/guests` is a chooser now and lists no guest, so the per-invitation roster is the one
+  // guest list left; the title's "both" is from before that.
+  assert.doesNotMatch(source('app/(customer)/dashboard/guests/page.tsx'), /guestWhatsApp|GuestWhatsAppAction/, 'the chooser builds no WhatsApp action');
+  for (const page of ['app/(customer)/dashboard/invitations/[id]/guests/page.tsx']) {
     const code = source(page);
     assert.match(code, /guestWhatsApp\(\{/, `${page}: the builder`);
     assert.match(code, /whatsappTemplate/, `${page}: the host's template`);

@@ -7,10 +7,11 @@
  * Asia/Jakarta when it names none. For the three Indonesian zones the result is exactly the offset the guest page
  * reads as WIB, WITA or WIT (`event-time.ts`).
  *
- * Pure, and its one import is a table: a client component can use it. `tests/b15-datetime-local.test.ts` holds every
- * result against the schema.
+ * Pure, and its imports are a table and two pure readers of it: a client component can use it.
+ * `tests/b15-datetime-local.test.ts` holds every result against the schema; `tests/b15-editor-pickers.test.ts` holds
+ * the zone a picker works in.
  */
-import { INDONESIAN_ZONES, type IndonesianZone } from './event-time';
+import { INDONESIAN_ZONES, indonesianZoneOf, isIndonesianZone, type IndonesianZone } from './event-time';
 
 export const DEFAULT_EVENT_ZONE: IndonesianZone = 'Asia/Jakarta';
 
@@ -42,6 +43,20 @@ export function pickerZone(name?: string | null): string {
   const byLabel = ZONE_BY_LABEL[zone.toUpperCase()];
   if (byLabel) return byLabel;
   return formatterFor(zone) ? zone : DEFAULT_EVENT_ZONE;
+}
+
+/**
+ * The zone one picker works in. A value saved with an Indonesian offset keeps its own zone, which is the zone the guest
+ * page shows it in (`event-time.ts`): a WITA event stays a WITA event when its time is moved, whatever the invitation's
+ * zone says. Every other value, and an empty field, use the invitation's zone as `pickerZone` reads it.
+ */
+export function pickerZoneFor(stored: string | null | undefined, zoneName?: string | null): string {
+  return indonesianZoneOf(stored) ?? pickerZone(zoneName);
+}
+
+/** What a picker calls its zone beside its label: WIB, WITA or WIT, and the zone's own name for any other. */
+export function pickerZoneLabel(timeZone: string): string {
+  return isIndonesianZone(timeZone) ? INDONESIAN_ZONES[timeZone] : timeZone;
 }
 
 type WallClock = { year: number; month: number; day: number; hour: number; minute: number; second: number };

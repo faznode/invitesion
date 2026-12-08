@@ -122,3 +122,31 @@ The list for part 2 is in `docs/build/progress.md` §2 ("The engineer's readings
 - Not seen rendered: the pill `Expired` and the cards behind flags that are off in the preview. The test holds them as data.
 - The two inputs in the editor were left for the next turn on purpose: they need a save driven in a browser and job `app` on their tree, and the machine was 26 minutes old when the pair was done.
 - Memory writes: none made. The memory folder holds no file, and everything a next session needs is in the repository.
+
+## Third turn (2026-12-08, 07:36 UTC onward): B.15 part 3, the pickers and the chooser
+
+### Start state
+The second turn's machine (booted 06:57 UTC). `.git` had its history (handoff §8, case 1): `develop` at `5597729`, tree `e56c2bb`, the working files equal to it; PostgreSQL and the preview's server running. Nothing was restored.
+
+### What was done, in order
+1. **The pickers.** Test first (`tests/b15-editor-pickers.test.ts`, red at 07:38:57 UTC), then `editor-datetime.tsx`, the two fields in `editor.tsx`, and `pickerZoneFor` and `pickerZoneLabel` in `lib/invitation/datetime-local.ts`. 7 of 7; driven in a browser on invitation 1.
+2. **The chooser.** Test first (`tests/b15-guests-chooser.test.ts`, red at 07:44:20 UTC), then `lib/invitation/guests-chooser.ts`, the rewritten `app/(customer)/dashboard/guests/page.tsx`, and the roster's `Terkirim` tile with a grid of six. 5 of 5; driven in a browser as the fixture host and as the fixture's new host.
+3. `pnpm typecheck` exit 0, `pnpm test` 1105 of 1105. Commit `4e5d2e9`, tree `3566a34`. Jobs on one export of that tree started 07:49:44 UTC; their result is in `docs/build/progress.md` §2, line 8, when it is ticked.
+
+### Files changed
+- New: `app/(customer)/dashboard/invitations/[id]/edit/editor-datetime.tsx`, `lib/invitation/guests-chooser.ts`, `tests/b15-editor-pickers.test.ts` (7 tests), `tests/b15-guests-chooser.test.ts` (5 tests).
+- Changed: `app/(customer)/dashboard/invitations/[id]/edit/editor.tsx` (two fields, one zone line, two notes), `lib/invitation/datetime-local.ts` (two functions), `app/(customer)/dashboard/guests/page.tsx` (rewritten as the chooser), `app/(customer)/dashboard/invitations/[id]/guests/page.tsx` (one tile, the grid).
+- Tests that follow the one list that is left: `tests/b018-whatsapp.test.ts`, `tests/p0-guest-features.test.ts`; comments only in `tests/b033-roster-writer.test.ts` and `tests/b15-mark-as-sent.test.ts`.
+- Documents: the ledger, the verification register, the audit register (AR-55), the build order, the navigation map (N-3), the design system (the date field), the guest system's document, the handoff prompt, this worklog.
+
+### Decisions taken as the engineer (each is one place to change)
+`docs/build/progress.md` §2 lists them ("The engineer's readings in part 3"). The two that change what a host sees: a picker keeps the zone its value was saved in, and an emptied RSVP deadline is refused in words instead of being saved as if removed.
+
+### Blockers and notes
+- **A fact the ledger carried was wrong:** an event's start is optional in the schema. The plan had an emptied start refused; it is removed for real, and the field carries a hint.
+- **AR-55 (new):** the save merge keeps every key a save leaves out, so a stored RSVP deadline cannot be removed, and an emptied guest limit is saved without its key and stays stored. Not fixed here: the fix is one explicit clear in the save contract of both writers.
+- **The retired list's action file stays.** `pnpm typecheck` showed three database checks that drive its two actions; moving them needs jobs `database` and `rust`, which did not fit the turn. No page imports the file; the chooser's test holds that.
+- The automation's `fill` and `type` do not reach a `datetime-local` picker's parts; single key presses do, and that is how the picker was typed into.
+- Not seen rendered: a WITA or WIT event in the picker, the pill `Expired` on a chooser card, the chooser in Indonesian.
+- The machine was 39 minutes old when the turn began and ran job `app` at 52: the "about 45 minutes" reading in the handoff's case 5 is not a limit.
+- Memory writes: none made.

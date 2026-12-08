@@ -2,9 +2,10 @@
 // becomes a chooser into the per-invitation roster.
 // 1. Manual "Mark as sent" stays on the per-invitation roster: one form per guest posts the operation `sent` to
 //    `updateGuestOperation`, which hands it to the roster writer, which stamps `sentAt`.
-// 2. The `Sent` counter stays on a page a host reaches. Today only the all-guests page shows it; the roster's own
-//    metrics do not. The change that turns that page into a chooser must add the counter to the roster, or this fails.
-// A pin of behaviour that exists, so it is green on its first run by design; the last test shows that each pin bites.
+// 2. The `Sent` counter stays on a page a host reaches. When this pin was written only the all-guests page showed it;
+//    the change that turned that page into a chooser added the `Terkirim` tile to the roster, which is the branch the
+//    second test takes now (`tests/b15-guests-chooser.test.ts` holds the chooser and the six tiles).
+// A pin of behaviour that exists, so it was green on its first run by design; the last test shows that each pin bites.
 // Fictional data only.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

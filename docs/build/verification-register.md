@@ -474,6 +474,30 @@ Part 2, the consolidation: the Manage Center's launch grid holds no card that op
 
 **What this proves and what it does not.** The conversion is right at unit level. Nothing a host sees changed: the editor still shows the two raw ISO inputs. Job `app` was not run again after this item: its last pass is tree `fde2d9c`, which holds neither the module nor its test. The whole unit suite on the turn's last code is the next row.
 
+### Eighteenth session, third turn: step B.15, part 3, the pickers and the chooser, on tree `3566a34` (commit `4e5d2e9`)
+The turn started 07:36 UTC on the second turn's machine (booted 06:57 UTC). `.git` had its history (handoff §8, case 1): `develop` at `5597729`, tree `e56c2bb`, and the working files hashed to that tree. Two items, each with its test first. **Fixture level:** the browser checks ran on the preview as the fixture host and the fixture's new host; nothing here is a staging or provider acceptance.
+
+| Check | Result | Evidence |
+|---|---|---|
+| `tests/b15-editor-pickers.test.ts` before the picker | could not load: `editor-datetime` did not exist | the turn's output, 07:38:57 UTC |
+| Two probes against `detailConfigSchema` and `mergeDetailConfig` | **an event's start is optional** (`events: [{ id, title }]` is accepted; the ledger had said required), so an emptied start is removed for real, the array being replaced whole; `rsvp.deadline` accepts neither `''` nor `null`, and the merge keeps a key a save leaves out, so a deadline left out stays stored (AR-55) | the turn's output, 07:40 UTC; the test repeats each as an assertion |
+| The same test after the code | 7 of 7; with `tests/b15-datetime-local.test.ts` 15 of 15; `pnpm typecheck` exit 0 | 07:40:58 UTC |
+| The start picker, in a browser, invitation 1 | "Tambah acara" shows `Waktu mulai (WIB)` with the hint and no `aria-invalid`; month `09` typed into the picker gives `2026-09-01T10:00`; Save answers "Saved at"; `GET /api/invitations/1/detail` returns `startAt: 2026-09-01T10:00:00+07:00` | 07:41 to 07:42 UTC, screenshots under `/tmp/agent-browser/` (not kept) |
+| The deadline picker, in a browser | saved as `2026-07-20T23:59:00+07:00`; Backspace in the month empties it: the note under the field, `aria-invalid="true"`, the status line "Not saved yet: a field is not valid.", and the stored deadline unchanged; the month typed again clears the note | 07:42 to 07:43 UTC |
+| `tests/b15-guests-chooser.test.ts` before the rule | could not load: `lib/invitation/guests-chooser` did not exist | 07:44:20 UTC |
+| The same test after the code, with the five tests that read these files | 57 of 57 (`b15-guests-chooser` 5, `b15-mark-as-sent` 3, `b15-editor-pickers` 7, `b018-whatsapp`, `b027-overview-counts`, `b033-roster-writer`, `p0-guest-features`) | 07:46:02 UTC |
+| What `pnpm typecheck` found | `scripts/verify-roster-api.ts`, `scripts/verify-team-access-api.ts` and `scripts/verify-workspaces.ts` import the retired list's action file; it was restored byte for byte (`git hash-object` equals `develop`'s blob) and is imported by nothing the app serves, which the chooser's test holds | 07:46 UTC |
+| The chooser, in a browser, as the fixture host | three cards, each with its state pill, its address and five counts (`/sari-and-raka`: 26, 14, 3, 7, 26), no form; `?invitation=2&rsvp=CONFIRMED` lands on `/dashboard/invitations/2/guests?rsvp=CONFIRMED`; `?invitation=999` stays on the chooser | 07:47 to 07:48 UTC, widths 836 and 375 |
+| The roster, in a browser | six tiles: Total tamu 26, Hadir 14, Mungkin 3, **Terkirim 26**, Check-in 0, Undangan dibuka 43; 26 "Tandai dikirim / Kirim ulang" buttons | the same, widths 836 and 375 |
+| The empty state, as the fixture's new host | "Create an invitation first; its guest list comes with it." above one link to `/dashboard/templates`; no card | 07:48 UTC |
+| `pnpm typecheck`, then `pnpm test` | exit 0; **1105 of 1105** | 07:46:58 to 07:48:11 UTC. Two edits came after: the card's title falls back to the address, and one comment in `tests/b15-mark-as-sent.test.ts`; the two tests that read those files then ran 8 of 8, and job `app` below ran the whole on the committed tree |
+| Job `app` on one export of tree `3566a34` (`git archive develop`), `CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh app` | **PASS in 197 s, 7 of 7 steps:** typecheck, the unit suite 1105 of 1105, the same on a skewed clock 1105 of 1105, family and catalog manifests, the production build free of warnings (101 static pages), the refused start without object storage | 07:49:44 to 07:53:01 UTC, no server on port 3000; `$WORK/logs/ci-app.log` |
+| The preview after the job | started again with `pnpm run dev`; 200 on `/`, `/templates`, `/pricing`, `/robots.txt`, `/sitemap.xml` and `/preview-access` | 07:53:28 UTC |
+| `node scripts/check-docs-links.mjs` | 34 files, 0 unresolved | 07:53 UTC |
+| Jobs `database` and `rust` on the same export | **`database` PASS in 22 s, 15 of 15 steps; `rust` PASS in 153 s, 22 of 22 steps** | 07:53:10 to 07:53:32 UTC and 07:53:32 to 07:56:05 UTC, beside the preview's server; `$WORK/logs/ci-database.log`, `$WORK/logs/ci-rust.log` |
+
+**Not verified:** a WITA or WIT event driven in a browser (the zone rule is held by the test's rendering and the pure functions); the `Expired` pill on a chooser card; the chooser's Indonesian wording on screen (the preview's host reads English).
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|
