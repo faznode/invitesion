@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { parseEnvFile, preflight } from '../lib/deploy/preflight';
+import { parseEnvFile, preflight, readProxyFile } from '../lib/deploy/preflight';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const unit = (name: string) => read(`deploy/systemd/${name}`);
@@ -21,6 +21,7 @@ const KIT = [
   'deploy/systemd/invitesion-jobs.timer',
   'deploy/systemd/invitesion-web.service',
   'deploy/caddy/Caddyfile',
+  'deploy/caddy/Caddyfile.behind-cdn',
   'deploy/env/engine.env.example',
   'deploy/env/web.env.example',
   'scripts/deploy/preflight.ts',
@@ -76,14 +77,50 @@ test('C0 kit: the web application listens on loopback and the proxy is the one p
   assert.doesNotMatch(proxy.replace(/^\s*#.*$/gm, ''), /8080/);
 });
 
-test('C0 kit: the engine binds every interface today, so the kit says the firewall keeps it private', () => {
-  // The finding this step registered (AR-58). When the engine gets a bind address this pin fails, and the kit's index,
-  // the readiness document and this test are corrected together.
-  assert.match(read('services/api/src/main.rs'), /TcpListener::bind\(\("0\.0\.0\.0", config\.port\)\)/);
+test('C0 kit: the engine binds the address its settings name, and the kit names loopback (AR-58)', () => {
+  // AR-58, closed in code: the address is a setting. Its default stays every interface, so a container keeps working.
+  const main = read('services/api/src/main.rs');
+  assert.match(main, /TcpListener::bind\(\(config\.bind_address, config\.port\)\)/);
+  assert.doesNotMatch(main, /"0\.0\.0\.0"/);
+  assert.match(read('services/api/src/config.rs'), /non_empty\(env, "BIND_ADDRESS"\)/);
+
+  // On the owner's one server only the web application calls the engine, on loopback: the template binds it there,
+  // and the web application calls that same address.
+  assert.equal(parseEnvFile(read('deploy/env/engine.env.example')).BIND_ADDRESS, '127.0.0.1');
+  assert.match(parseEnvFile(read('deploy/env/web.env.example')).API_BASE_URL ?? '', /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.doesNotMatch(unit('invitesion-api.service'), /listens on every interface/);
+
+  // The firewall stays, as the second lock, and both documents say which lock is which.
   for (const file of ['deploy/README.md', 'docs/build/phase-c-readiness.md']) {
     assert.match(read(file), /AR-58/, file);
+    assert.match(read(file), /BIND_ADDRESS/, file);
     assert.match(read(file), /ufw default deny incoming/, file);
   }
+});
+
+test('C0 kit: behind a content network the proxy believes only that network, and takes the country header from anyone else', () => {
+  // The owner's answer of 2026-12-08 (ADR-O29): a content network stands in front of the server. The country it names
+  // chooses the currency (ADR-O26), so a visitor who reaches the server directly must not be able to write it.
+  const code = read('deploy/caddy/Caddyfile.behind-cdn').replace(/^\s*#.*$/gm, '');
+
+  // Still one target, and the engine is still named nowhere.
+  assert.deepEqual([...code.matchAll(/^\s*reverse_proxy\s+(\S+)/gm)].map((match) => match[1]), ['127.0.0.1:3000']);
+  assert.doesNotMatch(code, /8080/);
+
+  // Read with the check's own reader, so this pin and the check cannot read the file two ways.
+  const { believed, kept, removed } = readProxyFile(read('deploy/caddy/Caddyfile.behind-cdn'));
+
+  // The addresses Caddy believes a forwarded address from, and the addresses whose country header is kept, are one list.
+  assert.ok(believed && believed.length > 0, 'trusted_proxies names its ranges');
+  assert.deepEqual(kept, believed);
+  // As shipped the list is documentation space (RFC 5737, RFC 3849): no real network is believed until the owner's
+  // network is entered, so the file fails closed.
+  for (const range of believed ?? []) assert.match(range, /^(192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|2001:db8:)/, range);
+
+  // The header taken away is the header the web template names: the two files cannot name two different ones.
+  const named = /^# GEO_COUNTRY_HEADER=(\S+)$/m.exec(read('deploy/env/web.env.example'))?.[1].toLowerCase();
+  assert.ok(removed && named, 'both files name a header');
+  assert.equal(removed, named);
 });
 
 test('C0 kit: the engine template names every setting the engine and the runner read', () => {

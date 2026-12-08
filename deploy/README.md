@@ -4,7 +4,7 @@
 > STATUS: PREPARED, NEVER RUN. No file here has been started on a server. `tests/c0-deploy-kit.test.ts` holds the kit to the code it deploys; `systemd-analyze verify` in the sandbox named nothing but the three programs that are not installed there.
 > OWNER: Operator (engineer); the owner runs it on the server
 > DEPS: docs/build/phase-c-readiness.md, docs/build/phases.md, docs/build/production-runbook.md, services/api/README.md, .env.example
-> GREP: deploy, kit, systemd, unit, timer, caddy, reverse proxy, firewall, ufw, preflight, engine.env, web.env, C0, AR-58, LK-22, AUD-10
+> GREP: deploy, kit, systemd, unit, timer, caddy, reverse proxy, firewall, ufw, preflight, engine.env, web.env, C0, AR-58, LK-22, AUD-10, BIND_ADDRESS, CDN, content network, ADR-O29, Q-O25
 > UPDATED: 2026-12-08
 
 ## What this is
@@ -20,6 +20,7 @@ The owner holds Phase C until a server is bought to host the project (2026-12-08
 | `deploy/systemd/invitesion-jobs.timer` | Its schedule: one pass a minute. Enabling it is what closes LK-22 |
 | `deploy/systemd/invitesion-web.service` | The web application (`next start`) on loopback |
 | `deploy/caddy/Caddyfile` | The one public door: the certificate, and every request to the web application |
+| `deploy/caddy/Caddyfile.behind-cdn` | The same door behind a content network (ADR-O29): it believes a forwarded address from the network alone, and takes the country header from anyone else |
 | `deploy/env/engine.env.example` | Every setting the engine and the runner read; both units read one file |
 | `deploy/env/web.env.example` | The settings of the web application that a cutover touches |
 | `scripts/deploy/preflight.ts` | Reads both settings files and says what would refuse to start or silently misbehave |
@@ -68,14 +69,23 @@ One system user, `invitesion`, runs all three programs. PostgreSQL runs on the s
 10. **Step C0's acceptance** (`docs/build/phases.md`, C0): `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/health/ready` prints 200; an uploaded image gets its variants at the runner's next pass; a paid order on the manual acquirer gets its receipt. `systemctl list-timers invitesion-jobs.timer` shows the next pass, and `journalctl -u invitesion-jobs -n 5` shows one summary line a pass.
 
 ## The firewall
-The engine listens on every interface of the server, not on loopback alone (AR-58: `services/api/src/main.rs` binds `0.0.0.0`). Until it has a bind address of its own, "private" is the firewall's work:
+Two locks keep the engine private. The first is its own setting: `engine.env` names `BIND_ADDRESS=127.0.0.1`, so the engine answers on loopback alone (AR-58, closed in code; unset, it binds every interface, which a container needs and a server does not). The second is the firewall, which also covers PostgreSQL and whatever is installed later:
 ```
 ufw default deny incoming
 ufw allow OpenSSH
 ufw allow 80,443/tcp
 ufw enable
 ```
-Then, from another machine, the engine's port and PostgreSQL's must not answer. The web application and PostgreSQL listen on loopback by their own configuration; the engine is the one that depends on this rule.
+Then, from another machine, the engine's port and PostgreSQL's must not answer. The web application, PostgreSQL and the engine each listen on loopback by their own configuration; the firewall is what still holds when one of those settings is changed by mistake. The preflight check says when `BIND_ADDRESS` is unset, names an address other machines reach, or names an address the web application does not call.
+
+## Behind a content network
+The owner's decision of 2026-12-08 (ADR-O29): a content network (CDN) stands in front of the server. Which network is not chosen yet (Q-O25). Four things follow from the choice, and they are set together on the day it is made:
+1. **The proxy file is `caddy/Caddyfile.behind-cdn`**, in place of `caddy/Caddyfile`. Put the network's published address ranges into both of its lists; they are one list, written twice. Caddy then believes a forwarded address only from the network, and takes the country header away from a request that came from anywhere else.
+2. **`TRUSTED_PROXY_HOPS=2`** in `web.env`: the network, then Caddy.
+3. **`GEO_COUNTRY_HEADER`** in `web.env` names the header the network sets for the visitor's country, and the proxy file names the same header. The currency follows it (ADR-O26), so it has to be a header the network writes on every request.
+4. **The firewall admits ports 80 and 443 from the network's ranges only**, in place of `ufw allow 80,443/tcp`, once the site answers through the network. The proxy file already believes no direct visitor; this rule keeps a direct visitor out altogether.
+
+How the server gets its certificate behind the network depends on the network (its own origin certificate, or Caddy's through the network): it is decided with Q-O25. The preflight check warns when the header is named and the count is still 1. Give it the installed proxy file as well (`--proxy /etc/caddy/Caddyfile`): with a country header named it says when that file takes no header from a direct visitor, takes another header than the one named, holds two different lists, or still holds the documentation addresses. Until the network is chosen, `caddy/Caddyfile` with `TRUSTED_PROXY_HOPS=1` and no country header is the working state, and every visitor is quoted in rupiah.
 
 ## Moving a domain (steps C1 to C5)
 One domain at a time, in the order the web template lists them, each on a staging copy first (`docs/build/production-runbook.md` §4 has the checks and the four gate points):

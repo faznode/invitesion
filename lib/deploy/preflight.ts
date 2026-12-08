@@ -13,11 +13,13 @@
  * `tests/c0-deploy-preflight.test.ts` pins the constants to their sources. A finding names a setting and a reason and
  * never a value: the files hold secrets.
  */
+import { isIP } from 'node:net';
 
 export type Settings = Record<string, string | undefined>;
 export type Where = 'web' | 'engine' | 'runner' | 'together';
 export type Finding = { level: 'refuse' | 'warn'; where: Where; setting: string; reason: string };
-export type PreflightInput = { web: Settings; engine: Settings; runner?: Settings };
+/** `proxy` is the text of the installed proxy file; given, it is read beside the country header. */
+export type PreflightInput = { web: Settings; engine: Settings; runner?: Settings; proxy?: string };
 
 /** `MIN_SECRET_BYTES` of `services/api/src/service_auth.rs` and of `services/api/src/roster/pass.rs`. */
 export const MIN_SECRET_BYTES = 32;
@@ -51,6 +53,29 @@ const value = (settings: Settings, name: string): string | null => {
 const bytes = (text: string) => Buffer.byteLength(text, 'utf8');
 const isCount = (text: string) => /^\d+$/.test(text);
 const databaseOf = (settings: Settings) => value(settings, 'DATABASE_URL') ?? value(settings, 'POSTGRES_URL');
+
+/** `BIND_ADDRESS` as the engine parses it (an `IpAddr`): an IPv4 or IPv6 address, with no name, port, brackets or zone. */
+const isAddress = (text: string) => isIP(text) !== 0 && !text.includes('%');
+/** The address the engine binds: `BIND_ADDRESS`, and every interface over IPv4 when it is unset (`config.rs`). */
+const boundAddress = (engine: Settings) => value(engine, 'BIND_ADDRESS') ?? '0.0.0.0';
+const isLoopback = (address: string) => address === '::1' || address.startsWith('127.');
+/** Which bound addresses answer a call to each name of this server. `::` answers IPv4 too, as Linux binds it. */
+const ANSWERS_ON = new Map<string, readonly string[]>([
+  ['127.0.0.1', ['127.0.0.1', '0.0.0.0', '::']],
+  ['[::1]', ['::1', '::']],
+  ['localhost', ['127.0.0.1', '::1', '0.0.0.0', '::']],
+]);
+/** The host an http or https address names, as `URL` writes it (an IPv6 address keeps its brackets), or null. */
+const hostOf = (address: string): string | null => {
+  try {
+    const parsed = new URL(address);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.hostname : null;
+  } catch {
+    return null;
+  }
+};
+/** `TRUSTED_PROXY_HOPS` behind a content network: the network, then Caddy (ADR-O29). */
+const HOPS_BEHIND_A_NETWORK = 2;
 
 /**
  * Reads a settings file the way systemd's `EnvironmentFile=` and a shell both accept: one `NAME=value` per line, a
@@ -110,6 +135,20 @@ function checkEngine(engine: Settings): Finding[] {
 
   const port = value(engine, 'PORT');
   if (port && !(isCount(port) && Number(port) <= 65535)) refuse('PORT', 'PORT is not a port number; the engine cannot parse it.');
+  // AR-58: the engine binds the address it is given, and every interface when it is given none.
+  const bind = value(engine, 'BIND_ADDRESS');
+  if (bind && !isAddress(bind)) {
+    refuse('BIND_ADDRESS', 'BIND_ADDRESS is not an IP address (a name, a port and brackets are not accepted); the engine cannot parse it.');
+  } else if (!isLoopback(boundAddress(engine))) {
+    found.push({
+      level: 'warn',
+      where: 'engine',
+      setting: 'BIND_ADDRESS',
+      reason: bind
+        ? 'The engine answers on an address other machines can reach, so only the firewall keeps its port private. That is right when the web application runs on another machine; on one server name 127.0.0.1.'
+        : 'Unset, the engine answers on every interface of the server, so only the firewall keeps its port private. On one server beside the web application name 127.0.0.1.',
+    });
+  }
   const cache = value(engine, 'DATABASE_STATEMENT_CACHE');
   if (cache && !isCount(cache)) refuse('DATABASE_STATEMENT_CACHE', 'DATABASE_STATEMENT_CACHE is not a number; the engine cannot parse it.');
   for (const name of RATE_LIMITS) {
@@ -197,7 +236,22 @@ function checkWeb(web: Settings): Finding[] {
     warn('BACKEND_PAYMENT', 'Settlement by the engine writes an outbox row that only the jobs runner delivers: invitesion-jobs.timer must be enabled, or a paid order gets no receipt.');
   }
 
-  if (!value(web, 'VERCEL') && !value(web, 'GEO_COUNTRY_HEADER')) {
+  // The country chooses the currency (ADR-O26). `trustedCountryHeader` of `lib/geo/country.ts` reads a named header
+  // only when the name is a header name; the network that sets it is a proxy too, in front of Caddy (ADR-O29).
+  const hosted = value(web, 'VERCEL') !== null;
+  const edge = value(web, 'GEO_COUNTRY_HEADER');
+  const readable = edge !== null && /^[a-z0-9-]+$/i.test(edge);
+  const hops = value(web, 'TRUSTED_PROXY_HOPS');
+  if (!hosted && edge && !readable) {
+    warn('GEO_COUNTRY_HEADER', 'GEO_COUNTRY_HEADER is not a header name (letters, digits and hyphens only), so the web application believes no header and every visitor is quoted in rupiah.');
+  }
+  if (!hosted && readable && hops && isCount(hops) && Number(hops) < HOPS_BEHIND_A_NETWORK) {
+    warn(
+      'TRUSTED_PROXY_HOPS',
+      'A network in front of the server names the country, so it is a proxy too: with Caddy behind it the count is 2, and Caddy has to be told that network\u2019s addresses (deploy/caddy/Caddyfile.behind-cdn). With a lower count the per-address limit reads the network\u2019s address as every guest\u2019s; and behind the plain Caddyfile the country header is the visitor\u2019s own to write.',
+    );
+  }
+  if (!hosted && !edge) {
     warn('GEO_COUNTRY_HEADER', 'No header names the visitor\u2019s country on this host, so every visitor is quoted in rupiah. Name the header the edge in front of the server sets, or accept rupiah for everyone.');
   }
   if (!value(web, 'TRUSTED_PROXY_HOPS')) {
@@ -256,6 +310,19 @@ function checkTogether(web: Settings, engine: Settings, runner: Settings): Findi
     }
   }
 
+  // The address the web application calls, and the address the engine binds (`BIND_ADDRESS`; every interface over
+  // IPv4 when unset). Loopback has two addresses, and an engine bound to one does not answer on the other.
+  const answering = address ? ANSWERS_ON.get(hostOf(address) ?? '') : undefined;
+  const bound = boundAddress(engine);
+  if (answering && isAddress(bound) && !answering.includes(bound)) {
+    found.push({
+      level: moved.length > 0 ? 'refuse' : 'warn',
+      where: 'together',
+      setting: 'BIND_ADDRESS',
+      reason: 'The web application calls the engine on an address of this server that the engine does not bind (BIND_ADDRESS in the engine\u2019s file; every interface over IPv4 when unset): every moved write would fail.',
+    });
+  }
+
   const written = storeOf(value(web, 'STORAGE_LOCAL_DISK_IN_PRODUCTION') === '1' || S3_REQUIRED.some((name) => value(web, name)) ? web : { ...web, UPLOAD_ROOT: undefined });
   const read = storeOf(runner);
   if (written.kind === 'bucket' && read.kind === 'bucket' && written.bucket !== read.bucket) {
@@ -279,8 +346,58 @@ function checkTogether(web: Settings, engine: Settings, runner: Settings): Findi
   return found;
 }
 
+/** The three lines of a kit proxy file that concern a content network, comments left out. */
+export function readProxyFile(text: string): { believed: string[] | null; kept: string[] | null; removed: string | null } {
+  const code = text.replace(/^\s*#.*$/gm, '');
+  const list = (pattern: RegExp) => pattern.exec(code)?.[1].trim().split(/\s+/) ?? null;
+  return {
+    believed: list(/^\s*trusted_proxies static (.+)$/m),
+    kept: list(/^\s*@direct not remote_ip (.+)$/m),
+    removed: /^\s*request_header @direct -(\S+)$/m.exec(code)?.[1].toLowerCase() ?? null,
+  };
+}
+
+/** Address ranges kept for documentation (RFC 5737, RFC 3849): they belong to no network. */
+const DOCUMENTATION_RANGE = /^(192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|2001:db8:)/i;
+
+/**
+ * The installed proxy file beside the country header. The country chooses the currency (ADR-O26), so the header that
+ * names it has to be one a visitor cannot write: the proxy takes it from every request that did not arrive from the
+ * content network. Run by Caddy, the kit's plain file hands a visitor's own header on unchanged
+ * (`docs/build/verification-register.md` §2, twenty-second session, second turn).
+ */
+function checkProxy(web: Settings, text: string): Finding[] {
+  const found: Finding[] = [];
+  const warn = (setting: string, reason: string) => found.push({ level: 'warn', where: 'together', setting, reason });
+  const named = value(web, 'GEO_COUNTRY_HEADER')?.toLowerCase() ?? null;
+  // With no header named, or on a host that sets its own, nothing a visitor writes is believed.
+  if (value(web, 'VERCEL') || !named) return found;
+
+  const proxy = readProxyFile(text);
+  if (!proxy.removed || !proxy.kept) {
+    warn('GEO_COUNTRY_HEADER', 'A country header is named and the proxy file takes no header from a direct visitor, so a visitor writes his own country and the currency follows it. Install deploy/caddy/Caddyfile.behind-cdn, or leave the header unnamed.');
+    return found;
+  }
+  if (proxy.removed !== named) {
+    warn('GEO_COUNTRY_HEADER', 'The proxy file takes another header from a direct visitor than the header named here, so the named one is the visitor\u2019s own to write. Name one header in both files.');
+  }
+  if (!proxy.believed || proxy.believed.join(' ') !== proxy.kept.join(' ')) {
+    warn('TRUSTED_PROXY_HOPS', 'The proxy file\u2019s two lists differ. The addresses whose forwarded address is believed and the addresses whose country header is kept are one list: the content network\u2019s ranges.');
+  }
+  if (proxy.kept.every((range) => DOCUMENTATION_RANGE.test(range))) {
+    warn('GEO_COUNTRY_HEADER', 'The proxy file still holds the documentation addresses, so it believes nobody: the country header is taken from every request and every visitor is quoted in rupiah. Enter the content network\u2019s ranges.');
+  }
+  return found;
+}
+
 /** Every finding for the pair of files. `ok` is false when anything would refuse to start or to work. */
-export function preflight({ web, engine, runner }: PreflightInput): { ok: boolean; findings: Finding[] } {
-  const findings = [...checkWeb(web), ...checkEngine(engine), ...checkRunner(runner ?? engine, runner !== undefined), ...checkTogether(web, engine, runner ?? engine)];
+export function preflight({ web, engine, runner, proxy }: PreflightInput): { ok: boolean; findings: Finding[] } {
+  const findings = [
+    ...checkWeb(web),
+    ...checkEngine(engine),
+    ...checkRunner(runner ?? engine, runner !== undefined),
+    ...checkTogether(web, engine, runner ?? engine),
+    ...(proxy === undefined ? [] : checkProxy(web, proxy)),
+  ];
   return { ok: findings.every((finding) => finding.level !== 'refuse'), findings };
 }

@@ -18,6 +18,7 @@ import {
   type Finding,
   type Settings,
 } from '../lib/deploy/preflight';
+import { trustedCountryHeader } from '../lib/geo/country';
 
 const SECRET = 'fictional-service-secret-0123456789abcdef';
 const PASS_SECRET = 'fictional-guest-pass-secret-0123456789ab';
@@ -31,9 +32,11 @@ const engine = (change: Settings = {}): Settings => ({
   OWNER_TOKEN_JWKS_URL: 'https://clerk.example.invalid/.well-known/jwks.json',
   GUEST_PASS_SECRET: PASS_SECRET,
   UPLOAD_ROOT: UPLOADS,
+  BIND_ADDRESS: '127.0.0.1',
   ...change,
 });
 
+// A content network in front of Caddy (ADR-O29): it names the country, and it is the second proxy.
 const web = (change: Settings = {}): Settings => ({
   POSTGRES_URL: DATABASE,
   STORAGE_LOCAL_DISK_IN_PRODUCTION: '1',
@@ -42,7 +45,7 @@ const web = (change: Settings = {}): Settings => ({
   INTERNAL_API_SECRET: SECRET,
   GUEST_PASS_SECRET: PASS_SECRET,
   GEO_COUNTRY_HEADER: 'cf-ipcountry',
-  TRUSTED_PROXY_HOPS: '1',
+  TRUSTED_PROXY_HOPS: '2',
   BACKEND_VIEWS: 'rust',
   ...change,
 });
@@ -72,6 +75,9 @@ test('C0 preflight: the engine refuses what `services/api/src/config.rs` refuses
       'GUEST_PASS_SECRET_PREVIOUS',
     ],
     ['a port that is not a number', { PORT: 'http' }, 'PORT'],
+    ['a bind address that is a name', { BIND_ADDRESS: 'localhost' }, 'BIND_ADDRESS'],
+    ['a bind address with a port', { BIND_ADDRESS: '127.0.0.1:8080' }, 'BIND_ADDRESS'],
+    ['a bind address in brackets', { BIND_ADDRESS: '[::1]' }, 'BIND_ADDRESS'],
     ['a statement cache that is not a number', { DATABASE_STATEMENT_CACHE: 'on' }, 'DATABASE_STATEMENT_CACHE'],
     ['a rate limit without its window', { RATE_LIMIT_RSVP_LINK: '10' }, 'RATE_LIMIT_RSVP_LINK'],
   ];
@@ -90,6 +96,9 @@ test('C0 preflight: the boundaries the engine accepts are accepted', () => {
     ['no owner tokens at all', { OWNER_TOKEN_ISSUER: undefined, OWNER_TOKEN_JWKS_URL: undefined }],
     ['a rate limit as count and seconds', { RATE_LIMIT_WISH_IP: '60/600' }],
     ['a port', { PORT: '8080' }],
+    ['loopback over IPv6', { BIND_ADDRESS: '::1' }],
+    ['every interface, as a container needs', { BIND_ADDRESS: '0.0.0.0' }],
+    ['no bind address at all', { BIND_ADDRESS: undefined }],
   ];
   for (const [label, change] of accepted) {
     const result = preflight({ web: web({ BACKEND_VIEWS: 'next', GUEST_PASS_SECRET: undefined }), engine: engine(change) });
@@ -215,6 +224,101 @@ test('C0 preflight: a domain moved before the step it waits for is named, in the
   );
 });
 
+test('C0 preflight: the engine answers where the web application calls it, and it is said when it answers everywhere (AR-58)', () => {
+  const pair = (webChange: Settings, engineChange: Settings) => preflight({ web: web(webChange), engine: engine(engineChange) });
+  const elsewhere = { API_BASE_URL: 'https://engine.example.invalid' };
+
+  // Unset, the engine binds every interface. It works, and its port is then the firewall's alone to close.
+  for (const open of [undefined, '0.0.0.0', '::', '10.0.0.5']) {
+    const result = pair(elsewhere, { BIND_ADDRESS: open });
+    assert.ok(warned(result.findings).includes('BIND_ADDRESS'), `${open} is said`);
+    assert.equal(result.ok, true, `${open} is not refused`);
+  }
+  for (const closed of ['127.0.0.1', '::1']) {
+    assert.ok(!warned(pair(elsewhere, { BIND_ADDRESS: closed }).findings).includes('BIND_ADDRESS'), closed);
+  }
+
+  // Loopback has two addresses and the engine binds one: the web application has to call the one that answers.
+  const answers: [string, string | undefined, boolean][] = [
+    ['http://127.0.0.1:8080', '127.0.0.1', true],
+    ['http://127.0.0.1:8080', undefined, true],
+    ['http://127.0.0.1:8080', '0.0.0.0', true],
+    ['http://127.0.0.1:8080', '::', true],
+    ['http://127.0.0.1:8080', '::1', false],
+    ['http://127.0.0.1:8080', '10.0.0.5', false],
+    ['http://[::1]:8080', '::1', true],
+    ['http://[::1]:8080', '::', true],
+    ['http://[::1]:8080', '127.0.0.1', false],
+    ['http://[::1]:8080', undefined, false],
+    ['http://localhost:8080', '127.0.0.1', true],
+    ['http://localhost:8080', '::1', true],
+    ['http://localhost:8080', undefined, true],
+    ['http://localhost:8080', '10.0.0.5', false],
+  ];
+  for (const [called, bound, reached] of answers) {
+    const result = pair({ API_BASE_URL: called }, { BIND_ADDRESS: bound });
+    assert.equal(refused(result.findings).includes('BIND_ADDRESS'), !reached, `${called} with ${bound}: ${JSON.stringify(result.findings)}`);
+  }
+
+  // With no domain moved nothing calls the engine yet: a warning, as for the port.
+  const unmoved = pair({ BACKEND_VIEWS: 'next' }, { BIND_ADDRESS: '::1' });
+  assert.ok(warned(unmoved.findings).includes('BIND_ADDRESS'));
+  assert.equal(unmoved.ok, true);
+});
+
+test('C0 preflight: behind a content network the count of proxies and the country header are read together (ADR-O29)', () => {
+  const edge = (change: Settings) => preflight({ web: web(change), engine: engine() });
+
+  // The network that names the country also stands in X-Forwarded-For, in front of Caddy: two proxies, not one.
+  for (const hops of ['1', '0']) {
+    const result = edge({ TRUSTED_PROXY_HOPS: hops });
+    assert.deepEqual(warned(result.findings), ['TRUSTED_PROXY_HOPS'], hops);
+    assert.match(result.findings.find((f) => f.setting === 'TRUSTED_PROXY_HOPS')!.reason, /Caddyfile\.behind-cdn/);
+    assert.equal(result.ok, true);
+  }
+  assert.deepEqual(warned(edge({ TRUSTED_PROXY_HOPS: '2' }).findings), []);
+  // Unset is said once, not twice.
+  assert.deepEqual(warned(edge({ TRUSTED_PROXY_HOPS: undefined }).findings), ['TRUSTED_PROXY_HOPS']);
+  // Caddy alone, with no network in front: one proxy is right, and only the missing country is said.
+  assert.deepEqual(warned(edge({ GEO_COUNTRY_HEADER: undefined, TRUSTED_PROXY_HOPS: '1' }).findings), ['GEO_COUNTRY_HEADER']);
+
+  // A name the web application cannot read as a header is believed for nothing, and nothing says so when it starts.
+  const unreadable = edge({ GEO_COUNTRY_HEADER: 'CF IPCountry' });
+  assert.ok(warned(unreadable.findings).includes('GEO_COUNTRY_HEADER'));
+  assert.match(unreadable.findings.find((f) => f.setting === 'GEO_COUNTRY_HEADER')!.reason, /rupiah/);
+  assert.equal(unreadable.ok, true);
+  // The rule is the web application's own (`lib/geo/country.ts`), in a production process.
+  assert.equal(trustedCountryHeader({ GEO_COUNTRY_HEADER: 'CF IPCountry', NODE_ENV: 'production' }), null);
+  assert.equal(trustedCountryHeader({ GEO_COUNTRY_HEADER: 'CF-IPCountry', NODE_ENV: 'production' }), 'cf-ipcountry');
+});
+
+test('C0 preflight: the proxy file is read beside the country header, because a visitor must not write his own country', () => {
+  const plain = readFileSync('deploy/caddy/Caddyfile', 'utf8');
+  const network = readFileSync('deploy/caddy/Caddyfile.behind-cdn', 'utf8');
+  // The network's own ranges entered in place of the documentation addresses (a fictional range that is neither).
+  const entered = network.split('192.0.2.0/24 2001:db8::/32').join('198.18.0.0/15');
+  const said = (proxy: string, change: Settings = {}) =>
+    preflight({ web: web(change), engine: engine(), proxy }).findings.filter((f) => f.where === 'together');
+  const reasons = (findings: Finding[]) => findings.map((f) => f.reason).join(' ');
+
+  // The ranges entered and one header named in both files: nothing is said.
+  assert.deepEqual(said(entered), []);
+  // The plain file hands a visitor's own header on (seen with Caddy in the sandbox). With a header named, that is said.
+  assert.match(reasons(said(plain)), /Caddyfile\.behind-cdn/);
+  // With no header named nothing a visitor writes is believed, whichever file is installed.
+  assert.deepEqual(said(plain, { GEO_COUNTRY_HEADER: undefined, TRUSTED_PROXY_HOPS: '1' }), []);
+  // As shipped the file believes nobody, so every visitor is quoted in rupiah.
+  assert.match(reasons(said(network)), /documentation addresses.*rupiah/);
+  // Another header named than the one the file takes away.
+  assert.match(reasons(said(entered, { GEO_COUNTRY_HEADER: 'x-country' })), /another header/);
+  // The two lists are one list.
+  assert.match(reasons(said(entered.replace('trusted_proxies static 198.18.0.0/15', 'trusted_proxies static 198.19.0.0/16'))), /two lists differ/);
+
+  // Warnings all: the proxy file never fails the check, and a check that is given no proxy file says nothing of one.
+  for (const proxy of [plain, network, entered]) assert.equal(preflight({ web: web(), engine: engine(), proxy }).ok, true);
+  assert.deepEqual(preflight({ web: web(), engine: engine() }).findings, []);
+});
+
 test('C0 preflight: the command ends with 0, 1 or 2, and prints a setting and a reason and no value', () => {
   const folder = mkdtempSync(join(tmpdir(), 'c0-preflight-'));
   const file = (name: string, settings: Settings) => {
@@ -240,6 +344,12 @@ test('C0 preflight: the command ends with 0, 1 or 2, and prints a setting and a 
   assert.match(refusedRun.stdout, /^REFUSE\s+together\s+OWNER_TOKEN_ISSUER: /m);
   assert.match(refusedRun.stdout, /preflight: REFUSED \(1 setting\(s\) to correct\)/);
   assert.doesNotMatch(refusedRun.stdout + refusedRun.stderr, new RegExp(`${SECRET}|${PASS_SECRET}`));
+
+  // The installed proxy file is a third argument: read as text, a warning at most.
+  const withProxy = run('--web', file('web.env', web()), '--engine', file('engine.env', engine()), '--proxy', 'deploy/caddy/Caddyfile');
+  assert.equal(withProxy.status, 0, withProxy.stderr);
+  assert.match(withProxy.stdout, /^WARN\s+together\s+GEO_COUNTRY_HEADER: /m);
+  assert.equal(run('--web', file('web.env', web()), '--engine', file('engine.env', engine()), '--proxy', join(folder, 'absent.Caddyfile')).status, 2, 'a proxy file that cannot be read');
 
   assert.equal(run('--web', file('web.env', web())).status, 2, 'no engine file is named');
   assert.equal(run('--web', join(folder, 'absent.env'), '--engine', file('engine.env', engine())).status, 2, 'a file that cannot be read');

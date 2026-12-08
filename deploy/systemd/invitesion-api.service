@@ -1,8 +1,9 @@
 # The engine: the Rust domain API (services/api, binary invitesion-api). Phase C, step C0.
 # Install as /etc/systemd/system/invitesion-api.service. Never started from the sandbox; see deploy/README.md.
 #
-# The binary listens on every interface (AR-58), on the port PORT names. Only the web application on this server
-# calls it, so the firewall admits nothing to that port from outside (deploy/README.md, "The firewall").
+# The binary binds the address BIND_ADDRESS names, on the port PORT names. engine.env sets loopback (AR-58): only
+# the web application on this server calls it, so its port answers nothing from outside. The firewall is the second
+# lock (deploy/README.md, "The firewall").
 
 [Unit]
 Description=Invitesion engine (invitesion-api)

@@ -1,0 +1,31 @@
+# The one public door of the server, behind a content network (the owner's decision of 2026-12-08, ADR-O29).
+# Use this file in place of Caddyfile once the network is chosen (Q-O25); install it as /etc/caddy/Caddyfile.
+#
+# Three things differ from Caddyfile, and they are set together (deploy/README.md, "Behind a content network"):
+#
+#   1. Caddy believes a forwarded address only when the request arrives from the network. Without this Caddy
+#      discards what the network wrote, and every guest shares the network's own address in the per-address
+#      limit. With it X-Forwarded-For reads "visitor, network", so web.env says TRUSTED_PROXY_HOPS=2.
+#   2. The header that names the visitor's country chooses the currency (ADR-O26). A request that did not arrive
+#      from the network loses that header here, so a visitor who finds the server's own address cannot write it.
+#      The header below is the one web.env names in GEO_COUNTRY_HEADER; tests/c0-deploy-kit.test.ts holds the
+#      two files to one name.
+#   3. The two lists of address ranges are one list, written twice: the network's published ranges. As shipped
+#      they are documentation addresses that belong to no network, so nothing is believed until the real ranges
+#      replace them. A network changes its ranges now and then; this file follows.
+#
+# Replace the site's name as in Caddyfile. The engine is not named in this file either.
+{
+	servers {
+		trusted_proxies static 192.0.2.0/24 2001:db8::/32
+	}
+}
+
+invitesion.example.invalid {
+	encode zstd gzip
+
+	@direct not remote_ip 192.0.2.0/24 2001:db8::/32
+	request_header @direct -CF-IPCountry
+
+	reverse_proxy 127.0.0.1:3000
+}

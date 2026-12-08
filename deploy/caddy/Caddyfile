@@ -8,8 +8,12 @@
 # from outside may reach it (deploy/README.md, "The firewall").
 #
 # Caddy writes the visitor's address into X-Forwarded-For and discards what a client sent, so the web application
-# counts one proxy: TRUSTED_PROXY_HOPS=1 in web.env. With another proxy or a content network in front of Caddy,
-# count that one too, and name the header it sets for the visitor's country in GEO_COUNTRY_HEADER.
+# counts one proxy: TRUSTED_PROXY_HOPS=1 in web.env. This file is for the server with nothing in front of it.
+# Behind a content network (the owner's decision, ADR-O29) use Caddyfile.behind-cdn instead: counting the network
+# is not enough, because Caddy must also be told which addresses are the network's.
+#
+# With this file, leave GEO_COUNTRY_HEADER unset in web.env. This file hands a visitor's own headers on unchanged,
+# so a country header would be the visitor's to write, and the country chooses the currency (ADR-O26).
 
 invitesion.example.invalid {
 	encode zstd gzip
