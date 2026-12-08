@@ -421,14 +421,14 @@ async function main() {
 
     as(outsider);
     const forged: [string, (data: FormData) => Promise<unknown>, Record<string, string | number>, string, string][] = [
-      ['the owner\u2019s table renamed through the outsider\u2019s invitation', actions.updateTableAction, { invitationId: theirs.id, tableId: mawar, name: 'Dicuri', capacity: '' }, 'error=table-notfound', 'meja'],
-      ['the owner\u2019s table deleted through the outsider\u2019s invitation', actions.deleteTableAction, { invitationId: theirs.id, tableId: mawar }, 'error=table-notfound', 'meja'],
-      ['the owner\u2019s guest seated at the outsider\u2019s table', actions.assignSeatAction, { invitationId: theirs.id, guestId: budi.id, tableId: theirTable ?? 0, seat: '' }, 'error=guest-notfound', 'tamu'],
-      ['the outsider\u2019s guest seated at the owner\u2019s table', actions.assignSeatAction, { invitationId: theirs.id, guestId: stranger.id, tableId: mawar, seat: '' }, 'error=guest-notfound', 'tamu'],
-      ['a souvenir marked for the owner\u2019s guest', actions.souvenirAction, { invitationId: theirs.id, guestId: budi.id, given: '1' }, 'error=guest-notfound', 'tamu'],
-      ['a gift recorded against the owner\u2019s guest', actions.recordGiftAction, { invitationId: theirs.id, requestKey: randomUUID(), guestId: budi.id, giverName: '', kind: 'envelope', amount: '', note: '' }, 'error=gift-notfound', 'kado'],
-      ['the owner\u2019s gift corrected', actions.updateGiftAction, { invitationId: theirs.id, giftId: k4Id, giverName: 'Dicuri', kind: 'other', amount: '', note: '' }, 'error=gift-notfound', 'kado'],
-      ['the owner\u2019s gift deleted', actions.deleteGiftAction, { invitationId: theirs.id, giftId: k4Id }, 'error=gift-notfound', 'kado'],
+      ['the owner\u2019s table renamed through the outsider\u2019s invitation', actions.updateTableAction, { invitationId: theirs.id, tableId: mawar, name: 'Dicuri', capacity: '' }, 'error=table-notfound', 'tables'],
+      ['the owner\u2019s table deleted through the outsider\u2019s invitation', actions.deleteTableAction, { invitationId: theirs.id, tableId: mawar }, 'error=table-notfound', 'tables'],
+      ['the owner\u2019s guest seated at the outsider\u2019s table', actions.assignSeatAction, { invitationId: theirs.id, guestId: budi.id, tableId: theirTable ?? 0, seat: '' }, 'error=guest-notfound', 'guests'],
+      ['the outsider\u2019s guest seated at the owner\u2019s table', actions.assignSeatAction, { invitationId: theirs.id, guestId: stranger.id, tableId: mawar, seat: '' }, 'error=guest-notfound', 'guests'],
+      ['a souvenir marked for the owner\u2019s guest', actions.souvenirAction, { invitationId: theirs.id, guestId: budi.id, given: '1' }, 'error=guest-notfound', 'guests'],
+      ['a gift recorded against the owner\u2019s guest', actions.recordGiftAction, { invitationId: theirs.id, requestKey: randomUUID(), guestId: budi.id, giverName: '', kind: 'envelope', amount: '', note: '' }, 'error=gift-notfound', 'gifts'],
+      ['the owner\u2019s gift corrected', actions.updateGiftAction, { invitationId: theirs.id, giftId: k4Id, giverName: 'Dicuri', kind: 'other', amount: '', note: '' }, 'error=gift-notfound', 'gifts'],
+      ['the owner\u2019s gift deleted', actions.deleteGiftAction, { invitationId: theirs.id, giftId: k4Id }, 'error=gift-notfound', 'gifts'],
     ];
     for (const [label, action, values, query, anchor] of forged) {
       const result = await act(action, values);
