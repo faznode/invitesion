@@ -383,33 +383,33 @@ export const invitationTemplates: InvitationTemplate[] = [
   make({ id: 125, slug: 'awan-lembut', name: 'Awan Lembut', category: 'baby-shower', styleTags: ['playful'], motif: 'waves', tier: 'free', paletteId: 'ocean', font: 'sans', sample: { eyebrow: 'BABY SHOWER', names: 'Waiting for Baby', date: 'Sunday, 10 May 2026' }, tagline: 'Blue waves as soft as clouds' }),
   make({ id: 126, slug: 'peach-cuddle', name: 'Peach Cuddle', category: 'baby-shower', styleTags: ['playful', 'illustrated'], motif: 'balloons', tier: 'premium', paletteId: 'blossom', font: 'sans', sample: { eyebrow: 'BABY SHOWER', names: 'Welcoming Baby R', date: 'Saturday, 20 June 2026' }, tagline: 'Warm peach and balloons to welcome baby' }),
   make({ id: 127, slug: 'reveal-dusk', name: 'Reveal Dusk', category: 'baby-shower', styleTags: ['modern'], motif: 'stars', tier: 'free', paletteId: 'dusk', font: 'sans', sample: { eyebrow: 'GENDER REVEAL', names: 'He or She?', date: 'Saturday, 8 August 2026' }, tagline: 'Purple dusk for the he-or-she surprise' }),
-  // ————— Wisuda —————
+  // ————— Graduation —————
   make({ id: 128, slug: 'toga-slate', name: 'Toga Slate', category: 'graduation', styleTags: ['minimal', 'modern'], motif: 'geometric', tier: 'free', paletteId: 'slate', font: 'sans', sample: { eyebrow: 'GRADUATION', names: 'New Graduate: Naufal', date: 'Thursday, 22 October 2026' }, tagline: 'Crisp slate blue for graduation day' }),
   make({ id: 129, slug: 'summa-gold', name: 'Summa Gold', category: 'graduation', styleTags: ['luxury'], motif: 'deco', tier: 'premium', paletteId: 'gold-noir', font: 'serif', sample: { eyebrow: 'GRADUATION NIGHT', names: 'Class of 2026', date: '30 . 10 . 2026' }, tagline: 'A black-and-gold graduation night' }),
-  // ————— Reuni —————
+  // ————— Reunion —————
   make({ id: 130, slug: 'retro-reunion', name: 'Retro Reunion', category: 'reunion', styleTags: ['vintage', 'bold'], motif: 'confetti', tier: 'free', paletteId: 'sunshine', font: 'sans', sample: { eyebrow: 'GRAND REUNION', names: 'SMA 3, Class of 2010', date: 'Saturday, 15 August 2026' }, tagline: 'Retro yellow that brings the school days back' }),
   make({ id: 131, slug: 'alumni-classic', name: 'Alumni Classic', category: 'reunion', styleTags: ['elegant'], motif: 'monogram', tier: 'premium', paletteId: 'slate', font: 'serif', sample: { eyebrow: 'HOMECOMING', names: 'Alumni FT 2005', date: 'Saturday, 12 September 2026' }, tagline: 'Classic and classy for an alumni homecoming' }),
-  // ————— Hari raya —————
+  // ————— Religious holidays —————
   make({ id: 132, slug: 'halal-bihalal', name: 'Halal Bihalal', category: 'holiday-gathering', styleTags: ['islamic'], motif: 'crescent', tier: 'free', paletteId: 'mint', font: 'serif', sample: { eyebrow: 'HALAL BIHALAL', names: 'The Hartono Family', date: 'Sunday, 29 March 2026' }, tagline: 'Eid greens for the family gathering', presetOverrides: { greetings: { enabled: true }, guestbook: { enabled: true, heading: 'Eid Wishes' } } }),
   make({ id: 133, slug: 'natal-hangat', name: 'Natal Hangat', category: 'holiday-gathering', styleTags: ['elegant'], motif: 'stars', tier: 'free', paletteId: 'emerald', font: 'serif', sample: { eyebrow: 'CHRISTMAS DINNER', names: 'The Tobing Family', date: 'Friday, 25 December 2026' }, tagline: 'Christmas green with twinkling stars', presetOverrides: { guestbook: { enabled: true, heading: 'Christmas & New Year Wishes' } } }),
   make({ id: 134, slug: 'midnight-countdown', name: 'Midnight Countdown', category: 'holiday-gathering', styleTags: ['bold', 'modern'], motif: 'stars', tier: 'premium', paletteId: 'midnight', font: 'sans', sample: { eyebrow: 'NEW YEAR PARTY', names: 'Countdown to 2027', date: '31 . 12 . 2026' }, tagline: 'A countdown styled like the midnight sky' }),
   make({ id: 147, slug: 'kurma-oasis', name: 'Kurma Oasis', category: 'holiday-gathering', styleTags: ['islamic', 'elegant'], motif: 'crescent', tier: 'free', paletteId: 'mocha', font: 'serif', sample: { eyebrow: 'IFTAR GATHERING', names: 'The Ramadhan Family', date: 'Saturday, 6 March 2027' }, tagline: 'Warm date-palm browns for an iftar gathering', presetOverrides: { greetings: { enabled: true }, guestbook: { enabled: true, heading: 'Prayers & Hopes' } } }),
-  // ————— Korporat —————
+  // ————— Corporate —————
   make({ id: 135, slug: 'boardroom', name: 'Boardroom', category: 'corporate', styleTags: ['minimal', 'modern'], motif: 'geometric', tier: 'free', paletteId: 'slate', font: 'sans', sample: { eyebrow: 'CORPORATE GATHERING', names: 'NodeX Annual Summit', date: 'Thursday, 19 November 2026' }, tagline: 'Sharp and professional for company events' }),
   make({ id: 136, slug: 'gala-awards', name: 'Gala Awards', category: 'corporate', styleTags: ['luxury'], motif: 'deco', tier: 'signature', paletteId: 'gold-noir', font: 'serif', sample: { eyebrow: 'AWARDS NIGHT', names: 'Innovator Awards 2026', date: 'BALLROOM · 05 . 12 . 2026' }, tagline: 'An awards night dressed in black and gold' }),
   make({ id: 137, slug: 'launch-day', name: 'Launch Day', category: 'corporate', styleTags: ['modern', 'bold'], motif: 'waves', tier: 'premium', paletteId: 'ocean', font: 'sans', sample: { eyebrow: 'PRODUCT LAUNCH', names: 'Invitesion 2.0', date: 'Wednesday, 14 October 2026' }, tagline: 'Blue waves for a product launch' }),
   // ————— Gender reveal —————
   make({ id: 148, slug: 'pink-or-blue', name: 'Pink or Blue', category: 'gender-reveal', styleTags: ['playful', 'modern'], motif: 'balloons', tier: 'free', paletteId: 'dusk', font: 'sans', sample: { eyebrow: 'GENDER REVEAL', names: 'Boy or Girl?', date: 'Saturday, 14 March 2026' }, tagline: 'The pink-or-blue mystery kept until the reveal' }),
-  // ————— Tahlilan & Doa —————
+  // ————— Tahlilan and prayers —————
   make({ id: 149, slug: 'doa-khusyuk', name: 'Doa Khusyuk', category: 'tahlilan', styleTags: ['islamic', 'minimal'], motif: 'crescent', tier: 'free', paletteId: 'sand', font: 'serif', sample: { eyebrow: 'TAHLILAN & PRAYER GATHERING', names: 'The late H. Soedirman', date: '40th night · Thursday, 5 March 2026' }, tagline: 'Calm and solemn for a night of prayers' }),
-  // ————— Purnabakti —————
+  // ————— Retirement —————
   make({ id: 150, slug: 'purnabakti-emas', name: 'Purnabakti Emas', category: 'retirement', styleTags: ['elegant', 'vintage'], motif: 'monogram', tier: 'free', paletteId: 'mocha', font: 'serif', sample: { eyebrow: 'RETIREMENT', names: 'Mr Harsono Wijaya', date: '35 YEARS OF SERVICE' }, tagline: 'A warm tribute to years of service' }),
-  // ————— Launching & Brand —————
+  // ————— Launches and brands —————
   make({ id: 151, slug: 'ignition', name: 'Ignition', category: 'product-launch', styleTags: ['bold', 'modern'], motif: 'geometric', tier: 'premium', paletteId: 'midnight', font: 'sans', sample: { eyebrow: 'GRAND LAUNCHING', names: 'Astra One', date: 'Wednesday, 17 June 2026' }, tagline: 'Midnight fireworks for launch night' }),
   make({ id: 152, slug: 'grand-opening', name: 'Grand Opening', category: 'product-launch', styleTags: ['modern', 'playful'], motif: 'confetti', tier: 'free', paletteId: 'terracotta', font: 'sans', sample: { eyebrow: 'GRAND OPENING', names: 'Kopi Pelita', date: 'Saturday, 4 April 2026' }, tagline: 'Warm and festive for a new store opening' }),
-  // ————— Konferensi & Summit —————
+  // ————— Conferences and summits —————
   make({ id: 153, slug: 'keynote', name: 'Keynote', category: 'conference', styleTags: ['minimal', 'modern'], motif: 'geometric', tier: 'free', paletteId: 'slate', font: 'sans', sample: { eyebrow: 'ANNUAL CONFERENCE', names: 'IndoTech Summit 2027', date: 'Thursday, 22 January 2027' }, tagline: 'Clean, sharp slate for the main stage' }),
-  // ————— Pameran & Expo —————
+  // ————— Exhibitions and expos —————
   make({ id: 154, slug: 'expo-hall', name: 'Expo Hall', category: 'tradeshow', styleTags: ['modern', 'bold'], motif: 'geometric', tier: 'free', paletteId: 'ocean', font: 'sans', sample: { eyebrow: 'EXPO & TRADESHOW', names: 'Karya Nusantara Expo', date: '15–17 May 2026' }, tagline: 'Modern ocean blue for booths and expo stages' }),
   // ————— Sales kickoff —————
   make({ id: 155, slug: 'kickoff-arena', name: 'Kickoff Arena', category: 'sales-kickoff', styleTags: ['bold', 'modern'], motif: 'stars', tier: 'premium', paletteId: 'midnight', font: 'sans', sample: { eyebrow: 'SALES KICKOFF 2027', names: 'One Team, One Target', date: 'Monday, 11 January 2027' }, tagline: 'Big-stage energy to fire up the team' }),
@@ -419,17 +419,17 @@ export const invitationTemplates: InvitationTemplate[] = [
   make({ id: 157, slug: 'after-hours-mixer', name: 'After Hours Mixer', category: 'networking', styleTags: ['modern', 'bold'], motif: 'stars', tier: 'free', paletteId: 'dusk', font: 'sans', sample: { eyebrow: 'NETWORKING NIGHT', names: 'Founders & Friends', date: 'Friday, 8 May 2026' }, tagline: 'Purple dusk and bokeh for a night of connections' }),
   // ————— Team building —————
   make({ id: 158, slug: 'offsite-escape', name: 'Offsite Escape', category: 'team-building', styleTags: ['playful', 'modern'], motif: 'botanical', tier: 'free', paletteId: 'sage', font: 'sans', sample: { eyebrow: 'TEAM OFFSITE', names: 'NodeX Goes to Bali', date: '7–9 August 2026' }, tagline: 'Rice fields, fresh air, and a tighter team' }),
-  // ————— Investor & RUPS —————
+  // ————— Investor and shareholder meetings —————
   make({ id: 159, slug: 'boardroom-charter', name: 'Boardroom Charter', category: 'investor-meeting', styleTags: ['elegant', 'minimal'], motif: 'monogram', tier: 'premium', paletteId: 'slate', font: 'serif', sample: { eyebrow: 'ANNUAL SHAREHOLDERS MEETING', names: 'Annual General Meeting 2027', date: 'Tuesday, 23 March 2027' }, tagline: 'Precise formality for a shareholders meeting' }),
   // ————— Gala & Fundraising —————
   make({ id: 160, slug: 'velvet-gala', name: 'Velvet Gala', category: 'gala', styleTags: ['luxury', 'elegant'], motif: 'deco', tier: 'signature', paletteId: 'gold-noir', font: 'serif', sample: { eyebrow: 'CHARITY GALA DINNER', names: 'A Night of Giving', date: 'BALLROOM · 12 . 12 . 2026' }, tagline: 'A charity gala dressed in black-and-gold velvet' }),
-  // ————— Klien & VIP —————
+  // ————— Clients and VIPs —————
   make({ id: 161, slug: 'velvet-rope', name: 'Velvet Rope', category: 'client-vip', styleTags: ['luxury', 'modern'], motif: 'monogram', tier: 'premium', paletteId: 'gold-noir', font: 'serif', sample: { eyebrow: 'VIP APPRECIATION NIGHT', names: 'For Our Finest Partners', date: 'Thursday, 15 October 2026' }, tagline: 'Exclusive, like an invite behind the velvet rope' }),
-  // ————— Apresiasi karyawan —————
+  // ————— Employee appreciation —————
   make({ id: 162, slug: 'bravo-team', name: 'Bravo Team', category: 'employee-appreciation', styleTags: ['playful', 'bold'], motif: 'confetti', tier: 'free', paletteId: 'sunshine', font: 'sans', sample: { eyebrow: 'EMPLOYEE APPRECIATION', names: 'Night of Champions', date: 'Friday, 18 December 2026' }, tagline: 'Cheerful yellow to celebrate the best team' }),
-  // ————— Pertunjukan —————
+  // ————— Shows —————
   make({ id: 163, slug: 'grand-stage', name: 'Grand Stage', category: 'shows', styleTags: ['luxury', 'bold'], motif: 'deco', tier: 'premium', paletteId: 'midnight', font: 'serif', sample: { eyebrow: 'CHARITY CONCERT', names: 'Symphony Under the Stars', date: 'Saturday, 29 August 2026' }, tagline: 'A grand stage under the night sky' }),
-  // ————— Komunitas —————
+  // ————— Community —————
   make({ id: 164, slug: 'kampung-fest', name: 'Kampung Fest', category: 'community-event', styleTags: ['playful', 'illustrated'], motif: 'confetti', tier: 'free', paletteId: 'terracotta', font: 'sans', sample: { eyebrow: 'COMMUNITY FESTIVAL', names: 'Pasar Rakyat Ceria', date: 'Sunday, 26 April 2026' }, tagline: 'Festive and grounded for community gatherings' }),
 ];
 

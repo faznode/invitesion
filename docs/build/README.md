@@ -70,7 +70,7 @@ Detail, per step, with prerequisites, files, verification, exit and rollback: **
 | One plan; leaks are recorded and closed during the rebuild; no feature exists twice | ADR-O20 |
 | The project lives at the workspace root; the owner pushes by hand; no agent pushes or rewrites history | ADR-O21 |
 
-**Proposed, not approved** (wait for the owner): the occasion registry (D-080), engine first and its order (D-081), the guest-state model (D-082), the leak sweep as a release check (D-083). Ambiguous category cases stay open under Q-O16; the active period's undecided rules under Q-O22; the confirmation of the launch list under Q-O23.
+**Proposed, not approved** (wait for the owner): the occasion registry (D-080), engine first and its order (D-081), the guest-state model (D-082), the leak sweep as a release check (D-083). The ambiguous category cases of Q-O16 are answered (ADR-O32, ADR-O33, ADR-O36); the active period's undecided rules under Q-O22; the confirmation of the launch list under Q-O23.
 
 ## 5. Reading order by role
 | You are | Read |

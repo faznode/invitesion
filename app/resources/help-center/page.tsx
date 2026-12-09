@@ -19,8 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * describes is available in this deployment), grouped by topic; a topic without a published article is left out.
  */
 export default async function HelpCentrePage() {
-  const locale = await getLocale();
-  const copy = HELP_COPY[locale];
+  const copy = HELP_COPY[await getLocale()];
   const articles = publishedHelpArticles();
   const topics = (Object.keys(HELP_TOPICS) as HelpTopic[])
     .map((topic) => ({ topic, articles: articles.filter((article) => article.topic === topic) }))
@@ -35,11 +34,11 @@ export default async function HelpCentrePage() {
         tint="sky"
         aside={
           <div className={p.contactCard}>
-            <p className={p.contactTitle}>{copy.contactLead.replace(/\s*Write to$|\s*Tulis ke$/, '')}</p>
+            <p className={p.contactTitle}>{copy.contactTitle}</p>
             <a href={SUPPORT_MAILTO} className={p.contactMail}>
               {copy.contactLink}
             </a>
-            <p className={s.small}>{locale === 'id' ? 'Kami membaca setiap pesan.' : 'A person reads every message.'}</p>
+            <p className={s.small}>{copy.contactNote}</p>
           </div>
         }
       />
@@ -49,12 +48,12 @@ export default async function HelpCentrePage() {
           {topics.map(({ topic, articles: inTopic }) => (
             <section key={topic} className={p.topic} aria-labelledby={`topic-${topic}`}>
               <h2 id={`topic-${topic}`} className={p.topicTitle}>
-                {HELP_TOPICS[topic][locale]}
+                {HELP_TOPICS[topic]}
               </h2>
               <ul className={p.cards}>
                 {inTopic.map((article) => (
                   <li key={article.slug}>
-                    <ArticleCard article={article} locale={locale} readLabel={copy.read} />
+                    <ArticleCard article={article} readLabel={copy.read} />
                   </li>
                 ))}
               </ul>
@@ -66,8 +65,8 @@ export default async function HelpCentrePage() {
   );
 }
 
-function ArticleCard({ article, locale, readLabel }: { article: HelpArticle; locale: 'id' | 'en'; readLabel: string }) {
-  const { title, summary } = article.copy[locale];
+function ArticleCard({ article, readLabel }: { article: HelpArticle; readLabel: string }) {
+  const { title, summary } = article.copy;
   return (
     <Link href={`/resources/help-center/${article.slug}`} className={p.card}>
       <span className={p.cardTitle}>{title}</span>

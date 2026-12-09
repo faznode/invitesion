@@ -176,7 +176,7 @@ export const WORLD_DNA = {
   'community-entertainment': {
     register: 'communal',
     mood: 'Poster-loud, lit up after dark and made to be passed around.',
-    // Pasar malam: a deep teal evening, warm bulbs, lanterns going up and the poster paper under them.
+    // A night market: a deep teal evening, warm bulbs, lanterns going up and the poster paper under them.
     palette: {
       ground: '#fbefd9',
       field: '#f6dfae',
@@ -243,7 +243,7 @@ export const CATEGORY_NOTES: Partial<Record<TemplateCategory, string>> = {
   'client-vip': 'An evening that feels personal to each guest',
   'employee-appreciation': 'A thank-you night the whole team turns up for',
   retirement: 'A warm send-off for a career well spent',
-  'community-event': 'Neighbourhood days, kerja bakti and pasar malam',
+  'community-event': 'Neighbourhood days, clean-up mornings and night markets',
   shows: 'Concerts, recitals and stage nights',
   reunion: 'Old classmates, new numbers, one long table',
   gala: 'Black tie, a good cause and a seating plan',

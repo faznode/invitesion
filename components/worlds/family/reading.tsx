@@ -39,7 +39,7 @@ export function FamilyReading() {
             </span>
             <span>
               <small>Where</small>
-              Rumah Wijaya, Yogyakarta
+              The Wijaya home, Yogyakarta
             </span>
           </div>
         </div>

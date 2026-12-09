@@ -5,19 +5,19 @@ import { MapPin } from 'lucide-react';
 import d from '../shared/details.module.css';
 
 const ZONES = [
-  { id: 'gate', name: 'Gerbang', note: 'Wristbands, the lost-and-found table and the first-timers’ welcome.' },
-  { id: 'stage', name: 'Panggung', note: 'Everything on the line-up happens here, under the big tarp.' },
-  { id: 'food', name: 'Bazar kuliner', note: 'A row of food stalls run by neighbours, with cash or QRIS.' },
-  { id: 'kids', name: 'Lomba anak', note: 'Games for the under-twelves all afternoon, prizes at the end.' },
-  { id: 'aid', name: 'P3K', note: 'First aid, run by the youth group, with water and plasters.' },
-  { id: 'wc', name: 'Toilet', note: 'Behind the balai warga, signposted from the gate.' },
-  { id: 'quiet', name: 'Ruang tenang', note: 'A quiet room for prayer, nursing or a sit-down.' },
-  { id: 'park', name: 'Parkir motor', note: 'Jalan Melati closes to cars for the day; motorbikes park here.' },
+  { id: 'gate', name: 'Gate', note: 'Wristbands, the lost-and-found table and the first-timers’ welcome.' },
+  { id: 'stage', name: 'Stage', note: 'Everything on the line-up happens here, under the big tarp.' },
+  { id: 'food', name: 'Food stalls', note: 'A row of food stalls run by neighbours, with cash or QRIS.' },
+  { id: 'kids', name: 'Kids’ games', note: 'Games for the under-twelves all afternoon, prizes at the end.' },
+  { id: 'aid', name: 'First aid', note: 'First aid, run by the youth group, with water and plasters.' },
+  { id: 'wc', name: 'Toilets', note: 'Behind the community hall, signposted from the gate.' },
+  { id: 'quiet', name: 'Quiet room', note: 'A quiet room for prayer, nursing or a sit-down.' },
+  { id: 'park', name: 'Motorbike parking', note: 'Jalan Melati closes to cars for the day; motorbikes park here.' },
 ] as const;
 
 type ZoneId = (typeof ZONES)[number]['id'];
 
-const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Balai Warga, Jalan Melati, Denpasar')}`;
+const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Community Hall, Jalan Melati, Denpasar')}`;
 
 /**
  * The site plan a kampung festival pins to every invitation: where the stage, food and quiet room are, so nobody

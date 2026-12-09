@@ -341,7 +341,7 @@ async function main() {
     const countBefore = (await draftsOf(owner.id)).length;
     const down = await act('rust', () => actions.confirmTrialSave(), DOWN);
     check('rust with the API down: nothing written, "unconfirmed", the content kept',
-      down.result?.ok === false && /belum terkonfirmasi/.test(down.result.message ?? '') && (await draftsOf(owner.id)).length === countBefore && jar.get('inv_trial') === downKept);
+      down.result?.ok === false && /not confirmed yet/.test(down.result.message ?? '') && (await draftsOf(owner.id)).length === countBefore && jar.get('inv_trial') === downKept);
     const viaNextDown = await act('next', () => actions.confirmTrialSave(), DOWN);
     check('next with the API down creates the draft without calling it', Number.isInteger(editorId(viaNextDown.redirect)));
 
@@ -422,7 +422,7 @@ async function main() {
         jar.set('inv_trial', encodeTrialState({ v: 1, key: randomUUID(), ...typed }));
         const kept = await act(backend, () => actions.confirmTrialSave());
         const unknown = (answer: typeof update) => answer.result?.ok === false && answer.result.errors.slug === 'That design was not found.';
-        const noDraft = kept.result?.ok === false && /Tidak ada draf/.test(kept.result.message ?? '');
+        const noDraft = kept.result?.ok === false && /No draft is waiting/.test(kept.result.message ?? '');
         if (!(unknown(update) && unknown(save) && noCookie && noDraft)) answered.push(theme.category);
       }
       jar.clear();

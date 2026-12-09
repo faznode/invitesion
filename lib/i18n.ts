@@ -36,27 +36,16 @@ export function resolveLocale(): Locale {
   return SOURCE_LOCALE;
 }
 
-export function invitationStatusLabel(status: string, locale: Locale) {
-  const labels = locale === 'en'
-    ? { DRAFT: 'Draft', PUBLISHED: 'Published', EXPIRED: 'Expired' }
-    : { DRAFT: 'Draf', PUBLISHED: 'Tayang', EXPIRED: 'Berakhir' };
-  return labels[status as keyof typeof labels] ?? status;
+const INVITATION_STATUS_LABELS = { DRAFT: 'Draft', PUBLISHED: 'Published', EXPIRED: 'Expired' } as const;
+
+/** The word a host reads for an invitation's stored status; one copy, in English (ADR-O25). An unknown status reads as stored. */
+export function invitationStatusLabel(status: string) {
+  return INVITATION_STATUS_LABELS[status as keyof typeof INVITATION_STATUS_LABELS] ?? status;
 }
 
-export function rsvpStatusLabel(status: string, locale: Locale) {
-  const labels = locale === 'en'
-    ? { PENDING: 'Pending', CONFIRMED: 'Confirmed', DECLINED: 'Declined', MAYBE: 'Maybe' }
-    : { PENDING: 'Menunggu', CONFIRMED: 'Hadir', DECLINED: 'Tidak hadir', MAYBE: 'Mungkin' };
-  return labels[status as keyof typeof labels] ?? status;
-}
+const RSVP_STATUS_LABELS = { PENDING: 'Pending', CONFIRMED: 'Confirmed', DECLINED: 'Declined', MAYBE: 'Maybe' } as const;
 
-export const messages = {
-  id: {
-    overview: 'Ringkasan', invitations: 'Undangan saya', guests: 'Tamu & RSVP',
-    templates: 'Pilih tema', account: 'Akun', logout: 'Keluar',
-  },
-  en: {
-    overview: 'Overview', invitations: 'My invitations', guests: 'Guests & RSVP',
-    templates: 'Choose a theme', account: 'Account', logout: 'Sign out',
-  },
-} as const;
+/** The word a host reads for a guest's stored answer; one copy, in English (ADR-O25). An unknown status reads as stored. */
+export function rsvpStatusLabel(status: string) {
+  return RSVP_STATUS_LABELS[status as keyof typeof RSVP_STATUS_LABELS] ?? status;
+}

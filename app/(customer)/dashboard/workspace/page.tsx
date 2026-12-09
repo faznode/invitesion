@@ -170,7 +170,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
                 <ul className="flex flex-col divide-y divide-border">
                   {invitations.map((invitation) => (
                     <li key={invitation.invitationId} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                      <ClientName invitation={invitation} locale={locale} />
+                      <ClientName invitation={invitation} />
                       {/* A full page load: the check-in desk needs its own camera policy (D-056). */}
                       <a
                         href={memberHome(invitation.invitationId, WORKSPACE_ROLE_AS_MEMBER[membership.role])}
@@ -197,12 +197,12 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
   );
 }
 
-function ClientName({ invitation, locale }: { invitation: ClientInvitation; locale: Locale }) {
+function ClientName({ invitation }: { invitation: ClientInvitation }) {
   return (
     <div className="flex min-w-0 flex-col">
       <span className="break-words font-semibold text-foreground">{invitation.clientLabel ?? COPY.unnamedClient}</span>
       <span className="break-words text-sm text-muted-foreground">
-        /{invitation.slug} · {invitationStatusLabel(invitation.status, locale)}
+        /{invitation.slug} · {invitationStatusLabel(invitation.status)}
       </span>
     </div>
   );
@@ -224,7 +224,7 @@ async function OwnerSections({ workspaceId, ownerId, locale }: { workspaceId: nu
           <ul className="flex flex-col divide-y divide-border">
             {clients.map((invitation) => (
               <li key={invitation.invitationId} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <ClientName invitation={invitation} locale={locale} />
+                <ClientName invitation={invitation} />
                 <div className="flex flex-wrap gap-2">
                   <a
                     href={`/dashboard/invitations/${invitation.invitationId}/manage`}

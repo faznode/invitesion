@@ -8,7 +8,7 @@ import st from '../shared/stories.module.css';
 const ACTS = [
   { time: '07:00', name: 'Morning walk around the block', where: 'Starts at the RW office' },
   { time: '09:30', name: 'Sack races and tug of war', where: 'Jalan Melati' },
-  { time: '13:00', name: 'Local makers’ bazaar', where: 'Balai warga' },
+  { time: '13:00', name: 'Local makers’ bazaar', where: 'Community hall' },
   { time: '16:00', name: 'Kids’ drawing contest', where: 'Under the big banyan' },
   { time: '19:30', name: 'Live music: Senandung', where: 'Main stage' },
 ] as const;

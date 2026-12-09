@@ -96,7 +96,7 @@ export default async function CustomerInvitations({
                       isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
-                    {invitationStatusLabel(r.status, locale)}
+                    {invitationStatusLabel(r.status)}
                   </span>
                 </div>
 

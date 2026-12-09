@@ -1,4 +1,3 @@
-import type { Locale } from '@/lib/i18n';
 import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
 
 /**
@@ -10,6 +9,9 @@ import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
  *
  * Quoted interface labels are written between “ and ”: every one must be listed in `uiTerms` with the file that renders
  * it, and `tests/g061-help-articles.test.ts` checks the label against that file and every route against `app/`.
+ *
+ * One copy, in English (ADR-O25): the owner's translation system produces every other language from this source, so an
+ * article is written once and a label it quotes is the label the screen shows.
  */
 
 export type HelpTopic = 'getting-started' | 'guests' | 'payments' | 'workspace';
@@ -28,15 +30,16 @@ export type HelpArticle = {
   needs: readonly CapabilityId[];
   /** Dashboard or public routes the article sends readers to, as `app/` paths without route groups. */
   routes: readonly string[];
+  /** Every label the copy quotes, once, with the file that renders it. */
   uiTerms: readonly { text: string; source: string }[];
-  copy: Record<Locale, ArticleCopy>;
+  copy: ArticleCopy;
 };
 
-export const HELP_TOPICS: Record<HelpTopic, Record<Locale, string>> = {
-  'getting-started': { id: 'Mulai', en: 'Getting started' },
-  guests: { id: 'Tamu & RSVP', en: 'Guests & RSVP' },
-  payments: { id: 'Pembayaran', en: 'Payments' },
-  workspace: { id: 'Ruang kerja reseller', en: 'Reseller workspace' },
+export const HELP_TOPICS: Record<HelpTopic, string> = {
+  'getting-started': 'Getting started',
+  guests: 'Guests & RSVP',
+  payments: 'Payments',
+  workspace: 'Reseller workspace',
 };
 
 const DASHBOARD = 'app/(customer)/dashboard';
@@ -48,34 +51,20 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     needs: ['themeCatalog', 'themeSwitch', 'draftPreview', 'liveEdits'],
     routes: ['/dashboard/templates', '/dashboard/invitations/[id]/edit'],
     uiTerms: [
-      { text: 'Pilih tema', source: 'lib/i18n.ts' },
-      { text: 'Choose a theme', source: 'lib/i18n.ts' },
+      { text: 'Choose a theme', source: `${DASHBOARD}/customer-shell.tsx` },
       { text: 'Use theme', source: `${DASHBOARD}/templates/page.tsx` },
       { text: 'Invitation preview', source: `${DASHBOARD}/invitations/[id]/edit/editor-save.tsx` },
     ],
     copy: {
-      id: {
-        title: 'Membuat undangan pertama',
-        summary: 'Pilih tema, isi data acara, lalu lihat hasilnya sebelum dibagikan. Draf dan pratinjau bisa dibuat tanpa biaya.',
-        steps: [
-          'Masuk ke akun Anda, lalu buka “Pilih tema” di menu dasbor.',
-          'Pilih tema yang cocok dengan acara Anda dan tekan “Use theme”. Undangan baru dimulai sebagai draf.',
-          'Isi nama, tanggal, waktu dan lokasi acara di editor, lalu simpan perubahan.',
-          'Buka “Invitation preview” untuk melihat tampilan yang akan diterima tamu sebelum undangan diterbitkan.',
-        ],
-        notes: ['Tema masih bisa diganti dari editor selama tier undangan Anda mencakup tema tersebut.'],
-      },
-      en: {
-        title: 'Create your first invitation',
-        summary: 'Choose a theme, fill in your event, then see the result before you share it. Drafts and previews cost nothing.',
-        steps: [
-          'Sign in, then open “Choose a theme” in the dashboard menu.',
-          'Pick a theme that suits your event and press “Use theme”. The new invitation starts as a draft.',
-          'Fill in the names, date, time and venue in the editor, then save your changes.',
-          'Open “Invitation preview” to see what your guests will receive before the invitation is published.',
-        ],
-        notes: ['You can still switch themes from the editor as long as your invitation’s tier includes the theme.'],
-      },
+      title: 'Create your first invitation',
+      summary: 'Choose a theme, fill in your event, then see the result before you share it. Drafts and previews cost nothing.',
+      steps: [
+        'Sign in, then open “Choose a theme” in the dashboard menu.',
+        'Pick a theme that suits your event and press “Use theme”. The new invitation starts as a draft.',
+        'Fill in the names, date, time and venue in the editor, then save your changes.',
+        'Open “Invitation preview” to see what your guests will receive before the invitation is published.',
+      ],
+      notes: ['You can still switch themes from the editor as long as your invitation’s tier includes the theme.'],
     },
   },
   {
@@ -84,35 +73,21 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     needs: ['guestList', 'personalLinks', 'whatsappLinks', 'rsvp'],
     routes: ['/dashboard/guests', '/dashboard/invitations/[id]/guests'],
     uiTerms: [
-      { text: 'Tamu & RSVP', source: 'lib/i18n.ts' },
-      { text: 'Guests & RSVP', source: 'lib/i18n.ts' },
+      { text: 'Guests & RSVP', source: `${DASHBOARD}/customer-shell.tsx` },
       { text: 'Add a guest', source: `${DASHBOARD}/invitations/[id]/guests/page.tsx` },
       { text: 'Save guest', source: `${DASHBOARD}/invitations/[id]/guests/page.tsx` },
       { text: 'Invalid WhatsApp number', source: 'components/dashboard/guest-whatsapp-action.tsx' },
     ],
     copy: {
-      id: {
-        title: 'Menambah tamu dan mengirim tautan personal',
-        summary: 'Setiap tamu mendapat tautan personal yang menyapa namanya. Anda mengirimnya sendiri lewat WhatsApp.',
-        steps: [
-          'Buka “Tamu & RSVP” di menu dasbor, atau halaman tamu pada undangan Anda.',
-          'Di bagian “Add a guest”, isi nama tamu dan nomor WhatsApp-nya bila ada, lalu tekan “Save guest”.',
-          'Tekan tombol WhatsApp di baris tamu. WhatsApp Anda terbuka dengan pesan yang sudah berisi tautan personal tamu itu; periksa lalu kirim.',
-          'Bila muncul “Invalid WhatsApp number”, perbaiki nomornya di daftar tamu lalu coba lagi.',
-        ],
-        notes: ['Tamu tidak perlu akun: tautan personal cukup untuk membuka undangan dan menjawab RSVP.'],
-      },
-      en: {
-        title: 'Add guests and send personal links',
-        summary: 'Every guest gets a personal link that greets them by name. You send it yourself through WhatsApp.',
-        steps: [
-          'Open “Guests & RSVP” in the dashboard menu, or the guests page of your invitation.',
-          'In “Add a guest”, enter the guest’s name and WhatsApp number if you have it, then press “Save guest”.',
-          'Press the WhatsApp button on the guest’s row. Your WhatsApp opens with a message that already holds that guest’s personal link; check it and send it.',
-          'If you see “Invalid WhatsApp number”, correct the number in the guest list and try again.',
-        ],
-        notes: ['Guests need no account: the personal link is enough to open the invitation and answer the RSVP.'],
-      },
+      title: 'Add guests and send personal links',
+      summary: 'Every guest gets a personal link that greets them by name. You send it yourself through WhatsApp.',
+      steps: [
+        'Open “Guests & RSVP” in the dashboard menu, or the guests page of your invitation.',
+        'In “Add a guest”, enter the guest’s name and WhatsApp number if you have it, then press “Save guest”.',
+        'Press the WhatsApp button on the guest’s row. Your WhatsApp opens with a message that already holds that guest’s personal link; check it and send it.',
+        'If you see “Invalid WhatsApp number”, correct the number in the guest list and try again.',
+      ],
+      notes: ['Guests need no account: the personal link is enough to open the invitation and answer the RSVP.'],
     },
   },
   {
@@ -127,28 +102,15 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Download CSV', source: 'components/dashboard/host-insights.tsx' },
     ],
     copy: {
-      id: {
-        title: 'Memantau RSVP dan siapa yang sudah membuka',
-        summary: 'Lihat jawaban RSVP, siapa yang belum membuka undangan dan siapa yang belum menjawab, lalu unduh daftarnya.',
-        steps: [
-          'Buka pusat kontrol undangan Anda, lalu kartu “Analytics & Export”.',
-          'Lihat jumlah tamu yang sudah membuka undangan dan jawaban RSVP mereka.',
-          'Gunakan daftar “Not opened yet” dan “No answer yet” untuk menindaklanjuti tamu lewat WhatsApp.',
-          'Tekan “Download CSV” pada daftar untuk menyimpannya di perangkat Anda.',
-        ],
-        notes: ['Pembukaan dihitung oleh Invitesion sendiri, tanpa layanan analitik pihak ketiga.'],
-      },
-      en: {
-        title: 'Follow RSVPs and who has opened',
-        summary: 'See RSVP answers, who has not opened the invitation and who has not answered, then download the lists.',
-        steps: [
-          'Open your invitation’s control centre, then the “Analytics & Export” card.',
-          'See how many guests have opened the invitation and their RSVP answers.',
-          'Use the “Not opened yet” (not opened yet) and “No answer yet” (not answered yet) lists to follow up with guests through WhatsApp.',
-          'Press “Download CSV” (download CSV) on a list to save it on your device.',
-        ],
-        notes: ['Opens are counted by Invitesion itself, without a third-party analytics service.'],
-      },
+      title: 'Follow RSVPs and who has opened',
+      summary: 'See RSVP answers, who has not opened the invitation and who has not answered, then download the lists.',
+      steps: [
+        'Open your invitation’s control centre, then the “Analytics & Export” card.',
+        'See how many guests have opened the invitation and their RSVP answers.',
+        'Use the “Not opened yet” and “No answer yet” lists to follow up with guests through WhatsApp.',
+        'Press “Download CSV” on a list to save it on your device.',
+      ],
+      notes: ['Opens are counted by Invitesion itself, without a third-party analytics service.'],
     },
   },
   {
@@ -164,26 +126,14 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Delete', source: `${DASHBOARD}/invitations/[id]/wishes/page.tsx` },
     ],
     copy: {
-      id: {
-        title: 'Mengelola dan membalas ucapan',
-        summary: 'Atur ucapan yang tampil di undangan dan balas ucapan tamu dari halaman ucapan.',
-        steps: [
-          'Buka pusat kontrol undangan Anda, lalu kartu “Wishes”.',
-          'Tekan “Hide” agar sebuah ucapan tidak tampil bagi tamu; “Show again” memunculkannya kembali.',
-          'Tekan “Reply to this wish” untuk menulis balasan Anda.',
-          'Tekan “Delete” lalu konfirmasi untuk menghapus ucapan secara permanen.',
-        ],
-      },
-      en: {
-        title: 'Moderate and reply to wishes',
-        summary: 'Choose which wishes appear on the invitation and reply to guests from the wishes page.',
-        steps: [
-          'Open your invitation’s control centre, then the “Wishes” card.',
-          'Press “Hide” (hide) so a wish no longer appears to guests; “Show again” (show again) brings it back.',
-          'Press “Reply to this wish” (reply to this wish) to write your reply.',
-          'Press “Delete” (delete) and confirm to delete a wish permanently.',
-        ],
-      },
+      title: 'Moderate and reply to wishes',
+      summary: 'Choose which wishes appear on the invitation and reply to guests from the wishes page.',
+      steps: [
+        'Open your invitation’s control centre, then the “Wishes” card.',
+        'Press “Hide” so a wish no longer appears to guests; “Show again” brings it back.',
+        'Press “Reply to this wish” to write your reply.',
+        'Press “Delete” and confirm to delete a wish permanently.',
+      ],
     },
   },
   {
@@ -197,8 +147,6 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Create workspace', source: `${DASHBOARD}/workspace/page.tsx` },
       { text: 'Make it a client invitation', source: `${DASHBOARD}/workspace/page.tsx` },
       { text: 'Client manager', source: 'lib/invitation/members.ts' },
-      { text: 'Client manager', source: 'lib/invitation/members.ts' },
-      { text: 'Guest desk staff', source: 'lib/invitation/members.ts' },
       { text: 'Guest desk staff', source: 'lib/invitation/members.ts' },
       { text: 'Create link', source: `${DASHBOARD}/workspace/staff-link-form.tsx` },
       { text: 'Accept and join', source: 'app/join/workspace/[token]/page.tsx' },
@@ -206,30 +154,16 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Make personal', source: `${DASHBOARD}/workspace/page.tsx` },
     ],
     copy: {
-      id: {
-        title: 'Menjalankan ruang kerja reseller',
-        summary: 'Kelola undangan klien bersama staf. Anda tetap pemilik setiap undangan; staf hanya mendapat akses sesuai perannya.',
-        steps: [
-          'Buka “Workspace” di menu dasbor, isi nama ruang kerja, lalu tekan “Create workspace”.',
-          'Pilih salah satu undangan Anda, tulis nama klien, lalu tekan “Make it a client invitation”.',
-          'Di bagian staf, tulis untuk siapa tautannya, pilih peran “Client manager” (tamu, ucapan, insight dan meja check-in) atau “Guest desk staff” (meja check-in saja), lalu tekan “Create link”.',
-          'Tautan hanya ditampilkan sekali. Kirim lewat WhatsApp; staf membukanya, masuk ke akunnya, lalu menekan “Accept and join”.',
-          'Tekan “Revoke” untuk mengakhiri akses seorang staf, atau “Make personal” agar undangan kembali menjadi undangan pribadi.',
-        ],
-        notes: ['Isi undangan, tema, pembayaran dan publikasi hanya bisa diubah dari akun pemilik. Tautan staf berlaku 7 hari untuk satu akun.'],
-      },
-      en: {
-        title: 'Run a reseller workspace',
-        summary: 'Manage client invitations with your staff. You stay the owner of every invitation; staff get only what their role allows.',
-        steps: [
-          'Open “Workspace” in the dashboard menu, enter a workspace name, then press “Create workspace”.',
-          'Choose one of your invitations, write the client’s name, then press “Make it a client invitation”.',
-          'In the staff section, write who the link is for, choose “Client manager” (guests, wishes, insights and the check-in desk) or “Guest desk staff” (the check-in desk only), then press “Create link”.',
-          'The link is shown only once. Send it through WhatsApp; your staff member opens it, signs in, then presses “Accept and join”.',
-          'Press “Revoke” to end a staff member’s access, or “Make personal” to turn a client invitation back into a personal one.',
-        ],
-        notes: ['Content, theme, payment and publishing can only be changed from the owner’s account. A staff link works for 7 days and for one account.'],
-      },
+      title: 'Run a reseller workspace',
+      summary: 'Manage client invitations with your staff. You stay the owner of every invitation; staff get only what their role allows.',
+      steps: [
+        'Open “Workspace” in the dashboard menu, enter a workspace name, then press “Create workspace”.',
+        'Choose one of your invitations, write the client’s name, then press “Make it a client invitation”.',
+        'In the staff section, write who the link is for, choose “Client manager” (guests, wishes, insights and the check-in desk) or “Guest desk staff” (the check-in desk only), then press “Create link”.',
+        'The link is shown only once. Send it through WhatsApp; your staff member opens it, signs in, then presses “Accept and join”.',
+        'Press “Revoke” to end a staff member’s access, or “Make personal” to turn a client invitation back into a personal one.',
+      ],
+      notes: ['Content, theme, payment and publishing can only be changed from the owner’s account. A staff link works for 7 days and for one account.'],
     },
   },
   {
@@ -243,28 +177,15 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Request receipt', source: `${DASHBOARD}/receipts/page.tsx` },
     ],
     copy: {
-      id: {
-        title: 'Mengunduh kuitansi pembayaran',
-        summary: 'Setiap pembayaran yang lunas mendapat kuitansi bernomor yang bisa dicetak atau disimpan sebagai PDF.',
-        steps: [
-          'Buka “Receipts” di menu dasbor.',
-          'Pilih nomor kuitansi untuk membukanya.',
-          'Tekan “Print or save as PDF”, lalu pilih printer atau simpan sebagai PDF di dialog cetak.',
-          'Pembayaran lama tanpa kuitansi menampilkan “Request receipt”; kuitansinya terbit setelah diproses.',
-        ],
-        notes: ['Kuitansi hanya berisi data pembayaran dan bukan faktur pajak.'],
-      },
-      en: {
-        title: 'Download a payment receipt',
-        summary: 'Every paid order gets a numbered receipt that you can print or save as a PDF.',
-        steps: [
-          'Open “Receipts” in the dashboard menu.',
-          'Choose a receipt number to open it.',
-          'Press “Print or save as PDF”, then pick a printer or save as PDF in the print dialog.',
-          'An earlier payment without a receipt shows “Request receipt”; its receipt is issued once it has been processed.',
-        ],
-        notes: ['A receipt holds only the payment record and is not a tax invoice.'],
-      },
+      title: 'Download a payment receipt',
+      summary: 'Every paid order gets a numbered receipt that you can print or save as a PDF.',
+      steps: [
+        'Open “Receipts” in the dashboard menu.',
+        'Choose a receipt number to open it.',
+        'Press “Print or save as PDF”, then pick a printer or save as PDF in the print dialog.',
+        'An earlier payment without a receipt shows “Request receipt”; its receipt is issued once it has been processed.',
+      ],
+      notes: ['A receipt holds only the payment record and is not a tax invoice.'],
     },
   },
   {
@@ -277,28 +198,15 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       { text: 'Continue to payment', source: `${DASHBOARD}/invitations/[id]/checkout/page.tsx` },
     ],
     copy: {
-      id: {
-        title: 'Memakai kode kupon',
-        summary: 'Kode kupon dari Invitesion memotong harga saat Anda mengaktifkan undangan.',
-        steps: [
-          'Buka halaman aktivasi undangan Anda.',
-          'Isi “Coupon code (optional)” dengan kode yang Anda terima.',
-          'Tekan “Continue to payment”. Potongan dihitung di server dan tampil pada order setelah order dibuat.',
-          'Kode yang tidak berlaku ditolak dengan pesan, dan tidak ada order yang dibuat.',
-        ],
-        notes: ['Kode pada order yang belum dibayar tidak bisa diganti. Setiap kode punya aturan sendiri, misalnya masa berlaku dan batas pemakaian.'],
-      },
-      en: {
-        title: 'Use a coupon code',
-        summary: 'A coupon code from Invitesion lowers the price when you activate an invitation.',
-        steps: [
-          'Open your invitation’s activation page.',
-          'Enter the code you received in “Coupon code (optional)”.',
-          'Press “Continue to payment”. The discount is calculated on the server and shown on the order once it is made.',
-          'A code that does not apply is refused with a message, and no order is made.',
-        ],
-        notes: ['The codes on an unpaid order cannot be changed. Each code has its own rules, such as a validity window and a usage limit.'],
-      },
+      title: 'Use a coupon code',
+      summary: 'A coupon code from Invitesion lowers the price when you activate an invitation.',
+      steps: [
+        'Open your invitation’s activation page.',
+        'Enter the code you received in “Coupon code (optional)”.',
+        'Press “Continue to payment”. The discount is calculated on the server and shown on the order once it is made.',
+        'A code that does not apply is refused with a message, and no order is made.',
+      ],
+      notes: ['The codes on an unpaid order cannot be changed. Each code has its own rules, such as a validity window and a usage limit.'],
     },
   },
 ];

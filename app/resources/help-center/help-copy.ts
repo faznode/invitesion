@@ -7,8 +7,10 @@ const ENGLISH = {
   intro: 'Short guides for features that are available today. Button and menu names are written exactly as they appear in the app.',
   read: 'Read the guide',
   empty: 'No guide has been published yet.',
+  contactTitle: 'Still need help?',
   contactLead: 'Still need help? Write to',
   contactLink: 'hello@invitesion.id',
+  contactNote: 'A person reads every message.',
   breadcrumbLabel: 'Breadcrumb',
   resources: 'Resources',
   steps: 'Steps',
@@ -19,25 +21,7 @@ const ENGLISH = {
 };
 
 /** G-061: the help centre's own strings; the articles carry their copy in `lib/help/articles.ts`. */
-export const HELP_COPY: Record<
-  Locale,
-  {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    read: string;
-    empty: string;
-    contactLead: string;
-    contactLink: string;
-    breadcrumbLabel: string;
-    resources: string;
-    steps: string;
-    notes: string;
-    related: string;
-    back: string;
-    metaDescription: string;
-  }
-> = {
+export const HELP_COPY: Record<Locale, typeof ENGLISH> = {
   id: ENGLISH,
   en: ENGLISH,
 };

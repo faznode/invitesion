@@ -15,7 +15,7 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const article = publishedHelpArticle((await params).slug);
   if (!article) return { robots: { index: false, follow: false } };
-  const { title, summary } = article.copy[await getLocale()];
+  const { title, summary } = article.copy;
   return { title, description: summary };
 }
 
@@ -27,9 +27,8 @@ export default async function HelpArticlePage({ params }: Params) {
   const { slug } = await params;
   const article = publishedHelpArticle(slug);
   if (!article) notFound();
-  const locale = await getLocale();
-  const copy = HELP_COPY[locale];
-  const body = article.copy[locale];
+  const copy = HELP_COPY[await getLocale()];
+  const body = article.copy;
   const related = publishedHelpArticles().filter((other) => other.topic === article.topic && other.slug !== article.slug);
 
   return (
@@ -42,7 +41,7 @@ export default async function HelpArticlePage({ params }: Params) {
             </Link>
           </nav>
           <div className="flex flex-col items-start gap-5">
-            <span className={`${s.tag} ${s.fieldSky}`}>{HELP_TOPICS[article.topic][locale]}</span>
+            <span className={`${s.tag} ${s.fieldSky}`}>{HELP_TOPICS[article.topic]}</span>
             <SectionHead as="h1" id="page-title" title={body.title} lead={body.summary} />
           </div>
 
@@ -72,7 +71,7 @@ export default async function HelpArticlePage({ params }: Params) {
               <ul>
                 {related.map((other) => (
                   <li key={other.slug}>
-                    <Link href={`/resources/help-center/${other.slug}`}>{other.copy[locale].title}</Link>
+                    <Link href={`/resources/help-center/${other.slug}`}>{other.copy.title}</Link>
                   </li>
                 ))}
               </ul>

@@ -528,7 +528,7 @@ async function main() {
           byLink.push(await act(i % 2 ? 'rust' : 'next', () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Tautan ${i + 1}` }))));
         }
         check(`${PER_LINK} requests per link (refused ones count), then busy, across both writers`,
-          byLink.slice(0, -1).every((n) => n.endsWith('result=ok')) && /register=busy/.test(byLink.at(-1) ?? ''), byLink.slice(-2).join(', '));
+          byLink.slice(0, -1).every((n) => n.endsWith('result=ok')) && /\?result=busy&r=\d+$/.test(byLink.at(-1) ?? ''), byLink.slice(-2).join(', '));
         const [{ count }] = await sql`select count(*)::int as count from guest_registrations where invitation_id = ${inv.id}`;
         check('only the allowed registrations were stored', count === PER_ADDRESS + PER_LINK - writers.length, String(count));
       });

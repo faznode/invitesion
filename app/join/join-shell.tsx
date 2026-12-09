@@ -28,7 +28,7 @@ export function RoleSummary({ role, slug }: { role: MemberRole; slug: string }) 
         <p className="break-words text-base font-semibold text-foreground">/{slug}</p>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Peran</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Role</p>
         <p className="text-base font-semibold text-foreground">{copy.name}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">{copy.summary}</p>
       </div>

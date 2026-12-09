@@ -7,11 +7,11 @@ export function StaffRoleSummary({ role, workspaceName }: { role: WorkspaceRole;
   return (
     <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruang kerja</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Workspace</p>
         <p className="break-words text-base font-semibold text-foreground">{workspaceName}</p>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Peran</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Role</p>
         <p className="text-base font-semibold text-foreground">{copy.name}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">{copy.summary}</p>
       </div>

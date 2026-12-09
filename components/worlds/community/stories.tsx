@@ -72,7 +72,7 @@ export function CommunityShare() {
                 <Users className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>
-                <b>Warga RW 05</b>
+                <b>Residents of RW 05</b>
                 <small>48 members</small>
               </span>
             </div>
