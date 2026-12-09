@@ -11,15 +11,15 @@ import { fixtureGuest, fixtureInvitation, formCount, LAYOUTS, linkHrefs, renderG
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'konferensi-contoh' });
-const HEADINGS = ['Tentang Acara', 'Susunan Acara', 'Pembicara', 'Informasi Tamu'] as const;
+const HEADINGS = ['About the Event', 'Agenda', 'Speakers', 'Guest Information'] as const;
 const VENUE = 'Balai Sidang Contoh';
 const LONG_ORG = 'PerseroanTerbatasContohNusantaraSejahteraAbadiMakmurSentosaGlobalIndonesia';
 
 // A past event: no countdown, whose markup depends on the render instant, so equal configs render byte-equal pages.
-const event = { title: 'Konferensi Tahunan', startAt: '2020-12-27T09:00:00+08:00', endAt: '2020-12-27T15:00:00+08:00', venueName: VENUE };
+const event = { title: 'Conference Tahunan', startAt: '2020-12-27T09:00:00+08:00', endAt: '2020-12-27T15:00:00+08:00', venueName: VENUE };
 const profile = {
   organizationName: 'PT Contoh Nusantara',
-  eventName: 'Konferensi Tahunan 2026',
+  eventName: 'Conference Tahunan 2026',
   description: 'Pertemuan tahunan mitra dan karyawan.',
   agenda: [
     { time: '09.00 WITA', title: 'Registrasi' },
@@ -73,7 +73,7 @@ test('B-029: the contract marks every corporate field rendered, logo and categor
 test('B-029: every layout renders the filled programme after the event, in the fixed order, with links and host text', () => {
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily(filledConfig, familyId), invitation: corporate, guest: fixtureGuest() });
-    const positions = [VENUE, ...HEADINGS, 'Konfirmasi Kehadiran'].map((text) => page.indexOf(text));
+    const positions = [VENUE, ...HEADINGS, 'Will You Attend?'].map((text) => page.indexOf(text));
     assert.ok(positions.every((at) => at >= 0), `${label}: venue, every programme heading and the RSVP heading render`);
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, `${label}: event, then about → agenda → speakers → information, then RSVP`);
     for (const text of [profile.description, 'Registrasi', 'Sambutan Direksi', '10.00 WITA', 'Direktur Utama', 'Batik formal', 'Panitia Acara']) {
@@ -108,7 +108,7 @@ test('B-029: each section stands alone: a contact without a dress code still sho
   const contactOnly: DetailConfig = { ...bareConfig, corporateProfile: { ...bareConfig.corporateProfile, contactName: 'Panitia Acara' } };
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily(contactOnly, familyId), invitation: corporate });
-    assert.ok(page.includes('Informasi Tamu') && page.includes('Narahubung') && page.includes('Panitia Acara'), `${label}: contact-only information renders`);
+    assert.ok(page.includes('Guest Information') && page.includes('Contact') && page.includes('Panitia Acara'), `${label}: contact-only information renders`);
     assert.equal(page.includes('Dress code'), false, `${label}: no empty dress-code row`);
     for (const heading of HEADINGS.slice(0, 3)) assert.equal(page.includes(heading), false, `${label}: no empty "${heading}" section`);
   }

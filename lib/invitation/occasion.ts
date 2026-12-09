@@ -34,9 +34,9 @@ export const isMemorial = (config: WithSettings): boolean => occasionOf(config) 
  * today, so the invitation is named after it.
  */
 export const MEMORIAL_COPY = {
-  invitation: 'Undangan Tahlilan & Doa',
+  invitation: 'Memorial Prayer Invitation',
   firstEventTitle: { id: 'Tahlilan & Doa Bersama', en: 'Memorial Prayers' },
-  nameField: 'Nama almarhum/almarhumah',
-  profileTab: 'Almarhum/almarhumah & keluarga',
-  profileHeading: 'Dalam Kenangan',
+  nameField: 'Name of the person remembered',
+  profileTab: 'The person remembered & family',
+  profileHeading: 'In Loving Memory',
 } as const;

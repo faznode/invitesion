@@ -25,16 +25,16 @@ const SWIPE_PX = 48;
 
 /** The lightbox's words before G-018 (Indonesian); the design families pass their page's language. */
 const INDONESIAN_LABELS: LightboxLabels = {
-  dialog: 'Galeri foto',
-  close: 'Tutup galeri',
-  previous: 'Foto sebelumnya',
-  next: 'Foto berikutnya',
+  dialog: 'Photo gallery',
+  close: 'Close gallery',
+  previous: 'Previous photo',
+  next: 'Next photo',
   play: 'Putar',
-  loadsOnTap: 'dimuat setelah diketuk',
-  photo: 'Foto {n} dari {total}',
+  loadsOnTap: 'loads after you tap',
+  photo: 'Photo {n} of {total}',
 };
 
-/** "Foto 2 dari 5" from the template (`photoLabel` in `gallery.ts` is the Indonesian one). */
+/** "Photo 2 dari 5" from the template (`photoLabel` in `gallery.ts` is the Indonesian one). */
 function fillPhotoLabel(template: string, index: number, total: number): string {
   return template.replace('{n}', () => String(index + 1)).replace('{total}', () => String(total));
 }

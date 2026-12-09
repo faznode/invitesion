@@ -21,10 +21,10 @@ test('S22-K2: every family sets category and cover headline on one eyebrow line,
   for (const { label, familyId } of FAMILIES) {
     const page = renderGuestPage({ config: withFamily(corp(), familyId), invitation: corporate, guest: fixtureGuest() });
     const eyebrow = /<p class="flex flex-wrap gap-x-4 gap-y-1[^"]*">(.*?)<\/p>/.exec(page)?.[1] ?? '';
-    assert.match(eyebrow, /<span class="[^"]*">Peluncuran produk<\/span><span class="[^"]*">Undangan Resmi<\/span>/i, `${label}: ${eyebrow}`);
+    assert.match(eyebrow, /<span class="[^"]*">Product launch<\/span><span class="[^"]*">Undangan Resmi<\/span>/i, `${label}: ${eyebrow}`);
     assert.ok(!/[·•|]/.test(eyebrow), `${label}: no separator glyph`);
     assert.ok(page.indexOf(LOGO) < page.indexOf(eyebrow) && page.indexOf(eyebrow) < page.indexOf('<h1'), `${label}: logo, eyebrow, headline in order`);
-    assert.ok(!/>Peluncuran produk<\/p>/i.test(page), `${label}: the category has no row of its own`);
+    assert.ok(!/>Product launch<\/p>/i.test(page), `${label}: the category has no row of its own`);
   }
 });
 
@@ -65,5 +65,5 @@ test('S22-K2: non-corporate covers and the legacy layout keep their markup', () 
   const kartuWedding = renderGuestPage({ config: withFamily(wedding, 'kartu') });
   assert.equal(h1Class(kartuWedding), 'mt-10 font-serif text-5xl leading-[1.05] [overflow-wrap:anywhere]');
   const legacy = renderGuestPage({ config: corp(), invitation: corporate });
-  assert.ok(/>Peluncuran produk<\/p>/i.test(legacy) && !legacy.includes('flex flex-wrap gap-x-4 gap-y-1'), 'legacy keeps its category paragraph');
+  assert.ok(/>Product launch<\/p>/i.test(legacy) && !legacy.includes('flex flex-wrap gap-x-4 gap-y-1'), 'legacy keeps its category paragraph');
 });

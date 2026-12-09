@@ -151,7 +151,7 @@ test('B-032: on every layout a memorial page has no countdown, music or gift, ke
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily(config, familyId), invitation: memorialInvitation, guest: fixtureGuest() });
     assert.doesNotMatch(page, /role="timer"/, `${label}: no countdown`);
-    assert.match(page, /Simpan ke Google Calendar/, `${label}: the calendar links stay`);
+    assert.match(page, /Save to Google Calendar/, `${label}: the calendar links stay`);
     assert.doesNotMatch(page, /<audio/, `${label}: no music`);
     assert.doesNotMatch(page, /1234567890|Bank Contoh/, `${label}: no gift details`);
     assert.doesNotMatch(page, /Tasyakuran|syukur/i, `${label}: no thanksgiving label`);
@@ -185,15 +185,15 @@ test('B-032: the memorial profile names who is remembered and the family, never 
   assert.deepEqual(ceremonyProfileOf('tasyakuran', input, null, 'memorial'), {
     heading: MEMORIAL_COPY.profileHeading,
     rows: [
-      { label: 'Nama lengkap', value: 'Soedirman Contoh' },
-      { label: 'Keluarga', value: 'Keluarga besar Bapak Contoh' },
+      { label: 'Full name', value: 'Soedirman Contoh' },
+      { label: 'Family', value: 'Keluarga besar Bapak Contoh' },
     ],
-    texts: [{ label: 'Pesan keluarga', text: 'Pesan contoh dari keluarga.' }],
+    texts: [{ label: 'A message from the family', text: 'Pesan contoh dari keluarga.' }],
   });
-  assert.equal(ceremonyProfileOf('tasyakuran', input)?.heading, 'Tentang Syukuran', 'a stored celebration keeps its heading');
+  assert.equal(ceremonyProfileOf('tasyakuran', input)?.heading, 'About the Thanksgiving', 'a stored celebration keeps its heading');
   const page = renderGuestPage({ config: memorialPage({ ceremonyProfile: input }), invitation: memorialInvitation, guest: fixtureGuest() });
-  assert.match(page, /Dalam Kenangan/);
-  assert.doesNotMatch(page, /Jenis syukuran|Pesan syukur|Jabatan contoh/);
+  assert.match(page, /In Loving Memory/);
+  assert.doesNotMatch(page, /Type of thanksgiving|A message of thanks|Jabatan contoh/);
 });
 
 test('B-032: stored invitations without an occasion read exactly as before; the cover gate never says thanksgiving for a memorial', () => {
@@ -204,9 +204,9 @@ test('B-032: stored invitations without an occasion read exactly as before; the 
   assert.equal(stored.showCountdown, true);
   const music = { enabled: true, assetUrl: 'https://audio.example.com/contoh.mp3' };
   const celebrationGate = renderGuestPage({ config: { music }, invitation: memorialInvitation, guest: fixtureGuest() });
-  assert.match(celebrationGate, /Undangan Tasyakuran/, 'a celebration keeps its kicker');
+  assert.match(celebrationGate, /Thanksgiving Invitation/, 'a celebration keeps its kicker');
   const memorialGate = renderGuestPage({ config: { music, settings: { occasion: 'memorial' } }, invitation: memorialInvitation, guest: fixtureGuest() });
-  assert.match(memorialGate, /Undangan Tahlilan &amp; Doa/);
+  assert.match(memorialGate, /Memorial Prayer Invitation/);
   assert.doesNotMatch(memorialGate, /Tasyakuran/);
   assert.equal(occasionOf({ settings: { occasion: 'wedding' } }), undefined);
   assert.equal(isMemorial(null), false);
@@ -253,7 +253,7 @@ test('I-11: only an approved entry resolves, with its provenance; the shipped co
     verifiedBy: 'Pemeriksa Contoh',
     verifiedAt: '2026-11-01',
   });
-  assert.equal(provenanceLine(block!), 'Sumber: Penerbit Contoh, 2026, edisi 1, Terjemahan Contoh rev. 2. Diperiksa oleh Pemeriksa Contoh (2026-11-01).');
+  assert.equal(provenanceLine(block!), 'Source: Penerbit Contoh, 2026, edisi 1, Terjemahan Contoh rev. 2. Checked by Pemeriksa Contoh (2026-11-01).');
   for (const id of ['contoh-teks-dua', 'tidak-ada', '', undefined, null]) assert.equal(verifiedBlockFor(id, SYNTHETIC), null, String(id));
   assert.deepEqual(approvedCorpusOptions(SYNTHETIC), [{ id: 'contoh-teks-satu', label: 'Kitab Contoh 1:1 (id)' }]);
   assert.deepEqual(loadCorpus().entries, [], 'the shipped corpus is empty by design (ADR-O04)');
@@ -289,7 +289,7 @@ test('I-11: on the families a reference shows the approved entry with its proven
       const page = renderGuestPage({ config: withFamily(quoted('contoh-teks-satu'), familyId), guest: fixtureGuest() });
       assert.match(page, /Teks contoh yang sudah disetujui\./, `${label}: the entry's own text`);
       assert.match(page, /Kitab Contoh 1:1/, `${label}: its citation`);
-      assert.match(page, /Sumber: Penerbit Contoh, 2026, edisi 1, Terjemahan Contoh rev\. 2\. Diperiksa oleh Pemeriksa Contoh \(2026-11-01\)\./, `${label}: its provenance`);
+      assert.match(page, /Source: Penerbit Contoh, 2026, edisi 1, Terjemahan Contoh rev\. 2\. Checked by Pemeriksa Contoh \(2026-11-01\)\./, `${label}: its provenance`);
       assert.doesNotMatch(page, /Kata-kata tuan rumah/, `${label}: the entry replaces the typed quote`);
       const pending = renderGuestPage({ config: withFamily(quoted('contoh-teks-dua'), familyId), guest: fixtureGuest() });
       assert.doesNotMatch(pending, /Teks contoh yang menunggu|Kata-kata tuan rumah/, `${label}: a pending entry shows nothing`);

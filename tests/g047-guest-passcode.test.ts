@@ -110,7 +110,7 @@ test('G-047: a protected invitation\'s link preview is its cover: label and name
 test('G-047: the gate renders the cover and the form, and nothing else of the invitation', () => {
   const html = renderToStaticMarkup(createElement(PasscodeGate, { cover: passcodeCover('wedding', CONFIG), slug: 'laras-dimas', guestSlug: 'budi-tamu', notice: { kind: 'wrong' } }));
   assert.match(html, /Laras/);
-  assert.match(html, /Undangan ini dilindungi kode akses/);
+  assert.match(html, /This invitation is protected with an access code/);
   const field = /<input[^>]*name="passcode"[^>]*>/.exec(html)?.[0] ?? '';
   assert.match(field, /\brequired=""/);
   assert.match(field, /minLength="6"/);

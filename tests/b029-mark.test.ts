@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { corporateMarkOf, EVENT_CATEGORY_LABELS } from '../lib/invitation/corporate-mark';
+import { corporateMarkOf } from '../lib/invitation/corporate-mark';
 import { GUEST_COPY } from '../lib/invitation/guest-copy';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { safeImageSrc } from '../lib/invitation/image-url';
@@ -15,8 +15,8 @@ const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'konferensi-
 const LOGO = 'https://cdn.contoh.test/logo-nusantara.png';
 const UPLOAD = '/media/12/0123456789abcdef01234567.png';
 const profile = (extra: NonNullable<DetailConfig['corporateProfile']> = {}): DetailConfig => ({
-  corporateProfile: { organizationName: 'PT Contoh Nusantara', eventName: 'Konferensi Tahunan Contoh', ...extra },
-  events: [{ title: 'Konferensi', startAt: '2099-03-10T09:00:00+07:00' }],
+  corporateProfile: { organizationName: 'PT Contoh Nusantara', eventName: 'Conference Tahunan Contoh', ...extra },
+  events: [{ title: 'Conference', startAt: '2099-03-10T09:00:00+07:00' }],
 });
 // s20 (M1): the frame is 240 × 64 (was 160 × 64), so wide wordmarks keep a legible height.
 const logoTag = (html: string) => /<img src="([^"]*)" alt="([^"]*)" width="240" height="64"/.exec(html);
@@ -40,10 +40,8 @@ test('B-029: the guest page names a category with the words the editor shows the
   const editorLabels = Object.fromEntries(JSON.parse(list[1].replace(/'/g, '"')) as [string, string][]);
   const { other, ...named } = editorLabels;
   assert.ok(other, 'the editor offers "other"');
-  // ADR-O25: the editor is English, so its names are the names the English guest page shows; the Indonesian guest
-  // page keeps its own list, and that list is one list.
+  // ADR-O25: the editor is English, so its names are the names the guest page shows: one list, held equal here.
   assert.deepEqual(GUEST_COPY.en.corporate.categories, named);
-  assert.deepEqual(GUEST_COPY.id.corporate.categories, EVENT_CATEGORY_LABELS);
 });
 
 test('B-029: the mark is render-when-filled; the alt text names the organiser', () => {
@@ -51,11 +49,11 @@ test('B-029: the mark is render-when-filled; the alt text names the organiser', 
   assert.equal(corporateMarkOf({ eventCategory: 'other' }), null);
   assert.equal(corporateMarkOf({ logoUrl: 'javascript:alert(1)' }), null);
   assert.deepEqual(corporateMarkOf({ logoUrl: LOGO, eventCategory: 'seminar', organisation: ' PT Contoh ' }), {
-    logo: { src: LOGO, alt: 'Logo PT Contoh' },
+    logo: { src: LOGO, alt: 'PT Contoh logo' },
     category: 'Seminar',
   });
-  assert.deepEqual(corporateMarkOf({ logoUrl: LOGO }), { logo: { src: LOGO, alt: 'Logo penyelenggara' }, category: undefined });
-  assert.deepEqual(corporateMarkOf({ logoUrl: 'data:image/png;base64,AAAA', eventCategory: 'rups' }), { logo: undefined, category: 'RUPS' });
+  assert.deepEqual(corporateMarkOf({ logoUrl: LOGO }), { logo: { src: LOGO, alt: 'Organiser\'s logo' }, category: undefined });
+  assert.deepEqual(corporateMarkOf({ logoUrl: 'data:image/png;base64,AAAA', eventCategory: 'rups' }), { logo: undefined, category: 'Shareholder meeting' });
 });
 
 test('B-029: every layout shows the logo in its fixed frame and the category above the corporate headline', () => {
@@ -64,7 +62,7 @@ test('B-029: every layout shows the logo in its fixed frame and the category abo
     const tag = logoTag(page);
     assert.ok(tag, `${label}: logo with intrinsic 240 × 64 size`);
     assert.equal(tag[1], LOGO, label);
-    assert.equal(tag[2], 'Logo PT Contoh Nusantara', `${label}: alt names the organiser`);
+    assert.equal(tag[2], 'PT Contoh Nusantara logo', `${label}: alt names the organiser`);
     const headline = page.indexOf('<h1');
     // S22-K2 (s23r): the four families set the category in the cover's eyebrow (a span); legacy keeps its own paragraph.
     const category = categoryAt(page, 'Seminar');

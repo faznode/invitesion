@@ -1,4 +1,4 @@
-// B-009 (D-045): background music and the "Buka Undangan" cover gate on every layout, as the guest receives the page
+// B-009 (D-045): background music and the "Open Invitation" cover gate on every layout, as the guest receives the page
 // (server HTML, before any script). The browser half (no-JS opening, the tap that starts the music, reduced motion, the
 // toggle, focus) is `tools/template-harness/cover-gate.ts`. Fictional data only.
 import assert from 'node:assert/strict';
@@ -42,11 +42,11 @@ test('B-009: with playable music every layout opens behind a labelled cover gate
     assert.match(gate, /aria-describedby="sampul-tamu"/);
     assert.match(gate, /class="inv-cover-gate /, `${label}: the stylesheet's :target rule applies`);
     // Both links point at the gate itself: a tap makes it :target and the stylesheet hides it, with or without JavaScript.
-    assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Buka Undangan<\/a>/, `${label}: visible Indonesian label = accessible name`);
-    assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Buka tanpa musik<\/a>/);
+    assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Open Invitation<\/a>/, `${label}: visible Indonesian label = accessible name`);
+    assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Open without music<\/a>/);
     assert.match(gate, /min-h-12/, `${label}: a 48 px target`);
-    assert.match(gate, /Undangan Pernikahan/);
-    assert.match(gate, /Kepada Yth\./);
+    assert.match(gate, /Wedding Invitation/);
+    assert.match(gate, /Dear/);
     assert.match(gate, />Budi Hartono</, `${label}: the guest's own name`);
     assert.match(gate, /Sari<\/span>|Sari</);
     // I-15: the exit is the only motion, 0.7 s, and none under reduced motion.
@@ -108,14 +108,14 @@ test('B-009: the gate names the occasion and the people, and greets a guest only
   const html = renderGuestPage({ config: withMusic({ enabled: true, assetUrl: SONG }, { ...base, theme: { cover: { headline: 'The Wedding of' } } }) });
   assert.ok(hasGate(html));
   assert.match(html, />The Wedding of</, "the host's own cover headline is the kicker");
-  assert.doesNotMatch(html, /Kepada Yth\./, 'no guest, no greeting');
+  assert.doesNotMatch(html, /Dear/, 'no guest, no greeting');
   assert.doesNotMatch(html, /aria-describedby="sampul-tamu"/);
   const corporate = renderGuestPage({
     invitation: fixtureInvitation({ eventType: 'corporate' }),
     config: withMusic({ enabled: true, assetUrl: SONG }, { corporateProfile: { eventName: 'Peluncuran Produk Contoh' } }),
     guest: fixtureGuest(),
   });
-  assert.match(corporate, />Undangan Acara</);
+  assert.match(corporate, />Event Invitation</);
   assert.match(corporate, /Peluncuran Produk Contoh/);
   const untitled = renderGuestPage({ config: withMusic({ enabled: true, assetUrl: SONG }, { settings: { title: 'Syukuran Contoh' } }), guest: fixtureGuest() });
   assert.match(untitled, /id="sampul-judul"[^>]*><span class="block">Syukuran Contoh<\/span>/, 'without names the title heads the gate');

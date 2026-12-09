@@ -184,7 +184,7 @@ export function tanggalWib(at: Date): string {
 /** The cover's title and date: the invitation's display name ("Sari & Budi") and its first event's date, as the guest page names them. */
 export function bookCover(eventType: string, storedConfig: unknown): { title: string; dateLine: string | null } {
   const config: DetailConfig = normalizeStoredConfig(storedConfig ?? {}).config;
-  return { title: invitationDisplayName(eventType, config), dateLine: formatEventDate(config.events?.[0]?.startAt, config.eventOperations?.timezone) };
+  return { title: invitationDisplayName(eventType, config), dateLine: formatEventDate(config.events?.[0]?.startAt, config.eventOperations?.timezone, 'id-ID') };
 }
 
 const SAFE_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/;

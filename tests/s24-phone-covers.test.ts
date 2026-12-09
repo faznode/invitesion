@@ -38,7 +38,7 @@ test('S23r-P1: Riang keeps a corporate cover\u2019s facts beside the date card o
 test('S23r-P1: Lontar greets the guest before the photo on a corporate cover with a band; the photo box keeps its size', () => {
   const h = header(renderGuestPage({ config: withFamily(corp(), 'lontar'), invitation: corporate, guest: fixtureGuest() }));
   const band = h.indexOf('pt-11');
-  const greeting = h.indexOf('Kepada Yth.');
+  const greeting = h.indexOf('Dear');
   const photo = h.indexOf(`src="${COVER}"`);
   assert.ok(band > 0 && band < greeting && greeting < photo, `band ${band} < greeting ${greeting} < photo ${photo}`);
   assert.match(h, /sm:grid-cols-\[1fr_13rem\]/, 'from 640 px the photo stays beside the band');
@@ -51,17 +51,17 @@ test('S23r-P1: Lontar greets the guest before the photo on a corporate cover wit
 
 test('S23r-P1: Lontar keeps the greeting after the photo on weddings, and in its old place without a guest, photo or band', () => {
   const weddingHeader = header(renderGuestPage({ config: withFamily(wedding, 'lontar'), guest: fixtureGuest() }));
-  assert.ok(weddingHeader.indexOf(`src="${COVER}"`) < weddingHeader.indexOf('Kepada Yth.'), 'wedding: photo, then greeting');
-  assert.match(weddingHeader, /<div class="mt-10"><p class="[^"]*">Kepada Yth\.<\/p>/);
+  assert.ok(weddingHeader.indexOf(`src="${COVER}"`) < weddingHeader.indexOf('Dear'), 'wedding: photo, then greeting');
+  assert.match(weddingHeader, /<div class="mt-10"><p class="[^"]*">Dear<\/p>/);
   assert.doesNotMatch(weddingHeader, /sm:col-start|sm:row-start/, 'wedding: no grid placement classes');
 
   const publicPage = header(renderGuestPage({ config: withFamily(corp(), 'lontar'), invitation: corporate }));
-  assert.ok(!publicPage.includes('Kepada Yth.') && publicPage.includes(`src="${COVER}"`), 'public page: photo, no greeting');
+  assert.ok(!publicPage.includes('Dear') && publicPage.includes(`src="${COVER}"`), 'public page: photo, no greeting');
   assert.doesNotMatch(publicPage, /sm:col-start|sm:row-start/, 'public page: band and photo placed as before');
 
   const noPhoto = header(renderGuestPage({ config: withFamily(corp(null), 'lontar'), invitation: corporate, guest: fixtureGuest() }));
   assert.ok(!noPhoto.includes(`src="${COVER}"`), 'no photo: the fixture really has no cover');
-  assert.match(noPhoto, /<div class="mt-8"><p class="[^"]*">Kepada Yth\.<\/p>/, 'no photo: the greeting follows the band as before');
+  assert.match(noPhoto, /<div class="mt-8"><p class="[^"]*">Dear<\/p>/, 'no photo: the greeting follows the band as before');
 });
 
 test('S23r-P1: Gapura\u2019s corporate gate takes the desktop top space and a tighter window rhythm on phones only', () => {

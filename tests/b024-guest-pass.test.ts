@@ -111,7 +111,7 @@ test('the pass link sits in the RSVP block of every layout, for a recognised gue
     const config = withFamily(base, familyId);
     const linked = renderGuestPage({ config, guest: fixtureGuest(), guestPassHref: PASS });
     assert.equal(linkHrefs(linked).filter((href) => href === PASS).length, 1, `${label}: one link`);
-    assert.match(linked, /Lihat QR pass untuk hari-H/, label);
+    assert.match(linked, /View your QR pass for the day/, label);
     assert.ok(!linked.includes('0123456789abcdef0123456789abcdef'), `${label}: the pass id never reaches the page`);
     assert.ok(!linkHrefs(renderGuestPage({ config, guest: fixtureGuest() })).includes(PASS), `${label}: no decision, no link`);
     assert.ok(!linkHrefs(renderGuestPage({ config, guest: null, guestPassHref: PASS })).includes(PASS), `${label}: the shared link never shows a pass`);

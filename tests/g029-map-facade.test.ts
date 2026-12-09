@@ -100,7 +100,7 @@ test('G-029: every family keeps the static link and adds the facade row, with no
       const html = renderGuestPage({ config: withFamily(wedding, familyId), invitation, guest: pageGuest });
       const label = `${familyId} ${pageGuest ? 'personal' : 'shared'}`;
       assert.ok(html.includes(`href="${MAP_LINK}"`), `${label}: the static link stays`);
-      assert.ok(html.includes(GUEST_COPY.id.seeLocation), `${label}: with its label`);
+      assert.ok(html.includes(GUEST_COPY.en.seeLocation), `${label}: with its label`);
       assert.equal(count(html, FACADE_ROW), 1, `${label}: one facade row`);
       assert.ok(!html.includes('<iframe'), `${label}: no frame before the tap`);
       assert.ok(!html.includes(MAP_EMBED_ORIGIN), `${label}: no map address in the server markup`);
@@ -143,7 +143,7 @@ test('G-029: the island is a disclosure; the frame exists only while open, sandb
   assert.match(island, /title=\{title\}/);
   assert.match(island, /sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
   assert.match(island, /referrerPolicy="strict-origin-when-cross-origin"/);
-  assert.deepEqual(GUEST_COPY.id.map, { show: 'Tampilkan peta', hide: 'Sembunyikan peta', frame: 'Peta lokasi' });
+  assert.deepEqual(GUEST_COPY.en.map, { show: 'Show map', hide: 'Hide map', frame: 'Map of the venue' });
   assert.deepEqual(GUEST_COPY.en.map, { show: 'Show map', hide: 'Hide map', frame: 'Map of the venue' });
   const blocks = source('components/invitation/guest-blocks.tsx');
   assert.match(blocks, /const facade = mapFacadeOf\(event, view\.language\);\s*if \(!facade\) return link;/);

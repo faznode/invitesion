@@ -123,7 +123,7 @@ async function main() {
    * own routes: the bare segment names are public route structure, which Next's router tree lists on every guest page.
    */
   const restricted: (string | RegExp)[] = [
-    NUMBER, EWALLET, digits(NUMBER), digits(EWALLET), HOLDER, NOTE, file.P, file.O, file.G, '/media/protected', 'hadiah-nomor-',
+    NUMBER, EWALLET, digits(NUMBER), digits(EWALLET), HOLDER, NOTE, file.P, file.O, file.G, '/media/protected', 'gift-number-',
     ...(['P', 'O', 'G'] as const).flatMap((name) => [linkQris(name), new RegExp(`/i/${inv[name].slug}/[^/"\\\\\\s]+/gift/qris`)]),
   ];
   const findLeak = (text: string, marker: string | RegExp) => (typeof marker === 'string' ? text.indexOf(marker) : text.search(marker));
@@ -179,7 +179,7 @@ async function main() {
     html = await res.text();
     check('P personal link HTML: accounts, holder and note', res.status === 200 && [NUMBER, EWALLET, HOLDER, NOTE].every((m) => html.includes(m)), String(res.status));
     check('P personal link HTML: the QRIS through its own route', html.includes(`src="${guestQris('P', 'tamu-satu')}"`));
-    check('P personal link HTML: one copy row per number, no notice, no storage path', html.includes('id="hadiah-nomor-0"') && html.includes('id="hadiah-nomor-1"') && !html.includes(WITHHELD) && !html.includes('/media/protected'));
+    check('P personal link HTML: one copy row per number, no notice, no storage path', html.includes('id="gift-number-0"') && html.includes('id="gift-number-1"') && !html.includes(WITHHELD) && !html.includes('/media/protected'));
     rsc = await getRsc(page('P', 'tamu-satu'));
     check('P personal link RSC: the details and the route, no storage path', rsc.flight && rsc.text.includes(NUMBER) && rsc.text.includes(guestQris('P', 'tamu-satu')) && !rsc.text.includes('/media/protected'), `${rsc.res.status} ${rsc.text.length}`);
     res = await get(guestQris('P', 'tamu-satu'));
@@ -219,7 +219,7 @@ async function main() {
     check('G legacy layout, invitation link RSC: nothing restricted', rsc.flight && clean(rsc.text), `${rsc.res.status} ${rsc.text.length}`);
     res = await get(page('G', 'tamu-satu'));
     html = await res.text();
-    check('G legacy layout, personal link: the details and the QRIS route, no copy row (D-041)', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${guestQris('G', 'tamu-satu')}"`) && !html.includes('hadiah-nomor-'), String(res.status));
+    check('G legacy layout, personal link: the details and the QRIS route, no copy row (D-041)', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${guestQris('G', 'tamu-satu')}"`) && !html.includes('gift-number-'), String(res.status));
     res = await get(guestQris('G', 'tamu-satu'));
     check('G QRIS through the personal link: 200 with its bytes', res.status === 200 && sha(await body(res)) === sha(bytes.G), String(res.status));
 
@@ -235,7 +235,7 @@ async function main() {
     // 6. L: stored before B-026 (no setting), legacy markup: today's visibility, no notice, no copy row.
     res = await get(page('L'));
     html = await res.text();
-    check('L pre-B-026 invitation: the invitation link keeps its account (today\u2019s visibility)', res.status === 200 && html.includes(LEGACY_NUMBER) && !html.includes(WITHHELD) && !html.includes('hadiah-nomor-'), String(res.status));
+    check('L pre-B-026 invitation: the invitation link keeps its account (today\u2019s visibility)', res.status === 200 && html.includes(LEGACY_NUMBER) && !html.includes(WITHHELD) && !html.includes('gift-number-'), String(res.status));
     res = await get(linkQris('L'));
     check('L has no QRIS: 404', res.status === 404, String(res.status));
     await body(res);

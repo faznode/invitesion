@@ -168,7 +168,7 @@ export function buildGuestView(
   const rsvpQuestions = questionList.map((question) => ({
     ...question,
     field: answerField(question.id),
-    // HTML can require only an unconditional question with one answer; the action checks the rest ("hadir" only). With
+    // HTML can require only an unconditional question with one answer; the action checks the rest ("attending" only). With
     // per-event answers the overall status is known only to the action, so the browser requires none.
     nativeRequired: question.required && !question.conditional && !isMultiChoice(question) && rsvpEvents.length === 0,
     condition: conditionText(question, questionsById, copy.rsvp.condition),

@@ -36,7 +36,7 @@ const TYPED_RELATION = new RegExp(
  * editor asks for the parents' names only ("Bapak Budi & Ibu Ani"); when the host typed the relation anyway, their words
  * are kept, with the order the host set added after the relation word only if they wrote no rank of their own.
  */
-export function parentsLine(child: 'putra' | 'putri', parents?: string, order?: number, people: PeopleCopy = GUEST_COPY.id.people): string | undefined {
+export function parentsLine(child: 'putra' | 'putri', parents?: string, order?: number, people: PeopleCopy = GUEST_COPY.en.people): string | undefined {
   const names = clean(parents);
   if (!names) return undefined;
   const rank = order && order >= 1 ? (ORDINALS[order - 1] ?? `ke-${order}`) : undefined;
@@ -66,7 +66,7 @@ export function childPhotoAllowed(showPhoto: boolean | undefined, audience: Port
  */
 export function couplePortraits(
   input: { bride?: Side; groom?: Side; displayOrder?: 'bride-first' | 'groom-first' },
-  copy: PeopleCopy = GUEST_COPY.id.people,
+  copy: PeopleCopy = GUEST_COPY.en.people,
 ): Portraits {
   const bride = sidePortrait('bride', input.bride, 'putri', copy.brideAlt, copy);
   const groom = sidePortrait('groom', input.groom, 'putra', copy.groomAlt, copy);
@@ -102,7 +102,7 @@ function sideProfile(key: string, side: Side | undefined, child: 'putra' | 'putr
  */
 export function coupleProfiles(
   input: { bride?: Side; groom?: Side; displayOrder?: 'bride-first' | 'groom-first' },
-  copy: PeopleCopy = GUEST_COPY.id.people,
+  copy: PeopleCopy = GUEST_COPY.en.people,
 ): Profiles {
   const bride = sideProfile('bride', input.bride, 'putri', copy.brideAlt, copy);
   const groom = sideProfile('groom', input.groom, 'putra', copy.groomAlt, copy);
@@ -117,7 +117,7 @@ export function coupleProfiles(
 export function birthdayPortrait(
   input: { fullName?: string; nickName?: string; photoUrl?: string; showPhoto?: boolean },
   audience: PortraitAudience,
-  copy: PeopleCopy = GUEST_COPY.id.people,
+  copy: PeopleCopy = GUEST_COPY.en.people,
 ): Portraits {
   const src = safeChildPhotoSrc(input.photoUrl);
   if (!src) return null;
@@ -131,7 +131,7 @@ export function ceremonyPortrait(
   eventType: string,
   input: { honoureeName?: string; nickName?: string; photoUrl?: string; showPhoto?: boolean },
   audience: PortraitAudience,
-  copy: PeopleCopy = GUEST_COPY.id.people,
+  copy: PeopleCopy = GUEST_COPY.en.people,
 ): Portrait | null {
   const child = eventType === 'aqiqah' || eventType === 'khitanan';
   // A protected path in a tasyakuran (an adult's, public) renders nothing: protected uploads exist for children only.

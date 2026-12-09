@@ -122,12 +122,12 @@ test('every layout renders one required choice per event, a count per event and 
     assert.equal(inputs(html, 'evn:ev-2').length, 1);
     assert.match(inputs(html, 'evn:ev-2')[0], /value="2"/);
     assert.equal(inputs(html, 'guestCount').length, 0, `${layout.label}: no single headcount`);
-    assert.match(html, /Kirim konfirmasi/);
-    assert.doesNotMatch(html, /Ya, saya hadir/);
+    assert.match(html, /Send reply/);
+    assert.doesNotMatch(html, /Yes, I&#x27;ll be there/);
     assert.match(html, /<legend[^>]*><span dir="auto"[^>]*>Akad Nikah<\/span><\/legend>/);
   }
   const refused = renderGuestPage({ config, guest, status: { rsvp: 'events', rsvpe: 'ev-2' } });
-  assert.match(refused, /Mohon pilih jawaban untuk “<bdi>Resepsi<\/bdi>”/);
+  assert.match(refused, /Please choose an answer for “<bdi>Resepsi<\/bdi>”/);
   assert.match(refused, /id="rsvp-ev-ev-2-error"/);
 });
 
@@ -136,7 +136,7 @@ test('without per-event answers the form is exactly the single answer', () => {
     const html = renderGuestPage({ config: single, guest: fixtureGuest() });
     assert.equal(inputs(html, 'guestCount').length, 1);
     assert.doesNotMatch(html, /name="ev:/);
-    assert.match(html, /Ya, saya hadir/);
+    assert.match(html, /Yes, I&#x27;ll be there/);
   }
 });
 

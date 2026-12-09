@@ -80,7 +80,7 @@ function coverGateOf({ invitation, config, guest, status }: GuestPageProps, view
   const names = (view.names ?? []).filter((name): name is string => Boolean(name));
   const { copy } = view;
   return {
-    // B-032: a memorial never falls back to its event type's "Undangan Tasyakuran". G-018: the view's language.
+    // B-032: a memorial never falls back to its event type's "Thanksgiving Invitation". G-018: the view's language.
     kicker: config.theme?.cover?.headline?.trim() || (view.occasion === 'memorial' ? copy.memorial.invitation : copy.kickers[invitation.eventType]) || copy.invitation,
     names: names.length ? names : [config.settings?.title || copy.invitation],
     dateText: (view.primaryEvent?.startAt && view.formatDate(view.primaryEvent.startAt)) || undefined,
@@ -122,7 +122,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
               ))}
             </h1>
           ) : (
-            <h1 className="mt-6 font-serif text-4xl sm:text-5xl">{config.settings?.title || 'Undangan'}</h1>
+            <h1 className="mt-6 font-serif text-4xl sm:text-5xl">{config.settings?.title || 'Invitation'}</h1>
           )}
           {organiser && (
             <p dir="auto" className={coverText(`mt-4 text-sm ${tone.muted} [overflow-wrap:anywhere]`)}>
@@ -133,7 +133,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
 
           {guest && (
             <div className={`mt-10 inline-block rounded-2xl ${tone.soft} px-6 py-4`}>
-              <p className={`text-xs uppercase tracking-widest ${tone.muted}`}>Kepada Yth.</p>
+              <p className={`text-xs uppercase tracking-widest ${tone.muted}`}>Dear</p>
               <p className="mt-1 font-serif text-xl">{guest.name}</p>
             </div>
           )}
@@ -167,7 +167,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
 
       {events.length > 0 && (
         <Section>
-          <Heading accent={tone.accent}>Rangkaian Acara</Heading>
+          <Heading accent={tone.accent}>The Events</Heading>
           {showCountdown && primaryEvent && (
             <Countdown target={primaryStartMs} initialNow={renderedAt} eventTitle={primaryEvent.title} boxClassName={tone.soft} labelClassName={tone.muted} />
           )}
@@ -201,7 +201,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
 
       {config.story?.enabled && config.story.items?.length ? (
         <Section>
-          <Heading accent={tone.accent}>Cerita Kami</Heading>
+          <Heading accent={tone.accent}>Our Story</Heading>
           <ol className="mt-8 space-y-6">
             {config.story.items.map((item, index) => (
               <li key={index} className={`rounded-2xl ${tone.card} p-6 shadow-sm`}>
@@ -216,7 +216,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
 
       {gallery.length > 0 && (
         <Section>
-          <Heading accent={tone.accent}>Galeri</Heading>
+          <Heading accent={tone.accent}>Gallery</Heading>
           <div className="mt-8 grid grid-cols-2 gap-3">
             {gallery.map((asset) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -229,7 +229,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
       {config.streaming?.enabled && config.streaming.url && (
         <Section className="text-center">
           <InvitationIcon name="radio" className={`mx-auto h-6 w-6 ${tone.accent}`} />
-          <Heading accent={tone.accent}>Siaran Langsung</Heading>
+          <Heading accent={tone.accent}>Live Stream</Heading>
           <a
             href={config.streaming.url}
             target="_blank"
@@ -253,7 +253,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
       {view.gift ? (
         <Section>
           <InvitationIcon name="gift" className={`mx-auto h-6 w-6 ${tone.accent}`} />
-          <Heading accent={tone.accent}>Hadiah</Heading>
+          <Heading accent={tone.accent}>Gifts</Heading>
           {view.gift.accounts.length > 0 && (
             <div className="mt-8 space-y-3">
               {view.gift.accounts.map((account, index) => (
@@ -274,7 +274,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
       {/* RSVP — only a recognised guest can respond, and only while the invitation is active. */}
       {rsvpShown && (
         <Section>
-          <Heading accent={tone.accent}>Konfirmasi Kehadiran</Heading>
+          <Heading accent={tone.accent}>Will You Attend?</Heading>
           <RsvpBlock
             props={props}
             view={view}
@@ -286,7 +286,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
 
       {guestbookShown && (
         <Section>
-          <Heading accent={tone.accent}>{config.guestbook?.heading || 'Ucapan & Doa'}</Heading>
+          <Heading accent={tone.accent}>{config.guestbook?.heading || 'Wishes & Prayers'}</Heading>
           {config.guestbook?.prompt && <p className={`mt-3 text-center text-sm ${tone.muted}`}>{config.guestbook.prompt}</p>}
           <GuestbookBlock
             props={props}
@@ -298,7 +298,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
       )}
 
       <footer className={`px-6 pb-12 pt-4 text-center text-xs ${tone.muted}`}>
-        <p>Undangan digital oleh Invitesion</p>
+        <p>Digital invitation by Invitesion</p>
       </footer>
     </main>
   );

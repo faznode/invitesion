@@ -4,22 +4,6 @@ import { safeImageSrc } from './image-url';
 
 type EventCategory = NonNullable<NonNullable<DetailConfig['corporateProfile']>['eventCategory']>;
 
-/**
- * B-029: the Indonesian guest-facing names of the corporate event categories (`GUEST_COPY.id`). The editor offers the
- * host the English names (`GUEST_COPY.en`); `tests/b029-mark.test.ts` holds both pairs equal. `other` has
- * no label on purpose: the word for "other" tells a guest nothing, so the page shows no category at all.
- */
-export const EVENT_CATEGORY_LABELS: Record<Exclude<EventCategory, 'other'>, string> = {
-  gathering: 'Gathering',
-  product_launch: 'Peluncuran produk',
-  seminar: 'Seminar',
-  conference: 'Konferensi',
-  webinar: 'Webinar',
-  gala_award: 'Gala / Award',
-  rups: 'RUPS',
-  training: 'Pelatihan',
-};
-
 export type CorporateMark = { logo?: { src: string; alt: string }; category?: string };
 
 /**
@@ -28,10 +12,10 @@ export type CorporateMark = { logo?: { src: string; alt: string }; category?: st
  */
 export function corporateMarkOf(
   input: { logoUrl?: string; eventCategory?: EventCategory; organisation?: string },
-  copy: GuestCopy['corporate'] = GUEST_COPY.id.corporate,
+  copy: GuestCopy['corporate'] = GUEST_COPY.en.corporate,
 ): CorporateMark | null {
   const src = safeImageSrc(input.logoUrl);
-  // G-018: the category in the guest's language (the Indonesian words are `EVENT_CATEGORY_LABELS`).
+  // G-018: the category in the page's words; "other" has no label on purpose, so the page shows no category for it.
   const category = input.eventCategory && input.eventCategory !== 'other' ? copy.categories[input.eventCategory] : undefined;
   if (!src && !category) return null;
   const organisation = input.organisation?.trim();

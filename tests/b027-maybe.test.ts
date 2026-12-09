@@ -51,20 +51,20 @@ test('B-027: a "maybe" never enters a headcount and is counted on its own', () =
   assert.equal(rsvpStatusLabel('MAYBE', 'en'), 'Maybe');
 });
 
-test('B-027: every layout offers "Mungkin hadir" while the flag is on and only the two answers when it is off', () => {
+test('B-027: every layout offers "Maybe" while the flag is on and only the two answers when it is off', () => {
   for (const { label, familyId } of LAYOUTS) {
     const on = withFlag('on', () => renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest() }));
     assert.deepEqual(statusValues(on), ['CONFIRMED', 'DECLINED', 'MAYBE'], `${label}: on`);
-    assert.ok(on.includes('Mungkin hadir'), label);
+    assert.ok(on.includes('Maybe'), label);
     const off = withFlag('off', () => renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest() }));
     assert.deepEqual(statusValues(off), ['CONFIRMED', 'DECLINED'], `${label}: off`);
   }
 });
 
-test('B-027: a stored "maybe" reads back as "mungkin hadir", also after the flag is switched off', () => {
+test('B-027: a stored "maybe" reads back as "maybe", also after the flag is switched off', () => {
   for (const flag of ['on', 'off'] as const) {
     const page = withFlag(flag, () => renderGuestPage({ config, guest: fixtureGuest({ rsvpStatus: 'MAYBE', attendingCount: null }) }));
-    assert.ok(page.includes('Jawaban terakhirmu: mungkin hadir.'), flag);
+    assert.ok(page.includes('Your last reply: maybe.'), flag);
   }
   const unknown = renderGuestPage({ config, guest: fixtureGuest({ rsvpStatus: 'SOMETHING' }) });
   assert.ok(!unknown.includes('Jawaban terakhirmu'), 'an unknown stored value is not described as a decline');

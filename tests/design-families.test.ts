@@ -32,9 +32,9 @@ test('B-030 Lontar: the programme leads, the leaf band carries date, time and ve
   const page = renderGuestPage({ config: withFamily(config, 'lontar'), invitation: fixtureInvitation({ eventType: 'corporate' }), guest: fixtureGuest() });
   const cover = page.slice(0, page.indexOf('</header>'));
   const date = formatEventDate('2099-12-27T09:00:00+08:00') ?? 'missing';
-  for (const text of ['09.00 WITA', 'sampai 12.00 WITA', 'Aula Contoh', date]) assert.ok(cover.includes(text), `cover band: ${text}`);
-  assert.ok(page.indexOf('Susunan Acara') < page.indexOf('Waktu &amp; Tempat'), 'the agenda comes before the events section');
-  assert.ok(page.indexOf('Waktu &amp; Tempat') < page.indexOf('Konfirmasi Kehadiran'), 'events, then RSVP');
+  for (const text of ['09:00 WITA', 'until 12:00 WITA', 'Aula Contoh', date]) assert.ok(cover.includes(text), `cover band: ${text}`);
+  assert.ok(page.indexOf('Agenda') < page.indexOf('When &amp; Where'), 'the agenda comes before the events section');
+  assert.ok(page.indexOf('When &amp; Where') < page.indexOf('Will You Attend?'), 'events, then RSVP');
   assert.doesNotMatch(cover, /<span class="absolute inset-x-0 top-5 block"/, 'the binding is not exposed to assistive technology');
   assert.match(cover, /<span aria-hidden="true" class="absolute inset-x-0 top-5 block"/, 'the binding is decorative');
 });
@@ -131,7 +131,7 @@ test('B-030: declared motion tier matches the markup, and reduced motion switche
 });
 
 test('B-030: date tiles use the event zone, not the server zone', () => {
-  assert.deepEqual(eventDateParts('2026-12-27T19:00:00+08:00'), { weekday: 'Minggu', day: '27', month: 'Desember', monthShort: 'Des', year: '2026' });
+  assert.deepEqual(eventDateParts('2026-12-27T19:00:00+08:00'), { weekday: 'Sunday', day: '27', month: 'December', monthShort: 'Dec', year: '2026' });
   assert.equal(eventDateParts('2026-12-31T23:30:00+07:00')?.day, '31', '23:30 WIB on the 31st stays the 31st');
   assert.equal(eventDateParts('not a date'), null);
 });

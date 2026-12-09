@@ -14,7 +14,7 @@ import { GuestShareChoice } from '../app/(customer)/dashboard/invitations/[id]/e
 import { RENDER_CAPABILITIES } from '../lib/invitation/content-contract';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { FAMILY_IDS } from '../lib/invitation/families';
-import { GUEST_COPY } from '../lib/invitation/guest-copy';
+import { GUEST_COPY, guestCopy } from '../lib/invitation/guest-copy';
 import { inviteShareAvailable, inviteShareOf } from '../lib/invitation/invite-share';
 import { invitationShareMetadata, previewImageModel, previewImageVersion, STORY_IMAGE_SIZE } from '../lib/invitation/preview-image';
 import { storyImageResponse } from '../lib/invitation/story-image';
@@ -70,7 +70,7 @@ test('G-035: the share is the invitation link and its public title, never a gues
   assert.equal(share.storyHref, `/i/laras-dimas/story.png?v=${previewImageVersion(previewImageModel('wedding', wedding))}`);
   assert.equal(share.storyFileName, 'laras-dimas-story.png');
   assert.equal(share.title, invitationShareMetadata(published(), wedding).openGraph.title, 'the title the link preview shows');
-  assert.equal(share.title, 'Undangan Pernikahan Laras & Dimas');
+  assert.equal(share.title, 'Wedding Invitation Laras & Dimas');
   assert.equal(inviteShareOf(published(), { ...wedding, settings: { ...wedding.settings, title: 'Pernikahan Laras (fiktif)' } }, NOW, ON)?.title, 'Pernikahan Laras (fiktif)');
   // The address is encoded like every invitation path; nothing of a guest can reach the model, which takes none.
   assert.equal(inviteShareOf(published({ slug: 'laras dimas' }), wedding, NOW, ON)?.path, '/i/laras%20dimas');
@@ -108,11 +108,11 @@ test('G-035: every design family offers the actions in its footer, in the page l
       const config = withLanguage(withFamily(wedding, familyId), language);
       const html = withFlag('on', () => renderGuestPage({ config, invitation: published() }));
       if (!familyId) {
-        for (const copy of [GUEST_COPY.id.inviteShare, GUEST_COPY.en.inviteShare]) assert.ok(!html.includes(copy.story) && !html.includes(copy.heading), `${label}: no share actions`);
+        for (const copy of [GUEST_COPY.en.inviteShare]) assert.ok(!html.includes(copy.story) && !html.includes(copy.heading), `${label}: no share actions`);
         assert.ok(!html.includes('/story.png'), `${label}: no Story image`);
         continue;
       }
-      const copy = GUEST_COPY[language].inviteShare;
+      const copy = guestCopy(language).inviteShare;
       const footer = footerOf(html);
       assert.ok(footer.includes(`role="group" aria-label="${copy.heading}"`), `${label} ${language}: a named group in the footer`);
       assert.ok(footer.includes(`>${copy.story}</a>`), `${label} ${language}: the Story link`);
@@ -155,7 +155,7 @@ test('G-035: hidden by the host, a draft or the flag off show nothing; hidden an
     const config = withFamily(wedding, familyId);
     const off = atOneInstant(() => withFlag('off', () => renderGuestPage({ config, invitation: published() })));
     const hidden = atOneInstant(() => withFlag('on', () => renderGuestPage({ config: withShare(config, false), invitation: published() })));
-    assert.ok(!off.includes('/story.png') && !off.includes(GUEST_COPY.id.inviteShare.heading), `${familyId}: flag off`);
+    assert.ok(!off.includes('/story.png') && !off.includes(GUEST_COPY.en.inviteShare.heading), `${familyId}: flag off`);
     assert.equal(hidden, off, `${familyId}: hiding renders exactly the page the rollback renders`);
     const draft = withFlag('on', () => renderGuestPage({ config, invitation: published({ status: 'DRAFT' }), preview: true }));
     assert.ok(!draft.includes('/story.png'), `${familyId}: a draft's preview offers no link that would answer 404`);
@@ -228,7 +228,7 @@ test('G-035: the content contract lists the switch as rendered and the dictionar
   assert.ok((RENDER_CAPABILITIES.settings.rendered as readonly string[]).includes('guestShare'));
   assert.ok(!(RENDER_CAPABILITIES.settings.storedOnly as readonly string[]).includes('guestShare'));
   for (const language of ['id', 'en'] as const) {
-    for (const [key, text] of Object.entries(GUEST_COPY[language].inviteShare)) assert.ok(typeof text === 'string' && text.length > 0, `${language}.${key}`);
+    for (const [key, text] of Object.entries(guestCopy(language).inviteShare)) assert.ok(typeof text === 'string' && text.length > 0, `${language}.${key}`);
   }
-  assert.notEqual(GUEST_COPY.en.inviteShare.share, GUEST_COPY.id.inviteShare.share);
+  assert.equal(guestCopy('id').inviteShare, GUEST_COPY.en.inviteShare, 'no translation is registered yet: every language reads the English source (ADR-O25)');
 });

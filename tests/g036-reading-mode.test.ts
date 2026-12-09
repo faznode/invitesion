@@ -171,7 +171,7 @@ test('G-036: reading help changes nothing a guest can do, so a read-only page an
 });
 
 test('G-036: the switch is a toggle button with an announced state, labelled in the page language', () => {
-  assert.equal(GUEST_COPY.id.reading.toggle, 'Huruf besar');
+  assert.equal(GUEST_COPY.en.reading.toggle, 'Large text');
   assert.equal(GUEST_COPY.en.reading.toggle, 'Large text');
   const island = source('components/invitation/reading-toggle.tsx');
   assert.match(island, /^'use client';/);

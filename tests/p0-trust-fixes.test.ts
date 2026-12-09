@@ -150,17 +150,17 @@ test('B-003: no registry preset carries religious text that is not in the verifi
 // ── B-004: event times in the event's own zone ──────────────────────────────────
 
 test('B-004: times render in the event zone with the right label on a UTC server', () => {
-  assert.equal(formatEventTime('2026-11-21T08:00:00+07:00'), '08.00 WIB');
-  assert.equal(formatEventTime('2026-11-21T19:00:00+08:00'), '19.00 WITA');
-  assert.equal(formatEventTime('2026-11-21T10:30:00+09:00'), '10.30 WIT');
-  assert.equal(formatEventTime('2026-11-21T01:00:00Z'), '08.00 WIB');
-  assert.equal(formatEventTime('2026-11-21T01:00:00Z', 'Asia/Makassar'), '09.00 WITA');
-  assert.equal(formatEventTime('2026-11-21T09:15:00+01:00'), '09.15 UTC+01:00');
+  assert.equal(formatEventTime('2026-11-21T08:00:00+07:00'), '08:00 WIB');
+  assert.equal(formatEventTime('2026-11-21T19:00:00+08:00'), '19:00 WITA');
+  assert.equal(formatEventTime('2026-11-21T10:30:00+09:00'), '10:30 WIT');
+  assert.equal(formatEventTime('2026-11-21T01:00:00Z'), '08:00 WIB');
+  assert.equal(formatEventTime('2026-11-21T01:00:00Z', 'Asia/Makassar'), '09:00 WITA');
+  assert.equal(formatEventTime('2026-11-21T09:15:00+01:00'), '09:15 UTC+01:00');
 });
 
 test('B-004: dates do not slip a day across the UTC boundary', () => {
-  assert.equal(formatEventDate('2026-11-21T00:30:00+07:00'), 'Sabtu, 21 November 2026');
-  assert.equal(formatEventDate('2026-11-21T23:30:00+09:00'), 'Sabtu, 21 November 2026');
+  assert.equal(formatEventDate('2026-11-21T00:30:00+07:00'), 'Saturday, 21 November 2026');
+  assert.equal(formatEventDate('2026-11-21T23:30:00+09:00'), 'Saturday, 21 November 2026');
 });
 
 test('B-004: missing or invalid values render nothing; no guest-page file formats times itself or hard-codes WIB', () => {
@@ -180,10 +180,10 @@ test('B-004: every layout renders the event-local day and time on a UTC server, 
   const zoned: DetailConfig = { couple, events: [{ title: 'Akad', startAt: '2026-12-27T16:30:00Z' }], eventOperations: { enabled: false, timezone: 'Asia/Jayapura' } };
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily(offset, familyId) });
-    assert.ok(page.includes('00.30 WITA – 01.30 WITA'), `${label}: time range in the event's zone`);
-    assert.ok(page.includes('Senin, 28 Desember 2026'), `${label}: the event's own day`);
+    assert.ok(page.includes('00:30 WITA – 01:30 WITA'), `${label}: time range in the event's zone`);
+    assert.ok(page.includes('Monday, 28 December 2026'), `${label}: the event's own day`);
     assert.doesNotMatch(page, /WIB|27 Desember/, `${label}: no server-zone date and no fixed WIB label`);
-    assert.ok(renderGuestPage({ config: withFamily(zoned, familyId) }).includes('01.30 WIT'), `${label}: the saved event zone`);
+    assert.ok(renderGuestPage({ config: withFamily(zoned, familyId) }).includes('01:30 WIT'), `${label}: the saved event zone`);
   }
 });
 

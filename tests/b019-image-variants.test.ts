@@ -68,16 +68,18 @@ const everyVariant = groupVariants(allUploads.flatMap(rowsFor));
  * byte-identical and each family's difference confined to its gallery block; `tests/b025-gallery.test.ts` pins that block.
  */
 const BEFORE_B019: Record<string, string> = {
-  'legacy/wedding/personal': '43d7e706a21c8488', 'legacy/wedding/link': '36f26b99d3dcd6be',
-  'legacy/corporate/personal': 'fac5cdf073716d05', 'legacy/corporate/link': '430084cfc6171922',
-  'gapura/wedding/personal': '98ef7845832a1d6f', 'gapura/wedding/link': '34d2e0f5e670c52e',
-  'gapura/corporate/personal': '7b9c4230f65ef781', 'gapura/corporate/link': 'e46fc516486ba58c',
-  'kartu/wedding/personal': '9c16865a181356e7', 'kartu/wedding/link': 'd496c6ff5f215020',
-  'kartu/corporate/personal': 'd0ecb9872617493a', 'kartu/corporate/link': '3bec4f08953071ca',
-  'riang/wedding/personal': '9024f8a99602aa0a', 'riang/wedding/link': '8e40f6a69726d3ce',
-  'riang/corporate/personal': '14c70d0970e17d69', 'riang/corporate/link': '9c7f9ddd5c321289',
-  'lontar/wedding/personal': 'fb004f85fb0db5c6', 'lontar/wedding/link': 'd536240aa9398b73',
-  'lontar/corporate/personal': 'dcf77c93b38e3bad', 'lontar/corporate/link': 'cf2f5e3afe89bd54',
+  // 2026-12-09 (B.17): every value below moved once, when the guest page's words became English only (the owner's
+  // word; ADR-O25). The markup and the classes these pins guard did not change; only the text nodes and labels did.
+  'legacy/wedding/personal': '4cbd4705152992c0', 'legacy/wedding/link': '7750ce7473f4538f',
+  'legacy/corporate/personal': '5b957f13d6bf44b7', 'legacy/corporate/link': '4177d7b7c9f9b0e5',
+  'gapura/wedding/personal': 'f6bfa9a7f25fe237', 'gapura/wedding/link': 'a7fe33c987309fcc',
+  'gapura/corporate/personal': '9b78df8205238b1e', 'gapura/corporate/link': 'a73f451c460bf216',
+  'kartu/wedding/personal': '236edd2820625b9c', 'kartu/wedding/link': '077f41586d38b7c2',
+  'kartu/corporate/personal': 'd018c305bd589b56', 'kartu/corporate/link': 'e72e66c01838b4ed',
+  'riang/wedding/personal': '3d6bd558074f28a0', 'riang/wedding/link': '20b35ae7162da28f',
+  'riang/corporate/personal': 'da2f538c375e5f74', 'riang/corporate/link': 'c6a3bb87d4bc8819',
+  'lontar/wedding/personal': '2198408503cfd28b', 'lontar/wedding/link': '95b9f13ad8854448',
+  'lontar/corporate/personal': '0f0708268cc411df', 'lontar/corporate/link': '69e9fa0bbeb3a9c2',
 };
 const sha = (html: string) => createHash('sha256').update(html).digest('hex').slice(0, 16);
 const render = (layout: (typeof LAYOUTS)[number], content: keyof typeof contents, audience: 'personal' | 'link', extra: { imageVariants?: typeof everyVariant; saveData?: boolean } = {}) => {

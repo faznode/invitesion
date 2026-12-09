@@ -40,10 +40,10 @@ const DEFAULTS = {
    */
   DEFAULT_FAMILY: true,
   /**
-   * G-018 (I-31): a guest page speaks its invitation's language (`settings.language`, Indonesian by default): the design
-   * families' labels, dates and notices, the document language, metadata, the link preview and the guest pass. Off
-   * renders every guest page in Indonesian exactly as before (the rollback); the legacy layout is Indonesian either way
-   * (D-041) and the stored setting is neither read nor removed.
+   * G-018 (I-31): a guest page speaks its invitation's language (`settings.language`) where the guest page's words exist
+   * in it (`GUEST_COPY` in `lib/invitation/guest-copy.ts`), and English, the source language (ADR-O25), otherwise: labels,
+   * dates and notices, the document language, metadata, the link preview and the guest pass. Off renders every guest page
+   * in the source language (the rollback); the stored setting is neither read nor removed.
    */
   GUEST_LANGUAGE: true,
   /**
