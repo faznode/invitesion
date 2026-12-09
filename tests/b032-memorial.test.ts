@@ -102,7 +102,7 @@ test('B-032: creation keeps the memorial defaults and starts it on a calm family
   assert.deepEqual(config.gift, { enabled: false, personalOnly: true }, 'B-026 personal-only default, still off');
   assert.equal(config.theme?.familyId, 'gapura', 'never the bunting of Riang');
   assert.equal(config.theme?.familyId, defaultFamilyFor('tasyakuran', 'memorial'));
-  assert.equal(config.events?.[0]?.title, MEMORIAL_COPY.firstEventTitle.id);
+  assert.equal(config.events?.[0]?.title, MEMORIAL_COPY.firstEventTitle);
   assert.equal(config.ceremonyProfile?.nickName, 'Alm. Bapak Contoh');
   assert.equal(createdFrom('doa-khusyuk', { FLAG_DEFAULT_FAMILY: 'off' }).config.theme?.familyId, undefined, 'flag off: legacy, as before');
 });
@@ -113,15 +113,15 @@ test('B-032: a celebration on the same event type is created exactly as before',
   assert.equal(occasionOf(config), undefined);
   assert.equal(config.settings?.countdown, undefined);
   assert.equal(config.theme?.familyId, 'riang');
-  assert.equal(config.events?.[0]?.title, 'Tasyakuran');
+  assert.equal(config.events?.[0]?.title, 'Thanksgiving');
   assert.equal(defaultFamilyFor('tasyakuran'), 'riang');
 });
 
 test('B-032: the wizard asks for the one remembered and checks that name', () => {
   assert.deepEqual(trialFieldsFor('tasyakuran', 'memorial'), { first: MEMORIAL_COPY.nameField, second: null, secondRequired: false });
-  assert.deepEqual(trialFieldsFor('tasyakuran'), { first: 'Nama tuan rumah', second: null, secondRequired: false }, 'celebrations unchanged');
+  assert.deepEqual(trialFieldsFor('tasyakuran'), { first: 'Host’s name', second: null, secondRequired: false }, 'celebrations unchanged');
   const [issue] = trialSaveIssues('tasyakuran', EMPTY_TRIAL_INPUT, 'memorial');
-  assert.deepEqual(issue, { field: 'first', message: `${MEMORIAL_COPY.nameField} wajib diisi.` });
+  assert.deepEqual(issue, { field: 'first', message: `${MEMORIAL_COPY.nameField} is required.` });
   const page = source('app/buat/[slug]/page.tsx');
   assert.match(page, /trialFieldsFor\(eventType, occasion\)/);
   assert.match(page, /themeSwitchOptions\(eventType, undefined, occasion\)/);

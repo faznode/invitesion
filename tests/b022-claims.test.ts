@@ -113,7 +113,7 @@ test('B-022: copy that mentions a capability names it (registry and homepage, bo
       }
     }
   }
-  for (const locale of ['id', 'en'] as const) {
+  for (const locale of ['en'] as const) {
     for (const [key, needsList] of Object.entries(marketingClaimNeeds)) {
       const items = marketingCopy[locale][key as keyof typeof marketingClaimNeeds] as readonly unknown[];
       assert.equal(items.length, needsList.length, `${locale}.${key}: one capability list per item`);
@@ -172,7 +172,7 @@ test('B-022: the mismatches found in the audit stay resolved, with flags off and
   // Public links cannot take an RSVP: open registration is the flagged self-registration link.
   assert.equal(find(defaults, 'features', 'event-registration').highlights.find((h) => h.needs.includes('selfRegistration'))?.status, 'conditional');
   // WhatsApp is one tap per guest; automated sending is roadmap only.
-  for (const locale of ['id', 'en'] as const) assert.doesNotMatch(JSON.stringify(marketingCopy[locale].heroSlides), /sekali klik|one click/i);
+  assert.doesNotMatch(JSON.stringify(marketingCopy.en.heroSlides), /one click/i);
 });
 
 test('B-022: homepage lists claim only what ships; the roadmap lists only what has not', () => {
@@ -183,9 +183,7 @@ test('B-022: homepage lists claim only what ships; the roadmap lists only what h
       else assert.equal(status, 'available', `${key}[${index}] (${needs.join(', ')})`);
     });
   }
-  for (const locale of ['id', 'en'] as const) {
-    assert.doesNotMatch(marketingCopy[locale].roadmapItems.join(' '), /analytics|analitik|export|ekspor|cashless|drag/i);
-  }
+  assert.doesNotMatch(marketingCopy.en.roadmapItems.join(' '), /analytics|export|cashless|drag/i);
 });
 
 // The live chrome is the site shell (components/site). The pre-redesign marketing header and footer are archived

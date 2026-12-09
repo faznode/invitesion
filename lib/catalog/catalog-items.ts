@@ -59,7 +59,7 @@ export function toCatalogItems(templates: readonly InvitationTemplate[], locale:
       styleLabels: template.styleTags.map((tag) => templateStyleTagLabels[tag][locale]),
       tier: template.tier,
       activation: template.tier === 'free' ? standard : premium,
-      tagline: template.tagline[locale],
+      tagline: template.tagline,
       sample: template.sample,
       art: art.card ?? art.cover,
       palette: template.palette,

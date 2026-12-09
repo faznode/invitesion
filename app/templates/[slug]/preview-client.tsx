@@ -30,18 +30,15 @@ import styles from './preview.module.css';
 import artStyles from './art.module.css';
 
 /**
- * Pengalaman preview undangan yang meniru undangan digital sungguhan:
- * gate “Buka Undangan” dengan nama tamu dari ?to=, hero beranimasi,
- * countdown live, tombol maps/kalender/salin, RSVP demo, dan bottom nav.
+ * The design preview behaves like a real digital invitation:
+ * an “Open Invitation” gate with the guest’s name from ?to=, an animated hero,
+ * a live countdown, the map, calendar and copy buttons, a demo RSVP and a bottom nav.
  */
-
-type Locale = 'id' | 'en';
 
 type Props = {
   template: InvitationTemplate;
-  locale: Locale;
   guestName: string | null;
-  /** B-037: `FLAG_CREATION_WIZARD`, read on the server; "Pakai tema ini" opens the wizard when on. */
+  /** B-037: `FLAG_CREATION_WIZARD`, read on the server; "Use this theme" opens the wizard when on. */
   wizard?: boolean;
 };
 
@@ -49,50 +46,50 @@ type SampleEvent = { title: string; time: string; venue: string; address: string
 
 const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
   wedding: [
-    { title: 'Akad Nikah', time: 'SABTU · 09.00 – 10.30 WIB', venue: 'Masjid Agung Al-Azhar', address: 'Jl. Sisingamangaraja No. 1, Jakarta Selatan' },
-    { title: 'Resepsi', time: 'SABTU · 11.30 – 14.00 WIB', venue: 'The Glass House, Pacific Place', address: 'Jl. Jend. Sudirman Kav. 52-53, Jakarta' },
+    { title: 'Ceremony', time: 'SATURDAY · 09.00 – 10.30 WIB', venue: 'Masjid Agung Al-Azhar', address: 'Jl. Sisingamangaraja No. 1, Jakarta Selatan' },
+    { title: 'Reception', time: 'SATURDAY · 11.30 – 14.00 WIB', venue: 'The Glass House, Pacific Place', address: 'Jl. Jend. Sudirman Kav. 52-53, Jakarta' },
   ],
   anniversary: [
     { title: 'Anniversary Dinner', time: 'SATURDAY · 18.30 WIB', venue: 'The Family Home', address: 'Jl. Cempaka No. 12, Bandung' },
   ],
   'bridal-shower': [
-    { title: 'Bridal Shower', time: 'SABTU · 15.00 WIB', venue: 'Amara Tea House', address: 'Jl. Senopati No. 41, Jakarta Selatan' },
+    { title: 'Bridal Shower', time: 'SATURDAY · 15.00 WIB', venue: 'Amara Tea House', address: 'Jl. Senopati No. 41, Jakarta Selatan' },
   ],
   birthday: [
-    { title: 'Pesta Ulang Tahun', time: 'MINGGU · 16.00 WIB', venue: 'Taman Kota Playground', address: 'Jl. Melati No. 8, Depok' },
+    { title: 'Birthday Party', time: 'SUNDAY · 16.00 WIB', venue: 'City Park Playground', address: 'Jl. Melati No. 8, Depok' },
   ],
   'aqiqah-khitanan': [
-    { title: 'Tasyakuran', time: 'MINGGU · 10.00 WIB', venue: 'Kediaman Keluarga', address: 'Jl. Anggrek No. 3, Bogor' },
+    { title: 'Tasyakuran', time: 'SUNDAY · 10.00 WIB', venue: 'The Family Home', address: 'Jl. Anggrek No. 3, Bogor' },
   ],
   syukuran: [
-    { title: 'Acara Syukuran', time: 'MINGGU · 11.00 WIB', venue: 'Kediaman Keluarga', address: 'Jl. Kenanga No. 17, Yogyakarta' },
+    { title: 'Thanksgiving Gathering', time: 'SUNDAY · 11.00 WIB', venue: 'The Family Home', address: 'Jl. Kenanga No. 17, Yogyakarta' },
   ],
   'baby-shower': [
-    { title: 'Baby Shower', time: 'SABTU · 14.00 WIB', venue: 'Rumah Nenek', address: 'Jl. Flamboyan No. 5, Tangerang' },
+    { title: 'Baby Shower', time: 'SATURDAY · 14.00 WIB', venue: 'Rumah Nenek', address: 'Jl. Flamboyan No. 5, Tangerang' },
   ],
   graduation: [
-    { title: 'Perayaan Wisuda', time: 'KAMIS · 18.00 WIB', venue: 'Balai Sarbini', address: 'Jl. Jend. Sudirman, Jakarta' },
+    { title: 'Perayaan Wisuda', time: 'THURSDAY · 18.00 WIB', venue: 'Balai Sarbini', address: 'Jl. Jend. Sudirman, Jakarta' },
   ],
   reunion: [
-    { title: 'Reuni Akbar', time: 'SABTU · 17.00 WIB', venue: 'Aula SMA 3', address: 'Jl. Pendidikan No. 21, Semarang' },
+    { title: 'Reuni Akbar', time: 'SATURDAY · 17.00 WIB', venue: 'Aula SMA 3', address: 'Jl. Pendidikan No. 21, Semarang' },
   ],
   'holiday-gathering': [
-    { title: 'Kumpul Keluarga', time: 'MINGGU · 10.00 WIB', venue: 'Kediaman Keluarga Besar', address: 'Jl. Mawar No. 2, Surabaya' },
+    { title: 'Family Gathering', time: 'SUNDAY · 10.00 WIB', venue: 'The Family Home', address: 'Jl. Mawar No. 2, Surabaya' },
   ],
   corporate: [
     { title: 'Main Event', time: 'THURSDAY · 18.30 WIB', venue: 'Grand Ballroom, Hotel Indonesia Kempinski', address: 'Jl. M.H. Thamrin No. 1, Jakarta' },
   ],
   'gender-reveal': [
-    { title: 'Gender Reveal Party', time: 'SABTU · 16.00 WIB', venue: 'Kediaman Keluarga', address: 'Jl. Kenari No. 9, Depok' },
+    { title: 'Gender Reveal Party', time: 'SATURDAY · 16.00 WIB', venue: 'The Family Home', address: 'Jl. Kenari No. 9, Depok' },
   ],
   tahlilan: [
-    { title: 'Tahlil & Doa Bersama', time: 'KAMIS · 19.30 WIB', venue: 'Kediaman Keluarga', address: 'Jl. Cendrawasih No. 14, Malang' },
+    { title: 'Tahlil & Prayer Gathering', time: 'THURSDAY · 19.30 WIB', venue: 'The Family Home', address: 'Jl. Cendrawasih No. 14, Malang' },
   ],
   retirement: [
-    { title: 'Acara Pelepasan Purnabakti', time: 'JUMAT · 14.00 WIB', venue: 'Aula Kantor Pusat', address: 'Jl. Gatot Subroto No. 20, Jakarta' },
+    { title: 'Retirement Send-off', time: 'FRIDAY · 14.00 WIB', venue: 'Head Office Hall', address: 'Jl. Gatot Subroto No. 20, Jakarta' },
   ],
   'product-launch': [
-    { title: 'Grand Launching', time: 'RABU · 18.00 WIB', venue: 'The Kasablanka Hall', address: 'Jl. Casablanca Raya, Jakarta Selatan' },
+    { title: 'Grand Launching', time: 'WEDNESDAY · 18.00 WIB', venue: 'The Kasablanka Hall', address: 'Jl. Casablanca Raya, Jakarta Selatan' },
   ],
   conference: [
     { title: 'Opening Keynote', time: 'THURSDAY · 09.00 WIB', venue: 'JCC Senayan, Assembly Hall', address: 'Jl. Jend. Gatot Subroto, Jakarta' },
@@ -101,16 +98,16 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Expo Floor Opens', time: 'FRIDAY · 10.00 WIB', venue: 'ICE BSD, Hall 5', address: 'BSD City, Tangerang' },
   ],
   'sales-kickoff': [
-    { title: 'Kickoff Main Session', time: 'SENIN · 09.00 WIB', venue: 'Ritz-Carlton Ballroom', address: 'Jl. Mega Kuningan, Jakarta' },
+    { title: 'Kickoff Main Session', time: 'MONDAY · 09.00 WIB', venue: 'Ritz-Carlton Ballroom', address: 'Jl. Mega Kuningan, Jakarta' },
   ],
   workshop: [
-    { title: 'Sesi Workshop', time: 'SABTU · 13.00 WIB', venue: 'Ruang Kreatif Comma', address: 'Jl. Kemang Raya No. 8, Jakarta Selatan' },
+    { title: 'Sesi Workshop', time: 'SATURDAY · 13.00 WIB', venue: 'Ruang Kreatif Comma', address: 'Jl. Kemang Raya No. 8, Jakarta Selatan' },
   ],
   networking: [
     { title: 'Networking Mixer', time: 'FRIDAY · 19.00 WIB', venue: 'Skye Rooftop', address: 'Jl. M.H. Thamrin No. 1, Jakarta' },
   ],
   'team-building': [
-    { title: 'Team Offsite', time: 'SABTU · 08.00 WIB', venue: 'Taman Safari Camp Ground', address: 'Cisarua, Bogor' },
+    { title: 'Team Offsite', time: 'SATURDAY · 08.00 WIB', venue: 'Taman Safari Camp Ground', address: 'Cisarua, Bogor' },
   ],
   'investor-meeting': [
     { title: 'Annual Shareholders Meeting', time: 'TUESDAY · 10.00 WIB', venue: 'Menara BCA, Boardroom Lt. 40', address: 'Jl. M.H. Thamrin No. 1, Jakarta' },
@@ -125,127 +122,86 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Night of Champions', time: 'FRIDAY · 18.00 WIB', venue: 'Balai Kartini', address: 'Jl. Gatot Subroto Kav. 37, Jakarta' },
   ],
   shows: [
-    { title: 'Malam Pertunjukan', time: 'SABTU · 19.30 WIB', venue: 'Ciputra Artpreneur Theatre', address: 'Jl. Prof. Dr. Satrio, Jakarta' },
+    { title: 'Malam Pertunjukan', time: 'SATURDAY · 19.30 WIB', venue: 'Ciputra Artpreneur Theatre', address: 'Jl. Prof. Dr. Satrio, Jakarta' },
   ],
   'community-event': [
-    { title: 'Festival Komunitas', time: 'MINGGU · 09.00 WIB', venue: 'Lapangan Warga RW 05', address: 'Jl. Kenanga Raya No. 1, Bekasi' },
+    { title: 'Community Festival', time: 'SUNDAY · 09.00 WIB', venue: 'RW 05 Community Field', address: 'Jl. Kenanga Raya No. 1, Bekasi' },
   ],
 };
 
 const SAMPLE_STORY = [
-  { date: '1 Mei 2019', title: 'Bertemu', body: 'Dipertemukan lewat teman lama di sebuah acara — obrolan singkat yang ternyata tidak pernah selesai.' },
-  { date: '30 April 2025', title: 'Lamaran', body: 'Di tempat yang sama saat pertama bertemu, sebuah pertanyaan sederhana dijawab dengan air mata bahagia.' },
-  { date: '12 Desember 2026', title: 'Menikah', body: 'Dengan restu kedua keluarga, kami melangkah ke babak baru — dan kamu diundang menjadi saksinya.' },
+  { date: '1 May 2019', title: 'We met', body: 'An old friend introduced us at an event — a short chat that, as it turned out, never ended.' },
+  { date: '30 April 2025', title: 'The proposal', body: 'In the same place where we first met, a simple question was answered with happy tears.' },
+  { date: '12 December 2026', title: 'The wedding', body: 'With the blessing of both families, we step into a new chapter — and you are invited to witness it.' },
 ];
 
 type Wish = { name: string; text: string; badge?: string };
 
 const SAMPLE_WISHES: Wish[] = [
-  { name: 'Raisa & Keluarga', text: 'Selamat! Semoga acaranya lancar dan penuh berkah. Kami usahakan hadir ya!', badge: 'Hadir' },
-  { name: 'Teman Kantor', text: 'Turut berbahagia! Sehat-sehat selalu dan sampai jumpa di hari H.', badge: 'Hadir' },
+  { name: 'Raisa & Family', text: 'Congratulations! Wishing you a smooth and blessed day. We will do our best to be there!', badge: 'Attending' },
+  { name: 'Friends from Work', text: 'So happy for you! Stay well, and see you on the day.', badge: 'Attending' },
 ];
 
-// 12 Desember 2026, 09.00 WIB — tanggal contoh yang deterministik (aman untuk SSR).
+// 12 December 2026, 09.00 WIB: a fixed sample date, so the server and the browser render the same.
 const EVENT_TS = Date.UTC(2026, 11, 12, 2, 0, 0);
 
-// URL dirakit dari potongan agar tidak dirusak oleh linkifier saat transfer file.
+// Each address is joined from parts, so that a linkifier cannot rewrite it when the file is transferred.
 const GCAL_URL = ['https:', '//www.google.com/calendar/render?'].join('');
 const GMAPS_URL = ['https:', '//www.google.com/maps?q='].join('');
 const IG_URL = ['https:', '//instagram.com'].join('');
 
-export default function PreviewClient({ template, locale, guestName, wizard = false }: Props) {
+export default function PreviewClient({ template, guestName, wizard = false }: Props) {
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
   const [wishes, setWishes] = useState<Wish[]>(SAMPLE_WISHES);
   const [formName, setFormName] = useState('');
-  const [formAttend, setFormAttend] = useState('hadir');
+  const [formAttend, setFormAttend] = useState('attending');
   const [formCount, setFormCount] = useState('2');
   const [formMessage, setFormMessage] = useState('');
   const [sent, setSent] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const t =
-    locale === 'en'
-      ? {
-          back: 'All themes',
-          use: 'Use this theme',
-          dear: 'Dear Mr/Mrs/Ms',
-          guestFallback: 'Guest Name',
-          place: 'at their residence',
-          open: 'Open Invitation',
-          coupleTitle: 'Bride & Groom',
-          hostsTitle: 'Your Hosts',
-          roles: ['The Bride', 'The Groom'],
-          daughterOf: 'First daughter of',
-          sonOf: 'Youngest son of',
-          parents: 'Mr. & Mrs. Sample Family',
-          events: 'Save The Date',
-          maps: 'Open Maps',
-          counting: 'Counting the days',
-          days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
-          saveCal: 'Save to Calendar',
-          gallery: 'Our Gallery',
-          gallerySub: 'Constantly, consistently, continually — you.',
-          story: 'Our Story',
-          gift: 'Wedding Gift',
-          giftSub: 'Your presence is enough — but if you wish to send a gift:',
-          copy: 'Copy', copied: 'Copied',
-          rsvp: 'RSVP & Wishes',
-          name: 'Full name',
-          attendance: 'Attendance',
-          attendOpts: [['hadir', 'Attending'], ['tidak', 'Not attending'], ['ragu', 'Maybe']] as const,
-          guests: 'Party size',
-          person: 'person(s)',
-          message: 'Your wishes',
-          send: 'Send (demo)',
-          sent: 'Sent! In a real invitation this goes straight to the guestbook.',
-          demoNote: 'Live demo — RSVP and guestbook are stored for real once your invitation is created.',
-          closing: 'It would be an honor and joy for us if you would attend and share your blessings.',
-          closingKicker: 'WITH LOVE',
-          nav: { home: 'Home', couple: 'Couple', events: 'Events', gallery: 'Gallery', rsvp: 'RSVP' },
-          music: 'Music plays on real invitations — tap to toggle the demo disc.',
-        }
-      : {
-          back: 'Semua tema',
-          use: 'Pakai tema ini',
-          dear: 'Kepada Yth. Bpk/Ibu/Saudara/i',
-          guestFallback: 'Nama Tamu',
-          place: 'di tempat',
-          open: 'Buka Undangan',
-          coupleTitle: 'Mempelai',
-          hostsTitle: 'Tuan Rumah',
-          roles: ['Mempelai Wanita', 'Mempelai Pria'],
-          daughterOf: 'Putri pertama dari',
-          sonOf: 'Putra bungsu dari',
-          parents: 'Bpk. Mempelai & Ibu Mempelai',
-          events: 'Rangkaian Acara',
-          maps: 'Buka Maps',
-          counting: 'Menghitung hari',
-          days: 'Hari', hours: 'Jam', mins: 'Menit', secs: 'Detik',
-          saveCal: 'Simpan di Kalender',
-          gallery: 'Galeri Kami',
-          gallerySub: 'Selalu, senantiasa, selamanya — kamu.',
-          story: 'Kisah Kami',
-          gift: 'Kado & Tanda Kasih',
-          giftSub: 'Kehadiranmu sudah cukup — namun jika ingin mengirim tanda kasih:',
-          copy: 'Salin', copied: 'Tersalin',
-          rsvp: 'RSVP & Ucapan',
-          name: 'Nama lengkap',
-          attendance: 'Konfirmasi kehadiran',
-          attendOpts: [['hadir', 'Hadir'], ['tidak', 'Tidak Hadir'], ['ragu', 'Masih Ragu']] as const,
-          guests: 'Jumlah tamu',
-          person: 'orang',
-          message: 'Doa & ucapan',
-          send: 'Kirim (demo)',
-          sent: 'Terkirim! Di undangan asli, ucapan langsung masuk buku tamu.',
-          demoNote: 'Ini demo langsung — RSVP dan buku tamu tersimpan sungguhan setelah undangan kamu dibuat.',
-          closing: 'Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
-          closingKicker: 'KAMI YANG BERBAHAGIA',
-          nav: { home: 'Beranda', couple: 'Mempelai', events: 'Acara', gallery: 'Galeri', rsvp: 'RSVP' },
-          music: 'Musik berputar di undangan asli — klik untuk coba piringannya.',
-        };
+  const t = {
+    back: 'All themes',
+    use: 'Use this theme',
+    dear: 'Dear Mr/Mrs/Ms',
+    guestFallback: 'Guest Name',
+    place: 'at their residence',
+    open: 'Open Invitation',
+    coupleTitle: 'Bride & Groom',
+    hostsTitle: 'Your Hosts',
+    roles: ['The Bride', 'The Groom'],
+    daughterOf: 'First daughter of',
+    sonOf: 'Youngest son of',
+    parents: 'Mr. & Mrs. Sample Family',
+    events: 'Save The Date',
+    maps: 'Open Maps',
+    counting: 'Counting the days',
+    days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
+    saveCal: 'Save to Calendar',
+    gallery: 'Our Gallery',
+    gallerySub: 'Constantly, consistently, continually — you.',
+    story: 'Our Story',
+    gift: 'Wedding Gift',
+    giftSub: 'Your presence is enough — but if you wish to send a gift:',
+    copy: 'Copy', copied: 'Copied',
+    rsvp: 'RSVP & Wishes',
+    name: 'Full name',
+    attendance: 'Attendance',
+    attendOpts: [['attending', 'Attending'], ['declined', 'Not attending'], ['maybe', 'Maybe']] as const,
+    guests: 'Party size',
+    person: 'person(s)',
+    message: 'Your wishes',
+    send: 'Send (demo)',
+    sent: 'Sent! In a real invitation this goes straight to the guestbook.',
+    demoNote: 'Live demo — RSVP and guestbook are stored for real once your invitation is created.',
+    closing: 'It would be an honor and joy for us if you would attend and share your blessings.',
+    closingKicker: 'WITH LOVE',
+    nav: { home: 'Home', couple: 'Couple', events: 'Events', gallery: 'Gallery', rsvp: 'RSVP' },
+    music: 'Music plays on real invitations — tap to toggle the demo disc.',
+  };
 
   const preset = template.preset;
   const useHref = templateUseHref(template.slug, wizard);
@@ -273,7 +229,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
     };
   }, [opened]);
 
-  // Reveal saat elemen masuk viewport.
+  // Reveal an element when it enters the viewport.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -293,7 +249,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
     return () => observer.disconnect();
   }, []);
 
-  // Countdown live (mulai setelah mount agar bebas hydration mismatch).
+  // The live countdown starts after mount, so hydration matches.
   useEffect(() => {
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -327,7 +283,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
       setCopiedValue(value);
       setTimeout(() => setCopiedValue(null), 1600);
     } catch {
-      /* clipboard tidak tersedia — abaikan di demo */
+      /* the clipboard is unavailable: ignored in the demo */
     }
   };
 
@@ -347,15 +303,15 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   const gifts = [
-    { label: 'BCA', number: '4210 8812 3456', holder: `a.n. ${partners[1] ?? partners[0] ?? 'Pemilik Undangan'}` },
-    { label: 'GoPay · OVO', number: '0812 3456 7890', holder: `a.n. ${partners[0] ?? 'Pemilik Undangan'}` },
+    { label: 'BCA', number: '4210 8812 3456', holder: partners[1] ?? partners[0] ?? 'The Host' },
+    { label: 'GoPay · OVO', number: '0812 3456 7890', holder: partners[0] ?? 'The Host' },
   ];
 
   const navItems = [
-    { id: 'beranda', label: t.nav.home, icon: <Home size={17} aria-hidden="true" /> },
-    ...(isCouple ? [{ id: 'mempelai', label: t.nav.couple, icon: <Users size={17} aria-hidden="true" /> }] : []),
-    { id: 'acara', label: t.nav.events, icon: <CalendarDays size={17} aria-hidden="true" /> },
-    ...(preset.gallery?.enabled ? [{ id: 'galeri', label: t.nav.gallery, icon: <Images size={17} aria-hidden="true" /> }] : []),
+    { id: 'preview-home', label: t.nav.home, icon: <Home size={17} aria-hidden="true" /> },
+    ...(isCouple ? [{ id: 'preview-couple', label: t.nav.couple, icon: <Users size={17} aria-hidden="true" /> }] : []),
+    { id: 'preview-events', label: t.nav.events, icon: <CalendarDays size={17} aria-hidden="true" /> },
+    ...(preset.gallery?.enabled ? [{ id: 'preview-gallery', label: t.nav.gallery, icon: <Images size={17} aria-hidden="true" /> }] : []),
     { id: 'rsvp', label: t.nav.rsvp, icon: <MailOpen size={17} aria-hidden="true" /> },
   ];
 
@@ -367,7 +323,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
       data-font={template.font}
       data-opened={opened ? 'true' : undefined}
     >
-      {/* Gate “Buka Undangan” */}
+      {/* The “Open Invitation” gate */}
       <div className={styles.gate} data-open={opened ? 'true' : undefined} aria-hidden={opened}>
         <div className={styles.scene} data-motif={template.motif}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -407,7 +363,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
 
       <main className={styles.invite}>
         {/* Hero */}
-        <section id="beranda" className={`${styles.scene} ${styles.hero}`} data-motif={template.motif}>
+        <section id="preview-home" className={`${styles.scene} ${styles.hero}`} data-motif={template.motif}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={artStyles.artBg} src={artwork.cover} alt="" aria-hidden="true" />
           <span className={artStyles.artTint} aria-hidden="true" />
@@ -435,9 +391,9 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
           </section>
         ) : null}
 
-        {/* Mempelai */}
+        {/* The couple */}
         {isCouple ? (
-          <section id="mempelai" className={`${styles.section} ${styles.reveal}`} data-reveal>
+          <section id="preview-couple" className={`${styles.section} ${styles.reveal}`} data-reveal>
             <h2 className={styles.sTitle}>{isWedding ? t.coupleTitle : t.hostsTitle}</h2>
             <div className={styles.couple}>
               {partners.map((partner, index) => (
@@ -461,8 +417,8 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
           </section>
         ) : null}
 
-        {/* Acara + countdown */}
-        <section id="acara" className={`${styles.section} ${styles.reveal}`} data-reveal>
+        {/* Events and the countdown */}
+        <section id="preview-events" className={`${styles.section} ${styles.reveal}`} data-reveal>
           <h2 className={styles.sTitle}>{t.events}</h2>
           <p className={styles.sSub}>{t.counting}</p>
           <div className={styles.countWrap}>
@@ -495,9 +451,9 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
           ))}
         </section>
 
-        {/* Galeri */}
+        {/* Gallery */}
         {preset.gallery?.enabled ? (
-          <section id="galeri" className={`${styles.section} ${styles.reveal}`} data-reveal>
+          <section id="preview-gallery" className={`${styles.section} ${styles.reveal}`} data-reveal>
             <h2 className={styles.sTitle}>{t.gallery}</h2>
             <p className={styles.sSub}>{t.gallerySub}</p>
             <div className={styles.gallery}>
@@ -511,7 +467,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
           </section>
         ) : null}
 
-        {/* Kisah */}
+        {/* Story */}
         {preset.story?.enabled ? (
           <section className={`${styles.section} ${styles.reveal}`} data-reveal>
             <h2 className={styles.sTitle}>{t.story}</h2>
@@ -549,7 +505,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
           </section>
         ) : null}
 
-        {/* RSVP & Ucapan */}
+        {/* RSVP and wishes */}
         <section id="rsvp" className={`${styles.section} ${styles.reveal}`} data-reveal>
           <h2 className={styles.sTitle}>{t.rsvp}</h2>
           <form className={styles.rsvpForm} onSubmit={submitRsvp}>
@@ -625,7 +581,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
           <p className={styles.closingNames}>{template.sample.names}</p>
         </section>
 
-        <footer className={styles.footer}>Undangan digital oleh Invitesion</footer>
+        <footer className={styles.footer}>Digital invitation by Invitesion</footer>
       </main>
 
       <button
@@ -639,7 +595,7 @@ export default function PreviewClient({ template, locale, guestName, wizard = fa
         <Disc3 size={20} className={styles.musicIcon} aria-hidden="true" />
       </button>
 
-      <nav className={styles.nav} aria-label="Navigasi undangan">
+      <nav className={styles.nav} aria-label="Invitation sections">
         {navItems.map((item) => (
           <button key={item.id} type="button" className={styles.navBtn} onClick={() => scrollTo(item.id)}>
             {item.icon}

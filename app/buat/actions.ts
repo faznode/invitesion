@@ -48,13 +48,13 @@ function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): TrialF
 
 /** The submitted values with the wizard's draft key, or the field errors. */
 function stateFrom(values: unknown, key: unknown): { state: TrialState } | { result: TrialActionResult } {
-  if (!isFlagOn('CREATION_WIZARD')) return { result: { ok: false, errors: {}, message: 'Fitur ini belum tersedia.' } };
+  if (!isFlagOn('CREATION_WIZARD')) return { result: { ok: false, errors: {}, message: 'This feature is not available yet.' } };
   const parsed = trialInputSchema.safeParse(values);
   if (!parsed.success) return { result: { ok: false, errors: fieldErrors(parsed.error.issues) } };
   // B.11 (ADR-O22): a template of an excluded category is answered as an unknown one, before any state is kept.
-  if (!creatableTemplateBySlug(parsed.data.slug)) return { result: { ok: false, errors: { slug: 'Tema tidak ditemukan.' } } };
+  if (!creatableTemplateBySlug(parsed.data.slug)) return { result: { ok: false, errors: { slug: 'That design was not found.' } } };
   const draftKey = draftKeySchema.safeParse(key);
-  if (!draftKey.success) return { result: { ok: false, errors: {}, message: 'Muat ulang halaman ini lalu coba lagi.' } };
+  if (!draftKey.success) return { result: { ok: false, errors: {}, message: 'Reload this page and try again.' } };
   return { state: { v: 1, key: draftKey.data, ...parsed.data } };
 }
 
@@ -68,11 +68,11 @@ export async function updateTrial(values: TrialFormValues, key: string): Promise
 async function persistTrial(state: TrialState): Promise<TrialActionResult> {
   const user = await getUser();
   if (!user) redirect(SIGN_IN_TO_SAVE);
-  if (user.role === 'ADMIN') return { ok: false, errors: {}, message: 'Akun admin tidak bisa membuat undangan pelanggan.' };
+  if (user.role === 'ADMIN') return { ok: false, errors: {}, message: 'An admin account cannot create a customer invitation.' };
 
   const template = await getTemplateRowBySlug(state.slug);
   const eventType = template ? resolveEventType(template.category) : null;
-  if (!template || !eventType) return { ok: false, errors: { slug: 'Tema tidak ditemukan.' } };
+  if (!template || !eventType) return { ok: false, errors: { slug: 'That design was not found.' } };
 
   const outcome = await createDraftInvitation(
     { userId: user.id, ownerToken: ownerSessionToken },
@@ -90,16 +90,16 @@ async function persistTrial(state: TrialState): Promise<TrialActionResult> {
       return {
         ok: false,
         errors: {},
-        message: 'Penyimpanan belum terkonfirmasi. Coba simpan lagi: draf yang sama tidak akan dibuat dua kali.',
+        message: 'The save is not confirmed yet. Try saving again: the same draft is never created twice.',
       };
     default:
       // Codes only, never the typed names (UU PDP).
       console.error(`[b037] draft not created: ${outcome.kind}`);
-      return { ok: false, errors: {}, message: 'Draf tidak bisa dibuat dengan tema ini. Pilih tema lain atau coba lagi.' };
+      return { ok: false, errors: {}, message: 'A draft cannot be made with this design. Pick another design or try again.' };
   }
 }
 
-/** The wizard's "Simpan": checks what the draft needs, keeps the latest content, then creates it (or asks to sign in). */
+/** The wizard's "Save": checks what the draft needs, keeps the latest content, then creates it (or asks to sign in). */
 export async function saveTrial(values: TrialFormValues, key: string): Promise<TrialActionResult> {
   const prepared = stateFrom(values, key);
   if ('result' in prepared) return prepared.result;
@@ -112,13 +112,13 @@ export async function saveTrial(values: TrialFormValues, key: string): Promise<T
 
 /** `/buat/simpan` after signing in: the cookie's content, unchanged, becomes the draft. */
 export async function confirmTrialSave(): Promise<TrialActionResult> {
-  if (!isFlagOn('CREATION_WIZARD')) return { ok: false, errors: {}, message: 'Fitur ini belum tersedia.' };
+  if (!isFlagOn('CREATION_WIZARD')) return { ok: false, errors: {}, message: 'This feature is not available yet.' };
   const state = await readTrialState();
   // B.11 (ADR-O22): content kept before the category was excluded is not a draft waiting to be saved.
   const template = state ? creatableTemplateBySlug(state.slug) : undefined;
-  if (!state || !template) return { ok: false, errors: {}, message: 'Tidak ada draf yang menunggu disimpan.' };
+  if (!state || !template) return { ok: false, errors: {}, message: 'No draft is waiting to be saved.' };
   if (trialSaveIssues(templateEventTypes[template.category], state, occasionOfCategory(template.category)).length) {
-    return { ok: false, errors: {}, message: 'Draf belum lengkap. Kembali ke wizard untuk melengkapinya.' };
+    return { ok: false, errors: {}, message: 'The draft is not complete. Go back to the wizard to finish it.' };
   }
   return persistTrial(state);
 }

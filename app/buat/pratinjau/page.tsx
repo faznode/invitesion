@@ -14,7 +14,7 @@ import { readTrialState } from '../trial-session';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Pratinjau tema',
+  title: 'Design preview',
   robots: { index: false, follow: false },
 };
 

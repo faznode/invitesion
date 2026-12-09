@@ -109,8 +109,10 @@ test('G-018: no Indonesian is left in the English set', () => {
 });
 
 test('G-018: one resolver decides every guest surface; a page speaks English until its language is registered', () => {
-  const on = {};
+  // The flag is off unless it is turned on (ADR-O33), so an unset environment reads as off.
+  const on = { FLAG_GUEST_LANGUAGE: 'on' };
   const off = { FLAG_GUEST_LANGUAGE: 'off' };
+  const unset = {};
   // No translation is registered (ADR-O25), so every stored choice resolves to the source language, on every layout:
   // the design families, the classic layout (no family) and a retired family id alike.
   for (const familyId of [...FAMILY_IDS, undefined, 'retired-family']) {
@@ -127,6 +129,7 @@ test('G-018: one resolver decides every guest surface; a page speaks English unt
   registry.id = GUEST_COPY.en;
   try {
     assert.equal(guestLanguageOf('id', on), 'id');
+    assert.equal(guestLanguageOf('id', unset), 'en', 'off by default: a registered language is not spoken until the flag is on');
     assert.equal(guestLanguageOf('en', on), 'en');
     assert.equal(guestLanguageOf('fr', on), 'en');
     assert.equal(guestLanguageOf(undefined, on), 'en');

@@ -103,6 +103,19 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Thirtieth session, second turn, 2026-12-09, started 15:01 UTC on a machine booted at 14:57 UTC. IN FLIGHT until the checklist below is ticked: the rest of B.17's surface 4 in code, and the language choice in the editor. This block is the state; the first turn's "Left to do" under it is the order it works through.**
+
+**Read at 15:01 UTC, before any change:** `.git` is the platform's snapshot (handoff §8, case 2): branch `master`, the first turn's five commits on `7539128`, head `977f634`, tree `48bc9c5`, nothing uncommitted; the remote is the platform's bundle, not GitHub. The preview answers 200 on `/`. PostgreSQL, the Rust toolchain and the browser tool are not on this machine's path, so jobs `database` and `rust` cannot run in this turn without an install.
+
+Files this turn touches: `lib/invitation/templates.ts` (the mock designs' preset texts), `app/marketing-copy.ts` with `tests/b022-claims.test.ts` (the second locale goes, ADR-O33), `lib/flags.ts` with `tests/g018-guest-language.test.ts` (the language choice), `app/templates/[slug]/preview-client.tsx` (the preview's sample texts), then `lib/help/articles.ts` and the join pages if the turn has room; `scripts/english-only-baseline.json`; the records.
+
+1. [ ] The mock designs' preset texts in English (`lib/invitation/templates.ts`, 85 flagged lines).
+2. [ ] `app/marketing-copy.ts` holds one language (84 flagged lines), and the claims test reads that one.
+3. [ ] The editor offers no language choice by default (`FLAG_GUEST_LANGUAGE` off), with its test.
+4. [ ] The preview's sample texts in English (`app/templates/[slug]/preview-client.tsx`, 76 flagged lines).
+5. [ ] `tsc --noEmit`, the whole unit suite, the English-only remainder rewritten, the docs link check.
+6. [ ] The records: this page, the handoff prompt, the verification register, the worksheet.
+
 **Thirtieth session, first turn, 2026-12-09, started 14:30 UTC on the same machine, thirteen minutes after the twenty-ninth session ended. Nothing is in flight. DONE in this turn: finding AR-60, closed by the owner's answer; the owner's question Q-O16 (a), decided as ADR-O32 at the owner's request; and a part of B.17's surface 4, the sample texts of the public site. Step B.17 stays open. Three rules are new: ADR-O32, ADR-O33 and ADR-O34 (`decisions.md` §1).**
 
 **The repository in this sandbox is not `develop` any more (read at 14:30 UTC, before any change).** The platform made a new repository between the two sessions: branch `master`, one commit `7539128` ("Initial commit from v0"), no remote. Its tree is `0edf685`, not the tree `ac93fc9` the twenty-ninth session ended at, and the old objects are gone, so the two trees could not be compared. Read instead: the working files hold the twenty-ninth session's records to their last line (this page, written 14:17 UTC), and one file differed: `.gitignore` had been replaced by the platform's short file, which drops the project's own rules (`.env`, `*.pem`, `*.tsbuildinfo`, the private parts of the research folder). It is restored from the twenty-ninth session's export of tree `a3fde21`, which already holds the platform's lines. **A new session does not look for `develop` here: the working files are what the platform saves and the owner merges.**

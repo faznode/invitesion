@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { activeTemplateBySlug } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
-import { getLocale } from '@/lib/locale-server';
 import PreviewClient from './preview-client';
 
 /**
@@ -27,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     // The root layout's title template adds the brand.
     title: `${template.name}, a design preview`,
-    description: template.tagline.en,
+    description: template.tagline,
   };
 }
 
@@ -35,13 +34,11 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const [{ slug }, { to }] = await Promise.all([params, searchParams]);
   const template = activeTemplateBySlug(slug);
   if (!template) notFound();
-  const locale = await getLocale();
   const guestName = typeof to === 'string' && to.trim() ? to.trim().slice(0, 60) : null;
 
   return (
     <PreviewClient
       template={template}
-      locale={locale === 'en' ? 'en' : 'id'}
       guestName={guestName}
       wizard={isFlagOn('CREATION_WIZARD')}
     />

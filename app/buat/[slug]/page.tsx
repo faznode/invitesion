@@ -22,14 +22,14 @@ type PageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const template = creatableTemplateBySlug((await params).slug);
   return {
-    title: template ? `Coba ${template.name} dengan namamu · Invitesion` : 'Coba tema dengan namamu · Invitesion',
-    description: 'Ketik nama dan tanggal acara, pilih tema, dan lihat undanganmu langsung. Simpan sebagai draf setelah masuk.',
+    title: template ? `Try ${template.name} with your names · Invitesion` : 'Try a design with your names · Invitesion',
+    description: 'Type the names and the event date, pick a design, and see your invitation right away. Save it as a draft after signing in.',
     robots: { index: false, follow: true },
   };
 }
 
 /**
- * B-037 + I-08: the wizard (names, date and theme), opened from the catalog's "Pakai tema" under
+ * B-037 + I-08: the wizard (names, date and theme), opened from the catalog's "Use this theme" under
  * `FLAG_CREATION_WIZARD`. Off, it does not exist (404) and the catalog keeps the path before B-037. Typed content from
  * an earlier visit (the visitor's own cookie) is offered again for themes of the same event type.
  *
@@ -78,7 +78,7 @@ export default async function TrialWizardPage({ params }: PageProps) {
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            Kembali ke tema
+            Back to the design
           </Link>
         </div>
       </header>

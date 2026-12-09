@@ -421,7 +421,7 @@ async function main() {
         // Content kept before the category was excluded (a cookie from an earlier visit) is no draft either.
         jar.set('inv_trial', encodeTrialState({ v: 1, key: randomUUID(), ...typed }));
         const kept = await act(backend, () => actions.confirmTrialSave());
-        const unknown = (answer: typeof update) => answer.result?.ok === false && answer.result.errors.slug === 'Tema tidak ditemukan.';
+        const unknown = (answer: typeof update) => answer.result?.ok === false && answer.result.errors.slug === 'That design was not found.';
         const noDraft = kept.result?.ok === false && /Tidak ada draf/.test(kept.result.message ?? '');
         if (!(unknown(update) && unknown(save) && noCookie && noDraft)) answered.push(theme.category);
       }

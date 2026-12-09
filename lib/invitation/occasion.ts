@@ -35,7 +35,7 @@ export const isMemorial = (config: WithSettings): boolean => occasionOf(config) 
  */
 export const MEMORIAL_COPY = {
   invitation: 'Memorial Prayer Invitation',
-  firstEventTitle: { id: 'Tahlilan & Doa Bersama', en: 'Memorial Prayers' },
+  firstEventTitle: 'Memorial Prayers',
   nameField: 'Name of the person remembered',
   profileTab: 'The person remembered & family',
   profileHeading: 'In Loving Memory',
