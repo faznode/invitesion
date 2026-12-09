@@ -245,8 +245,8 @@ test('B-034: the page shows the counts, both lists with one-tap reminders and th
   assert.equal(reminders.length, 5, 'one reminder per follow-up guest with a usable number');
   assert.ok(reminders.every((href) => href.startsWith('https://wa.me/6281234567890?text=Halo%20')));
   assert.ok(html.includes('href="/dashboard/invitations/42/analytics?list=unopened"') && html.includes('href="/dashboard/invitations/42/analytics?list=unanswered"'));
-  assert.ok(html.includes('Marked as sent 1 Nov, 09.00 WIB') && html.includes('Not marked as sent yet'));
-  assert.ok(html.includes('Last opened 2 Nov, 17.00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17.00 WIB)');
+  assert.ok(html.includes('Marked as sent 1 Nov, 09:00 WIB') && html.includes('Not marked as sent yet'));
+  assert.ok(html.includes('Last opened 2 Nov, 17:00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17:00 WIB)');
   assert.match(html, /12 visits in total: 10 from personal links, 2 from the general link\./);
   assert.match(html, /6 visits · 5 guests/);
   assert.match(html, /<th scope="row"[^>]*>Kantor<\/th>/);

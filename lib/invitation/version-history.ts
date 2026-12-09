@@ -68,7 +68,7 @@ export function versionAuthor(createdBy: string): string {
   return createdBy === 'ai-agent' ? 'Made by the assistant' : 'Saved from the editor';
 }
 
-const VERSION_TIME = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const VERSION_TIME = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /** When a version was saved, in Western Indonesia Time (the dashboard's convention). */
 export function versionTime(createdAt: Date): string {

@@ -821,6 +821,21 @@ Machine booted 07:56 UTC; a stock scaffold restored to `origin/develop` at `7dab
 | The digest's date, after that reading | `tests/b034-host-analytics.test.ts`; `pnpm typecheck`; `pnpm test` | 12 of 12; exit 0 at 08:16:17 UTC; **1228 of 1228 (08:16:17 to 08:17:16 UTC)**. Read again in a browser at 08:18 UTC: the digest's date line is English. No job ran after it |
 | Not verified | | Job `rust` did not run: no file under `services/api` and no migration changed, and both changed checks run in job `database` |
 
+### Twenty-fifth session, first turn: the guest page's step tried and prepared (B.17, surface 2; NOT closed), the version history's time, job `app`
+Machine booted 08:58 UTC; the platform's snapshot (handoff §8, case 2) with `origin/develop` still at `7dab362`. Nothing ran on a server and nothing was sent to Mayar.
+
+| Check | Command | Result |
+|---|---|---|
+| The twenty-fourth session's work, committed again | `GIT_INDEX_FILE=$WORK/session.index git read-tree origin/develop`, `git add -A .`, `git write-tree`, `git commit-tree` on `origin/develop` | 43 files against `origin/develop` after the project's `.gitignore` was put back; commit `a1c923f`, tree `8b92ac1`. It replaces `2a8f718`, `c672e09` and `f49b03e`, lost as objects with the sandbox's `.git` |
+| The trial of the guest page's step (09:09 to 09:15 UTC; not in the tree) | `pnpm typecheck`; `pnpm test`, three times as the pins were followed | 27 type errors, then 3. The unit suite: 1062 of 1215 with 153 failing (a helper read the removed set when its module loaded), then 1166 of 1228 with 62 failing, then **1171 of 1228 with 57 failing, in 22 files**. NOT a pass: the code went back to `develop`'s at 09:15 UTC |
+| The command reproduces the trial | `node scripts/dev/guest-copy-english.mjs --check`; `node scripts/dev/guest-copy-english.mjs`; `git diff --stat` between the trial's tree and the tree after the command, on `lib components tests`; then the working files restored | `--check` exit 1 before and 0 after; 223 texts paired, 20 doc comments and 11 casts carried over, 34 component lines and 116 test lines followed; the only differences from the trial are the two files changed after it (`lib/invitation/version-history.ts`, `tests/g046-version-history.test.ts`); the working files' tree is `5022d88` before the command and after the restore |
+| The version history's time | `npx tsx --test tests/g046-version-history.test.ts` | 10 of 10 (09:16 UTC); the new case holds `9 Dec 2026, 09:05 WIB` and a date that is already the next year in Jakarta |
+| **Job `app` on one export of tree `f10581c`** | `bash scripts/ci/local.sh app` in the export, with no server on port 3000 | **PASS in 184 s (09:16:17 to 09:19:21 UTC)**: typecheck ok; the unit suite 1229 of 1229, and 1229 of 1229 on the skewed clock; both manifest checks ok; 101 static pages; the production build free of warnings; the refused start without object storage ok. It covers the roster's answer words and the digest's date of the twenty-fourth session |
+| The preview after the job | `curl` on `/`, `/templates`, `/pricing` | 200, 200, 200 (09:19 UTC) |
+| The remainder and the links | `node scripts/check-english-only.mjs`; `node scripts/check-docs-links.mjs` | OK at 6298 lines in 317 files, 3 names; 0 unresolved |
+| The host screens' dates and times, after the job (09:22 to 09:25 UTC) | `npx tsx --test tests/b17-host-dates.test.ts`; `pnpm typecheck`; `pnpm test`; a search of `scripts` and `tools/template-harness` for a quote of these times | 1 of 1; exit 0; 1229 of 1230 with one pin of the insights page's times failing, then **1230 of 1230 (09:25 UTC)** after `tests/b034-host-analytics.test.ts` followed (`09:00 WIB`, `17:00 WIB`); no check and no gate quotes them. The working files' tree is the turn's last commit on `develop` |
+| Not verified | | Jobs `database` and `rust` did not run: no check under `scripts/`, no migration and no file under `services/api` changed. **No job ran after the host screens' dates**, and nothing was read in a browser: the times on the history, insights, wishes, team, memory and check-in screens are held by source and by the unit suite only |
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

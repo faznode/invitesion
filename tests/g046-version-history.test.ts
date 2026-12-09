@@ -11,7 +11,7 @@ import { isFlagOn } from '../lib/flags';
 import { versionHistoryQuery } from '../lib/invitation/content';
 import { CONTENT_SCHEMA_VERSION } from '../lib/invitation/content-contract';
 import { prepareRestoreWrite } from '../lib/invitation/content-read';
-import { changedSections, historyCursor, SECTION_LABELS, versionAuthor } from '../lib/invitation/version-history';
+import { changedSections, historyCursor, SECTION_LABELS, versionAuthor, versionTime } from '../lib/invitation/version-history';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const akad = { title: 'Akad Nikah', startAt: '2027-01-10T09:00:00+08:00' };
@@ -127,4 +127,10 @@ test('G-046: the owner page explains what a restore keeps before anyone confirms
   assert.match(home, /\{historyHref && <a href=\{historyHref\}/, "the editor's first screen leads to the history too");
   assert.equal(editor.match(/\{historyHref && <a href=\{historyHref\}/g)?.length, 2, 'the first screen and every section footer');
   assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /historyHref=\{isFlagOn\('VERSION_HISTORY'\) \? `\/dashboard\/invitations\/\$\{id\}\/history` : null\}/);
+});
+
+test('G-046: the time of a version is written the English way, in Western Indonesia Time', () => {
+  // 02:05 UTC is 09:05 in Jakarta, and 17:30 UTC on the last day of a year is already the next year there.
+  assert.equal(versionTime(new Date('2026-12-09T02:05:00Z')), '9 Dec 2026, 09:05 WIB');
+  assert.equal(versionTime(new Date('2026-12-31T17:30:00Z')), '1 Jan 2027, 00:30 WIB');
 });
