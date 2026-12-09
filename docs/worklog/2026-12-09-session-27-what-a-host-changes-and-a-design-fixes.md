@@ -37,7 +37,16 @@ Everything stays in the repository, each thing in its place; no bundle and no ar
 - [x] 11:18 UTC: the owner preview page's four texts in English (`app/preview/[id]/page.tsx`); the recorded remainder lowered to 5,935 lines in 305 files, 3 names.
 - [x] 11:19:03 UTC: `pnpm typecheck` exit 0.
 - [x] 11:19 to 11:21 UTC: the records: ADR-O31 and D-113, the ledger, the handoff prompt, the catalog's document, the router, the index, this worksheet.
-- The turn's last lines, the jobs among them, are in `docs/build/progress.md` §5.
+- [x] 11:20:16 UTC: `pnpm test` whole, 1238 of 1238; the docs link check 0 unresolved; **commit `36a4d8e`, tree `786a036`**.
+- [x] 11:21:29 UTC: the three jobs started on one export of tree `786a036`, the preview's server stopped: `app` alone; `database`, then the end-to-end half of `rust`.
+- [x] 11:22:09 UTC: **job `database` PASS on tree `786a036`** (40 s). 11:23:23 UTC: **the end-to-end half of job `rust`: every step ok on tree `786a036`** (74 s with the engine built).
+- [x] 11:22 UTC, while the jobs ran: **the harness side of the rule.** The dogfood designs name their slots in the harness's own vocabulary, and nothing tied a slot to a field the editor fills. `tools/template-harness/slot-content.ts` is the one map; the `customization` gate in `tools/template-harness/gates.ts` fails a design whose slot is outside it. `tests/customization-harness-slots.test.ts`, with the harness's own test, 12 of 12; `pnpm harness check` on the first sample says PASS.
+- [x] 11:22:46 UTC: **a mutation check of the rule's test**, in a copy outside the project: the opening sentence's input removed, three of seven cases fail; an event's address input removed, `events.address` is named although the word stays elsewhere in the file.
+- [x] 11:24 UTC: found by reading while the end time's input was new: **nothing refuses an end that is not after its start**, in either writer. The editor tells the host on the event's card; the refusal itself is left to do, because it belongs in both writers on the shared vectors.
+- [x] 11:26:14 UTC: **job `app` PASS on tree `786a036`** (285 s beside the other two: 7 of 7 steps, the unit suite 1238 of 1238 on both clocks, 101 static pages, a production build free of warnings). The preview's server started again.
+- [x] 11:26:35 to 11:27:54 UTC: on the working files, which hold the gate and the note that tree does not: `pnpm typecheck` exit 0; `pnpm test` whole, 1241 of 1241.
+- [x] 11:27 to 11:28 UTC: **read on the screen**: a new event's card shows End time, Address and Note for guests; an end before the start shows its note and a later end removes it; saved ("Saved at 11:28"); the owner preview prints "10:00 WIB – 12:00 WIB", the address and the note. The two pickers were set by dispatched input events, because the browser tool's typing did not reach a date-and-time field. The order of names was seen on its tab, not saved.
+- The turn's last line is in `docs/build/progress.md` §5.
 
 ## Readings taken as the engineer (each is one place to change; `decisions.md`, D-113)
 - **Content is what the render map says a guest page shows**, minus the design lock's paths. No second register.
@@ -45,23 +54,27 @@ Everything stays in the repository, each thing in its place; no bundle and no ar
 - **One field has no input by design**, `settings.occasion`; the list that holds it may hold no text and no image.
 - **A design's preset is sample content plus the design's own values.**
 - **The guest page's own words are the product's**, not a design's content. If the owner means those too, it is a new step.
-- **The check reads sources.** It proves an input exists in the statement that writes its section; it does not use the input. One input was used in a browser; nine were not.
+- **The check reads sources.** It proves an input exists in the statement that writes its section; it does not use the input. Four inputs were used in a browser with a save (the opening sentence; an event's end time, address and note); six were not.
+- **A design's slots are content through one map** (`tools/template-harness/slot-content.ts`); a design's own `strings` are not judged yet.
 
 ## Files changed
 - Code: `lib/invitation/customization.ts` (new), `lib/invitation/guest-copy.ts`, `components/invitation/guest-blocks.tsx`, `app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`, `app/preview/[id]/page.tsx`.
-- Tests: `tests/customization-contract.test.ts` (new), `tests/b029-ceremony.test.ts`, `tests/b15-editor-pickers.test.ts`. The recorded remainder: `scripts/english-only-baseline.json`.
-- Documents: `docs/build/decisions.md`, `docs/build/progress.md`, `docs/build/engineer-handoff-prompt.md`, `docs/build/verification-register.md`, `docs/systems/template-catalog.md`, `docs/INDEX.md`, `AGENTS.md`, this worklog.
+- The harness: `tools/template-harness/slot-content.ts` (new), `tools/template-harness/gates.ts`.
+- Tests: `tests/customization-contract.test.ts` (new), `tests/customization-harness-slots.test.ts` (new), `tests/b029-ceremony.test.ts`, `tests/b15-editor-pickers.test.ts`. The recorded remainder: `scripts/english-only-baseline.json`.
+- Documents: `docs/build/decisions.md`, `docs/build/progress.md`, `docs/build/engineer-handoff-prompt.md`, `docs/build/verification-register.md`, `docs/build/reference/08-template-system-and-harness.md`, `docs/systems/template-catalog.md`, `docs/INDEX.md`, `AGENTS.md`, this worklog.
 - The project's `.gitignore` is back in place of the platform's template; its content is `origin/develop`'s.
 
 ## Blockers and notes
 - **No masterplan step is closed by this turn.** ADR-O31 is the owner's instruction of the turn; B.17 stays open.
+- **No job ran on the turn's last tree.** The three jobs passed on tree `786a036`; the harness's `customization` gate, the note under an end time and the records came after it, held by the type check and the unit suite on the working files (1241 of 1241).
+- **The save accepts an event's end that is not after its start.** The editor tells the host; the refusal in both writers is left to do (`docs/build/progress.md` §2, item 6).
 - **The mock designs' texts were not translated**, on the owner's word that a mock is not worked on as a design. They remain ADR-O25's remainder; a host can now rewrite each of them.
 - **Phase C is on hold** until the owner's server exists (ADR-O28). **The Mayar sandbox steps stay parked** until the owner says the account is verified. Nothing of either was touched.
 - **No bundle was made**, as the owner asked. The commits are local on `develop`; what carries the work is the working files as they stand when the turn ends.
 
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2: "Left to do" is the order.
-2. The harness gate that ties a design's slots to content fields (`tools/template-harness/schema.ts`, `hostContentFields()`).
+2. A design's own `strings` under ADR-O31: the slots are held by the `customization` gate; an opening or a closing sentence declared as a fixed string is not judged yet (`tools/template-harness/slot-content.ts`).
 3. Read the nine inputs on their screens, each with a save and the guest page after it.
 4. Ask the owner whether "every text" includes the guest page's own headings and labels.
 5. The mock designs' preset texts as ADR-O25's remainder; then the rest of surface 2, surfaces 4 to 7 and B.9.
