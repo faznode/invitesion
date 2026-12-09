@@ -93,8 +93,8 @@ export async function renderWishesBook(input: BookInput): Promise<RenderedBook> 
     page.node.addContentStream(doc.context.register(stream));
   }
 
-  doc.setTitle('Buku Ucapan & Doa');
-  doc.setLanguage('id-ID');
+  doc.setTitle('Book of Wishes & Prayers');
+  doc.setLanguage('en-GB');
   doc.setCreator('Invitesion');
   doc.setProducer('Invitesion');
   doc.setCreationDate(input.generatedAt);

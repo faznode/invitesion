@@ -15,7 +15,7 @@ const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'konferensi-
 const LOGO = 'https://cdn.contoh.test/logo-nusantara.png';
 const UPLOAD = '/media/12/0123456789abcdef01234567.png';
 const profile = (extra: NonNullable<DetailConfig['corporateProfile']> = {}): DetailConfig => ({
-  corporateProfile: { organizationName: 'PT Contoh Nusantara', eventName: 'Conference Tahunan Contoh', ...extra },
+  corporateProfile: { organizationName: 'PT Contoh Nusantara', eventName: 'Annual Conference Contoh', ...extra },
   events: [{ title: 'Conference', startAt: '2099-03-10T09:00:00+07:00' }],
 });
 // s20 (M1): the frame is 240 × 64 (was 160 × 64), so wide wordmarks keep a legible height.

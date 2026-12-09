@@ -274,7 +274,7 @@ test('G-018: the gift card names the account holder in the page’s words, whate
   for (const familyId of FAMILY_IDS) {
     for (const language of [undefined, 'id', 'en']) {
       const page = renderGuestPage({ config: withLanguage(withFamily(config, familyId), language), guest: fixtureGuest() });
-      assert.ok(page.includes('Account name: Laras Ayuningtyas') && !page.includes('a.n. '), `${familyId}: ${language ?? 'unset'}`);
+      assert.ok(page.includes(`${GUEST_COPY.en.gift.holderPrefix}Laras Ayuningtyas`), `${familyId}: ${language ?? 'unset'}`);
     }
   }
 });
@@ -319,7 +319,12 @@ test('G-018: the document language comes from the guest route the proxy names, n
 
 test('G-018: the guest pass speaks the page language and keeps no Indonesian of its own', () => {
   const page = source('app/i/[slug]/[guestSlug]/pass/page.tsx');
-  for (const text of ['Tunjukkan QR', 'Back to the invitation', 'QR pass untuk', 'sudah tidak berlaku', 'lang="id"', "'Guest QR pass'"]) assert.ok(!page.includes(text), text);
+  // The page's source holds none of the pass's words: each comes from the dictionary. The list is read from the one set
+  // of words, so it cannot name a text that no longer exists (a negative pin on a removed text holds nothing).
+  const pass = GUEST_COPY.en.pass;
+  for (const text of [`'${pass.title}'`, pass.expired, pass.instructions, pass.back, pass.qrAlt('').trim(), 'lang="id"']) {
+    assert.ok(text.length >= 8 && !page.includes(text), text);
+  }
   for (const key of ['pass.title', 'pass.qrAlt(', 'pass.expired', 'pass.instructions', 'pass.back', 'lang={language}', ', language);']) assert.ok(page.includes(key), key);
   // The pass's own guards are unchanged (personal link, flag, opt-in and secret, now one rule), then a signed, expiring token.
   assert.match(page, /if \(!guestPassAvailable\(data\) \|\| !secret\) notFound\(\);/);
@@ -343,17 +348,24 @@ test('G-018: every guest 404 reads in the visitor locale (title, body and docume
   assert.match(source('app/not-found.tsx'), /\(await getLocale\(\)\) === 'en'/);
 });
 
-test('G-018: the editor offers the language beside the layout and says when the classic layout keeps Indonesian', () => {
+test('G-018: the editor offers the language beside the layout and says what guests see until a translation is registered', () => {
   const render = (value?: string, familyId?: string) => renderToStaticMarkup(createElement(GuestLanguageChoice, { value, familyId, onChange: () => {} }));
   const unset = render(undefined, 'gapura');
   const checked = (html: string) => [...html.matchAll(/<input\b[^>]*>/g)].filter(([tag]) => tag.includes('checked=""')).map(([tag]) => /value="(\w+)"/.exec(tag)?.[1]);
-  assert.deepEqual(checked(unset), ['id'], 'unset reads as Indonesian');
+  assert.deepEqual(checked(unset), ['en'], 'unset reads as the source language, as the guest page reads it');
   assert.deepEqual(checked(render('id', 'gapura')), ['id']);
   assert.deepEqual(checked(render('en', 'gapura')), ['en']);
   assert.match(unset, /<legend[^>]*>Language for guests<\/legend>/);
   assert.match(unset, /<fieldset aria-describedby="[^"]+"/);
-  assert.ok(render('en', undefined).includes('The classic layout is always shown in Indonesian'));
-  assert.ok(!unset.includes('The classic layout'));
+  // The panel promises no language the page cannot speak. While English is the only registered set, every layout, the
+  // classic one too, reads the same true sentence; the day a translation is registered this case fails until the
+  // panel's words are rewritten with it.
+  assert.deepEqual(Object.keys(GUEST_COPY), ['en']);
+  for (const html of [unset, render('en', undefined), render('id', 'kartu')]) {
+    assert.ok(html.includes('Guest pages are shown in English for now, on every layout.'), 'what guests see today');
+    assert.ok(html.includes('Not available yet. Guests see English until the translation is added.'), 'the other language is not promised');
+  }
+  assert.ok(!render('en', undefined).includes('always shown in Indonesian'), 'the classic layout follows the same rule');
   assert.ok(unset.includes('<span lang="en"'), 'the English option is announced in English');
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /patch\('settings',\{\.\.\.section\('settings'\),language:x\}\)/, 'saved through the normal settings save, other settings kept');

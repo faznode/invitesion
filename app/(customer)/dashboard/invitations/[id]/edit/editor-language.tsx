@@ -1,26 +1,29 @@
 'use client';
 
 import { useId } from 'react';
-import { familyOf } from '@/lib/invitation/families';
 
 type GuestLanguage = 'id' | 'en';
 
 const OPTIONS: readonly { value: GuestLanguage; label: string; note: string }[] = [
-  { value: 'id', label: 'Indonesian', note: 'The default of every invitation.' },
-  { value: 'en', label: 'English', note: 'Labels, dates and notices in English.' },
+  { value: 'id', label: 'Indonesian', note: 'Not available yet. Guests see English until the translation is added.' },
+  { value: 'en', label: 'English', note: 'Labels, dates and notices in English. What every guest page shows today.' },
 ];
 
 /**
  * G-018 (I-31): the language of the guest page's own words, stored as `settings.language` through the normal save. Always
- * saved as an explicit value, because the save merge keeps a key a save leaves out: going back to Indonesian stores
- * `'id'`. Unset reads as Indonesian. The classic layout is frozen (D-041) and renders Indonesian whatever is stored, so
- * the hint says so until a design family is chosen.
+ * saved as an explicit value, because the save merge keeps a key a save leaves out. Unset reads as English, the source
+ * language, exactly as `guestLanguageOf` reads it for the page.
+ *
+ * Since 2026-12-09 (ADR-O25) the repository holds the guest page's words in English only: every layout, the classic one
+ * too, speaks English until the owner's translation system registers a language in `GUEST_COPY`. The choice stays and is
+ * stored, and takes effect on that day; until then this panel says what guests see, and promises no language the page
+ * cannot speak. When a translation is registered, the two notes and the hint are rewritten with it
+ * (`tests/g018-guest-language.test.ts` fails until they are).
  */
-export function GuestLanguageChoice({ value, familyId, onChange }: { value?: string; familyId?: string; onChange: (language: GuestLanguage) => void }) {
+export function GuestLanguageChoice({ value, onChange }: { value?: string; familyId?: string; onChange: (language: GuestLanguage) => void }) {
   const name = useId();
   const hintId = useId();
-  const current: GuestLanguage = value === 'en' ? 'en' : 'id';
-  const classic = !familyOf(familyId);
+  const current: GuestLanguage = value === 'id' ? 'id' : 'en';
   return (
     <fieldset aria-describedby={hintId} className="space-y-3">
       <legend className="text-xs font-semibold text-slate-700">Language for guests</legend>
@@ -48,9 +51,9 @@ export function GuestLanguageChoice({ value, familyId, onChange }: { value?: str
         ))}
       </div>
       <p id={hintId} className="text-pretty text-xs leading-5 text-slate-500">
-        {classic
-          ? 'The classic layout is always shown in Indonesian. Choose the Gapura, Kartu, Riang or Lontar layout above for the language choice to apply.'
-          : 'It also applies to the page title, the link preview, the calendar file and the QR pass. Text you write yourself (names, titles, greetings, event names) is not translated.'}
+        {
+          'Guest pages are shown in English for now, on every layout. Your choice is saved and takes effect once the translation is available; it then also applies to the page title, the link preview, the calendar file and the QR pass. Text you write yourself (names, titles, greetings, event names) is never translated.'
+        }
       </p>
     </fieldset>
   );

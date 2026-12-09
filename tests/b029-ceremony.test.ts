@@ -59,7 +59,7 @@ const tasyakuran: Profile = {
   thanksgivingCategory: 'housewarming',
   thanksgivingTitle: 'Syukuran Rumah Baru',
   achievement: 'Jl. Contoh Raya No. 1, Makassar',
-  ceremonyNote: 'Thank you atas dukungan selama pindahan.',
+  ceremonyNote: 'Thank you for the support during the move.',
   fatherName: 'Ayah Basi',
   prayer: 'Harapan Basi',
   birthPlace: 'Tempat Basi',

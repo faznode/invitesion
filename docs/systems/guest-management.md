@@ -213,7 +213,7 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   WinAnsi): huruf Latin-1 / CP1252 apa adanya, huruf Latin lain dengan huruf dasarnya, tanda transliterasi (ʿ ʾ) jadi
   apostrof, aksara lain (Arab, CJK) ditandai `[…]` dan emoji tidak dicetak; sampul menjelaskannya. Teks tersimpan tidak
   berubah.
-- **Berkas:** `application/pdf`, `attachment; filename="buku-ucapan-<slug>.pdf"` (id bila slug tidak polos), `private,
+- **Berkas:** `application/pdf`, `attachment; filename="wishes-book-<slug>.pdf"` (id bila slug tidak polos), `private,
   no-store`. A5, metadata hanya judul / pembuat. `pdf-lib` hanya di server (`lib/invitation/wishes-book-pdf.ts`).
 - **Bukti:** `tests/i22-wishes-book.test.ts`, `scripts/verify-wishes-book.ts` (job `database`), browser 11 / 11 (E-078).
   Sesi Clerk asli = DA-01 butir 10 (NOT RUN).

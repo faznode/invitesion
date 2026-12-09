@@ -116,18 +116,18 @@ test('cover, filename and copy: the display name and first event, a safe name, a
     couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' }, displayOrder: 'groom-first' },
     events: [{ id: 'e1', title: 'Akad', startAt: '2026-11-21T09:00:00+07:00' }, { id: 'e2', title: 'Resepsi', startAt: '2026-11-22T19:00:00+07:00' }],
   };
-  assert.deepEqual(bookCover('wedding', config), { title: 'Budi & Sari', dateLine: 'Sabtu, 21 November 2026' });
-  assert.deepEqual(bookCover('birthday', null), { title: 'Undangan', dateLine: null });
-  assert.equal(bookFilename('budi-sari', 7), 'buku-ucapan-budi-sari.pdf');
-  for (const unsafe of ['Budi"; filename=x', 'a/../b', 'sari\r\nx-evil: 1', '-awal', 'Ünï', '']) assert.equal(bookFilename(unsafe, 7), 'buku-ucapan-7.pdf', unsafe);
+  assert.deepEqual(bookCover('wedding', config), { title: 'Budi & Sari', dateLine: 'Saturday, 21 November 2026' });
+  assert.deepEqual(bookCover('birthday', null), { title: 'Invitation', dateLine: null });
+  assert.equal(bookFilename('budi-sari', 7), 'wishes-book-budi-sari.pdf');
+  for (const unsafe of ['Budi"; filename=x', 'a/../b', 'sari\r\nx-evil: 1', '-awal', 'Ünï', '']) assert.equal(bookFilename(unsafe, 7), 'wishes-book-7.pdf', unsafe);
   const generatedAt = at('2026-11-09T12:30:00Z');
   assert.deepEqual(coverNotes({ included: 3, total: 3, generatedAt, marked: false, emoji: false }), [
-    'Dibuat 9 November 2026, 19.30 WIB dari ucapan berstatus Tampil. Ucapan yang menunggu persetujuan atau disembunyikan tidak dimasukkan.',
+    'Made on 9 November 2026, 19:30 WIB from the wishes with the status Shown. Wishes that wait for approval or are hidden are not included.',
   ]);
   const notes = coverNotes({ included: 5000, total: 5120, generatedAt, marked: true, emoji: true });
-  assert.equal(notes[1], 'Buku ini memuat 5.000 ucapan paling awal; 120 ucapan setelahnya tidak termasuk.');
-  assert.equal(notes[2], 'Huruf dari aksara yang tidak tersedia di buku ini (misalnya aksara Arab) ditandai […]; emoji tidak ikut tercetak. Teks aslinya tetap utuh di halaman Ucapan & Doa.');
-  assert.equal(coverNotes({ included: 1, total: 1, generatedAt, marked: false, emoji: true })[1], 'Emoji tidak ikut tercetak. Teks aslinya tetap utuh di halaman Ucapan & Doa.');
+  assert.equal(notes[1], 'This book holds the earliest 5,000 wishes; 120 later wishes are not included.');
+  assert.equal(notes[2], 'Letters of a script this book cannot print (Arabic script, for example) are marked […]; emoji are not printed. The original text stays whole on the Wishes & prayers page.');
+  assert.equal(coverNotes({ included: 1, total: 1, generatedAt, marked: false, emoji: true })[1], 'Emoji are not printed. The original text stays whole on the Wishes & prayers page.');
 });
 
 test('layout with the real fonts: every line inside the margins, body clear of the running header and the folio, order kept', async () => {
@@ -140,7 +140,7 @@ test('layout with the real fonts: every line inside the margins, body clear of t
     wish('Keluarga Besar', long.slice(0, 1000), '2026-11-02T02:00:00Z', long.slice(0, 1000)),
     ...Array.from({ length: 30 }, (_, i) => wish(`Tamu ${i + 1}`, `Ucapan nomor ${i + 1}.\nBaris kedua.`, `2026-11-03T0${i % 10}:00:00Z`)),
   ];
-  const plan = layoutBook({ title: 'Sari & Budi', dateLine: 'Sabtu, 21 November 2026', wishes, total: wishes.length, generatedAt: at('2026-11-09T12:30:00Z') }, metrics);
+  const plan = layoutBook({ title: 'Sari & Budi', dateLine: 'Saturday, 21 November 2026', wishes, total: wishes.length, generatedAt: at('2026-11-09T12:30:00Z') }, metrics);
   assert.equal(plan.included, wishes.length);
   const eps = 0.01;
   plan.pages.forEach((ops, index) => {
@@ -171,17 +171,17 @@ test('layout: an empty book is a readable cover; a capped or budgeted book says 
 
   const empty = layoutBook({ title: 'Sari & Budi', dateLine: null, wishes: [], total: 0, generatedAt }, metrics);
   assert.equal(empty.pages.length, 1);
-  assert.ok(texts(empty.pages[0]).includes('Belum ada ucapan berstatus Tampil.'));
+  assert.ok(texts(empty.pages[0]).includes('No wish has the status Shown yet.'));
 
   const three = [wish('A', 'satu'), wish('B', 'dua'), wish('C', 'tiga')];
   const capped = layoutBook({ title: 'Sari & Budi', dateLine: null, wishes: three, total: 10, generatedAt }, metrics);
-  assert.ok(texts(capped.pages[0]).includes('3 dari 10 ucapan'));
-  assert.ok(texts(capped.pages[0]).some((line) => line.includes('Buku ini memuat 3 ucapan paling awal; 7 ucapan')));
+  assert.ok(texts(capped.pages[0]).includes('3 of 10 wishes'));
+  assert.ok(texts(capped.pages[0]).some((line) => line.includes('This book holds the earliest 3 wishes; 7 later wishes')));
 
   const many = Array.from({ length: 200 }, (_, i) => wish(`Tamu ${i}`, 'Semoga bahagia selalu dan menjadi keluarga yang sakinah.'));
   const budgeted = layoutBook({ title: 'Sari & Budi', dateLine: null, wishes: many, total: 200, generatedAt }, metrics, 4);
   assert.ok(budgeted.pages.length <= 6 && budgeted.included < 200 && budgeted.included > 0, `${budgeted.pages.length} pages, ${budgeted.included} wishes`);
-  assert.ok(texts(budgeted.pages[0]).includes(`${budgeted.included} dari 200 ucapan`));
+  assert.ok(texts(budgeted.pages[0]).includes(`${budgeted.included} of 200 wishes`));
   const last = budgeted.pages.at(-1) ?? [];
   assert.ok(!(last.at(-1)?.kind === 'rule' && (last.at(-1) as { x2: number; x1: number }).x2 - (last.at(-1) as { x1: number }).x1 === 24), 'no separator after the last wish');
 
@@ -205,7 +205,7 @@ test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in
     wish('محمد', 'بارك الله لكما\nSemoga berkah 🤲', '2026-11-01T03:00:00Z'),
     wish('🎉', '🎉🎊', '2026-11-01T04:00:00Z'),
   ];
-  const result = await renderWishesBook({ title: 'Sari & Budi', dateLine: 'Sabtu, 21 November 2026', wishes, total: wishes.length, generatedAt: at('2026-11-09T12:30:00Z') });
+  const result = await renderWishesBook({ title: 'Sari & Budi', dateLine: 'Saturday, 21 November 2026', wishes, total: wishes.length, generatedAt: at('2026-11-09T12:30:00Z') });
   const head = Buffer.from(result.bytes.slice(0, 8)).toString('latin1');
   assert.equal(head, '%PDF-1.7');
   assert.match(Buffer.from(result.bytes.slice(-8)).toString('latin1'), /%%EOF\s*$/);
@@ -214,7 +214,7 @@ test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in
   const doc = await PDFDocument.load(result.bytes, { updateMetadata: false });
   assert.equal(doc.getPageCount(), 2);
   for (const page of doc.getPages()) assert.deepEqual(page.getSize(), { width: 419.53, height: 595.28 });
-  assert.equal(doc.getTitle(), 'Buku Ucapan & Doa');
+  assert.equal(doc.getTitle(), 'Book of Wishes & Prayers');
   assert.equal(doc.getProducer(), 'Invitesion');
   assert.equal(doc.getCreator(), 'Invitesion');
   for (const field of [doc.getAuthor(), doc.getSubject(), doc.getKeywords()]) assert.equal(field, undefined);
@@ -224,10 +224,10 @@ test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in
   const pages = extract(result.bytes);
   assert.equal(pages.length, 2);
   const cover = pages[0].map((op) => op.text);
-  assert.deepEqual(cover.slice(0, 4), ['BUKU UCAPAN & DOA', 'Sari & Budi', 'Sabtu, 21 November 2026', '4 ucapan dari tamu']);
+  assert.deepEqual(cover.slice(0, 4), ['BOOK OF WISHES & PRAYERS', 'Sari & Budi', 'Saturday, 21 November 2026', '4 wishes from guests']);
   const body = pages[1].map((op) => op.text);
   assert.deepEqual(body.slice(0, 2), ['Sari & Budi', '— 2 —']);
-  const sequence = ['Budi Hartono', '1 November 2026, 09.00 WIB', 'Selamat menempuh hidup baru!', 'Balasan tuan rumah', 'Terima kasih, Budi!', 'Ëmilie Ñúñez', 'Félicitations “café” — ‘alaikuma', '[…]', '[…]', 'Semoga berkah', '(emoji)', '(emoji)'];
+  const sequence = ['Budi Hartono', '1 November 2026, 09:00 WIB', 'Selamat menempuh hidup baru!', 'Reply from the host', 'Terima kasih, Budi!', 'Ëmilie Ñúñez', 'Félicitations “café” — ‘alaikuma', '[…]', '[…]', 'Semoga berkah', '(emoji)', '(emoji)'];
   let from = 0;
   for (const text of sequence) {
     const found = body.indexOf(text, from);
@@ -265,7 +265,7 @@ test('bounded large books: 5,000 typical wishes in full, and the longest possibl
   assert.ok(longest.included < WISHES_BOOK_MAX && longest.total === WISHES_BOOK_MAX);
   assert.ok(longest.bytes.byteLength < 4 * 1024 * 1024 && longestMs < 20_000, `${longest.bytes.byteLength} bytes in ${Math.round(longestMs)} ms`);
   const cover = extract(longest.bytes)[0].map((op) => op.text);
-  assert.ok(cover.includes(`${longest.included.toLocaleString('id-ID')} dari 5.000 ucapan`), cover.join(' | '));
+  assert.ok(cover.includes(`${longest.included.toLocaleString('en-US')} of 5,000 wishes`), cover.join(' | '));
 });
 
 test('guards: the route is the owner\u2019s behind FLAG_WISHES_BOOK, refuses administrators first, and answers a private PDF', () => {

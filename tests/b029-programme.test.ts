@@ -16,10 +16,10 @@ const VENUE = 'Balai Sidang Contoh';
 const LONG_ORG = 'PerseroanTerbatasContohNusantaraSejahteraAbadiMakmurSentosaGlobalIndonesia';
 
 // A past event: no countdown, whose markup depends on the render instant, so equal configs render byte-equal pages.
-const event = { title: 'Conference Tahunan', startAt: '2020-12-27T09:00:00+08:00', endAt: '2020-12-27T15:00:00+08:00', venueName: VENUE };
+const event = { title: 'Annual Conference', startAt: '2020-12-27T09:00:00+08:00', endAt: '2020-12-27T15:00:00+08:00', venueName: VENUE };
 const profile = {
   organizationName: 'PT Contoh Nusantara',
-  eventName: 'Conference Tahunan 2026',
+  eventName: 'Annual Conference 2026',
   description: 'Pertemuan tahunan mitra dan karyawan.',
   agenda: [
     { time: '09.00 WITA', title: 'Registrasi' },

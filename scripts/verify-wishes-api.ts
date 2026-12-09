@@ -781,9 +781,9 @@ async function main() {
     };
     const html = data ? render(data) : '';
     check('the rendered guestbook shows the visible wish and the host\u2019s reply, never a pending or hidden wish, and tells the guest about moderation',
-      html.includes('Ucapan yang tampil') && html.includes('Balasan tuan rumah') && html.includes('Balasan yang tampil') &&
+      html.includes('Ucapan yang tampil') && html.includes('Host&#x27;s reply') && html.includes('Balasan yang tampil') &&
         !html.includes('Ucapan yang menunggu') && !html.includes('Balasan untuk yang menunggu') && !html.includes('disembunyikan') &&
-        html.includes('akan tampil setelah disetujui') && html.includes(`value="form-${tag}-render"`),
+        html.includes('Your wish will appear once the host approves it.') && html.includes(`value="form-${tag}-render"`),
       html.length ? 'rendered' : 'no data');
     const privateInv = await invitation(owner.id, { guestbook: { visibility: 'host' } });
     const privateGuest = await guest(privateInv, 'rahasia');
@@ -791,8 +791,8 @@ async function main() {
     const privateData = await loadPublicInvitation(privateInv.slug, privateGuest.segment);
     const privateHtml = privateData ? render(privateData) : '';
     check('a hosts-only guestbook lists and renders no wish, and says who reads them',
-      privateData?.messages.length === 0 && privateData?.totalMessages === 0 && !privateHtml.includes('Hanya untuk tuan rumah') && !privateHtml.includes('Belum ada ucapan') &&
-        privateHtml.includes('hanya dibaca oleh tuan rumah') && privateHtml.includes('tersampaikan kepada tuan rumah'));
+      privateData?.messages.length === 0 && privateData?.totalMessages === 0 && !privateHtml.includes('Hanya untuk tuan rumah') && !privateHtml.includes('No wishes yet') &&
+        privateHtml.includes('Only the host reads your wish.') && privateHtml.includes('Your wish has been passed on to the host.'));
 
     // ── 10. B-017: the guest page's wish queries use the additive index ──
     const [bulkOwner] = await sql`insert into users (email, clerk_user_id, role) values (${`wish-api-bulk-${tag}@example.invalid`}, ${`user_wishapi_bulk_${tag}`}, 'CUSTOMER') returning id`;
