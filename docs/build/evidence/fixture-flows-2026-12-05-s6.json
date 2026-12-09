@@ -1,0 +1,312 @@
+{
+ "tool": "fixture-flow.mjs",
+ "target": "own preview, fixture mode, fictional data",
+ "tracedAt": "2026-12-05T12:22:10.466Z",
+ "flows": [
+  {
+   "id": "FX-02",
+   "title": "A save in the editor and its preview",
+   "stages": [
+    "editing",
+    "preview"
+   ],
+   "tracedAt": "2026-12-05T12:21:12.569Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/edit",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/edit",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "wait 6000 ms",
+     "ok": true,
+     "note": "the editor is one large client component; a press before it hydrates changes nothing",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"Yang berulang tahun\"",
+     "ok": true,
+     "note": "the first content section of a birthday invitation",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "expect \"Data khusus untuk undangan ulang tahun\" on screen",
+     "ok": false,
+     "note": "the section opened: its card is on screen",
+     "problem": "locator.waitFor: Timeout 15000ms exceeded.",
+     "screen": {
+      "path": "/dashboard/invitations/:n/edit",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "step 4: locator.waitFor: Timeout 15000ms exceeded.",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_91fca9af6c2b23d0…"
+   }
+  },
+  {
+   "id": "FX-03",
+   "title": "An order and its confirmation by the administrator",
+   "stages": [
+    "checkout",
+    "payment and activation"
+   ],
+   "tracedAt": "2026-12-05T12:21:39.057Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "guest",
+     "action": "open /i/raka-turns-seven",
+     "ok": true,
+     "note": "before payment: a draft is not public",
+     "document": 404,
+     "screen": {
+      "path": "/i/raka-turns-seven",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/i/raka-turns-seven",
+       "status": 404,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/checkout",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"Continue to payment\"",
+     "ok": true,
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 303,
+       "kind": "document",
+       "bodyFields": [
+        "invitationId",
+        "checkoutKey"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/checkout",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "expect \"qris|pending|menunggu|waiting\" on screen",
+     "ok": true,
+     "note": "the order waits for payment",
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "host",
+     "action": "read orderRef from \"vne_[0-9a-f]{24}\"",
+     "ok": true,
+     "note": "the order's reference as the checkout screen shows it. The console's search matches the reference, not the invitation's address (app/(admin)/admin/[entry]/(console)/orders/page.tsx). The value is fictional; redact it before the evidence is committed",
+     "read": {
+      "orderRef": "vne_<redacted>"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/checkout",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 6,
+     "actor": "admin",
+     "action": "open /preview-access",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/preview-access",
+      "title": "Preview access · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/preview-access",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "actor": "admin",
+     "action": "press button \"as an admin\"",
+     "ok": true,
+     "screen": {
+      "path": "/admin/studio-preview-console",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/preview-access",
+       "status": 303,
+       "kind": "document",
+       "bodyFields": [
+        "role"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/admin/studio-preview-console",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "actor": "admin",
+     "action": "open /admin/studio-preview-console/orders",
+     "ok": true,
+     "note": "the list's own search, by reference, so the confirmation lands on this order and no other",
+     "document": 200,
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/admin/studio-preview-console/orders",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "admin",
+     "action": "press button \"tandai lunas|mark as paid|confirm\"",
+     "ok": false,
+     "problem": "locator.click: Timeout 15000ms exceeded.",
+     "screen": {
+      "path": "/admin/studio-preview-console/orders",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    }
+   ],
+   "observed": {
+    "orderRef": "vne_<redacted>"
+   },
+   "stoppedBy": "step 9: locator.click: Timeout 15000ms exceeded.",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_d000fa2769ffc8c0…"
+   }
+  }
+ ],
+ "note": "Second attempt at FX-02 and FX-03 (step A.8), sixth session, 2026-12-05, on a freshly started preview in fixture mode. Fictional data only. The order reference read from the checkout screen is redacted. The diagnostics were read from the screen by two throwaway plans that are not kept; they hold counts and labels, no identifier.",
+ "diagnostics": {
+  "FX-02": {
+   "question": "does pressing the section control change the screen?",
+   "base": [
+    "http://127.0.0.1:3000",
+    "http://localhost:3000"
+   ],
+   "waitBeforePressMs": 8000,
+   "waitAfterPressMs": 3000,
+   "headingBefore": "Mulai edit undangan",
+   "headingAfter": "Mulai edit undangan",
+   "result": "the press is delivered (no error) and the screen does not change, on both loopback names; form posts in the same browser work (FX-03 step 3). Not established: whether the page's client script runs in the tracer's browser on the dev server; the tracer keeps no console output"
+  },
+  "FX-03": {
+   "question": "why does the console offer no confirm control for the new order?",
+   "consoleList": {
+    "orders": 6,
+    "pending": 2,
+    "paid": 4
+   },
+   "newOrder": {
+    "rail": "STRIPE",
+    "amount": "US$19.00",
+    "status": "PENDING",
+    "actions": "none"
+   },
+   "otherPending": {
+    "reference": "FIXTURE-PENDING-1",
+    "rail": "QRIS",
+    "amount": "Rp 149.000",
+    "status": "PENDING",
+    "actions": [
+     "Tandai lunas",
+     "Tutup tanpa bayar"
+    ]
+   },
+   "consoleRule": "the confirm control is rendered only for status PENDING on rail qris",
+   "railNotices": {
+    "qris": "inactive: QRIS_STATIC_PAYLOAD is not set",
+    "stripe": "inactive: STRIPE_SECRET_KEY is not set"
+   },
+   "result": "the tracer's browser is English-locale, so the checkout quoted US dollars and created the order on the Stripe rail (LK-21, AR-21). No administrator action exists for it and Stripe is not configured, so the order cannot reach paid"
+  }
+ }
+}

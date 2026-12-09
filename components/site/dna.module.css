@@ -1,0 +1,20 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: category DNA tokens */
+/* critique: an occasion's corners and pace are sets of tokens, never one-off values. Colours arrive inline from lib/catalog/dna.ts (dnaStyle); this sheet maps the shape and the tempo onto the radius and motion tokens every shared component already reads, so a button inside a business page is squared and quick, and the same button inside a wedding page is round and unhurried. */
+
+/* Shape: the corner language of the occasion. */
+.dna[data-shape='arch'] { --r-pill: 999px; --r-card: 8px; --r-inner: 6px; --r-field: 14px; }
+.dna[data-shape='bubble'] { --r-pill: 999px; --r-card: 40px; --r-inner: 26px; --r-field: 56px; }
+.dna[data-shape='pebble'] { --r-pill: 20px; --r-card: 34px; --r-inner: 22px; --r-field: 44px; }
+.dna[data-shape='square'] { --r-pill: 6px; --r-card: 10px; --r-inner: 6px; --r-field: 10px; }
+.dna[data-shape='ticket'] { --r-pill: 4px; --r-card: 6px; --r-inner: 4px; --r-field: 6px; }
+.dna[data-shape='card'] { --r-pill: 14px; --r-card: 22px; --r-inner: 14px; --r-field: 30px; }
+
+/* Tempo: a duration multiplier and an easing curve, read by the reveal and the controls. */
+.dna[data-tempo='slow'] { --tempo: 1.45; --ease-world: cubic-bezier(0.22, 1, 0.36, 1); }
+.dna[data-tempo='bouncy'] { --tempo: 0.85; --ease-world: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dna[data-tempo='calm'] { --tempo: 1.25; --ease-world: cubic-bezier(0.25, 0.8, 0.25, 1); }
+.dna[data-tempo='crisp'] { --tempo: 0.7; --ease-world: cubic-bezier(0.2, 0, 0, 1); }
+.dna[data-tempo='lively'] { --tempo: 0.9; --ease-world: cubic-bezier(0.3, 1.35, 0.5, 1); }
+.dna[data-tempo='snappy'] { --tempo: 0.75; --ease-world: cubic-bezier(0.16, 1, 0.3, 1); }
+
+.dna { color: var(--ink); }

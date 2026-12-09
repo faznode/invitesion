@@ -1,0 +1,190 @@
+{
+  "description": "Phase D, step M8: Mayar's answers as data, and what an adapter must conclude from each. EVERY ANSWER IN THIS FILE IS FICTIONAL: none was returned by Mayar, and nothing here was sent to Mayar. Each base answer is written from the shape of that answer on Mayar's public pages (Headless API V2, read 2026-12-08); the sandbox steps M3 to M7 replace them with observed answers, and a case whose observed answer differs is corrected here first. `answers` holds the three base answers once, as the `data` Mayar wraps in { statusCode, messages, data }. A case names an operation, the answer Mayar gives per method and path ({requestId} and {transactionId} stand for the ids below), and `expect`: what the adapter concludes. An answer is a base answer with the fields a case changes (`base`, `over`), or a bare status with its body and headers, or the words \"no answer\" (the connection ends without one). Operations: `create` opens the order's one payment request (`expect.outcome` is opened, with the request's id and the hosted page's address, or unknown: the order keeps waiting with no page and no id); `submit` is a repeated submit of an order that stores a request (offered or refused, with `why`); `pullCheck` asks Mayar about the stored request (`expect.state` is paid, unpaid, closed or unresolved); `notification` is a notification that names the transaction, which is only a hint: the adapter asks Mayar and concludes from the answer (paid with what Mayar says was collected, nothing, or ask again when Mayar cannot be asked). The adapter reports the amount Mayar names; refusing a difference from the order is the settlement writer's rule (contracts/vectors/payment-settlement.json, amount_mismatch). One reader today: tests/mayar-adapter.test.ts, which also builds every other answer of its cases from these three. The engine holds no Mayar adapter (no file under services/api names Mayar); whether it gets one is D-081, the owner's, and these vectors are what it would be held to.",
+  "fictional": true,
+  "ids": {
+    "requestId": "6f8c19ff-5b97-4792-aa89-d2a12797b356",
+    "transactionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "otherId": "0d4c2a6e-1f3b-4c5d-8e7f-9a0b1c2d3e4f",
+    "reference": "vne_0123456789abcdef01234567",
+    "link": "https://fictional-merchant.myr.id/pl/rqp9x2k7m3a"
+  },
+  "amount": 149000,
+  "answers": {
+    "created": {
+      "fictional": true,
+      "writtenFrom": "Mayar's public pages, Headless API V2, read 2026-12-08: the answer to creating a payment request (POST /payments/create).",
+      "data": {
+        "id": "6f8c19ff-5b97-4792-aa89-d2a12797b356",
+        "transactionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "link": "https://fictional-merchant.myr.id/pl/rqp9x2k7m3a"
+      }
+    },
+    "paymentRequest": {
+      "fictional": true,
+      "writtenFrom": "Mayar's public pages, Headless API V2, read 2026-12-08: the answer to reading one payment request (GET /payments/{id}). Unpaid, as a request is until someone pays it.",
+      "data": {
+        "id": "6f8c19ff-5b97-4792-aa89-d2a12797b356",
+        "type": "payment_request",
+        "amount": 149000,
+        "status": "unpaid",
+        "name": "Invitation activation /budi-sari",
+        "description": "Order vne_0123456789abcdef01234567",
+        "transactions": [],
+        "linkPayment": "https://fictional-merchant.myr.id/pl/rqp9x2k7m3a"
+      }
+    },
+    "transaction": {
+      "fictional": true,
+      "writtenFrom": "Mayar's public pages, Headless API V2, read 2026-12-08: the answer to reading one transaction (GET /transactions/{id}). Paid, by QRIS, for the order's amount.",
+      "data": {
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "amount": 149000,
+        "status": "paid",
+        "paymentMethod": "QRIS",
+        "extraData": { "reference": "vne_0123456789abcdef01234567" },
+        "paymentLink": { "id": "6f8c19ff-5b97-4792-aa89-d2a12797b356", "amount": 149000, "status": "active", "type": "payment_request" },
+        "customer": { "name": "Budi", "email": "budi@example.com", "mobile": "081200000001" }
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "paid",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": { "base": "transaction" } },
+      "expect": {
+        "outcome": "paid",
+        "amount": 149000,
+        "currency": "IDR",
+        "reference": "vne_0123456789abcdef01234567",
+        "providerPaymentId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "eventId": "mayar:a1b2c3d4-e5f6-7890-abcd-ef1234567890:paid",
+        "paymentMethod": "QRIS"
+      }
+    },
+    {
+      "name": "unpaid",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": { "base": "transaction", "over": { "status": "unpaid" } } },
+      "expect": { "outcome": "nothing" }
+    },
+    {
+      "name": "expired",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": { "base": "transaction", "over": { "status": "expired" } } },
+      "expect": { "outcome": "nothing" }
+    },
+    {
+      "name": "an unknown status",
+      "note": "A status the pages do not name pays nothing: only the statuses the adapter counts as paid settle an order.",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": { "base": "transaction", "over": { "status": "refunded" } } },
+      "expect": { "outcome": "nothing" }
+    },
+    {
+      "name": "another amount",
+      "note": "The event carries what Mayar says was collected, so the settlement writer can refuse the difference; the adapter does not judge it.",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": { "base": "transaction", "over": { "amount": 150500 } } },
+      "expect": {
+        "outcome": "paid",
+        "amount": 150500,
+        "currency": "IDR",
+        "reference": "vne_0123456789abcdef01234567",
+        "providerPaymentId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "eventId": "mayar:a1b2c3d4-e5f6-7890-abcd-ef1234567890:paid",
+        "paymentMethod": "QRIS"
+      }
+    },
+    {
+      "name": "another method",
+      "note": "As it behaves today (D-108, reading 10): a payment by another method than QRIS for the exact amount settles the order, because Mayar's hosted page follows the methods of the account's settings. The method's name here is a stand-in, not a value Mayar was seen to send.",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": { "base": "transaction", "over": { "paymentMethod": "VIRTUAL_ACCOUNT" } } },
+      "expect": {
+        "outcome": "paid",
+        "amount": 149000,
+        "currency": "IDR",
+        "reference": "vne_0123456789abcdef01234567",
+        "providerPaymentId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "eventId": "mayar:a1b2c3d4-e5f6-7890-abcd-ef1234567890:paid",
+        "paymentMethod": "VIRTUAL_ACCOUNT"
+      }
+    },
+    {
+      "name": "a notification while Mayar cannot be asked",
+      "note": "Neither settled nor dropped: the notification can be sent again.",
+      "operation": "notification",
+      "answers": { "GET /transactions/{transactionId}": "no answer" },
+      "expect": { "outcome": "ask again" }
+    },
+    {
+      "name": "closed",
+      "operation": "pullCheck",
+      "answers": { "GET /payments/{requestId}": { "base": "paymentRequest", "over": { "status": "closed" } } },
+      "expect": { "state": "closed" }
+    },
+    {
+      "name": "unpaid, on the pull check",
+      "operation": "pullCheck",
+      "answers": { "GET /payments/{requestId}": { "base": "paymentRequest" } },
+      "expect": { "state": "unpaid" }
+    },
+    {
+      "name": "paid, on the pull check",
+      "note": "The order is read from the request already in hand when the transaction carries no extra data.",
+      "operation": "pullCheck",
+      "answers": {
+        "GET /payments/{requestId}": { "base": "paymentRequest", "over": { "status": "paid", "transactions": [{ "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "status": "paid" }] } },
+        "GET /transactions/{transactionId}": { "base": "transaction", "over": { "extraData": null } }
+      },
+      "expect": { "state": "paid" }
+    },
+    {
+      "name": "paid with no transaction named",
+      "note": "Needs a person: nothing is written.",
+      "operation": "pullCheck",
+      "answers": { "GET /payments/{requestId}": { "base": "paymentRequest", "over": { "status": "paid" } } },
+      "expect": { "state": "unresolved" }
+    },
+    {
+      "name": "closed, on a submit",
+      "note": "A stored request that is closed is never offered for payment.",
+      "operation": "submit",
+      "answers": { "GET /payments/{requestId}": { "base": "paymentRequest", "over": { "status": "closed" } } },
+      "expect": { "outcome": "refused", "why": "closed" }
+    },
+    {
+      "name": "another amount, on a submit",
+      "note": "A stored request that holds another amount than the order is never offered for payment.",
+      "operation": "submit",
+      "answers": { "GET /payments/{requestId}": { "base": "paymentRequest", "over": { "amount": 1000 } } },
+      "expect": { "outcome": "refused", "why": "another amount" }
+    },
+    {
+      "name": "created",
+      "operation": "create",
+      "answers": { "POST /payments/create": { "base": "created" } },
+      "expect": { "outcome": "opened", "providerPaymentId": "6f8c19ff-5b97-4792-aa89-d2a12797b356", "redirectUrl": "https://fictional-merchant.myr.id/pl/rqp9x2k7m3a" }
+    },
+    {
+      "name": "a 409 on a create",
+      "note": "An unknown outcome: a request may exist at Mayar. The order keeps waiting, with no page and no id.",
+      "operation": "create",
+      "answers": { "POST /payments/create": { "status": 409, "body": { "statusCode": 409, "messages": "already exist" } } },
+      "expect": { "outcome": "unknown" }
+    },
+    {
+      "name": "a 429 on a create",
+      "operation": "create",
+      "answers": { "POST /payments/create": { "status": 429, "body": { "statusCode": 429, "messages": "Duplicate request detected. Please wait 1 minute before trying again." }, "headers": { "retry-after": "60" } } },
+      "expect": { "outcome": "unknown" }
+    },
+    {
+      "name": "no answer on a create",
+      "operation": "create",
+      "answers": { "POST /payments/create": "no answer" },
+      "expect": { "outcome": "unknown" }
+    }
+  ]
+}
