@@ -100,7 +100,7 @@ export function WeddingCouple() {
 
       <div className={d.gallery}>
         <div className={d.galleryHead}>
-          <h3>Galeri</h3>
+          <h3>Gallery</h3>
           {rail.size < 0.995 ? (
             <div className={d.galleryNav}>
               <button type="button" className={d.navBtn} onClick={() => go(-1)} disabled={rail.start} aria-label="Previous photo">

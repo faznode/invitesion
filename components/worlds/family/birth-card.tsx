@@ -27,7 +27,7 @@ export function FamilyBirthCard() {
 
   return (
     <div className={d.birth}>
-      <p className={d.birthKicker}>Telah lahir dengan selamat</p>
+      <p className={d.birthKicker}>Born safe and sound</p>
       <div className={d.nameRow} role="group" aria-label="Alana Putri Pratama, one word at a time">
         {WORDS.map((entry, index) => (
           <button key={entry.word} type="button" className={d.nameWord} aria-pressed={active === index} onClick={() => setActive(index)}>
