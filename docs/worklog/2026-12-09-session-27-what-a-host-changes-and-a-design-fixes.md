@@ -66,7 +66,7 @@ Everything stays in the repository, each thing in its place; no bundle and no ar
 
 ## Blockers and notes
 - **No masterplan step is closed by this turn.** ADR-O31 is the owner's instruction of the turn; B.17 stays open.
-- **No job ran on the turn's last tree.** The three jobs passed on tree `786a036`; the harness's `customization` gate, the note under an end time and the records came after it, held by the type check and the unit suite on the working files (1241 of 1241).
+- **Job `app` ran whole on tree `786a036` and in part on the tree after it.** The harness's `customization` gate, the note under an end time and the records came after `786a036`. On tree `d5424a3` (commit `faf5de5`) the production build and the refused start pass (55 s, to 11:30:52 UTC), beside the type check and the unit suite on the same files (1241 of 1241); the unit suite on a skewed clock did not run on that tree.
 - **The save accepts an event's end that is not after its start.** The editor tells the host; the refusal in both writers is left to do (`docs/build/progress.md` §2, item 6).
 - **The mock designs' texts were not translated**, on the owner's word that a mock is not worked on as a design. They remain ADR-O25's remainder; a host can now rewrite each of them.
 - **Phase C is on hold** until the owner's server exists (ADR-O28). **The Mayar sandbox steps stay parked** until the owner says the account is verified. Nothing of either was touched.
