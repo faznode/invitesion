@@ -347,8 +347,8 @@ test('G-018: every guest 404 reads in the visitor locale (title, body and docume
   );
   // The document follows: no invitation language for a page that answers 404, a pass that does not exist included.
   assert.match(source('lib/invitation/guest-document-language.ts'), /if \(!data \|\| \(route\.pass && !guestPassAvailable\(data\)\)\) return null;/);
-  // The body is the app's own 404, in the visitor's locale.
-  assert.match(source('app/not-found.tsx'), /\(await getLocale\(\)\) === 'en'/);
+  // The body is the app's own 404, in one copy (ADR-O25): it chooses no wording by the visitor's locale.
+  assert.doesNotMatch(source('app/not-found.tsx'), /getLocale|\bid: \{/);
 });
 
 test('G-018: the editor offers the language beside the layout and says what guests see until a translation is registered', () => {
@@ -379,7 +379,7 @@ test('G-018: the editor offers the language beside the layout and says what gues
 test('G-018: the content contract lists the language as rendered, so the editor no longer calls it unseen', () => {
   assert.ok((RENDER_CAPABILITIES.settings.rendered as readonly string[]).includes('language'));
   assert.ok(!(RENDER_CAPABILITIES.settings.storedOnly as readonly string[]).includes('language'));
-  assert.deepEqual(storedOnlyNotice('settings', 'id')?.fields, ['jenis huruf']);
+  assert.deepEqual(storedOnlyNotice('settings')?.fields, ['font']);
 });
 
 test('G-018: the countdown, gift copy, lightbox and cover islands receive the page language as plain props', () => {

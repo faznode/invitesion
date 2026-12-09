@@ -3467,7 +3467,7 @@
         "properties": {
           "maybe": {
             "type": "boolean",
-            "description": "`RSVP_MAYBE`: guests may answer \"mungkin\"."
+            "description": "`RSVP_MAYBE`: guests may answer \"maybe\"."
           },
           "perEvent": {
             "type": "boolean",

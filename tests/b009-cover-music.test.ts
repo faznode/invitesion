@@ -38,8 +38,8 @@ test('B-009: with playable music every layout opens behind a labelled cover gate
     const gate = html.slice(Math.max(0, html.lastIndexOf('<div', html.indexOf('id="sampul"'))), html.indexOf('<main'));
     assert.match(gate, /role="dialog"/);
     assert.match(gate, /aria-modal="true"/);
-    assert.match(gate, /aria-labelledby="sampul-judul"/);
-    assert.match(gate, /aria-describedby="sampul-tamu"/);
+    assert.match(gate, /aria-labelledby="cover-title"/);
+    assert.match(gate, /aria-describedby="cover-guest"/);
     assert.match(gate, /class="inv-cover-gate /, `${label}: the stylesheet's :target rule applies`);
     // Both links point at the gate itself: a tap makes it :target and the stylesheet hides it, with or without JavaScript.
     assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Open Invitation<\/a>/, `${label}: visible Indonesian label = accessible name`);
@@ -109,7 +109,7 @@ test('B-009: the gate names the occasion and the people, and greets a guest only
   assert.ok(hasGate(html));
   assert.match(html, />The Wedding of</, "the host's own cover headline is the kicker");
   assert.doesNotMatch(html, /Dear/, 'no guest, no greeting');
-  assert.doesNotMatch(html, /aria-describedby="sampul-tamu"/);
+  assert.doesNotMatch(html, /aria-describedby="cover-guest"/);
   const corporate = renderGuestPage({
     invitation: fixtureInvitation({ eventType: 'corporate' }),
     config: withMusic({ enabled: true, assetUrl: SONG }, { corporateProfile: { eventName: 'Peluncuran Produk Contoh' } }),
@@ -118,7 +118,7 @@ test('B-009: the gate names the occasion and the people, and greets a guest only
   assert.match(corporate, />Event Invitation</);
   assert.match(corporate, /Peluncuran Produk Contoh/);
   const untitled = renderGuestPage({ config: withMusic({ enabled: true, assetUrl: SONG }, { settings: { title: 'Syukuran Contoh' } }), guest: fixtureGuest() });
-  assert.match(untitled, /id="sampul-judul"[^>]*><span class="block">Syukuran Contoh<\/span>/, 'without names the title heads the gate');
+  assert.match(untitled, /id="cover-title"[^>]*><span class="block">Syukuran Contoh<\/span>/, 'without names the title heads the gate');
 });
 
 test('B-009: the stylesheet opens the gate without JavaScript and holds the page still behind it, outside every layer', () => {

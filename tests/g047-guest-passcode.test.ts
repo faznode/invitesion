@@ -87,11 +87,11 @@ test('G-047: the gate applies only with a stored hash and the flag on; FLAG_GUES
 test('G-047: attempts are limited per address and per invitation; the action reports refusals in the page query', () => {
   assert.deepEqual(passcodeLimits({}), { address: { max: 5, windowSeconds: 600 }, invitation: { max: 50, windowSeconds: 600 } });
   assert.deepEqual(passcodeLimits({ RATE_LIMIT_PASSCODE_IP: '3/60', RATE_LIMIT_PASSCODE_LINK: '8/120' }), { address: { max: 3, windowSeconds: 60 }, invitation: { max: 8, windowSeconds: 120 } });
-  assert.deepEqual(passcodeNoticeOf({ kode: 'salah' }), { kind: 'wrong' });
-  assert.deepEqual(passcodeNoticeOf({ kode: 'tunggu', menit: '3' }), { kind: 'wait', minutes: 3 });
-  assert.deepEqual(passcodeNoticeOf({ kode: 'tunggu', menit: 'x' }), { kind: 'wait', minutes: 10 });
+  assert.deepEqual(passcodeNoticeOf({ unlock: 'wrong' }), { kind: 'wrong' });
+  assert.deepEqual(passcodeNoticeOf({ unlock: 'wait', minutes: '3' }), { kind: 'wait', minutes: 3 });
+  assert.deepEqual(passcodeNoticeOf({ unlock: 'wait', minutes: 'x' }), { kind: 'wait', minutes: 10 });
   assert.equal(passcodeNoticeOf({}), null);
-  assert.equal(passcodeNoticeOf({ kode: '<script>' }), null);
+  assert.equal(passcodeNoticeOf({ unlock: '<script>' }), null);
 });
 
 test('G-047: a protected invitation\'s link preview is its cover: label and names, no date, no opening text', () => {
@@ -155,7 +155,7 @@ test('G-047: RSVP and wishes refuse before either writer; the unlock counts the 
   }
   const unlock = actions.slice(actions.indexOf('export async function unlockInvitation('), actions.indexOf('async function openInvitationFor('));
   assert.ok(unlock.indexOf('await hit(') < unlock.indexOf('verifyPasscode('), 'the limit is counted first');
-  assert.ok(unlock.indexOf("redirect(`${back}?kode=tunggu") < unlock.indexOf('verifyPasscode('), 'a refused window never checks the code');
+  assert.ok(unlock.indexOf("redirect(`${back}?unlock=wait") < unlock.indexOf('verifyPasscode('), 'a refused window never checks the code');
   assert.match(unlock, /httpOnly: true,\n\s*sameSite: 'lax',\n\s*secure: .*,\n\s*path: invitationPath\(slug\),\n\s*maxAge: PASSCODE_UNLOCK_TTL_SECONDS,/);
   assert.doesNotMatch(unlock, /formData\.get\('(?:back|path|next|url)'\)/, 'the return path is rebuilt, never taken from the form');
 });

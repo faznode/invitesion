@@ -6,14 +6,14 @@ import type { CountdownLabels } from '@/lib/invitation/guest-copy';
 
 const UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
 
-/** The countdown's words before G-018, kept as the default so the legacy layout stays byte-identical (D-041). */
-const INDONESIAN_LABELS: CountdownLabels = {
-  days: 'Hari',
-  hours: 'Jam',
+/** The countdown's words when a caller passes none (the legacy layout, D-041): the English of `guest-copy.ts` (ADR-O25). */
+const DEFAULT_LABELS: CountdownLabels = {
+  days: 'Days',
+  hours: 'Hours',
   minutes: 'Minutes',
   seconds: 'Seconds',
-  toEvent: '{days} hari lagi menuju {title}',
-  toEventOne: '{days} hari lagi menuju {title}',
+  toEvent: '{days} days until {title}',
+  toEventOne: '{days} day until {title}',
 };
 
 /**
@@ -28,7 +28,7 @@ export function Countdown({
   eventTitle,
   boxClassName,
   labelClassName,
-  labels = INDONESIAN_LABELS,
+  labels = DEFAULT_LABELS,
 }: {
   target: number;
   initialNow: number;

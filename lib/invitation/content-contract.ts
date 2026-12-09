@@ -12,7 +12,6 @@ import type { DetailConfig } from './detail-config';
 /** 2 (D-036): every event carries a durable `id`. Migration on read: `content-read.ts`; stored backfill: migration 0013. */
 export const CONTENT_SCHEMA_VERSION = 2;
 
-type Label = { id: string; en: string };
 
 export type SectionCapability = {
   /** Fields the guest page renders (dot paths inside the section; array items use the item field name). */
@@ -22,7 +21,7 @@ export type SectionCapability = {
   /** Fields that are never guest-facing by design (host tools, operations, internal ids). */
   hostOnly?: readonly string[];
   /** Behaviour the editor offers but the product does not perform yet. */
-  caveat?: Label;
+  caveat?: string;
 };
 
 export const RENDER_CAPABILITIES = {
@@ -114,52 +113,52 @@ export const RENDER_CAPABILITIES = {
 export type ContentSection = keyof typeof RENDER_CAPABILITIES;
 
 /** Readable names for stored-only fields, used in the editor notice. Unlisted fields fall back to their key. */
-const FIELD_LABELS: Record<string, Label> = {
-  fontFamily: { id: 'jenis huruf', en: 'font' },
-  parents: { id: 'nama orang tua', en: 'parents' },
-  photoUrl: { id: 'foto', en: 'photo' },
-  instagram: { id: 'Instagram', en: 'Instagram' },
-  order: { id: 'urutan anak', en: 'child order' },
-  birthDate: { id: 'tanggal lahir', en: 'birth date' },
-  age: { id: 'usia', en: 'age' },
-  message: { id: 'pesan', en: 'message' },
-  fatherName: { id: 'nama ayah', en: "father's name" },
-  motherName: { id: 'nama ibu', en: "mother's name" },
-  birthTime: { id: 'jam lahir', en: 'birth time' },
-  birthPlace: { id: 'tempat lahir', en: 'birthplace' },
-  ceremonyNote: { id: 'catatan acara', en: 'ceremony note' },
-  gender: { id: 'jenis kelamin', en: 'gender' },
-  birthWeight: { id: 'berat lahir', en: 'birth weight' },
-  birthLength: { id: 'panjang lahir', en: 'birth length' },
-  childOrder: { id: 'anak ke-', en: 'child order' },
-  nameMeaning: { id: 'arti nama', en: 'name meaning' },
-  prayer: { id: 'doa', en: 'prayer' },
-  school: { id: 'sekolah', en: 'school' },
-  circumcisionDate: { id: 'tanggal khitan', en: 'circumcision date' },
-  recoveryNote: { id: 'catatan pemulihan', en: 'recovery note' },
-  thanksgivingCategory: { id: 'jenis syukuran', en: 'thanksgiving type' },
-  thanksgivingTitle: { id: 'judul syukuran', en: 'thanksgiving title' },
-  achievement: { id: 'pencapaian', en: 'achievement' },
-  eventCategory: { id: 'kategori acara', en: 'event category' },
-  contactName: { id: 'nama PIC', en: 'contact name' },
-  contactPhone: { id: 'telepon PIC', en: 'contact phone' },
-  contactEmail: { id: 'email PIC', en: 'contact email' },
-  logoUrl: { id: 'logo', en: 'logo' },
-  description: { id: 'deskripsi', en: 'description' },
-  dressCode: { id: 'dress code', en: 'dress code' },
-  agenda: { id: 'agenda', en: 'agenda' },
-  speakers: { id: 'pembicara', en: 'speakers' },
-  kind: { id: 'jenis rekening', en: 'account type' },
-  deadline: { id: 'batas waktu RSVP', en: 'RSVP deadline' },
-  maxGuestsPerRsvp: { id: 'maksimal tamu per RSVP', en: 'max guests per RSVP' },
-  layout: { id: 'tata letak galeri', en: 'gallery layout' },
-  platform: { id: 'platform', en: 'platform' },
-  scheduledAt: { id: 'jadwal siaran', en: 'stream time' },
+const FIELD_LABELS: Record<string, string> = {
+  fontFamily: 'font',
+  parents: 'parents',
+  photoUrl: 'photo',
+  instagram: 'Instagram',
+  order: 'child order',
+  birthDate: 'birth date',
+  age: 'age',
+  message: 'message',
+  fatherName: "father's name",
+  motherName: "mother's name",
+  birthTime: 'birth time',
+  birthPlace: 'birthplace',
+  ceremonyNote: 'ceremony note',
+  gender: 'gender',
+  birthWeight: 'birth weight',
+  birthLength: 'birth length',
+  childOrder: 'child order',
+  nameMeaning: 'name meaning',
+  prayer: 'prayer',
+  school: 'school',
+  circumcisionDate: 'circumcision date',
+  recoveryNote: 'recovery note',
+  thanksgivingCategory: 'thanksgiving type',
+  thanksgivingTitle: 'thanksgiving title',
+  achievement: 'achievement',
+  eventCategory: 'event category',
+  contactName: 'contact name',
+  contactPhone: 'contact phone',
+  contactEmail: 'contact email',
+  logoUrl: 'logo',
+  description: 'description',
+  dressCode: 'dress code',
+  agenda: 'agenda',
+  speakers: 'speakers',
+  kind: 'account type',
+  deadline: 'RSVP deadline',
+  maxGuestsPerRsvp: 'max guests per RSVP',
+  layout: 'gallery layout',
+  platform: 'platform',
+  scheduledAt: 'stream time',
   // Section-qualified keys win over the leaf name (`storedOnlyNotice`): this deadline is not the RSVP deadline.
-  'registrationForm.deadline': { id: 'batas registrasi', en: 'registration deadline' },
-  capacity: { id: 'kapasitas', en: 'capacity' },
-  allowPlusOne: { id: 'pendamping', en: 'plus-one' },
-  confirmationMessage: { id: 'pesan konfirmasi', en: 'confirmation message' },
+  'registrationForm.deadline': 'registration deadline',
+  capacity: 'capacity',
+  allowPlusOne: 'plus-one',
+  confirmationMessage: 'confirmation message',
 };
 
 /** Section of the config that an editor tab edits, per event type (the profile tab differs by event type). */
@@ -177,14 +176,14 @@ export function sectionForEditorTab(tab: string, eventType: string): ContentSect
 export type StoredOnlyNotice = { wholeSection: boolean; fields: string[]; caveat?: string };
 
 /** What the editor must tell the host about a section: fields saved but not shown to guests, and behaviour caveats. */
-export function storedOnlyNotice(section: ContentSection, locale: 'id' | 'en'): StoredOnlyNotice | null {
+export function storedOnlyNotice(section: ContentSection): StoredOnlyNotice | null {
   const capability: SectionCapability = RENDER_CAPABILITIES[section];
   const labels = [...new Set(capability.storedOnly.map((path) => {
     const leaf = path.split('.').pop() ?? path;
-    return (FIELD_LABELS[`${section}.${leaf}`] ?? FIELD_LABELS[leaf])?.[locale] ?? leaf;
+    return FIELD_LABELS[`${section}.${leaf}`] ?? FIELD_LABELS[leaf] ?? leaf;
   }))];
   const wholeSection = capability.rendered.length === 0 && capability.storedOnly.length > 0;
   if (!labels.length && !capability.caveat) return null;
-  return { wholeSection, fields: wholeSection ? [] : labels, caveat: capability.caveat?.[locale] };
+  return { wholeSection, fields: wholeSection ? [] : labels, caveat: capability.caveat };
 }
 

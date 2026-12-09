@@ -111,7 +111,7 @@ test('B-008: headline names are shared by renderer, calendar and preview image',
   const config = { couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } } } as Parameters<typeof invitationHeadline>[1];
   assert.deepEqual(invitationHeadline('wedding', config), ['Sari', 'Budi']);
   assert.equal(invitationDisplayName('wedding', { ...config, couple: { ...config.couple, displayOrder: 'groom-first' } } as typeof config), 'Budi & Sari');
-  assert.equal(invitationDisplayName('wedding', {}), 'Undangan');
+  assert.equal(invitationDisplayName('wedding', {}), 'Invitation');
 });
 
 const calendarConfig = (startAt: string, endAt?: string): DetailConfig => ({

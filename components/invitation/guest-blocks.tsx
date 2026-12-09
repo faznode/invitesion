@@ -633,7 +633,7 @@ export function CorporateLogo({ view, align, className = '' }: { view: GuestView
 
 /**
  * S22-K2 (s23r): the cover's classification labels (a corporate event's category, then the cover headline such as
- * "Invitation Resmi") on one line that wraps label by label. Told apart by colour and a gap, not a separator glyph, so a
+ * "Official Invitation") on one line that wraps label by label. Told apart by colour and a gap, not a separator glyph, so a
  * wrap never leaves a dot alone at the start or end of a line, centred or start-aligned.
  */
 export function CoverEyebrow({

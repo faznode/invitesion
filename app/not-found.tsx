@@ -6,32 +6,20 @@ import p from '@/components/site/page.module.css';
 import { SiteShell } from '@/components/site/site-shell';
 import s from '@/components/site/site.module.css';
 import { occasionIndex } from '@/lib/catalog/dna';
-import { getLocale } from '@/lib/locale-server';
 import n from './not-found.module.css';
 
-const COPY = {
-  en: {
-    title: 'This page went astray.',
-    lead: 'The link may have a typo, or the page has moved.',
-    home: 'Back to the homepage',
-    templates: 'Browse templates',
-    stamp: 'Return to sender',
-    elsewhere: 'Or start from an occasion',
-    designs: 'designs',
-  },
-  id: {
-    title: 'Halaman ini tersesat.',
-    lead: 'Mungkin ada salah ketik di tautannya, atau halamannya sudah pindah.',
-    home: 'Kembali ke beranda',
-    templates: 'Lihat template',
-    stamp: 'Kembali ke pengirim',
-    elsewhere: 'Atau mulai dari acaranya',
-    designs: 'desain',
-  },
+/** One copy, in English (ADR-O25): the page chooses no wording by the visitor's locale. */
+const copy = {
+  title: 'This page went astray.',
+  lead: 'The link may have a typo, or the page has moved.',
+  home: 'Back to the homepage',
+  templates: 'Browse templates',
+  stamp: 'Return to sender',
+  elsewhere: 'Or start from an occasion',
+  designs: 'designs',
 } as const;
 
 export default async function NotFound() {
-  const copy = COPY[(await getLocale()) === 'en' ? 'en' : 'id'];
   const occasions = occasionIndex();
   return (
     <SiteShell>

@@ -12,7 +12,7 @@ import { guestPath } from './public-path';
  * this guest with photos on and the invitation still taking writes; the guest's upload limit; their photo cap; a declared
  * body no larger than one photo; then the file (JPG, PNG or WebP by its bytes, at most 5 MB) under the invitation's
  * protected prefix (D-040) and its row, pending until the host reviews it. Every answer is a 303 back to the personal
- * link with the outcome (`?foto=…#memories`), built from the path, never from the form.
+ * link with the outcome (`?photo=…#memories`), built from the path, never from the form.
  */
 export type GuestPhotoUploadDeps = {
   locked: (slug: string) => Promise<boolean>;

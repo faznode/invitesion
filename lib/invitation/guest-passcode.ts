@@ -102,13 +102,13 @@ export function passcodeLimits(env: Env = process.env): { address: Limit; invita
 
 export type PasscodeNotice = { kind: 'wrong' } | { kind: 'wait'; minutes: number } | null;
 
-/** What the unlock action reported through the page's query (`?kode=salah`, `?kode=tunggu&menit=N`); anything else: none. */
-export function passcodeNoticeOf(query: { kode?: string | string[]; menit?: string | string[] }): PasscodeNotice {
+/** What the unlock action reported through the page's query (`?unlock=wrong`, `?unlock=wait&minutes=N`); anything else: none. */
+export function passcodeNoticeOf(query: { unlock?: string | string[]; minutes?: string | string[] }): PasscodeNotice {
   const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value);
-  const kode = first(query.kode);
-  if (kode === 'salah') return { kind: 'wrong' };
-  const minutes = Number(first(query.menit));
-  if (kode === 'tunggu') return { kind: 'wait', minutes: Number.isInteger(minutes) && minutes > 0 && minutes <= 1440 ? minutes : 10 };
+  const outcome = first(query.unlock);
+  if (outcome === 'wrong') return { kind: 'wrong' };
+  const minutes = Number(first(query.minutes));
+  if (outcome === 'wait') return { kind: 'wait', minutes: Number.isInteger(minutes) && minutes > 0 && minutes <= 1440 ? minutes : 10 };
   return null;
 }
 

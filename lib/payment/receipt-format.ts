@@ -3,7 +3,7 @@
  * order. `lib/payment/receipts.ts` holds the queries.
  */
 
-/** The printed form of a receipt number: `KW-000123` (kuitansi). The stored number is the integer. */
+/** The printed form of a receipt number: `KW-000123`. The stored number is the integer. */
 export function formatReceiptNumber(number: number): string {
   return `KW-${String(number).padStart(6, '0')}`;
 }
@@ -28,16 +28,15 @@ export function receiptState(row: { number: number | null; job: { done: boolean;
 }
 
 /** The rail as a customer knows it. */
-export function railLabel(rail: string, en: boolean): string {
+export function railLabel(rail: string): string {
   if (rail === 'qris') return 'QRIS';
-  if (rail === 'stripe') return en ? 'Card (Stripe)' : 'Kartu (Stripe)';
+  if (rail === 'stripe') return 'Card (Stripe)';
   return rail;
 }
 
 /** What was bought, from the order's tier alone (no invitation title: it can carry personal names). */
-export function receiptItem(tier: string | null, en: boolean): string {
-  const base = en ? 'Digital invitation activation' : 'Aktivasi undangan digital';
+export function receiptItem(tier: string | null): string {
+  const base = 'Digital invitation activation';
   if (!tier) return base;
-  const name = tier.charAt(0).toUpperCase() + tier.slice(1);
-  return en ? `${base}, ${name} package` : `${base}, paket ${name}`;
+  return `${base}, ${tier.charAt(0).toUpperCase() + tier.slice(1)} package`;
 }

@@ -115,9 +115,9 @@ test('I-21: reviews, ownership and notices', () => {
   assert.equal(memoryPhotoPath('laras-dimas', null, 12), '/i/laras-dimas/memories/12');
   assert.equal(memoryPhotoPath('laras-dimas', 'budi', 12), '/i/laras-dimas/budi/memories/12');
   assert.equal(memoryUploadPath('laras-dimas', 'budi'), '/i/laras-dimas/budi/memories', 'R-X8: the upload posts to the personal link');
-  assert.equal(photoNoticeQuery('sent'), 'foto=terkirim');
-  assert.equal(photoNoticeOf({ foto: 'penuh' }), 'full');
-  assert.equal(photoNoticeOf({ foto: '<script>' }), null);
+  assert.equal(photoNoticeQuery('sent'), 'photo=sent');
+  assert.equal(photoNoticeOf({ photo: 'full' }), 'full');
+  assert.equal(photoNoticeOf({ photo: '<script>' }), null);
 });
 
 function deps(overrides: Partial<GuestPhotoDeps> = {}): GuestPhotoDeps & { reads: string[] } {
@@ -281,14 +281,14 @@ function uploadDeps(overrides: Partial<GuestPhotoUploadDeps> = {}): GuestPhotoUp
   };
 }
 const BUDI = { slug: 'laras-dimas', guestSlug: 'budi' };
-const backTo = (notice: string) => `/i/laras-dimas/budi?foto=${notice}#memories`;
+const backTo = (notice: string) => `/i/laras-dimas/budi?photo=${notice}#memories`;
 
 test('I-21 (R-X8): the upload route checks origin, gate, link, opening, limit and cap before the body, then stores and returns', async () => {
   const d = uploadDeps();
   const { request, reads } = uploadRequest();
   const sent = await receiveGuestPhoto(request, BUDI, d);
   assert.equal(sent.status, 303);
-  assert.equal(sent.headers.get('location'), backTo('terkirim'));
+  assert.equal(sent.headers.get('location'), backTo('sent'));
   assert.equal(sent.headers.get('cache-control'), 'private, no-store');
   const stored = `/media/protected/41/${'a'.repeat(24)}.jpg`;
   assert.deepEqual(d.calls, ['locked:laras-dimas', 'open:laras-dimas/budi', 'allow:41:3', 'count:41:3', 'save:41:foto.jpg', `insert:41:3:${stored}`, 'revalidate:/i/laras-dimas/budi']);
@@ -297,7 +297,7 @@ test('I-21 (R-X8): the upload route checks origin, gate, link, opening, limit an
   const forged = uploadDeps();
   const fields = { photo: photoFile(), slug: 'other', guestSlug: 'sari', guestId: '4', invitationId: '99', back: 'https://evil.test' };
   const forgedAnswer = await receiveGuestPhoto(uploadRequest(SAME_ORIGIN, fields).request, BUDI, forged);
-  assert.equal(forgedAnswer.headers.get('location'), backTo('terkirim'), 'the return path is the link');
+  assert.equal(forgedAnswer.headers.get('location'), backTo('sent'), 'the return path is the link');
   assert.ok(forged.calls.includes(`insert:41:3:${stored}`), 'identity comes from the link, never the form');
 });
 
@@ -316,23 +316,23 @@ test('I-21 (R-X8): every refusal writes nothing, and those decided by the link n
   await refuse('neither header', uploadDeps(), { status: 403 }, uploadRequest({ host: 'app.test' }));
   assert.deepEqual(await refuse('G-047 locked', uploadDeps({ locked: async () => true }), { status: 303, location: '/i/laras-dimas/budi' }), []);
   const unknown = uploadDeps();
-  await receiveGuestPhoto(uploadRequest().request, { slug: 'laras-dimas', guestSlug: 'nobody' }, unknown).then((answer) => assert.equal(answer.headers.get('location'), '/i/laras-dimas/nobody?foto=tutup#memories'));
+  await receiveGuestPhoto(uploadRequest().request, { slug: 'laras-dimas', guestSlug: 'nobody' }, unknown).then((answer) => assert.equal(answer.headers.get('location'), '/i/laras-dimas/nobody?photo=closed#memories'));
   assert.ok(!unknown.calls.some((call) => call.startsWith('allow:')), 'an unknown link spends no limit');
   const openWith = (config: unknown, invitation: object = published) => async () => ({ invitation: { ...invitation, id: 41 } as never, guest: { id: 3 }, config: config as never });
-  await refuse('before the event', uploadDeps({ now: after - 2 }), { status: 303, location: backTo('tutup') });
-  await refuse('flag off (the default)', uploadDeps({ env: {} }), { status: 303, location: backTo('tutup') });
-  await refuse('photos switched off', uploadDeps({ openLink: openWith(config({ enabled: true, photos: false })) }), { status: 303, location: backTo('tutup') });
-  await refuse('the legacy layout (D-041)', uploadDeps({ openLink: openWith(withFamily(OPEN, undefined)) }), { status: 303, location: backTo('tutup') });
-  await refuse('an expired invitation', uploadDeps({ openLink: openWith(OPEN, { status: 'EXPIRED' }) }), { status: 303, location: backTo('tutup') });
-  await refuse('past its expiry', uploadDeps({ openLink: openWith(OPEN, { status: 'PUBLISHED', expiresAt: new Date(after - 1) }) }), { status: 303, location: backTo('tutup') });
-  const limited = await refuse('the upload limit', uploadDeps({ allow: async () => false }), { status: 303, location: backTo('tunggu') });
+  await refuse('before the event', uploadDeps({ now: after - 2 }), { status: 303, location: backTo('closed') });
+  await refuse('flag off (the default)', uploadDeps({ env: {} }), { status: 303, location: backTo('closed') });
+  await refuse('photos switched off', uploadDeps({ openLink: openWith(config({ enabled: true, photos: false })) }), { status: 303, location: backTo('closed') });
+  await refuse('the legacy layout (D-041)', uploadDeps({ openLink: openWith(withFamily(OPEN, undefined)) }), { status: 303, location: backTo('closed') });
+  await refuse('an expired invitation', uploadDeps({ openLink: openWith(OPEN, { status: 'EXPIRED' }) }), { status: 303, location: backTo('closed') });
+  await refuse('past its expiry', uploadDeps({ openLink: openWith(OPEN, { status: 'PUBLISHED', expiresAt: new Date(after - 1) }) }), { status: 303, location: backTo('closed') });
+  const limited = await refuse('the upload limit', uploadDeps({ allow: async () => false }), { status: 303, location: backTo('wait') });
   assert.ok(!limited.some((call) => call.startsWith('count:')));
-  await refuse('the photo cap', uploadDeps({ countBy: async () => 5 }), { status: 303, location: backTo('penuh') });
+  await refuse('the photo cap', uploadDeps({ countBy: async () => 5 }), { status: 303, location: backTo('full') });
   const tooBig = String(GUEST_PHOTO_MAX_BYTES + UPLOAD_FRAMING_BYTES + 1);
-  await refuse('a declared body larger than one photo', uploadDeps(), { status: 303, location: backTo('ditolak') }, uploadRequest({ ...SAME_ORIGIN, 'content-length': tooBig }));
-  await refuse('not multipart', uploadDeps(), { status: 303, location: backTo('ditolak') }, uploadRequest(SAME_ORIGIN, null), true);
-  await refuse('no file', uploadDeps(), { status: 303, location: backTo('ditolak') }, uploadRequest(SAME_ORIGIN, { photo: 'not a file' }), true);
-  await refuse('a file the store refuses (type, bytes or size)', uploadDeps({ save: async () => null }), { status: 303, location: backTo('ditolak') }, uploadRequest(), true);
+  await refuse('a declared body larger than one photo', uploadDeps(), { status: 303, location: backTo('invalid') }, uploadRequest({ ...SAME_ORIGIN, 'content-length': tooBig }));
+  await refuse('not multipart', uploadDeps(), { status: 303, location: backTo('invalid') }, uploadRequest(SAME_ORIGIN, null), true);
+  await refuse('no file', uploadDeps(), { status: 303, location: backTo('invalid') }, uploadRequest(SAME_ORIGIN, { photo: 'not a file' }), true);
+  await refuse('a file the store refuses (type, bytes or size)', uploadDeps({ save: async () => null }), { status: 303, location: backTo('invalid') }, uploadRequest(), true);
 });
 
 test('I-21: the upload route wires the real loaders; no server action takes a file; the removal and host actions gate first', () => {

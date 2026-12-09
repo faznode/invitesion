@@ -87,6 +87,35 @@ The product answered correctly in all four checks. The lesson is the handoff's, 
 
 No file under `services/api` differs between tree `21a4c7e` and tree `f5d2df4`, so the first half holds for the tree the second half ran on.
 
+## Second turn (22:40 UTC, the same machine)
+**Start state.** `git rev-parse --abbrev-ref HEAD`: `master`, the platform's branch, by design. `develop` at `96eee39`, tree `5bd0647`; `git status --short` empty; the working files equal `develop`. PostgreSQL ran on port 5433; the Rust toolchain and the engine's build were kept. Nothing was restored.
+
+**Goal.** The owner's word: finish what is not done or not proven and the rest of B.17; the page for religious organisations stays public (ADR-O36, unchanged).
+
+**Progress log.**
+- [x] Read the 132 flagged lines of the 35 product files (`node scripts/check-english-only.mjs --lines <file>`), then every test and script that names what they hold.
+- [x] **Commit `0bba311` (tree `01bb561`, 42 files).** One English copy in the 404 page, the root error boundary, the two receipt pages, the countdown's default words and the calendar file; English names for the unlock and photo notices of a guest page and for the cover's ids; the slug of a guest whose name leaves nothing usable, in both writers with two shared vectors; comments in four files; the engine's doc comment with the generated API description and types. Written as one list of 66 exact replacements, each with its expected count, and 17 direct edits.
+- [x] **Commit `80d11b4` (tree `f3c9339`, 10 files).** The editor's field names and the design families in one copy; `storedOnlyNotice` takes no language.
+- [x] The records: D-116, AR-62 (closed), `progress.md`, the handoff with two new rules in its §3, the verification register, and two system documents that named the old query names.
+
+**What the reading found that the check had not** (AR-62). The countdown's default words were half translated and the legacy layout showed them. The manage page's module panel asked for the Indonesian field names by a literal and listed four registration fields in Indonesian on an English screen. The check passed both: a line with one weak word, and 23 Indonesian field names it does not know.
+
+**One mistake, caught by the suite.** The list of replacements renamed the photo notice's values and missed one of the six in a test: four expectations of `tests/i21-post-event.test.ts` waited for the old value. The unit suite failed at that test; a search for the old names in the tests would have found it first (the handoff's §3 has the rule now).
+
+**Checks run.**
+| Check | Tree | Result |
+|---|---|---|
+| `pnpm typecheck`; the whole unit suite | `01bb561` | `tsc` exit 0 (22:44:47 UTC); the suite 1256 of 1256 after two corrections (22:46:49 to 22:48:02 UTC) |
+| Job `rust`, first half | the working files at 22:45:00 UTC (engine, vectors and generated types as in `01bb561`) | PASS, 6 of 6 steps, 147 s; the engine's suite 155 of 155 |
+| Job `rust`, second half | `01bb561` | PASS, 18 of 18 steps, 111 s, 22:48:33 to 22:50:24 UTC |
+| Job `database` | `01bb561` | PASS, 15 of 15 steps, 19 s |
+| Job `app` | `01bb561` | started 22:50:46 UTC; the result is in `docs/build/progress.md` §5 |
+| `pnpm typecheck`; eight test files | `f3c9339` | `tsc` exit 0 (22:50:17 UTC); 79 of 79. What ran after: `progress.md` §5 |
+
+**The English-only remainder:** 4,889 lines in 217 files, 0 names (5,014 in 247 at the turn's start); 41 lines in 8 files of product code (132 in 35).
+
+**Not done.** The occasion registry (the leak sweep needs its own list first, D-116); the voice of the hand-written marketing copy; the words the check does not know (`progress.md` §2 lists 23 candidates).
+
 ## Notes
 - The message of commit `44f623c` says the check learned 44 words. The count is 35.
 - The preview's server was stopped for job `app` and started again after it; drafts made in the preview before that are gone.

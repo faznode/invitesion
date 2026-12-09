@@ -120,7 +120,7 @@ export const acceptedKeys = (row: RosterRow) => (row.digits ? [nameKey(row.name)
 export function slugBase(name: string): string {
   const slug = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const cut = slug.slice(0, ROSTER_LIMITS.maxBaseSlug).replace(/-+$/, '');
-  return cut || 'tamu';
+  return cut || 'guest';
 }
 
 /** The base if it is free, otherwise `<base>-<n>` for the smallest free n ≥ 2. Records the slug it returns as taken. */

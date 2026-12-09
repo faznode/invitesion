@@ -94,7 +94,7 @@ test('B.15: the registration panel offers no input that is saved and never appli
   for (const fragment of ['x.capacity', 'x.deadline', 'x.confirmationMessage', 'Batas registrasi', 'Izinkan pendamping', 'Pesan konfirmasi']) {
     assert.ok(!panel.includes(fragment), `the stored-only input (${fragment}) is gone`);
   }
-  assert.match(panel, /storedOnlyNotice\('registrationForm','id'\)/, 'and the panel still says which fields do not apply yet');
+  assert.match(panel, /storedOnlyNotice\('registrationForm'\)/, 'and the panel still says which fields do not apply yet');
 });
 
 test('AR-46: the page that reports check-in as off holds the switch for the owner', () => {

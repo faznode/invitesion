@@ -19,7 +19,7 @@ use super::rules::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RsvpFlags {
-    /// `RSVP_MAYBE`: guests may answer "mungkin".
+    /// `RSVP_MAYBE`: guests may answer "maybe".
     pub maybe: bool,
     /// `RSVP_PER_EVENT`: an answer per event once the host switches it on for two or more events.
     pub per_event: bool,

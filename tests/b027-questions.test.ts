@@ -200,7 +200,7 @@ test('B-027 2b: the export adds one neutralised column per stored question and k
 });
 
 test('B-027 2b: the editor names the registration fields the page still does not show; the migration is additive', () => {
-  assert.deepEqual(storedOnlyNotice('registrationForm', 'id'), { wholeSection: false, fields: ['batas registrasi', 'kapasitas', 'pendamping', 'pesan konfirmasi'], caveat: undefined });
-  assert.equal(storedOnlyNotice('rsvp', 'id')?.fields.includes('batas waktu RSVP'), false, 'the RSVP deadline is rendered, not stored-only');
+  assert.deepEqual(storedOnlyNotice('registrationForm'), { wholeSection: false, fields: ['registration deadline', 'capacity', 'plus-one', 'confirmation message'], caveat: undefined });
+  assert.equal(storedOnlyNotice('rsvp')?.fields.includes('RSVP deadline'), false, 'the RSVP deadline is rendered, not stored-only');
   assert.equal(source('lib/db/migrations/0012_guest_rsvp_answers.sql').trim(), 'ALTER TABLE "guests" ADD COLUMN "rsvp_answers" jsonb;');
 });

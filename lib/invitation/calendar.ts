@@ -73,7 +73,7 @@ export function foldIcsLine(line: string): string {
 }
 
 export function buildIcs(events: CalendarEvent[], now: Date = new Date()): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitesion//Undangan Digital//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitesion//Digital Invitation//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const event of events) {
     lines.push('BEGIN:VEVENT', `UID:${event.uid}`, `DTSTAMP:${icsDateTimeUtc(now)}`, `DTSTART:${icsDateTimeUtc(event.start)}`);
     if (event.end && event.end.getTime() > event.start.getTime()) lines.push(`DTEND:${icsDateTimeUtc(event.end)}`);
@@ -105,7 +105,7 @@ export function calendarEventsFromConfig(input: {
         start,
         end: validDate(event.endAt),
         location: location || null,
-        description: input.publicUrl ? `Undangan: ${input.publicUrl}` : null,
+        description: input.publicUrl ? `Invitation: ${input.publicUrl}` : null,
         url: input.publicUrl ?? null,
       },
     ];

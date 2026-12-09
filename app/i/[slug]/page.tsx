@@ -17,7 +17,7 @@ import { saveDataRequested } from '@/lib/media/variants';
 // Rendered whole so an unknown or draft invitation answers 404 rather than 200 (B-011; next.config.ts).
 export const dynamic = 'force-dynamic';
 
-type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ kode?: string; menit?: string }> };
+type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ unlock?: string; minutes?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;

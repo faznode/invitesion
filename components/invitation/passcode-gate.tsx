@@ -8,7 +8,7 @@ import { PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, type PasscodeNotice } from '@
  * G-047 (D-069): the whole page of a passcode-protected invitation until the server admits the visitor. It receives the
  * cover alone (label and names, `passcodeCover`), so neither its HTML nor its RSC payload can carry the invitation's
  * content; on a personal link it does not even name the guest. A plain form posting to a server action, so it works
- * without JavaScript; the action redirects back here with `?kode=…` when it refuses.
+ * without JavaScript; the action redirects back here with `?unlock=…` when it refuses.
  */
 export function PasscodeGate({ cover, slug, guestSlug, target, notice }: { cover: PasscodeCover; slug: string; guestSlug?: string; target?: 'pass'; notice: PasscodeNotice }) {
   const copy = guestCopy(cover.language).passcode;

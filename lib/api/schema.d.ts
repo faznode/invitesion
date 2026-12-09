@@ -699,7 +699,7 @@ export interface components {
         RowReason: "name" | "phone" | "seats" | "category";
         /** @description The switches the guest page was rendered with (`lib/flags.ts`); Next.js sends the values it renders with. */
         RsvpFlags: {
-            /** @description `RSVP_MAYBE`: guests may answer "mungkin". */
+            /** @description `RSVP_MAYBE`: guests may answer "maybe". */
             maybe: boolean;
             /** @description `RSVP_PER_EVENT`: an answer per event once the host switches it on for two or more events. */
             perEvent: boolean;

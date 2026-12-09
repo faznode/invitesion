@@ -123,8 +123,8 @@ export function CoverAudio({
           lang={lang}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="sampul-judul"
-          aria-describedby={gate.guestName ? 'sampul-tamu' : undefined}
+          aria-labelledby="cover-title"
+          aria-describedby={gate.guestName ? 'cover-guest' : undefined}
           hidden={state === 'gone'}
           inert={state === 'leaving' || undefined}
           data-state={state}
@@ -134,7 +134,7 @@ export function CoverAudio({
         >
           <div className="flex w-full max-w-sm flex-col items-center">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-(--inv-accent)">{gate.kicker}</p>
-            <p id="sampul-judul" dir="auto" className="mt-6 font-serif text-4xl leading-tight text-balance [overflow-wrap:anywhere]">
+            <p id="cover-title" dir="auto" className="mt-6 font-serif text-4xl leading-tight text-balance [overflow-wrap:anywhere]">
               {gate.names.map((name, index) => (
                 <span key={index} className="block">
                   {index > 0 && <span className="my-2 block text-2xl text-(--inv-accent)">&amp;</span>}
@@ -145,7 +145,7 @@ export function CoverAudio({
             {gate.dateText && <p className="mt-5 text-sm tracking-wide text-(--inv-accent)">{gate.dateText}</p>}
             <span aria-hidden="true" className="mt-8 block h-px w-12 bg-(--inv-accent)" />
             {gate.guestName && (
-              <div id="sampul-tamu" className="mt-8">
+              <div id="cover-guest" className="mt-8">
                 <p className="text-xs uppercase tracking-widest text-(--inv-muted)">{labels.dear}</p>
                 <p dir="auto" className="mt-1 font-serif text-xl [overflow-wrap:anywhere]">
                   {gate.guestName}

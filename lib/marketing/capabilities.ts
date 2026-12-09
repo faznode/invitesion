@@ -131,8 +131,8 @@ export function worseStatus(a: ClaimStatus, b: ClaimStatus): ClaimStatus {
   return RANK[a] >= RANK[b] ? a : b;
 }
 
-export const STATUS_LABEL: Record<Exclude<ClaimStatus, 'available'>, { id: string; en: string }> = {
-  conditional: { id: 'Uji terbatas', en: 'Limited trial' },
-  roadmap: { id: 'Rencana', en: 'Planned' },
-  unsupported: { id: 'Belum tersedia', en: 'Not available' },
+export const STATUS_LABEL: Record<Exclude<ClaimStatus, 'available'>, { en: string }> = {
+  conditional: { en: 'Limited trial' },
+  roadmap: { en: 'Planned' },
+  unsupported: { en: 'Not available' },
 };

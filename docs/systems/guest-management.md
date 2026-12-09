@@ -273,7 +273,7 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   undangan masih menerima tulisan; 5 foto per tamu, 10 unggahan per jam (`RATE_LIMIT_GUEST_PHOTO`); JPG, PNG atau WebP
   menurut isi file, ≤ 5 MB (tanpa GIF, tidak pernah SVG). Unggahan lewat rute `POST /i/<slug>/<guest>/memories` (bukan
   server action, yang dibatasi 1 MB; R-X8): hanya same-origin, setiap penolakan diputuskan dari tautan sebelum body dibaca,
-  jawaban selalu 303 ke tautan pribadi (`?foto=terkirim|ditolak|penuh|tutup|tunggu|dihapus`). Setiap foto menunggu
+  jawaban selalu 303 ke tautan pribadi (`?photo=sent|invalid|full|closed|wait|removed`). Setiap foto menunggu
   pemilik; tamunya melihat dan boleh menghapus fotonya apa pun statusnya; orang lain hanya melihat foto yang ditampilkan.
   Tautan undangan hanya melihat.
 - **Pengiriman:** `/i/<slug>[/<guest>]/memories/<id>` memeriksa gerbang G-047, undangan terbit dan hidup, tautan tamu,

@@ -41,11 +41,11 @@ test('G-050 states: issued wins; a due or leased row is being prepared; no row, 
 });
 
 test('G-050 receipt text: the item names only the tier; rails as customers know them', () => {
-  assert.equal(receiptItem('standard', false), 'Aktivasi undangan digital, paket Standard');
-  assert.equal(receiptItem('premium', true), 'Digital invitation activation, Premium package');
-  assert.equal(receiptItem(null, false), 'Aktivasi undangan digital');
-  assert.equal(railLabel('qris', false), 'QRIS');
-  assert.equal(railLabel('stripe', true), 'Card (Stripe)');
+  assert.equal(receiptItem('standard'), 'Digital invitation activation, Standard package');
+  assert.equal(receiptItem('premium'), 'Digital invitation activation, Premium package');
+  assert.equal(receiptItem(null), 'Digital invitation activation');
+  assert.equal(railLabel('qris'), 'QRIS');
+  assert.equal(railLabel('stripe'), 'Card (Stripe)');
 });
 
 test('G-050 flag: off by default; every surface answers 404 or shows nothing while it is off', () => {

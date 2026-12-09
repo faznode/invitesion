@@ -1,8 +1,8 @@
 /*
- * Lapisan seni foto untuk preview undangan.
- * Foto selalu berada di z-index 0 (di bawah kelopak z-1, bingkai z-2,
- * dan konten z-3) lalu ditutup .artTint agar warna mengikuti palet tema
- * dan teks tetap terbaca — efek duotone ala undangan premium.
+ * The photo art layer of an invitation preview.
+ * The photo always sits at z-index 0 (below the petals at z-1, the frame at z-2
+ * and the content at z-3) and is covered by .artTint, so that the colours follow the theme's palette
+ * and the text stays readable: the duotone effect of a premium invitation.
  */
 
 .artBg {
@@ -39,7 +39,7 @@
     );
 }
 
-/* Ubin galeri: klip foto mengikuti radius ubin. */
+/* A gallery tile: the photo is clipped to the tile's radius. */
 .phClip {
   position: relative;
   overflow: hidden;

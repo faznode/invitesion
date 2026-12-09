@@ -15,7 +15,7 @@ const DEFAULTS = {
   GUEST_CALENDAR: true,
   /** B-011: new guests receive an opaque link token instead of a name-derived slug. */
   OPAQUE_GUEST_LINKS: false,
-  /** B-027: guests may answer "mungkin" (maybe). Off hides the choice and refuses it; stored answers stay readable. */
+  /** B-027: guests may answer "maybe". Off hides the choice and refuses it; stored answers stay readable. */
   RSVP_MAYBE: true,
   /** B-027 (D-034): the host's custom questions in the RSVP form. Off hides them and stores no answers; stored ones stay. */
   RSVP_QUESTIONS: true,
@@ -30,7 +30,7 @@ const DEFAULTS = {
    */
   INVITE_ONLY_EVENTS: true,
   /**
-   * B-009 (D-045): the host's background music, with the "Buka Undangan" cover that starts it on the guest's tap. Off
+   * B-009 (D-045): the host's background music, with the opening cover that starts it on the guest's tap. Off
    * renders every page exactly as before; the stored music settings are neither read nor removed.
    */
   GUEST_MUSIC: true,
@@ -62,7 +62,7 @@ const DEFAULTS = {
    */
   GUEST_READING: true,
   /**
-   * G-055 (I-30): a host who opts in (`settings.cardExport = true`, Tema & Cover) can print A6 cards whose QR code opens the
+   * G-055 (I-30): a host who opts in (`settings.cardExport = true`, in the editor's theme and cover section) can print A6 cards whose QR code opens the
    * live invitation: a public e-card from the link preview's data (`/i/<slug>/card.png`, never a guest's) and, for the
    * owner only, a card per guest whose code opens that guest's personal link (`print-card.ts`). Off: every card answers 404
    * and the editor offers no switch; a stored opt-in is neither read nor removed (the rollback).
@@ -115,7 +115,7 @@ const DEFAULTS = {
   /**
    * B-035: the editor saves by itself shortly after the host stops typing and shows the invitation beside the fields (the
    * owner preview, reloaded after each save). Off until the owner's signed-in check with real keys (06 rollout; DA-01):
-   * off is the manual "Simpan" button and the preview in a new tab, exactly as before. Every save carries the loaded
+   * off is the manual save button and the preview in a new tab, exactly as before. Every save carries the loaded
    * version either way, so a stale tab is refused instead of overwriting another tab's edits.
    */
   EDITOR_AUTOSAVE: false,

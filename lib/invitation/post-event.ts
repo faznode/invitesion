@@ -118,17 +118,17 @@ export function memoryUploadPath(slug: string, guestSlug: string): string {
   return `${guestPath(slug, guestSlug)}/memories`;
 }
 
-const NOTICE_QUERY = { sent: 'terkirim', removed: 'dihapus', invalid: 'ditolak', full: 'penuh', closed: 'tutup', wait: 'tunggu' } as const;
-export type PhotoNotice = keyof typeof NOTICE_QUERY;
+const PHOTO_NOTICES = ['sent', 'removed', 'invalid', 'full', 'closed', 'wait'] as const;
+export type PhotoNotice = (typeof PHOTO_NOTICES)[number];
 
-/** The query an action redirects with (`?foto=terkirim`), and the notice a page reads back from it. */
+/** The query an action redirects with (`?photo=sent`), and the notice a page reads back from it. */
 export function photoNoticeQuery(notice: PhotoNotice): string {
-  return `foto=${NOTICE_QUERY[notice]}`;
+  return `photo=${notice}`;
 }
 
-export function photoNoticeOf(query: { foto?: string | string[] }): PhotoNotice | null {
-  const value = Array.isArray(query.foto) ? query.foto[0] : query.foto;
-  return (Object.keys(NOTICE_QUERY) as PhotoNotice[]).find((notice) => NOTICE_QUERY[notice] === value) ?? null;
+export function photoNoticeOf(query: { photo?: string | string[] }): PhotoNotice | null {
+  const value = Array.isArray(query.photo) ? query.photo[0] : query.photo;
+  return PHOTO_NOTICES.find((notice) => notice === value) ?? null;
 }
 
 /** Uploads per guest per window, counted before the file is read (default 10 an hour). */

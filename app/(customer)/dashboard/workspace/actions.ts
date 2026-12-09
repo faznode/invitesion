@@ -87,7 +87,7 @@ export async function createStaffLinkAction(_previous: StaffLinkState, formData:
     url,
     label,
     role,
-    whatsapp: whatsAppShareLink(staffLinkMessage({ label, role, workspaceName: workspace?.name ?? 'Anda', url })),
+    whatsapp: whatsAppShareLink(staffLinkMessage({ label, role, workspaceName: workspace?.name ?? 'on Invitesion', url })),
   };
 }
 

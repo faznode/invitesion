@@ -190,7 +190,7 @@ pub fn slug_base(name: &str) -> String {
     }
     slug.truncate(MAX_BASE_SLUG);
     let cut = slug.trim_end_matches('-');
-    if cut.is_empty() { "tamu".to_string() } else { cut.to_string() }
+    if cut.is_empty() { "guest".to_string() } else { cut.to_string() }
 }
 
 /// `claimSlug`: the base if free, otherwise `<base>-<n>` for the smallest free n ≥ 2; recorded as taken.

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleDollarSign, Clapperboard, Eye, FileText, Gift, Heart, History, ImagePlus, Images, Info, Loader2, MapPin, MessageCircleHeart, MessageSquareText, Music2, PartyPopper, Plus, Quote, Radio, Save, Sparkles, Trash2, UserRound, UsersRound, Video } from 'lucide-react';
 import { sectionForEditorTab, storedOnlyNotice } from '@/lib/invitation/content-contract';
 import { newEventId } from '@/lib/invitation/event-ids';
-import { FAMILIES, FAMILY_IDS, familyOf, INTENDED_FOR_LABEL } from '@/lib/invitation/families';
+import { FAMILIES, FAMILY_IDS, familyOf } from '@/lib/invitation/families';
 import { STREAMING_PLATFORM_OPTIONS } from '@/lib/invitation/manage-panel';
 import { isMemorial, MEMORIAL_COPY } from '@/lib/invitation/occasion';
 import { DEFAULT_WHATSAPP_MESSAGE } from '@/lib/invitation/whatsapp';
@@ -130,14 +130,13 @@ const moduleVisible = (eventType: string, id: Tab) => {
 // guest page, so an editor field never pretends to change the invitation when it does not.
 function notShownToGuests(tab: Tab, eventType: string) {
   const section = sectionForEditorTab(tab, eventType);
-  return section ? storedOnlyNotice(section, 'id')?.wholeSection === true : false;
+  return section ? storedOnlyNotice(section)?.wholeSection === true : false;
 }
 
-function StoredOnlyBanner({ tab, eventType, locale }: { tab: Tab; eventType: string; locale: 'id' | 'en' }) {
+function StoredOnlyBanner({ tab, eventType }: { tab: Tab; eventType: string }) {
   const section = sectionForEditorTab(tab, eventType);
-  const notice = section ? storedOnlyNotice(section, locale) : null;
+  const notice = section ? storedOnlyNotice(section) : null;
   if (!notice) return null;
-  const en = locale === 'en';
   return (
     <div role="note" className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -229,7 +228,7 @@ export function InvitationEditor({ invitationId, previewHref, embedPreviewHref, 
     <div className={wide ? 'min-w-0 flex-1' : 'mx-auto max-w-5xl min-w-0 p-4 lg:p-6'}>
       <ConflictBanner save={save} en={en} />
       <div className="mb-6 border-b border-slate-200 pb-4"><h1 className="text-2xl font-bold leading-tight text-slate-900">{title}</h1>{desc && <p className="mt-1.5 text-sm text-slate-500">{desc}</p>}</div>
-      <StoredOnlyBanner tab={tab} eventType={eventType} locale={locale} />
+      <StoredOnlyBanner tab={tab} eventType={eventType} />
       <EditorTab linkPreview={linkPreview} tab={tab} section={section} patch={patch} media={media} addGallery={addGallery} open={setTab} eventType={eventType} invitationId={invitationId} themes={themes} corpus={corpusOptions} memorial={memorial} guestLanguage={guestLanguage} guestShare={guestShare} cardExport={cardExport} guestPasscode={passcode} onPasscode={setPasscode} postEventMemory={postEventMemory} />
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         {notice ? <span role="alert" className="text-sm font-medium text-rose-700">{notice}</span> : <SaveStatus save={save} en={en} live={false} />}
