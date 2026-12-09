@@ -35,4 +35,7 @@ build_without_warnings() {
 step "production build (with proxy), free of warnings" build_without_warnings
 # B.7 (LK-14): that build, started as a production process without object storage, ends with code 1.
 step "refused start without object storage (B.7)" bash scripts/ci/refused-start.sh
+# B.9 (D-083): the discovery leak sweep on this workspace's own fixture instance. Its five counted classes are 0 and
+# every WORD match is on the reviewed list; a planted leak fails the job.
+step "leak sweep on the fixture instance (B.9)" bash scripts/ci/leak-sweep.sh
 ci_finish

@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { RENDER_CAPABILITIES } from '../lib/invitation/content-contract';
-import { FIXED_DESIGN, HOST_IMAGE_PATHS, NOT_OFFERED_TO_HOST, hostContentFields, presetLeaves } from '../lib/invitation/customization';
+import { FIXED_DESIGN, HOST_IMAGE_PATHS, NOT_OFFERED_TO_HOST, OWNER_NAMED_CONTENT, hostContentFields, presetLeaves } from '../lib/invitation/customization';
 import { designLockIssues, LOCKED_DESIGN_PATHS } from '../lib/invitation/design-lock';
 import { detailConfigSchema } from '../lib/invitation/detail-config';
 import { catalogDefaultConfig, presetConfigFromTemplateDefaults, TEMPLATE_OWNED_KEYS } from '../lib/invitation/template-defaults';
@@ -54,6 +54,25 @@ test('ADR-O31: the fields this turn found without an input have one, each in the
   for (const key of ['settings.openingCopy', 'events.address', 'events.note', 'events.endAt', 'ceremonyProfile.birthTime', 'corporateProfile.agenda', 'corporateProfile.speakers', 'couple.displayOrder', 'gift.note', 'story.date']) {
     const [section, ...path] = key.split('.');
     assert.ok(offered(section, path.join('.')), key);
+  }
+});
+
+// The owner's answer on "every text" (the twenty-eighth session): "editable name, date, location etc". Each example is
+// held by name, so a later change that drops one of them from the render map or from the host's screens fails here
+// with the owner's own word for it.
+test("ADR-O31: the owner's examples, a name, a date and a location, are each content with an input on the host screens", () => {
+  const fields = new Map(hostContentFields().map((field) => [field.key, field]));
+  const locked = new Set<string>(LOCKED_DESIGN_PATHS);
+  for (const [kind, keys] of Object.entries(OWNER_NAMED_CONTENT)) {
+    assert.ok(keys.length > 0, `${kind}: at least one field carries it`);
+    for (const key of keys) {
+      const field = fields.get(key);
+      assert.ok(field, `${kind}: ${key} is a field a guest page shows`);
+      assert.equal(field.kind, 'content', `${kind}: ${key} is a text or a choice, not an upload`);
+      assert.equal(key in NOT_OFFERED_TO_HOST, false, `${kind}: ${key} is never left without an input`);
+      assert.equal(locked.has(key), false, `${kind}: ${key} is no part of the fixed design`);
+      assert.ok(offered(field.section, field.path), `${kind}: ${key} has an input`);
+    }
   }
 });
 

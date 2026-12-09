@@ -44,7 +44,7 @@ export default async function FamilyPage({ searchParams }: Query) {
         <Story
           id="birth-title"
           title="Her name, and what it means"
-          lead="Aqiqah invitations open with the baby: the full name, what each word means, and the four numbers every relative asks for."
+          lead="A birth announcement opens with the baby: the full name, what each word means, and the four numbers every relative asks for."
           note="tap each name"
           flip
         >

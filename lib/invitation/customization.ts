@@ -35,6 +35,25 @@ export const NOT_OFFERED_TO_HOST: Readonly<Record<string, string>> = {
   'settings.occasion': 'chosen when the invitation is created (`occasion.ts`); it selects labels and is no text of its own',
 };
 
+/**
+ * The owner's own examples of "every text" (2026-12-09, the twenty-eighth session): "editable name, date, location etc
+ * that part of customable invitation in general". Each kind lists the content fields that carry it, across every kind
+ * of event. The answer also settled what is NOT meant: the guest page's own words, its headings and button labels
+ * (`guest-copy.ts`), are the product's words and no host screen offers them (D-113, item 6).
+ */
+export const OWNER_NAMED_CONTENT = {
+  name: [
+    'couple.bride.fullName',
+    'couple.groom.fullName',
+    'birthdayPerson.fullName',
+    'ceremonyProfile.honoureeName',
+    'corporateProfile.organizationName',
+    'corporateProfile.eventName',
+  ],
+  date: ['events.startAt', 'events.endAt', 'ceremonyProfile.birthDate', 'ceremonyProfile.circumcisionDate', 'rsvp.deadline', 'story.date'],
+  location: ['events.venueName', 'events.address', 'events.mapUrl', 'ceremonyProfile.birthPlace'],
+} as const;
+
 /** What a design fixes: the paths of the design lock, and the keys a design keeps for itself. */
 export const FIXED_DESIGN = { paths: LOCKED_DESIGN_PATHS, templateKeys: TEMPLATE_OWNED_KEYS } as const;
 

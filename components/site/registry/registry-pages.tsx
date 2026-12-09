@@ -21,7 +21,8 @@ import r from './registry.module.css';
 
 /**
  * The feature, event-type and resource pages. Their copy lives in `app/marketing-registry.ts`, where B-022 ties every
- * claim to a shipped capability; it is written in Indonesian only, so it renders with `lang="id"` until it is translated.
+ * claim to a shipped capability. An entry is Indonesian until it is translated and renders with `lang="id"`; a
+ * translated entry says `language: 'en'` there and renders in the page's own language (ADR-O25).
  */
 
 type Intro = { title: string; lead: string; tint: PageTint; sticker: string; back: string };
@@ -90,7 +91,7 @@ function Rows({ pages, withSummary }: { pages: readonly MarketingPage[]; withSum
             </span>
           </Link>
           {withSummary ? (
-            <p className={r.rowText} lang="id">
+            <p className={r.rowText} lang={page.language === 'en' ? undefined : 'id'}>
               {page.summary}
             </p>
           ) : null}
@@ -166,7 +167,7 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
     <SiteShell>
       <PageHero
         title={page.title}
-        lead={<span lang="id">{page.summary}</span>}
+        lead={<span lang={page.language === 'en' ? undefined : 'id'}>{page.summary}</span>}
         tint={intro.tint}
         aside={<Image src={intro.sticker} alt="" width={200} height={200} className={s.sticker} style={{ position: 'static' }} />}
       >
@@ -189,7 +190,7 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
       <section className={s.section} aria-labelledby="details-title">
         <div className={s.wrap}>
           <SectionHead id="details-title" title="The details" />
-          <ul className={`${r.highlights} mt-10`} lang="id">
+          <ul className={`${r.highlights} mt-10`} lang={page.language === 'en' ? undefined : 'id'}>
             {page.highlights.map((highlight, index) => (
               <li key={highlight.title} className={`${r.highlight} ${s.reveal}`} data-reveal="" style={{ '--i': index } as React.CSSProperties}>
                 <h3>{highlight.title}</h3>

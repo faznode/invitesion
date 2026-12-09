@@ -12,7 +12,7 @@ const ROWS = [
 type RowId = (typeof ROWS)[number]['id'];
 
 /**
- * Tanda kasih the way aqiqah invitations ask for it: a savings book opened for the baby, with the account and the
+ * A gift the way a family invitation for a newborn asks for it: a savings book opened for the baby, with the account and the
  * address for parcels, each copied with one tap. Every number and address here is made up.
  */
 export function FamilySavingsBook() {

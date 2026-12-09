@@ -11,6 +11,11 @@ export type HighlightCopy = { title: string; text: string; needs: readonly Capab
 export type MarketingHighlight = HighlightCopy & { status: ClaimStatus };
 type PageCopy = {
   availability?: PageAvailability;
+  /**
+   * Set on an entry whose copy is English (ADR-O25). An entry without it is still Indonesian, renders with
+   * `lang="id"` and is on the English-only remainder; it gains this line in the change that translates it.
+   */
+  language?: 'en';
   summary: string;
   /** Capabilities the summary claims. An unavailable page's summary describes the absence and claims nothing. */
   summaryNeeds: readonly CapabilityId[];
@@ -21,6 +26,8 @@ export type MarketingPage = {
   slug: string;
   category: MarketingCategory;
   eyebrow: string;
+  /** The language the summary and the highlights are written in: `id` until the entry is translated (ADR-O25). */
+  language: 'en' | 'id';
   summary: string;
   summaryNeeds: readonly CapabilityId[];
   availability: PageAvailability;
@@ -70,12 +77,14 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'wedding-anniversaries': {
-      summary: 'Rayakan tahun-tahun kebersamaan dengan undangan yang hangat — galeri kenangan, agenda syukuran, dan konfirmasi kehadiran keluarga serta sahabat.',
+      // English since step B.9: its Indonesian summary carried the bare slug of an excluded category (LK-05).
+      language: 'en',
+      summary: 'Celebrate your years together with a warm invitation: a gallery of memories, the order of the evening, and replies from family and friends.',
       summaryNeeds: ['gallery', 'eventDetails', 'rsvp'],
       highlights: [
-        { title: 'Galeri kenangan', text: 'Tampilkan foto perjalanan pernikahan dari tahun ke tahun sebagai cerita pembuka undangan.', needs: ['gallery'] },
-        { title: 'Acara intim, daftar tamu rapi', text: 'Undang keluarga dan sahabat terdekat dengan tautan personal dan daftar tamu yang terkontrol.', needs: ['personalLinks', 'guestList'] },
-        { title: 'Konfirmasi tanpa ribet', text: 'Cukup satu ketuk bagi tamu untuk memberi kabar hadir, hasilnya terlihat real-time di dashboard.', needs: ['rsvp', 'insights'] },
+        { title: 'A gallery of memories', text: 'Open the invitation with photos of your marriage, year by year.', needs: ['gallery'] },
+        { title: 'An intimate event, a tidy guest list', text: 'Invite your closest family and friends with personal links and a guest list you control.', needs: ['personalLinks', 'guestList'] },
+        { title: 'Replies without the fuss', text: 'One tap is enough for a guest to answer, and the answer shows on your dashboard right away.', needs: ['rsvp', 'insights'] },
       ],
     },
     'bridal-showers': {
@@ -659,6 +668,7 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
     slug,
     category,
     eyebrow: EYEBROWS[category],
+    language: copy.language ?? 'id',
     summary: copy.summary,
     summaryNeeds: copy.summaryNeeds,
     availability,

@@ -21,14 +21,19 @@
  *
  *   pnpm dev                                   # fixture mode, fictional data
  *   npx tsx scripts/discovery-leak-sweep.ts \
- *     [--base http://127.0.0.1:3000] [--max 700] [--locales id,en] [--out report.json]
+ *     [--base http://127.0.0.1:3000] [--max 700] [--locales id,en] [--out report.json] [--reviewed words.json]
  *
  * Exit code: 0 no finding, 1 findings, 2 the instance did not answer.
+ *
+ * As a release check (step B.9, a step of job `app`: `scripts/ci/leak-sweep.sh`) it is run with `--reviewed
+ * scripts/leak-sweep-reviewed-words.json`: the five counted classes must be 0 and every WORD match must be on that
+ * list, on a page it was read on (`scripts/leak-sweep-verdict.ts`). Without the option a WORD match alone exits 0.
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { EVENT_TYPE_CATEGORY } from '@/app/marketing-registry';
 import { EXCLUDED_CATEGORIES } from '@/lib/catalog/discovery';
 import { invitationTemplates, templateCategoryLabels, type TemplateCategory } from '@/lib/invitation/templates';
+import { EXCLUDED_CATEGORY_WORDS, judgeSweep, type ReviewedWords } from './leak-sweep-verdict';
 
 const KINDS = ['LINK', 'TEXT', 'WORD', 'PAYLOAD', 'PAGE', 'LISTING'] as const;
 type Kind = (typeof KINDS)[number];
@@ -70,14 +75,9 @@ const nameTerms: Term[] = [
   }),
 ];
 /** Words that denote an excluded category. A match is a pointer for review, not proof of a listing. */
-const wordTerms: Term[] = (
-  [
-    ['aqiqah-khitanan', ['aqiqah', 'akikah', 'khitan', 'khitanan', 'sunatan']],
-    ['tahlilan', ['tahlil', 'tahlilan', 'memorial']],
-    ['syukuran', ['syukuran', 'tasyakuran', 'thanksgiving']],
-    ['holiday-gathering', ['hari raya', 'halal bihalal', 'halalbihalal', 'lebaran', 'natal', 'holiday', 'holidays', 'christmas']],
-  ] as const
-).flatMap(([category, words]) => words.map((word) => ({ label: word, category, pattern: phrase(word, 'gi') })));
+const wordTerms: Term[] = EXCLUDED_CATEGORY_WORDS.flatMap(([category, words]) =>
+  words.map((word) => ({ label: word, category, pattern: phrase(word, 'gi') })),
+);
 /** Slugs: only meaningful in addresses and page source. */
 const slugTerms: Term[] = [
   ...excludedTemplates.map((template) => ({ label: template.slug, category: template.category, pattern: token(template.slug) })),
@@ -161,7 +161,8 @@ function record(kind: Kind, locale: string, term: string, category: string, page
   const existing = findings.get(key);
   if (existing) {
     existing.count += 1;
-    if (existing.pages.length < 6 && !existing.pages.includes(page)) existing.pages.push(page);
+    // Every page is kept: the reviewed word list is held page by page (step B.9).
+    if (!existing.pages.includes(page)) existing.pages.push(page);
   } else {
     findings.set(key, { kind, locale, term, category, pages: [page], count: 1, snippet });
   }
@@ -347,6 +348,18 @@ async function main() {
   console.log(JSON.stringify({ crawl: report.crawl, excludedPagesReachable: reachable, listings: report.listings, counts: report.counts }, null, 1));
   for (const finding of all) {
     console.log(`${finding.kind}\t${finding.locale}\t${finding.category}\t${finding.term}\t×${finding.count}\t${finding.pages.slice(0, 3).join(' ')}`);
+  }
+  const reviewedPath = args.get('reviewed');
+  if (reviewedPath && reviewedPath !== 'true') {
+    // The release check: the reading of the WORD matches is pinned, so a new word, or a read word on a new page, fails.
+    const verdict = judgeSweep(all, JSON.parse(readFileSync(reviewedPath, 'utf8')) as ReviewedWords, report.crawl);
+    for (const failure of verdict.failures) console.error(`leak-sweep: ${failure}`);
+    console.log(
+      verdict.ok
+        ? 'leak-sweep: PASS. The five counted classes are 0 and every WORD match is on the reviewed list.'
+        : `leak-sweep: FAIL, ${verdict.failures.length} line(s) above.`,
+    );
+    process.exit(verdict.ok ? 0 : 1);
   }
   // WORD matches need a person's reading; everything else is a finding by itself.
   process.exit(all.some((finding) => finding.kind !== 'WORD') ? 1 : 0);
