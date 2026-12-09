@@ -1,0 +1,37 @@
+/* hallmark v2.0.0 · theme: custom (the site system) · scope: the feature, event-type and resource pages · signature: each index is a printed menu: a name, a dotted leader, its status, never a grid of identical cards */
+
+.groups { display: flex; flex-direction: column; gap: clamp(48px, 6vw, 80px); }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; }
+@media (min-width: 960px) { .group { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.groupHead { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.groupTitle { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.groupNote { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); max-width: 32ch; }
+
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.row { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; }
+.rowLink { display: flex; align-items: baseline; gap: 12px; color: var(--ink); text-decoration: none; border-radius: 8px; }
+.rowLink:focus-visible { outline: 3px solid var(--janur); outline-offset: 4px; }
+.rowName { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; }
+.leader { flex: 1; min-width: 24px; height: 4px; translate: 0 -3px; background: radial-gradient(circle at 2px 2px, var(--mist-2) 2px, transparent 2.5px) 0 0 / 10px 4px repeat-x; }
+.rowEnd { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.rowEnd svg { width: 18px; height: 18px; transition: transform 220ms var(--ease-out-soft); }
+.rowLink:hover .rowName { text-decoration: underline; text-decoration-color: var(--janur); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.rowLink:hover .rowEnd svg { transform: translateX(3px); }
+.rowText { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); max-width: 64ch; }
+
+.status { background: var(--mist); }
+.status[data-status='conditional'] { background: var(--butter); color: var(--maybe); }
+.status[data-status='roadmap'] { background: var(--sky); }
+.status[data-status='unsupported'] { background: var(--blush); color: var(--no); }
+
+/* Detail: the highlights as a stack of slips, unnumbered. */
+.highlights { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) { .highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.highlight { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: var(--r-card); background: var(--mist); }
+.highlight h3 { margin: 0; font-size: 1.1875rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
+.highlight p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--ink-2); }
+.detailFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 40px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rowEnd svg { transition: none; }
+}

@@ -1,0 +1,4 @@
+# RSVPify, 2026-12-05, run with --no-follow. Only robots.txt is requested: it is an LLM-oriented vendor fact sheet without
+# directives (S-RSV-001). The homepage and the pricing page answered 403 / a bot challenge in s08 and s14 (S-RSV-002,
+# S-RSV-003), so no page of this origin is requested again and no other client is used (playbook §5).
+RSV	RSVPify	https://rsvpify.com/robots.txt

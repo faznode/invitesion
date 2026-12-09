@@ -1,0 +1,554 @@
+{
+  "schema": "invitesion.account-deep.s11.v1",
+  "recordedAt": "2026-12-05T22:47:22.529Z",
+  "tool": "tools/research/account-deep-s11.mjs",
+  "reaVersion": "6.8.0",
+  "nodeVersion": "24.22.2",
+  "browser": "Chrome for Testing 159.0.8154.6 (REA CDP) + agent-browser (HeadlessChrome 151, login rechecks)",
+  "session11FollowUp": {
+    "scopeNote": "Session 11 retried the 4 Priority-1 blocked logins in agent-browser and closed both Priority-2 REA 6.8.0 inspect-web-page gaps (Evite /my-events exit 141 and Joy /edit/guests Debugger.enable timeout). Katsudoto and Viding retain existing paywall evidence; Zola remains out of scope.",
+    "priority1Rechecks": [
+      {
+        "id": "A-PCB-01",
+        "platform": "Punchbowl",
+        "loginUrl": "https://www.punchbowl.com/signin",
+        "evidenceClass": "observed in the browser",
+        "outcome": "sign-in not completed",
+        "reaVerified": false,
+        "stoppingPoint": "Opened homepage then /signin; normal UI form submission triggered interactive Google reCAPTCHA v2 image challenge (Select all images with a bus). Left unsolved; requires human/owner session."
+      },
+      {
+        "id": "A-STM-01",
+        "platform": "SatuMomen",
+        "loginUrl": "https://satumomen.com/app/login",
+        "evidenceClass": "observed in the browser",
+        "outcome": "sign-in not completed",
+        "reaVerified": false,
+        "stoppingPoint": "Opened / with id-ID headers; Cloudflare Turnstile security verification shown before any page content. Clicking Verify you are human triggered Melakukan verifikasi... then looped back to the unchecked challenge; /app/login showed the same Cloudflare Turnstile gate before any login form."
+      },
+      {
+        "id": "A-RSV-01",
+        "platform": "RSVPify",
+        "loginUrl": "https://app3.rsvpify.com/login",
+        "evidenceClass": "observed in the browser",
+        "outcome": "sign-in not completed",
+        "reaVerified": false,
+        "stoppingPoint": "Opened / and app3.rsvpify.com/login; Cloudflare Turnstile security verification shown before any login form. Clicking Verify you are human on both origins re-evaluated the headless datacenter browser and looped back to the unchecked challenge."
+      },
+      {
+        "id": "A-GRV-01",
+        "platform": "Greenvelope",
+        "loginUrl": "https://www.greenvelope.com/sign-in",
+        "evidenceClass": "observed in the browser",
+        "outcome": "sign-in not completed",
+        "reaVerified": false,
+        "stoppingPoint": "Opened / then /sign-in; Cloudflare hard WAF block page (Attention Required! | Sorry, you have been blocked). No login form or WORKING... submission state reachable from sandbox IP/browser."
+      }
+    ],
+    "priority2ReaClosures": [
+      {
+        "id": "A-EVT-01",
+        "platform": "Evite",
+        "screen": "/my-events",
+        "priorGap": "Session 10 inspect-web-page returned exit code 141 (SIGPIPE on execFile pipe)",
+        "session11Outcome": "CLOSED: page verified by REA 6.8.0 (exit 0) and network capture verified by REA 6.8.0 (exit 0)",
+        "pageEvidence": {
+          "command": "inspect-web-page",
+          "exit": 0,
+          "evidence": "ev_63913303ae58ecaa…"
+        },
+        "harCapture": {
+          "harEntries": 720,
+          "exit": 0,
+          "evidence": "ev_c21d1bad8f6ceb7c…"
+        },
+        "rootCauseFixed": "Redirected rea CLI stdout/stderr to temporary files instead of execFile memory pipe, eliminating SIGPIPE (exit 141)."
+      },
+      {
+        "id": "A-JOY-01",
+        "platform": "Joy",
+        "screen": "/:slug/edit/guests",
+        "priorGap": "Session 10 inspect-web-page timed out on CDP Debugger.enable at 25000 ms",
+        "session11Outcome": "CLOSED: page verified by REA 6.8.0 (exit 0) and network capture verified by REA 6.8.0 (exit 0)",
+        "pageEvidence": {
+          "command": "inspect-web-page",
+          "exit": 0,
+          "evidence": "ev_fee9baed1deecb15…"
+        },
+        "harCapture": {
+          "harEntries": 1071,
+          "exit": 0,
+          "evidence": "ev_c0e989ffb8a53e10…"
+        },
+        "rootCauseFixed": "Stopped dev server to free ~1 GB RAM, waited for SPA networkidle hydration on an isolated tab, and raised --command-timeout-ms to 65000 with file-backed stdout."
+      }
+    ]
+  },
+  "reconciled12AccountsCurrent": {
+    "scopeNote": "Authoritative current coverage across the 12 owner-authorized targets (sessions 8-11; Zola out of scope; historical 13-target s7-s9 ledger preserved separately).",
+    "totalTargets": 12,
+    "signedInAndInspected": 6,
+    "signedInAndInspectedIds": [
+      "A-PPO-01",
+      "A-EVT-01",
+      "A-JOY-01",
+      "A-WEV-01",
+      "A-SIT-01",
+      "A-IDI-01"
+    ],
+    "signedInAndStoppedAtPaywall": 2,
+    "signedInAndStoppedAtPaywallIds": [
+      "A-KAT-01",
+      "A-VID-01"
+    ],
+    "signInNotCompleted": 4,
+    "signInNotCompletedIds": [
+      "A-PCB-01",
+      "A-STM-01",
+      "A-RSV-01",
+      "A-GRV-01"
+    ],
+    "reaPageCoverageAcrossSignedInTargets": "100% of targeted screens verified by REA 6.8.0 inspect-web-page exit 0 and inspect-web-network-capture exit 0 across s10+s11 (zero remaining exit 1 / exit 141 gaps)."
+  },
+  "flows": [
+    {
+      "id": "A-EVT-01",
+      "platform": "Evite",
+      "region": "International",
+      "origin": "https://www.evite.com",
+      "session": "eleventh",
+      "tracedAt": "2026-12-05T22:45:22.940Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Evite /my-events dashboard with draft lifecycle options",
+          "path": "/my-events",
+          "headings": [
+            "h3: Invite us in. We'll bring ideas for your next gathering."
+          ],
+          "fields": [
+            "meganav-search:text",
+            "Search invitations:text",
+            "Enter your email address:text"
+          ],
+          "buttonLabels": [
+            "Search",
+            "Favorites",
+            "Notifications",
+            "Open account details",
+            "Invitations",
+            "SignUp Sheets",
+            "Greeting Cards",
+            "Create new",
+            "Remove I am the host",
+            "Remove I am the guest",
+            "Remove Upcoming",
+            "Remove Drafts",
+            "Remove Past/Canceled",
+            "Event options",
+            "1",
+            "5",
+            "submit email address",
+            "Consent Choices",
+            "Back to Top"
+          ],
+          "linkPaths": [
+            "/",
+            "/invites",
+            "/cards",
+            "/pro",
+            "/my-events",
+            "/invites/party/holidays/:slug",
+            "/invites/:slug/baby/:slug",
+            "/invites/birthday/:slug/:slug",
+            "/invites/birthday/adult",
+            "/lp/wedding",
+            "/invites/business",
+            "/invites/party",
+            "/invitation/:id/preview",
+            "/pages/:slug",
+            "/lp/features",
+            "/blog",
+            "/pages/press",
+            "/pages/careers",
+            "/pages/donation",
+            "/lp/:slug",
+            "/signup-sheets",
+            "/cards/featured",
+            "/content/:slug",
+            "/settings/account",
+            "/support/solutions/articles/:id",
+            "/pricing-and-billing/:slug/:slug",
+            "(external) instagram.com",
+            "(external) tiktok.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/ajax/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/metrics/ag/g/c",
+              "status": 204,
+              "type": "fetch",
+              "bodyFields": [
+                "en",
+                "gap.gtb",
+                "ep.site_version",
+                "ep.gtm_container_version",
+                "ep.page_hostname",
+                "ep.user_id_2",
+                "ep.experiment_name",
+                "ep.variant_name",
+                "ep.first_assignment",
+                "_et",
+                "gap.gtb",
+                "ep.site_version",
+                "ep.gtm_container_version",
+                "ep.page_hostname",
+                "ep.user_id_2",
+                "ep.experiment_name"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/metrics/mc/collect",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/ajax_login",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "email",
+                "password"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/services/events/v1",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/services/notifications/v1",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/my-events",
+              "status": 307,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/my-events",
+              "status": 200,
+              "type": "document"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 566,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_63913303ae58ecaa…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "rechecked Evite /my-events (REA 6.8.0 file-backed stdout)",
+      "harCapture": {
+        "harEntries": 720,
+        "exit": 0,
+        "evidence": "ev_c21d1bad8f6ceb7c…"
+      }
+    },
+    {
+      "id": "A-JOY-01",
+      "platform": "Joy",
+      "region": "International",
+      "origin": "https://withjoy.com",
+      "session": "eleventh",
+      "tracedAt": "2026-12-05T22:45:49.794Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Joy /edit/guests (household party grouping, Merge Duplicates, Tags, Cont",
+          "path": "/:slug/edit/guests",
+          "headings": [],
+          "fields": [
+            "searchField:search"
+          ],
+          "buttonLabels": [
+            "Send",
+            "Add Guests",
+            "RSVP Tracking",
+            "Create Party",
+            "Make Head of Party",
+            "Add to Party",
+            "Remove from Party",
+            "Merge Duplicates",
+            "Delete Guest",
+            "Hide Columns",
+            "Export All Guests",
+            "View by Individual",
+            "View Guest",
+            "Assign Tags",
+            "Manage Tags"
+          ],
+          "linkPaths": [
+            "/:slug/edit/contact"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/marcom2/:slug/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/marcom2/:slug/index/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/marcom2/:slug/sq/d/:slug",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/segcdn/v1/projects/:id/settings",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/:seg/metrics/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/ampflags/sdk/v2/flags",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/t",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "event",
+                "type",
+                "properties",
+                "context",
+                "messageId",
+                "userId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/ampexp/sdk/v2/vardata",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/i",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "type",
+                "userId",
+                "traits",
+                "context",
+                "messageId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/p",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "type",
+                "properties",
+                "name",
+                "context",
+                "messageId",
+                "userId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/svg/:id",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/authorize",
+              "status": 302,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/branding",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/authn/identify",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/authorize/callback",
+              "status": 302,
+              "type": "document",
+              "bodyFields": [
+                "session_id",
+                "email",
+                "password"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/auth",
+              "status": 404,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/tokeninfo",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "POST",
+              "path": "/delegation",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "PATCH",
+              "path": "/services/api/me/tracking",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 1119,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_fee9baed1deecb15…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "rechecked Joy /edit/guests (REA 6.8.0 65s command timeout + isolated tab)",
+      "harCapture": {
+        "harEntries": 1071,
+        "exit": 0,
+        "evidence": "ev_c0e989ffb8a53e10…"
+      }
+    }
+  ]
+}

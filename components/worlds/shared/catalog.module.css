@@ -1,0 +1,136 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: world catalogs */
+/* critique: one filter behaviour, six presentations, each the stationery of its world: a laid-out suite, party tiles, an album with tape, a ledger table, a poster rail, reply cards. Lines only inside the ledger table (data-ui). */
+
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+.count { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-direction: column; gap: 10px; margin-block: 36px 44px; }
+.filterRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.styleChip { min-height: 36px; padding: 0 14px; font-size: 0.875rem; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); }
+.styleChip:hover { background: var(--mist); }
+.empty { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 48px; border-radius: 28px; background: var(--mist); }
+
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.metaName { font-weight: 650; font-size: 1.0625rem; letter-spacing: -0.015em; color: var(--ink); }
+.metaLine { margin: 6px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink);
+  font: 600 0.875rem/1 var(--font-display);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+.quick svg { width: 16px; height: 16px; }
+.quick:hover { background: var(--mist-2); }
+.quick:focus-visible, .cardHit:focus-visible, .partyTile:focus-visible, .polaroid:focus-visible, .poster:focus-visible, .ledgerLink:focus-visible { outline: 3px solid var(--janur); outline-offset: 4px; }
+.cardHit, .partyTile, .polaroid, .poster { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: inherit; font: inherit; color: inherit; text-decoration: none; }
+/* The quick-look control is a link on the cards and a button in the ledger: a link takes the two things a button has by default. */
+a.quick { text-align: center; text-decoration: none; }
+
+/* Suite: invitations laid out on the table, two or three across, each a touch askew. */
+.suite { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 56px 36px; }
+.suiteItem .cardHit > div { rotate: var(--tilt); transition: rotate 500ms var(--ease-spring), translate 500ms var(--ease-spring); box-shadow: var(--shadow-float); border-radius: 20px; }
+.suiteItem .cardHit:hover > div, .suiteItem .cardHit:focus-visible > div { rotate: 0deg; translate: 0 -8px; }
+
+/* Party: tiles of colour, the card bouncing on top. */
+.party { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 40px 28px; }
+.partyTile { position: relative; padding: 26px 30px; border-radius: 30px; background: var(--tile, var(--peach)); }
+.partyCard { rotate: var(--tilt); transition: rotate 450ms var(--ease-spring), scale 450ms var(--ease-spring); box-shadow: var(--shadow-float); border-radius: 20px; }
+.partyTile:hover .partyCard, .partyTile:focus-visible .partyCard { rotate: calc(var(--tilt) * -1.4); scale: 1.04; }
+
+/* Album: one page per occasion, polaroids taped down. */
+.album { display: flex; flex-direction: column; gap: 64px; }
+.albumTitle { display: flex; align-items: baseline; gap: 12px; margin: 0 0 28px; font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.03em; }
+.albumTitle span { font: italic 600 1.375rem/1 var(--font-note); color: var(--ink-2); }
+.albumGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 44px 28px; }
+.polaroid { position: relative; padding: 12px 12px 0; background: var(--paper); border-radius: 6px; box-shadow: var(--shadow-float); rotate: var(--tilt); transition: rotate 500ms var(--ease-spring), translate 500ms var(--ease-spring); }
+.albumGrid li:nth-child(odd) .polaroid { --tape-rot: -6deg; }
+.polaroid:hover, .polaroid:focus-visible { rotate: 0deg; translate: 0 -6px; }
+.polaroidPhoto { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: var(--mist); }
+.polaroidCaption { display: block; padding: 14px 4px 18px; text-align: center; font: italic 600 1.5rem/1.05 var(--font-note); color: var(--ink); }
+.tape { position: absolute; left: 50%; top: -12px; width: 86px; height: 26px; translate: -50% 0; rotate: var(--tape-rot, 4deg); background: color-mix(in oklab, var(--butter) 82%, transparent); border-radius: 2px; z-index: 1; }
+
+/* Ledger: a real table, for planners comparing designs. */
+.ledgerWrap { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 24px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); }
+.ledger { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.9375rem; }
+.ledger th { text-align: left; padding: 16px 18px; font-weight: 600; font-size: 0.875rem; color: var(--ink-2); background: var(--mist); }
+.ledger td { padding: 14px 18px; border-top: 1px solid var(--line); vertical-align: middle; color: var(--ink); }
+.ledger tbody tr { transition: background-color 160ms ease; }
+.ledger tbody tr:hover { background: color-mix(in oklab, var(--sky) 45%, transparent); }
+.ledgerDesign { display: flex; align-items: center; gap: 14px; }
+.ledgerDesign b { display: block; font-weight: 650; }
+.ledgerDesign small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 0.875rem; max-width: 34ch; }
+.ledgerThumb { position: relative; width: 56px; height: 70px; flex: none; border-radius: 10px; overflow: hidden; }
+.ledgerPrice { font-weight: 600; white-space: nowrap; }
+.ledgerPrice small { display: block; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ledgerActions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.ledgerLink { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 12px; border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 0.875rem; text-decoration: none; }
+.ledgerLink:hover { background: var(--mist); }
+.ledgerLink svg { width: 16px; height: 16px; }
+
+/* Posters: a rail you swipe, like flyers on a wall. */
+.railWrap { position: relative; }
+/* scroll-padding matches the gutter so a snapped poster lands on the text column instead of the viewport edge;
+   contained overscroll keeps a sideways swipe from turning into a browser back gesture or a page jolt. */
+.rail { list-style: none; margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter) 24px; display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 320px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scroll-behavior: smooth; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { .rail { scroll-behavior: auto; } }
+.rail::-webkit-scrollbar { display: none; }
+.posterItem { scroll-snap-align: start; }
+.poster { position: relative; aspect-ratio: 3 / 4.3; border-radius: 26px; overflow: hidden; rotate: var(--tilt); transition: rotate 450ms var(--ease-spring); box-shadow: var(--shadow-float); }
+.poster:hover, .poster:focus-visible { rotate: 0deg; }
+.posterSheet { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 18px; background: var(--paper); }
+.posterName { font: 700 1.5rem/1.02 var(--font-display); letter-spacing: -0.035em; color: var(--ink); }
+.posterDate { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.railNav { display: flex; gap: 8px; margin-top: 8px; }
+
+/* Replies: the reply card leads. */
+.replies { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.replyCard { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 28px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--mist); transition: transform 300ms var(--ease-spring), box-shadow 300ms ease; }
+.replyCard:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 2px var(--janur), var(--shadow-float); }
+.replyTop { display: flex; align-items: center; gap: 14px; }
+.replyPhoto { position: relative; width: 64px; height: 64px; flex: none; border-radius: 999px; overflow: hidden; }
+.replyNames { display: block; font: italic 600 1.625rem/1 var(--font-note); color: var(--ink); }
+.replyMeta { display: block; margin-top: 4px; font-size: 0.875rem; color: var(--ink-2); }
+.replyAsk { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.02em; }
+.replyChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.replyChips span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; background: var(--mist); font-size: 0.875rem; font-weight: 500; }
+.replyChips span:first-child { background: var(--ink); color: var(--paper); }
+.replyFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+
+/* Quick look */
+.dialog { width: min(820px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 32px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pop); overflow: auto; }
+.dialog::backdrop { background: color-mix(in oklab, var(--ink) 42%, transparent); }
+.dialog[open] { animation: dialogIn 320ms var(--ease-out-soft); }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+.dialogInner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 28px; }
+@media (min-width: 720px) { .dialogInner { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); padding: 36px; gap: 36px; } }
+.dialogCard { width: min(100%, 300px); margin-inline: auto; box-shadow: var(--shadow-float); border-radius: 20px; rotate: -2deg; }
+.dialogText { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+.facts { display: grid; gap: 10px; margin: 6px 0 0; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; border-radius: 16px; background: var(--mist); }
+.facts dt { font-weight: 500; color: var(--ink-2); }
+.facts dd { margin: 0; font-weight: 650; text-align: right; }
+.dialogNote { margin: 0; font: italic 500 1.25rem/1.2 var(--font-note); color: var(--ink-2); }
+.dialogActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.dialogClose { position: absolute; top: 16px; right: 16px; }
+
+/* Shelf: the global catalog. Every design stands straight on one mist shelf, so each world keeps its own signature. */
+.shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 40px 22px; }
+.shelfStage { padding: 22px 24px 26px; border-radius: 26px; background: var(--mist); transition: background-color 200ms ease; }
+.shelfStage:hover { background: var(--mist-2); }
+.shelfCard { transition: translate 420ms var(--ease-spring); }
+.shelfStage:hover .shelfCard, .shelfStage:focus-visible .shelfCard { translate: 0 -6px; }
+/* The paper tag would vanish on the paper page; on the shelf it takes the mist step instead. */
+.shelf .shelfTag { background: var(--mist); }
+
+@media (prefers-reduced-motion: reduce) {
+  .suiteItem .cardHit > div, .partyCard, .polaroid, .poster, .replyCard, .shelfCard { transition: none; }
+  .dialog[open] { animation: none; }
+}

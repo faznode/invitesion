@@ -1,0 +1,14 @@
+{
+  "about": "Step B.9 (D-083): the WORD matches of scripts/discovery-leak-sweep.ts that a person has read, each with the pages it was read on and the line of docs/build/leak-register.md that owns it. Job app fails on a word outside this list, on a listed word on another page, and on an entry nothing shows any more: the list only shrinks.",
+  "reviewedOn": "2026-12-09",
+  "minimumPages": 150,
+  "words": [
+    {
+      "term": "holiday",
+      "category": "holiday-gathering",
+      "pages": ["/event-types", "/event-types/holiday-parties"],
+      "register": "LK-02",
+      "reason": "The event-type page for a company's holiday party and its entry on the index of event types. Whether that page belongs to the excluded category or is a business event in scope is the owner's question Q-O16 (a); until the answer the two pages stay as they are, and no other page may use the word."
+    }
+  ]
+}
