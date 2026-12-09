@@ -17,7 +17,7 @@ import { getVisitorCurrency } from '@/lib/pricing-server';
 
 export const metadata: Metadata = {
   title: 'Wedding invitations with RSVP',
-  description: 'Digital wedding invitations for akad and resepsi, with a personal link and a reply card for every guest. Free to draft.',
+  description: 'Digital wedding invitations for the ceremony and the reception, with a personal link and a reply card for every guest. Free to draft.',
   alternates: { canonical: '/weddings' },
 };
 
@@ -40,7 +40,7 @@ export default async function WeddingsPage({ searchParams }: Query) {
         <Spread
           id="couple-title"
           title="Two names, two families"
-          lead="Mempelai first, the way every invitation here opens: each of you in an arch, with your parents’ names beneath. Then the photos, one swipe at a time."
+          lead="The two of you first: each in an arch, with your parents’ names beneath. Then the photos, one swipe at a time."
           foot={
             <>
               Profiles with parents’ names: {statusWord(['coupleProfiles'])}. A swipeable gallery: {statusWord(['gallery'])}. These photos were
@@ -54,13 +54,13 @@ export default async function WeddingsPage({ searchParams }: Query) {
         <Story
           id="reply-title"
           title="The reply card your guests open"
-          lead="Their name under “Kepada Yth.”, a countdown to the akad, hadir or not, how many seats, and a few words of doa. Try it: the card answers back."
+          lead="Their name at the top, a countdown to the ceremony, coming or not, how many seats, and a few kind words. Try it: the card answers back."
           note="a sample card, nothing is sent"
         >
           <WeddingReplyCard />
           <p className={`${st.fine} mt-6`}>
-            Replies with a guest limit and a deadline: {statusWord(['rsvp', 'rsvpDeadline'])}. “Masih ragu”: {statusWord(['rsvpMaybe'])}. The
-            countdown: {statusWord(['countdownCalendar'])}. Ucapan on the page: {statusWord(['wishes'])}.
+            Replies with a guest limit and a deadline: {statusWord(['rsvp', 'rsvpDeadline'])}. “Not sure yet”: {statusWord(['rsvpMaybe'])}. The
+            countdown: {statusWord(['countdownCalendar'])}. Wishes on the page: {statusWord(['wishes'])}.
           </p>
         </Story>
         <WeddingGifts />

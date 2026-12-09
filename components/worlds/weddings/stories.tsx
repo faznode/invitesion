@@ -6,9 +6,9 @@ import st from '../shared/stories.module.css';
 const reveal = (i: number) => ({ 'data-reveal': '', style: { '--i': i } as React.CSSProperties });
 
 const DAY = [
-  { time: '08:00', title: 'Akad nikah', place: 'Masjid Raya Bandung', tag: 'Close family' },
+  { time: '08:00', title: 'The ceremony', place: 'Bandung Grand Mosque', tag: 'Close family' },
   { time: '09:30', title: 'Family photos', place: 'The mosque garden', tag: 'Batik, please' },
-  { time: '11:00', title: 'Resepsi', place: 'Gedung Sate ballroom', tag: 'Lunch is on us' },
+  { time: '11:00', title: 'The reception', place: 'Gedung Sate ballroom', tag: 'Lunch is on us' },
   { time: '19:00', title: 'Night with friends', place: 'Kopi Senja rooftop', tag: 'Invite-only' },
 ] as const;
 
@@ -19,7 +19,7 @@ export function WeddingDay() {
       <SectionHead
         id="day-title"
         title="A day in four parts"
-        lead="Akad in the morning, resepsi at lunch, friends at night. Each part gets its own time and its own map pin."
+        lead="The ceremony in the morning, the reception at lunch, friends at night. Each part gets its own time and its own map pin."
       />
       <ol className={st.day}>
         <span className={st.dayTrack} aria-hidden="true">

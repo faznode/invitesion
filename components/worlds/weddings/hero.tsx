@@ -40,15 +40,15 @@ export function WeddingsHero({ count }: { count: number }) {
             />
           </div>
           <div className={`${x.sideCard} ${x.sideRight} ${x.paper}`} aria-hidden="true">
-            <b>Akad &amp; resepsi</b>
-            <span>Akad, 08.00 WIB</span>
+            <b>Ceremony &amp; reception</b>
+            <span>Ceremony, 8 am</span>
             <span>Masjid Raya Bandung</span>
-            <span>Resepsi, 11.00 WIB</span>
+            <span>Reception, 11 am</span>
             <span>Gedung Sate</span>
           </div>
         </div>
 
-        <p className={`${s.lead} ${x.wedLead}`}>One page for akad and resepsi, with a reply card for everyone you invite.</p>
+        <p className={`${s.lead} ${x.wedLead}`}>One page for the ceremony and the reception, with a reply card for everyone you invite.</p>
         <div className={`${x.actions} ${x.wedActions}`}>
           <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
             See {count} wedding designs <ArrowRight aria-hidden="true" />
