@@ -1,0 +1,38 @@
+/* hallmark v2.0.0 · theme: custom · see components/site/site.module.css for the full stamp · part: the 3D stage */
+/* critique: the object is the picture, so the stage has no chrome of its own: no frame, no shadow, no loader. The still poster is the page without script and the fallback without WebGL; the live scene fades in over it once its first frame is drawn, and the poster steps back. */
+
+.stage {
+  position: relative;
+  min-width: 0;
+  /* Vertical swipes keep scrolling the page on a phone; horizontal drags reach the scene. */
+  touch-action: pan-y;
+  isolation: isolate;
+}
+
+.poster,
+.live {
+  position: absolute;
+  inset: 0;
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  transition: opacity 600ms var(--ease-out-soft, ease);
+}
+
+.live {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out-soft, ease);
+}
+.live canvas { display: block; }
+
+.stage[data-ready='true'] .live { opacity: 1; }
+.stage[data-ready='true'] .poster { opacity: 0; }
+
+/* A scene that only shows, never answers, lets every press through to the page under it. */
+.stage[data-interactive='false'] .live { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .poster, .live { transition: none; }
+}

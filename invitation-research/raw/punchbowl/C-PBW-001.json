@@ -1,0 +1,697 @@
+{
+ "id": "C-PBW-001",
+ "competitor": "punchbowl",
+ "kind": "marketing",
+ "url": "https://www.punchbowl.com/",
+ "capturedAt": "2026-12-05T03:30:24.172+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "no matching rule"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 19948,
+   "evidenceId": "ev_e77c43b489fc5f15bda5c5b827ba92b331ebecd4b6c6d193b6dd9aeef38426fb",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 690,
+   "error": null,
+   "sha256": "e6ed3a2f5eeb5b3dc58c2a5ceb972933746f8ea2d348d45f0f8c99658b89c8e8",
+   "file": "_private/rea/C-PBW-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_ce642d49a3044055643fd14239aac7916697c09cca0976505651f83b3f170e84",
+  "bundleEvidenceId": "ev_d2e9c4ea20154e7b9349bf07ce284a838fc44185fec2bb340fff8f007e8a8791",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 1746,
+  "scripts": 24,
+  "resources": 3,
+  "completeness": "policy_filtered",
+  "bundleChunks": 24,
+  "bundleEndpoints": [
+   "https://www.google.com/ccm/geo",
+   "https://www.google.com/ccm/geo",
+   "https://www.google.com/ccm/geo",
+   "/funnel/track",
+   "/api/v2/feature_flags"
+  ],
+  "bundleInferences": [
+   {
+    "kind": "endpoint_candidate",
+    "value": "stripProtocol",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 458,
+      "column": 128,
+      "detector": "call:d.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "length",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 488,
+      "column": 354,
+      "detector": "call:e.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "gclid",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 730,
+      "column": 372,
+      "detector": "call:h.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "gclsrc",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 730,
+      "column": 409,
+      "detector": "call:h.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "dclid",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 730,
+      "column": 443,
+      "detector": "call:h.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "sendHitTask",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 893,
+      "column": 91,
+      "detector": "call:d.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "hitPayload",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 893,
+      "column": 150,
+      "detector": "call:f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "hitCallback",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 893,
+      "column": 172,
+      "detector": "call:f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "type",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 1062,
+      "column": 471,
+      "detector": "call:r.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "1",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2600b0405f6981e62b5fd62189464e7c203b722fcf2527c630c2534967ed0bfb",
+      "artifact_sha256": "03cabfb3d6ea4d040a49155ae55527926c0737312c8bf53f8fdaf5c5bd4596a5",
+      "line": 1063,
+      "column": 264,
+      "detector": "call:c.get:unverified-network-receiver"
+     }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "loadEventMs": 3665,
+  "requests": 226,
+  "bytes": 6315842,
+  "byType": {
+   "Document": {
+    "requests": 8,
+    "bytes": 26724
+   },
+   "Stylesheet": {
+    "requests": 7,
+    "bytes": 95173
+   },
+   "Font": {
+    "requests": 8,
+    "bytes": 351114
+   },
+   "Script": {
+    "requests": 47,
+    "bytes": 2871689
+   },
+   "Image": {
+    "requests": 58,
+    "bytes": 2715674
+   },
+   "Fetch": {
+    "requests": 58,
+    "bytes": 124129
+   },
+   "Ping": {
+    "requests": 4,
+    "bytes": 2362
+   },
+   "XHR": {
+    "requests": 19,
+    "bytes": 88846
+   },
+   "Preflight": {
+    "requests": 15,
+    "bytes": 0
+   },
+   "Other": {
+    "requests": 2,
+    "bytes": 40131
+   }
+  },
+  "protocols": [
+   "h2",
+   "h3",
+   "http/1.1"
+  ],
+  "scriptHosts": [
+   "static.punchbowl.com",
+   "global.ketchcdn.com",
+   "ads.adthrive.com",
+   "www.punchbowl.com",
+   "s.pinimg.com",
+   "connect.facebook.net",
+   "www.googletagmanager.com",
+   "platform.twitter.com",
+   "pb-mixpanel.punchbowl.com",
+   "static.traversedlp.com",
+   "js.adara.com",
+   "secure.quantserve.com",
+   "sb.scorecardresearch.com",
+   "wt.alcmpn.com",
+   "rules.quantcount.com",
+   "cdn.ketchjs.com",
+   "p.alcmpn.com",
+   "mpnv2-prod-c.alcmpn.com",
+   "googleads.g.doubleclick.net",
+   "ct.pinterest.com",
+   "securepubads.g.doubleclick.net",
+   "raptive.solutions.cdn.optable.co",
+   "cdn.jsdelivr.net",
+   "cdn.id5-sync.com",
+   "cdn.delivrfy.cloud"
+  ],
+  "scriptFiles": [
+   "pbs-d99f6cd12938d7facc4de9a629f6efb26c6190832b6d5b805ee71e8a2c52f502.j",
+   "homepage-72b78888c873c916dbc660eb4897b2c61a964b792e100536787976f67ff24",
+   "layout-d27f8611b04b3af05ac75417f86a9b385f6a5f4fe69239c05421421f20b3656",
+   "boot.js",
+   "ads.min.js",
+   "",
+   "62a8f1d2540a6e420ab16977.js",
+   "i.min.js",
+   "adthrive.min.js",
+   "core.js",
+   "sdk.js",
+   "xoaMJuSYEIKZ0ZE1cTGo0PoPC-WakHsAkcy75POfMCzy-AZP",
+   "gtm.js",
+   "widgets.js",
+   "9271-835d93ab5b54762a.digested.js",
+   "1854-d39cddf1835c4e4f.digested.js",
+   "2556-de1100546948ef1e.digested.js",
+   "5867-37245c7ce278fafa.digested.js",
+   "9699-4914a755b4f9307b.digested.js",
+   "9425-86e468012c6b67e2.digested.js",
+   "9498-73ac6f63ea67b8a5.digested.js",
+   "mixpanel-js-wrapper.min.js",
+   "traverse-container.js",
+   "index.js",
+   "quant.js",
+   "xobUO-SaPsvpoIVLEFjKoIdzG7HUnD5FjoW1_6COa3L0rIUsspQGTw",
+   "beacon.js",
+   "fbevents.js",
+   "webtag.js",
+   "main.24b92102.js",
+   "mixpanel-2-latest.min.js",
+   "",
+   "rules-p-9c_pMTQBYSvU2.js",
+   "ketch-sdk.js",
+   "769637916466410",
+   "getIDifyID.json",
+   "acset.json",
+   "",
+   "token_create.js",
+   "gpt.js"
+  ],
+  "fontFiles": [
+   {
+    "host": "static.punchbowl.com",
+    "file": "Satoshi-Bold.woff2",
+    "bytes": 28387
+   },
+   {
+    "host": "static.punchbowl.com",
+    "file": "36E271_1_0-a719c4fd817dbe4418a041d2bcb767b5cc8003e1c8c41e9938ae72347351ef2c.woff",
+    "bytes": 57707
+   },
+   {
+    "host": "static.punchbowl.com",
+    "file": "36E271_2_0-bb9bfa916a9c1e738fb7de0cd0507e1d87f81d5cd5ac36fc3af9501c355a1064.woff",
+    "bytes": 42794
+   },
+   {
+    "host": "static.punchbowl.com",
+    "file": "36E271_2_0-628006151a9ea35ff577ea2aa173b5bb11b41ccf366052c8d360371e46398d82.woff",
+    "bytes": 59209
+   },
+   {
+    "host": "static.punchbowl.com",
+    "file": "36E271_1_0-fd5b4925d89ccf467ee1d84aac462f203ef42767dbadc6fbf80de5a82b528c99.woff",
+    "bytes": 41803
+   },
+   {
+    "host": "static.punchbowl.com",
+    "file": "Satoshi-Medium.woff2",
+    "bytes": 28707
+   },
+   {
+    "host": "fonts.gstatic.com",
+    "file": "UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+    "bytes": 48464
+   },
+   {
+    "host": "static.punchbowl.com",
+    "file": "fontawesome-webfont.woff",
+    "bytes": 44043
+   }
+  ],
+  "thirdPartyHosts": [
+   "static.punchbowl.com",
+   "fonts.googleapis.com",
+   "global.ketchcdn.com",
+   "fonts.gstatic.com",
+   "ads.adthrive.com",
+   "bd.raptivecdn.com",
+   "match.adsrvr.org",
+   "s.pinimg.com",
+   "connect.facebook.net",
+   "www.googletagmanager.com",
+   "platform.twitter.com",
+   "pb-mixpanel.punchbowl.com",
+   "static.traversedlp.com",
+   "js.adara.com",
+   "secure.quantserve.com",
+   "sb.scorecardresearch.com",
+   "wt.alcmpn.com",
+   "jsres.adara.com",
+   "api.traversedlp.com",
+   "sdk.adara.com",
+   "rules.quantcount.com",
+   "cdn.ketchjs.com",
+   "p.alcmpn.com",
+   "mpnv2-prod-c.alcmpn.com",
+   "ct.pinterest.com",
+   "www.facebook.com",
+   "cm.g.doubleclick.net",
+   "analytics.google.com",
+   "stats.g.doubleclick.net",
+   "www.google.com"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 16,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": true,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Holiday menu",
+    "Birthday menu",
+    "Baby menu",
+    "Wedding menu",
+    "Milestone menu",
+    "Themes menu",
+    "Characters menu",
+    "Upload Your Own menu",
+    "Categories",
+    "Search..."
+   ]
+  },
+  "afterOpen": {
+   "title": "Free Online Invitations for Every Occasion - With RSVP",
+   "lang": "en",
+   "generator": null,
+   "viewport": "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover",
+   "og": {
+    "image": true,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": true,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": true,
+    "bootstrap": false,
+    "tailwind": true,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": false,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-masthead",
+     "heading": "Online Invitations",
+     "h": 621
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-featured-categories__invites",
+     "heading": "Online Invitations",
+     "h": 152
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-featured-categories__cards",
+     "heading": "eCards",
+     "h": 152
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--category",
+     "heading": "Make Beautiful Online Invitations",
+     "h": 456
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Birthday Parties Start Here",
+     "h": 358
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Welcome Baby",
+     "h": 378
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--category",
+     "heading": "2026 Christmas Invitation Collection",
+     "h": 394
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Upload Your Own",
+     "h": 378
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--characters",
+     "heading": "Characters Kids Love",
+     "h": 379
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Add a Potluck List",
+     "h": 358
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Poll Your Guests",
+     "h": 358
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Track RSVPs",
+     "h": 358
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--default",
+     "heading": "Add a Co-Host",
+     "h": 358
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-component homepage-component--category",
+     "heading": "Send eCards for Every Occasion",
+     "h": 394
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "homepage-party-ideas",
+     "heading": "Popular Party Ideas",
+     "h": 879
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "copyright",
+     "heading": "",
+     "h": 308
+    }
+   ],
+   "sectionCount": 16,
+   "buttons": [
+    "Holiday menu",
+    "Birthday menu",
+    "Baby menu",
+    "Wedding menu",
+    "Milestone menu",
+    "Themes menu",
+    "Characters menu",
+    "Upload Your Own menu",
+    "Categories",
+    "Search...",
+    "Cancel",
+    "Invitations",
+    "eCards",
+    "Open search",
+    "Go",
+    "✕"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [
+     "www.punchbowl.com",
+     "platform.twitter.com",
+     "www.punchbowl.com",
+     "ads.adthrive.com",
+     "ads.rapt-i-i-1.net",
+     "ads.rapt-i-rnf-1.net",
+     "ads.adthrive.com",
+     "www.punchbowl.com",
+     ""
+    ],
+    "canvases": 0,
+    "svgs": 10,
+    "images": 58,
+    "lazyImages": 39
+   },
+   "forms": [
+    {
+     "fields": [
+      "search"
+     ],
+     "hasRadio": false,
+     "hasSelect": false
+    },
+    {
+     "fields": [
+      "search"
+     ],
+     "hasRadio": false,
+     "hasSelect": false
+    },
+    {
+     "fields": [
+      "search",
+      "submit"
+     ],
+     "hasRadio": false,
+     "hasSelect": false
+    }
+   ],
+   "fontsUsed": [
+    "Futura-Normal",
+    "Futura-Medium",
+    "Satoshi",
+    "FontAwesome",
+    "Inter"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": true,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 947,
+   "docHeight": 7354
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "fc87a40dda269be12673906c31c051f247c5bdbd3b1e3e8a625df26a730981e8",
+  "rea-bundle.json": "2be9b4619930e7749d77c7b2bf0c717a09e50db968fd391c2627ed3125af0d32",
+  "_private/rea/C-PBW-001/rea-scenario.json": "e6ed3a2f5eeb5b3dc58c2a5ceb972933746f8ea2d348d45f0f8c99658b89c8e8"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}

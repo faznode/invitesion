@@ -1,0 +1,311 @@
+{
+ "id": "C-PLO-001",
+ "competitor": "paleo",
+ "kind": "marketing",
+ "url": "https://paleo.id/",
+ "capturedAt": "2026-12-05T03:38:03.295+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "no matching rule"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 20691,
+   "evidenceId": "ev_fc5fa9fb80eaafae9509541c21041199bc1f8c9d5744ee5a2f2b5050d8a1c4a9",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 117,
+   "error": null,
+   "sha256": "c0f426ef99a5f48f7d2d6a7a444ac6e23ddf65a978ddb538e53b96cf0adf9ad4",
+   "file": "_private/rea/C-PLO-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_c8fc302d599d849d5a6ecd384b473658b6486fe5fa0a8e20225d6fdd548caf13",
+  "bundleEvidenceId": "ev_640c4659468f24ad4d58e247a80d7421da7ec19467640bd5073b4e5ef2a31408",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 325,
+  "scripts": 11,
+  "resources": 24,
+  "completeness": "policy_filtered",
+  "bundleChunks": 11,
+  "bundleEndpoints": [],
+  "bundleInferences": [
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_26c201bea7f3189231f12e14741d6ca44298f39fe7a63c91c8cb1cd7ca152b2d",
+      "artifact_sha256": "c67e59b1a9ff8ffa36b4fb7c357e3afe4fe0442462795e55845f5f43c3d6f10c",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_e4c4c33a3e4fc896a05b1eddf309aeca2aaf28f8b72ad99d76c620df2784267f",
+      "artifact_sha256": "4ddc78fe45d9f81426d2dc660be190ad266c11989a24163bc9bc278224f6b246",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "loadEventMs": 4565,
+  "requests": 41,
+  "bytes": 2320790,
+  "byType": {
+   "Document": {
+    "requests": 1,
+    "bytes": 6541
+   },
+   "Image": {
+    "requests": 13,
+    "bytes": 1812943
+   },
+   "Stylesheet": {
+    "requests": 8,
+    "bytes": 20892
+   },
+   "Font": {
+    "requests": 3,
+    "bytes": 33554
+   },
+   "Script": {
+    "requests": 13,
+    "bytes": 436575
+   },
+   "Other": {
+    "requests": 1,
+    "bytes": 9684
+   },
+   "Fetch": {
+    "requests": 2,
+    "bytes": 601
+   }
+  },
+  "protocols": [
+   "http/1.1",
+   "h2",
+   "h3"
+  ],
+  "scriptHosts": [
+   "paleo.id",
+   "www.googletagmanager.com"
+  ],
+  "scriptFiles": [
+   "webpack-f01b3c98a5f9e81a3719.js",
+   "main-c26225668a60bd4e4c05.js",
+   "_app-b03aa3a689eace92ca9e.js",
+   "16829283-3a4e374acf99e368c47e.js",
+   "8775-6b4467580774f5c5f3e9.js",
+   "6835-aaa560bc295ece10af9a.js",
+   "index-02f4b01ce3df1ba9adac.js",
+   "framework-2ef420f9ebecbb20c837.js",
+   "_buildManifest.js",
+   "_ssgManifest.js",
+   "2067-75cbcabc6d0bb34be5ce.js",
+   "js",
+   "js"
+  ],
+  "fontFiles": [
+   {
+    "host": "fonts.gstatic.com",
+    "file": "QGYyz_MVcBeNP4NjuGObqx1XmO1I4TC1O4a0EwIrq6c.woff2",
+    "bytes": 14087
+   },
+   {
+    "host": "fonts.gstatic.com",
+    "file": "wEOhEADFm8hSaQTFG18FErVhsC9x-tarUfbtrelWfx4.woff2",
+    "bytes": 17753
+   },
+   {
+    "host": "paleo.id",
+    "file": "slick.295183786cd8a138986521d9f388a286.woff",
+    "bytes": 1714
+   }
+  ],
+  "thirdPartyHosts": [
+   "images.unsplash.com",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "www.googletagmanager.com",
+   "www.google-analytics.com"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 0,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": false,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Open main menu",
+    "Previous",
+    "Next",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  "afterOpen": {
+   "title": "PALEO - Undangan Web Digital Nomor 1 Di Indonesia",
+   "lang": "",
+   "generator": null,
+   "viewport": "initial-scale=1.0, width=device-width",
+   "og": {
+    "image": false,
+    "title": false,
+    "description": false
+   },
+   "reducedMotionCss": false,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": true,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": true,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [],
+   "sectionCount": 0,
+   "buttons": [
+    "Open main menu",
+    "Previous",
+    "Next",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [],
+    "canvases": 0,
+    "svgs": 11,
+    "images": 19,
+    "lazyImages": 0
+   },
+   "forms": [],
+   "fontsUsed": [
+    "slick",
+    "Fira Sans Condensed",
+    "Outfit"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": false,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 259,
+   "docHeight": 5236
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "9fad0742de804c424850fab2ff2179dd2d1019837767e7809619b5f0708429b9",
+  "rea-bundle.json": "406188ac56efcf077b2b2519c0b08687a7920abb8f5d792733c2fc3282dbf874",
+  "_private/rea/C-PLO-001/rea-scenario.json": "c0f426ef99a5f48f7d2d6a7a444ac6e23ddf65a978ddb538e53b96cf0adf9ad4"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}

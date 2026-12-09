@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update orders set status = 'PAID', paid_at = $2, provider_payment_id = coalesce($3, provider_payment_id), provider_transaction_id = coalesce($4, provider_transaction_id) where id = $1 and status = 'PENDING'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Timestamp",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e757ae01a5f6680350fb85af11978864d7bac6ebf7560a344a5f9d866e4cab95"
+}
