@@ -46,6 +46,9 @@ Everything stays in the repository, each thing in its place; no bundle and no ar
 - [x] 11:26:14 UTC: **job `app` PASS on tree `786a036`** (285 s beside the other two: 7 of 7 steps, the unit suite 1238 of 1238 on both clocks, 101 static pages, a production build free of warnings). The preview's server started again.
 - [x] 11:26:35 to 11:27:54 UTC: on the working files, which hold the gate and the note that tree does not: `pnpm typecheck` exit 0; `pnpm test` whole, 1241 of 1241.
 - [x] 11:27 to 11:28 UTC: **read on the screen**: a new event's card shows End time, Address and Note for guests; an end before the start shows its note and a later end removes it; saved ("Saved at 11:28"); the owner preview prints "10:00 WIB – 12:00 WIB", the address and the note. The two pickers were set by dispatched input events, because the browser tool's typing did not reach a date-and-time field. The order of names was seen on its tab, not saved.
+- [x] 11:30:52 UTC: **the production build passes on the last code, tree `d5424a3` (commit `faf5de5`)**: the build step and the refused start of job `app` on one export, 55 s. The preview's server started again.
+- [x] 11:31 UTC: **a story's date read on the screen**: typed on a new story, saved ("Saved at 11:31"), printed above the story's title on the owner preview.
+- A memory write was tried once, at 11:31 UTC, and failed with the platform's error. It left nothing in the repository, and nothing depends on it.
 - The turn's last line is in `docs/build/progress.md` §5.
 
 ## Readings taken as the engineer (each is one place to change; `decisions.md`, D-113)
@@ -54,7 +57,7 @@ Everything stays in the repository, each thing in its place; no bundle and no ar
 - **One field has no input by design**, `settings.occasion`; the list that holds it may hold no text and no image.
 - **A design's preset is sample content plus the design's own values.**
 - **The guest page's own words are the product's**, not a design's content. If the owner means those too, it is a new step.
-- **The check reads sources.** It proves an input exists in the statement that writes its section; it does not use the input. Four inputs were used in a browser with a save (the opening sentence; an event's end time, address and note); six were not.
+- **The check reads sources.** It proves an input exists in the statement that writes its section; it does not use the input. Five inputs were used in a browser with a save (the opening sentence; an event's end time, address and note; a story's date); five were not.
 - **A design's slots are content through one map** (`tools/template-harness/slot-content.ts`); a design's own `strings` are not judged yet.
 
 ## Files changed
