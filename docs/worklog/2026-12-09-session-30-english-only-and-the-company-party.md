@@ -38,5 +38,20 @@ The owner's instruction: continue where the twenty-ninth session stopped and fin
 - The turn's later commits change fourteen text lines (the weddings page, two of its pieces, the header's line for weddings, one design line) after job `app` had exported its tree. Those lines are held by the type check and the whole unit suite and were read from the restarted preview, not by the job.
 - The job ran beside the preview's server, which went down during the run and was started again. A browser reading taken in that minute returned an empty page and counts for nothing.
 
+## Second turn (started 15:01 UTC, same day)
+**Start state.** A machine booted at 14:57 UTC; `.git` was the platform's snapshot with the first turn's five commits (head `977f634`, tree `48bc9c5`), nothing uncommitted; the preview answered 200. No PostgreSQL, no Rust toolchain, no browser tool.
+
+**What was done** (B.17, surface 4 in code; commit `c14edba`, tree `7d68f39`, then one more commit with the guest registration page and the records):
+1. **The mock designs** (`lib/invitation/templates.ts`): a design's `tagline` became one English string (64 rows; five readers follow), the cards' sample texts and the category preset texts are English, and a preset names `en`. Written as two one-off commands of exact replacements that refuse a text they do not find; neither is kept.
+2. **The plan copy** (`app/marketing-copy.ts`): the second locale is removed; the function keeps its inputs, and the locale formats prices only.
+3. **The language choice:** `FLAG_GUEST_LANGUAGE` is off by default (ADR-O33).
+4. **The design preview** (`app/templates/[slug]`): one set of words, English samples, English section ids and form values; the page reads no language.
+5. **Where the presets led:** a new draft's first event is titled in English; the creation wizard's words (B-037, with `lib/invitation/trial.ts`) and the guest registration page's words (B-033) are English.
+6. **Pins that follow:** `tests/b022-claims.test.ts`, `tests/b032-memorial.test.ts`, `tests/b11-excluded-categories.test.ts`, `tests/b12-excluded-pages.test.ts`, `tests/g018-guest-language.test.ts`, `tests/w11-guest-write-limits.test.ts`, and one string of `scripts/verify-creation-api.ts`.
+
+**Checks.** The type check exit 0 on the final files; the whole unit suite 1252 of 1252 on commit `c14edba` after two runs that found six pins to follow; the English-only remainder 5,292 lines in 283 files (5,623 in 289 before); three pages read as HTML from the preview's server. The rows: `docs/build/verification-register.md` §2.
+
+**What the checks do not show.** No job ran (no production build, no leak sweep, no database check). A browser, after Chrome's system libraries were installed, read one design preview (its gate, bottom nav and demo RSVP) and searched the five world pages and the homepage for leftover words; it found one day name the commands had missed, which is corrected. A design preview of the other categories was not opened, and the wizard was read as code only because its flag is off in the preview. The one changed string of `scripts/verify-creation-api.ts` has not run. One preset line is for the owner's eye: the opening line of the excluded category `aqiqah-khitanan` is a plain translation of the customary sentence that was there.
+
 ## Left to do
-`docs/build/progress.md` §2, "Left to do": the voice of the marketing copy (ADR-O34) first, then the rest of surface 4, then the language choice in the editor.
+`docs/build/progress.md` §2, "Left to do", the second turn's block: job `app` whole on these files and the browser reading first; then the join pages (G-044, G-052), the help articles, and the voice of the marketing copy (ADR-O34).

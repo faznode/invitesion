@@ -11,7 +11,7 @@ const WORDS = [
 ] as const;
 
 const STATS = [
-  { label: 'Lahir', value: 'Senin, 1 Maret 2027', Icon: CalendarHeart },
+  { label: 'Born', value: 'Monday, 1 March 2027', Icon: CalendarHeart },
   { label: 'Jam', value: '05.42 WIB', Icon: Clock },
   { label: 'Berat', value: '3,2 kg', Icon: Weight },
   { label: 'Panjang', value: '49 cm', Icon: Ruler },
