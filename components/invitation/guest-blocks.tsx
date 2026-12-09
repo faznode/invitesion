@@ -1,5 +1,5 @@
 import { googleCalendarUrl } from '@/lib/invitation/calendar';
-import { GUEST_COPY, type GuestCopy } from '@/lib/invitation/guest-copy';
+import { countedEnding, GUEST_COPY, type GuestCopy } from '@/lib/invitation/guest-copy';
 import { guestLinkSegment } from '@/lib/invitation/guest-link';
 import { mapFacadeOf } from '@/lib/invitation/map-embed';
 import type { Portrait, Profile, Profiles } from '@/lib/invitation/portraits';
@@ -924,7 +924,7 @@ export function RsvpBlock({
                 <p className={`text-xs ${tone.muted}`}>
                   {t.perEventNote[0]}
                   {guest.guestCount || 1}
-                  {t.perEventNote[1]}
+                  {countedEnding(t.perEventNote, guest.guestCount || 1)}
                 </p>
               </div>
               {rsvpEvents.map((event) => (
@@ -955,7 +955,7 @@ export function RsvpBlock({
               <span className={`block text-xs ${tone.muted}`}>
                 {t.countNote[0]}
                 {guest.guestCount || 1}
-                {t.countNote[1]}
+                {countedEnding(t.countNote, guest.guestCount || 1)}
               </span>
             </label>
           )}

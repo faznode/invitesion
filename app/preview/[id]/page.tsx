@@ -13,7 +13,7 @@ import { READING_COOKIE, readingRequested } from '@/lib/invitation/reading-mode'
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Pratinjau undangan',
+  title: 'Invitation preview',
   robots: { index: false, follow: false },
 };
 
@@ -54,11 +54,11 @@ export default async function OwnerPreviewPage({
         <div role="status" className="sticky top-0 z-30 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-slate-900 px-4 py-2 text-center text-sm text-white">
           <span>
             {owned.status === 'DRAFT'
-              ? 'Pratinjau draf: hanya kamu yang bisa melihat halaman ini. Tamu bisa membukanya setelah undangan diaktifkan.'
-              : 'Pratinjau: tampilan yang sama dengan yang dilihat tamu. Kunjungan dari pratinjau tidak dihitung.'}
+              ? 'Draft preview: only you can see this page. Guests can open it once the invitation is active.'
+              : 'Preview: the same page your guests see. Visits from the preview are not counted.'}
           </span>
           <Link href={`/dashboard/invitations/${id}/edit`} className="font-semibold underline underline-offset-2">
-            Kembali ke editor
+            Back to the editor
           </Link>
         </div>
       )}

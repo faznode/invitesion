@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import { ceremonyProfileOf, formatPlainDate, THANKSGIVING_LABELS } from '../lib/invitation/ceremony-profile';
 import { RENDER_CAPABILITIES } from '../lib/invitation/content-contract';
 import type { DetailConfig } from '../lib/invitation/detail-config';
+import { countedEnding, guestCopy } from '../lib/invitation/guest-copy';
 import { hashtagsOf, httpLinkHref, shareOf } from '../lib/invitation/share';
 import { fixtureGuest, fixtureInvitation, formCount, LAYOUTS, linkHrefs, renderGuestPage, withFamily } from './support/render-guest-page';
 
@@ -275,5 +276,25 @@ test('s17 R2: the headcount hint says the number only counts with "attending", i
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily({ couple: { bride: { nickName: 'Sari' } }, events: [event] }, familyId), guest: fixtureGuest() });
     assert.ok(page.includes('Up to 2 people for this invitation. The number counts when you attend.'), label);
+  }
+});
+
+test('the headcount hint counts one seat in the singular, in every layout and in both sentences', () => {
+  for (const { label, familyId } of LAYOUTS) {
+    const page = renderGuestPage({ config: withFamily({ couple: { bride: { nickName: 'Sari' } }, events: [event] }, familyId), guest: fixtureGuest({ guestCount: 1 }) });
+    assert.ok(page.includes('Up to 1 person for this invitation. The number counts when you attend.'), `${label}: one seat`);
+    assert.equal(page.includes('1 people'), false, `${label}: never "1 people"`);
+  }
+  const { rsvp } = guestCopy('en');
+  const sentence = (parts: readonly [string, string, string], seats: number) => `${parts[0]}${seats}${countedEnding(parts, seats)}`;
+  assert.equal(sentence(rsvp.countNote, 1), 'Up to 1 person for this invitation. The number counts when you attend.');
+  assert.equal(sentence(rsvp.countNote, 2), 'Up to 2 people for this invitation. The number counts when you attend.');
+  assert.equal(sentence(rsvp.perEventNote, 1), 'Choose an answer for each event. Up to 1 person per event; the number counts for the events you attend.');
+  assert.equal(sentence(rsvp.perEventNote, 3), 'Choose an answer for each event. Up to 3 people per event; the number counts for the events you attend.');
+  // Both sentences are printed by one reader, and it asks the set for the ending instead of printing the second part.
+  const reader = source('components/invitation/guest-blocks.tsx');
+  for (const key of ['countNote', 'perEventNote']) {
+    assert.match(reader, new RegExp(`countedEnding\\(t\\.${key}, `), `${key}: the reader chooses the ending by the number`);
+    assert.doesNotMatch(reader, new RegExp(`t\\.${key}\\[1\\]`), `${key}: the plural ending is never printed unasked`);
   }
 });

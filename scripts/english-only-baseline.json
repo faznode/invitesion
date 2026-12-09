@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 5939,
+  "lines": 5935,
   "files": {
     ".env.example": 1,
     "AGENT_WORKFLOW.md": 13,
@@ -38,7 +38,6 @@
     "app/marketing-copy.ts": 84,
     "app/marketing-registry.ts": 204,
     "app/not-found.tsx": 6,
-    "app/preview/[id]/page.tsx": 4,
     "app/public-pages.ts": 3,
     "app/resources/help-center/help-copy.ts": 12,
     "app/resources/help-center/page.tsx": 2,
