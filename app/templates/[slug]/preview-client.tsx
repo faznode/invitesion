@@ -65,13 +65,13 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Thanksgiving Gathering', time: 'SUNDAY · 11.00 WIB', venue: 'The Family Home', address: 'Jl. Kenanga No. 17, Yogyakarta' },
   ],
   'baby-shower': [
-    { title: 'Baby Shower', time: 'SATURDAY · 14.00 WIB', venue: 'Rumah Nenek', address: 'Jl. Flamboyan No. 5, Tangerang' },
+    { title: 'Baby Shower', time: 'SATURDAY · 14.00 WIB', venue: 'Grandma’s House', address: 'Jl. Flamboyan No. 5, Tangerang' },
   ],
   graduation: [
-    { title: 'Perayaan Wisuda', time: 'THURSDAY · 18.00 WIB', venue: 'Balai Sarbini', address: 'Jl. Jend. Sudirman, Jakarta' },
+    { title: 'Graduation Celebration', time: 'THURSDAY · 18.00 WIB', venue: 'Balai Sarbini', address: 'Jl. Jend. Sudirman, Jakarta' },
   ],
   reunion: [
-    { title: 'Reuni Akbar', time: 'SATURDAY · 17.00 WIB', venue: 'Aula SMA 3', address: 'Jl. Pendidikan No. 21, Semarang' },
+    { title: 'Grand Reunion', time: 'SATURDAY · 17.00 WIB', venue: 'SMA 3 Hall', address: 'Jl. Pendidikan No. 21, Semarang' },
   ],
   'holiday-gathering': [
     { title: 'Family Gathering', time: 'SUNDAY · 10.00 WIB', venue: 'The Family Home', address: 'Jl. Mawar No. 2, Surabaya' },
@@ -101,7 +101,7 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Kickoff Main Session', time: 'MONDAY · 09.00 WIB', venue: 'Ritz-Carlton Ballroom', address: 'Jl. Mega Kuningan, Jakarta' },
   ],
   workshop: [
-    { title: 'Sesi Workshop', time: 'SATURDAY · 13.00 WIB', venue: 'Ruang Kreatif Comma', address: 'Jl. Kemang Raya No. 8, Jakarta Selatan' },
+    { title: 'Workshop Session', time: 'SATURDAY · 13.00 WIB', venue: 'Comma Creative Space', address: 'Jl. Kemang Raya No. 8, Jakarta Selatan' },
   ],
   networking: [
     { title: 'Networking Mixer', time: 'FRIDAY · 19.00 WIB', venue: 'Skye Rooftop', address: 'Jl. M.H. Thamrin No. 1, Jakarta' },
@@ -110,7 +110,7 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Team Offsite', time: 'SATURDAY · 08.00 WIB', venue: 'Taman Safari Camp Ground', address: 'Cisarua, Bogor' },
   ],
   'investor-meeting': [
-    { title: 'Annual Shareholders Meeting', time: 'TUESDAY · 10.00 WIB', venue: 'Menara BCA, Boardroom Lt. 40', address: 'Jl. M.H. Thamrin No. 1, Jakarta' },
+    { title: 'Annual Shareholders Meeting', time: 'TUESDAY · 10.00 WIB', venue: 'Menara BCA, Boardroom, 40th Floor', address: 'Jl. M.H. Thamrin No. 1, Jakarta' },
   ],
   gala: [
     { title: 'Gala Dinner', time: 'SATURDAY · 19.00 WIB', venue: 'Grand Ballroom, Mulia Senayan', address: 'Jl. Asia Afrika, Jakarta' },
@@ -122,7 +122,7 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Night of Champions', time: 'FRIDAY · 18.00 WIB', venue: 'Balai Kartini', address: 'Jl. Gatot Subroto Kav. 37, Jakarta' },
   ],
   shows: [
-    { title: 'Malam Pertunjukan', time: 'SATURDAY · 19.30 WIB', venue: 'Ciputra Artpreneur Theatre', address: 'Jl. Prof. Dr. Satrio, Jakarta' },
+    { title: 'Show Night', time: 'SATURDAY · 19.30 WIB', venue: 'Ciputra Artpreneur Theatre', address: 'Jl. Prof. Dr. Satrio, Jakarta' },
   ],
   'community-event': [
     { title: 'Community Festival', time: 'SUNDAY · 09.00 WIB', venue: 'RW 05 Community Field', address: 'Jl. Kenanga Raya No. 1, Bekasi' },
