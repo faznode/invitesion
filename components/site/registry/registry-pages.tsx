@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   EVENT_TYPE_CATEGORY,
+  EVENT_TYPE_KIND_OF,
   marketingHref,
   marketingIndexPaths,
   marketingPages,
@@ -72,7 +73,7 @@ function StatusTag({ status }: { status: ClaimStatus }) {
 /** The world an event-type page belongs to, through its template category and the shared discovery groups. */
 function worldOf(page: Pick<MarketingPage, 'category' | 'slug'>): World | null {
   if (page.category !== 'event-types') return null;
-  const category = EVENT_TYPE_CATEGORY[page.slug];
+  const category = EVENT_TYPE_CATEGORY[page.slug] ?? EVENT_TYPE_KIND_OF[page.slug];
   const group = category ? groupOfCategory(category) : null;
   return group ? (WORLDS.find((entry) => entry.id === group) ?? null) : null;
 }

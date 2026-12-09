@@ -9,7 +9,7 @@ import v from '../shared/worlds.module.css';
 
 const VIPS = [
   { name: 'Pak RT Wijaya', slug: 'pak-rt', reply: 'Coming' },
-  { name: 'Ibu Siti, the caterer', slug: 'ibu-siti', reply: 'Coming' },
+  { name: 'Mrs Siti, the caterer', slug: 'mrs-siti', reply: 'Coming' },
   { name: 'Senandung, the band', slug: 'senandung', reply: 'Maybe' },
 ] as const;
 
@@ -91,7 +91,7 @@ export function CommunityShare() {
               </span>
             </div>
             <div className={st.bubble}>
-              <b>Ibu Siti</b>
+              <b>Mrs Siti</b>
               We’ll bring the nasi kuning.
             </div>
             <div className={`${st.bubble} ${st.bubbleMine}`}>Count us in, all five of us.</div>

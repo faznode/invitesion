@@ -44,11 +44,11 @@ export function WeddingDay() {
 }
 
 const WISHES = [
-  { from: 'Dewi', text: 'Selamat menempuh hidup baru! Can’t wait to dance with you both.', r: '-2deg' },
-  { from: 'Om Hendra', text: 'Bringing the whole family. Save us a table near the food.', r: '1.5deg' },
-  { from: 'Rina', text: 'Semoga jadi keluarga yang sakinah. Love you two!', r: '-1deg' },
+  { from: 'Dewi', text: 'Congratulations, you two! Can’t wait to dance with you both.', r: '-2deg' },
+  { from: 'Uncle Hendra', text: 'Bringing the whole family. Save us a table near the food.', r: '1.5deg' },
+  { from: 'Rina', text: 'Wishing you a home full of love. Love you two!', r: '-1deg' },
   { from: 'Bayu', text: 'Still can’t believe Raka found someone this patient.', r: '2deg' },
-  { from: 'Tante Lia', text: 'Doa terbaik dari Surabaya. We’ll be watching the livestream.', r: '-1.5deg' },
+  { from: 'Aunt Lia', text: 'Best wishes from Surabaya. We’ll be watching the livestream.', r: '-1.5deg' },
   { from: 'Nadia', text: 'That bouquet had better come my way.', r: '1deg' },
 ] as const;
 

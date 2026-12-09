@@ -17,7 +17,7 @@ export function FamilyReading() {
         <div className={st.stack}>
           <SectionHead
             id="reading-title"
-            title="Easy on Eyang’s eyes"
+            title="Easy on Grandma’s eyes"
             lead="Every guest page has a large-text switch right on the cover. One tap and the whole invitation grows, and it stays that way on their phone."
           />
           <p className={st.fine}>Try it on the sample. Nothing to install, nothing to zoom.</p>

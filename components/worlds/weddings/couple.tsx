@@ -7,16 +7,16 @@ import d from '../shared/details.module.css';
 
 const PEOPLE = [
   {
-    role: 'Mempelai wanita',
+    role: 'The bride',
     name: 'Sari Ayuningtyas',
-    parents: 'Putri kedua dari Bapak Agus Setiawan & Ibu Ratna Dewi',
+    parents: 'Second daughter of Mr Agus Setiawan & Mrs Ratna Dewi',
     photo: '/site/worlds/wedding-sari.webp',
     alt: 'Sari in a white kebaya and a gold Sundanese siger crown',
   },
   {
-    role: 'Mempelai pria',
+    role: 'The groom',
     name: 'Raka Aditya Nugraha',
-    parents: 'Putra pertama dari Bapak Bambang Nugraha & Ibu Wulan Sari',
+    parents: 'First son of Mr Bambang Nugraha & Mrs Wulan Sari',
     photo: '/site/worlds/wedding-raka.webp',
     alt: 'Raka in a white beskap and a batik headcloth',
   },
@@ -24,12 +24,12 @@ const PEOPLE = [
 
 const SHOTS = [
   { src: '/site/worlds/wedding-gallery-1.webp', alt: 'Sari and Raka walking hand in hand through a misty tea plantation', caption: 'Ciwidey, the morning he asked' },
-  { src: '/site/worlds/wedding-gallery-2.webp', alt: 'Two hands exchanging rings over batik cloth and jasmine', caption: 'Lamaran, with both families' },
+  { src: '/site/worlds/wedding-gallery-2.webp', alt: 'Two hands exchanging rings over batik cloth and jasmine', caption: 'The proposal, with both families' },
   { src: '/site/worlds/wedding-gallery-3.webp', alt: 'Sari and Raka laughing on old stone steps in Bandung', caption: 'Braga, every Sunday since 2021' },
 ] as const;
 
 /**
- * Mempelai and galeri, in the order Indonesian wedding invitations keep: the bride and groom in arches with their
+ * The couple and the gallery, in the order a wedding invitation keeps: the bride and groom in arches with their
  * parents' names, then the photos on a rail that snaps one picture at a time, by swipe, arrow keys or the buttons.
  */
 export function WeddingCouple() {

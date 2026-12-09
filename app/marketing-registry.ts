@@ -144,6 +144,17 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
         { title: 'Every detail in one place', text: 'The programme, the location and the dress code are all there, with no need to answer messages one by one.', needs: ['corporateProgramme', 'eventDetails'] },
       ],
     },
+    // ADR-O32: a company's year-end party is a business event, one kind of the `corporate` occasion. The copy stays on
+    // the work party and names no holiday of any faith; the excluded `holiday-gathering` stays excluded.
+    'holiday-parties': {
+      summary: 'Throwing the company year-end party? Put the whole plan on one page, send everyone their own link, and know who is coming before you book the food.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'One page with the whole plan', text: 'Date, venue, dress code and the run of the night, all in one place your team can open on their phone.', needs: ['invitationPage', 'eventDetails'] },
+        { title: 'Plus-ones and food needs, sorted', text: 'Ask who is bringing a partner and who needs a vegetarian plate. The answers land right next to each name.', needs: ['rsvp', 'rsvpQuestions'] },
+        { title: 'A headcount you can trust', text: 'See who has opened the invite and who has replied, so the caterer gets a real number.', needs: ['openTracking', 'rsvp', 'insights'] },
+      ],
+    },
     conferences: {
       summary: 'Conferences and seminars need tidy information: the agenda and the speakers on one page, a personal link for every registered participant, and participant data in one place.',
       summaryNeeds: ['corporateProgramme', 'personalLinks', 'guestList'],
@@ -363,11 +374,13 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'multi-language': {
-      summary: 'English is the language of Invitesion today. The dashboard and the pages your guests open are shown in English, and an Indonesian translation is in preparation.',
-      summaryNeeds: ['interfaceBilingual', 'guestPageBilingual'],
+      availability: 'roadmap',
+      summary: 'Right now Invitesion is in English, from your dashboard to the page your guests open. More languages are on the way, and we will switch them on once our translation system is ready.',
+      summaryNeeds: [],
       highlights: [
-        { title: 'One language for now', text: 'The dashboard is in English for every host. An Indonesian translation is in preparation.', needs: ['interfaceBilingual'] },
-        { title: 'What your guests read', text: 'Labels, dates and notices on the guest page are shown in English. The language you choose for an invitation is saved and takes effect when a translation is added. The text you write yourself is never translated.', needs: ['guestPageBilingual'] },
+        { title: 'Your own words, your own language', text: 'Names, stories and greetings show up exactly the way you type them. Write them in any language you like.', needs: ['invitationPage'] },
+        { title: 'A dashboard in your language', text: 'We are building a translation system for the dashboard and this site. Until it ships, both stay in English.', needs: ['interfaceBilingual'] },
+        { title: 'A guest page in the language your guests read', text: 'The plan is simple: pick a language for each invitation, and the buttons, labels and dates your guests see follow it. Not live yet.', needs: ['guestPageBilingual'] },
       ],
     },
     'event-check-in-app': {
@@ -642,12 +655,19 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
  * exist; no page is built for them (step B.12).
  *
  * A title that was only another name for an occasion has left the list of titles above: it is an alias in the registry
- * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or
- * `holiday-parties` (step B.2).
+ * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or one kind
+ * of an active occasion (`EVENT_TYPE_KIND_OF` below).
  */
 export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = Object.fromEntries(
   OCCASIONS.map((occasion) => [occasion.pages.eventType, occasion.id]),
 );
+
+/**
+ * ADR-O32 (2026-12-09, closes Q-O16 (a)): a page that is one kind of an active occasion without being that occasion's
+ * own page. A company's year-end party is a corporate event, so its page sits with the business pages. It is not the
+ * excluded `holiday-gathering`, and its copy names no holiday of any faith.
+ */
+export const EVENT_TYPE_KIND_OF: Readonly<Record<string, TemplateCategory>> = { 'holiday-parties': 'corporate' };
 
 /** True for the address of an event-type title whose category is excluded: such a title has no page (B.12). */
 export function isExcludedEventType(slug: string): boolean {

@@ -6,7 +6,7 @@ import d from '../shared/details.module.css';
 
 const WORDS = [
   { word: 'Alana', meaning: 'Precious one.', story: 'The name her mother chose long before the first scan.' },
-  { word: 'Putri', meaning: 'Daughter, from the Sanskrit putrī.', story: 'For the girl Eyang was sure about all along.' },
+  { word: 'Putri', meaning: 'Daughter, from the Sanskrit putrī.', story: 'For the girl Grandma was sure about all along.' },
   { word: 'Pratama', meaning: 'The first, from the Sanskrit prathama.', story: 'Her father’s family name, and she is the first grandchild.' },
 ] as const;
 

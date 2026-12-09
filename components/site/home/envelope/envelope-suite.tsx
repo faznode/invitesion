@@ -5,7 +5,7 @@ import { Note, SectionHead } from '../../marks';
 import s from '../../site.module.css';
 import { createConfetti, type ConfettiField } from './confetti';
 import e from './envelope.module.css';
-import { CsvNote, GiftCard, GuestClipboard, GuestPass, InvitationCard, PlannerNote, RsvpCard, type CardLanguage } from './pieces';
+import { CsvNote, GiftCard, GuestClipboard, GuestPass, InvitationCard, PlannerNote, RsvpCard } from './pieces';
 import { STATUS_TEXT, type QrMatrix, type SuiteItem } from './suite-data';
 
 /**
@@ -29,7 +29,6 @@ type Props = {
   hosts: SuiteItem[];
   giftQr: QrMatrix;
   passQr: QrMatrix;
-  bilingual: boolean;
 };
 
 /**
@@ -41,7 +40,7 @@ type Props = {
  * place. Positions are measured from the laid-out table, so the same choreography fits the wide, tablet and phone
  * arrangements. Visitors who prefer reduced motion get the open table, with the seal still working as a switch.
  */
-export function EnvelopeSuite({ guests, hosts, giftQr, passQr, bilingual }: Props) {
+export function EnvelopeSuite({ guests, hosts, giftQr, passQr }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const pocketRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -51,7 +50,6 @@ export function EnvelopeSuite({ guests, hosts, giftQr, passQr, bilingual }: Prop
   const stateRef = useRef<Envelope>('open');
   const [state, setState] = useState<Envelope>('open');
   const [played, setPlayed] = useState(false);
-  const [language, setLanguage] = useState<CardLanguage>('en');
 
   const go = useCallback((next: Envelope) => {
     stateRef.current = next;
@@ -237,7 +235,7 @@ export function EnvelopeSuite({ guests, hosts, giftQr, passQr, bilingual }: Prop
             <RsvpCard />
           </div>
           <div className={`${e.at} ${e.piece} ${e.travel} ${e.pInvite}`} data-travel="" data-piece="invite" style={{ '--i': 0 } as React.CSSProperties} inert={sealed}>
-            <InvitationCard language={language} onLanguage={setLanguage} bilingual={bilingual} />
+            <InvitationCard />
           </div>
 
           <span className={`${e.at} ${e.sealNote}`} aria-hidden="true">

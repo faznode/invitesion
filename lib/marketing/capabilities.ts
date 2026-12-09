@@ -58,12 +58,6 @@ export const CAPABILITIES = {
   guestPass: { built: 'yes', evidence: 'app/i/[slug]/[guestSlug]/pass/page.tsx', flag: 'GUEST_PASS', rollout: 'B-024 phone, camera, handheld scanner and desk timing acceptance' },
   checkInScanner: { built: 'yes', evidence: 'app/(customer)/dashboard/invitations/[id]/checkin/page.tsx', flag: 'GUEST_PASS', rollout: 'B-024 phone, camera, handheld scanner and desk timing acceptance' },
   selfRegistration: { built: 'yes', evidence: 'app/daftar/[token]/page.tsx', flag: 'SELF_REGISTRATION', rollout: 'B-021 owner-approved privacy notice' },
-  interfaceBilingual: { built: 'yes', evidence: 'lib/i18n.ts' },
-  // G-018 (I-31): the language of the guest page is chosen per invitation and stored. Since the guest page's words are
-  // English only (twenty-fifth session, ADR-O25) one language is registered, and the choice takes effect the day a
-  // translation is registered. Copy that names this capability says so; whether it may still read `built: 'yes'`
-  // is finding AR-60 of `docs/build/audit-register.md`.
-  guestPageBilingual: { built: 'yes', evidence: 'lib/invitation/guest-copy.ts', flag: 'GUEST_LANGUAGE', sections: ['settings'] },
 
   // ── Host tools ───────────────────────────────────────────────────────────────
   draftPreview: { built: 'yes', evidence: 'app/preview/[id]/page.tsx' },
@@ -93,6 +87,11 @@ export const CAPABILITIES = {
   whatsappAutomation: { built: 'roadmap', evidence: 'G-038 WhatsApp workflow (official API, reminders)' },
   // G-052's ledger mechanics exist, but nothing sells, grants or spends a credit until the owner sets prices and packs.
   workspaceCredits: { built: 'roadmap', evidence: 'B-040 Entry-tier / reverse-trial experiment (credit prices, packs and top-ups are owner decisions)' },
+  // AR-60 (owner, 2026-12-09): Invitesion is English only until the owner's translation system exists. A second
+  // language is planned for the dashboard and the site (G-069) and for the guest page (G-018); nothing presents one as
+  // included. `lib/i18n.ts`, `GUEST_COPY` and the stored `settings.language` are kept for that system.
+  interfaceBilingual: { built: 'roadmap', evidence: 'G-069 Translation system for the dashboard and the public site' },
+  guestPageBilingual: { built: 'roadmap', evidence: 'G-018 Guest UI language' },
 
   // ── Not built, not planned ───────────────────────────────────────────────────
   emailSending: { built: 'no', evidence: 'no email provider in package.json; `communications` is host-only config' },

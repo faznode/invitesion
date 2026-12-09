@@ -289,40 +289,8 @@
 
 .stage[data-state='open'] .piece:hover { transform: translateY(-8px); z-index: 7; }
 
-/* The invitation, on cotton stock, with a little tab to switch the card’s language. */
+/* The invitation, on cotton stock. */
 .pInvite .cardSheet { background: var(--grain), var(--cotton); }
-.langTab {
-  position: absolute;
-  top: 0;
-  right: 8%;
-  z-index: 2;
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--ink);
-  translate: 0 -55%;
-}
-.langTab button {
-  min-width: 36px;
-  min-height: 30px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--clear);
-  color: var(--paper);
-  font: 650 0.8125rem/1 var(--font-display);
-  cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-.langTab button:hover:not([aria-pressed='true']) { background: color-mix(in oklab, var(--paper) 18%, transparent); }
-.langTab button[aria-pressed='true'] { background: var(--janur); color: var(--ink); }
-.langTab button:focus-visible { outline: 2px solid var(--janur); outline-offset: 2px; }
-.inkIn { animation: inkIn 420ms var(--ease-out-soft) both; }
-@keyframes inkIn {
-  from { opacity: 0; translate: 0 3px; }
-  to { opacity: 1; translate: 0 0; }
-}
 
 /* The reply card. */
 .rsvp {
@@ -614,5 +582,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .travel, .envFlap, .seal, .piece, .legendItem { transition: none; }
-  .inkIn { animation: none; }
 }

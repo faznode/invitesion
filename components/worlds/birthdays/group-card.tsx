@@ -8,7 +8,7 @@ type Signature = { id: number; text: string; from: string; tone: number; tilt: n
 
 const SAMPLE: Signature[] = [
   { id: 1, text: 'Happy 7th, Raka! Save me the blue cupcake.', from: 'Dio', tone: 0, tilt: -3 },
-  { id: 2, text: 'Seven is the best age. Have the best day!', from: 'Tante Mira', tone: 1, tilt: 2 },
+  { id: 2, text: 'Seven is the best age. Have the best day!', from: 'Aunt Mira', tone: 1, tilt: 2 },
   { id: 3, text: 'Selamat ulang tahun, jagoan!', from: 'Om Bayu', tone: 2, tilt: -1.5 },
   { id: 4, text: 'See you at the bouncy castle!!', from: 'Kayla & Nino', tone: 1, tilt: 3 },
 ];
