@@ -33,7 +33,9 @@ function check(label: string, ok: boolean, detail = '') {
 }
 
 // The notice the invitation link shows instead of withheld details (components/invitation/guest-blocks.tsx).
-const WITHHELD = 'Detail rekening dan QRIS hanya tampil di tautan undangan pribadi';
+// The notice a guest reads where the details are withheld (`gift.withheld` in `lib/invitation/guest-copy.ts`). It is a
+// positive pin in ten checks and a negative one in three: when the page's words change, change it with them.
+const WITHHELD = 'Account details and the QRIS code appear only on the personal invitation link';
 const NUMBER = '7351 0482 9916';
 const EWALLET = '0812-5550-1234';
 const HOLDER = 'Sari Pemilik Fiktif';

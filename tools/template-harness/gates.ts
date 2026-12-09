@@ -5,6 +5,7 @@ import { contrastRatio, imageInfo, kib } from './files';
 import { COMPETITOR_MARKERS, EXTERNAL_SCRIPT_ALLOWLIST, FONT_LICENSES, LICENSE_ALLOWLIST, MAX_FONT_FAMILIES, TIER_BUDGETS } from './policy';
 import { FIXTURES, renderTemplate, RenderError, type FixtureName } from './render';
 import { manifestSchema, SYSTEM_FONTS, type Manifest } from './schema';
+import { slotContentIssues } from './slot-content';
 
 /**
  * Static quality gates (`harness check`, masterplan 08 §4). Every gate reports problems (fail) and notes (honest
@@ -263,6 +264,15 @@ export function runChecks(dir: string): CheckResult {
         problems.push(`render failed: ${(error as Error).message}`);
       }
       notes.push('harness renderer, not the product renderer (product: H-INV-003)');
+    }),
+  );
+
+  gates.push(
+    // ADR-O31: a design is fully customizable in its content, so every slot it declares is a field its host can change.
+    gate('customization', (problems, notes) => {
+      problems.push(...slotContentIssues(m));
+      const slots = m.sections.reduce((count, section) => count + section.slots.length, 0);
+      notes.push(`${slots} slots checked against the invitation's content fields; the design's own strings are not judged here`);
     }),
   );
 

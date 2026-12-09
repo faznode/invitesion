@@ -172,26 +172,26 @@ export function fitLine(text: string, maxWidth: number, measure: Measure): strin
   return `${out.trimEnd()}…`;
 }
 
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** "9 November 2026, 19.05 WIB" (Western Indonesia Time, the zone the wishes page shows). */
-export function tanggalWib(at: Date): string {
+/** "9 November 2026, 19:05 WIB" (Western Indonesia Time, the zone the wishes page shows). */
+export function bookDateTime(at: Date): string {
   const local = new Date(at.getTime() + 7 * 3_600_000);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${local.getUTCDate()} ${MONTHS[local.getUTCMonth()]} ${local.getUTCFullYear()}, ${pad(local.getUTCHours())}.${pad(local.getUTCMinutes())} WIB`;
+  return `${local.getUTCDate()} ${MONTHS[local.getUTCMonth()]} ${local.getUTCFullYear()}, ${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())} WIB`;
 }
 
 /** The cover's title and date: the invitation's display name ("Sari & Budi") and its first event's date, as the guest page names them. */
 export function bookCover(eventType: string, storedConfig: unknown): { title: string; dateLine: string | null } {
   const config: DetailConfig = normalizeStoredConfig(storedConfig ?? {}).config;
-  return { title: invitationDisplayName(eventType, config), dateLine: formatEventDate(config.events?.[0]?.startAt, config.eventOperations?.timezone, 'id-ID') };
+  return { title: invitationDisplayName(eventType, config, 'Invitation'), dateLine: formatEventDate(config.events?.[0]?.startAt, config.eventOperations?.timezone) };
 }
 
 const SAFE_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/;
 
 /** The attachment's name: the invitation's slug when it is plain lowercase ASCII (it always is when minted), else its id. */
 export function bookFilename(slug: string, invitationId: number): string {
-  return `buku-ucapan-${SAFE_SLUG.test(slug) ? slug : invitationId}.pdf`;
+  return `wishes-book-${SAFE_SLUG.test(slug) ? slug : invitationId}.pdf`;
 }
 
 export type FontKey = 'serif' | 'serifItalic' | 'sans' | 'sansBold';
@@ -230,9 +230,9 @@ function prepare(wish: BookWish, metrics: Metrics): Prepared {
   const lines = (text: string, style: (typeof TYPE)[keyof typeof TYPE], width = BODY) => wrapText(text, width, (part) => metrics.width(part, style.font, style.size));
   const replyText = reply ? reply.text || (reply.emoji ? EMOJI_ONLY : '') : '';
   return {
-    name: lines(name.text || (name.emoji ? EMOJI_ONLY : 'Tamu'), TYPE.name),
-    date: tanggalWib(wish.createdAt),
-    message: lines(message.text || (message.emoji ? EMOJI_ONLY : '(kosong)'), TYPE.message),
+    name: lines(name.text || (name.emoji ? EMOJI_ONLY : 'Guest'), TYPE.name),
+    date: bookDateTime(wish.createdAt),
+    message: lines(message.text || (message.emoji ? EMOJI_ONLY : '(empty)'), TYPE.message),
     reply: replyText ? lines(replyText, TYPE.reply, BODY - REPLY_INDENT) : null,
     marked: name.marked || message.marked || Boolean(reply?.marked),
     emoji: name.emoji || message.emoji || Boolean(reply?.emoji),
@@ -241,18 +241,18 @@ function prepare(wish: BookWish, metrics: Metrics): Prepared {
 
 /** What the cover's small print says, each sentence true of this book. */
 export function coverNotes(input: { included: number; total: number; generatedAt: Date; marked: boolean; emoji: boolean }): string[] {
-  const notes = [`Dibuat ${tanggalWib(input.generatedAt)} dari ucapan berstatus Tampil. Ucapan yang menunggu persetujuan atau disembunyikan tidak dimasukkan.`];
+  const notes = [`Made on ${bookDateTime(input.generatedAt)} from the wishes with the status Shown. Wishes that wait for approval or are hidden are not included.`];
   if (input.included < input.total) {
     const rest = input.total - input.included;
-    notes.push(`Buku ini memuat ${input.included.toLocaleString('id-ID')} ucapan paling awal; ${rest.toLocaleString('id-ID')} ucapan setelahnya tidak termasuk.`);
+    notes.push(`This book holds the earliest ${input.included.toLocaleString('en-US')} wishes; ${rest.toLocaleString('en-US')} later ${rest === 1 ? 'wish is' : 'wishes are'} not included.`);
   }
   const lost = [
-    input.marked ? `huruf dari aksara yang tidak tersedia di buku ini (misalnya aksara Arab) ditandai ${UNPRINTABLE_MARK}` : '',
-    input.emoji ? 'emoji tidak ikut tercetak' : '',
+    input.marked ? `letters of a script this book cannot print (Arabic script, for example) are marked ${UNPRINTABLE_MARK}` : '',
+    input.emoji ? 'emoji are not printed' : '',
   ].filter(Boolean);
   if (lost.length) {
     const sentence = lost.join('; ');
-    notes.push(`${sentence[0].toUpperCase()}${sentence.slice(1)}. Teks aslinya tetap utuh di halaman Ucapan & Doa.`);
+    notes.push(`${sentence[0].toUpperCase()}${sentence.slice(1)}. The original text stays whole on the Wishes & prayers page.`);
   }
   return notes;
 }
@@ -276,7 +276,7 @@ export function layoutBook(input: BookInput, metrics: Metrics, maxPages: number 
   });
 
   const titleText = printable(input.title.replace(/\s*\n\s*/g, ' '));
-  const title = titleText.text || 'Undangan';
+  const title = titleText.text || 'Invitation';
   const measureTitle = (size: number) => (part: string) => metrics.width(part, 'serif', size);
   let titleSize: number = TITLE_SIZES[0];
   let titleLines = wrapText(title, BODY, measureTitle(titleSize));
@@ -336,7 +336,7 @@ export function layoutBook(input: BookInput, metrics: Metrics, maxPages: number 
       let top = y;
       let current = page;
       const bar = () => current.push({ kind: 'rule', x1: PAGE.margin + 4, y1: top, x2: PAGE.margin + 4, y2: y + 3, thickness: 1, ink: 'accent' });
-      line('Balasan tuan rumah', TYPE.replyLabel, PAGE.margin + REPLY_INDENT, 'accent');
+      line('Reply from the host', TYPE.replyLabel, PAGE.margin + REPLY_INDENT, 'accent');
       for (const text of wish.reply) {
         if (room() < TYPE.reply.leading) {
           bar();
@@ -356,7 +356,7 @@ export function layoutBook(input: BookInput, metrics: Metrics, maxPages: number 
   const total = Math.max(input.total, included);
   const cover: DrawOp[] = [];
   let coverY = PAGE.height - 200;
-  cover.push(centered('BUKU UCAPAN & DOA', coverY, 'sansBold', 9, 'accent'));
+  cover.push(centered('BOOK OF WISHES & PRAYERS', coverY, 'sansBold', 9, 'accent'));
   coverY -= 40;
   for (const text of titleLines) {
     cover.push(centered(text, coverY, 'serif', titleSize, 'text'));
@@ -371,10 +371,10 @@ export function layoutBook(input: BookInput, metrics: Metrics, maxPages: number 
   cover.push({ kind: 'rule', x1: PAGE.width / 2 - 24, y1: coverY, x2: PAGE.width / 2 + 24, y2: coverY, thickness: 0.75, ink: 'accent' });
   coverY -= 28;
   const summary = !included
-    ? 'Belum ada ucapan berstatus Tampil.'
+    ? 'No wish has the status Shown yet.'
     : included < total
-      ? `${included.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} ucapan`
-      : `${included.toLocaleString('id-ID')} ucapan dari tamu`;
+      ? `${included.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} wishes`
+      : `${included.toLocaleString('en-US')} ${included === 1 ? 'wish' : 'wishes'} from guests`;
   cover.push(centered(summary, coverY, included ? 'sans' : 'serifItalic', included ? 10 : 11, included ? 'text' : 'muted'));
   const notes = coverNotes({ included, total, generatedAt: input.generatedAt, marked: marked > 0 || titleText.marked, emoji: emoji > 0 || titleText.emoji }).flatMap(
     (note) => wrapText(note, BODY, (part) => metrics.width(part, NOTE.font, NOTE.size)),

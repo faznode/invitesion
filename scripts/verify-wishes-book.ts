@@ -214,12 +214,12 @@ async function main() {
     const all = pages.flat();
     check('the owner downloads a PDF attachment, private and never cached, with a safe name and its exact length',
       response.status === 200 && response.headers.get('content-type') === 'application/pdf' && response.headers.get('cache-control') === 'private, no-store' &&
-        response.headers.get('content-disposition') === `attachment; filename="buku-ucapan-${mine.slug}.pdf"` && response.headers.get('content-length') === String(bytes.byteLength),
+        response.headers.get('content-disposition') === `attachment; filename="wishes-book-${mine.slug}.pdf"` && response.headers.get('content-length') === String(bytes.byteLength),
       `${response.status} ${[...response.headers].map(([k, v]) => `${k}=${v}`).join('; ')}`);
     check('it is a real PDF: header, trailer and two pages', Buffer.from(bytes.slice(0, 5)).toString('latin1') === '%PDF-' && /%%EOF\s*$/.test(Buffer.from(bytes.slice(-16)).toString('latin1')) && pages.length === 2, `${pages.length} pages`);
-    check('the cover names the couple, the first event\u2019s date and the three visible wishes', inOrder(pages[0], ['BUKU UCAPAN & DOA', 'Sari & Budi', 'Sabtu, 21 November 2026', '3 ucapan dari tamu']), pages[0].join(' | '));
+    check('the cover names the couple, the first event\u2019s date and the three visible wishes', inOrder(pages[0], ['BOOK OF WISHES & PRAYERS', 'Sari & Budi', 'Saturday, 21 November 2026', '3 wishes from guests']), pages[0].join(' | '));
     check('the visible wishes, oldest first, a tie broken by id, the reply under its wish',
-      inOrder(all, ['Dewi Lestari', 'Ucapan-Terlama VIS-GAMMA', 'Budi Hartono', 'Selamat ya! VIS-ALPHA', 'Balasan tuan rumah', 'Terima kasih REPLY-ALPHA', 'Sari Wulandari', 'Bahagia selalu VIS-BETA']), all.join(' | '));
+      inOrder(all, ['Dewi Lestari', 'Ucapan-Terlama VIS-GAMMA', 'Budi Hartono', 'Selamat ya! VIS-ALPHA', 'Reply from the host', 'Terima kasih REPLY-ALPHA', 'Sari Wulandari', 'Bahagia selalu VIS-BETA']), all.join(' | '));
     const raw = Buffer.from(bytes).toString('latin1');
     const headers = [...response.headers].join(' ');
     const secrets = ['PENDING-SECRET', 'HIDDEN-SECRET', 'HIDDEN-REPLY', 'DELETED-SECRET', 'OTHER-INVITATION-SECRET', '0812', budiGuest.slug, owner.email, owner.clerk, '9988776655', 'Rekening-Rahasia', 'Judul-Settings-Rahasia', formerHash];
@@ -235,7 +235,7 @@ async function main() {
       await sql`update invitations set config = ${JSON.stringify({ ...config, guestbook })}::text::jsonb where id = ${mine.id}`;
       response = await download(mine.id);
       const text = pdfText(new Uint8Array(await response.arrayBuffer())).flat();
-      check(`a ${label} guestbook still prints its three visible wishes and nothing else`, response.status === 200 && text.includes('3 ucapan dari tamu') && text.includes('Bahagia selalu VIS-BETA') && !text.some((t) => t.includes('SECRET')), text.slice(0, 6).join(' | '));
+      check(`a ${label} guestbook still prints its three visible wishes and nothing else`, response.status === 200 && text.includes('3 wishes from guests') && text.includes('Bahagia selalu VIS-BETA') && !text.some((t) => t.includes('SECRET')), text.slice(0, 6).join(' | '));
     }
     await sql`update invitations set config = ${JSON.stringify(config)}::text::jsonb where id = ${mine.id}`;
 
@@ -245,7 +245,7 @@ async function main() {
     await wishRow(quiet.id, { name: 'H', message: 'HIDDEN-ONLY', at: T0, state: 'hidden' });
     response = await download(quiet.id);
     let text = pdfText(new Uint8Array(await response.arrayBuffer()));
-    check('no visible wish: a one-page book that says so', response.status === 200 && text.length === 1 && text[0].includes('Belum ada ucapan berstatus Tampil.') && !text[0].some((t) => t.includes('ONLY')), text.flat().join(' | '));
+    check('no visible wish: a one-page book that says so', response.status === 200 && text.length === 1 && text[0].includes('No wish has the status Shown yet.') && !text[0].some((t) => t.includes('ONLY')), text.flat().join(' | '));
 
     const big = await invitation(owner, 'big', { couple: { bride: { nickName: 'Maya' }, groom: { nickName: 'Raka' } } });
     await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at)
@@ -258,7 +258,7 @@ async function main() {
     response = await download(big.id);
     bytes = new Uint8Array(await response.arrayBuffer());
     text = pdfText(bytes);
-    check('the route prints all 5,000', response.status === 200 && text[0].includes('5.000 ucapan dari tamu') && text.flat().includes('Tamu 5000'), `${text[0].slice(0, 5).join(' | ')} (${Math.round(performance.now() - started)} ms, ${bytes.byteLength} bytes, ${text.length} pages)`);
+    check('the route prints all 5,000', response.status === 200 && text[0].includes('5,000 wishes from guests') && text.flat().includes('Tamu 5000'), `${text[0].slice(0, 5).join(' | ')} (${Math.round(performance.now() - started)} ms, ${bytes.byteLength} bytes, ${text.length} pages)`);
     console.log(`      5,000 wishes: ${Math.round(performance.now() - started)} ms, ${bytes.byteLength} bytes, ${text.length} pages`);
     await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at) values (${big.id}, 'Tamu 5001', 'Ucapan terbaru', false, '2026-11-22 05:00:00'::timestamp)`;
     loaded = await loadWishesBook(big.id);
@@ -267,7 +267,7 @@ async function main() {
     response = await download(big.id);
     text = pdfText(new Uint8Array(await response.arrayBuffer()));
     check('the cover says 5,000 of 5,001 and that the newest one is not included',
-      text[0].includes('5.000 dari 5.001 ucapan') && text[0].some((t) => t.includes('Buku ini memuat 5.000 ucapan paling awal; 1 ucapan')) && !text.flat().includes('Tamu 5001'), `${text[0].join(' | ')} (${Math.round(performance.now() - started)} ms)`);
+      text[0].includes('5,000 of 5,001 wishes') && text[0].some((t) => t.includes('This book holds the earliest 5,000 wishes; 1 later wish is')) && !text.flat().includes('Tamu 5001'), `${text[0].join(' | ')} (${Math.round(performance.now() - started)} ms)`);
 
     // ── 4. The boundary ────────────────────────────────────────────────────────────────────────────────────────────────
     const callers: [string, Person | null, number][] = [

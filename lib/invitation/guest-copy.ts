@@ -53,6 +53,14 @@ export const GUEST_OG_LOCALE: Record<GuestLanguage, string> = { id: 'id_ID', en:
 
 type Pair = [before: string, after: string];
 type Triple = [first: string, second: string, third: string];
+/**
+ * A sentence printed around a count. The second part ends it for every count but one, the third part for one. The first
+ * two parts are the sentence as it always read, so a page that counts two or more is byte for byte what it was.
+ */
+type Counted = [before: string, after: string, afterOne: string];
+
+/** The ending of a counted sentence for this count; the reader prints the first part and the number before it. */
+export const countedEnding = (parts: readonly [string, string, string], count: number): string => (count === 1 ? parts[2] : parts[1]);
 
 const EN_ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 /** 11th, 21st, 22nd, 23rd, 111th: past the spelled-out ten. */
@@ -164,9 +172,9 @@ const EN = {
     name: 'Name',
     nameNote: 'Your name comes from your personal invitation.',
     perEvent: 'Attendance per event',
-    perEventNote: ['Choose an answer for each event. Up to ', ' people per event; the number counts for the events you attend.'] as Pair,
+    perEventNote: ['Choose an answer for each event. Up to ', ' people per event; the number counts for the events you attend.', ' person per event; the number counts for the events you attend.'] as Counted,
     count: 'Number attending',
-    countNote: ['Up to ', ' people for this invitation. The number counts when you attend.'] as Pair,
+    countNote: ['Up to ', ' people for this invitation. The number counts when you attend.', ' person for this invitation. The number counts when you attend.'] as Counted,
     hostQuestions: 'Questions from the host',
     requiredNote: 'Questions marked * must be answered if you attend.',
     requiredSr: ' (required if attending)',

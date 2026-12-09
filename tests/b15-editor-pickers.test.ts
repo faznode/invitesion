@@ -135,8 +135,15 @@ test('the editor uses the picker for both fields, with the invitation\u2019s zon
     editor,
     /<DateTimeInput label="RSVP deadline" value=\{v\.deadline\} zone=\{zone\} invalid note=\{v\.deadline===''\?DEADLINE_EMPTY_NOTE:undefined\} onChange=\{\(x\?:string\)=>patch\('rsvp',\{\.\.\.v,deadline:x\?\?''\}\)\}\/>/,
   );
-  assert.match(editor, /const zone=section\('eventOperations'\)\.timezone;/, 'both pickers read the invitation\u2019s zone from the config the editor holds');
-  assert.equal(editor.match(/<DateTimeInput /g)?.length, 2);
+  // An event's end (ADR-O31: a guest page shows it, so the host sets it): optional, and an emptied picker removes it.
+  assert.match(
+    editor,
+    /<DateTimeInput label="End time \(optional\)" value=\{e\.endAt\} zone=\{zone\} onChange=\{\(x\?:string\)=>patch\('events',arr\.map\(\(a:any,j:number\)=>j===i\?\{\.\.\.a,endAt:x\}:a\)\)\}\/>/,
+  );
+  // An end that is not after the start is told to the host on the event's card; both values are instants with an offset.
+  assert.match(editor, /\{e\.startAt&&e\.endAt&&Date\.parse\(e\.endAt\)<=Date\.parse\(e\.startAt\)&&<p role="alert"[^>]*>The end time is not after the start time/);
+  assert.match(editor, /const zone=section\('eventOperations'\)\.timezone;/, 'every picker reads the invitation\u2019s zone from the config the editor holds');
+  assert.equal(editor.match(/<DateTimeInput /g)?.length, 3);
 
   const picker = source('app/(customer)/dashboard/invitations/[id]/edit/editor-datetime.tsx');
   assert.match(picker, /^'use client';/);

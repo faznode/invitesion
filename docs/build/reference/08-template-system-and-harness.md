@@ -5,7 +5,7 @@
 > OWNER: Architect role; the owner for the final themes and the frontend design (ADR-O16)
 > DEPS: 03-market-and-competitors.md, 06-backlog.md, ../decisions.md, ../leak-register.md, competitor-systems-study.md, ../../../lib/catalog/discovery.ts, ../../../lib/invitation/template-event-types.ts, ../../../lib/invitation/templates.ts, ../../../app/marketing-registry.ts, ../../../tools/template-harness/
 > GREP: niche, occasion, registry, profile, event type, category, group, discoverable, active, excluded, hidden (the word until 2026-12-05), template contract, design lock, manifest, family, harness, theme switch, catalog depth
-> UPDATED: 2026-12-05
+> UPDATED: 2026-12-09 (§5: ADR-O31 and the `customization` gate; before it, 2026-12-05)
 > CARRIED 2026-12-05 from `invitation-research/09-masterplan/08-template-system-and-harness.md`, which is frozen. **This copy is the maintained one.** A path that starts with `invitation-research/` points into the research archive; the owner may remove that folder, and such a path is then history, not a dependency.
 
 ## 1. The idea in one paragraph
@@ -82,7 +82,8 @@ Every module in this table exists in code today (`05-feature-matrix-and-gaps.md`
 | Switching theme | free inside the paid tier; the target theme brings its own palette; content is kept; a Premium theme below the entitlement is refused (403 `THEME_NOT_ENTITLED`) (D-054, D-042) | `lib/invitation/theme-switch.ts`. After LK-03: only discoverable themes of the invitation's own profile, plus the theme it already has |
 | Layouts | four design families chosen per invitation, and the legacy layout, frozen for invitations that already use it (D-041) | `lib/invitation/families.ts`, `lib/invitation/family-manifest.ts` |
 | Manifests | one validated manifest per catalog template and per family | `lib/invitation/catalog-manifest.ts`; `pnpm harness catalog` (64) and `pnpm harness families` (4) |
-| Gates | manifest schema, declared assets with licences, byte budgets, rendered contrast, cover fold, no religious text in a manifest | `tools/template-harness/`; samples in `templates/_harness-samples/` |
+| Every content field is the host's (ADR-O31, 2026-12-09) | a design is fully customizable in its content, every text and every image, and fixed in its design. Every field a guest page shows has an input on a host screen; a design's preset is sample content plus the design's own values | `lib/invitation/customization.ts`; held by `tests/customization-contract.test.ts` |
+| Gates | manifest schema, declared assets with licences, byte budgets, rendered contrast, cover fold, no religious text in a manifest; since 2026-12-09 `customization`: every slot a design declares is a content field its host can change, and no slot shares a name with one of the design's own assets | `tools/template-harness/`, the slot map in `tools/template-harness/slot-content.ts`; samples in `templates/_harness-samples/` |
 | Originality | structure and measurements may be learned from competitors; no competitor markup, styles, images, fonts, audio or copy enters the repository | `AGENTS.md` |
 
 ## 6. What the owner's separate frontend and theme work can rely on

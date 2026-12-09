@@ -53,7 +53,7 @@ const SAMPLE_EVENTS: Record<TemplateCategory, SampleEvent[]> = {
     { title: 'Resepsi', time: 'SABTU · 11.30 – 14.00 WIB', venue: 'The Glass House, Pacific Place', address: 'Jl. Jend. Sudirman Kav. 52-53, Jakarta' },
   ],
   anniversary: [
-    { title: 'Syukuran Hari Jadi', time: 'SABTU · 18.30 WIB', venue: 'Kediaman Keluarga', address: 'Jl. Cempaka No. 12, Bandung' },
+    { title: 'Anniversary Dinner', time: 'SATURDAY · 18.30 WIB', venue: 'The Family Home', address: 'Jl. Cempaka No. 12, Bandung' },
   ],
   'bridal-shower': [
     { title: 'Bridal Shower', time: 'SABTU · 15.00 WIB', venue: 'Amara Tea House', address: 'Jl. Senopati No. 41, Jakarta Selatan' },

@@ -18,7 +18,7 @@ const STATS = [
 ] as const;
 
 /**
- * The birth announcement an aqiqah invitation opens with: the baby's full name, each word explained on a tap (the
+ * The birth announcement a family invitation opens with: the baby's full name, each word explained on a tap (the
  * "arti nama" families love to share), and the four numbers every relative asks for first.
  */
 export function FamilyBirthCard() {

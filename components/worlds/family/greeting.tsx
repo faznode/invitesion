@@ -5,19 +5,21 @@ import { useRef, useState } from 'react';
 import { CheckCheck } from 'lucide-react';
 import r from '../shared/reply.module.css';
 
-const QUICK = ['Insya Allah hadir', 'Hadir sekeluarga, berempat', 'Mohon maaf, berhalangan hadir'] as const;
+const QUICK = ['We will be there', 'All four of us are coming', 'Sorry, we cannot make it'] as const;
 
 const ANSWER: Record<(typeof QUICK)[number], string> = {
-  'Insya Allah hadir': 'Matur nuwun sanget. Ditunggu di rumah Eyang, ya.',
-  'Hadir sekeluarga, berempat': 'Alhamdulillah, kami siapkan tempat untuk empat orang.',
-  'Mohon maaf, berhalangan hadir': 'Tidak apa-apa, terima kasih doanya untuk Alana.',
+  'We will be there': "Thank you so much. See you at Grandma's house.",
+  'All four of us are coming': 'Wonderful, we will set a place for four.',
+  'Sorry, we cannot make it': 'That is all right. Thank you for your prayers for Alana.',
 };
 
 type Message = { id: number; from: 'me' | 'them'; text: string; time: string };
 
 /**
  * A family invitation as it really travels: a folded greeting card that opens on a tap, with the reply going back the
- * way Eyang would send it, as a WhatsApp-style message with a quick answer. A sample: nothing leaves the page.
+ * way a grandmother would send it, as a WhatsApp-style message with a quick answer. A sample: nothing leaves the page.
+ * The piece portrays a birth announcement, an occasion the catalog lists (LK-01, step B.9): the leak sweep fails a
+ * showcase piece that names an excluded occasion.
  */
 export function FamilyGreetingCard() {
   const [open, setOpen] = useState(false);
@@ -27,7 +29,7 @@ export function FamilyGreetingCard() {
   const answered = messages.some((message) => message.from === 'me');
 
   const reply = (text: (typeof QUICK)[number]) => {
-    const time = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+    const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date());
     next.current += 2;
     setMessages((current) => [
       ...current,
@@ -40,31 +42,31 @@ export function FamilyGreetingCard() {
     <div className={r.famCard} data-open={open || undefined}>
       <div className={r.famInside} ref={inside} tabIndex={-1} aria-hidden={!open} inert={!open}>
         <p className={r.famLetter}>
-          Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i ke <b>tasyakuran aqiqah putri kami, Alana Putri Pratama</b>, pada{' '}
-          <b>Minggu, 18 April 2027, pukul 10.00 WIB</b> di rumah Eyang, Jalan Kaliurang km 7, Yogyakarta.
+          With grateful hearts, we invite you to <b>a family gathering to welcome our daughter, Alana Putri Pratama</b>, on{' '}
+          <b>Sunday, 18 April 2027, at 10.00 WIB</b> at Grandma&apos;s house, Jalan Kaliurang km 7, Yogyakarta.
         </p>
         <div className={r.famChat} aria-live="polite">
-          <span className={r.famDay}>Hari ini</span>
+          <span className={r.famDay}>Today</span>
           <p className={`${r.famBubble} ${r.famThem}`}>
-            Assalamualaikum, ini undangan dari kami sekeluarga. Mohon doa restunya.
-            <time>09.12</time>
+            Hello, this invitation is from all of us. Please keep us in your prayers.
+            <time>09:12</time>
           </p>
           {messages.map((message) => (
             <p key={message.id} className={`${r.famBubble} ${message.from === 'me' ? r.famMe : r.famThem}`}>
               {message.text}
               <time>
                 {message.time}
-                {message.from === 'me' ? <CheckCheck aria-label="terkirim" /> : null}
+                {message.from === 'me' ? <CheckCheck aria-label="sent" /> : null}
               </time>
             </p>
           ))}
         </div>
         {answered ? (
           <button type="button" className={r.textBtn} onClick={() => setMessages([])}>
-            Ganti jawaban
+            Change my answer
           </button>
         ) : (
-          <div className={r.famQuick} role="group" aria-label="Balas cepat">
+          <div className={r.famQuick} role="group" aria-label="Quick reply">
             {QUICK.map((text) => (
               <button key={text} type="button" onClick={() => reply(text)}>
                 {text}
@@ -77,12 +79,12 @@ export function FamilyGreetingCard() {
         <span className={r.famPhoto}>
           <Image src="/site/covers/baby-shower.webp" alt="" fill sizes="150px" />
         </span>
-        <p className={r.famCoverKicker}>Tasyakuran aqiqah</p>
+        <p className={r.famCoverKicker}>A welcome for our daughter</p>
         <p className={r.famCoverName}>Alana Putri Pratama</p>
         <p className={r.famCoverMeta}>
-          Minggu, 18 April 2027
+          Sunday, 18 April 2027
           <br />
-          Rumah Eyang, Yogyakarta
+          Grandma&apos;s house, Yogyakarta
         </p>
         <button
           type="button"
@@ -92,7 +94,7 @@ export function FamilyGreetingCard() {
             window.setTimeout(() => inside.current?.focus({ preventScroll: true }), 60);
           }}
         >
-          Buka kartu
+          Open the card
         </button>
       </div>
     </div>
