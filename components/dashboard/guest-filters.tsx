@@ -101,7 +101,7 @@ export function GuestFilters({
   const href = (rsvp: RsvpFilter | null) => guestFilterHref(basePath, baseParams, { rsvp, sent, q });
   const chips = [
     { value: null, label: 'All', n: total },
-    ...RSVP_FILTERS.map((value) => ({ value, label: rsvpStatusLabel(value, 'en'), n: counts[value] })),
+    ...RSVP_FILTERS.map((value) => ({ value, label: rsvpStatusLabel(value), n: counts[value] })),
   ];
   // There are two sending states and no "all" chip: choosing the chip in force again takes the filter off.
   const sendingChips = sending

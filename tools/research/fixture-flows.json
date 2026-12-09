@@ -18,7 +18,7 @@
         { "do": "expectPath", "pattern": "^/(sign-up|sign-in|preview-access|dashboard|buat)", "note": "from a template page a visitor is asked to identify before a draft exists" },
         { "actor": "visitor", "do": "goto", "path": "/pricing" },
         { "do": "click", "target": { "role": "link", "name": "create|buat|start a draft|use this" }, "optional": true, "note": "absence is the finding: the pricing page offers no create control of its own" },
-        { "actor": "visitor", "do": "goto", "path": "/buat/sage-garden", "note": "the wizard before sign-in (CREATION_WIZARD); a 404 means the flag is off in the preview" },
+        { "actor": "visitor", "do": "goto", "path": "/create/sage-garden", "note": "the wizard before sign-in (CREATION_WIZARD); a 404 means the flag is off in the preview" },
         { "actor": "host", "do": "goto", "path": "/dashboard/templates" },
         { "do": "click", "target": { "role": "button", "name": "Use theme" } },
         { "do": "expectPath", "pattern": "^/dashboard/invitations/\\d+/edit", "note": "a signed-in host gets a draft and lands in its editor" }

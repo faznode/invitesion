@@ -36,7 +36,7 @@ require.cache[headersModule] = {
 
 const rules = () => require('../lib/invitation/members') as typeof import('../lib/invitation/members');
 const tokens = () => require('../lib/invitation/join-token') as typeof import('../lib/invitation/join-token');
-const joinSession = () => require('../app/gabung/join-session') as typeof import('../app/gabung/join-session');
+const joinSession = () => require('../app/join/join-session') as typeof import('../app/join/join-session');
 
 const ROOT = process.cwd();
 const source = (file: string) => readFileSync(join(ROOT, file), 'utf8');
@@ -83,15 +83,15 @@ test('vectors: join decisions, row states and the link expiry', () => {
   assert.equal(joinLinkExpiry(new Date(vectors.expiry.now)).toISOString(), vectors.expiry.expect);
 });
 
-test('the join cookie: HttpOnly, SameSite=Lax, scoped to /gabung, one hour, Secure over HTTPS, and cleared', async () => {
+test('the join cookie: HttpOnly, SameSite=Lax, scoped to /join, one hour, Secure over HTTPS, and cleared', async () => {
   const session = joinSession();
   const token = vectors.hashes[0].token as string;
   forwardedProto = 'https';
   await session.writeJoinToken(token);
-  assert.deepEqual(cookieWrites.at(-1), { name: 'inv_join', value: token, options: { httpOnly: true, sameSite: 'lax', secure: true, path: '/gabung', maxAge: 3600 } });
+  assert.deepEqual(cookieWrites.at(-1), { name: 'inv_join', value: token, options: { httpOnly: true, sameSite: 'lax', secure: true, path: '/join', maxAge: 3600 } });
   assert.equal(await session.readJoinToken(), token);
   await session.clearJoinToken();
-  assert.deepEqual(cookieWrites.at(-1)?.options, { httpOnly: true, sameSite: 'lax', secure: true, path: '/gabung', maxAge: 0 });
+  assert.deepEqual(cookieWrites.at(-1)?.options, { httpOnly: true, sameSite: 'lax', secure: true, path: '/join', maxAge: 0 });
   assert.equal(await session.readJoinToken(), null);
 
   forwardedProto = null;
@@ -105,14 +105,14 @@ test('the join cookie: HttpOnly, SameSite=Lax, scoped to /gabung, one hour, Secu
   }
   jar.set('inv_join', 'not a token');
   assert.equal(await session.readJoinToken(), null, 'a tampered cookie is no token');
-  assert.equal(session.SIGN_IN_TO_JOIN, '/sign-in?redirect_url=%2Fgabung%2Fterima', 'the sign-in URL never carries the secret');
+  assert.equal(session.SIGN_IN_TO_JOIN, '/sign-in?redirect_url=%2Fjoin%2Faccept', 'the sign-in URL never carries the secret');
 });
 
 test('guards: every entry that writes for a member asks the flag-aware guard first and refuses administrators', () => {
   // The writers check the grant but not FLAG_TEAM_ACCESS: without `accessFor` an entry would still let a member write
   // with the flag off (the s35 finding on the global guest list).
   const writes = /from '@\/lib\/invitation\/roster'|\b(?:writeHostRsvpThroughApi|moderateWishThroughApi|replyToWishThroughApi|createJoinLink|revokeTeamRow)\(/;
-  const publicEntries = new Set(['app/daftar/[token]/actions.ts']);
+  const publicEntries = new Set(['app/register/[token]/actions.ts']);
   const writers = codeUnder('app').filter((file) => writes.test(source(file)) && !publicEntries.has(file));
   // Eight entries wrote for a member until step B.15's clean-up removed the all-guests list's action file (2026-12-08),
   // the entry the s35 finding was about. Seven are left; fewer than that means the walk broke.
@@ -136,13 +136,13 @@ test('guards: every entry that writes for a member asks the flag-aware guard fir
 test('guards: the team surfaces sit behind FLAG_TEAM_ACCESS, and the link pages are never indexed or sent on as a referrer', () => {
   assert.match(source('app/(customer)/dashboard/invitations/[id]/team/page.tsx'), /if \(!isFlagOn\('TEAM_ACCESS'\)\) notFound\(\);/);
   assert.match(source('app/(customer)/dashboard/invitations/[id]/team/actions.ts'), /if \(!isFlagOn\('TEAM_ACCESS'\)\) return null;/);
-  for (const file of ['app/gabung/[token]/page.tsx', 'app/gabung/terima/page.tsx']) {
+  for (const file of ['app/join/[token]/page.tsx', 'app/join/accept/page.tsx']) {
     assert.match(source(file), /if \(!isFlagOn\('TEAM_ACCESS'\)\) notFound\(\);/, file);
     assert.match(source(file), /robots: \{ index: false, follow: false \}/, file);
   }
-  assert.match(source('app/gabung/[token]/page.tsx'), /referrer: 'no-referrer'/);
-  assert.equal(source('app/gabung/actions.ts').match(/if \(!isFlagOn\('TEAM_ACCESS'\)\) notFound\(\);/g)?.length, 2, 'both join actions');
-  assert.match(source('app/gabung/actions.ts'), /if \(user\.role === 'ADMIN'\) \{\s*await clearJoinToken\(\);/, 'an administrator leaves no join secret behind');
+  assert.match(source('app/join/[token]/page.tsx'), /referrer: 'no-referrer'/);
+  assert.equal(source('app/join/actions.ts').match(/if \(!isFlagOn\('TEAM_ACCESS'\)\) notFound\(\);/g)?.length, 2, 'both join actions');
+  assert.match(source('app/join/actions.ts'), /if \(user\.role === 'ADMIN'\) \{\s*await clearJoinToken\(\);/, 'an administrator leaves no join secret behind');
 });
 
 /** The text of one Rust handler: from its signature to the next handler's OpenAPI attribute (or the end). */

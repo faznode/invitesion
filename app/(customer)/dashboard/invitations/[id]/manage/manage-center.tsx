@@ -32,7 +32,7 @@ const modules: Module[] = [
   { slug: 'check-in', title: 'Check-in', description: 'Track arrivals manually now; QR scanner flow remains a roadmap item.', status: 'Active', icon: MapPin, href: 'guests' },
   { slug: 'analytics-export', title: 'Analytics & Export', description: 'Opens over time, totals by group and event, follow-up lists with WhatsApp reminders, and CSV exports.', status: 'Active', icon: BarChart3, href: 'insights' },
   { slug: 'history', title: 'History', description: 'Review the saved versions of this invitation.', status: 'Active', icon: History, href: 'history' },
-  { slug: 'kenangan', title: 'Memories', description: 'Review the photos your guests share after the event.', status: 'Active', icon: Images, href: 'kenangan' },
+  { slug: 'memories', title: 'Memories', description: 'Review the photos your guests share after the event.', status: 'Active', icon: Images, href: 'memories' },
 ];
 
 const statusStyle: Record<Module['status'], string> = { Active: 'bg-emerald-50 text-emerald-700', Configurable: 'bg-blue-50 text-blue-700' };

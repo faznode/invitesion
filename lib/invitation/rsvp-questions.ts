@@ -154,17 +154,14 @@ export function parseRsvpAnswers(
   return { ok: true, answers: Object.keys(answers).length ? answers : null };
 }
 
-/** `Isi jika jawaban untuk “Pilihan menu” adalah “Vegetarian”.` */
-const indonesianCondition = (label: string, values: string[]) => `Isi jika jawaban untuk “${label}” adalah ${values.map((value) => `“${value}”`).join(' atau ')}.`;
-
 /**
- * The condition in words for the form. G-018: the guest page passes its language's sentence (`guest-copy.ts`); this
- * module stays free of the guest dictionary because the host's question editor bundles it.
+ * The condition in words for the form. The caller passes the sentence (`guest-copy.ts` holds it); this module stays
+ * free of the guest dictionary because the host's question editor bundles it, and holds no wording of its own.
  */
 export function conditionText(
   question: CustomQuestion,
   byId: ReadonlyMap<string, CustomQuestion>,
-  sentence: (label: string, values: string[]) => string = indonesianCondition,
+  sentence: (label: string, values: string[]) => string,
 ): string | undefined {
   const condition = question.conditional;
   const source = condition ? byId.get(condition.questionId) : undefined;

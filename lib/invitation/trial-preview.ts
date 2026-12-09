@@ -13,7 +13,7 @@ import { configForAudience } from './gift-privacy';
  */
 
 /** A slug no invitation can carry (`slugify` never emits `_`), so links the renderer builds from it lead nowhere real. */
-export const TRIAL_PREVIEW_SLUG = '_pratinjau';
+export const TRIAL_PREVIEW_SLUG = '_preview';
 
 export function trialPreviewInvitation(eventType: string, config: DetailConfig, overrides: Partial<Invitation> = {}): Invitation {
   return {

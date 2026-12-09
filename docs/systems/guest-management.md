@@ -69,8 +69,8 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
 - **Satu pintu untuk semua tulisan roster** (`lib/invitation/roster.ts`): tambah tamu di kedua daftar, tandai terkirim, check-in / batal check-in (dengan baris CHECKIN), acara khusus per tamu dan per kategori, impor dan pembatalannya, link pendaftaran, pendaftaran dari form publik, dan keputusan host. `BACKEND_ROSTER=next|rust` (default `next`) memilih tepat satu penulis per panggilan, tanpa fallback. Aturannya satu modul per bahasa (`lib/invitation/roster-rules.ts`, `services/api/src/roster/rules.rs`) yang dijalankan terhadap `contracts/vectors/roster-rules.json`; kedua penulis mengambil advisory lock yang sama per undangan, jadi slug tidak pernah bentrok dan dua penulis tidak pernah berselang-seling pada satu daftar. Kolom RSVP tetap milik penulis RSVP (R-03).
 - **Aturan baris:** nama wajib (trim, ≤ 150 karakter), nomor WhatsApp opsional mengikuti B-018 (`08…`, `62…`, `+62…`; nomor luar negeri disimpan seperti ditulis bila 8–15 digit), kategori ≤ 50 karakter, jumlah tamu 1–50 (kosong = 1). Duplikat = nomor yang sama (setelah dinormalkan) atau, tanpa nomor, nama yang sama. Slug = slugify nama, lalu `-2`, `-3`, … pertama yang kosong. Batas teknis sampai ada batas paket (U6 / B-040): 3.000 tamu per undangan, 1.000 baris per impor, 300 pendaftaran menunggu.
 - **Impor** (`/dashboard/invitations/<id>/guests/import`, flag `GUEST_IMPORT`, default on): tempel dari spreadsheet (tab), CSV `;` (Excel Indonesia) atau `,`, dengan atau tanpa header (alias Indonesia / Inggris); BOM, tanda kutip RFC 4180 dan baris baru di dalam sel ditangani (`lib/invitation/guest-import-parse.ts`). **Pratinjau** = keputusan penulis yang aktif tanpa menulis apa pun: per baris ok / tidak valid (alasan) / duplikat (dengan daftar atau baris di atasnya). **Impor** memutuskan ulang di bawah lock lalu menulis semua baris yang diterima dalam satu INSERT dengan satu `import_batch_id`, atau tidak sama sekali (`too_many_rows`, `roster_full`, `nothing_to_import`). **Batalkan impor** menghapus tamu batch itu yang belum disentuh; tamu yang sudah dibuka, dikirimi, menjawab, check-in, menulis ucapan atau punya log WhatsApp tetap ada dan dihitung.
-- **Pendaftaran mandiri** (flag `SELF_REGISTRATION`, **default off** sampai teks pemberitahuan privasi B-021 disetujui pemilik): host membuka link `/daftar/<token>` (token 22 karakter; buka, ganti = link lama langsung mati, tutup) di panel "Pendaftaran tamu" (`#pendaftaran`). Form publik (nama, WhatsApp opsional, 1–5 orang; `noindex`) masuk antrean `guest_registrations`, tidak langsung menjadi tamu. Duplikat dijawab sama seperti pendaftaran baru dan tidak disimpan (daftar tamu tidak bisa diintip). Batas: 20 per link dan 5 per alamat per 10 menit (`RATE_LIMIT_REGISTRATION_*`, IPv6 per /64, alamat hanya sebagai HMAC, kontrak proxy tepercaya), dihitung di tabel yang sama oleh kedua penulis. Host menyetujui (menjadi tamu tanpa kategori, keluar dari antrean, satu transaksi) atau menolak (dihapus); persetujuan atas orang yang sudah menjadi tamu ditolak sebagai duplikat dan permintaannya tetap untuk ditolak host. Link berlaku selama undangan terbit dan belum kedaluwarsa.
-- **Dengan `rust`:** setiap tulisan host membawa `Idempotency-Key`, form publik membawa kunci per render; hasil yang tidak pasti dikirim sekali lagi dengan kunci yang sama lalu "belum bisa dipastikan" (`?error=unconfirmed`, form publik `?daftar=retry`). Rollback: `BACKEND_ROSTER=next`, flag off; impor dibatalkan per batch; tabel baru aditif (migrasi 0019).
+- **Pendaftaran mandiri** (flag `SELF_REGISTRATION`, **default off** sampai teks pemberitahuan privasi B-021 disetujui pemilik): host membuka link `/register/<token>` (token 22 karakter; buka, ganti = link lama langsung mati, tutup) di panel "Pendaftaran tamu" (`#pendaftaran`). Form publik (nama, WhatsApp opsional, 1–5 orang; `noindex`) masuk antrean `guest_registrations`, tidak langsung menjadi tamu. Duplikat dijawab sama seperti pendaftaran baru dan tidak disimpan (daftar tamu tidak bisa diintip). Batas: 20 per link dan 5 per alamat per 10 menit (`RATE_LIMIT_REGISTRATION_*`, IPv6 per /64, alamat hanya sebagai HMAC, kontrak proxy tepercaya), dihitung di tabel yang sama oleh kedua penulis. Host menyetujui (menjadi tamu tanpa kategori, keluar dari antrean, satu transaksi) atau menolak (dihapus); persetujuan atas orang yang sudah menjadi tamu ditolak sebagai duplikat dan permintaannya tetap untuk ditolak host. Link berlaku selama undangan terbit dan belum kedaluwarsa.
+- **Dengan `rust`:** setiap tulisan host membawa `Idempotency-Key`, form publik membawa kunci per render; hasil yang tidak pasti dikirim sekali lagi dengan kunci yang sama lalu "belum bisa dipastikan" (`?error=unconfirmed`, form publik `?result=retry`). Rollback: `BACKEND_ROSTER=next`, flag off; impor dibatalkan per batch; tabel baru aditif (migrasi 0019).
 - **Bukti:** `tests/b033-roster-rules.test.ts` dan `services/api/tests/roster_vectors.rs` (vektor bersama), `tests/b033-roster-writer.test.ts` (pemetaan API, satu penulis, penjaga sumber), `services/api/tests/roster_database.rs`, dan `scripts/verify-roster-api.ts` (semua call site, kedua penulis, binary yang berjalan; job CI `rust`).
 
 ## QR pass tamu & meja check-in (B-024, I-01 / I-27, D-056, ADR-A3, E-074; kode s33, selesai s34)
@@ -112,8 +112,8 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
 - **Pemilik:** halaman `/dashboard/invitations/<id>/team` (kartu "Team" di control center saat flag on): buat tautan per
   peran dan catatan "untuk siapa" (1–60 karakter), tautan ditampilkan sekali (salin / WhatsApp), berlaku 7 hari, maks. 20
   baris hidup; cabut anggota atau batalkan tautan kapan saja.
-- **Anggota:** tautan `/gabung/<rahasia>` (noindex, no-referrer) diterima lewat POST; bila belum login, lewat sign-in /
-  sign-up lalu `/gabung/terima`. Undangan muncul di dasbor anggota ("Dibagikan dengan Anda") dengan tombol sesuai peran dan
+- **Anggota:** tautan `/join/<rahasia>` (noindex, no-referrer) diterima lewat POST; bila belum login, lewat sign-in /
+  sign-up lalu `/join/accept`. Undangan muncul di dasbor anggota ("Dibagikan dengan Anda") dengan tombol sesuai peran dan
   "Keluar dari tim". Meja check-in dibuka dengan muat halaman penuh (kebijakan kamera D-056).
 - **Data penerima tamu:** meja hanya membawa nama tampilan, kunci satu arah pass dan waktu datang; tidak ada nomor HP,
   RSVP, id pass, ucapan, statistik atau ekspor. Pencarian nama hanya di undangan itu.
@@ -138,9 +138,9 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   client invitation of its workspace and nothing else; staff land on `/dashboard/workspace`, which lists each client
   invitation with the link its role allows (the desk by a full page load, D-056).
 - **Staff links:** one-time, shown once to the owner with a WhatsApp share, stored as SHA-256, 7 days, one account, at
-  most 50 live rows per workspace. `/gabung/ruang/<secret>` shows the workspace and role (Indonesian frame, `lang="id"`,
+  most 50 live rows per workspace. `/join/workspace/<secret>` shows the workspace and role (Indonesian frame, `lang="id"`,
   no referrer, noindex) and accepts only on a POST; signed out, the secret waits in the `inv_ws_join` cookie (HttpOnly,
-  SameSite=Lax, Secure over HTTPS, `Path=/gabung/ruang`, one hour) through sign-in to `/gabung/ruang/terima`, and is
+  SameSite=Lax, Secure over HTTPS, `Path=/join/workspace`, one hour) through sign-in to `/join/workspace/accept`, and is
   cleared on acceptance. Used, expired, revoked, unknown and malformed links all read "invalid".
 - **Checks on every request:** `invitationAccess` and both writers' membership clause (`lib/invitation/roster-next.ts`,
   `services/api/src/members.rs`, including `accessible_guest` and `lock_owned_wish`) join the workspace on the
@@ -271,14 +271,14 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   tipe ini; `config.gallery.assetIds` khusus pemilik dan tidak dibaca; URL foto ditolak di field konten mana pun, D-040).
 - **Siapa berbagi, siapa melihat:** tamu mengunggah dari tautan pribadinya selama kenangan terbuka, foto dinyalakan dan
   undangan masih menerima tulisan; 5 foto per tamu, 10 unggahan per jam (`RATE_LIMIT_GUEST_PHOTO`); JPG, PNG atau WebP
-  menurut isi file, ≤ 5 MB (tanpa GIF, tidak pernah SVG). Unggahan lewat rute `POST /i/<slug>/<guest>/kenangan` (bukan
+  menurut isi file, ≤ 5 MB (tanpa GIF, tidak pernah SVG). Unggahan lewat rute `POST /i/<slug>/<guest>/memories` (bukan
   server action, yang dibatasi 1 MB; R-X8): hanya same-origin, setiap penolakan diputuskan dari tautan sebelum body dibaca,
-  jawaban selalu 303 ke tautan pribadi (`?foto=terkirim|ditolak|penuh|tutup|tunggu|dihapus`). Setiap foto menunggu
+  jawaban selalu 303 ke tautan pribadi (`?photo=sent|invalid|full|closed|wait|removed`). Setiap foto menunggu
   pemilik; tamunya melihat dan boleh menghapus fotonya apa pun statusnya; orang lain hanya melihat foto yang ditampilkan.
   Tautan undangan hanya melihat.
-- **Pengiriman:** `/i/<slug>[/<guest>]/kenangan/<id>` memeriksa gerbang G-047, undangan terbit dan hidup, tautan tamu,
+- **Pengiriman:** `/i/<slug>[/<guest>]/memories/<id>` memeriksa gerbang G-047, undangan terbit dan hidup, tautan tamu,
   kenangan terbuka dengan foto on, lalu foto yang tampil atau milik tamu itu; `private, no-store`, nosniff, CSP sandbox.
-  `/media` hanya untuk pemilik, yang meninjau di `/dashboard/invitations/<id>/kenangan` (tampilkan, sembunyikan, hapus;
+  `/media` hanya untuk pemilik, yang meninjau di `/dashboard/invitations/<id>/memories` (tampilkan, sembunyikan, hapus;
   co-host dan administrator tidak punya akses).
 - **Default dan rollback:** `FLAG_POST_EVENT_MEMORY` default **off** sampai teks pemberitahuan foto tamu (B-021) dan
   tinjauan retensi (B-031, D-063) mencakup foto tamu, dan sampai ada bukti Clerk asli (DA-01 butir 20) dan ponsel asli.

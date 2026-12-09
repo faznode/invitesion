@@ -57,7 +57,7 @@ export const CAPABILITIES = {
   inviteOnlyEvents: { built: 'yes', evidence: 'lib/invitation/event-eligibility.ts', flag: 'INVITE_ONLY_EVENTS', sections: ['events'] },
   guestPass: { built: 'yes', evidence: 'app/i/[slug]/[guestSlug]/pass/page.tsx', flag: 'GUEST_PASS', rollout: 'B-024 phone, camera, handheld scanner and desk timing acceptance' },
   checkInScanner: { built: 'yes', evidence: 'app/(customer)/dashboard/invitations/[id]/checkin/page.tsx', flag: 'GUEST_PASS', rollout: 'B-024 phone, camera, handheld scanner and desk timing acceptance' },
-  selfRegistration: { built: 'yes', evidence: 'app/daftar/[token]/page.tsx', flag: 'SELF_REGISTRATION', rollout: 'B-021 owner-approved privacy notice' },
+  selfRegistration: { built: 'yes', evidence: 'app/register/[token]/page.tsx', flag: 'SELF_REGISTRATION', rollout: 'B-021 owner-approved privacy notice' },
 
   // ── Host tools ───────────────────────────────────────────────────────────────
   draftPreview: { built: 'yes', evidence: 'app/preview/[id]/page.tsx' },
@@ -131,8 +131,8 @@ export function worseStatus(a: ClaimStatus, b: ClaimStatus): ClaimStatus {
   return RANK[a] >= RANK[b] ? a : b;
 }
 
-export const STATUS_LABEL: Record<Exclude<ClaimStatus, 'available'>, { id: string; en: string }> = {
-  conditional: { id: 'Uji terbatas', en: 'Limited trial' },
-  roadmap: { id: 'Rencana', en: 'Planned' },
-  unsupported: { id: 'Belum tersedia', en: 'Not available' },
+export const STATUS_LABEL: Record<Exclude<ClaimStatus, 'available'>, { en: string }> = {
+  conditional: { en: 'Limited trial' },
+  roadmap: { en: 'Planned' },
+  unsupported: { en: 'Not available' },
 };

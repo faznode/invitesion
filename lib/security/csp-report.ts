@@ -27,11 +27,11 @@ const BLOCKED_KEYWORDS = new Set(['inline', 'eval', 'wasm-eval', 'self', 'data',
  * positions that are always private: the invitation and guest under `/i/`, and the admin entry under `/admin/`.
  */
 const FIXED_SEGMENTS = new Set([
-  'activity', 'admin', 'analytics', 'api', 'book', 'buat', 'checkin', 'checkins', 'checkout', 'customers', 'daftar',
-  'dashboard', 'detail', 'edit', 'event-blueprint', 'event-types', 'export', 'features', 'gabung', 'general', 'guests',
-  'import', 'insights', 'invitations', 'login', 'logs', 'manage', 'media', 'orders', 'payments', 'planner', 'preview',
-  'pratinjau', 'pricing', 'profile', 'resources', 'security', 'sign-in', 'sign-up', 'simpan', 'team', 'templates',
-  'terima', 'upload', 'use', 'user', 'webhook', 'wishes',
+  'accept', 'activity', 'admin', 'analytics', 'api', 'book', 'checkin', 'checkins', 'checkout', 'create', 'customers',
+  'dashboard', 'detail', 'edit', 'event-blueprint', 'event-types', 'export', 'features', 'general', 'guests',
+  'import', 'insights', 'invitations', 'join', 'login', 'logs', 'manage', 'media', 'orders', 'payments', 'planner',
+  'preview', 'pricing', 'profile', 'register', 'resources', 'save', 'security', 'sign-in', 'sign-up', 'team',
+  'templates', 'upload', 'use', 'user', 'webhook', 'wishes',
 ]);
 const GUEST_PAGE_SEGMENTS = new Set(['pass', 'gift', 'qris', 'photo']);
 

@@ -62,19 +62,19 @@ const PUBLIC_BY_DESIGN: Readonly<Record<string, { why: string; mustReference: re
     why: 'A report sink (B-038): browsers post CSP violations without a session. The body is read up to a byte limit, logged under a budget and never stored; every well-formed post gets the same answer.',
     mustReference: ['readAtMost', 'parseCspReports'],
   },
-  'app/daftar/[token]/actions.ts#submitRegistration': {
+  'app/register/[token]/actions.ts#submitRegistration': {
     why: 'A token-bearing link (B-033): the registration token is the credential. The roster writer checks the token, the state of its invitation and the limits, and writes nothing for an unknown or closed link.',
     mustReference: ['registerRosterGuest'],
   },
-  'app/gabung/actions.ts#beginJoin': {
+  'app/join/actions.ts#beginJoin': {
     why: 'A token-bearing link (G-044): keeps the join token for after sign-in and writes nothing else. Accepting it needs a session (acceptJoin).',
     mustReference: ['writeJoinToken'],
   },
-  'app/gabung/ruang/actions.ts#beginStaffJoin': {
+  'app/join/workspace/actions.ts#beginStaffJoin': {
     why: 'A token-bearing link (G-052): keeps the staff join token for after sign-in and writes nothing else. Accepting it needs a session (acceptStaffJoin).',
     mustReference: ['writeStaffJoinToken'],
   },
-  'app/buat/actions.ts#updateTrial': {
+  'app/create/actions.ts#updateTrial': {
     why: 'The public creation wizard before sign-in: keeps the visitor\u2019s own trial in their cookie and writes no row. Saving it needs a session (saveTrial).',
     mustReference: ['writeTrialState'],
   },
@@ -305,7 +305,7 @@ test('the listing is real: every route handler and every server action of the ap
   assert.equal(classOf('app/api/invitations/[id]/detail/route.ts#PATCH'), 'host');
   assert.equal(classOf('app/(customer)/dashboard/invitations/actions.ts#publish'), 'host');
   assert.equal(classOf('app/i/[slug]/actions.ts#submitRsvp'), 'guest');
-  assert.equal(classOf('app/i/[slug]/[guestSlug]/kenangan/route.ts#POST'), 'guest', 'the gate handed to the function that serves the request counts');
+  assert.equal(classOf('app/i/[slug]/[guestSlug]/memories/route.ts#POST'), 'guest', 'the gate handed to the function that serves the request counts');
   assert.equal(classOf('app/api/payments/[rail]/webhook/route.ts#POST'), 'signature');
   assert.equal(classOf('app/media/[...path]/route.ts#GET'), 'host', 'the protected prefix is the owner\u2019s: the check is in a helper of the route\u2019s own file');
 });

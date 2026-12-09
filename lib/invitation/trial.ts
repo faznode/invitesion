@@ -10,10 +10,10 @@ import type { InvitationTemplate } from './templates';
 
 /**
  * B-037 + I-08: the wizard's typed content (names, date, theme) and how it becomes an invitation config. Pure and shared by
- * the try-with-your-names preview (`/buat/pratinjau`, nothing stored) and the draft creation (`creation.ts`), so the page
+ * the try-with-your-names preview (`/create/preview`, nothing stored) and the draft creation (`creation.ts`), so the page
  * the visitor sees before saving is built from exactly the config the draft stores (`initialDraftConfig`).
  *
- * The typed content lives only in the visitor's own browser between requests: an HttpOnly cookie scoped to `/buat`
+ * The typed content lives only in the visitor's own browser between requests: an HttpOnly cookie scoped to `/create`
  * (`encodeTrialState`), never a URL (names would reach history, logs and Referer) and never the database before save.
  */
 
@@ -234,5 +234,5 @@ export function draftSlugBase(eventType: string, input: Omit<TrialInput, 'slug'>
   const names = input ? (eventType === 'wedding' || eventType === 'corporate' ? [input.first, input.second] : [input.first]) : [];
   const fromNames = slugify(names.map((name) => name.trim()).filter(Boolean).join(' '), '');
   const fromTitle = slugify(fallbackTitle ?? '', '');
-  return boundedSlugBase(fromNames || fromTitle || eventType, slugify(eventType, 'undangan'));
+  return boundedSlugBase(fromNames || fromTitle || eventType, slugify(eventType, 'invitation'));
 }

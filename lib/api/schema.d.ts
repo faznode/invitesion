@@ -670,7 +670,7 @@ export interface components {
             action: components["schemas"]["LinkAction"];
         };
         RegistrationLinkSaved: {
-            /** @description The open link's token (`/daftar/<token>`), or null once closed. */
+            /** @description The open link's token (`/register/<token>`), or null once closed. */
             token?: string | null;
         };
         RegistrationReceived: {
@@ -699,7 +699,7 @@ export interface components {
         RowReason: "name" | "phone" | "seats" | "category";
         /** @description The switches the guest page was rendered with (`lib/flags.ts`); Next.js sends the values it renders with. */
         RsvpFlags: {
-            /** @description `RSVP_MAYBE`: guests may answer "mungkin". */
+            /** @description `RSVP_MAYBE`: guests may answer "maybe". */
             maybe: boolean;
             /** @description `RSVP_PER_EVENT`: an answer per event once the host switches it on for two or more events. */
             perEvent: boolean;
@@ -2373,7 +2373,7 @@ export interface operations {
                 "Idempotency-Key"?: string | null;
             };
             path: {
-                /** @description The invitation's self-registration token (`/daftar/<token>`) */
+                /** @description The invitation's self-registration token (`/register/<token>`) */
                 token: string;
             };
             cookie?: never;

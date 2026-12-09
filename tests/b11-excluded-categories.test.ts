@@ -184,13 +184,13 @@ test('the one entry refuses before a writer is selected: no token is asked for a
 });
 
 test('entry points refuse first: the wizard answers not found, the dashboard answers error=category', () => {
-  const wizard = source('app/buat/[slug]/page.tsx');
+  const wizard = source('app/create/[slug]/page.tsx');
   assert.match(wizard, /const template = creatableTemplateBySlug\(\(await params\)\.slug\);\n {2}if \(!template\) notFound\(\);/, 'the wizard page: 404, as for an unknown slug');
   assert.ok(wizard.indexOf('if (!template) notFound();') < wizard.indexOf('readTrialState()'), "before the visitor's kept content is read");
-  assert.match(source('app/buat/pratinjau/page.tsx'), /const template = creatableTemplateBySlug\(/, 'no preview of a draft that cannot start');
-  assert.match(source('app/buat/simpan/page.tsx'), /const template = state \? creatableTemplateBySlug\(state\.slug\) : undefined;/, 'no draft waiting');
+  assert.match(source('app/create/preview/page.tsx'), /const template = creatableTemplateBySlug\(/, 'no preview of a draft that cannot start');
+  assert.match(source('app/create/save/page.tsx'), /const template = state \? creatableTemplateBySlug\(state\.slug\) : undefined;/, 'no draft waiting');
 
-  const actions = source('app/buat/actions.ts');
+  const actions = source('app/create/actions.ts');
   const refusal = actions.indexOf("if (!creatableTemplateBySlug(parsed.data.slug)) return { result: { ok: false, errors: { slug: 'That design was not found.' } } };");
   assert.ok(refusal > 0 && refusal < actions.indexOf('await writeTrialState(prepared.state);'), 'updateTrial and saveTrial: answered as unknown before the cookie is written');
   assert.doesNotMatch(actions, /getTemplateBySlug\(parsed\.data\.slug\)/);
@@ -218,7 +218,7 @@ test('entry points refuse first: the wizard answers not found, the dashboard ans
 });
 
 test('the wizard and the home quick-start offer active categories only', () => {
-  const wizard = source('app/buat/[slug]/page.tsx');
+  const wizard = source('app/create/[slug]/page.tsx');
   assert.match(wizard, /return entry && !isExcludedCategory\(entry\.category\) \? \[\{ slug: entry\.slug,/, "the wizard filters the themes it offers");
   // The page's own expression, for every form the wizard can open: every active theme of the form and nothing else.
   for (const form of ACTIVE_EVENT_TYPES) {

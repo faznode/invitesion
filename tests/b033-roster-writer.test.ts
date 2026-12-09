@@ -324,7 +324,7 @@ test('guards: each facade write picks one writer with no fallback, and every cal
     'app/(customer)/dashboard/invitations/[id]/guests/actions.ts': ['addRosterGuest', 'rosterOperation', 'setRosterInvitedEvents', 'setRosterCategoryInvitation'],
     'app/(customer)/dashboard/invitations/[id]/guests/import/actions.ts': ['importRosterGuests', 'undoRosterImport'],
     'app/(customer)/dashboard/invitations/[id]/guests/registration-actions.ts': ['setRegistrationLink', 'decideRosterRegistration'],
-    'app/daftar/[token]/actions.ts': ['registerRosterGuest'],
+    'app/register/[token]/actions.ts': ['registerRosterGuest'],
     'app/api/invitations/[id]/checkins/route.ts': ['checkInWithPasses'],
     'app/(customer)/dashboard/invitations/[id]/checkin/actions.ts': ['rosterOperation'],
   };
@@ -345,6 +345,6 @@ test('guards: the import and self-registration stay behind their flags (self-reg
   const importActions = source('app/(customer)/dashboard/invitations/[id]/guests/import/actions.ts');
   assert.equal(importActions.match(/!isFlagOn\('GUEST_IMPORT'\)/g)?.length, 2, 'the preview and the import');
   assert.match(source('app/(customer)/dashboard/invitations/[id]/guests/registration-actions.ts'), /if \(!isFlagOn\('SELF_REGISTRATION'\)\) redirect/);
-  assert.match(source('app/daftar/[token]/actions.ts'), /if \(!isFlagOn\('SELF_REGISTRATION'\)\) redirect\(path\);/);
-  assert.match(source('app/daftar/[token]/page.tsx'), /if \(!isFlagOn\('SELF_REGISTRATION'\)\) notFound\(\);/);
+  assert.match(source('app/register/[token]/actions.ts'), /if \(!isFlagOn\('SELF_REGISTRATION'\)\) redirect\(path\);/);
+  assert.match(source('app/register/[token]/page.tsx'), /if \(!isFlagOn\('SELF_REGISTRATION'\)\) notFound\(\);/);
 });

@@ -12,7 +12,7 @@ import { test } from 'node:test';
 const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
 
-// `app/gabung/ruang/session.ts` reads and writes the request's cookies through next/headers: a jar that records writes.
+// `app/join/workspace/session.ts` reads and writes the request's cookies through next/headers: a jar that records writes.
 const cookieWrites: { name: string; value: string; options: Record<string, unknown> }[] = [];
 const jar = new Map<string, string>();
 let forwardedProto: string | null = 'https';
@@ -36,7 +36,7 @@ require.cache[headersModule] = {
 
 const rules = () => require('../lib/invitation/members') as typeof import('../lib/invitation/members');
 const flags = () => require('../lib/flags') as typeof import('../lib/flags');
-const staffSession = () => require('../app/gabung/ruang/session') as typeof import('../app/gabung/ruang/session');
+const staffSession = () => require('../app/join/workspace/session') as typeof import('../app/join/workspace/session');
 
 const ROOT = process.cwd();
 const source = (file: string) => readFileSync(join(ROOT, file), 'utf8');
@@ -104,25 +104,23 @@ test('workspace and client names: control characters dropped, spaces collapsed, 
 
 test('the staff link message names the person, the role, the workspace, the link and its terms, and no phone number', () => {
   const { staffLinkMessage, WORKSPACE_ROLE_COPY, JOIN_LINK_TTL_DAYS } = rules();
-  const url = 'https://invitesion.test/gabung/ruang/' + 'A'.repeat(43);
+  const url = 'https://invitesion.test/join/workspace/' + 'A'.repeat(43);
   const text = staffLinkMessage({ label: 'Rina', role: 'desk', workspaceName: 'Studio Melati', url });
-  for (const part of ['Halo Rina', WORKSPACE_ROLE_COPY.desk.name, 'Studio Melati', url, `${JOIN_LINK_TTL_DAYS} hari`, 'satu akun']) assert.ok(text.includes(part), part);
+  for (const part of ['Hi Rina', WORKSPACE_ROLE_COPY.desk.name, 'Studio Melati', url, `${JOIN_LINK_TTL_DAYS} days`, 'one account']) assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /\+?62\d{6,}|08\d{6,}/);
   assert.notEqual(WORKSPACE_ROLE_COPY.manager.name, WORKSPACE_ROLE_COPY.desk.name);
 });
 
-test('the English role copy mirrors the Indonesian line for line, and the locale picks between them (s42)', () => {
-  const { WORKSPACE_ROLE_COPY, WORKSPACE_ROLE_COPY_EN, WORKSPACE_ROLES, workspaceRoleCopy } = rules();
+test('the workspace role copy is one English copy, whatever the locale (ADR-O33; s42 had two)', () => {
+  const { WORKSPACE_ROLE_COPY, WORKSPACE_ROLES, workspaceRoleCopy } = rules();
   for (const role of WORKSPACE_ROLES) {
-    const id = WORKSPACE_ROLE_COPY[role];
-    const en = WORKSPACE_ROLE_COPY_EN[role];
-    assert.equal(en.can.length, id.can.length, `${role} can`);
-    assert.equal(en.cannot.length, id.cannot.length, `${role} cannot`);
-    for (const line of [en.name, en.summary, ...en.can, ...en.cannot]) assert.ok(line.trim().length > 0 && !id.can.includes(line), line);
-    assert.notEqual(en.name, id.name);
+    const copy = WORKSPACE_ROLE_COPY[role];
+    assert.ok(copy.can.length > 0 && copy.cannot.length > 0, `${role}: both lists`);
+    for (const line of [copy.name, copy.summary, ...copy.can, ...copy.cannot]) assert.ok(line.trim().length > 0, line);
   }
-  assert.equal(workspaceRoleCopy('en'), WORKSPACE_ROLE_COPY_EN);
+  assert.equal(workspaceRoleCopy('en'), WORKSPACE_ROLE_COPY);
   assert.equal(workspaceRoleCopy('id'), WORKSPACE_ROLE_COPY);
+  assert.ok(!('WORKSPACE_ROLE_COPY_EN' in rules()), 'no second copy beside it');
 });
 
 test('the workspace page and its staff form carry one copy, the English one (ADR-O25; s42 had two)', () => {
@@ -137,17 +135,17 @@ test('the workspace page and its staff form carry one copy, the English one (ADR
   assert.doesNotMatch(page, /'bergabung'/);
 });
 
-test('the staff join cookie: HttpOnly, SameSite=Lax, scoped to /gabung/ruang, one hour, Secure over HTTPS, and cleared', async () => {
+test('the staff join cookie: HttpOnly, SameSite=Lax, scoped to /join/workspace, one hour, Secure over HTTPS, and cleared', async () => {
   const { STAFF_JOIN_COOKIE, STAFF_JOIN_COOKIE_PATH, SIGN_IN_TO_JOIN_WORKSPACE, writeStaffJoinToken, readStaffJoinToken, clearStaffJoinToken } = staffSession();
   const token = 'B'.repeat(43);
   assert.equal(STAFF_JOIN_COOKIE, 'inv_ws_join');
   assert.notEqual(STAFF_JOIN_COOKIE, 'inv_join', 'a team link and a staff link in one browser keep separate secrets');
-  assert.equal(STAFF_JOIN_COOKIE_PATH, '/gabung/ruang');
-  assert.equal(SIGN_IN_TO_JOIN_WORKSPACE, '/sign-in?redirect_url=%2Fgabung%2Fruang%2Fterima');
+  assert.equal(STAFF_JOIN_COOKIE_PATH, '/join/workspace');
+  assert.equal(SIGN_IN_TO_JOIN_WORKSPACE, '/sign-in?redirect_url=%2Fjoin%2Fworkspace%2Faccept');
 
   forwardedProto = 'https';
   await writeStaffJoinToken(token);
-  assert.deepEqual(cookieWrites.at(-1), { name: 'inv_ws_join', value: token, options: { httpOnly: true, sameSite: 'lax', secure: true, path: '/gabung/ruang', maxAge: 3600 } });
+  assert.deepEqual(cookieWrites.at(-1), { name: 'inv_ws_join', value: token, options: { httpOnly: true, sameSite: 'lax', secure: true, path: '/join/workspace', maxAge: 3600 } });
   assert.equal(await readStaffJoinToken(), token);
   await clearStaffJoinToken();
   assert.equal(cookieWrites.at(-1)?.options.maxAge, 0);
@@ -170,7 +168,7 @@ test('the staff join cookie: HttpOnly, SameSite=Lax, scoped to /gabung/ruang, on
 test('the flag is off by default and every workspace entry asks it; the pages and actions refuse administrators', () => {
   assert.equal(flags().isFlagOn('WORKSPACES', {}), false);
   assert.equal(flags().isFlagOn('WORKSPACES', { FLAG_WORKSPACES: 'on' }), true);
-  const entries = [...codeUnder('app/(customer)/dashboard/workspace'), ...codeUnder('app/gabung/ruang')].filter((file) => /(page|actions)\.tsx?$/.test(file));
+  const entries = [...codeUnder('app/(customer)/dashboard/workspace'), ...codeUnder('app/join/workspace')].filter((file) => /(page|actions)\.tsx?$/.test(file));
   assert.ok(entries.length >= 5, entries.join(', '));
   for (const file of entries) {
     const text = source(file);
@@ -178,12 +176,12 @@ test('the flag is off by default and every workspace entry asks it; the pages an
     assert.match(text, /'ADMIN'/, `${file} refuses administrators`);
   }
   // The link page carries its secret in the path: never indexed, never sent on as a referrer.
-  const linkPage = source('app/gabung/ruang/[token]/page.tsx');
+  const linkPage = source('app/join/workspace/[token]/page.tsx');
   assert.match(linkPage, /robots: \{ index: false, follow: false \}/);
   assert.match(linkPage, /referrer: 'no-referrer'/);
   // Opening a link never accepts it: acceptance is a server action (a POST) only.
   assert.doesNotMatch(linkPage, /acceptStaffLink\(/);
-  assert.match(source('app/gabung/ruang/actions.ts'), /^'use server';/);
+  assert.match(source('app/join/workspace/actions.ts'), /^'use server';/);
   assert.match(source('app/(customer)/dashboard/workspace/actions.ts'), /^'use server';/);
 });
 

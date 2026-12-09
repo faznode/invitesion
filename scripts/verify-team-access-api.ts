@@ -12,7 +12,7 @@
  *
  * It proves, with the answer and the stored rows each time:
  *  1. the join lifecycle: only the owner mints and revokes links (role, label, 7 days, the 20-row ceiling under
- *     concurrency); the secret is shown once and only its hash is stored; the link pages and the `/gabung` cookie;
+ *     concurrency); the secret is shown once and only its hash is stored; the link pages and the `/join` cookie;
  *     acceptance by the right account only (owner, administrator, member, used, expired, revoked, repeated, two accounts
  *     racing one link, one account racing two links); leaving; cross-invitation tampering;
  *  2. the capability matrix at every entry (pages, actions, routes, the export) for the owner, a co-host, an usher, an
@@ -176,8 +176,8 @@ async function main() {
   const wishActions = await import('../app/(customer)/dashboard/invitations/[id]/wishes/actions');
   const teamActions = await import('../app/(customer)/dashboard/invitations/[id]/team/actions');
   const { leaveTeamAction } = await import('../app/(customer)/dashboard/team-actions');
-  const joinActions = await import('../app/gabung/actions');
-  const { default: JoinLinkPage } = await import('../app/gabung/[token]/page');
+  const joinActions = await import('../app/join/actions');
+  const { default: JoinLinkPage } = await import('../app/join/[token]/page');
   const { default: GuestsPage } = await import('../app/(customer)/dashboard/invitations/[id]/guests/page');
   const { default: CheckinPage } = await import('../app/(customer)/dashboard/invitations/[id]/checkin/page');
   const { default: InsightsPage } = await import('../app/(customer)/dashboard/invitations/[id]/insights/page');
@@ -362,11 +362,11 @@ async function main() {
     {
       const created1 = await act(owner, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'usher', label: '  Rina   (meja pria) ' })));
       const state = created1.kind === 'returned' ? (created1.value as { status: string; url?: string; label?: string; whatsapp?: string }) : null;
-      const token = state?.url?.split('/gabung/')[1] ?? '';
+      const token = state?.url?.split('/join/')[1] ?? '';
       const [row] = token ? await sql`select m.*, row_to_json(m)::text as json from invitation_members m where token_hash = ${joinTokenHash(token)}` : [];
       const days = row ? (new Date(row.expires_at).getTime() - Date.now()) / 86_400_000 : 0;
       check('the owner mints a usher link: shown once with a 43-character secret, label normalised, expiring in 7 days',
-        state?.status === 'created' && /^[A-Za-z0-9_-]{43}$/.test(token) && state.url === `${APP}/gabung/${token}` && row?.label === 'Rina (meja pria)'
+        state?.status === 'created' && /^[A-Za-z0-9_-]{43}$/.test(token) && state.url === `${APP}/join/${token}` && row?.label === 'Rina (meja pria)'
           && row?.role === 'usher' && days > 6.99 && days <= 7 && (state.whatsapp ?? '').startsWith('https://wa.me/?text='),
         JSON.stringify({ state, label: row?.label, days }));
       check('only the SHA-256 of the secret is stored: no column of the row holds the secret',
@@ -388,13 +388,13 @@ async function main() {
           && refused.admin.kind === 'redirect' && refused.admin.url === '/sign-in' && before[0].n === after[0].n,
         JSON.stringify(Object.fromEntries(Object.entries(refused).map(([k, v]) => [k, describe(v)]))));
 
-      // Signed out: the page offers sign-in; the secret goes into the /gabung cookie and the sign-in URL names /gabung/terima only.
+      // Signed out: the page offers sign-in; the secret goes into the /join cookie and the sign-in URL names /join/accept only.
       const signedOutPage = await page(null, () => JoinLinkPage({ params: Promise.resolve({ token }) }));
       const begin = await act(null, 'next', () => joinActions.beginJoin(form({ token })));
       const set = cookieSets.at(-1);
-      check('signed out, the link page renders and "Masuk untuk bergabung" keeps the secret in an HttpOnly, SameSite=Lax, Secure cookie scoped to /gabung for an hour',
-        signedOutPage.kind === 'returned' && begin.kind === 'redirect' && begin.url === '/sign-in?redirect_url=%2Fgabung%2Fterima' && !begin.url.includes(token)
-          && set?.name === 'inv_join' && set.value === token && same(set.options, { httpOnly: true, sameSite: 'lax', secure: true, path: '/gabung', maxAge: 3600 }),
+      check('signed out, the link page renders and "Sign in to join" keeps the secret in an HttpOnly, SameSite=Lax, Secure cookie scoped to /join for an hour',
+        signedOutPage.kind === 'returned' && begin.kind === 'redirect' && begin.url === '/sign-in?redirect_url=%2Fjoin%2Faccept' && !begin.url.includes(token)
+          && set?.name === 'inv_join' && set.value === token && same(set.options, { httpOnly: true, sameSite: 'lax', secure: true, path: '/join', maxAge: 3600 }),
         JSON.stringify({ page: describe(signedOutPage), begin: describe(begin), set }));
       const accepted = await act(usher, 'next', () => joinActions.acceptJoin(form({})));
       const cleared = cookieSets.at(-1);
@@ -414,9 +414,9 @@ async function main() {
       const second = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Link kedua' });
       const memberTry = second.kind === 'created' ? await act(usher, 'next', () => joinActions.acceptJoin(form({ token: second.token }))) : null;
       check('a second tap by the same account lands as joined; another account is told the link is invalid; the owner and an admin cannot join; a member cannot take a second role',
-        again.kind === 'redirect' && again.url === `/dashboard?joined=${A}` && stranger.kind === 'redirect' && stranger.url === '/gabung/terima?status=invalid'
-          && ownerTry?.kind === 'redirect' && ownerTry.url === '/gabung/terima?status=owner' && adminTry?.kind === 'redirect' && adminTry.url === '/gabung/terima?status=admin'
-          && adminCleared && memberTry?.kind === 'redirect' && memberTry.url === '/gabung/terima?status=member' && (await liveGrants(A)) === 1,
+        again.kind === 'redirect' && again.url === `/dashboard?joined=${A}` && stranger.kind === 'redirect' && stranger.url === '/join/accept?status=invalid'
+          && ownerTry?.kind === 'redirect' && ownerTry.url === '/join/accept?status=owner' && adminTry?.kind === 'redirect' && adminTry.url === '/join/accept?status=admin'
+          && adminCleared && memberTry?.kind === 'redirect' && memberTry.url === '/join/accept?status=member' && (await liveGrants(A)) === 1,
         JSON.stringify({ again: describe(again), stranger: describe(stranger), owner: ownerTry && describe(ownerTry), admin: adminTry && describe(adminTry), member: memberTry && describe(memberTry) }));
 
       const expiring = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Kedaluwarsa' });

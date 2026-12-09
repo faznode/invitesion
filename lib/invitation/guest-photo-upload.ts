@@ -4,7 +4,7 @@ import { GUEST_PHOTO_MAX_BYTES, GUEST_PHOTOS_PER_GUEST, guestPhotosOpen, photoNo
 import { guestPath } from './public-path';
 
 /**
- * I-21 (D-070, R-X8): `POST /i/<slug>/<guest>/kenangan`, a guest's photo from their personal link. Free of the database
+ * I-21 (D-070, R-X8): `POST /i/<slug>/<guest>/memories`, a guest's photo from their personal link. Free of the database
  * so the contract is unit-tested; the route wires the real loaders. A route handler rather than a server action: Next.js
  * caps a server action's body at 1 MB (raising it would raise it for every action), and here everything that can refuse
  * is decided from the link before the body is read. In order: same-origin only (ADR-A3, the check-in scanner's rule);
@@ -12,7 +12,7 @@ import { guestPath } from './public-path';
  * this guest with photos on and the invitation still taking writes; the guest's upload limit; their photo cap; a declared
  * body no larger than one photo; then the file (JPG, PNG or WebP by its bytes, at most 5 MB) under the invitation's
  * protected prefix (D-040) and its row, pending until the host reviews it. Every answer is a 303 back to the personal
- * link with the outcome (`?foto=…#kenangan`), built from the path, never from the form.
+ * link with the outcome (`?photo=…#memories`), built from the path, never from the form.
  */
 export type GuestPhotoUploadDeps = {
   locked: (slug: string) => Promise<boolean>;
@@ -39,7 +39,7 @@ const PRIVATE_CACHE = 'private, no-store';
 export async function receiveGuestPhoto(request: Request, params: { slug: string; guestSlug: string }, deps: GuestPhotoUploadDeps): Promise<Response> {
   if (!sameOrigin(request.headers)) return new Response('Forbidden', { status: 403, headers: { 'cache-control': PRIVATE_CACHE } });
   const page = guestPath(params.slug, params.guestSlug);
-  const back = (notice: PhotoNotice) => seeOther(`${page}?${photoNoticeQuery(notice)}#kenangan`);
+  const back = (notice: PhotoNotice) => seeOther(`${page}?${photoNoticeQuery(notice)}#memories`);
 
   if (await deps.locked(params.slug)) return seeOther(page);
   const link = await deps.openLink(params.slug, params.guestSlug);

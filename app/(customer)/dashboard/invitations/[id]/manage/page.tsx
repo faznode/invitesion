@@ -42,6 +42,6 @@ export default async function InvitationManagePage({
   // The guest page's lenient read (S18-Q4): one section that fails today's rules no longer empties the whole editor.
   const { config } = normalizeStoredConfig(invitation.config ?? {});
   // B.15, part 2: the header's state from the stored status and the active-period rule, read once per request; the
-  // three launch flags are the ones the Cards, History and Kenangan pages answer not found without.
+  // three launch flags are the ones the Cards, History and Memories pages answer not found without.
   return <ManageCenter invitationId={row.id} slug={row.slug} module={module} config={config} version={invitation.version} lifecycle={manageLifecycle(row, new Date())} guestPassOn={isFlagOn('GUEST_PASS')} teamOn={isFlagOn('TEAM_ACCESS')} hostLogsOn={isFlagOn('HOST_LOGS')} cardExportOn={isFlagOn('CARD_EXPORT')} versionHistoryOn={isFlagOn('VERSION_HISTORY')} postEventMemoryOn={isFlagOn('POST_EVENT_MEMORY')} />;
 }

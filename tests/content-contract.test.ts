@@ -62,26 +62,26 @@ test('no field marked stored-only is read by the guest page (move it to rendered
 
 test('editor notices come from the map: whole sections, field lists and caveats', () => {
   // B-009 (D-045): music plays now, so its tab no longer says the section is stored only.
-  assert.equal(storedOnlyNotice('music', 'id'), null);
+  assert.equal(storedOnlyNotice('music'), null);
   // No section is stored-only as a whole any more; a partly rendered one lists only the fields guests do not see.
-  const streaming = storedOnlyNotice('streaming', 'id');
+  const streaming = storedOnlyNotice('streaming');
   assert.equal(streaming?.wholeSection, false);
-  assert.deepEqual(streaming?.fields, ['platform', 'jadwal siaran']);
+  assert.deepEqual(streaming?.fields, ['platform', 'stream time']);
   // B-029 (s17) renders the hashtag and filter link, so the section no longer carries a notice; the ceremony profile
   // keeps one for its photo only.
-  assert.equal(storedOnlyNotice('instagramStory', 'en'), null);
+  assert.equal(storedOnlyNotice('instagramStory'), null);
   // s20 (D-038): the photos and the couple's parents render now; only the couple's Instagram stays stored-only.
-  assert.equal(storedOnlyNotice('ceremonyProfile', 'id'), null);
-  const couple = storedOnlyNotice('couple', 'id');
+  assert.equal(storedOnlyNotice('ceremonyProfile'), null);
+  const couple = storedOnlyNotice('couple');
   assert.equal(couple?.wholeSection, false);
   assert.deepEqual(couple?.fields, ['Instagram'], JSON.stringify(couple));
   assert.equal(new Set(couple?.fields).size, couple?.fields.length, 'bride and groom fields collapse into one label each');
   // R-04 (D-044): moderation works now, so the guestbook tab no longer warns that it does not.
-  assert.equal(storedOnlyNotice('guestbook', 'id'), null);
-  assert.equal(storedOnlyNotice('events', 'id'), null);
-  assert.equal(storedOnlyNotice('quote', 'en'), null);
+  assert.equal(storedOnlyNotice('guestbook'), null);
+  assert.equal(storedOnlyNotice('events'), null);
+  assert.equal(storedOnlyNotice('quote'), null);
   // B-025: the families honour the gallery layout, so the gallery tab no longer lists it as not shown.
-  assert.equal(storedOnlyNotice('gallery', 'id'), null);
+  assert.equal(storedOnlyNotice('gallery'), null);
 });
 
 test('the profile tab edits a different section per event type', () => {

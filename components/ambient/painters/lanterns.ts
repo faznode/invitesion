@@ -2,7 +2,7 @@ import { base, between, clamp, damp, discSprite, easeOutCubic, inClearing, makeS
 import type { PainterFactory } from '../types';
 
 /**
- * Lanterns, the community world's living layer: a pasar malam after dark.
+ * Lanterns, the community world's living layer: a night market after dark.
  *
  * Stars come out over a deep teal sky, a string of festoon bulbs lights up one by one and sways, paper sky lanterns
  * rise slowly with their flames flickering, and every few seconds a firework climbs and opens over the far side of

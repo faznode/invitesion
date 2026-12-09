@@ -3,7 +3,7 @@ import type { DetailConfig } from './detail-config';
 import { postEventSettings, postEventState, photoVisibleTo, type PhotoReview } from './post-event';
 
 /**
- * I-21 (D-070): `/i/<slug>/kenangan/<id>` and `/i/<slug>/<guest>/kenangan/<id>`, one guest photo. Free of the database
+ * I-21 (D-070): `/i/<slug>/memories/<id>` and `/i/<slug>/<guest>/memories/<id>`, one guest photo. Free of the database
  * so the contract is unit-tested; the routes wire the real loaders. Checked on every request, in this order: the
  * passcode gate (G-047), a published, live invitation, a guest link that resolves (B-011) when one is given, the memory
  * open for that audience with the host's photo switch on, then a guest photo of this invitation that is visible, or the

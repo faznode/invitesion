@@ -163,7 +163,7 @@ const DIFFERS = new Set(['invitation', 'batch', 'k']);
 function noticeOf(url: string): string {
   if (!url.startsWith('/')) return url;
   const parsed = new URL(url, 'http://app.test');
-  const path = parsed.pathname.replace(/^\/daftar\/[^/]+/, '/daftar/<token>').replace(/\/\d+(?=\/|$)/g, '/<id>');
+  const path = parsed.pathname.replace(/^\/register\/[^/]+/, '/register/<token>').replace(/\/\d+(?=\/|$)/g, '/<id>');
   const query = new URLSearchParams([...parsed.searchParams].filter(([name]) => !DIFFERS.has(name)));
   return query.size ? `${path}?${query}` : path;
 }
@@ -179,7 +179,7 @@ async function main() {
   const scoped = await import('../app/(customer)/dashboard/invitations/[id]/guests/actions');
   const imports = await import('../app/(customer)/dashboard/invitations/[id]/guests/import/actions');
   const registration = await import('../app/(customer)/dashboard/invitations/[id]/guests/registration-actions');
-  const publicForm = await import('../app/daftar/[token]/actions');
+  const publicForm = await import('../app/register/[token]/actions');
   const roster = await import('../lib/invitation/roster');
   const { inviteField } = await import('../lib/invitation/event-eligibility');
   const { ApiProblem } = await import('../lib/api/client');
@@ -470,13 +470,13 @@ async function main() {
         return notices;
       }, { FLAG_SELF_REGISTRATION: 'on' });
       const host = '/dashboard/invitations/<id>/guests';
-      const form_ = '/daftar/<token>';
+      const form_ = '/register/<token>';
       check('self-registration agrees through both writers: link, form (a duplicate thanked, not stored), decisions, rotation, closing',
         result.agree && same(result.notices, [
           `${host}?registration=open`, `${host}?registration=open`, 'true',
-          `${form_}?daftar=ok`, `${form_}?daftar=ok`, `${form_}?daftar=invalid&field=seats`, `${form_}?daftar=invalid&field=name`, `${form_}?daftar=ok`, `${form_}?daftar=ok`,
+          `${form_}?result=ok`, `${form_}?result=ok`, `${form_}?result=invalid&field=seats`, `${form_}?result=invalid&field=name`, `${form_}?result=ok`, `${form_}?result=ok`,
           `${host}?added=1`, `${host}?approved=1`, `${host}?rejected=1`, `${host}?error=duplicate`, `${host}?error=notfound`,
-          `${host}?registration=rotate`, `${form_}?daftar=closed`, `${form_}?daftar=ok`, `${host}?registration=close`, `${form_}?daftar=closed`, `${form_}?daftar=closed`,
+          `${host}?registration=rotate`, `${form_}?result=closed`, `${form_}?result=ok`, `${host}?registration=close`, `${form_}?result=closed`, `${form_}?result=closed`,
         ]) && same(result.state.guests.map((g) => [g.name, g.guestCount]), [['Umar', 1], ['Rina Kartika', 2]])
           && same(result.state.queue.map((q) => q.name), ['Umar', 'Vina']) && result.state.link.length === 0,
         `${JSON.stringify(result.notices)} ${JSON.stringify(result.state)}`);
@@ -497,9 +497,9 @@ async function main() {
         return notices;
       }, { FLAG_SELF_REGISTRATION: 'on' });
       const host = '/dashboard/invitations/<id>/guests';
-      const form_ = '/daftar/<token>';
+      const form_ = '/register/<token>';
       check('B.13: one second past expires_at a registration is refused through both writers and nothing is stored',
-        result.agree && same(result.notices, [`${host}?registration=open`, `${form_}?daftar=ok`, `${form_}?daftar=closed`])
+        result.agree && same(result.notices, [`${host}?registration=open`, `${form_}?result=ok`, `${form_}?result=closed`])
           && same(result.state.queue.map((q) => q.name), ['Yoga']),
         `${JSON.stringify(result.notices)} ${JSON.stringify(result.state.queue)}`);
     }
@@ -520,15 +520,15 @@ async function main() {
           byAddress.push(await act(backend, () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Alamat ${i + 1}` }))));
         }
         session.headers = new Headers();
-        const okCount = byAddress.filter((n) => n.endsWith('daftar=ok')).length;
+        const okCount = byAddress.filter((n) => n.endsWith('result=ok')).length;
         check(`${PER_ADDRESS} registrations per address, then busy, counted across both writers`,
-          okCount === PER_ADDRESS && byAddress.slice(PER_ADDRESS).every((n) => /\?daftar=busy&r=\d+$/.test(n)), byAddress.join(', '));
+          okCount === PER_ADDRESS && byAddress.slice(PER_ADDRESS).every((n) => /\?result=busy&r=\d+$/.test(n)), byAddress.join(', '));
         const byLink: string[] = [];
         for (let i = 0; i < PER_LINK - writers.length + 1; i++) {
           byLink.push(await act(i % 2 ? 'rust' : 'next', () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Tautan ${i + 1}` }))));
         }
         check(`${PER_LINK} requests per link (refused ones count), then busy, across both writers`,
-          byLink.slice(0, -1).every((n) => n.endsWith('daftar=ok')) && /daftar=busy/.test(byLink.at(-1) ?? ''), byLink.slice(-2).join(', '));
+          byLink.slice(0, -1).every((n) => n.endsWith('result=ok')) && /\?result=busy&r=\d+$/.test(byLink.at(-1) ?? ''), byLink.slice(-2).join(', '));
         const [{ count }] = await sql`select count(*)::int as count from guest_registrations where invitation_id = ${inv.id}`;
         check('only the allowed registrations were stored', count === PER_ADDRESS + PER_LINK - writers.length, String(count));
       });
@@ -547,7 +547,7 @@ async function main() {
       const nextAdd = await withEnv(down, () => act('next', () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Tanpa API' }))));
       const after = await state(inv.id);
       check('under rust with the API down: "unconfirmed" and nothing written; under next the API is never needed',
-        rustAdd.endsWith('?error=unconfirmed') && rustImport.endsWith('/import?error=unconfirmed') && rustForm === '/daftar/<token>?daftar=retry'
+        rustAdd.endsWith('?error=unconfirmed') && rustImport.endsWith('/import?error=unconfirmed') && rustForm === '/register/<token>?result=retry'
           && before.guests.length === 0 && before.queue.length === 0 && nextAdd.endsWith('?added=1') && after.guests.length === 1,
         `${rustAdd}; ${rustImport}; ${rustForm}; ${nextAdd}`);
 
@@ -566,7 +566,7 @@ async function main() {
       const [{ batches }] = await sql`select count(distinct import_batch_id)::int as batches from guests where invitation_id = ${inv.id}`;
       check('a committed write whose answer was lost is sent once more under the same key and replayed: one guest, one batch, one request',
         add.notice.endsWith('?added=1') && replayed(add.seen) && batch.notice.includes('imported=3') && replayed(batch.seen)
-          && reg.notice === '/daftar/<token>?daftar=ok' && replayed(reg.seen) && reg.seen[0].key === key
+          && reg.notice === '/register/<token>?result=ok' && replayed(reg.seen) && reg.seen[0].key === key
           && s.guests.filter((g) => g.name === 'Kirim Ulang').length === 1 && batches === 1 && same(s.queue.map((q) => q.name), ['Gilang']),
         JSON.stringify({ add: add.seen, batch: batch.seen, reg: reg.seen }));
     }
@@ -663,7 +663,7 @@ async function main() {
       const s = await state(inv.id);
       check('import off: preview "not found", commit refused, nothing written; self-registration off: link and form refused, nothing written',
         same(offImport, ['{"ok":false,"error":"notfound"}', '/dashboard/invitations', '/dashboard/invitations'])
-          && same(offRegistration, ['/dashboard/invitations/<id>/guests?error=invalid', '/daftar/<token>', '/daftar/<token>'])
+          && same(offRegistration, ['/dashboard/invitations/<id>/guests?error=invalid', '/register/<token>', '/register/<token>'])
           && s.guests.length === 0 && s.queue.length === 0 && token === (await linkToken(inv.id)),
         JSON.stringify({ offImport, offRegistration }));
     }

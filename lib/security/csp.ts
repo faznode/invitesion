@@ -69,7 +69,7 @@ function isClerkSharedHost(origin: string): boolean {
  * content and no form either. Every other page stays unframeable.
  */
 function frameAncestorsFor(pathname: string): string {
-  return pathname.startsWith('/preview/') || pathname === '/buat/pratinjau' ? "frame-ancestors 'self'" : "frame-ancestors 'none'";
+  return pathname.startsWith('/preview/') || pathname === '/create/preview' ? "frame-ancestors 'self'" : "frame-ancestors 'none'";
 }
 
 export type PolicyRequest = {

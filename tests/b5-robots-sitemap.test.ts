@@ -90,7 +90,7 @@ test('B.5: robots.txt disallows every private surface, names the sitemap, and le
   const [everyone, previews] = robots.rules as Array<{ userAgent?: string | string[]; allow?: string | string[]; disallow?: string | string[] }>;
   assert.equal(everyone.userAgent, '*');
   assert.deepEqual(everyone.disallow, [...PRIVATE_PATHS]);
-  for (const prefix of ['/admin', '/dashboard', '/api/', '/i/', '/buat/', '/daftar/', '/gabung/']) {
+  for (const prefix of ['/admin', '/dashboard', '/api/', '/i/', '/create/', '/register/', '/join/']) {
     assert.ok((PRIVATE_PATHS as readonly string[]).includes(prefix), `${prefix} is private`);
   }
   assert.equal(robots.sitemap, `${ORIGIN}/sitemap.xml`);

@@ -19,7 +19,7 @@ function wire(x0: number, x1: number, y0: number, y1: number, sag: number, z: nu
 
 /**
  * The community world's object: a string of festoon lights and a line of bunting across the evening sky. The bulbs
- * come on one after another, left to right, like a pasar malam opening, then glow and flicker gently while a slow warm
+ * come on one after another, left to right, like a night market opening, then glow and flicker gently while a slow warm
  * swell runs along the line. It plays on its own clock; the cursor never steers it.
  */
 export default function Festoon() {

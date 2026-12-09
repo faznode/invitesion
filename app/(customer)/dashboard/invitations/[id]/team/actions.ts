@@ -40,7 +40,7 @@ export async function createTeamLink(_previous: CreateLinkState, formData: FormD
   if (outcome.kind === 'full') {
     return { status: 'error', message: `The team already has ${MAX_TEAM_ROWS} members and active links. Revoke the ones not in use first.` };
   }
-  const url = `${await getPublicOrigin()}/gabung/${outcome.token}`;
+  const url = `${await getPublicOrigin()}/join/${outcome.token}`;
   revalidatePath(`/dashboard/invitations/${owner.invitationId}/team`);
   return { status: 'created', url, label, role, whatsapp: whatsAppShareLink(joinLinkMessage({ label, role, title: `/${owner.slug}`, url })) };
 }

@@ -80,14 +80,14 @@ export async function createStaffLinkAction(_previous: StaffLinkState, formData:
     };
   }
   const workspace = await ownedWorkspace(user.id);
-  const url = `${await getPublicOrigin()}/gabung/ruang/${outcome.token}`;
+  const url = `${await getPublicOrigin()}/join/workspace/${outcome.token}`;
   revalidatePath(PAGE);
   return {
     status: 'created',
     url,
     label,
     role,
-    whatsapp: whatsAppShareLink(staffLinkMessage({ label, role, workspaceName: workspace?.name ?? 'Anda', url })),
+    whatsapp: whatsAppShareLink(staffLinkMessage({ label, role, workspaceName: workspace?.name ?? 'on Invitesion', url })),
   };
 }
 

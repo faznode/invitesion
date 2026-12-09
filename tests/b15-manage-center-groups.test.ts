@@ -3,7 +3,7 @@
 // invitation is.
 // 1. The header's badge is the stored status read with the active-period rule (`Draft`, `Live`, `Expired`).
 // 2. The grid is `manageGroups` in `lib/invitation/manage-panel.ts`: four groups, in order; Checkout while the
-//    invitation is a draft; Cards, History, Kenangan, Team and the day-of logs behind their flags.
+//    invitation is a draft; Cards, History, Memories, Team and the day-of logs behind their flags.
 // 3. Every card, in every state of the grid, opens a page that exists or a panel whose save the schema accepts.
 // 4. The cards that opened nothing live are gone with their panels: Communications, Tickets & Donations, Meals &
 //    Dietary, the seating placeholder, and Custom Questions (a second door to Registration & RSVP).
@@ -83,7 +83,7 @@ test('the launch grid is four lifecycle groups, in order, and Checkout shows onl
     ['website', 'registration-rsvp', 'settings'],
     ['guests', 'wishes', 'cards'],
     ['planner', 'check-in', 'team', 'seating'],
-    ['analytics-export', 'history', 'kenangan'],
+    ['analytics-export', 'history', 'memories'],
   ]);
   for (const lifecycle of LIFECYCLES) for (const flags of EVERY_FLAG_SET) {
     for (const group of manageGroups({ lifecycle, flags })) assert.ok(group.cards.length > 0, `${group.title} is never an empty heading`);
@@ -92,7 +92,7 @@ test('the launch grid is four lifecycle groups, in order, and Checkout shows onl
 
 test('each flag adds its own card and removes none; the scanner flag changes where Check-in leads', () => {
   const base = cardsOf('live', OFF).map((card) => card.slug);
-  const added: Record<keyof ManageFlags, string[]> = { guestPass: [], team: ['team'], hostLogs: ['seating'], cardExport: ['cards'], versionHistory: ['history'], postEventMemory: ['kenangan'] };
+  const added: Record<keyof ManageFlags, string[]> = { guestPass: [], team: ['team'], hostLogs: ['seating'], cardExport: ['cards'], versionHistory: ['history'], postEventMemory: ['memories'] };
   for (const key of FLAG_KEYS) {
     const withFlag = cardsOf('live', { ...OFF, [key]: true }).map((card) => card.slug);
     assert.deepEqual(withFlag.filter((slug) => !base.includes(slug)), added[key], key);
@@ -157,14 +157,14 @@ test('every card of every launch grid opens a page that exists or a panel whose 
       }
     }
   }
-  assert.deepEqual([...opened].sort(), ['cards', 'checkin', 'checkout', 'edit', 'guests', 'history', 'insights', 'kenangan', 'logs', 'planner', 'team', 'wishes']);
+  assert.deepEqual([...opened].sort(), ['cards', 'checkin', 'checkout', 'edit', 'guests', 'history', 'insights', 'logs', 'memories', 'planner', 'team', 'wishes']);
 });
 
 test('a card behind a launch flag opens a page that the same flag guards, and the page passes that flag', () => {
   const guards: [string, string, string][] = [
     ['cards', 'CARD_EXPORT', 'cardExportOn'],
     ['history', 'VERSION_HISTORY', 'versionHistoryOn'],
-    ['kenangan', 'POST_EVENT_MEMORY', 'postEventMemoryOn'],
+    ['memories', 'POST_EVENT_MEMORY', 'postEventMemoryOn'],
   ];
   for (const [route, flag, prop] of guards) {
     assert.ok(source(`${INVITATION}/${route}/page.tsx`).includes(`if (!isFlagOn('${flag}')) notFound();`), `${route} answers not found while ${flag} is off`);

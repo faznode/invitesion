@@ -1,4 +1,4 @@
-//! B-037 endpoint (D-055): draft creation (the wizard's save, the catalog's "Pakai tema" path, the dashboard's template
+//! B-037 endpoint (D-055): draft creation (the wizard's save, the catalog's "Use theme" path, the dashboard's template
 //! picker, all through `lib/invitation/creation.ts`) when Next.js sets `BACKEND_CONTENT=rust`; exactly one writer is
 //! live. Next.js prepares the config (`initialDraftConfig`) and the slug base; this writer resolves the owner from the
 //! verified token, judges the template row it reads (`creation_decision`), and writes the row and version 1 in one

@@ -248,7 +248,7 @@ test('E-031 wiring: the panel checks the list with the API schema before the PAT
     assert.ok(save.indexOf(marker) >= 0 && save.indexOf(marker) < save.indexOf('fetch('), `${marker} before the request`);
   }
   assert.match(panel, /<QuestionEditor questions=\{x\.customQuestions\?\?\[\]\}/);
-  assert.match(panel, /storedOnlyNotice\('registrationForm','id'\)/);
+  assert.match(panel, /storedOnlyNotice\('registrationForm'\)/);
   assert.match(panel, /role="alert"/, 'a refused save is announced');
   assert.doesNotMatch(panel, /allowPlusOne\?\?true/, 'the panel shows the schema default');
 });

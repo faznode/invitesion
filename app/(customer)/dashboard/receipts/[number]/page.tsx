@@ -5,7 +5,6 @@ import { Wordmark } from '@/components/brand/wordmark';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { getUser } from '@/lib/db/queries';
 import { isFlagOn } from '@/lib/flags';
-import { getLocale } from '@/lib/locale-server';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
 import { formatReceiptNumber, parseReceiptNumber, railLabel, receiptItem } from '@/lib/payment/receipt-format';
 import { getOwnerReceipt } from '@/lib/payment/receipts';
@@ -39,7 +38,6 @@ export default async function ReceiptPage({ params }: Params) {
   const receipt = await getOwnerReceipt(user.id, number);
   if (!receipt) notFound();
 
-  const en = (await getLocale()) === 'en';
   const currency = isCurrency(receipt.currency) ? receipt.currency : 'IDR';
   const amount = formatMoney(money(receipt.amount, currency), 'en');
   const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
@@ -49,7 +47,7 @@ export default async function ReceiptPage({ params }: Params) {
     ['Status', 'Paid', false],
     ['Paid on', `${when.format(receipt.paidAt)} WIB`, false],
     ['Order reference', receipt.reference, true],
-    ['Method', railLabel(receipt.rail, en), false],
+    ['Method', railLabel(receipt.rail), false],
   ];
   if (receipt.transactionId) fields.push(['Transaction ID', receipt.transactionId, true]);
 
@@ -103,7 +101,7 @@ export default async function ReceiptPage({ params }: Params) {
             </thead>
             <tbody>
               <tr className="border-t border-slate-100">
-                <td className="py-3 pr-4 text-slate-900">{receiptItem(receipt.tier, en)}</td>
+                <td className="py-3 pr-4 text-slate-900">{receiptItem(receipt.tier)}</td>
                 <td className="py-3 text-right text-slate-900">{amount}</td>
               </tr>
             </tbody>

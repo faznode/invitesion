@@ -163,7 +163,7 @@ async function main() {
   const { GET: ogRoute } = await import('../app/i/[slug]/og.png/route');
   const { default: PreviewPage } = await import('../app/preview/[id]/page');
   const { default: ManagePage } = await import('../app/(customer)/dashboard/invitations/[id]/manage/page');
-  const { default: RegistrationPage } = await import('../app/daftar/[token]/page');
+  const { default: RegistrationPage } = await import('../app/register/[token]/page');
   const { submitRsvp, submitGuestMessage } = await import('../app/i/[slug]/actions');
   const { default: PassPage } = await import('../app/i/[slug]/[guestSlug]/pass/page');
   const { updateGuestOperation } = await import('../app/(customer)/dashboard/invitations/[id]/guests/actions');

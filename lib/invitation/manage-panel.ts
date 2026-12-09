@@ -76,7 +76,7 @@ const panel = (slug: string, section: ManagePanelSection): ManageCard => ({ slug
 
 /**
  * The launch grid: four lifecycle groups, each with at least one card. Checkout shows while the invitation is a draft;
- * Cards, History, Kenangan, Team and the day-of logs show while their flag is on, which is exactly when their page
+ * Cards, History, Memories, Team and the day-of logs show while their flag is on, which is exactly when their page
  * answers. Check-in leads to the scanner while guest passes are on and to the roster otherwise.
  */
 export function manageGroups({ lifecycle, flags }: { lifecycle: ManageLifecycle; flags: ManageFlags }): ManageGroup[] {
@@ -99,7 +99,7 @@ export function manageGroups({ lifecycle, flags }: { lifecycle: ManageLifecycle;
     {
       id: 'insights',
       title: 'Insights & History',
-      cards: [page('analytics-export', 'insights'), ...(flags.versionHistory ? [page('history', 'history')] : []), ...(flags.postEventMemory ? [page('kenangan', 'kenangan')] : [])],
+      cards: [page('analytics-export', 'insights'), ...(flags.versionHistory ? [page('history', 'history')] : []), ...(flags.postEventMemory ? [page('memories', 'memories')] : [])],
     },
   ];
 }

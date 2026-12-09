@@ -60,10 +60,10 @@ export const users = pgTable('users', {
 export const templates = pgTable('templates', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 120 }).notNull(),
-  // Kategori katalog (lib/invitation/templates.ts TemplateCategory, 27 nilai
-  // seperti 'employee-appreciation' @ 21 char) — BUKAN lagi cuma 6 event type
-  // inti lawas (wedding|birthday|aqiqah|tasyakuran|khitanan|corporate).
-  // Lebar 30 dipilih dengan longgar di atas kategori terpanjang saat ini.
+  // The catalog category (lib/invitation/templates.ts TemplateCategory; the longest value today,
+  // 'employee-appreciation', is 21 characters), no longer one of the six early event types
+  // (wedding|birthday|aqiqah|tasyakuran|khitanan|corporate).
+  // The width of 30 leaves room above the longest category.
   category: varchar('category', { length: 30 }).notNull(),
   defaultConfig: jsonb('default_config'),
   thumbnail: text('thumbnail'),
@@ -81,7 +81,7 @@ export const invitations = pgTable(
     templateId: integer('template_id').references(() => templates.id),
     slug: varchar('slug', { length: 120 }).notNull().unique(),
     eventType: varchar('event_type', { length: 20 }).notNull(),
-    config: jsonb('config'), // source of truth isi undangan; renderer deterministik config→HTML
+    config: jsonb('config'), // the source of truth of an invitation's content; the renderer turns config into HTML deterministically
     status: varchar('status', { length: 20 }).notNull().default('DRAFT'), // DRAFT|PUBLISHED|EXPIRED
     revisionCount: integer('revision_count').notNull().default(0), // max 3
     publishedAt: timestamp('published_at'),
@@ -237,7 +237,7 @@ export const guestRegistrations = pgTable(
   (t) => ({ invitationIdx: index('guest_registrations_invitation_idx').on(t.invitationId, t.createdAt) }),
 );
 
-/** B-033: an invitation's open self-registration link (`/daftar/<token>`); no row = registration closed. */
+/** B-033: an invitation's open self-registration link (`/register/<token>`); no row = registration closed. */
 export const guestRegistrationLinks = pgTable(
   'guest_registration_links',
   {
@@ -264,7 +264,7 @@ export const invitationMembers = pgTable(
       .notNull()
       .references(() => invitations.id, { onDelete: 'cascade' }),
     role: varchar('role', { length: 16 }).notNull(), // cohost | usher
-    // The owner's note for whom the link is ("Rina, penerima tamu"); shown to the owner only.
+    // The owner's note for whom the link is ("Rina, usher"); shown to the owner only.
     label: varchar('label', { length: 60 }).notNull(),
     tokenHash: varchar('token_hash', { length: 64 }).notNull(),
     // The join link's expiry; an accepted grant does not expire.
@@ -478,7 +478,7 @@ export const guestMessages = pgTable(
 );
 
 // ─────────────────────────────────────────────
-// COMMERCE  (Midtrans one-time, bukan subscription)
+// COMMERCE  (one-time payment, not a subscription)
 // ─────────────────────────────────────────────
 /**
  * Orders are provider-neutral.
@@ -689,7 +689,7 @@ export const orderCoupons = pgTable(
 // ─────────────────────────────────────────────
 export const conversations = pgTable('conversations', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id').references(() => users.id), // nullable: customer baru blm kedaftar
+  userId: integer('user_id').references(() => users.id), // nullable: a new customer who has not signed up yet
   customerPhone: varchar('customer_phone', { length: 30 }),
   invitationId: integer('invitation_id').references(() => invitations.id),
   channel: varchar('channel', { length: 20 }).notNull().default('wa'), // wa | web
@@ -748,7 +748,7 @@ export const customerMemory = pgTable('customer_memory', {
     .notNull()
     .references(() => users.id)
     .unique(),
-  preferensi: jsonb('preferensi'), // catatan LUNAK, bukan fakta keras
+  preferensi: jsonb('preferensi'), // soft notes, not hard facts
   lastInteractionAt: timestamp('last_interaction_at'),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
@@ -759,7 +759,7 @@ export const customerSessionSummary = pgTable('customer_session_summary', {
     .notNull()
     .references(() => users.id),
   conversationId: integer('conversation_id').references(() => conversations.id),
-  invitationId: integer('invitation_id').references(() => invitations.id), // 1 customer : N acara
+  invitationId: integer('invitation_id').references(() => invitations.id), // 1 customer : N events
   summary: varchar('summary', { length: 300 }).notNull(),
   nextAction: text('next_action'),
   status: varchar('status', { length: 20 }).notNull().default('draft'), // draft | confirmed

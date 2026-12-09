@@ -1,5 +1,5 @@
 /**
- * B-037 + I-08 end to end (D-055): the wizard's server actions (`app/buat/actions.ts`: the typed preview's update, the save,
+ * B-037 + I-08 end to end (D-055): the wizard's server actions (`app/create/actions.ts`: the typed preview's update, the save,
  * the save after signing in) and the catalog's creation path through both content writers, against a running Rust API and
  * a scratch database, through the typed client and the service signature. Only Next.js's request primitives (a cookie jar
  * stands in for the browser's) and Clerk's session are stubbed.
@@ -119,7 +119,7 @@ type Backend = 'next' | 'rust';
 
 async function main() {
   const { client: sql } = await import('../lib/db/drizzle');
-  const actions = await import('../app/buat/actions');
+  const actions = await import('../app/create/actions');
   const { createDraftInvitation, prepareDraftRequest } = await import('../lib/invitation/creation');
   const { getTemplateRowBySlug } = await import('../lib/invitation/template-sync');
   const { getTemplateBySlug } = await import('../lib/invitation/templates');
@@ -239,7 +239,7 @@ async function main() {
 
       const signedOut = await act(backend, () => actions.saveTrial(typed, wizardKey));
       check(`${backend}: a signed-out save keeps the content and asks to sign in with the way back`,
-        signedOut.redirect === '/sign-in?redirect_url=%2Fbuat%2Fsimpan' && decodeTrialState(jar.get('inv_trial'))?.key === state?.key && (await invitationCount()) === before);
+        signedOut.redirect === '/sign-in?redirect_url=%2Fcreate%2Fsave' && decodeTrialState(jar.get('inv_trial'))?.key === state?.key && (await invitationCount()) === before);
 
       await signIn(owner);
       const kept = jar.get('inv_trial') as string;
@@ -341,7 +341,7 @@ async function main() {
     const countBefore = (await draftsOf(owner.id)).length;
     const down = await act('rust', () => actions.confirmTrialSave(), DOWN);
     check('rust with the API down: nothing written, "unconfirmed", the content kept',
-      down.result?.ok === false && /belum terkonfirmasi/.test(down.result.message ?? '') && (await draftsOf(owner.id)).length === countBefore && jar.get('inv_trial') === downKept);
+      down.result?.ok === false && /not confirmed yet/.test(down.result.message ?? '') && (await draftsOf(owner.id)).length === countBefore && jar.get('inv_trial') === downKept);
     const viaNextDown = await act('next', () => actions.confirmTrialSave(), DOWN);
     check('next with the API down creates the draft without calling it', Number.isInteger(editorId(viaNextDown.redirect)));
 
@@ -422,7 +422,7 @@ async function main() {
         jar.set('inv_trial', encodeTrialState({ v: 1, key: randomUUID(), ...typed }));
         const kept = await act(backend, () => actions.confirmTrialSave());
         const unknown = (answer: typeof update) => answer.result?.ok === false && answer.result.errors.slug === 'That design was not found.';
-        const noDraft = kept.result?.ok === false && /Tidak ada draf/.test(kept.result.message ?? '');
+        const noDraft = kept.result?.ok === false && /No draft is waiting/.test(kept.result.message ?? '');
         if (!(unknown(update) && unknown(save) && noCookie && noDraft)) answered.push(theme.category);
       }
       jar.clear();

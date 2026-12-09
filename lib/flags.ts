@@ -15,7 +15,7 @@ const DEFAULTS = {
   GUEST_CALENDAR: true,
   /** B-011: new guests receive an opaque link token instead of a name-derived slug. */
   OPAQUE_GUEST_LINKS: false,
-  /** B-027: guests may answer "mungkin" (maybe). Off hides the choice and refuses it; stored answers stay readable. */
+  /** B-027: guests may answer "maybe". Off hides the choice and refuses it; stored answers stay readable. */
   RSVP_MAYBE: true,
   /** B-027 (D-034): the host's custom questions in the RSVP form. Off hides them and stores no answers; stored ones stay. */
   RSVP_QUESTIONS: true,
@@ -30,7 +30,7 @@ const DEFAULTS = {
    */
   INVITE_ONLY_EVENTS: true,
   /**
-   * B-009 (D-045): the host's background music, with the "Buka Undangan" cover that starts it on the guest's tap. Off
+   * B-009 (D-045): the host's background music, with the opening cover that starts it on the guest's tap. Off
    * renders every page exactly as before; the stored music settings are neither read nor removed.
    */
   GUEST_MUSIC: true,
@@ -62,7 +62,7 @@ const DEFAULTS = {
    */
   GUEST_READING: true,
   /**
-   * G-055 (I-30): a host who opts in (`settings.cardExport = true`, Tema & Cover) can print A6 cards whose QR code opens the
+   * G-055 (I-30): a host who opts in (`settings.cardExport = true`, in the editor's theme and cover section) can print A6 cards whose QR code opens the
    * live invitation: a public e-card from the link preview's data (`/i/<slug>/card.png`, never a guest's) and, for the
    * owner only, a card per guest whose code opens that guest's personal link (`print-card.ts`). Off: every card answers 404
    * and the editor offers no switch; a stored opt-in is neither read nor removed (the rollback).
@@ -107,7 +107,7 @@ const DEFAULTS = {
    */
   GUEST_IMPORT: true,
   /**
-   * B-033: self-registration links (`/daftar/<token>`) and the host's queue of requests. Off until the owner opts in:
+   * B-033: self-registration links (`/register/<token>`) and the host's queue of requests. Off until the owner opts in:
    * the public form collects names and numbers, and its privacy notice waits on B-021's owner-approved text. Off closes
    * every link (404) and hides the queue; stored requests stay.
    */
@@ -115,15 +115,15 @@ const DEFAULTS = {
   /**
    * B-035: the editor saves by itself shortly after the host stops typing and shows the invitation beside the fields (the
    * owner preview, reloaded after each save). Off until the owner's signed-in check with real keys (06 rollout; DA-01):
-   * off is the manual "Simpan" button and the preview in a new tab, exactly as before. Every save carries the loaded
+   * off is the manual save button and the preview in a new tab, exactly as before. Every save carries the loaded
    * version either way, so a stale tab is refused instead of overwriting another tab's edits.
    */
   EDITOR_AUTOSAVE: false,
   /**
-   * B-037 (I-08): the catalog's "Pakai tema" opens the wizard (`/buat/<tema>`): names, date and theme, rendered by the real
+   * B-037 (I-08): the catalog's "Use theme" opens the wizard (`/create/<theme>`): names, date and theme, rendered by the real
    * invitation renderer before anything is stored, and saved as a draft after sign-in. Off until the owner's signed-in
    * check with real keys (DA-01: the sign-in and sign-up round trip that must keep the typed draft): off is the old path,
-   * exactly as before (sign in, then an empty draft from the theme), and `/buat/*` answers 404.
+   * exactly as before (sign in, then an empty draft from the theme), and `/create/*` answers 404.
    */
   CREATION_WIZARD: false,
   /**
@@ -135,7 +135,7 @@ const DEFAULTS = {
   GUEST_PASS: false,
   /**
    * G-044 (D-057): co-hosts and ushers. The owner makes a join link for one role on the invitation's team page
-   * (`/dashboard/invitations/<id>/team`); a signed-in customer accepts it at `/gabung/<token>`. A co-host works on the
+   * (`/dashboard/invitations/<id>/team`); a signed-in customer accepts it at `/join/<token>`. A co-host works on the
    * guest list, check-in, wishes and insights; an usher only at the check-in desk. Off until the owner's signed-in check
    * with real keys (DA-01 item 8): off, the team page and the join links answer 404 and every member is refused at the
    * next request, so the invitation is owner-only again; stored grants are kept.
@@ -179,7 +179,7 @@ const DEFAULTS = {
    * G-052 (D-067): reseller workspaces. A customer creates one workspace, assigns their own invitations to it as client
    * invitations and invites staff by one-time links: `manager` (the co-host's desk, guests, wishes and insights) or
    * `desk` (check-in only), on every live client invitation of that workspace, never content, payment or the team. Off:
-   * `/dashboard/workspace` and `/gabung/ruang/*` answer 404 and staff hold nothing at any entry; workspaces, memberships,
+   * `/dashboard/workspace` and `/join/workspace/*` answer 404 and staff hold nothing at any entry; workspaces, memberships,
    * assignments and the credit ledger are kept.
    */
   WORKSPACES: false,

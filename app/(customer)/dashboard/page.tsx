@@ -96,7 +96,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
           <div className="flex flex-col gap-5 border-b bg-brand-50 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
             <div>
               <div className="flex items-center gap-2">
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneOf(current.status)}`}>{invitationStatusLabel(current.status, locale)}</span>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneOf(current.status)}`}>{invitationStatusLabel(current.status)}</span>
                 <span className="text-xs text-slate-500">
                   Started {date(current.createdAt)}
                 </span>
@@ -177,7 +177,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
                           {row.eventType} · {date(row.createdAt)}
                         </span>
                       </span>
-                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneOf(row.status)}`}>{invitationStatusLabel(row.status, locale)}</span>
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneOf(row.status)}`}>{invitationStatusLabel(row.status)}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-700" aria-hidden="true" />
                     </Link>
                   </li>

@@ -66,9 +66,9 @@ export async function unlockInvitation(formData: FormData) {
   const verdicts = [await hit(passcodeInvitationBucket(invitation.id), limits.invitation)];
   if (key && secret) verdicts.push(await hit(ipBucket(secret, passcodeAddressScope(invitation.id), key), limits.address));
   const refused = verdicts.filter((verdict) => !verdict.allowed);
-  if (refused.length) redirect(`${back}?kode=tunggu&menit=${Math.ceil(Math.max(...refused.map((verdict) => verdict.retryAfter)) / 60)}`);
+  if (refused.length) redirect(`${back}?unlock=wait&minutes=${Math.ceil(Math.max(...refused.map((verdict) => verdict.retryAfter)) / 60)}`);
 
-  if (!(await verifyPasscode(normalizePasscode(formData.get('passcode')), stored))) redirect(`${back}?kode=salah`);
+  if (!(await verifyPasscode(normalizePasscode(formData.get('passcode')), stored))) redirect(`${back}?unlock=wrong`);
   (await cookies()).set(unlockCookieName(invitation.id), unlockToken(invitation.id, stored), {
     httpOnly: true,
     sameSite: 'lax',
@@ -311,13 +311,13 @@ function wishAnswered(slug: string, guestSlug: string, notice: 'pending' | 'save
   redirect(`${guestPath(slug, guestSlug)}?wish=${notice}`);
 }
 
-/** I-21: back to the memory on the personal link with the outcome (`?foto=…#kenangan`). */
+/** I-21: back to the memory on the personal link with the outcome (`?photo=…#memories`). */
 function photoRedirect(page: string, notice: PhotoNotice): never {
-  redirect(`${page}?${photoNoticeQuery(notice)}#kenangan`);
+  redirect(`${page}?${photoNoticeQuery(notice)}#memories`);
 }
 
 /**
- * I-21: a guest's upload is the route `POST /i/<slug>/<guest>/kenangan` (`guest-photo-upload.ts`), not an action here:
+ * I-21: a guest's upload is the route `POST /i/<slug>/<guest>/memories` (`guest-photo-upload.ts`), not an action here:
  * Next.js caps a server action's body at 1 MB (R-X8). A guest deletes one of their own photos from their personal link whenever the link resolves (also after the
  * memory closes or the invitation expires: it is their photo). Another guest's photo or another invitation's is refused
  * without a write; the file goes after the row (`removeGuestPhotoFile`).

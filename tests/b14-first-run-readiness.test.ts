@@ -103,7 +103,7 @@ function appFiles(folder = 'app'): string[] {
 
 test('every creation entry refuses an excluded category before the writer and reads its refusal after', () => {
   const callers = appFiles().filter((path) => /createDraftInvitation\(/.test(source(path)));
-  assert.deepEqual(callers.sort(), ['app/(customer)/dashboard/templates/actions.ts', 'app/(customer)/dashboard/templates/use/page.tsx', 'app/buat/actions.ts']);
+  assert.deepEqual(callers.sort(), ['app/(customer)/dashboard/templates/actions.ts', 'app/(customer)/dashboard/templates/use/page.tsx', 'app/create/actions.ts']);
   for (const path of callers) {
     const text = source(path);
     const call = text.indexOf('await createDraftInvitation(');

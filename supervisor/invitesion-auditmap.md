@@ -87,7 +87,7 @@
 | AM-065 | `docs/systems/auth.md` does not describe D-073's invitation-layout gate; the published tree lacks its own evidence (new in S5) | n/r | Medium | 🟡 | W2.0b | Done: publication proof and research 10 / 10 on `19ad905` (OBS-S6). OBS-S6: the document does not mention D-073. Remaining: prompt S6 §5 Step 2 |
 | AM-066 | Repository-owned names and canonical URL vocabulary contain Indonesian vocabulary (new in S6; the owner's English naming requirement) | — | Medium | 🚧 | W7.0–W7.9 | OBS-S6, SRC: four route groups, URL parameters, fragments, slug fallbacks, download filenames, thirteen theme slugs, one art pool, three harness samples (NM-01–NM-11 below). W7.0 is 🟢; the migrations are unblocked by F5 and W7.0 |
 | AM-067 | Supervisor documents are tracked under a capitalised directory; the canonical directory is lowercase (new in S6) | — | Medium | 🟢 | SUP-1 | OBS-S6: five documents tracked under the capitalised folder; the S6 documents were written in the lowercase folder, so two casings and two overlapping basenames exist until SUP-1. No code, script, test or configuration names the folder. OBS-S6 r1: after the workspace relocation both folders sit at the root of the project directory; SUP-1 is not started and none of its eight acceptance lines is met (progress §18) |
-| AM-068 | A static `kenangan` segment sits where a guest slug can be, without a dot or a reserved-slug rule (new in S6) | — | Low | 🔍 | W7.4 | SRC: `lib/invitation/public-path.ts` requires side routes beside a guest page to contain a dot; `app/i/[slug]/kenangan/[photoId]/route.ts` does not; no reserved-slug list exists. A guest whose slug is `kenangan` would lose the sub-routes the static segment captures. Unverified by execution: reproduce on a served build first |
+| AM-068 | A static `kenangan` segment sits where a guest slug can be, without a dot or a reserved-slug rule (new in S6) | — | Low | 🔍 | W7.4 | SRC: `lib/invitation/public-path.ts` requires side routes beside a guest page to contain a dot; `app/i/[slug]/memories/[photoId]/route.ts` does not; no reserved-slug list exists. A guest whose slug is `kenangan` would lose the sub-routes the static segment captures. Unverified by execution: reproduce on a served build first |
 | AM-069 | Supervisor documents are outside the reference checker's file lists (new in S6) | — | Low | 🟢 | W4.5 | SRC `invitation-research/_tools/safety/check-references.py`: `LIVING` and `ROOT_DOCS` do not include them, so the "supervisor records → research" verification checks nothing inside them. Extend the check to the living trackers and the current prompt |
 
 **Counts, recomputed from the table (69 rows):**
@@ -143,9 +143,9 @@ The complete map is prompt S6 Appendix D; the tracker is progress §19. Statuses
 
 | ID | Finding | Status | Priority (migration risk) | Item |
 |---|---|---|---|---|
-| NM-01 | Creation wizard routes `/buat/…` → `/create/…` | 🚧 | Medium (medium) | W7.1 |
-| NM-02 | Join routes `/gabung/…` → `/join/…` | 🚧 | Medium (medium to high) | W7.2 |
-| NM-03 | Self-registration route `/daftar/[token]` → `/register/[token]` | 🚧 | Medium (medium) | W7.3 |
+| NM-01 | Creation wizard routes `/create/…` → `/create/…` | 🚧 | Medium (medium) | W7.1 |
+| NM-02 | Join routes `/join/…` → `/join/…` | 🚧 | Medium (medium to high) | W7.2 |
+| NM-03 | Self-registration route `/register/[token]` → `/register/[token]` | 🚧 | Medium (medium) | W7.3 |
 | NM-04 | Post-event memory routes `kenangan` → `memories`, and a dotted invitation-level photo segment | 🚧 | Medium (medium) | W7.4 |
 | NM-05 | Query parameter names and notice values | 🚧 | Low (low) | W7.5 |
 | NM-06 | Fragment identifiers | 🚧 | Low (medium for `#sampul`) | W7.5 |

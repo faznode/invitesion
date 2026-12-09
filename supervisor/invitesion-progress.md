@@ -51,7 +51,7 @@
 - ✅ S1 §7.1 "Built": homepage ID / EN, `/pricing`, the catalog of 64 themes, the programmatic pages, the help centre, the wizard behind `FLAG_CREATION_WIZARD` (off).
 - 🟢 Low — robots and sitemap (W2.2, AM-011). OBS-S6: neither route exists.
 - 🟢 Low — English copy for programmatic index and detail pages (W2.4, B-022).
-- 🚧 Medium — the wizard's Indonesian route names (`/buat/…`) and thirteen catalog theme slugs (W7.1, W7.7; NM-01, NM-09).
+- 🚧 Medium — the wizard's Indonesian route names (`/create/…`) and thirteen catalog theme slugs (W7.1, W7.7; NM-01, NM-09).
 - 🚧 — pricing claims after the owner's B-040 decision (W6.2, OD-05).
 
 ## §2 Guest experience (S1 §7.2)
@@ -76,7 +76,7 @@
 
 ## §4 Team and reseller workspaces (S1 §7.4)
 - ✅ behind flags that are off: S1 §7.4 "Built" (G-044, G-052 / I-25).
-- 🚧 Medium — the join routes' Indonesian names (`/gabung/…`) (W7.2; NM-02).
+- 🚧 Medium — the join routes' Indonesian names (`/join/…`) (W7.2; NM-02).
 - 🚧 Medium — commercial terms (W6.2, AM-052, OD-05).
 - ⏸️ High — DA-01 items 8 and 13.
 
@@ -186,9 +186,9 @@ W6 (in §18), W3.4 (OD-13), W3.5's publishing and W3.6 (OD-09), W4.6 (OD-15), W5
 
 ### W7 — English naming and canonical URL vocabulary (new in S6; AM-066)
 - [ ] 🟢 Medium **W7.0** Record the naming convention, the retained classes (NM-A1–NM-A8) and the compatibility policy as a decision; reproduce the inventory on the current baseline; put OD-18 and OD-19 to the owner. No application code. Runs any time after SUP-1 (order only).
-- [ ] 🚧 Medium **W7.1** (NM-01; ✗ F5, W7.0) Creation wizard routes: `/buat/…` → `/create/…`.
-- [ ] 🚧 Medium **W7.2** (NM-02; ✗ F5, W7.0) Join routes: `/gabung/…` → `/join/…`.
-- [ ] 🚧 Medium **W7.3** (NM-03; ✗ F5, W7.0) Self-registration route: `/daftar/[token]` → `/register/[token]`; API contract regenerated.
+- [ ] 🚧 Medium **W7.1** (NM-01; ✗ F5, W7.0) Creation wizard routes: `/create/…` → `/create/…`.
+- [ ] 🚧 Medium **W7.2** (NM-02; ✗ F5, W7.0) Join routes: `/join/…` → `/join/…`.
+- [ ] 🚧 Medium **W7.3** (NM-03; ✗ F5, W7.0) Self-registration route: `/register/[token]` → `/register/[token]`; API contract regenerated.
 - [ ] 🚧 Medium **W7.4** (NM-04, AM-068; ✗ F5, W7.0) Post-event memory routes: `kenangan` → `memories`, and the invitation-level photo route to a dotted segment; reproduce the shadowing first.
 - [ ] 🚧 Low **W7.5** (NM-05, NM-06; ✗ W7.1–W7.4) Query names, notice values and fragment identifiers.
 - [ ] 🚧 Low **W7.6** (NM-07, NM-08; ✗ F5, W7.0) Generated slug fallbacks (both writers and the shared vector together) and download filenames.
@@ -244,9 +244,9 @@ The complete map (references, compatibility, verification, rollback, file-level 
 
 | ID | Core function | Current | English destination | Status | Priority | Item |
 |---|---|---|---|---|---|---|
-| NM-01 | Creation wizard | `app/buat/` → `/buat/[slug]`, `/buat/pratinjau`, `/buat/simpan` | `app/create/` → `/create/[slug]`, `/create/preview`, `/create/save` | 🚧 | Medium | W7.1 |
-| NM-02 | Team and workspace join | `app/gabung/` → `/gabung/[token]`, `/gabung/terima`, `/gabung/ruang/[token]`, `/gabung/ruang/terima` | `app/join/` → `/join/[token]`, `/join/accept`, `/join/workspace/[token]`, `/join/workspace/accept` | 🚧 | Medium | W7.2 |
-| NM-03 | Self-registration link | `app/daftar/[token]/` → `/daftar/[token]`; `?daftar=` | `app/register/[token]/` → `/register/[token]`; `?registration=` | 🚧 | Medium | W7.3 |
+| NM-01 | Creation wizard | `app/create/` → `/create/[slug]`, `/create/preview`, `/create/save` | `app/create/` → `/create/[slug]`, `/create/preview`, `/create/save` | 🚧 | Medium | W7.1 |
+| NM-02 | Team and workspace join | `app/join/` → `/join/[token]`, `/join/accept`, `/join/workspace/[token]`, `/join/workspace/accept` | `app/join/` → `/join/[token]`, `/join/accept`, `/join/workspace/[token]`, `/join/workspace/accept` | 🚧 | Medium | W7.2 |
+| NM-03 | Self-registration link | `app/register/[token]/` → `/register/[token]`; `?result=` | `app/register/[token]/` → `/register/[token]`; `?registration=` | 🚧 | Medium | W7.3 |
 | NM-04 | Post-event memory | `kenangan` segments under the dashboard, the personal link and the invitation link | `memories` under the dashboard and the personal link; `/i/[slug]/memory-photo.img/[photoId]` | 🚧 | Medium | W7.4 |
 | NM-05 | Query names and notice values | `tema`, `sebelum`, `keluar`, `bergabung`, `kode` / `menit` (`salah`, `tunggu`), `foto` (six values) | `theme`, `before`, `left`, `joined`, `passcode` / `minutes` (`wrong`, `wait`), `photo` (English keys) | 🚧 | Low | W7.5 |
 | NM-06 | Fragment identifiers | `#sampul`, `#kenangan`, `#pendaftaran`, `#pratinjau`, `#cara-kerja`, `#tamu`, `#meja`, `#kado`, `#mempelai`, `#acara`, `#galeri` | `#cover`, `#memories`, `#registration`, `#preview`, `#how-it-works`, `#guests`, `#tables`, `#gifts`, `#couple`, `#events`, `#gallery` | 🚧 | Low | W7.5 |

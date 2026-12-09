@@ -205,7 +205,7 @@ test('privacy: only the owner\u2019s logs read these rows; no guest page, public
   const importers = code.filter((file) => /host-logs-db'/.test(source(file)));
   assert.deepEqual(importers.sort(), [`${LOGS}/actions.ts`, `${LOGS}/export/route.ts`, `${LOGS}/page.tsx`].sort());
 
-  const guestFacing = ['app/i', 'app/api', 'app/daftar', 'app/preview', 'app/media', 'components/invitation'].flatMap((dir) => filesUnder(dir, /\.tsx?$/));
+  const guestFacing = ['app/i', 'app/api', 'app/register', 'app/preview', 'app/media', 'components/invitation'].flatMap((dir) => filesUnder(dir, /\.tsx?$/));
   assert.ok(guestFacing.length > 10, `found ${guestFacing.length} guest-facing files`);
   for (const file of guestFacing) assert.doesNotMatch(source(file), /host-logs/, `${file} must not read the owner's logs`);
 });

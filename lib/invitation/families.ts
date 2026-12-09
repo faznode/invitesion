@@ -9,15 +9,13 @@ import type { Occasion } from './occasion';
 export const FAMILY_IDS = ['gapura', 'kartu', 'riang', 'lontar'] as const;
 export type FamilyId = (typeof FAMILY_IDS)[number];
 
-type Label = { id: string; en: string };
-
 export type IntendedFor = 'wedding' | 'celebration' | 'formal';
 
 /** How the editor names what a family is designed around. */
-export const INTENDED_FOR_LABEL: Record<IntendedFor, Label> = {
-  wedding: { id: 'pernikahan', en: 'weddings' },
-  celebration: { id: 'syukuran & perayaan', en: 'celebrations' },
-  formal: { id: 'acara resmi & kantor', en: 'formal and company events' },
+export const INTENDED_FOR_LABEL: Record<IntendedFor, string> = {
+  wedding: 'weddings',
+  celebration: 'celebrations',
+  formal: 'formal and company events',
 };
 
 export type FamilyMeta = {
@@ -25,7 +23,7 @@ export type FamilyMeta = {
   name: string;
   /** What the composition is designed around; every family still renders every event type. */
   intendedFor: IntendedFor;
-  summary: Label;
+  summary: string;
 };
 
 export const FAMILIES: Record<FamilyId, FamilyMeta> = {
@@ -33,37 +31,25 @@ export const FAMILIES: Record<FamilyId, FamilyMeta> = {
     id: 'gapura',
     name: 'Gapura',
     intendedFor: 'wedding',
-    summary: {
-      id: 'Simetris dan khidmat: sampul, kartu acara, dan formulir berada di dalam lengkung gapura.',
-      en: 'Symmetric and ceremonial: the cover, event cards and forms sit inside gate arches.',
-    },
+    summary: 'Symmetric and ceremonial: the cover, event cards and forms sit inside gate arches.',
   },
   kartu: {
     id: 'kartu',
     name: 'Kartu',
     intendedFor: 'wedding',
-    summary: {
-      id: 'Tumpukan kartu cetak yang asimetris; setiap acara tampil sebagai tiket berperforasi.',
-      en: 'An asymmetric stack of printed cards; each event appears as a perforated ticket.',
-    },
+    summary: 'An asymmetric stack of printed cards; each event appears as a perforated ticket.',
   },
   riang: {
     id: 'riang',
     name: 'Riang',
     intendedFor: 'celebration',
-    summary: {
-      id: 'Pita warna selebar layar, tanggal bergaya kalender, dan umbul-umbul untuk ulang tahun, syukuran, dan acara kantor.',
-      en: 'Full-width tinted bands, calendar-tile dates and bunting for birthdays, thanksgivings and company events.',
-    },
+    summary: 'Full-width tinted bands, calendar-tile dates and bunting for birthdays, thanksgivings and company events.',
   },
   lontar: {
     id: 'lontar',
     name: 'Lontar',
     intendedFor: 'formal',
-    summary: {
-      id: 'Berpusat pada susunan acara: selembar daun lontar membawa tanggal, jam, dan tempat, lalu jadwal tampil sebagai baris waktu yang mudah dipindai.',
-      en: 'Programme-led: a palm-leaf band carries the date, time and venue, then the schedule reads as rows of times that are easy to scan.',
-    },
+    summary: 'Programme-led: a palm-leaf band carries the date, time and venue, then the schedule reads as rows of times that are easy to scan.',
   },
 };
 

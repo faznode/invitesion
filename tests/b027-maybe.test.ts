@@ -47,8 +47,8 @@ test('B-027: a "maybe" never enters a headcount and is counted on its own', () =
   assert.equal(rsvpAttendance('CONFIRMED', 3, 4), 3);
   const rows = ['CONFIRMED', 'MAYBE', 'MAYBE', 'DECLINED', 'PENDING', 'LEGACY?'].map((rsvpStatus) => ({ rsvpStatus }));
   assert.deepEqual(rsvpCounts(rows), { PENDING: 1, CONFIRMED: 1, DECLINED: 1, MAYBE: 2 });
-  assert.equal(rsvpStatusLabel('MAYBE', 'id'), 'Mungkin');
-  assert.equal(rsvpStatusLabel('MAYBE', 'en'), 'Maybe');
+  assert.equal(rsvpStatusLabel('MAYBE'), 'Maybe');
+  assert.equal(rsvpStatusLabel('LEGACY?'), 'LEGACY?', 'an unknown stored status reads as stored');
 });
 
 test('B-027: every layout offers "Maybe" while the flag is on and only the two answers when it is off', () => {

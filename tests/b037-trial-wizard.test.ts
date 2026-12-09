@@ -195,45 +195,45 @@ test("the preview hands the renderer what the owner preview would read from the 
 test('the routes keep to the flag, the real renderer, the creation facade and the frame policy', () => {
   assert.equal(isFlagOn('CREATION_WIZARD', {}), false, 'off by default until DA-01');
   assert.equal(isFlagOn('CREATION_WIZARD', { FLAG_CREATION_WIZARD: 'on' }), true);
-  assert.equal(templateUseHref('sage-garden', true), '/buat/sage-garden');
+  assert.equal(templateUseHref('sage-garden', true), '/create/sage-garden');
   assert.equal(templateUseHref('sage-garden', false), '/dashboard/templates/use?slug=sage-garden');
 
-  const previewPage = source('app/buat/pratinjau/page.tsx');
+  const previewPage = source('app/create/preview/page.tsx');
   assert.match(previewPage, /import \{ PublicInvitationRenderer \} from '@\/components\/invitation\/public-renderer';/);
   assert.match(previewPage, /initialDraftConfig\(catalogDefaultConfig\(template\)/, 'the config creation stores');
   assert.doesNotMatch(previewPage, /lib\/db|drizzle|createDraft|insert\(/, 'the preview never touches the database');
-  for (const path of ['app/buat/[slug]/page.tsx', 'app/buat/pratinjau/page.tsx', 'app/buat/simpan/page.tsx']) {
+  for (const path of ['app/create/[slug]/page.tsx', 'app/create/preview/page.tsx', 'app/create/save/page.tsx']) {
     assert.match(source(path), /if \(!isFlagOn\('CREATION_WIZARD'\)\) notFound\(\);/, `${path}: 404 with the flag off`);
   }
-  const actions = source('app/buat/actions.ts');
+  const actions = source('app/create/actions.ts');
   assert.match(actions, /createDraftInvitation\(/, 'the save goes through the creation facade');
   assert.doesNotMatch(actions, /createInvitation\(|insert\(/);
-  assert.match(actions, /redirect_url=\$\{encodeURIComponent\('\/buat\/simpan'\)\}/, 'signed out: sign in and come back');
+  assert.match(actions, /redirect_url=\$\{encodeURIComponent\('\/create\/save'\)\}/, 'signed out: sign in and come back');
   for (const caller of ['app/(customer)/dashboard/templates/use/page.tsx', 'app/(customer)/dashboard/templates/actions.ts']) {
     assert.match(source(caller), /createDraftInvitation\(\{ userId: user\.id, ownerToken: ownerSessionToken \}/, `${caller}: the facade with the session token`);
   }
-  const session = source('app/buat/trial-session.ts');
-  for (const attribute of [/httpOnly: true/, /sameSite: 'lax'/, /export const TRIAL_COOKIE_PATH = '\/buat';/, /maxAge: TRIAL_MAX_AGE_SECONDS/]) {
+  const session = source('app/create/trial-session.ts');
+  for (const attribute of [/httpOnly: true/, /sameSite: 'lax'/, /export const TRIAL_COOKIE_PATH = '\/create';/, /maxAge: TRIAL_MAX_AGE_SECONDS/]) {
     assert.match(session, attribute);
   }
-  assert.match(source('lib/security/csp.ts'), /pathname\.startsWith\('\/preview\/'\) \|\| pathname === '\/buat\/pratinjau' \? "frame-ancestors 'self'"/);
+  assert.match(source('lib/security/csp.ts'), /pathname\.startsWith\('\/preview\/'\) \|\| pathname === '\/create\/preview' \? "frame-ancestors 'self'"/);
 });
 
 // s33's browser harness: three taps queued three saves; the first cleared the cookie, the others minted fresh keys and
 // made two more drafts. The key now lives with the wizard and travels with every call.
 test('one draft key per wizard: from the cookie or minted at render, sent with every call, never minted by an action', () => {
-  const actions = source('app/buat/actions.ts');
+  const actions = source('app/create/actions.ts');
   assert.doesNotMatch(actions, /randomUUID/, 'an action never mints a key: a repeat after the first save would make a second draft');
   assert.match(actions, /export async function updateTrial\(values: TrialFormValues, key: string\)/);
   assert.match(actions, /export async function saveTrial\(values: TrialFormValues, key: string\)/);
   assert.match(actions, /const draftKey = draftKeySchema\.safeParse\(key\);/, 'the submitted key is checked');
-  assert.match(source('app/buat/[slug]/page.tsx'), /draftKey=\{state\?\.key \?\? randomUUID\(\)\}/, "the cookie's key, else one per page");
-  const wizard = source('app/buat/[slug]/trial-wizard.tsx');
+  assert.match(source('app/create/[slug]/page.tsx'), /draftKey=\{state\?\.key \?\? randomUUID\(\)\}/, "the cookie's key, else one per page");
+  const wizard = source('app/create/[slug]/trial-wizard.tsx');
   assert.match(wizard, /const \[key\] = useState\(draftKey\);/, "held for the wizard's lifetime, whatever the page re-renders with");
   assert.match(wizard, /updateTrial\(sent, key\)/);
   assert.match(wizard, /saveTrial\(latest\.current, key\)/);
   assert.match(wizard, /if \(submitting\.current\) return;/, 'taps in one frame save once');
-  assert.match(source('app/buat/simpan/confirm-save.tsx'), /if \(sent\.current\) return previous;/, 'taps queued behind a confirm are dropped');
+  assert.match(source('app/create/save/confirm-save.tsx'), /if \(sent\.current\) return previous;/, 'taps queued behind a confirm are dropped');
   assert.equal(draftKeySchema.safeParse(KEY).success, true);
   for (const bad of ['', 'not-a-key', `${KEY}x`, 42, null]) assert.equal(draftKeySchema.safeParse(bad).success, false, String(bad));
   assert.equal(decodeTrialState(encodeTrialState({ v: 1, key: KEY, slug: 'sage-garden', ...typed() }))?.key, KEY, 'the cookie carries the same key');

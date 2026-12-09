@@ -45,12 +45,12 @@ const notPublished = (summary: string): PageCopy => ({ availability: 'unsupporte
  * stay true whatever the event.
  */
 const eventTypeFallback: PageCopy = {
-  summary: 'Build an invitation page, personal links and an RSVP that suit the character of this event.',
+  summary: 'Put your event on one page, send every guest a link of their own, and see the replies as they come in.',
   summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
   highlights: [
-    { title: 'A flexible RSVP form', text: 'Ask who is coming, how many they bring, and any question of your own that the event needs.', needs: ['rsvp', 'rsvpQuestions'] },
-    { title: 'A personal link for every guest', text: 'Send each personal link on WhatsApp, one guest at a time, or copy the link into any other channel.', needs: ['personalLinks', 'whatsappLinks'] },
-    { title: 'Replies as they come in', text: 'See on the dashboard who has opened the invitation and who has replied.', needs: ['openTracking', 'rsvp', 'insights'] },
+    { title: 'An RSVP that asks what you need', text: 'Find out who’s coming and how many they’re bringing, and add any question of your own.', needs: ['rsvp', 'rsvpQuestions'] },
+    { title: 'A link with each guest’s name on it', text: 'Send it on WhatsApp, one guest at a time, or copy it into whatever chat you use.', needs: ['personalLinks', 'whatsappLinks'] },
+    { title: 'Replies as they come in', text: 'Your dashboard shows who has opened the invitation and who has replied.', needs: ['openTracking', 'rsvp', 'insights'] },
   ],
 };
 

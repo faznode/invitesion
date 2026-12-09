@@ -24,7 +24,7 @@ const daysAgo = (n: number) => new Date(now - n * DAY);
 const daysAhead = (n: number) => new Date(now + n * DAY);
 
 const GUEST_NAMES = [
-  'Dewi Lestari', 'Budi Santoso', 'Keluarga Wijaya', 'Rina Marlina', 'Agus Pratama', 'Maya Anggraini', 'Fajar Nugroho',
+  'Dewi Lestari', 'Budi Santoso', 'The Wijaya Family', 'Rina Marlina', 'Agus Pratama', 'Maya Anggraini', 'Fajar Nugroho',
   'Putri Ayuningtyas', 'Hendra Gunawan', 'Siti Rahmawati', 'Yoga Prasetyo', 'Indah Permata', 'Bayu Saputra',
   'Lia Kurniasih', 'Rizky Ramadhan', 'Tari Wulandari', 'Dimas Arya', 'Nadia Paramitha', 'Joko Susilo', 'Ayu Kartika',
   'Gilang Mahendra', 'Wulan Sari', 'Teguh Hidayat', 'Citra Melati', 'Andi Firmansyah', 'Laras Kinanti', 'Reza Pahlevi',
@@ -32,9 +32,9 @@ const GUEST_NAMES = [
 ];
 
 const WISHES = [
-  ['Dewi Lestari', 'Selamat menempuh hidup baru! Can’t wait to dance with you both.'],
+  ['Dewi Lestari', 'Congratulations on your new life together! Can’t wait to dance with you both.'],
   ['Budi Santoso', 'Congratulations, Sari & Raka. See you at the reception!'],
-  ['Rina Marlina', 'Semoga menjadi keluarga yang sakinah. Love you both!'],
+  ['Rina Marlina', 'Wishing you a home full of peace. Love you both!'],
   ['Hendra Gunawan', 'Saving the date. Bringing the whole family.'],
 ] as const;
 

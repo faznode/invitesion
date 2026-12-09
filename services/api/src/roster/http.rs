@@ -235,7 +235,7 @@ pub struct RegistrationLinkRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RegistrationLinkSaved {
-    /// The open link's token (`/daftar/<token>`), or null once closed.
+    /// The open link's token (`/register/<token>`), or null once closed.
     pub token: Option<String>,
 }
 
@@ -1101,7 +1101,7 @@ struct RegistrationValues<'a> {
     tag = "roster",
     security(("serviceSignature" = [])),
     params(
-        ("token" = String, Path, description = "The invitation's self-registration token (`/daftar/<token>`)"),
+        ("token" = String, Path, description = "The invitation's self-registration token (`/register/<token>`)"),
         ("Idempotency-Key" = Option<String>, Header, description = "1–255 visible ASCII characters; a retry with the same key and values replays the answer for 24 hours"),
     ),
     request_body = RegistrationRequest,

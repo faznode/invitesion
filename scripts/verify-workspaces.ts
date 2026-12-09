@@ -13,7 +13,7 @@
  *  1. the workspace: FLAG_WORKSPACES off (the default) answers 404 at every workspace entry; on, one workspace per
  *     account (twice, and three times at once), names normalised, administrators and signed-out visitors refused;
  *  2. staff links: only the owner mints and revokes (role, label, 7 days, the 50-row ceiling under concurrency); the
- *     secret is shown once and only its hash is stored; the link pages and the `/gabung/ruang` cookie; acceptance by the
+ *     secret is shown once and only its hash is stored; the link pages and the `/join/workspace` cookie; acceptance by the
  *     right account only (owner, administrator, member, used, expired, revoked, repeated, two accounts racing one link,
  *     one account racing two links); revoking or leaving another workspace's rows changes nothing;
  *  3. client invitations: the owner assigns and takes back only their own live invitations; staff, other owners and a
@@ -180,9 +180,9 @@ async function main() {
   const { joinTokenHash } = await import('../lib/invitation/join-token');
   const workspaceActions = await import('../app/(customer)/dashboard/workspace/actions');
   const { default: WorkspacePage } = await import('../app/(customer)/dashboard/workspace/page');
-  const staffJoin = await import('../app/gabung/ruang/actions');
-  const { default: StaffLinkPage } = await import('../app/gabung/ruang/[token]/page');
-  const { default: StaffJoinConfirmPage } = await import('../app/gabung/ruang/terima/page');
+  const staffJoin = await import('../app/join/workspace/actions');
+  const { default: StaffLinkPage } = await import('../app/join/workspace/[token]/page');
+  const { default: StaffJoinConfirmPage } = await import('../app/join/workspace/accept/page');
   const guestActions = await import('../app/(customer)/dashboard/invitations/[id]/guests/actions');
   const wishActions = await import('../app/(customer)/dashboard/invitations/[id]/wishes/actions');
   const { manualCheckIn } = await import('../app/(customer)/dashboard/invitations/[id]/checkin/actions');
@@ -352,11 +352,11 @@ async function main() {
         page: await workspacePage(owner),
         create: await act(owner, 'next', () => workspaceActions.createWorkspaceAction(form({ name: 'Studio Mati' }))),
         link: await page(null, () => StaffLinkPage({ params: Promise.resolve({ token: BAD_TOKEN }) })),
-        terima: await page(owner, () => StaffJoinConfirmPage({ searchParams: Promise.resolve({}) })),
+        acceptPage: await page(owner, () => StaffJoinConfirmPage({ searchParams: Promise.resolve({}) })),
         begin: await act(null, 'next', () => staffJoin.beginStaffJoin(form({ token: BAD_TOKEN }))),
         accept: await act(owner, 'next', () => staffJoin.acceptStaffJoin(form({ token: BAD_TOKEN }))),
       };
-      check('FLAG_WORKSPACES unset (default off): the workspace page and action, the staff link page, terima and both join actions answer 404; no workspace is stored',
+      check('FLAG_WORKSPACES unset (default off): the workspace page and action, the staff link page, the acceptance page and both join actions answer 404; no workspace is stored',
         Object.values(off).every((o) => o.kind === 'notfound') && (await workspaceOf(owner)) === undefined, describeAll(off));
 
       env.FLAG_WORKSPACES = 'on';
@@ -394,11 +394,11 @@ async function main() {
     {
       const createdLink = await act(owner, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'manager', label: '  Rina   (koordinator) ' })));
       const state = createdLink.kind === 'returned' ? (createdLink.value as { status: string; url?: string; label?: string; whatsapp?: string; role?: string }) : null;
-      const token = state?.url?.split('/gabung/ruang/')[1] ?? '';
+      const token = state?.url?.split('/join/workspace/')[1] ?? '';
       const [row] = token ? await sql`select m.*, row_to_json(m)::text as json from workspace_members m where token_hash = ${joinTokenHash(token)}` : [];
       const days = row ? (new Date(row.expires_at).getTime() - Date.now()) / 86_400_000 : 0;
-      check('the owner mints a manager link: shown once with a 43-character secret under /gabung/ruang/, label normalised, expiring in 7 days, with a WhatsApp share',
-        state?.status === 'created' && /^[A-Za-z0-9_-]{43}$/.test(token) && state.url === `${APP}/gabung/ruang/${token}` && row?.label === 'Rina (koordinator)'
+      check('the owner mints a manager link: shown once with a 43-character secret under /join/workspace/, label normalised, expiring in 7 days, with a WhatsApp share',
+        state?.status === 'created' && /^[A-Za-z0-9_-]{43}$/.test(token) && state.url === `${APP}/join/workspace/${token}` && row?.label === 'Rina (koordinator)'
           && row?.role === 'manager' && row?.workspace_id === W && row?.user_id === null && days > 6.99 && days <= 7 && (state.whatsapp ?? '').startsWith('https://wa.me/?text='),
         JSON.stringify({ state, label: row?.label, days }));
       check('only the SHA-256 of the secret is stored: no column of the row holds the secret',
@@ -420,22 +420,22 @@ async function main() {
           && refused.admin.kind === 'notfound' && before[0].n === after[0].n,
         describeAll(refused));
 
-      // Signed out: the page offers sign-in; the secret goes into the /gabung/ruang cookie and the sign-in URL names terima only.
+      // Signed out: the page offers sign-in; the secret goes into the /join/workspace cookie and the sign-in URL names accept only.
       const signedOutPage = await page(null, () => StaffLinkPage({ params: Promise.resolve({ token }) }));
       const begin = await act(null, 'next', () => staffJoin.beginStaffJoin(form({ token })));
       const set = cookieSets.at(-1);
-      check('signed out, the link page shows the workspace and role, and "Masuk untuk bergabung" keeps the secret in an HttpOnly, SameSite=Lax, Secure cookie scoped to /gabung/ruang for an hour',
+      check('signed out, the link page shows the workspace and role, and "Sign in to join" keeps the secret in an HttpOnly, SameSite=Lax, Secure cookie scoped to /join/workspace for an hour',
         signedOutPage.kind === 'returned' && same(propsOf(signedOutPage.value, 'StaffRoleSummary'), { role: 'manager', workspaceName: 'Studio Melati' })
-          && begin.kind === 'redirect' && begin.url === '/sign-in?redirect_url=%2Fgabung%2Fruang%2Fterima' && !begin.url.includes(token)
-          && set?.name === 'inv_ws_join' && set.value === token && same(set.options, { httpOnly: true, sameSite: 'lax', secure: true, path: '/gabung/ruang', maxAge: 3600 }),
+          && begin.kind === 'redirect' && begin.url === '/sign-in?redirect_url=%2Fjoin%2Fworkspace%2Faccept' && !begin.url.includes(token)
+          && set?.name === 'inv_ws_join' && set.value === token && same(set.options, { httpOnly: true, sameSite: 'lax', secure: true, path: '/join/workspace', maxAge: 3600 }),
         JSON.stringify({ page: describe(signedOutPage), begin: describe(begin), set }));
       const confirm = await page(manager, () => StaffJoinConfirmPage({ searchParams: Promise.resolve({}) }));
       const accepted = await act(manager, 'next', () => staffJoin.acceptStaffJoin(form({})));
       const cleared = cookieSets.at(-1);
       const [managerLink] = await sql`select id, user_id, accepted_at from workspace_members where token_hash = ${joinTokenHash(token)}`;
       managerRow = managerLink?.id as number;
-      check('after sign-in, terima shows the role again and the manager accepts from the cookie (a POST): the grant is theirs, the cookie is cleared, the workspace page welcomes them',
-        confirm.kind === 'returned' && treeJson(confirm.value).includes('Terima peran ini?') && accepted.kind === 'redirect' && accepted.url === `${PAGE}?joined=${W}`
+      check('after sign-in, accept shows the role again and the manager accepts from the cookie (a POST): the grant is theirs, the cookie is cleared, the workspace page welcomes them',
+        confirm.kind === 'returned' && treeJson(confirm.value).includes('Accept this role?') && accepted.kind === 'redirect' && accepted.url === `${PAGE}?joined=${W}`
           && managerLink?.user_id === manager.id && managerLink.accepted_at !== null && cleared?.name === 'inv_ws_join' && cleared.options.maxAge === 0 && !jar.has('inv_ws_join'),
         JSON.stringify({ confirm: describe(confirm), accepted: describe(accepted), cleared }));
 
@@ -451,8 +451,8 @@ async function main() {
       const memberTry = second.kind === 'created' ? await act(manager, 'next', () => staffJoin.acceptStaffJoin(form({ token: second.token }))) : null;
       const [{ n: managerGrants }] = await sql`select count(*)::int as n from workspace_members where workspace_id = ${W} and user_id = ${manager.id} and revoked_at is null`;
       check('a second tap by the same account lands as joined; another account is told the link is invalid; the owner and an administrator cannot join; a member cannot take a second role',
-        k(againTap) === `${PAGE}?joined=${W}` && k(stranger) === '/gabung/ruang/terima?status=invalid' && k(ownerTry) === '/gabung/ruang/terima?status=owner'
-          && k(adminTry) === '/gabung/ruang/terima?status=admin' && adminCleared && memberTry !== null && k(memberTry) === '/gabung/ruang/terima?status=member' && managerGrants === 1,
+        k(againTap) === `${PAGE}?joined=${W}` && k(stranger) === '/join/workspace/accept?status=invalid' && k(ownerTry) === '/join/workspace/accept?status=owner'
+          && k(adminTry) === '/join/workspace/accept?status=admin' && adminCleared && memberTry !== null && k(memberTry) === '/join/workspace/accept?status=member' && managerGrants === 1,
         JSON.stringify({ again: describe(againTap), stranger: describe(stranger), owner: describe(ownerTry), admin: describe(adminTry), member: memberTry && describe(memberTry) }));
 
       const expiring = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Kedaluwarsa' });
@@ -472,7 +472,7 @@ async function main() {
       const invalidPage = await page(outsider, () => StaffLinkPage({ params: Promise.resolve({ token: expiring.token }) }));
       check('a used, expired, revoked, unknown or malformed link previews and accepts as the same "invalid", and its page renders the same refusal',
         k(revokedNow) === `${PAGE}?revoked=1` && previews.every((p) => p.state === 'invalid') && accepts.every((a) => a.kind === 'invalid')
-          && invalidPage.kind === 'returned' && treeJson(invalidPage.value).includes('Tautan ini tidak berlaku') && !treeJson(invalidPage.value).includes('Studio Melati'),
+          && invalidPage.kind === 'returned' && treeJson(invalidPage.value).includes('This link does not work') && !treeJson(invalidPage.value).includes('Studio Melati'),
         JSON.stringify({ previews, accepts, revokedNow: describe(revokedNow) }));
 
       const raced = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Satu tautan' });

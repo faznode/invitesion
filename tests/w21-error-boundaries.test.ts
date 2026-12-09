@@ -31,9 +31,9 @@ function dashboardErrorProblems(text: string): string[] {
 function globalErrorProblems(text: string): string[] {
   const found: string[] = [];
   if (!text.startsWith("'use client';")) found.push('not a client component');
-  if (!text.includes('<html lang="id"') || !/<body[\s>]/.test(text)) found.push('no own document');
-  if (!text.includes('>Terjadi kendala</h1>')) found.push('no Indonesian copy');
-  if (!text.includes('<p lang="en"')) found.push('no English copy');
+  if (!text.includes('<html lang="en"') || !/<body[\s>]/.test(text)) found.push('no own document');
+  if (!text.includes('>Something went wrong</h1>')) found.push('no English copy');
+  if (/ lang="(?!en")/.test(text)) found.push('a second language beside the source language');
   if (!text.includes('onClick={() => retry()}')) found.push('retry is not wired');
   if (/^import /m.test(text)) found.push('imports add bytes to every page');
   if (Buffer.byteLength(text) > GLOBAL_ERROR_MAX_BYTES) found.push('over the byte cap');
@@ -66,7 +66,7 @@ test('the dashboard boundary: client, one English copy (ADR-O25), an h1, retry, 
   assert.deepEqual(dashboardErrorProblems(read(DASHBOARD_ERROR)), []);
 });
 
-test('the root boundary renders its own small document with both languages and retry', () => {
+test('the root boundary renders its own small document with one English copy (ADR-O25) and retry', () => {
   assert.ok(existsSync(GLOBAL_ERROR), GLOBAL_ERROR);
   assert.deepEqual(globalErrorProblems(read(GLOBAL_ERROR)), []);
 });
@@ -87,8 +87,9 @@ test('mutation controls: each pin fails on exactly its own defect', () => {
   assert.deepEqual(dashboardErrorProblems(boundary.replace('<section ', '<main><section ')), ['a second main']);
 
   const root = read(GLOBAL_ERROR);
-  assert.deepEqual(globalErrorProblems(root.replace('<html lang="id"', '<div lang="id"')), ['no own document']);
-  assert.deepEqual(globalErrorProblems(root.replace('<p lang="en"', '<p')), ['no English copy']);
+  assert.deepEqual(globalErrorProblems(root.replace('<html lang="en"', '<div lang="en"')), ['no own document']);
+  assert.deepEqual(globalErrorProblems(root.replace('>Something went wrong</h1>', '>Other words</h1>')), ['no English copy']);
+  assert.deepEqual(globalErrorProblems(root.replace('<main>', '<main><p lang="id">x</p>')), ['a second language beside the source language']);
   assert.deepEqual(globalErrorProblems(root.replace('onClick={() => retry()}', 'onClick={() => undefined}')), ['retry is not wired']);
   assert.deepEqual(globalErrorProblems(root.replace("'use client';\n", "'use client';\nimport x from 'x';\n")), ['imports add bytes to every page']);
   assert.deepEqual(globalErrorProblems(root + ' '.repeat(GLOBAL_ERROR_MAX_BYTES)), ['over the byte cap']);

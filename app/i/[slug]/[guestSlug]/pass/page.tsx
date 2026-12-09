@@ -14,7 +14,7 @@ import { getLocale } from '@/lib/locale-server';
 // Rendered per request: the token is signed now, and an unknown guest link answers 404 (B-011).
 export const dynamic = 'force-dynamic';
 
-type Params = { params: Promise<{ slug: string; guestSlug: string }>; searchParams: Promise<{ kode?: string; menit?: string }> };
+type Params = { params: Promise<{ slug: string; guestSlug: string }>; searchParams: Promise<{ unlock?: string; minutes?: string }> };
 
 /**
  * G-018: the title in the invitation page's language. A pass that does not exist (`guestPassAvailable`) has the guest

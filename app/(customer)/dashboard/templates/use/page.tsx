@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 /**
  * The way in from the public catalog: /dashboard/templates/use?slug=<theme>.
  *
- * B-037: with `FLAG_CREATION_WIZARD` on, the catalog links to the wizard (`/buat/<theme>`) directly, and an older link to
+ * B-037: with `FLAG_CREATION_WIZARD` on, the catalog links to the wizard (`/create/<theme>`) directly, and an older link to
  * this page (a bookmark, a tab left open) is forwarded to the same wizard: names, date and theme first, saved after
  * sign-in. With the flag off, the earlier path works exactly as before: the middleware guards /dashboard, then an empty draft
  * of the theme is created through the creation facade (`creation.ts`, one writer per `BACKEND_CONTENT`).

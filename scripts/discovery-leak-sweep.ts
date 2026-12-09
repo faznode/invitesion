@@ -85,7 +85,7 @@ const slugTerms: Term[] = [
   ...[...excludedCategories].map((category) => ({ label: category, category, pattern: token(category) })),
 ];
 
-const SKIP = /^\/(?:dashboard|admin|api|i|media|_next|preview|preview-access|daftar|gabung|sign-in|sign-up|login|masuk)(?:\/|$)/;
+const SKIP = /^\/(?:dashboard|admin|api|i|media|_next|preview|preview-access|register|join|sign-in|sign-up|login)(?:\/|$)/;
 
 function decode(text: string): string {
   return text

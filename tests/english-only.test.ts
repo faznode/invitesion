@@ -48,10 +48,10 @@ test('ADR-O25: the remainder is a list of real counts, and the files translated 
   assert.equal(baseline.lines, counts.reduce((sum, count) => sum + count, 0), 'the total is the sum of the entries');
   assert.deepEqual(Object.keys(baseline.files), [...Object.keys(baseline.files)].sort(), 'entries are in order, so a change reads as one line');
   // The roster, the first surface translated under the rule (nineteenth session), and the files written since.
-  // The roster page keeps one line: the address of the self-registration page, which leaves with that route's rename
-  // (its folder is on `paths`).
-  assert.equal(baseline.files['app/(customer)/dashboard/invitations/[id]/guests/page.tsx'], 1, 'the roster page: one address left');
-  assert.ok(baseline.paths.includes('app/daftar'), 'the route that address belongs to is recorded as a name to change'); // english-only-allow: the name of a route still to be renamed
+  // The roster page is whole since the thirty-first session: its last flagged line was the address of the
+  // self-registration page, which left when that route took an English name (D-114).
+  assert.equal(baseline.files['app/(customer)/dashboard/invitations/[id]/guests/page.tsx'], undefined, 'the roster page is English');
+  assert.deepEqual(baseline.paths, [], 'no route folder carries a name still to be changed');
   for (const file of [
     'components/dashboard/guest-filters.tsx',
     'components/dashboard/guest-whatsapp-action.tsx',

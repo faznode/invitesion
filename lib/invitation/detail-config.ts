@@ -189,7 +189,7 @@ export const coupleSideSchema = z.object({
   fullName: optionalText(160),
   nickName: optionalText(80),
   parents: optionalText(300),
-  order: z.number().int().min(0).max(50).optional(), // child order (anak ke-)
+  order: z.number().int().min(0).max(50).optional(), // the child's place among the siblings
   instagram: optionalText(100),
   photoUrl: imageUrlField(),
 });
@@ -291,7 +291,7 @@ export const detailConfigSchema = z
         gender: z.enum(['male', 'female']).optional(),
         birthWeight: optionalText(20), // e.g. "3.2 kg"
         birthLength: optionalText(20), // e.g. "49 cm"
-        childOrder: z.number().int().min(1).max(30).optional(), // anak ke-
+        childOrder: z.number().int().min(1).max(30).optional(), // the child's place among the siblings
         nameMeaning: optionalText(500),
         prayer: optionalText(1000),
         // Khitanan-specific

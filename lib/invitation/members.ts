@@ -104,15 +104,15 @@ export function teamRowState(row: { userId: number | null; expiresAt: Date }, no
 export const ROLE_COPY: Readonly<Record<MemberRole, { name: string; summary: string; can: readonly string[]; cannot: readonly string[] }>> = {
   cohost: {
     name: 'Co-host',
-    summary: 'Ikut mengelola tamu bersama Anda.',
-    can: ['Daftar tamu, termasuk nomor telepon, RSVP dan impor', 'Meja check-in', 'Moderasi dan balasan ucapan', 'Statistik dan ekspor daftar tamu'],
-    cannot: ['Isi, tema dan pengaturan undangan', 'Pembayaran dan publikasi', 'Mengatur tim'],
+    summary: 'Helps you manage your guests.',
+    can: ['Guest list, including phone numbers, RSVPs and imports', 'Check-in desk', 'Wish moderation and replies', 'Insights and guest-list exports'],
+    cannot: ['Invitation content, design and settings', 'Payment and publishing', 'Managing the team'],
   },
   usher: {
-    name: 'Penerima tamu',
-    summary: 'Hanya meja check-in di hari acara.',
-    can: ['Memindai QR pass tamu', 'Mencari nama tamu untuk check-in manual'],
-    cannot: ['Nomor telepon, RSVP dan ucapan', 'Mengubah daftar tamu', 'Semua pengaturan undangan'],
+    name: 'Usher',
+    summary: 'Only the check-in desk on the event day.',
+    can: ['Scanning guest QR passes', 'Finding a guest by name for a manual check-in'],
+    cannot: ['Phone numbers, RSVPs and wishes', 'Changing the guest list', 'Any invitation setting'],
   },
 };
 
@@ -158,25 +158,6 @@ export function normalizeWorkspaceText(raw: unknown, max: number): string | null
 
 export const WORKSPACE_ROLE_COPY: Readonly<Record<WorkspaceRole, { name: string; summary: string; can: readonly string[]; cannot: readonly string[] }>> = {
   manager: {
-    name: 'Pengelola klien',
-    summary: 'Mengelola tamu di semua undangan klien ruang kerja ini.',
-    can: ['Daftar tamu, termasuk nomor telepon, RSVP dan impor', 'Meja check-in', 'Moderasi dan balasan ucapan', 'Statistik dan ekspor daftar tamu'],
-    cannot: ['Isi, tema dan pengaturan undangan', 'Pembayaran dan publikasi', 'Mengatur staf ruang kerja'],
-  },
-  desk: {
-    name: 'Staf meja tamu',
-    summary: 'Hanya meja check-in di semua undangan klien ruang kerja ini.',
-    can: ['Memindai QR pass tamu', 'Mencari nama tamu untuk check-in manual'],
-    cannot: ['Nomor telepon, RSVP dan ucapan', 'Mengubah daftar tamu', 'Semua pengaturan undangan dan ruang kerja'],
-  },
-};
-
-/**
- * The workspace roles in English, for the bilingual workspace page (s42). The join pages and the WhatsApp text keep the
- * Indonesian copy above: the join frame is Indonesian whatever the visitor's locale (D-057).
- */
-export const WORKSPACE_ROLE_COPY_EN: typeof WORKSPACE_ROLE_COPY = {
-  manager: {
     name: 'Client manager',
     summary: 'Manages guests on every client invitation of this workspace.',
     can: ['Guest list, including phone numbers, RSVPs and imports', 'Check-in desk', 'Wish moderation and replies', 'Insights and guest-list exports'],
@@ -190,24 +171,25 @@ export const WORKSPACE_ROLE_COPY_EN: typeof WORKSPACE_ROLE_COPY = {
   },
 };
 
-export function workspaceRoleCopy(locale: 'id' | 'en'): typeof WORKSPACE_ROLE_COPY {
-  return locale === 'en' ? WORKSPACE_ROLE_COPY_EN : WORKSPACE_ROLE_COPY;
+/** One copy, in English, until the owner’s translation system exists (ADR-O33): the locale no longer picks one. */
+export function workspaceRoleCopy(_locale?: 'id' | 'en'): typeof WORKSPACE_ROLE_COPY {
+  return WORKSPACE_ROLE_COPY;
 }
 
 /** The WhatsApp text a workspace owner sends with a staff link (no recipient number: the owner picks the chat). */
 export function staffLinkMessage(input: { label: string; role: WorkspaceRole; workspaceName: string; url: string }): string {
   return [
-    `Halo ${input.label}, Anda diajak menjadi ${WORKSPACE_ROLE_COPY[input.role].name} di ruang kerja ${input.workspaceName}.`,
-    `Buka tautan ini dan masuk dengan akun Invitesion Anda: ${input.url}`,
-    `Tautan berlaku ${JOIN_LINK_TTL_DAYS} hari dan hanya untuk satu akun.`,
+    `Hi ${input.label}, you are invited to join the workspace ${input.workspaceName} as ${WORKSPACE_ROLE_COPY[input.role].name}.`,
+    `Open this link and sign in with your Invitesion account: ${input.url}`,
+    `The link works for ${JOIN_LINK_TTL_DAYS} days and for one account only.`,
   ].join('\n\n');
 }
 
 /** The WhatsApp text the owner sends with a join link (no recipient number: the owner picks the chat). */
 export function joinLinkMessage(input: { label: string; role: MemberRole; title: string; url: string }): string {
   return [
-    `Halo ${input.label}, Anda diajak menjadi ${ROLE_COPY[input.role].name} untuk undangan ${input.title}.`,
-    `Buka tautan ini dan masuk dengan akun Invitesion Anda: ${input.url}`,
-    `Tautan berlaku ${JOIN_LINK_TTL_DAYS} hari dan hanya untuk satu akun.`,
+    `Hi ${input.label}, you are invited to help with the invitation ${input.title} as ${ROLE_COPY[input.role].name}.`,
+    `Open this link and sign in with your Invitesion account: ${input.url}`,
+    `The link works for ${JOIN_LINK_TTL_DAYS} days and for one account only.`,
   ].join('\n\n');
 }

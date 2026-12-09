@@ -26,7 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const origin = await getPublicOrigin();
   const events = calendarEventsFromConfig({
     slug,
-    // G-018: a nameless invitation's entry is called "Undangan" / "Invitation" in its language.
+    // G-018: a nameless invitation's entry is called "Invitation".
     displayName: invitationDisplayName(summary.invitation.eventType, summary.config, guestCopy(guestPageLanguage(summary.config)).invitation),
     // D-037: this file is served without a guest link, so it lists open events only.
     events: visibleEvents(summary.config.events, { kind: 'public' }, isFlagOn('INVITE_ONLY_EVENTS')),
@@ -34,7 +34,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   });
   if (events.length === 0) return new Response('Not found', { status: 404 });
 
-  const filename = `undangan-${slug.replace(/[^a-z0-9-]/gi, '').slice(0, 60) || 'acara'}.ics`;
+  const filename = `invitation-${slug.replace(/[^a-z0-9-]/gi, '').slice(0, 60) || 'event'}.ics`;
   return new Response(buildIcs(events), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',

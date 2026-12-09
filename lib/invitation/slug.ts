@@ -2,7 +2,7 @@
  * Shared slug rules. Guest slugs and invitation slugs both derive from a human
  * name, and both resolve collisions with a numeric suffix (handoff 1.5).
  */
-export function slugify(value: string, fallback = 'undangan') {
+export function slugify(value: string, fallback = 'invitation') {
   return (
     value
       .toLowerCase()

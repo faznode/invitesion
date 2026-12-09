@@ -36,7 +36,7 @@ export function TeamInvite({ invitationId }: { invitationId: number }) {
       <form action={action} onSubmit={() => setCopied(false)} className="flex flex-col gap-5">
         <input type="hidden" name="invitationId" value={invitationId} />
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-semibold text-slate-800">Peran</legend>
+          <legend className="mb-3 text-sm font-semibold text-slate-800">Role</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {MEMBER_ROLES.map((value) => {
               const copyFor = ROLE_COPY[value];

@@ -73,9 +73,9 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
               return (
                 <li key={row.orderId} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">{receiptItem(row.tier, en)}</p>
+                    <p className="text-sm font-semibold text-slate-900">{receiptItem(row.tier)}</p>
                     <p className="mt-1 text-sm text-slate-600">
-                      {formatMoney(money(row.amount, currency), 'en')} · {railLabel(row.rail, en)}
+                      {formatMoney(money(row.amount, currency), 'en')} · {railLabel(row.rail)}
                       {row.paidAt ? ` · ${date.format(row.paidAt)}` : ''}
                     </p>
                     <p className="mt-1 truncate font-mono text-xs text-slate-500">{row.reference}</p>

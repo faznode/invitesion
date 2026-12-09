@@ -17,9 +17,9 @@ export function PostEventMemory({ props, view, className = '' }: { props: GuestP
   const confirming = memory.notice === 'sent' || memory.notice === 'removed';
 
   return (
-    <section id="kenangan" aria-labelledby="kenangan-heading" className={`flex flex-col gap-6 py-10 ${className}`}>
+    <section id="memories" aria-labelledby="memories-heading" className={`flex flex-col gap-6 py-10 ${className}`}>
       <div className="flex flex-col gap-3 text-center">
-        <h2 id="kenangan-heading" className="text-balance font-serif text-3xl leading-tight">
+        <h2 id="memories-heading" className="text-balance font-serif text-3xl leading-tight">
           {copy.heading}
         </h2>
         {memory.message ? <p className="whitespace-pre-line text-pretty leading-relaxed">{memory.message}</p> : null}
@@ -73,7 +73,7 @@ export function PostEventMemory({ props, view, className = '' }: { props: GuestP
             <ImagePlus className="h-5 w-5 shrink-0" aria-hidden="true" />
             {copy.uploadHeading}
           </h3>
-          <p id="kenangan-hint" className="text-pretty text-sm leading-6">
+          <p id="memories-hint" className="text-pretty text-sm leading-6">
             {copy.uploadHint(memory.upload.remaining)}
           </p>
           <label className="flex flex-col gap-2 text-sm font-semibold">
@@ -84,7 +84,7 @@ export function PostEventMemory({ props, view, className = '' }: { props: GuestP
               accept="image/jpeg,image/png,image/webp"
               required
               disabled={memory.upload.remaining === 0}
-              aria-describedby="kenangan-hint"
+              aria-describedby="memories-hint"
               className="min-h-11 text-sm"
             />
           </label>

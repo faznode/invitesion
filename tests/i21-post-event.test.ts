@@ -112,12 +112,12 @@ test('I-21: reviews, ownership and notices', () => {
   assert.equal(photoVisibleTo({ review: 'pending', guestId: 3 }, null), false, 'the link never sees a pending photo');
   assert.equal(photoVisibleTo({ review: 'hidden', guestId: 3 }, 4), false, "another guest never sees a hidden one");
   assert.equal(photoVisibleTo({ review: 'hidden', guestId: 3 }, 3), true, 'its own guest sees it, to follow and remove it');
-  assert.equal(memoryPhotoPath('laras-dimas', null, 12), '/i/laras-dimas/kenangan/12');
-  assert.equal(memoryPhotoPath('laras-dimas', 'budi', 12), '/i/laras-dimas/budi/kenangan/12');
-  assert.equal(memoryUploadPath('laras-dimas', 'budi'), '/i/laras-dimas/budi/kenangan', 'R-X8: the upload posts to the personal link');
-  assert.equal(photoNoticeQuery('sent'), 'foto=terkirim');
-  assert.equal(photoNoticeOf({ foto: 'penuh' }), 'full');
-  assert.equal(photoNoticeOf({ foto: '<script>' }), null);
+  assert.equal(memoryPhotoPath('laras-dimas', null, 12), '/i/laras-dimas/memories/12');
+  assert.equal(memoryPhotoPath('laras-dimas', 'budi', 12), '/i/laras-dimas/budi/memories/12');
+  assert.equal(memoryUploadPath('laras-dimas', 'budi'), '/i/laras-dimas/budi/memories', 'R-X8: the upload posts to the personal link');
+  assert.equal(photoNoticeQuery('sent'), 'photo=sent');
+  assert.equal(photoNoticeOf({ photo: 'full' }), 'full');
+  assert.equal(photoNoticeOf({ photo: '<script>' }), null);
 });
 
 function deps(overrides: Partial<GuestPhotoDeps> = {}): GuestPhotoDeps & { reads: string[] } {
@@ -170,10 +170,10 @@ const memory = (overrides: Partial<PostEventMemoryView> = {}): PostEventMemoryVi
   message: 'Thank you for coming (fictional)',
   photosOn: true,
   photos: [
-    { id: 1, src: '/i/x/budi/kenangan/1', mine: false, review: 'visible' },
-    { id: 2, src: '/i/x/budi/kenangan/2', mine: true, review: 'pending' },
+    { id: 1, src: '/i/x/budi/memories/1', mine: false, review: 'visible' },
+    { id: 2, src: '/i/x/budi/memories/2', mine: true, review: 'pending' },
   ],
-  upload: { action: '/i/x/budi/kenangan', remaining: 4 },
+  upload: { action: '/i/x/budi/memories', remaining: 4 },
   owner: { slug: 'x', guestSlug: 'budi' },
   notice: 'sent',
   ...overrides,
@@ -186,19 +186,19 @@ test('I-21: every design family renders the memory in its language; the legacy l
       const cfg = withFamily({ ...(OPEN as object), settings: { language } } as never, familyId);
       const html = renderGuestPage({ config: cfg, memory: memory() });
       if (!familyId) {
-        assert.ok(!html.includes('id="kenangan"') && !html.includes(copy.heading + '<'), `${label}: nothing (D-041)`);
+        assert.ok(!html.includes('id="memories"') && !html.includes(copy.heading + '<'), `${label}: nothing (D-041)`);
         continue;
       }
-      assert.match(html, /<section id="kenangan" aria-labelledby="kenangan-heading"/, `${label} ${language}`);
+      assert.match(html, /<section id="memories" aria-labelledby="memories-heading"/, `${label} ${language}`);
       assert.ok(html.includes('Thank you for coming (fictional)'), `${label}: the host's words`);
       assert.ok(html.includes(copy.photosHeading) && html.includes(copy.pending) && html.includes(copy.remove), `${label} ${language}: photos, review, removal`);
-      assert.ok(html.includes('src="/i/x/budi/kenangan/2"') && html.includes('loading="lazy"'), `${label}: photos through their route, lazily`);
+      assert.ok(html.includes('src="/i/x/budi/memories/2"') && html.includes('loading="lazy"'), `${label}: photos through their route, lazily`);
       assert.match(html, /<input[^>]*name="photo"[^>]*>/, `${label}: the upload field`);
       assert.match(html, /accept="image\/jpeg,image\/png,image\/webp"/);
       // R-X8: a native multipart post to the route (no server action, so no 1 MB cap), with no identity in the form.
       const uploadForm = /<form[^>]*>(?:(?!<\/form>)[\s\S])*name="photo"[\s\S]*?<\/form>/.exec(html)?.[0] ?? '';
       const formTag = /^<form[^>]*>/.exec(uploadForm)?.[0] ?? '';
-      for (const attribute of [/\saction="\/i\/x\/budi\/kenangan"/, /\smethod="post"/, /\senctype="multipart\/form-data"/i]) {
+      for (const attribute of [/\saction="\/i\/x\/budi\/memories"/, /\smethod="post"/, /\senctype="multipart\/form-data"/i]) {
         assert.match(formTag, attribute, `${label}: the upload form`);
       }
       assert.doesNotMatch(uploadForm, /type="hidden"|\$ACTION_ID_/, `${label}: the link is the identity`);
@@ -217,7 +217,7 @@ test('I-21: without a memory (before the event, switched off, the link of a clos
     assert.equal(renderGuestPage({ config: cfg }), renderGuestPage({ config: cfg, memory: null }), label);
     assert.ok(!renderGuestPage({ config: cfg }).includes('Thank you for coming (fictional)'), `${label}: the message never travels before it opens`);
   }
-  const viewOnly = renderGuestPage({ config: withFamily(OPEN, 'kartu'), memory: memory({ upload: null, owner: null, notice: null, photos: [{ id: 1, src: '/i/x/kenangan/1', mine: false, review: 'visible' }] }) });
+  const viewOnly = renderGuestPage({ config: withFamily(OPEN, 'kartu'), memory: memory({ upload: null, owner: null, notice: null, photos: [{ id: 1, src: '/i/x/memories/1', mine: false, review: 'visible' }] }) });
   assert.doesNotMatch(viewOnly, /name="photo"/, 'the invitation link only views');
   assert.ok(!viewOnly.includes(GUEST_COPY.en.memory.remove));
 });
@@ -236,7 +236,7 @@ test('I-21: one writer for guest photos; the gallery, the editor and the media l
     assert.match(body.slice(0, body.indexOf('\n}')), /guestPhotosOf\(invitationId\)/, `${fn} is scoped to one invitation's guest photos`);
   }
   assert.match(db.slice(db.indexOf('export async function removeOwnGuestPhoto(')), /byGuest\(guestId\)/, 'a guest deletes only their own');
-  for (const path of ['app/i/[slug]/kenangan/[photoId]/route.ts', 'app/i/[slug]/[guestSlug]/kenangan/[photoId]/route.ts']) {
+  for (const path of ['app/i/[slug]/memories/[photoId]/route.ts', 'app/i/[slug]/[guestSlug]/memories/[photoId]/route.ts']) {
     assert.match(source(path), /locked: guestAccessLocked, loadPublished: loadPublishedInvitationSummary, findGuest: findGuestByLinkSegment, loadPhoto: loadGuestPhoto/, path);
   }
   assert.ok(source('lib/invitation/guest-photo-delivery.ts').indexOf('await deps.locked(') < source('lib/invitation/guest-photo-delivery.ts').indexOf('deps.loadPublished('), 'G-047 first');
@@ -281,14 +281,14 @@ function uploadDeps(overrides: Partial<GuestPhotoUploadDeps> = {}): GuestPhotoUp
   };
 }
 const BUDI = { slug: 'laras-dimas', guestSlug: 'budi' };
-const backTo = (notice: string) => `/i/laras-dimas/budi?foto=${notice}#kenangan`;
+const backTo = (notice: string) => `/i/laras-dimas/budi?photo=${notice}#memories`;
 
 test('I-21 (R-X8): the upload route checks origin, gate, link, opening, limit and cap before the body, then stores and returns', async () => {
   const d = uploadDeps();
   const { request, reads } = uploadRequest();
   const sent = await receiveGuestPhoto(request, BUDI, d);
   assert.equal(sent.status, 303);
-  assert.equal(sent.headers.get('location'), backTo('terkirim'));
+  assert.equal(sent.headers.get('location'), backTo('sent'));
   assert.equal(sent.headers.get('cache-control'), 'private, no-store');
   const stored = `/media/protected/41/${'a'.repeat(24)}.jpg`;
   assert.deepEqual(d.calls, ['locked:laras-dimas', 'open:laras-dimas/budi', 'allow:41:3', 'count:41:3', 'save:41:foto.jpg', `insert:41:3:${stored}`, 'revalidate:/i/laras-dimas/budi']);
@@ -297,7 +297,7 @@ test('I-21 (R-X8): the upload route checks origin, gate, link, opening, limit an
   const forged = uploadDeps();
   const fields = { photo: photoFile(), slug: 'other', guestSlug: 'sari', guestId: '4', invitationId: '99', back: 'https://evil.test' };
   const forgedAnswer = await receiveGuestPhoto(uploadRequest(SAME_ORIGIN, fields).request, BUDI, forged);
-  assert.equal(forgedAnswer.headers.get('location'), backTo('terkirim'), 'the return path is the link');
+  assert.equal(forgedAnswer.headers.get('location'), backTo('sent'), 'the return path is the link');
   assert.ok(forged.calls.includes(`insert:41:3:${stored}`), 'identity comes from the link, never the form');
 });
 
@@ -316,27 +316,27 @@ test('I-21 (R-X8): every refusal writes nothing, and those decided by the link n
   await refuse('neither header', uploadDeps(), { status: 403 }, uploadRequest({ host: 'app.test' }));
   assert.deepEqual(await refuse('G-047 locked', uploadDeps({ locked: async () => true }), { status: 303, location: '/i/laras-dimas/budi' }), []);
   const unknown = uploadDeps();
-  await receiveGuestPhoto(uploadRequest().request, { slug: 'laras-dimas', guestSlug: 'nobody' }, unknown).then((answer) => assert.equal(answer.headers.get('location'), '/i/laras-dimas/nobody?foto=tutup#kenangan'));
+  await receiveGuestPhoto(uploadRequest().request, { slug: 'laras-dimas', guestSlug: 'nobody' }, unknown).then((answer) => assert.equal(answer.headers.get('location'), '/i/laras-dimas/nobody?photo=closed#memories'));
   assert.ok(!unknown.calls.some((call) => call.startsWith('allow:')), 'an unknown link spends no limit');
   const openWith = (config: unknown, invitation: object = published) => async () => ({ invitation: { ...invitation, id: 41 } as never, guest: { id: 3 }, config: config as never });
-  await refuse('before the event', uploadDeps({ now: after - 2 }), { status: 303, location: backTo('tutup') });
-  await refuse('flag off (the default)', uploadDeps({ env: {} }), { status: 303, location: backTo('tutup') });
-  await refuse('photos switched off', uploadDeps({ openLink: openWith(config({ enabled: true, photos: false })) }), { status: 303, location: backTo('tutup') });
-  await refuse('the legacy layout (D-041)', uploadDeps({ openLink: openWith(withFamily(OPEN, undefined)) }), { status: 303, location: backTo('tutup') });
-  await refuse('an expired invitation', uploadDeps({ openLink: openWith(OPEN, { status: 'EXPIRED' }) }), { status: 303, location: backTo('tutup') });
-  await refuse('past its expiry', uploadDeps({ openLink: openWith(OPEN, { status: 'PUBLISHED', expiresAt: new Date(after - 1) }) }), { status: 303, location: backTo('tutup') });
-  const limited = await refuse('the upload limit', uploadDeps({ allow: async () => false }), { status: 303, location: backTo('tunggu') });
+  await refuse('before the event', uploadDeps({ now: after - 2 }), { status: 303, location: backTo('closed') });
+  await refuse('flag off (the default)', uploadDeps({ env: {} }), { status: 303, location: backTo('closed') });
+  await refuse('photos switched off', uploadDeps({ openLink: openWith(config({ enabled: true, photos: false })) }), { status: 303, location: backTo('closed') });
+  await refuse('the legacy layout (D-041)', uploadDeps({ openLink: openWith(withFamily(OPEN, undefined)) }), { status: 303, location: backTo('closed') });
+  await refuse('an expired invitation', uploadDeps({ openLink: openWith(OPEN, { status: 'EXPIRED' }) }), { status: 303, location: backTo('closed') });
+  await refuse('past its expiry', uploadDeps({ openLink: openWith(OPEN, { status: 'PUBLISHED', expiresAt: new Date(after - 1) }) }), { status: 303, location: backTo('closed') });
+  const limited = await refuse('the upload limit', uploadDeps({ allow: async () => false }), { status: 303, location: backTo('wait') });
   assert.ok(!limited.some((call) => call.startsWith('count:')));
-  await refuse('the photo cap', uploadDeps({ countBy: async () => 5 }), { status: 303, location: backTo('penuh') });
+  await refuse('the photo cap', uploadDeps({ countBy: async () => 5 }), { status: 303, location: backTo('full') });
   const tooBig = String(GUEST_PHOTO_MAX_BYTES + UPLOAD_FRAMING_BYTES + 1);
-  await refuse('a declared body larger than one photo', uploadDeps(), { status: 303, location: backTo('ditolak') }, uploadRequest({ ...SAME_ORIGIN, 'content-length': tooBig }));
-  await refuse('not multipart', uploadDeps(), { status: 303, location: backTo('ditolak') }, uploadRequest(SAME_ORIGIN, null), true);
-  await refuse('no file', uploadDeps(), { status: 303, location: backTo('ditolak') }, uploadRequest(SAME_ORIGIN, { photo: 'not a file' }), true);
-  await refuse('a file the store refuses (type, bytes or size)', uploadDeps({ save: async () => null }), { status: 303, location: backTo('ditolak') }, uploadRequest(), true);
+  await refuse('a declared body larger than one photo', uploadDeps(), { status: 303, location: backTo('invalid') }, uploadRequest({ ...SAME_ORIGIN, 'content-length': tooBig }));
+  await refuse('not multipart', uploadDeps(), { status: 303, location: backTo('invalid') }, uploadRequest(SAME_ORIGIN, null), true);
+  await refuse('no file', uploadDeps(), { status: 303, location: backTo('invalid') }, uploadRequest(SAME_ORIGIN, { photo: 'not a file' }), true);
+  await refuse('a file the store refuses (type, bytes or size)', uploadDeps({ save: async () => null }), { status: 303, location: backTo('invalid') }, uploadRequest(), true);
 });
 
 test('I-21: the upload route wires the real loaders; no server action takes a file; the removal and host actions gate first', () => {
-  const route = source('app/i/[slug]/[guestSlug]/kenangan/route.ts');
+  const route = source('app/i/[slug]/[guestSlug]/memories/route.ts');
   assert.match(route, /locked: guestAccessLocked,\n\s+openLink: openGuestPhotoLink,/);
   assert.match(route, /hit\(guestPhotoBucket\(invitationId, guestId\), guestPhotoLimit\(\)\)\)\.allowed/);
   assert.match(route, /saveImage\(\(ext\) => protectedInvitationMediaKey\(invitationId, ext\), file, GUEST_PHOTO_MAX_BYTES, GUEST_PHOTO_EXT\)/, 'D-040: the protected prefix');
@@ -349,10 +349,10 @@ test('I-21: the upload route wires the real loaders; no server action takes a fi
   const remove = actions.slice(actions.indexOf('export async function removeGuestPhoto('));
   assert.ok(remove.indexOf('guestAccessLocked(slug)') < remove.indexOf('removeOwnGuestPhoto('));
   assert.match(remove, /removeOwnGuestPhoto\(invitation\.id, guest\.id, photoId\)/);
-  const host = source('app/(customer)/dashboard/invitations/[id]/kenangan/actions.ts');
+  const host = source('app/(customer)/dashboard/invitations/[id]/memories/actions.ts');
   assert.match(host, /eq\(invitations\.userId, user\.id\), liveInvitation/);
   assert.match(host, /if \(!user \|\| user\.role === 'ADMIN'\) redirect\('\/sign-in'\);/);
-  const page = source('app/(customer)/dashboard/invitations/[id]/kenangan/page.tsx');
+  const page = source('app/(customer)/dashboard/invitations/[id]/memories/page.tsx');
   assert.match(page, /if \(!isFlagOn\('POST_EVENT_MEMORY'\)\) notFound\(\);/);
   assert.match(page, /eq\(invitations\.userId, user\.id\), liveInvitation/);
 });

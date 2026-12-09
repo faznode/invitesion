@@ -91,7 +91,7 @@ media_assets
     `guest`, `meta` {guestId, review pending|visible|hidden, reviewedAt}. One writer, `lib/invitation/guest-photos-db.ts`
     (every statement scoped to one invitation and the type). Never listed by the gallery, the editor or the media library
     (their queries exclude the type; `config.gallery.assetIds` is host-only and unread, and the photo's URL is refused in
-    any content field by D-040); delivered only through `/i/<slug>[/<guest>]/kenangan/<id>` (`private, no-store`) and to
+    any content field by D-040); delivered only through `/i/<slug>[/<guest>]/memories/<id>` (`private, no-store`) and to
     the owner through `/media` while the invitation is live. B-031's purge removes the rows and their files with the invitation's other media.
     `FLAG_POST_EVENT_MEMORY` (default off) hides every surface and keeps the rows.
 ```
@@ -120,7 +120,7 @@ guests
   UNIQUE(invitation_id, slug)      ← anti-collision
   UNIQUE(link_token)               ← null boleh banyak
 
-guest_registration_links           ← B-033, migrasi 0019: satu link pendaftaran mandiri per undangan (`/daftar/<token>`)
+guest_registration_links           ← B-033, migrasi 0019: satu link pendaftaran mandiri per undangan (`/register/<token>`)
   invitation_id→invitations (PK, on delete cascade), token varchar(32) UNIQUE, created_at
                                      ganti = token baru (link lama langsung mati); tutup = baris dihapus
 

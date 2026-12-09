@@ -68,8 +68,8 @@ test("upgrade-insecure-requests only in an enforced policy over HTTPS; 'unsafe-e
 test('framing: the owner preview and the wizard preview by this origin; every other page by none', () => {
   const frame = (pathname: string) => directives(policyFor(pathname)).get('frame-ancestors')?.join(' ');
   assert.equal(frame('/preview/42'), "'self'");
-  assert.equal(frame('/buat/pratinjau'), "'self'");
-  for (const pathname of ['/buat/pratinjau/x', '/buat/gapura', '/i/budi-sari/budi-hartono', '/i/budi-sari/budi-hartono/pass', '/dashboard', '/']) {
+  assert.equal(frame('/create/preview'), "'self'");
+  for (const pathname of ['/create/preview/x', '/create/gapura', '/i/budi-sari/budi-hartono', '/i/budi-sari/budi-hartono/pass', '/dashboard', '/']) {
     assert.equal(frame(pathname), "'none'", pathname);
   }
 });
@@ -186,8 +186,8 @@ test("the route's shape hides every slug, id and token, and the two always-priva
     ['https://app.example/i/edit/pricing', '/i/*/*', ],
     ['https://app.example/i/budi-sari', '/i/*'],
     ['https://app.example/admin/templates/orders', '/admin/*/orders'],
-    ['https://app.example/buat/pratinjau', '/buat/pratinjau'],
-    ['https://app.example/gabung/0123abcd', '/gabung/*'],
+    ['https://app.example/create/preview', '/create/preview'],
+    ['https://app.example/join/0123abcd', '/join/*'],
     ['/dashboard/invitations/7/checkin', '/dashboard/invitations/*/checkin'],
     ['', 'unknown'],
     [undefined, 'unknown'],

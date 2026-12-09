@@ -153,8 +153,8 @@ undangan** (`invitation_members`, migrasi 0023) lewat tautan sekali pakai, di ba
   melayani anggota memanggilnya lebih dulu dan menolak administrator; kedua penulis memeriksa hak akses lagi di transaksinya.
 - **Administrator tidak bisa jadi anggota.** Tautan bergabung menolak administrator, dan hak akses yang dipegang akun yang
   kemudian dijadikan administrator (atau dihapus) tidak berlaku.
-- **Bergabung tanpa login.** Rahasia tautan disimpan di cookie `inv_join` (HttpOnly, SameSite=Lax, `Path=/gabung`, satu jam,
-  Secure lewat HTTPS); Clerk mengembalikan pengguna ke `/gabung/terima`, yang URL-nya tidak membawa rahasia.
+- **Bergabung tanpa login.** Rahasia tautan disimpan di cookie `inv_join` (HttpOnly, SameSite=Lax, `Path=/join`, satu jam,
+  Secure lewat HTTPS); Clerk mengembalikan pengguna ke `/join/accept`, yang URL-nya tidak membawa rahasia.
 - **Belum diverifikasi dengan Clerk sungguhan:** DA-01 butir 8 (NOT RUN). Bukti s35 memakai sesi tiruan (E-075).
 
 ## Authorization coverage pin (step B.10, 2026-12-07)
