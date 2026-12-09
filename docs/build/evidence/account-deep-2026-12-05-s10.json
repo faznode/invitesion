@@ -1,0 +1,3346 @@
+{
+  "schema": "invitesion.account-deep.s10.v1",
+  "recordedAt": "2026-12-05T21:02:42.662Z",
+  "tool": "tools/research/account-deep-s10.mjs",
+  "reaVersion": "6.8.0",
+  "nodeVersion": "24.22.2",
+  "browser": "Chrome for Testing 159.0.8154.6",
+  "reconciled13Accounts": {
+    "totalPrepared": 13,
+    "signedInTotal": 8,
+    "exploredBeyondOnboarding": [
+      "A-PPO-01 (Paperless Post — NEW s10 breakthrough)",
+      "A-EVT-01 (Evite)",
+      "A-JOY-01 (Joy)",
+      "A-WEV-01 (Wevitation)",
+      "A-SIT-01 (Sitemu)",
+      "A-IDI-01 (Indoinvite)"
+    ],
+    "signedInStoppedAtOnboardingPaywall": [
+      "A-KAT-01 (Katsudoto /v2/package)",
+      "A-VID-01 (Viding /v2/stepper)"
+    ],
+    "signInDidNotCompleteVendorStop": [
+      "A-PCB-01 (Punchbowl: interactive Google reCAPTCHA image challenge)",
+      "A-ZOL-01 (Zola: challenge token 500 on login POST, s7)",
+      "A-STM-01 (SatuMomen: Cloudflare Turnstile verification)",
+      "A-RSV-01 (RSVPify: Cloudflare Turnstile verification)",
+      "A-GRV-01 (Greenvelope: Cloudflare hard block 403)"
+    ]
+  },
+  "flows": [
+    {
+      "id": "A-PPO-01",
+      "platform": "Paperless Post",
+      "region": "International",
+      "origin": "https://www.paperlesspost.com",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:46:06.406Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Paperless Post /manage My Events dashboard",
+          "path": "/manage",
+          "headings": [],
+          "fields": [
+            "_r_0_:search"
+          ],
+          "buttonLabels": [
+            "Create event",
+            "Search Upcoming",
+            "Cancel",
+            "Upcoming",
+            "Sent",
+            "Received",
+            "Drafts",
+            "Deleted",
+            "Filter",
+            "Message guests",
+            "It’s even better on the app Get instant updates when guests RSVP"
+          ],
+          "linkPaths": [
+            "/",
+            "/account/settings",
+            "/pricing",
+            "/favorites",
+            "/manage/:slug",
+            "/free-invitations",
+            "/terms-of-service",
+            "/privacy-policy",
+            "(external) zendesk.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/traces",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "resourceSpans"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/api/v1/session",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "account",
+                "remember_me"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/current/notifications",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/manage",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/auth/sso",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "authoritative",
+                "use_cookies"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/:seg/static/css/:slug",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 257,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_e010f4887ef71723…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Paperless Post live event Tracking dashboard (/manage/:id)",
+          "path": "/manage/:slug",
+          "headings": [
+            "h2: Paperless Post Plus"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Share link",
+            "Add guests",
+            "Close"
+          ],
+          "linkPaths": [
+            "/",
+            "/terms-of-service",
+            "/privacy-policy",
+            "(external) zendesk.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/manage/:slug",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus"
+          ],
+          "domNodes": 418,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_9ae78922ee606406…"
+          }
+        },
+        {
+          "n": 3,
+          "action": "Paperless Post RSVP deadline & max capacity modal",
+          "path": "/manage/:slug",
+          "headings": [
+            "h2: Paperless Post Plus"
+          ],
+          "fields": [
+            "rsvpDeadline:checkbox",
+            "maxCapacity:checkbox"
+          ],
+          "buttonLabels": [
+            "Share link",
+            "Add guests",
+            "Close",
+            "Cancel",
+            "Save"
+          ],
+          "linkPaths": [
+            "/",
+            "/terms-of-service",
+            "/privacy-policy",
+            "(external) zendesk.com"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus"
+          ],
+          "domNodes": 458,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_5181463e60ae447b…"
+          }
+        },
+        {
+          "n": 4,
+          "action": "Paperless Post Messages & Reminders (6 broadcast templates)",
+          "path": "/manage/:slug/messaging",
+          "headings": [
+            "h2: Paperless Post Plus"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Broadcasts",
+            "Private messages",
+            "New broadcast",
+            "Reminder to RSVP",
+            "Event reminder",
+            "Time/location change",
+            "Thank your guests",
+            "Request photos Event Photos",
+            "Write your own",
+            "Close"
+          ],
+          "linkPaths": [
+            "/",
+            "/terms-of-service",
+            "/privacy-policy",
+            "(external) zendesk.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/:seg/static/css/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/manage/:slug/messaging",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus"
+          ],
+          "domNodes": 327,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_3435797fbe0ee727…"
+          }
+        },
+        {
+          "n": 5,
+          "action": "Paperless Post Check-in Guests Plus + mobile-app paywall modal",
+          "path": "/manage/:slug/messaging",
+          "headings": [
+            "h2: Paperless Post Plus",
+            "h3: Paperless Post Plus",
+            "h4: Download the app and use Guest Check-In",
+            "h3: Guest Check-In"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Broadcasts",
+            "Private messages",
+            "New broadcast",
+            "Reminder to RSVP",
+            "Event reminder",
+            "Time/location change",
+            "Thank your guests",
+            "Request photos Event Photos",
+            "Write your own",
+            "Close",
+            "Cancel",
+            "Email me a link"
+          ],
+          "linkPaths": [
+            "/",
+            "/terms-of-service",
+            "/privacy-policy",
+            "(external) zendesk.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/:seg/static/css/:slug",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus",
+            "h3: Paperless Post Plus"
+          ],
+          "domNodes": 400,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_1d73b17a0dec18c9…"
+          }
+        },
+        {
+          "n": 6,
+          "action": "Paperless Post /manage/:id/inviteGuests (Individual/Couple, CSV/XLSX, Pa",
+          "path": "/manage/:slug/:slug",
+          "headings": [
+            "h2: How would you like to send?"
+          ],
+          "fields": [
+            "from:text",
+            "subject:text",
+            "fullName:text",
+            "emailOrPhone:text",
+            "?:text"
+          ],
+          "buttonLabels": [
+            "Save & close",
+            "Customize email",
+            "Preview",
+            "RSVP options",
+            "Send invitations",
+            "Text message invitations are supported only in US states and Can",
+            "Add guest",
+            "Upload (.csv, .xlsx)",
+            "Paste a list",
+            "Add a co-host",
+            "Close",
+            "Calculate total for additional guests"
+          ],
+          "linkPaths": [],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/manage/:slug/:slug",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/:seg/static/images/:id",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 253,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_16853312004bf08f…"
+          }
+        },
+        {
+          "n": 7,
+          "action": "Paperless Post Share via link (pp.events, WhatsApp/Email/FB/QR, Plus 200",
+          "path": "/manage/:slug/:slug",
+          "headings": [
+            "h2: How would you like to send?"
+          ],
+          "fields": [
+            "_r_2_:checkbox",
+            "_r_8_:checkbox"
+          ],
+          "buttonLabels": [
+            "Save & close",
+            "Preview",
+            "RSVP options",
+            "Copy link",
+            "Your email",
+            "QR Code",
+            "Close",
+            "Calculate total for additional guests"
+          ],
+          "linkPaths": [
+            "(external) whatsapp.com",
+            "(external) facebook.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/manage/:slug/:slug",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/:seg/static/images/:id",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 223,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_6b4c8171c1f34f62…"
+          }
+        },
+        {
+          "n": 8,
+          "action": "Paperless Post Flyer WYSIWYG Editor (/create/:id)",
+          "path": "/create/:slug",
+          "headings": [
+            "h1: Budi & Sari Gathering",
+            "h2: Guest List",
+            "h2: Paperless Post Plus"
+          ],
+          "fields": [
+            "_r_5_:checkbox"
+          ],
+          "buttonLabels": [
+            "Back to My Events",
+            "Preview",
+            "Free up to 50 invites",
+            "Save",
+            "Done",
+            "RSVP",
+            "Close",
+            "Duplicate layer",
+            "Delete layer",
+            "Calculate total cost"
+          ],
+          "linkPaths": [
+            "/flyer",
+            "/terms-of-service",
+            "/privacy-policy",
+            "/content-violation-form",
+            "/email-preferences",
+            "(external) zendesk.com",
+            "/pricing"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/create/:slug",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/:seg/static/images/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/:slug/compositions/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/resources",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/traces",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "resourceSpans"
+              ]
+            },
+            {
+              "method": "HEAD",
+              "path": "/pages-react-viewer/static/media/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "HEAD",
+              "path": "/pages-react-viewer/static/media/:id",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus"
+          ],
+          "domNodes": 914,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_c4ef2b579fb169cd…"
+          }
+        },
+        {
+          "n": 9,
+          "action": "Paperless Post Flyer Editor: Event Settings (RSVP, deadline, max capacit",
+          "path": "/create/:slug",
+          "headings": [
+            "h1: Budi & Sari Gathering",
+            "h2: Guest List",
+            "h2: Paperless Post Plus"
+          ],
+          "fields": [
+            "?:text",
+            "rsvp:checkbox",
+            "kidsRsvp:checkbox",
+            "additionalGuests:checkbox",
+            "rsvpDeadline:checkbox",
+            "maxCapacity:checkbox",
+            "guestList:checkbox",
+            "questions:checkbox",
+            "_r_5_:checkbox"
+          ],
+          "buttonLabels": [
+            "Back to My Events",
+            "Preview",
+            "Free up to 50 invites",
+            "Save",
+            "Done",
+            "Collect RSVPs",
+            "Show guest list",
+            "Add question",
+            "RSVP",
+            "Close",
+            "Duplicate layer",
+            "Delete layer",
+            "Calculate total cost"
+          ],
+          "linkPaths": [
+            "/flyer",
+            "/terms-of-service",
+            "/privacy-policy",
+            "/content-violation-form",
+            "/email-preferences",
+            "(external) zendesk.com",
+            "/pricing"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/v1/traces",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "resourceSpans"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus"
+          ],
+          "domNodes": 969,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_7605985ebe7a2074…"
+          }
+        },
+        {
+          "n": 10,
+          "action": "Paperless Post Flyer Editor: Add Blocks (12 modular blocks, P+ Video/Spe",
+          "path": "/create/:slug",
+          "headings": [
+            "h4: Add Blocks",
+            "h1: Budi & Sari Gathering",
+            "h2: Guest List",
+            "h2: Paperless Post Plus"
+          ],
+          "fields": [
+            "_r_5_:checkbox"
+          ],
+          "buttonLabels": [
+            "Back to My Events",
+            "Preview",
+            "Free up to 50 invites",
+            "Save",
+            "Done",
+            "Video Embed a link from YouTube or Vimeo or upload a video file.",
+            "Speakers Add a list of speakers and optionally include their pho",
+            "Wedding Party Show members of your wedding party and optionally",
+            "Sponsors Highlight your event’s sponsors with options to include",
+            "Photo Gallery Upload photos to display a gallery that your recip",
+            "Details Include more details, such as directions, parking, dress",
+            "Registry Attach one or more gift registries (from anywhere!) wit",
+            "Schedule Add a bulleted or numbered list to let everyone know wh",
+            "Accommodations Share hotel blocks or other accommodations with c",
+            "Travel Share additional travel details, such as nearby airports,",
+            "Links Add a button with a clickable link to another website.",
+            "Gifts Include information about gifts and add optional links.",
+            "RSVP",
+            "Close",
+            "Duplicate layer",
+            "Delete layer",
+            "Calculate total cost"
+          ],
+          "linkPaths": [
+            "/flyer",
+            "/terms-of-service",
+            "/privacy-policy",
+            "/content-violation-form",
+            "/email-preferences",
+            "(external) zendesk.com",
+            "/pricing"
+          ],
+          "requests": [],
+          "upgradeSignals": [
+            "h2: Paperless Post Plus"
+          ],
+          "domNodes": 981,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_d9b1f1006c9fc4e6…"
+          }
+        },
+        {
+          "n": 11,
+          "action": "Paperless Post Guest Flyer page (/go/:id)",
+          "path": "/go/:slug",
+          "headings": [
+            "h1: Budi & Sari Gathering"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Edit",
+            "Manage",
+            "RSVP"
+          ],
+          "linkPaths": [
+            "/flyer",
+            "/terms-of-service",
+            "/privacy-policy",
+            "/content-violation-form",
+            "/email-preferences",
+            "(external) zendesk.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/go/:slug",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/:seg/static/images/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/events/:id/receiver/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/flyer/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/me",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 357,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_ff63eca3e9b4693c…"
+          }
+        },
+        {
+          "n": 12,
+          "action": "Paperless Post /pricing (Coins calculator, Card elements, Plus 200 Coins",
+          "path": "/pricing",
+          "headings": [
+            "h3: Pay per event",
+            "h3: Subscription",
+            "h2: Pay per event with Coins",
+            "h2: $0",
+            "h2: Learn more about our pricing",
+            "h3: What is a Coin?",
+            "h3: How do I lower the cost of my Card or Flyer?",
+            "h3: How much will it cost?",
+            "h3: What if I'm hosting multiple events during the year?",
+            "h4: HELP",
+            "h4: COMPANY",
+            "h4: LEARN",
+            "h4: CONNECT"
+          ],
+          "fields": [
+            "Search:text",
+            "?:number"
+          ],
+          "buttonLabels": [
+            "Submit Search",
+            "show Holiday sub categories",
+            "show Card invitations sub categories",
+            "show Flyer event pages sub categories",
+            "show Greeting cards sub categories",
+            "show For Professionals sub categories",
+            "Pay per event Great for 1-2 events a year",
+            "BEST FOR PROFESSIONALS Subscription Great for 3+ events a year",
+            "See sample invitations with feature costs.",
+            "Card",
+            "Premium Card 2 Coins",
+            "Envelope 1 Coin",
+            "Liner 1 Coin",
+            "Backdrop 1 Coin",
+            "Stamp 1 Coin",
+            "Custom Logos/Stickers 2 Coins",
+            "Premium Page Styles 1 Coin",
+            "Custom Colors 1 Coin",
+            "off",
+            "Learn more about Coins.",
+            "What is a Coin?",
+            "How do I lower the cost of my Card or Flyer?",
+            "How much will it cost?",
+            "What if I'm hosting multiple events during the year?",
+            "English (US)"
+          ],
+          "linkPaths": [
+            "/pricing",
+            "/",
+            "/favorites",
+            "/cards/category/:slug",
+            "/cards/section/invitations",
+            "/flyer",
+            "/cards/section/:slug",
+            "/cards/group/:slug",
+            "/pro",
+            "/buy_coins",
+            "/click/:slug/:id/:id",
+            "/features",
+            "(external) zendesk.com",
+            "/sitemap",
+            "/return-policy",
+            "/email-preferences",
+            "/content-violation-form",
+            "/about",
+            "/promo-codes",
+            "/designservices",
+            "/about/careers",
+            "/blog",
+            "/online-invitations",
+            "/partners",
+            "/mobile",
+            "(external) instagram.com",
+            "(external) tiktok.com",
+            "(external) pinterest.com"
+          ],
+          "requests": [
+            {
+              "method": "HEAD",
+              "path": "/pages-react-viewer/static/media/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "HEAD",
+              "path": "/pages-react-viewer/static/media/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/traces",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "resourceSpans"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/pricing",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/experiments",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/accounts/current/notifications",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/flyer/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Pay per event with Coins",
+            "Premium Card 2 Coins",
+            "Custom Logos/Stickers 2 Coins",
+            "Premium Page Styles 1 Coin",
+            "Learn more about Coins."
+          ],
+          "domNodes": 2687,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_810f9ba25a48999d…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "walked 12 Paperless Post authenticated screens (REA-verified)",
+      "harCapture": {
+        "harEntries": 1335,
+        "exit": 0,
+        "evidence": "ev_0a216c0666940fc6…"
+      }
+    },
+    {
+      "id": "A-KAT-01",
+      "platform": "Katsudoto",
+      "region": "Indonesia",
+      "origin": "https://katsudoto.id",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:37:47.971Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Katsudoto /v2/start post-login onboarding",
+          "path": "/v2/start",
+          "headings": [
+            "h5: Setiap hal hebat dimulai dengan satu langkah kecil.",
+            "h3: Let's get started"
+          ],
+          "fields": [
+            "bride:text*",
+            "groom:text*",
+            "title:text*",
+            "date:text*",
+            "?:select-one"
+          ],
+          "buttonLabels": [
+            "Hari Ini",
+            "Tutup",
+            "Lanjut"
+          ],
+          "linkPaths": [
+            "/"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/v2/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/:slug/h/g/jsd/oneshot",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "CpxrpaTB6tnlBiRuzKitcsi 4Ty4t-evm1B XJCbkzO6Yv8sSsysuU6JA2r0ucMDoSympzBMrrQ6rHjLuzTysyeVn4Hj5QQRlKm0s7zYg Wp6IBb1jRV2Bk2VU2RbSK-YC9zN5FKU4 m$XnlKfTSeOmdCKG$at54MC8BOb2vq2FpsWBaPJAaBF$XUvambOfGbABNgwgU7-wXJ1Mvht3CC1LNFMM7AKMmJi$d8GNQeUSuam2bQGUhKhRI0IhN9WT-v0Pi-eIHaRL8U$AWucYRhcKmGRVGzslhti 4HlIo6Uxfn8QZHKrjT5$KduX5sl2X9T JCpaaO2GVX 5wbm79Aj6uFR3PFfn867ag83dx94D2 DNFoWctIpFz4dw3AOQ-FTuK4-c54UhbbdIVdMi9nWdZU$YdHAas6tj23uU7APW4uexTOrl7p-urigY TScd4jOXz41nVcnZ4DAgFUV3In-4BhmwcajneikF0CmDXUk3K23fGb1P$UVeD2FsZgMsCP7btfQyVpDiD1yq3GT9n54FCGaWRT8JIDluekrfLv IQ9AwCiUPBbe6PnUTi2RX2Hl5 UMX-RlMhPmMdOiYozvIUbgBM2BbfXv72YxrSnjaB1reyHUOyqk7w eB73JUQWS$5AGwPZVdTA8-Wkck2JpfmMqjHOQkAjSvr6$59M981- qBNgH1Z$cdeVuIFC$-D ixXM05s8mCSzqiIJ50Ix4QKlX920Yb HWhMk dcBUM8aSkQs3RSkDXBhtv78ChHVHhlGXpr0kwbnOTg7eDYoa5olF-eqW$qzhWee2bfFh$POoXPbVU8v4R5WI7uiWvokqiSMzNhhZD397qqcwruMia7wX8CpNodjc7$FizxxxcsCBsK013secpnOZ0Lr2Rus5fn-pv9SHNcoY6Pm9V0G9sIB$r NHuLqSSq 7rb019MvnOrbxwFXcWuK VSBY AUVhkLCMstaO9JrVyuKplm6xPDZYOptF-VNYPifDwuJx-$LdZ4f-QVuUTVzq8RIVuct2qp3N mweH6aFbg8CmW9ZU-epsWCVFpZ51OdT1gwNFkvDCfaqlrYcIHMoPiwO-0ofXQSh m0Az77gniwHvR4KblR56F4tT3Pau4tJlJ$rVaaJ- FWWVCVNhf3VmZYZfQqB4ee3x0A6gGklGB6Pzg71UfmFmv9jXidgXB-L65D8Yhq9HR8FT51UpVmNdCBng7FzUCJq0qpJNcTpJAllZo7-hmjaAugBJxh$L5PSMdIezqbg8pyrQ7ps76UPBHXQZi uteWR6YpdUxnP0riHXKImtLcHlO7RyZr3pRQpxZV4yhlZTGTRwlb7TZLoivhCZWL5wJ3WMilnKcAlQkXT4AKS8r0DCFmhzx1esXB1H-qe$mBnX-hVLlLNthI56AjOyUyCq8mNfdOA2PSMhaWzehLmP0 GJCO5h6c60y9yhRHyFXuadX$MApIUBXRAiB7bzBd4Npfc-P3odUnLdM-pSd3joBiHim1ZFdutXA52xH92wVuLj9BArgn$VqeWzcjfPO93eQOwKC2SKhfbLuWGn-0dmWt8e1$B-sftwDuvHI8M$ DWDBc1AAxeIIXJ6hFz0PqfXKps-csmzQvBTa2cYcJ7dvqxN4uL0hkV83BihT1$QSobRBbZW6fUpNYLsFif0QvOr32FoC7m6v76 WGBZLt3PfYkM$VW4cpsu KYImO rs834qKfe4f5WnKIzpsfiY377taOeUche5lnoWgh23DAzau6voq77H$dW94ACagAzsZH9ceY12W3YQw1Mu6K2J7Q9ctCSmYreww8OoDLeNs8m4KuZB4iGl9C6xl6M7X7R31M80jLgtlc1dtvmp8SWonl5s6jXY$Gtk8QalOMVihmisHChHSidNi6BIIjqj0W5NXX9Sol owq2P1pUDqzB0Hu2V3bDil9KJdw-9ZKcBBgVm$vhhF IBBpzsYqZ2m1stHCLNd98MIkFiuls4mv52NIKTFOS8t$usSA Xy$$6VSF6AvFhpIw-HO$w5JnhbTAslmkzxnD28k41FQvKu2g-$k$6Vk6g5t8-F5hji$OSliWaKODXX8NgkzJHXCA8VN9IjdCAmqOKBVOTNSKejrGzH6xZJRkqMyHXSwMQ AQbPBSwecTI5tLoL3-B2C93o9FYa1BFdUdtpno6gVR6l5 j9lZsHsz1lV6VAkJbuFD5HkVUZjtd a9uFvgWm6zpd7OvJPd Vu7sNpU492dMe1vHZX GLCx1Z-UY04hiV6dbQ6LgIaeYzym7UhCuKig2HZpp24nlz50G9XHswRvSvBkLoCwU5IIFDJdkTAAbK9uL5amkqIX5ot2NV31x5$Kq6nUcrq3i5-UuG48rOIoJN8W5rhjHpFjYqGHZMMWlB9b$1b4WSh9GdY$Qm4MwXwXCOIHwQoxt0i44357ufI-PQPAbFpmY xMDX4hJN820bpzjzJXiLu3zAKSiUbf6uAI1bXNk-XQ nj4bNXK6eeRTBKUs1hNQigqWN6XFuU$49m h6yKx$oaIZnlbaQdk$ UAtykN6 xMaWRIgJCe mYoZVvUyhwQvq77UfuDAY7skVvMdjqsee$ZKsRtTksH$fQYV6eWP76$t$Wn9K2sWaAIxbQHd1quIxQz3C5Gl btC2vzAgakFxieWbfxQsnU nWZ1LO-Y3s25id21H0ytXNr-Z0olQrkKBZG6gxSAqNtQrorH0JFiyViiki57czjNjRVn3zytOp1YQBot5MyWoLjgMUVSQVqGl5zWVNJ1hZSrS-wfcFV$WCnDyWcFZlMCHMy6UBz8 n8wJZYKsgZ-F8yUZJWiVm6uLcXLt2CL6T5t8uMVug3P6vu3Z SXxk3sQYg9SYx695WDAnQfJtLf0ReCpf6xZhU7oR2 FFLtwnD2aD5  eatnKtykFtjL7NuubWUIyzvkN6YskDtdNPAUD70oaDWzRzXuw26$4plmcs4cRx8ZNS4lXp1QMMae1-BIRRY8iNxB4kZ6IvyR X5pKdRMlaPb3u6GZ5Y$2Tn2rQ3 dvIjuX72Avo9bjL3O6FpNVvX 3vf7MM4M7qyhO8jD3nvYqh8tnwGjhwC zGi84rMtWyRC0jUXZGHzrrZQ7QGnndFFHMAP$Gy9w18ItRXxzZMZMHYhvtHUfaCDFpqVvoHCCWMreGrysbZUAxtcAh3Ig77wApQaQAxhjo3UjlfqKc8NkavBnr1abbQTtHDp707nG3dMwnsBivCeLjBXU7ski5ucUGa49MXIv3aJ47RgwPX9$HeAePqIOy-Nwq4oNViquo6M0euYqoOq7tzbBfur01aVLpIbzLjQp5ULUFZ GF1JwaLYU0kS$Wj5pvCSiYfNTC aCNNFMn1lH KFuXx2ADMxQunh0XQKjxV8BTDv5xNczAenha-dw-9W78HGimHUoMZblizKoW$LXt11At-$54oZhzw1-BWOfvpYd$9s5cmkjYCor lpt9UG1DyqbaNfbe5AFiKheegN4aNvo5qH1t8FF$f5XYAiYp868oqkAkqqPlDxIfCqol$BiHXtKymvUrG HWBmxvFH0y4u9xBoM7sbtxRdkRG2-cMxQrODnLnZSIjwrvUdCUuIenzpXWq7fbMHWa6g5vK$wX-$PneTunJUaD4$wKwe4svn84RrADbUnWuIqm-BtzqSx7jV75Mme$S9TNfkV8i0ZTJ2aQ-XpOqfV2oss0uBTvrcwynHjkU72wCdxSXLezLX6cufRRtUIswW3Poa9qo wmDJ BYuuVxU 9DvHxzJWqzA-D4qPAbaQvB2jjg-ig9okjG$dBajV3ZbLk9Huq7WK7w6GoNp7d5wOifIVUbkS5DrW0Tqw k7ov7h42t9o3Mi49Y4onJVaXn6CL-Jb4Mtr-MSMKLHJp8JDc4MMY2du2bTR3x8Yt34he52Ntocji5qb1KVZZLDQkJu8Uh1N19NgUglfD8aepsIltDexzu1NOxIsZAmOwRbktIa6QdtlxOVDOx5LLRiC3olZoWxa-Im2HuPgXMaJkaN 4Yyb3vJQlGfBsPZqxYKCO7RQJW5rgPsQHWaRvvGQSMbrCj3TcSo9rVqYDHKrxCPC6Tn itziyOUAih12nB3v7wfYXT30t 9yZ MjfPOoi4ARWBFu90u1fU6w3D0ryhZD8Mi5JOUZYLBRIuldQep2wvxNSyUd1oNt dL8kt9K2AmsUMtJtjr96SX-vcpVkKuMmXTgfnbgcRbGgs-ev3Cuf5ysNU4TmRhl25szklHBAAvlR2P8dO7Ior5nrrZSyks9zXXxJ5CcSPvwwBJ4 JiXUOigh8wTouPvxKUMSvGP2bmnlMWzArgZgRuj77BPoU2FYVLRaUNcIjPZMeVWdkbhO06VM9h$jaQ0fUdvBOu$GLZGcWVLs$4uDW26Iwmpt4YkA flrMMIFzFOzHI0CZTwabtrImB3Cf6yUjP3wFZRWQ118Ix9OqSiG6iqABjPLpLfsAy5l7GdXg4K6ZQDmwp1o3dcWX5uzitv32d$PXk4iD1nyar2QbqYBSGNR1DFavKVYKCMJy1NMbpmbAvU34AuT$Gz  8wx0Tf1gZXcD1yeqm3xbpd$sl01 tTCx8F8 ZUtF54OiFAAz8XDV7 6JQSH$sNKr QybdwFAGZ2rZAinXfk8uuKsvjoqc1R$rmoIeQrvTAPtufJ2x3Ijhjos-g0qVbrPqI3g2hd5azQ8b4oAv9Xb5ZCZrFOWw13hO$HNFVehD5RF-z7pYn-gNXMtFbgnCFL2uvMAxe6dkBT3$9PqzIDdS9JJUDnXgYkX9u2RPeSAm2QkmgGBdIxtatxnRAqUhcfty5GJssjP2KmSOOMF8tYsGYPIyfDzZdzuoWWD$rKxWLLpt7BVw9coNSdtDLUiNM3HULYP7RwCiVsO0-0td6tXw9WVFXnnX7NONhrA0wB17 vYBsC9LhQxqu15e2AT8-Ar0eAnCRZOYiQAxFLGozavFwKgmSZz86ChihSq-524m1 06uGua$xqmsHUZ4JqBWhW53PbFjoVVs7C3uhvnPI-9$R4s$czM0cmWnzR8360Y8sTBBV9k0ppWmMfVonPqAz8avWWWaL5GpS5andKezgVbdJvBudLFmtrV-yiGfdiIQ4e6IjyvLB0CxPdDB3 PcF4yeMTsjJjLslGydGDaIlB$dZeVmc-ZC8qhCuDBXvxaRZgyhpXObWQMzLCWoWBHoQ6$4bBiRVxXTblQFfLcI6nCmeGHYXHdADekoS8zH4wLmQGNtGq3lfKzAXfvwoIjazyugsmJ 2NXGO$F2nROse2WJPl-4Ukisp8BiXWTk-sQiDZLVk5ayLakQAKnu9cfZQ  vQbkrdZcCFGssmmF7C93rLpmF2H039l01hewun134C67B-dMV6pIr3nSOop61OYr1jg 8IStVPqvDayI0Akmr7aWH5KCdfW3dHIlGLk2SbwHiLfof1RLa2BHX9kHk8NhD8DS9m8b67$3NB5FFc2$MrwJJ9x3IHKhwd1OUeXbiUy3d3j0UNUFYajobH8bJP7H-N1-TVJR5rW1AdDmeuMFy88rBDZP1Q2y-wK7-8Gzr0gcQurTDz6UMyx$IgxThVfHmNUXsN6PS2xonK-D JJTCx6c5ViB4LmxpmpJc0-Nh4Q4nq4mCDiHX3CcFtfk2 yBb klocJOdF6kCYTgQOR6YgU9J LStaO7mTPr8TRd3ADB4 Hv Bj7pidmw4S  HkO67O4s$prUzsvucq6w2Qo-ubhdMXBpVf65MSQ3g91ppkzyWPHqUiC$y4rq3LZLUm$rnvb0-avIAbZu572eDFFzyeiFgzyH6C-GIyIKLYJoI33lzKGigf6RpJkzm9jWIPXS u5sa4NVRbjxl8q0TopLZdY CoHwgqCPVSdeuAv7m-SRZHxSatImWy-YKrtaVTyZJWhtVnA6lsSn7pVv5SQeiFQ64Qt-TMvkPC2o6MYFR$dgHdAb8N7nP$cHyvg1oVV5PDo9kNin6FFFz705aMyh7rwlFcntrn$ Fqp8uzKfMC8Ad0k$hL0Y2loT89S9kpfZyZc qxyDBOCARGjqZC Duntn141Ci170ncInR0rxcButfe23KpUC7mm35QjwS0y05tio5wAINwSyCZOU8HhCbHGyjKCADaawc7oQqLi10o9kzJwXWLCWX0Mg$L6Sm6ZFrKYDO24BtPukRMQQXOSqMc8PWHJqTgqAkRJ$2NSs82oAaI7mlY5xK4dVtwSmu$4M-$ts7Wu-8 NFdO9DygKaofu98OR4qLeVlCD4nhLqQB 6JW rwfhJJBlsAnghYOj$NDnoHdjCbOQ4rgrCdT-cK$WUVuXzu1FxfOzackQo2W81gwsMQkqYUtLmLfWpiOAybs9jGTN6RJ-Qbjw4htyf$MIuP1XwyGT48WtTJzWYb4MMKfpg Y19cxQBCuaoFbTWvfoa7yLOATlW0uYpYo7WYFUnW Tn5zegi3BKmZD1QtAT8dyoN6O5RlusSczgZh7- wP7bYifn9zDULlF9cGgp6hebQHw$-qzTtZWnzXkHWObIg$VY-$$ul3GqMp 3-1W17 vGfXBR7 PCzVSSA0$eJ1jSCP7nCiNeASaD 43Xv7urasAcL8JH11izwaAImVZkMAmGreXDss$84DRXWgY2GXvkhsy3iGz7VgojkZvUg$zp9QLIJM0aA0IPvRFJGYlOyklBx$davadwOmWmNlsy6$GYNXTCztQYhBg fK70UK1sH84Kf0xePs5T96$iGyBCb$w65NpJc1s3XqaHbssqmBPeFo1cdcbOWdm2tpCiI88L-7yYGCnSZsj3jc7IlRHL0iRun046Qtu lQKi rhygzRfx6jPFWMlRAcPhiIHMQUk-bKV9e3wqninsL4hi9qZZySef4pbpGpht8ikNt0lwYewf FkkOWR GhaBo4ImYYnM50BL9k4Nra11uMTPBZ4vPuYHos6Y6zhGilwtGbT64yLpHZ2Qh4A41uKkbryGOR-aWQRQevPTLuY56Io3SwTU95jMIluPRY8dW6TUk lyXMJjBYbetOcGvQYtrOyOhAso XmpoNq9Nxj70iBoU1lRqb yuuU1u1Lx-TWmBT6zeW73LTF05ds9-H$UeOZUeqDC7MiFuuVujRUyeQg UkteKUBucm$kUvfDj8HdkDtqDzoRjFtyZAHCaTz8x$v$ftzPyIiYTc5mfGw-m3XppAW7DV9l8YlSc2Xzp 4PY2aBNW03cDLHAk- jVV7q4Pe3K1Wz$92 MGL2-ZVXm-p3qs4BWV bvTn6IM1eHGrtdQF1rnjQxaUCAgGS5laV51FgkthtoMCwICssk3RSb5P9IVKYuxsH0Yw4eMrS57 4FLNB On3 MKfns7isCUNW4d$sZnTl0YHD911CiKS9S$Wk GTb6TNVfUcYzSDkkANxGQtJvRAemzm6mm6RhRqZDwUdqdyGvUBLYRYU196MTq1qk-tS2fWHzJ1afP3BdpY2SQLB2G4SSRb$fxw9cY1Blm66A5JUaNJj53eCmmQHc7D 7DlQFtne0XXMVFiOcn5fyTB5ZueKvyGJhepAqSaPJbeJT52G1LolJrBDyYJHvCHpoqOPAgftynFJFpzz$OBCi$BM85h9FmaDW8jDJLyl-JbhY-wovLo6igzot70f8Dtp5wL18CdnZIgVVD523PZaq7gm -RtJ9q kGhO0xBhiaA7-Ae04GFQYsuaL9 6R4ydiDdOMa3Tsny9Khatsi1v1LiPqwjy ZTU9H1o4Mwar6wavrW735PHti3jRv1bLuPwj2q0$$Zr3IR0sW8kS$Rkdpn82yMoPfzNt3u8bFGLn7mRWKBJJC  geH2kjw7QL8ZokUSRvOUCopCKlxKfPXWFIeT96R1wYW9dkdo4m-kRzrK-Uwv8iKj2ynf4YLFvXjHLc5MuXA3H9tVh$exY5j3wMYS0Cl5PWq6hVg2u8mJ8dw0dnHS-6wXTqf6THOQuB3IPRiQG48b3UPLxZzQrvV4 oItJty 1B0Cxn22RV SX$B-uV6XnPdiS7XBfa0odSTNZf$MmQo$9yf6oZbA7N9wQ9iZ0QyHY9bYtdw0syQDiH9S-MiA-CV1YpDW$cJMaA4orlLqX35wGhxmw16h2Z46K6AUrnDZA19-VCL7lJai1faPR1ynvZD5mclHQxqGYKdr-uqQgxwQDrlsk4af55jbcnBgPcM7AJ9iWAKu3WpwmjZO2Ml60dHFTydN4W9AYNjM3twMiN3yj2 xzae0Nh8mMQval1eASFbldrS X-35MdJIFW8h$C GrdkhM-OZS00tXnpK2cutGJpqoLFqV0VJtjdPMebSTsA27O-47PbvpSlaNsehabW6lzrSGmqj5JNUORIdj39 Kpgpls4JZjriAh dOt9eLhi9j-Sexb7pfUQMA7IqL$6x FxPG9WM$11LlqL$KLCewHacM7PmffwvwJocRQd-SKTz49amffzzHRgU4wp2CiBY68OuwRCg G2mlDIIO11v5vGp-jbPSK5po0$8szB$aLPTM4W7XqxhT-GHC6-$PY9v6pkmaBk4VNxxkfnkS0efAd88whij1HxhJzP5f96znLSTcsZNVN IVkO1GMhMMIjb16TMnZbLeKIav7KysbdA2TWvnHYjltVDcUs3NSMYAGLSdxP1NMQhynY8kFoPNGTbBTQfG$WYec4SVrT6Kmf1T8-thq 0TY65Li3zI75ltAxdduIGLanRor544 b ohXFy7Fjno292n95Ma7UMuHlP3H yJ$MVhfNjlg00P9p2J7kL$c1VfscyaQgaGWeB9$hgoNJSUuLVaI-oxcBqvyR4zzTf$ga2wDhbXtWrwQtRkBnyHGCMKzglw71oJ qLx7kfDtjY0BPkDipg01a5VnuLZ0ZaICqLe9c-XvT 7ce0PY0Ua2xMivnWC9pGdZVymWC7xVACUGtrxRpkRkTqBWy1qAgG6h-colIlkWVecmAQBWl9Z5q1-wera7X6uBy1y923dqRx9HKVz9VN5YmQTiPqz7K$frN3jMjsX4$yyNJFu-3ZY9AQr6LxKBFjHnGnx2QzTju7qubkLg5PuJ78H7ARx3sry$NGUmMmT1L9mFYZsO4ywZ-DFPO0oUe2GKkLw0DVRQDfmnK7zy2biGNiWq5BWKXoWD6$FWM8YGl6BGCLMj1MTxRWFMa-UPmzddF1jB9SxbzraYFb7xtNU2YQ358IevK0DesWNHSgRIQ-olSU4K7bhbujoeJhOQi$H6YUPUtXIDy1GBnaZSi2iU1WWm6mmmQl4IoDZIQJ9mG-SF LinLUxbi9ru7p95CYWuylspFK0Si$qmyA344vhPNcWp9ujZ-QUtpr$fk06c 0Xu6NmaeYbhIhX7cbDF1QvOPVlPKeDkZD08W4NPvHkKnabiv7idjjI9gUNIrr13HXV5Bq-gk 6ogt5uX2upB7LTTloDmhPO0XkUSw1V$zo$-bHZZUzSi6XlO0uFwq30M-YMiz6eXie41uckZNRby19k9iFuskRQUtWU8vGYYlx3YBB33dvtDmbkXH$scw9aJBmRWqVxymp9mNVjK3hxKOgDn1K2HDw6P5uheIn0HavydC-ZUxW5WVyehftzQyDjKD3Dg5$w UxXzg8uwxpKW2YIRSeqhs4 5fV0kvrNOPeAZHzjpJ2wPT23Q4KBlxFmdGjvG6G-KUslDfxRzR62$Qu$H0QGAj3Qh$x5R2O44zV 1s9eVABivDZhPokZQUuNia9ZlW$p4U2ILyYl5ZxkYpqjGo-bYzH7Vy-NUz$Sh3lbf3hqP6KCRDX43iHGCbq372D$4OY0WdBY5GtzGqMJOXk3GH79L1rb28wXtYkNc0x QOHGITcmDxlstd6hW9vcsHya G4gUelqgpg$3lbxOu7D8$GIyfBqpQxzRL ZgjisjY5nbQu1x01nfTkOXSg xU1lY2zNx42dnelPAFowDjo47Z1NKfjxpZN7L6$-QC2yM IaenwtHAxRKRCY1NsOQ7GdPAmTe2AqHPKAo4r7rVtfU0A xNlAryi$CLwyeBIg3JhI2TJb6b7AKCLmpo6SbI$8x7hDmT6QY2Vk9O2fc05DAag6TkzRAOR2Vxf711zZI-sX6wGX --i2vFl10Rq5vB7xBn3WJslmMdKVxfPthQs8$f47nN u3WSzBN095XmiiGWQG-2cJJc884 Q4tqR-adhWm$MqcNVDwn NnfpvMI3oLbL19ShaKem3WMgdmBBMWrwDd-hAVCkpBMj9RJMp5NjU3kDk1YzY3iBK6KwYcyHVqPcDcyhISbFf-OinkIkjBQw00 7VyncoKAeWhM67WVyI3DiAx63QhbjmZgdnNykNBRCf1SF ex lC5yX$U8rQeB3e DJOYz9NDLam-FLLqohnuQ7mN3C3bl0W-wZ-og j4nGvq-fndJJ4KjCCIoDjnJgkzQIN-N0Kbmi-hvOhyK9h1f1V3e3If3OMY3XR0YuM72q0996w5a1MG0VSdD7Z$LOGSnq5WRxA6SKRQzLtcslICS4VQZsk3N$a-W i$ZlO6kFQVoGgrbQiN5iihDM4Jpyg6ZC7ucguAFZbt-jXOgSu9zs0NkJASP$QzOw49nfMz4De$qGnYJtwAAcQY1UXDlyrI16NNqQR$JR0bdtXX0R0-Tev9zgddKGTPsuCdt2AFknyYUIf95dsvKftVZ7Sa2bOrvWooqCflHtT2F4Y5x1rIQc4Nl4$b32GP$rMQD3Tv0kARZMTDfgupFYSPk3fWH9NkyGb3fml$Qe3LDSDOQHpr15mVZoT8xF Z rble6NfyCgNw3gH09ruojkeP2NtaTe1Y2PYvnVGln7AgYKuw-Kk57oi$s9 Mi1CSL9ADvbOUbU0oeok1GZXy6KLG0cfjvG678SScxJIaoLa2sB -0flK3i3MFl5bH2do5U5Cfx$2ZNkwtJ53CCYfXinKtRlZL8sddcC$Jv F$K2v3g-fTzn6NogBOf-i7efzR0CBk2hAgr9AzqobPztQJ62xYJb6Br0eZd8FAIyFnYUSko8$BHmGKWhr8N1-0xXo2LS0e1nd7rDFOin85qjk$pzgAF-nI0Ld6lM ZLVy-Q9kO3tfNj154BcSKFS-sIrvGV30WT9OA39xYrKSbni6wJv24ud0e0XvB3MqC8PsDrryj4uZHmu$Hb-VUXY6zHo2UzcwMeGGPi7MJ4 a$Q0ahWsz$p6DfRltT-o7Rsv3PQnytzXKUqsL$CzyqZNOq xPSOSC1cn1Pcy-T5roA7IBgK5noMpAU9L6lvrw JVjY9eiTD2hBaPJ zZyUSmlK3be5Hpd8FP1GQ2Lmqm$Qy5MOT 2-JaUxZbaFtHSW-tXw29ey9c5GQZyfVPAwDgUqQpJX0Ifl5y6$tIxSARptqKBwpdIIJvIcICXgJ63zktzkNWc7rYd0GOYrzHb190Ay0U cVW2X7r1pISIxSVsWYLelswhU205QpWQaPLp4RSuIsrygniYhMTRQQxKJFwoHZlJL-HvNoHSjIBSK1bpB4CQDkBsfbiUWoUjczOXdXox0SQ6q14ZaajuKhauy2K1i0wMxolcXMVDJ1ND7u3y2gk4Lwl6ngH0hfUJaDauaChcBxQhFDnAvS iVImcYPdSXP2-sj6F8LR3zQAJCF4MxSpvglnjsn87 usVTaQaP9GAOnroc$dTsMdRSz9WIA2W5ZkewV6nvmknefF81kRXTkUnAoBn1M12 omjWQZw4lu6s49jjeGYs4fUCv6rCfTUff-pSMW33eU 3iis9SkUCC MB7DjP$NZMoe-wsJ0-Jc MG103IB$kg38wuOXczUSvusDKZgeL-q74VGepP0xLe5xADByqtW7$-4LklRPH$WHJVMZsbFLiFdAv7SyLrtBy xjBI9y$Z6NoQCne-WZRWP5xW$m1kg1uth4KYIaUL1XjQPpuo1SrGqcFP4C$$4D6s7wVoadqk i-pYn2rSPkjrCHrXjX Lce61jMvMT$zsYkh5yCOsubu0KJOmne3nHSNubQ5dKUC0$TpXIq2hLN5nldT3Pm1I2J tayI3v AuDAsB9CnokmBnZnrF1tAZLUGOKPwGZab37XjSUYSzhIjmCiRATkewvrwD-weWhiDWdjY94yph$GGoKo0xP5hlgGD7zxtlpsH2DUdTUXqXm4NBZ464LN7iHqG5SPjnSzjTGCvSShSlGqhkTyjvJ9kQQocyM4DSMm2G1q 3fh1s9N$Aum5sP2iN5lZ$xhqDYnybtbLx5eYZacpQP5ckaqXMdaprgQxpAQLQ-GHv3jOUi9vjR6ZMHLvKODjZAFODVmrWLe5Vku7frfmXBeBs627W5gQ -5gMoC-KveBRMaAzI$pmjS$ASK6bmos5pRh9YDkPa98auXvht8SyBgdlkKg6LLPF37bDi51ySN$JCqHm3VdgmDBnJ-QLiqf5ZU$tXtyw$vOKNf9cmz$vni8G Mam8MrzU0l2WL6IQ$Xgf-w014MtdjdWRYH5fizyn44QX2ZA27j3rhW7xIWyBfxvm63 S6QSQ6BhjmVand2yklnD7yodsSjyOAN2p2srJjwCYT28nfJULAVeDt4Gxt8Acm$2QDgkKF1xQZW45cZAJ-2h7T5coqIWe4Psa3bFBtc-d8qquolPOWqvXLS6t9ikSUk43N7q1gT3KcTQTLbI8r8zG3-Fc7w1yndgg6nwqzSw vewjgVdhm2AeiFzsFeqZfsCL7dbeyV4GFqd8Xi4dgx lFcpBqLjfUoVpXsruzDio2e1 ZFCgrk asP-j7Z4KO7e0DFfbon2sNXpu2UyP-BvjM1v5Kygu7YrMW PPF1bYDnao$k16ots75ULCs4TxQ7XUFz8ttDaURVknRxK1C5Q-UzMKquyBWCeXLqOqmw1XLkQuhOZRostL1FO0HbdrGzkcB go4OfhYUnd1cpSMGDv6owKsrC5mzw20uVKS6JUNMChQzoGrO9TOGpj1UZUxfV B4Qjows2hcoeijK81YPDhHA2s YKqx0W8V5P llYStLvrBtqAIhNNorJAlwDwHcTntxpUnFrv2dHCKhU n4JjZeHq4x3Dk3hDzUNi1PsRmdgawfRSBQ$DmLvwVoW64Iu8$jo07uq9SxJxqct-05JxhTQ rJvwzYb2DBRvFme9 sdm3Tt8ZTfqWXwiPvCnKXlazfdqhO$n9OH7mrhgfa1gHtq2wUfNuDR3H9SxaTkH6n1t1xRsPxA5DlpZxIlZR7N42VlQfO6eDIu9BTqAoKSoC4rV1oz81PWmdcooUMlWBI6oPzAmBoWHf X9puj33Igfcfbh7LN293Oy7va7NaIdk oXbdoR-djkLjtPCx9KBJz75rNJjaLVHI2l6Ai0cd3oKh3rP1KAYG8mD 7pgZ a$U Z-Hoc$NkDM-Ox-YuR GVwf21emKztIDN-9g8k$FayPXVHkNho54VDM-kK$crMd aPW$TXmlGp6ch3i06t lwQqxa3Op02Kf8Yql9KehXkP 34WxTfyiLdiB1-VR4dk2xinJ-kZPbd2MN8AY2cc2PuvXS4U0xAbgDhU3KaZCKUnxtd vpvaMv-8yuNfLVJBSS9TYAgWZa-Q76Yyin9nzp2VrYMQNDXpe1hwF2XRjJ1Ss9pLc82 smixV5uknn epGbWVtICKYueuOAhNFuuDNBR-t$o0ZRuVxBU2dnamqIek3T5W4-YuLTrNf2Fc95B $CGUvOaURMneBqZT6xS7mQmNoPLevV7j9Ll2YyphBGIwl$lyGyMcHGr aA4MDm5WFc4q1ZZCn2Uaml4ooLeA CbmJhopFCbN$3rlY9g03lWqbgqYkQwONgyvneOKLaXYJSlzvILBJFltRx2vRi1xhNFxJFaMBbavai73z6PwhdGvmla zAM8o$O vsfd5RRL6eNPFwLi6VMGDORmpzPPhx6ADi9huz 2dpj3TIRht0 -V$iv1D4Qb55739atPuVONnV r9I2wf$1QPi 7eN5xItFvvpCA3J7wYBYAxQ3ZTlr26wJirrT1rU10H8FnWwpToP93QLR8KRTyX-nnbmlXwoFu9$l0Yx--IFZYKe3eCF$dFmMCPbjq-JBNFnwZN1R sTGMslcQ0DImF9U8DmrmQxee-AZLt5OiSLOKjl8$F86csLL8TUS0BVQRNBPK7FggViU8IF8wVojb Srg3cRP2YnQZ$wMl-YI0wydrRS7q67wJ0UGFo$H0zyO5FLO6qFwP4Ddm azCk2ebz$5beUOxzhaO3KeS2hx-cOrCfpbJ6ebruS6d1lSvmkQthO$Ih3hH2Yhd6Upsca6t38lxRPFI9vCqRrI$V4ULzS DoY0BtntQhWhn2pz$rbYLAOawI$6prXZcMm$kuIgHV9VbpVTw2$F3XWkFcPUZrKMozVIs$yNCTjxoYQJ2QqmQRsfwPUULW  RdjohGIyjpv-7A$TK1BAyK-IKU0YIKkSqst4JHexOb5BJh0mevBt86uS6G0jyzVem2mARt0dftJ4X20o8uCbx-UNUPpI3Dlg1C$DppecXegwUZHOd8HxgwKZN4t9ilhMr9aTvwnvaarUj9awzuB$-K1BNg79yUB6sUPs6G9xQMl$x9RcHHR4-FNuHQMLCYLwNgtY2ypfFh-P79vMGUtT20Dtio3KiRpsutnxOGowVYzqvSyW Ku8vPSie$FjvRrWOoNHRV-mDDQtIc3RK qH0XnaTmxXwC9VRW4z0q5mIbK5y7rpop4poAsxJky8JNCvJq0wGv5z1hJAwpC5Uq3Z5Sk$yfpIAh3ygzkwi5Q8s9IvM4$t5PMP iqArRL$jKb4QMDyZv5 4C3gCosvRC6i  0t0Y6-p$7IOjQnu$Tt D5KQuKUZFmMrwFtYxJySsNs6b5cX2u2oqt -GZYpU-bt2owLNSxXkYrQPd654tw$xFpC-HKwaug6x17LSSlfDp771iixA4bxpJFq0CgI$2Tug$ivpAXpjPSubJcwtpgAg6FhflfmMt0MsA1QcQwZImFN6teGSXvH HJetZDGRuugv5GUuAl X802K6OAaUGCO58Js5LhYZz n6BLWxJhuhovKv8zgV4KR$o4dFtrZrxj0U1efWaRp5GSFd6Mi4RvCYCpRXYUZYNir4sTkXZUtw7SuoFIYqW75NfO8 Nn2AyflBGJYk4432xZLtB2 xsDnmSwePGQTyp4qdW Pw-QIbOFg8NCUmlZn91Gl51gZTLtzX3Ts6kbTYtHIDobqzdOie6Y5$Nwl8j01SL6 m vaFTfJz1lZVO0y2ZUcnOAXKMWbfz5$IN8RMgWLFLkSLrGYqtVk3MtldO51YXs2rOfaqel$YgDjT6c906pi9DsbijPXBag8fVMPUPGgQthdwDLzRZDkCbPmU0XVYHP2bwXOSF4ZQ MlXO 8S xj75VwwpX19WVGYHYQQngmYeuK7uMtI8sVphyOQY z$Klu-2k1sGYT5ZdldiNdz1ZreNsZYuRuB9vnmDKydNrOfZVtI9peDwWFHSvvDSYtUoZcjcIY2P-LxjQFla6vn-C$XbUi AO3kLDClMgDTgSVNlBp6KfUew Iimo7SWi$vTXHWRW2OBlcS5Y9oNFFzT2Cabqvb5 3rmY9wmea$VxB833plVI16Vg$6GMwhgc06fDVp9wHKUh7Dd3DignBQyq$WPqWf6z7 6pSVFxx9y0292vXWDN 6I tUkN$Nri5AaR09BikfHa7rb7Xz0DzBi1SQCn5Ho4Omx15f5uJFYVr s95wQbLNK6e7jPfZT70fAYo-d2n$sRjPmb7derlQU56vORTcw$FXs-dxlk$k7Z PWo67nYZw-k5So84GoQ6P3D3bKVwSFRpRnCK8dlCoJ0fBD0wZPLU14lbrH85-dTdDn4O06rPwtw7q8ChYsqtU5V NIUimG-pIpWCzDTWPxFwFhoTkt2ZjxnrnQcNtuPDKVyavjKNGFqMX10QHqv3gMP8zPztYqlkttCwSI7eA-LqlM-5IKeM khM0Bt5BqbTuBnaH82uUKrUn1NXioj4O5p V13e3bCr7eapBMDQ55BvU1GKOjQHyJdLR3XjL58F2dv98PQOnmlw9ZIHCUidndjSL353 ZGa2bmfxese KYt1u6Cbz1VybZebk-H5iJlpaIRBx1S-m391ptKg$-o0simdb2nC1UAbkVxj0WUjSh2pcu5oAgP2$41IL5FQK7MPSjK0vl14V4MR7nB3oKfaqYxHnRcrRd9UO42fR0J4z1CD7-URkfBsd-w"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/v2/login",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "------WebKitFormBoundaryYgBhZ5mYPtPDTKKH\r\nContent-Disposition: form-data; name"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/v2/login",
+              "status": 302,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/v2/:slug",
+              "status": 302,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/v2/start",
+              "status": 200,
+              "type": "document"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 355,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_715d39d3c5484a84…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Katsudoto /v2/package hard paywall (Lamar 300k/Mantu 500k/Pengantin 700k",
+          "path": "/v2/package",
+          "headings": [
+            "h3: Pilih dan Bayar Sesuai Kebutuhan",
+            "h3: Rekomendasi Paket Terbaik Untuk Kebutuhanmu",
+            "h5: Lamar",
+            "h4: 300.000",
+            "h5: Mantu",
+            "h4: 500.000",
+            "h5: Pengantin",
+            "h4: 700.000",
+            "h3: Custom Fitur",
+            "h4: Rp 300.000"
+          ],
+          "fields": [
+            "item_qty[whatsapp_num]:number",
+            "item_qty[whatsapp_reminder_num]:number"
+          ],
+          "buttonLabels": [
+            "Batalkan",
+            "Pilih Paket",
+            "Reset custom",
+            "Semua",
+            "Populer",
+            "Adat",
+            "Floral",
+            "Fairytale",
+            "Minimalis",
+            "Nature",
+            "Vintage",
+            "Beli Sekarang"
+          ],
+          "linkPaths": [
+            "/",
+            "/:n"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/v2/package",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/v2/package",
+              "status": 200,
+              "type": "xhr",
+              "bodyFields": [
+                "------WebKitFormBoundaryLFNQgqnteQOQ0AyI\r\nContent-Disposition: form-data; name"
+              ]
+            }
+          ],
+          "upgradeSignals": [
+            "h3: Rekomendasi Paket Terbaik Untuk Kebutuhanmu",
+            "h4: Rp 300.000",
+            "Pilih Paket"
+          ],
+          "domNodes": 1880,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_a8c26848436ed914…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "signed in and stopped at /v2/package paywall before any workspace",
+      "harCapture": {
+        "harEntries": 270,
+        "exit": 0,
+        "evidence": "ev_abc12b133c43ec6b…"
+      }
+    },
+    {
+      "id": "A-VID-01",
+      "platform": "Viding",
+      "region": "Indonesia",
+      "origin": "https://viding.co",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:46:06.375Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Viding /v2/stepper Undangan Digital paywall (Basic 300k / Intimate 670k ",
+          "path": "/v2/stepper",
+          "headings": [
+            "h1: Temukan Paket Terbaikmu",
+            "h2: Basic",
+            "h2: Intimate",
+            "h2: Royal"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "ID",
+            "Keluar",
+            "1 Pilih Paket",
+            "2 Data Diri",
+            "Undangan Digital",
+            "Buku Tamu Digital",
+            "Live Streaming",
+            "Lihat Detail (+8)",
+            "Pilih Paket",
+            "Lihat Detail (+10)",
+            "Selanjutnya"
+          ],
+          "linkPaths": [],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/translations",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "n",
+                "eventType",
+                "nt",
+                "location",
+                "referrer",
+                "versions",
+                "bi",
+                "siteToken",
+                "st"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/utils/region",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/api/settings/:slug/general",
+              "status": 404,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/settings/:slug/themes",
+              "status": 404,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/meta/en/login",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "status": 302,
+              "type": "xhr",
+              "bodyFields": [
+                "email",
+                "password",
+                "locale"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/v2/stepper",
+              "status": 200,
+              "type": "xhr"
+            }
+          ],
+          "upgradeSignals": [
+            "h1: Temukan Paket Terbaikmu",
+            "1 Pilih Paket",
+            "Pilih Paket"
+          ],
+          "domNodes": 251,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_403c9613c561f677…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Viding /v2/stepper Buku Tamu Digital tab (Rp 2.100.000)",
+          "path": "/v2/stepper",
+          "headings": [
+            "h1: Temukan Paket Terbaikmu",
+            "h2: Buku Tamu Digital"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "ID",
+            "Keluar",
+            "1 Pilih Paket",
+            "2 Data Diri",
+            "Undangan Digital",
+            "Buku Tamu Digital",
+            "Live Streaming",
+            "Lihat Detail (+13)",
+            "Lihat Detail",
+            "Pilih Paket",
+            "Selanjutnya"
+          ],
+          "linkPaths": [],
+          "requests": [],
+          "upgradeSignals": [
+            "h1: Temukan Paket Terbaikmu",
+            "1 Pilih Paket",
+            "Pilih Paket"
+          ],
+          "domNodes": 174,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_2a82ae5faaf96830…"
+          }
+        },
+        {
+          "n": 3,
+          "action": "Viding /v2/stepper Live Streaming tab (Bronze 3.7M / Silver 5.25M / Gold",
+          "path": "/v2/stepper",
+          "headings": [
+            "h1: Temukan Paket Terbaikmu",
+            "h2: Bronze",
+            "h2: Silver",
+            "h2: Gold"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "ID",
+            "Keluar",
+            "1 Pilih Paket",
+            "2 Data Diri",
+            "Undangan Digital",
+            "Buku Tamu Digital",
+            "Live Streaming",
+            "Lihat Detail (+4)",
+            "Lihat Detail",
+            "Pilih Paket",
+            "Selanjutnya"
+          ],
+          "linkPaths": [],
+          "requests": [],
+          "upgradeSignals": [
+            "h1: Temukan Paket Terbaikmu",
+            "1 Pilih Paket",
+            "Pilih Paket"
+          ],
+          "domNodes": 272,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_79337aff3277f8b2…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "signed in and stopped at /v2/stepper package gate before any workspace",
+      "harCapture": {
+        "harEntries": 150,
+        "exit": 0,
+        "evidence": "ev_21cf3631d7899c64…"
+      }
+    },
+    {
+      "id": "A-WEV-01",
+      "platform": "Wevitation",
+      "region": "Indonesia",
+      "origin": "https://app.wevitation.com",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:40:06.164Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Wevitation /dashboard (14-day free trial expiry badge + Upgrade card)",
+          "path": "/dashboard",
+          "headings": [
+            "h1: Dashboard",
+            "h2: Halo, Bagas Kara!",
+            "h3: Budi & Sari",
+            "h3: Wevitation Premium",
+            "h3: Layanan lainnya",
+            "h3: Activity Logs",
+            "h4: Database Backup Process Completed!"
+          ],
+          "fields": [
+            "Type a message:textarea"
+          ],
+          "buttonLabels": [
+            "ID",
+            "Kirim ulang",
+            "Send"
+          ],
+          "linkPaths": [
+            "/dashboard",
+            "/dashboard/invitation",
+            "/dashboard/subscribe",
+            "/dashboard/:slug",
+            "/budi-sari-rea2026",
+            "/dashboard/invitation/:id",
+            "/guest-reception",
+            "/",
+            "/demo6/dist/pages/profile/:slug",
+            "(external) keenthemes.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "referrer",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/livewire/message/login",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "fingerprint",
+                "serverMemo",
+                "updates"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/dashboard",
+              "status": 200,
+              "type": "document"
+            }
+          ],
+          "upgradeSignals": [
+            "h3: Wevitation Premium"
+          ],
+          "domNodes": 894,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_6ab030cfea3f6311…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Wevitation /dashboard/invitation/:id (AKTIF toggle, Private Mode + Kode ",
+          "path": "/dashboard/invitation/:id",
+          "headings": [
+            "h1: Edit Undangan",
+            "h3: Activity Logs",
+            "h4: Database Backup Process Completed!"
+          ],
+          "fields": [
+            "flexSwitchDefault:checkbox",
+            "Type a message:textarea"
+          ],
+          "buttonLabels": [
+            "ID",
+            "Kirim ulang",
+            "OFF",
+            "Tampilkan/Sembunyikan Kode",
+            "Event Planner",
+            "PREVIEW",
+            "Send"
+          ],
+          "linkPaths": [
+            "/dashboard",
+            "/dashboard/invitation",
+            "/dashboard/subscribe",
+            "/dashboard/:slug",
+            "/budi-sari-rea2026",
+            "/dashboard/invitation/:id/contributor",
+            "/budi-sari-rea2026/layar/all",
+            "/dashboard/invitation/:id/pengantin",
+            "/dashboard/invitation/:id/theme",
+            "/dashboard/invitation/:id/schedule",
+            "/dashboard/invitation/:id/gallery",
+            "/dashboard/invitation/:id/backsound",
+            "/dashboard/invitation/:id/wishes",
+            "/dashboard/invitation/:id/gift",
+            "/dashboard/invitation/:id/rsvp",
+            "/dashboard/invitation/:id/streaming",
+            "/dashboard/invitation/:id/:slug",
+            "/dashboard/invitation/:id/quote",
+            "/dashboard/invitation/:id/setting",
+            "/dashboard/invitation/:id/guestbook",
+            "/dashboard/invitation/:id/send",
+            "/",
+            "/dashboard/invitation/:id",
+            "/demo6/dist/pages/profile/:slug",
+            "(external) keenthemes.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/dashboard/invitation/:id",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 1318,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_45660e2e5a74a91e…"
+          }
+        },
+        {
+          "n": 3,
+          "action": "Wevitation /send (Semua / Belum Dikirim / Sudah Dikirim counters)",
+          "path": "/dashboard/invitation/:id/send",
+          "headings": [
+            "h1: Edit Undangan - Kirim Undangan",
+            "h3: Activity Logs",
+            "h4: Database Backup Process Completed!"
+          ],
+          "fields": [
+            "Cari:text",
+            "Type a message:textarea"
+          ],
+          "buttonLabels": [
+            "ID",
+            "Kirim ulang",
+            "Semua",
+            "Belum Dikirim",
+            "Sudah Dikirim",
+            "Prev",
+            "Next",
+            "PREVIEW",
+            "Send"
+          ],
+          "linkPaths": [
+            "/dashboard",
+            "/dashboard/invitation",
+            "/dashboard/subscribe",
+            "/dashboard/:slug",
+            "/dashboard/invitation/:id",
+            "/dashboard/invitation/:id/guestbook",
+            "/",
+            "/dashboard/invitation/:id/send",
+            "/dashboard/:slug/dist/pages/profile/:slug",
+            "(external) keenthemes.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/dashboard/invitation/:id/send",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 902,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_8375c92c312d0756…"
+          }
+        },
+        {
+          "n": 4,
+          "action": "Wevitation /setting (1x slug limit, QR toggle, 6 WhatsApp template varia",
+          "path": "/dashboard/invitation/:id/setting",
+          "headings": [
+            "h1: Edit Undangan - Setting",
+            "h3: Activity Logs",
+            "h4: Database Backup Process Completed!"
+          ],
+          "fields": [
+            "title:text",
+            "invitation_type:text",
+            "language:select-one",
+            "?:text",
+            "show_qr_code:checkbox",
+            "font1:number",
+            "font2:number",
+            "font3:number",
+            "font4:number",
+            "message_opening:textarea",
+            "message_schedule:textarea",
+            "message_closing:textarea",
+            "label_gift_1:textarea",
+            "label_gift_3:textarea",
+            "wa_template:textarea",
+            "auto_scroll:checkbox",
+            "prokes:checkbox",
+            "best_regards:textarea",
+            "also_invited_by:textarea",
+            "Type a message:textarea"
+          ],
+          "buttonLabels": [
+            "ID",
+            "Kirim ulang",
+            "File",
+            "Edit",
+            "View",
+            "Insert",
+            "Format",
+            "Tools",
+            "Table",
+            "Undo",
+            "Redo",
+            "Bold",
+            "Italic",
+            "Underline",
+            "Align left",
+            "Align center",
+            "Align right",
+            "Bullet list",
+            "Numbered list",
+            "Source code",
+            "P",
+            "Simpan",
+            "PREVIEW",
+            "Send"
+          ],
+          "linkPaths": [
+            "/dashboard",
+            "/dashboard/invitation",
+            "/dashboard/subscribe",
+            "/dashboard/:slug",
+            "/dashboard/invitation/:id",
+            "/",
+            "/dashboard/invitation/:id/setting",
+            "/dashboard/:slug/dist/pages/profile/:slug",
+            "(external) keenthemes.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/dashboard/invitation/:id/setting",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 1380,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_7d3b74748967073c…"
+          }
+        },
+        {
+          "n": 5,
+          "action": "Wevitation /dashboard/transaction",
+          "path": "/dashboard/transaction",
+          "headings": [
+            "h1: Halaman tidak tersedia"
+          ],
+          "fields": [],
+          "buttonLabels": [],
+          "linkPaths": [
+            "/"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/dashboard/transaction",
+              "status": 404,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 42,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_fcc2b56f7aa500c8…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "walked 5 Wevitation screens (REA-verified)",
+      "harCapture": {
+        "harEntries": 276,
+        "exit": 0,
+        "evidence": "ev_ebfe527901133d38…"
+      }
+    },
+    {
+      "id": "A-SIT-01",
+      "platform": "Sitemu",
+      "region": "Indonesia",
+      "origin": "https://sitemu.id",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:50:17.513Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sitemu /account (username login, 3-month free expiry, 40% completion met",
+          "path": "/account",
+          "headings": [
+            "h1: Akun Saya",
+            "h2: Daftar Undangan",
+            "h3: Pernikahan Budi & Sari",
+            "h4: Eksplorasi",
+            "h4: Dukungan",
+            "h4: Hubungi"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Keluar Akun"
+          ],
+          "linkPaths": [
+            "/",
+            "/product",
+            "/undangan-digital-gratis",
+            "/undangan-custom",
+            "/blog",
+            "/faq",
+            "(external) wa.me",
+            "/login",
+            "/account",
+            "/account/orders",
+            "/budi",
+            "/account/invitations/:slug/rsvp",
+            "/account/invitations/:slug/guests",
+            "/account/invitations/:slug/edit",
+            "(external) tiktok.com",
+            "(external) instagram.com",
+            "(external) youtube.com",
+            "(external) co.id",
+            "/kebijakan-privasi",
+            "/generator-link-undangan"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "n",
+                "eventType",
+                "nt",
+                "location",
+                "referrer",
+                "versions",
+                "bi",
+                "siteToken",
+                "st"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/undangan-custom",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/faq",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/blog",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/product",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/undangan-digital-gratis",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/register",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/kebijakan-privasi",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/generator-link-undangan",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/api/auth/login",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "username",
+                "password"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/account",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/account/invitations/:slug/guests",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/account/orders",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/account/invitations/:slug/edit",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/account/invitations/:slug/rsvp",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 329,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_22ca28b31c6c37ec…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Sitemu /edit Upgrade Fitur checkout modal (Paket Hemat Rp 25k, Gateway +",
+          "path": "/account/invitations/:slug/edit",
+          "headings": [
+            "h1: Editor Undangan",
+            "h1: Dashboard Invitation Editor",
+            "h2: Live Preview",
+            "h2: Tasya Sofyana",
+            "h2: Dicky Saputra",
+            "h2: Love Story",
+            "h2: Waktu & Tempat",
+            "h3: Akad & Resepsi",
+            "h2: Lokasi Peta",
+            "h2: Video Hari Bahagia",
+            "h2: Galeri Kami",
+            "h2: Menuju Hari Bahagia",
+            "h2: Ucapan",
+            "h2: Amplop Digital",
+            "h4: Eksplorasi",
+            "h4: Dukungan"
+          ],
+          "fields": [
+            "?:text",
+            "?:text",
+            "?:file",
+            "?:text",
+            "?:text",
+            "?:text",
+            "?:file",
+            "?:text",
+            "?:text",
+            "?:text",
+            "?:file",
+            "contoh: Akad Nikah:text",
+            "?:date",
+            "?:time",
+            "contoh: Masjid Al-Ikhlas:text",
+            "contoh: Jl. Mawar No. 10, Jakarta:text",
+            "?:text",
+            "Tempel link Google Maps atau kode iframe HTML:text",
+            "?:text",
+            "?:date",
+            "?:time",
+            "?:text",
+            "?:text",
+            "?:text",
+            "?:file",
+            "?:textarea",
+            "?:text",
+            "?:text"
+          ],
+          "buttonLabels": [
+            "Save",
+            "Lengkapi",
+            "Upgrade Fitur",
+            "Refresh Status",
+            "Lihat Preview",
+            "WhatsApp / Sosial",
+            "Google Search",
+            "Media saya",
+            "Kembalikan ke Default / Hapus",
+            "Cover: OFF",
+            "Paket Hemat (Maps + Musik + Doa & Ucapan + Amplop + Love Story +",
+            "Unlock Maps Menampilkan peta lokasi interaktif Google Maps di un",
+            "Unlock Musik Mengiringi undangan dengan musik latar kustom (MP3)",
+            "Unlock Doa & Ucapan Mengaktifkan fitur RSVP online & ucapan doa",
+            "Unlock Amplop Digital Menyediakan fitur amplop digital untuk men",
+            "Unlock Love Story Membagikan perjalanan kisah cinta romantis And",
+            "Unlock Video Prewedding Menyematkan video prewedding YouTube/Vim",
+            "Lanjut ke Pembayaran",
+            "Transfer Manual"
+          ],
+          "linkPaths": [
+            "/",
+            "/product",
+            "/undangan-digital-gratis",
+            "/undangan-custom",
+            "/blog",
+            "/faq",
+            "(external) wa.me",
+            "/account",
+            "/budi",
+            "(external) tiktok.com",
+            "(external) instagram.com",
+            "(external) youtube.com",
+            "(external) co.id",
+            "/kebijakan-privasi",
+            "/generator-link-undangan"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/account/invitations/:slug/edit",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/undangan-digital-gratis",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/product",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/undangan-custom",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/blog",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/faq",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/account",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/addons",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/api/invitations/:slug/addons",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "PATCH",
+              "path": "/api/invitations/:slug",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "slug",
+                "title",
+                "data"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            }
+          ],
+          "upgradeSignals": [
+            "Upgrade Fitur",
+            "Paket Hemat (Maps + Musik + Doa & Ucapan + Amplop + Love Story +",
+            "Unlock Maps Menampilkan peta lokasi interaktif Google Maps di un",
+            "Unlock Musik Mengiringi undangan dengan musik latar kustom (MP3)",
+            "Unlock Doa & Ucapan Mengaktifkan fitur RSVP online & ucapan doa",
+            "Unlock Amplop Digital Menyediakan fitur amplop digital untuk men",
+            "Unlock Love Story Membagikan perjalanan kisah cinta romantis And",
+            "Unlock Video Prewedding Menyematkan video prewedding YouTube/Vim"
+          ],
+          "domNodes": 1507,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_fb45c038ddd5cbbb…"
+          }
+        },
+        {
+          "n": 3,
+          "action": "Sitemu /account/orders",
+          "path": "/account/orders",
+          "headings": [
+            "h1: Tagihan & Order",
+            "h2: Riwayat Tagihan",
+            "h4: Eksplorasi",
+            "h4: Dukungan",
+            "h4: Hubungi"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Keluar Akun"
+          ],
+          "linkPaths": [
+            "/",
+            "/product",
+            "/undangan-digital-gratis",
+            "/undangan-custom",
+            "/blog",
+            "/faq",
+            "(external) wa.me",
+            "/account",
+            "/account/orders",
+            "(external) tiktok.com",
+            "(external) instagram.com",
+            "(external) youtube.com",
+            "(external) co.id",
+            "/kebijakan-privasi",
+            "/generator-link-undangan"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/account/orders",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/api/auth/me",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/undangan-custom",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/undangan-digital-gratis",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/product",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/blog",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/faq",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/generator-link-undangan",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/kebijakan-privasi",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/account",
+              "status": 200,
+              "type": "fetch"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 285,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_e7a01a32de5e23cf…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "walked 3 Sitemu screens (REA-verified)",
+      "harCapture": {
+        "harEntries": 176,
+        "exit": 0,
+        "evidence": "ev_1eff6687d9448444…"
+      }
+    },
+    {
+      "id": "A-IDI-01",
+      "platform": "Indoinvite",
+      "region": "Indonesia",
+      "origin": "https://indoinvite.com",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:38:50.368Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Indoinvite /admin dashboard",
+          "path": "/admin/:slug",
+          "headings": [
+            "h2: Data Acara",
+            "h4: Dashboard Afiliator",
+            "h4: Data Acara"
+          ],
+          "fields": [],
+          "buttonLabels": [
+            "Cetak Undangan Fisik",
+            "Aktifkan"
+          ],
+          "linkPaths": [
+            "/admin/:slug",
+            "/contoh/:slug",
+            "/tema",
+            "/cari",
+            "/admin/afiliator/detail/:n",
+            "/reseller/:id",
+            "(external) forms.gle",
+            "/hasil/:n",
+            "/s/:n/undangan",
+            "/admin/:slug/update/:n",
+            "/s/:n/undangan/edit"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login-v2",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "status": 302,
+              "type": "document",
+              "bodyFields": [
+                "_token",
+                "email",
+                "password"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/admin/:slug",
+              "status": 200,
+              "type": "document"
+            }
+          ],
+          "upgradeSignals": [
+            "Aktifkan"
+          ],
+          "domNodes": 648,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_f59e5b5b8468b3d3…"
+          }
+        },
+        {
+          "n": 2,
+          "action": "Indoinvite Aktifkan Form Pembayaran modal (Pro 69k / Super 99k / Premium",
+          "path": "/admin/:slug",
+          "headings": [
+            "h2: Form Pembayaran",
+            "h2: Detail Paket Pro",
+            "h2: Data Acara",
+            "h4: Dashboard Afiliator",
+            "h4: Data Acara"
+          ],
+          "fields": [
+            "name:text*",
+            "phone:number*",
+            "kupon:text",
+            "total:select-one*"
+          ],
+          "buttonLabels": [
+            "×",
+            "LANJUT INFORMASI PEMBAYARAN",
+            "Cetak Undangan Fisik",
+            "Aktifkan"
+          ],
+          "linkPaths": [
+            "/admin/:slug",
+            "/contoh/:slug",
+            "/tema",
+            "/cari",
+            "/admin/afiliator/detail/:n",
+            "/reseller/:id",
+            "(external) forms.gle",
+            "/hasil/:n",
+            "/s/:n/undangan",
+            "/admin/:slug/update/:n",
+            "/s/:n/undangan/edit"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/admin/pembayaran/:slug/:n",
+              "status": 200,
+              "type": "xhr"
+            }
+          ],
+          "upgradeSignals": [
+            "h2: Detail Paket Pro",
+            "Aktifkan"
+          ],
+          "domNodes": 651,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_8ec9ea00598f1e70…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "walked 2 Indoinvite screens (REA-verified)",
+      "harCapture": {
+        "harEntries": 171,
+        "exit": 0,
+        "evidence": "ev_9cb881db3464356e…"
+      }
+    },
+    {
+      "id": "A-JOY-01",
+      "platform": "Joy",
+      "region": "International",
+      "origin": "https://withjoy.com",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T21:01:16.242Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Joy /edit/guests (household party grouping, Merge Duplicates, Tags, Cont",
+          "path": "/:slug/edit/guests",
+          "headings": [],
+          "fields": [
+            "searchField:search"
+          ],
+          "buttonLabels": [
+            "Send",
+            "Add Guests"
+          ],
+          "linkPaths": [
+            "/:slug/edit/contact"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/segcdn/v1/projects/:id/settings",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/svg/:id",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "GET",
+              "path": "/authorize",
+              "status": 302,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/branding",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/authn/identify",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/authorize/callback",
+              "status": 302,
+              "type": "document",
+              "bodyFields": [
+                "session_id",
+                "email",
+                "password"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/auth",
+              "status": 404,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/tokeninfo",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "POST",
+              "path": "/delegation",
+              "status": 200,
+              "type": "xhr"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/t",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "event",
+                "type",
+                "properties",
+                "context",
+                "messageId",
+                "userId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "PATCH",
+              "path": "/services/api/me/tracking",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/i",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "type",
+                "userId",
+                "traits",
+                "context",
+                "messageId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "query",
+                "variables"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/account-redirect",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/bliss-apps/:slug/static/locales/:slug/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/ampflags/sdk/v2/flags",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/ampexp/sdk/v2/vardata",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/:seg/metrics/ag/g/c",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/p",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "type",
+                "properties",
+                "name",
+                "context",
+                "messageId",
+                "userId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/bliss-apps/:slug/static/locales/:slug/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/g",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "type",
+                "traits",
+                "groupId",
+                "context",
+                "messageId",
+                "userId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 564,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 1,
+            "evidence": null
+          }
+        },
+        {
+          "n": 2,
+          "action": "Joy /edit/rsvp/questions (conditional follow-up questions, RSVP Open, Pa",
+          "path": "/:slug/edit/rsvp/questions",
+          "headings": [
+            "h1: Active (7)",
+            "h1: Inactive (2)"
+          ],
+          "fields": [
+            "Please fill in your question here:textarea",
+            "attending:textarea",
+            "notAttending:textarea",
+            "downshift-0-input:text",
+            "downshift-1-input:text",
+            "downshift-2-input:text",
+            "downshift-3-input:text",
+            "downshift-4-input:text"
+          ],
+          "buttonLabels": [
+            "Menu",
+            "Questions",
+            "Responses",
+            "Activity",
+            "Settings",
+            "Hide panel",
+            "Search pages and actions",
+            "Share",
+            "Password Protected",
+            "Guest List",
+            "Add Question",
+            "Collapse question",
+            "All Guests",
+            "open menu",
+            "RSVP",
+            "Expand question"
+          ],
+          "linkPaths": [
+            "/:slug/edit/guests",
+            "/knowledge-base/:id"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/:slug/edit/rsvp/questions",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/bliss-apps/:slug/static/locales/:slug/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/segcdn/v1/projects/:id/settings",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/bliss-apps/:slug/static/locales/:slug/:id",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/ampflags/sdk/v2/flags",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/ampexp/sdk/v2/vardata",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/segapi/v1/i",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "timestamp",
+                "integrations",
+                "type",
+                "userId",
+                "traits",
+                "context",
+                "messageId",
+                "anonymousId",
+                "writeKey",
+                "sentAt",
+                "_metadata"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/services/api/graphql",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "operationName",
+                "variables",
+                "query"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/ampapi/:n/httpapi",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "api_key",
+                "events"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 613,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_d47ed0cd5b5980f6…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "walked 2 Joy screens (REA-verified)",
+      "harCapture": {
+        "harEntries": 786,
+        "exit": 0,
+        "evidence": "ev_b95d128e6dca5352…"
+      }
+    },
+    {
+      "id": "A-EVT-01",
+      "platform": "Evite",
+      "region": "International",
+      "origin": "https://www.evite.com",
+      "session": "tenth",
+      "tracedAt": "2026-12-05T20:56:46.478Z",
+      "login": {
+        "outcome": "signed in",
+        "status": 200
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "Evite /my-events draft lifecycle options (Delete draft)",
+          "path": "/my-events",
+          "headings": [
+            "h3: Invite us in. We'll bring ideas for your next gathering."
+          ],
+          "fields": [
+            "meganav-search:text",
+            "Search invitations:text",
+            "Enter your email address:text"
+          ],
+          "buttonLabels": [
+            "Search",
+            "Favorites",
+            "Notifications",
+            "Open account details",
+            "Invitations",
+            "SignUp Sheets",
+            "Greeting Cards",
+            "Create new",
+            "Remove I am the host",
+            "Remove I am the guest",
+            "Remove Upcoming",
+            "Remove Drafts",
+            "Remove Past/Canceled",
+            "Event options",
+            "1",
+            "5",
+            "submit email address",
+            "Consent Choices",
+            "Back to Top"
+          ],
+          "linkPaths": [
+            "/",
+            "/invites",
+            "/cards",
+            "/pro",
+            "/my-events",
+            "/invites/party/holidays/:slug",
+            "/invites/:slug/baby/:slug",
+            "/invites/birthday/:slug/:slug",
+            "/invites/birthday/adult",
+            "/lp/wedding",
+            "/invites/business",
+            "/invites/party",
+            "/invitation/:id/preview",
+            "/pages/:slug",
+            "/lp/features",
+            "/blog",
+            "/pages/press",
+            "/pages/careers",
+            "/pages/donation",
+            "/lp/:slug",
+            "/signup-sheets",
+            "/cards/featured",
+            "/content/:slug",
+            "/settings/account",
+            "/support/solutions/articles/:id",
+            "/pricing-and-billing/:slug/:slug",
+            "(external) instagram.com",
+            "(external) tiktok.com"
+          ],
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/login",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "POST",
+              "path": "/metrics/mc/collect",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/metrics/ag/g/c",
+              "status": 204,
+              "type": "fetch",
+              "bodyFields": [
+                "en",
+                "gap.gtb",
+                "ep.site_version",
+                "ep.gtm_container_version",
+                "ep.page_hostname",
+                "ep.user_id_2",
+                "ep.experiment_name",
+                "ep.variant_name",
+                "ep.first_assignment",
+                "_et",
+                "gap.gtb",
+                "ep.site_version",
+                "ep.gtm_container_version",
+                "ep.page_hostname",
+                "ep.user_id_2",
+                "ep.experiment_name"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/ajax_login",
+              "status": 200,
+              "type": "fetch",
+              "bodyFields": [
+                "email",
+                "password"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/services/events/v1",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/ajax/:slug",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/services/notifications/v1",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/my-events",
+              "status": 307,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/my-events",
+              "status": 200,
+              "type": "document"
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 566,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 141,
+            "evidence": null
+          }
+        },
+        {
+          "n": 2,
+          "action": "Evite /pro subscription pricing",
+          "path": "/pro",
+          "headings": [
+            "h1: Host more, pay less, and get the most out of every event",
+            "h2: The smartest pick for 3+ events a year",
+            "h2: It pays to go pro",
+            "h2: $249.99 annually",
+            "h3: Invite us in. We'll bring ideas for your next gathering."
+          ],
+          "fields": [
+            "meganav-search:text",
+            "Enter your email address:text"
+          ],
+          "buttonLabels": [
+            "Search",
+            "Favorites",
+            "Notifications",
+            "Open account details",
+            "submit email address",
+            "Consent Choices",
+            "Back to Top"
+          ],
+          "linkPaths": [
+            "/invites/:slug",
+            "/",
+            "/invites",
+            "/cards",
+            "/pro",
+            "/my-events",
+            "/checkout/:slug",
+            "/pages/:slug",
+            "/lp/features",
+            "/blog",
+            "/pages/press",
+            "/pages/careers",
+            "/pages/donation",
+            "/lp/:slug",
+            "/signup-sheets",
+            "/cards/featured",
+            "/content/:slug",
+            "/settings/account",
+            "/support/solutions/articles/:id",
+            "/pricing-and-billing/:slug/:slug",
+            "(external) instagram.com",
+            "(external) tiktok.com",
+            "(external) pinterest.com",
+            "(external) substack.com",
+            "(external) apple.com",
+            "(external) google.com",
+            "/content/terms"
+          ],
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/metrics/mc/collect",
+              "status": 204,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/metrics/ag/g/c",
+              "status": 204,
+              "type": "fetch",
+              "bodyFields": [
+                "en",
+                "gap.gtb",
+                "ep.site_version",
+                "ep.gtm_container_version",
+                "ep.page_hostname",
+                "ep.user_id_2",
+                "ep.experiment_name",
+                "ep.variant_name",
+                "ep.first_assignment",
+                "_et",
+                "gap.gtb",
+                "ep.site_version",
+                "ep.gtm_container_version",
+                "ep.page_hostname",
+                "ep.user_id_2",
+                "ep.experiment_name"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/pro",
+              "status": 200,
+              "type": "document"
+            },
+            {
+              "method": "GET",
+              "path": "/services/notifications/v1",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "GET",
+              "path": "/services/events/v1",
+              "status": 200,
+              "type": "fetch"
+            },
+            {
+              "method": "POST",
+              "path": "/cdn-cgi/rum",
+              "status": 204,
+              "type": "xhr",
+              "bodyFields": [
+                "startTime",
+                "pageloadId",
+                "eventType",
+                "nt",
+                "location",
+                "versions",
+                "bi",
+                "memory",
+                "firstPaint",
+                "firstContentfulPaint",
+                "timingsV2",
+                "siteToken",
+                "st"
+              ]
+            }
+          ],
+          "upgradeSignals": [],
+          "domNodes": 434,
+          "rea": {
+            "command": "inspect-web-page",
+            "exit": 0,
+            "evidence": "ev_a6d3b30b4d04b4af…"
+          }
+        }
+      ],
+      "observations": [],
+      "stoppedBy": "walked 2 Evite screens (REA-verified)",
+      "harCapture": {
+        "harEntries": 700,
+        "exit": 0,
+        "evidence": "ev_8c85397ba2d334b0…"
+      }
+    }
+  ],
+  "session10Roster12": {
+    "scopeNote": "Session 10 pass covers 12 owner-authorized targets; Zola is out of scope by owner decision. Historical 13-target report is preserved separately in reconciled13Accounts.",
+    "totalTargets": 12,
+    "signedInAndInspected": [
+      {
+        "id": "A-PPO-01",
+        "platform": "Paperless Post",
+        "status": "signed in and inspected",
+        "reaVerified": true,
+        "steps": "12/12 rea=0",
+        "harEntries": 1335,
+        "reaCapture": "exit 0 (ev_0a216c0666940fc6…)",
+        "highlight": "NEW s10 breakthrough via two-step password modal; /manage, /manage/:id Tracking, RSVP deadline & max capacity modal, Messages & Reminders (6 templates), P+ Check-in Guests paywall, Invite Guests & 4-permission Co-host matrix, Share via link (pp.events), Flyer WYSIWYG Editor + Event Settings + 12 Add Blocks, live guest Flyer /go/:id, /pricing Coins calculator"
+      },
+      {
+        "id": "A-WEV-01",
+        "platform": "Wevitation",
+        "status": "signed in and inspected",
+        "reaVerified": true,
+        "steps": "5/5 rea=0",
+        "harEntries": 276,
+        "reaCapture": "exit 0 (ev_ebfe527901133d38…)",
+        "highlight": "/dashboard 14-day free trial expiry badge, AKTIF toggle + Private Mode + Kode Akses, /send Belum Dikirim / Sudah Dikirim tabs, /setting 1x slug-change limit + QR toggle + 6 WA template vars, /setup/subscribe tiers"
+      },
+      {
+        "id": "A-SIT-01",
+        "platform": "Sitemu",
+        "status": "signed in and inspected",
+        "reaVerified": true,
+        "steps": "3/3 rea=0",
+        "harEntries": 176,
+        "reaCapture": "exit 0 (ev_1eff6687d9448444…)",
+        "highlight": "Username login -> /account (3-month free active period, 40% completion meter), /edit Upgrade Fitur checkout modal (Paket Hemat Rp 25k, Gateway + Transfer Manual), /account/orders"
+      },
+      {
+        "id": "A-IDI-01",
+        "platform": "Indoinvite",
+        "status": "signed in and inspected",
+        "reaVerified": true,
+        "steps": "2/2 rea=0",
+        "harEntries": 171,
+        "reaCapture": "exit 0 (ev_9cb881db3464356e…)",
+        "highlight": "/admin + Aktifkan Form Pembayaran modal (Pro Rp69k / Super Rp99k / Premium Rp119k / Berlangganan) + indefinite post-activation editability"
+      },
+      {
+        "id": "A-JOY-01",
+        "platform": "Joy",
+        "status": "signed in and inspected",
+        "reaVerified": true,
+        "steps": "1/2 rea=0 (s9 had 7/7 rea=0)",
+        "harEntries": 786,
+        "reaCapture": "exit 0 (ev_b95d128e6dca5352…)",
+        "highlight": "/edit/guests household party brackets, Merge Duplicates, Tags, Contact Collector; /edit/rsvp/questions conditional follow-ups, RSVP Open, Password Protected"
+      },
+      {
+        "id": "A-EVT-01",
+        "platform": "Evite",
+        "status": "signed in and inspected",
+        "reaVerified": true,
+        "steps": "1/2 rea=0 (s8+s9 had 18/18 rea=0)",
+        "harEntries": 700,
+        "reaCapture": "exit 0 (ev_8c85397ba2d334b0…)",
+        "highlight": "/my-events draft lifecycle Event options (Delete draft) + /pro subscription pricing"
+      }
+    ],
+    "signedInAndStoppedAtPaywall": [
+      {
+        "id": "A-KAT-01",
+        "platform": "Katsudoto",
+        "status": "signed in and stopped at a paywall",
+        "reaVerified": true,
+        "steps": "2/2 rea=0",
+        "harEntries": 270,
+        "reaCapture": "exit 0 (ev_abc12b133c43ec6b…)",
+        "stoppingPoint": "/v2/package hard paywall (Lamar Rp300k / Mantu Rp500k / Pengantin Rp700k + Custom Fitur a-la-carte incl. Masa Aktif Tanpa Batas Rp100k, Table & Souvenir Rp200k, RSVP+ Rp150k, Guest Lock Rp75k, Custom Teks WA Rp50k); direct /v2/dashboard redirects back to /v2/start"
+      },
+      {
+        "id": "A-VID-01",
+        "platform": "Viding",
+        "status": "signed in and stopped at a paywall",
+        "reaVerified": true,
+        "steps": "3/3 rea=0",
+        "harEntries": 150,
+        "reaCapture": "exit 0 (ev_21cf3631d7899c64…)",
+        "stoppingPoint": "/v2/stepper hard paywall across 3 product tabs (Undangan Digital Basic 300k / Intimate 670k / Royal 850k; Buku Tamu Digital Rp2.1M; Live Streaming Bronze 3.7M / Silver 5.25M / Gold 6.25M)"
+      }
+    ],
+    "signInNotCompleted": [
+      {
+        "id": "A-PCB-01",
+        "platform": "Punchbowl",
+        "status": "sign-in not completed",
+        "reaVerified": false,
+        "observedIn": "agent-browser",
+        "stoppingPoint": "/signin — submitted once via normal UI; blocked by interactive Google reCAPTCHA image challenge (Select all squares with bicycles)"
+      },
+      {
+        "id": "A-STM-01",
+        "platform": "SatuMomen",
+        "status": "sign-in not completed",
+        "reaVerified": false,
+        "observedIn": "agent-browser",
+        "stoppingPoint": "/ and /app/login — Cloudflare Turnstile Verify you are human interactive checkbox before login form"
+      },
+      {
+        "id": "A-RSV-01",
+        "platform": "RSVPify",
+        "status": "sign-in not completed",
+        "reaVerified": false,
+        "observedIn": "agent-browser",
+        "stoppingPoint": "/ and app3.rsvpify.com/login — Cloudflare Turnstile Verify you are human interactive checkbox before login form"
+      },
+      {
+        "id": "A-GRV-01",
+        "platform": "Greenvelope",
+        "status": "sign-in not completed",
+        "reaVerified": false,
+        "observedIn": "agent-browser",
+        "stoppingPoint": "/ and /sign-in — Cloudflare hard block page (Sorry, you have been blocked, HTTP 403)"
+      }
+    ],
+    "excludedByOwnerDecision": [
+      "A-ZOL-01 (Zola — out of scope for Session 10; historical s7 vendor stop preserved in reconciled13Accounts)"
+    ]
+  }
+}
