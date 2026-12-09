@@ -59,7 +59,7 @@ test('S18-Q2: every layout reads label, then the condition and any refusal, then
       assert.ok(positions.every((position) => position >= 0), `${label}: all of ${markers.join(' | ')}`);
       assert.deepEqual([...positions].sort((a, b) => a - b), positions, `${label}: ${markers.join(' → ')}`);
     };
-    order('>Jenis vegetarian<', 'id="rsvp-jenis-hint"', 'Isi jika jawaban untuk “Pilihan menu” adalah “Vegetarian”.', 'id="rsvp-jenis-error"', '<select');
+    order('>Jenis vegetarian<', 'id="rsvp-jenis-hint"', 'Answer if your answer to “Pilihan menu” is “Vegetarian”.', 'id="rsvp-jenis-error"', '<select');
     assert.match(html, /<select[^>]*aria-describedby="rsvp-jenis-hint rsvp-jenis-error"/, `${label}: both still described`);
     order('<legend', '>Ukuran porsi<', 'id="rsvp-porsi-hint"', 'name="q:porsi"');
   }
@@ -89,7 +89,7 @@ test('S18-Q3: a question that can never apply is not shown; one that can stays w
     const page = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest() });
     for (const shown of ['Pilihan menu', 'Jenis vegetarian', 'Masih minum susu?', 'Kode undangan', 'Nomor meja VIP']) assert.ok(page.includes(shown), `${label}: ${shown}`);
     for (const hidden of ['siklus-a', 'siklus-b', 'mustahil', 'turunan']) assert.ok(!page.includes(`name="q:${hidden}"`), `${label}: ${hidden} hidden`);
-    assert.ok(page.includes('Isi jika jawaban untuk “Jenis vegetarian” adalah “Lakto-ovo”.'), `${label}: the chained condition in words`);
+    assert.ok(page.includes('Answer if your answer to “Jenis vegetarian” is “Lakto-ovo”.'), `${label}: the chained condition in words`);
   }
 });
 
@@ -170,8 +170,8 @@ test('D-035 publish: a stored condition naming a deleted question does not block
   const dangling = { ...ready, registrationForm: { enabled: true, customQuestions: [MENU, BROKEN.registrationForm.customQuestions[2]] } };
   assert.equal(detailConfigSchema.safeParse(dangling).success, false);
   assert.deepEqual(publishBlockers('wedding', dangling), []);
-  assert.deepEqual(publishBlockers('wedding', { ...ready, registrationForm: BROKEN.registrationForm }), ['Konfigurasi undangan tidak valid. Simpan ulang dari editor sebelum menerbitkan.'], 'unreadable questions still block');
-  assert.deepEqual(publishBlockers('wedding', 'rusak'), ['Konfigurasi undangan tidak valid. Simpan ulang dari editor sebelum menerbitkan.']);
+  assert.deepEqual(publishBlockers('wedding', { ...ready, registrationForm: BROKEN.registrationForm }), ['The configuration of the invitation is not valid. Save it again from the editor before publishing.'], 'unreadable questions still block');
+  assert.deepEqual(publishBlockers('wedding', 'rusak'), ['The configuration of the invitation is not valid. Save it again from the editor before publishing.']);
   assert.deepEqual(publishBlockers('wedding', ready), []);
 });
 

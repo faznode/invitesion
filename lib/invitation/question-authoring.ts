@@ -14,13 +14,13 @@ export type QuestionIssue = { index: number; field: 'label' | 'options' | 'condi
 export const QUESTION_LIMITS = { questions: 50, label: 200, options: 50, option: 120, conditionValues: 20 } as const;
 
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
-  text: 'Teks singkat',
-  textarea: 'Teks panjang',
-  number: 'Angka',
-  select: 'Daftar pilihan (satu jawaban)',
-  radio: 'Pilihan tunggal',
-  checkbox: 'Kotak centang (boleh lebih dari satu)',
-  multiselect: 'Pilihan ganda (boleh lebih dari satu)',
+  text: 'Short text',
+  textarea: 'Long text',
+  number: 'Number',
+  select: 'Dropdown list (one answer)',
+  radio: 'Single choice',
+  checkbox: 'Checkboxes (more than one allowed)',
+  multiselect: 'Multiple choice (more than one allowed)',
 };
 
 /** What a host picks from. `multiselect` renders exactly like `checkbox` on the guest page, so it is listed only for a stored one. */
@@ -29,7 +29,7 @@ export const OFFERED_TYPES: readonly QuestionType[] = ['text', 'textarea', 'numb
 const CHOICE_TYPES: ReadonlySet<QuestionType> = new Set(['select', 'radio', 'checkbox', 'multiselect']);
 export const isChoiceType = (type: QuestionType) => CHOICE_TYPES.has(type);
 
-export const questionName = (question: Pick<CustomQuestion, 'label'>) => `“${question.label.trim() || 'Pertanyaan tanpa judul'}”`;
+export const questionName = (question: Pick<CustomQuestion, 'label'>) => `“${question.label.trim() || 'Untitled question'}”`;
 
 /** Every value a condition accepts, `equals` and `in` together. */
 export function conditionValuesOf(question: CustomQuestion): string[] {
@@ -50,7 +50,7 @@ export function newQuestionId(existing: readonly CustomQuestion[], now = Date.no
 }
 
 export function addQuestion(questions: readonly CustomQuestion[], now?: number): AuthoringResult {
-  if (questions.length >= QUESTION_LIMITS.questions) return { questions: [...questions], notes: [`Maksimal ${QUESTION_LIMITS.questions} pertanyaan.`] };
+  if (questions.length >= QUESTION_LIMITS.questions) return { questions: [...questions], notes: [`At most ${QUESTION_LIMITS.questions} questions.`] };
   return { questions: [...questions, { id: newQuestionId(questions, now), label: '', type: 'text', required: false }], notes: [] };
 }
 
@@ -63,7 +63,7 @@ function dropConditions(questions: CustomQuestion[], stale: (question: CustomQue
   const notes: string[] = [];
   const next = questions.map((question) => {
     if (!question.conditional || !stale(question)) return question;
-    notes.push(`Syarat pada ${questionName(question)} dihapus karena ${reason}; pertanyaan itu kini ditanyakan kepada semua tamu.`);
+    notes.push(`The condition on ${questionName(question)} was removed because ${reason}; that question is now asked of every guest.`);
     return withoutCondition(question);
   });
   return { questions: next, notes };
@@ -73,7 +73,7 @@ export function removeQuestion(questions: readonly CustomQuestion[], index: numb
   const removed = questions[index];
   if (!removed) return { questions: [...questions], notes: [] };
   const rest = questions.filter((_, i) => i !== index);
-  return dropConditions(rest, (question) => question.conditional?.questionId === removed.id, `pertanyaan sumbernya (${questionName(removed)}) dihapus`);
+  return dropConditions(rest, (question) => question.conditional?.questionId === removed.id, `its source question (${questionName(removed)}) was removed`);
 }
 
 /** True when every condition names a question above it. */
@@ -96,7 +96,7 @@ export function canMove(questions: readonly CustomQuestion[], index: number, del
 
 export function moveQuestion(questions: readonly CustomQuestion[], index: number, delta: -1 | 1): AuthoringResult {
   if (!canMove(questions, index, delta)) {
-    return { questions: [...questions], notes: ['Pertanyaan bersyarat harus tetap berada di bawah pertanyaan yang menjadi syaratnya.'] };
+    return { questions: [...questions], notes: ['A conditional question must stay below the question its condition names.'] };
   }
   const next = [...questions];
   [next[index], next[index + delta]] = [next[index + delta], next[index]];
@@ -111,13 +111,13 @@ export function setType(questions: readonly CustomQuestion[], index: number, typ
     : (({ options: _options, ...rest }) => ({ ...rest, type }))(current);
   const next = questions.map((question, i) => (i === index ? changed : question));
   if (isChoiceType(type)) return { questions: next, notes: [] };
-  return dropConditions(next, (question) => question.conditional?.questionId === current.id, `${questionName(current)} tidak lagi berupa pilihan`);
+  return dropConditions(next, (question) => question.conditional?.questionId === current.id, `${questionName(current)} is no longer a choice question`);
 }
 
 export function addOption(questions: readonly CustomQuestion[], index: number): AuthoringResult {
   const current = questions[index];
   if (!current || !isChoiceType(current.type)) return { questions: [...questions], notes: [] };
-  if ((current.options ?? []).length >= QUESTION_LIMITS.options) return { questions: [...questions], notes: [`Maksimal ${QUESTION_LIMITS.options} pilihan.`] };
+  if ((current.options ?? []).length >= QUESTION_LIMITS.options) return { questions: [...questions], notes: [`At most ${QUESTION_LIMITS.options} options.`] };
   return { questions: questions.map((question, i) => (i === index ? { ...question, options: [...(question.options ?? []), ''] } : question)), notes: [] };
 }
 
@@ -144,7 +144,7 @@ export function removeOption(questions: readonly CustomQuestion[], index: number
     if (question.conditional?.questionId !== current.id) return question;
     return { ...question, conditional: { questionId: current.id, in: conditionValuesOf(question).filter((value) => value !== removed) } };
   });
-  return dropConditions(next, (question) => question.conditional?.questionId === current.id && conditionValuesOf(question).length === 0, `pilihan “${removed}” yang menjadi syaratnya dihapus`);
+  return dropConditions(next, (question) => question.conditional?.questionId === current.id && conditionValuesOf(question).length === 0, `the option “${removed}” its condition names was removed`);
 }
 
 /** Questions a condition on `index` may name: earlier choice questions with at least one written option. */
@@ -158,7 +158,7 @@ export function setCondition(questions: readonly CustomQuestion[], index: number
   if (!current) return { questions: [...questions], notes: [] };
   if (questionId === null) return { questions: questions.map((question, i) => (i === index ? withoutCondition(question) : question)), notes: [] };
   const source = sourceCandidates(questions, index).find((question) => question.id === questionId);
-  if (!source) return { questions: [...questions], notes: ['Syarat hanya bisa merujuk pertanyaan pilihan yang berada di atasnya.'] };
+  if (!source) return { questions: [...questions], notes: ['A condition can only name a choice question above it.'] };
   const kept = [...new Set(values)].filter((value) => source.options?.includes(value));
   return { questions: questions.map((question, i) => (i === index ? { ...question, conditional: { questionId, in: kept } } : question)), notes: [] };
 }
@@ -166,26 +166,26 @@ export function setCondition(questions: readonly CustomQuestion[], index: number
 /** What the host still has to fix, per question and field, in the host's words. */
 export function validateQuestions(questions: readonly CustomQuestion[]): QuestionIssue[] {
   const issues: QuestionIssue[] = [];
-  if (questions.length > QUESTION_LIMITS.questions) issues.push({ index: -1, field: 'list', message: `Maksimal ${QUESTION_LIMITS.questions} pertanyaan.` });
+  if (questions.length > QUESTION_LIMITS.questions) issues.push({ index: -1, field: 'list', message: `At most ${QUESTION_LIMITS.questions} questions.` });
   questions.forEach((question, index) => {
     const label = question.label.trim();
-    if (!label) issues.push({ index, field: 'label', message: 'Tulis pertanyaannya.' });
-    else if (label.length > QUESTION_LIMITS.label) issues.push({ index, field: 'label', message: `Maksimal ${QUESTION_LIMITS.label} karakter.` });
+    if (!label) issues.push({ index, field: 'label', message: 'Write the question.' });
+    else if (label.length > QUESTION_LIMITS.label) issues.push({ index, field: 'label', message: `At most ${QUESTION_LIMITS.label} characters.` });
     if (isChoiceType(question.type)) {
       const options = (question.options ?? []).map((option) => option.trim());
-      if (!options.length) issues.push({ index, field: 'options', message: 'Tambahkan minimal satu pilihan.' });
-      else if (options.some((option) => !option)) issues.push({ index, field: 'options', message: 'Pilihan tidak boleh kosong.' });
-      else if (new Set(options).size !== options.length) issues.push({ index, field: 'options', message: 'Dua pilihan tidak boleh sama.' });
-      else if (options.some((option) => option.length > QUESTION_LIMITS.option)) issues.push({ index, field: 'options', message: `Setiap pilihan maksimal ${QUESTION_LIMITS.option} karakter.` });
-      else if (options.length > QUESTION_LIMITS.options) issues.push({ index, field: 'options', message: `Maksimal ${QUESTION_LIMITS.options} pilihan.` });
+      if (!options.length) issues.push({ index, field: 'options', message: 'Add at least one option.' });
+      else if (options.some((option) => !option)) issues.push({ index, field: 'options', message: 'An option cannot be empty.' });
+      else if (new Set(options).size !== options.length) issues.push({ index, field: 'options', message: 'Two options cannot be the same.' });
+      else if (options.some((option) => option.length > QUESTION_LIMITS.option)) issues.push({ index, field: 'options', message: `Each option has at most ${QUESTION_LIMITS.option} characters.` });
+      else if (options.length > QUESTION_LIMITS.options) issues.push({ index, field: 'options', message: `At most ${QUESTION_LIMITS.options} options.` });
     }
     if (question.conditional) {
       const source = sourceCandidates(questions, index).find((candidate) => candidate.id === question.conditional?.questionId);
       const values = conditionValuesOf(question);
-      if (!source) issues.push({ index, field: 'conditional', message: 'Syarat harus merujuk pertanyaan pilihan yang berada di atasnya.' });
-      else if (!values.length) issues.push({ index, field: 'conditional', message: 'Pilih minimal satu jawaban untuk syaratnya.' });
-      else if (!values.every((value) => source.options?.includes(value))) issues.push({ index, field: 'conditional', message: 'Jawaban syarat tidak ada lagi di pilihan sumbernya.' });
-      else if (values.length > QUESTION_LIMITS.conditionValues) issues.push({ index, field: 'conditional', message: `Maksimal ${QUESTION_LIMITS.conditionValues} jawaban untuk syaratnya.` });
+      if (!source) issues.push({ index, field: 'conditional', message: 'The condition must name a choice question above it.' });
+      else if (!values.length) issues.push({ index, field: 'conditional', message: 'Choose at least one answer for the condition.' });
+      else if (!values.every((value) => source.options?.includes(value))) issues.push({ index, field: 'conditional', message: 'An answer of the condition is no longer among the options of its source.' });
+      else if (values.length > QUESTION_LIMITS.conditionValues) issues.push({ index, field: 'conditional', message: `At most ${QUESTION_LIMITS.conditionValues} answers for the condition.` });
     }
   });
   return issues;

@@ -27,18 +27,18 @@ function referenceResolve(value: string | null | undefined, fallbackZone?: strin
 const reference = {
   date(value?: string | null, zone?: string | null) {
     const r = referenceResolve(value, zone);
-    return r ? new Intl.DateTimeFormat('id-ID', { timeZone: r.timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(r.date) : null;
+    return r ? new Intl.DateTimeFormat('en-GB', { timeZone: r.timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(r.date) : null;
   },
   time(value?: string | null, zone?: string | null) {
     const r = referenceResolve(value, zone);
     if (!r) return null;
-    return `${new Intl.DateTimeFormat('id-ID', { timeZone: r.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(r.date)} ${r.label}`;
+    return `${new Intl.DateTimeFormat('en-GB', { timeZone: r.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(r.date)} ${r.label}`;
   },
   parts(value?: string | null, zone?: string | null) {
     const r = referenceResolve(value, zone);
     if (!r) return null;
     const parts = (options: Intl.DateTimeFormatOptions) =>
-      Object.fromEntries(new Intl.DateTimeFormat('id-ID', { timeZone: r.timeZone, ...options }).formatToParts(r.date).map((p) => [p.type, p.value]));
+      Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: r.timeZone, ...options }).formatToParts(r.date).map((p) => [p.type, p.value]));
     const long = parts({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     return { weekday: long.weekday, day: long.day, month: long.month, monthShort: parts({ month: 'short' }).month.replace('.', ''), year: long.year };
   },
@@ -72,7 +72,7 @@ test('s21: plain calendar dates keep the pre-s21 output', () => {
       const [y, m, d] = match.slice(1).map(Number);
       const at = new Date(Date.UTC(y, m - 1, d));
       if (at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d) {
-        expected = new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at);
+        expected = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at);
       }
     }
     assert.equal(formatPlainDate(value), expected, String(value));

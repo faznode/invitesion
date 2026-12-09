@@ -36,17 +36,17 @@ export function publishBlockers(eventType: string, rawConfig: unknown): string[]
   // no longer rewrites, so it must not hold publishing hostage.
   const { config, dropped } = normalizeStoredConfig(rawConfig ?? {});
   if (dropped.length || (rawConfig && (typeof rawConfig !== 'object' || Array.isArray(rawConfig)))) {
-    return ['Konfigurasi undangan tidak valid. Simpan ulang dari editor sebelum menerbitkan.'];
+    return ['The configuration of the invitation is not valid. Save it again from the editor before publishing.'];
   }
   const reasons: string[] = [];
 
-  if (!hasHonouree(eventType, config)) reasons.push('Nama pada undangan belum diisi.');
+  if (!hasHonouree(eventType, config)) reasons.push('The names on the invitation are not filled in yet.');
 
   const events = config.events ?? [];
   if (events.length === 0) {
-    reasons.push('Belum ada jadwal acara.');
+    reasons.push('There is no event schedule yet.');
   } else if (!events.some((event) => Boolean(event.startAt))) {
-    reasons.push('Belum ada acara yang punya waktu mulai.');
+    reasons.push('No event has a start time yet.');
   }
 
   return reasons;

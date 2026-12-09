@@ -7,7 +7,7 @@ import { BUNDLED_FONT_TEXT } from './preview-image';
  * G-055 (I-30): printable cards and an e-card whose QR code opens the live invitation. Two kinds, one rule:
  * - the e-card (`/i/<slug>/card.png`): public, drawn from the link preview's model (B-010) and nothing else, its code
  *   opens the general invitation link; anyone may receive it, so it never carries a guest;
- * - a guest's card (owner only, `/dashboard/invitations/<id>/cards/<guest>`): the same card with "Kepada Yth." and the
+ * - a guest's card (owner only, `/dashboard/invitations/<id>/cards/<guest>`): the same card with the addressee line and the
  *   guest's name, its code opens that guest's personal link, so only the owner may make it (`manage`).
  * A card exists only while the code reaches an authorized live link: a published invitation whose host opted in
  * (`settings.cardExport = true`). A draft's link answers 404 and an expired one is read-only, so neither gets a card.

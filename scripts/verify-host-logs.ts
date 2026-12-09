@@ -13,7 +13,7 @@
  *  1b. I-04 (D-059): a gift's family side on a wedding: recorded, an identical resend replayed and a changed side under
  *     the same key refused, any other value refused, a side refused on a birthday when recording and correcting, a later
  *     attribution, a correction without the field keeping it and an empty choice clearing it, the rendered totals per
- *     family in the couple's order, groom-first with fallback labels, and the export's `Pihak` column with no phone;
+ *     family in the couple's order, groom-first with fallback labels, and the export's `Side` column with no phone;
  *  2. the boundary at every entry (the page, each action, the export) for a signed-out visitor, an administrator holding
  *     a grant, an outsider, a co-host and an usher with live grants, and forged table, guest and gift ids from another
  *     invitation: refused under the established convention, nothing changed;
@@ -310,11 +310,11 @@ async function main() {
     const seatingLines = body.split('\n');
     check('the seating export downloads as private CSV', response.status === 200 && response.headers.get('content-type') === 'text/csv; charset=utf-8' && response.headers.get('cache-control') === 'private, no-store' &&
       response.headers.get('content-disposition') === `attachment; filename="${mine.slug}-tables-souvenirs.csv"`, `${response.status} ${response.headers.get('content-disposition')}`);
-    check('it lists every guest of this invitation once, with table, seat and souvenir', seatingLines.length === 4 && body.includes('"Budi Hartono","","Mawar Rahasia","Kursi-77Q","Belum"') && body.includes('"Sari Wulandari","","Mawar Rahasia","A2","Ya"'), body);
+    check('it lists every guest of this invitation once, with table, seat and souvenir', seatingLines.length === 4 && body.includes('"Budi Hartono","","Mawar Rahasia","Kursi-77Q","Not yet"') && body.includes('"Sari Wulandari","","Mawar Rahasia","A2","Yes"'), body);
     check('the seating export neutralises a formula name and carries no phone or other invitation', body.includes(`"'=HYPERLINK(""https://evil.example"",""klik"")"`) && !body.includes('0812') && !body.includes('Rahasia Tamu Lain'));
     response = (await exportOf(mine.id, 'gifts')) as Response;
     body = await response.text();
-    check('the gift export lists the three entries, neutralised, none attributed yet', response.status === 200 && body.split('\n').length === 4 && body.includes(`"'+Pemberi Rahasia","","Tidak","Kado","250000","'@Catatan-Rahasia-Kado"`) && body.includes('"Budi Hartono","","Ya","Amplop","500000"'),
+    check('the gift export lists the three entries, neutralised, none attributed yet', response.status === 200 && body.split('\n').length === 4 && body.includes(`"'+Pemberi Rahasia","","No","Present","250000","'@Catatan-Rahasia-Kado"`) && body.includes('"Budi Hartono","","Yes","Envelope","500000"'),
       body);
     response = (await exportOf(mine.id, 'everything')) as Response;
     check('an unknown export kind is refused', response.status === 400);
@@ -357,20 +357,20 @@ async function main() {
     const partyPage = await outcome(() => page(party.id));
     const partySides = propsOf(partyPage.kind === 'returned' ? partyPage.value : null, 'GiftsSection')?.sides as { applies: boolean } | undefined;
     check('I-04: the wedding\u2019s page offers both families by the couple\u2019s names; the birthday\u2019s offers none',
-      weddingSides?.applies === true && weddingSides.labels.bride === 'Keluarga Sari (mempelai wanita)' && weddingSides.labels.groom === 'Keluarga Budi (mempelai pria)' && partySides?.applies === false,
+      weddingSides?.applies === true && weddingSides.labels.bride === 'Family of Sari (bride)' && weddingSides.labels.groom === 'Family of Budi (groom)' && partySides?.applies === false,
       JSON.stringify({ weddingSides, partySides }));
     const weddingGifts = propsOf(weddingPage.kind === 'returned' ? weddingPage.value : null, 'GiftsSection');
     const totalsText = weddingGifts ? textOf(GiftsSection(weddingGifts as Parameters<typeof GiftsSection>[0])) : '';
     check('I-04: the rendered totals: each family in the couple\u2019s order, then the unattributed entries with their noted sum',
-      totalsText.includes('Keluarga Sari (mempelai wanita)0 recordsKeluarga Budi (mempelai pria)1 record · Rp 300.000Not set3 records · Rp 1.750.000'), totalsText.slice(0, 400));
+      totalsText.includes('Family of Sari (bride)0 recordsFamily of Budi (groom)1 record · Rp 300.000Not set3 records · Rp 1.750.000'), totalsText.slice(0, 400));
     const ordered = await invitation(owner, 'order', { settings: { title: 'Tanpa nama' }, couple: { displayOrder: 'groom-first' } });
     const orderedPage = await outcome(() => page(ordered.id));
     const orderedSides = propsOf(orderedPage.kind === 'returned' ? orderedPage.value : null, 'GiftsSection')?.sides as { order: string[]; labels: Record<string, string> } | undefined;
     check('I-04: groom-first puts the groom\u2019s family first; without names the labels fall back to the roles',
-      orderedSides?.order.join(',') === 'groom,bride' && orderedSides.labels.groom === 'Keluarga mempelai pria' && orderedSides.labels.bride === 'Keluarga mempelai wanita', JSON.stringify(orderedSides));
+      orderedSides?.order.join(',') === 'groom,bride' && orderedSides.labels.groom === 'Family of the groom' && orderedSides.labels.bride === 'Family of the bride', JSON.stringify(orderedSides));
     body = await ((await exportOf(mine.id, 'gifts')) as Response).text();
     check('I-04: the gift export names the family; entries recorded before stay unattributed',
-      body.includes('"Keluarga Pak RT","Keluarga Budi (mempelai pria)","Tidak","Amplop","300000"') && body.includes(`"'+Pemberi Rahasia","","Tidak","Kado"`) && body.includes('"Budi Hartono","","Ya","Amplop","500000"'), body);
+      body.includes('"Keluarga Pak RT","Family of Budi (groom)","No","Envelope","300000"') && body.includes(`"'+Pemberi Rahasia","","No","Present"`) && body.includes('"Budi Hartono","","Yes","Envelope","500000"'), body);
     check('I-04: the gift export carries no phone and no other invitation\u2019s entry', !body.includes('0812') && !body.includes('Om Hadi'), body);
     check('I-04: the side never reaches the guest page\u2019s payload', !JSON.stringify((await loadPublicInvitation(mine.slug))?.config ?? {}).includes('Pak RT'));
 

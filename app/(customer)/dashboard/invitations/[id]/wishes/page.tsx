@@ -157,7 +157,7 @@ export default async function WishesPage({
                         {wish.name}
                       </h2>
                       <time dateTime={wish.createdAt.toISOString()} className="text-xs text-slate-500">
-                        {wish.createdAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })} WIB
+                        {wish.createdAt.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })} WIB
                       </time>
                       <span className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ${STATE_STYLE[state]}`}>{STATE_LABEL[state]}</span>
                     </div>

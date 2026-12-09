@@ -1,7 +1,7 @@
-// G-018 (I-31): the guest page speaks its invitation's language. One dictionary with the same keys in Indonesian and
-// English; the design families follow `settings.language`, the classic layout stays Indonesian (D-041), unset and
-// `FLAG_GUEST_LANGUAGE=off` read as Indonesian and render byte-identically to before. Host words are never translated.
-// Fictional data only.
+// G-018 (I-31): the guest page speaks one language per invitation. English is the one set of words written in the
+// repository (ADR-O25; the owner's word of 2026-12-09); a translation the owner's system produces is registered in
+// `GUEST_COPY`, and only then do the invitations that chose it speak it, on every layout. Until then, and with
+// `FLAG_GUEST_LANGUAGE=off`, every page speaks English. Host words are never translated. Fictional data only.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -68,34 +68,36 @@ function leaves(copy: unknown, path = ''): [string, string][] {
   return [];
 }
 
-/** Words that are the same in both languages: names of things, not translations left out. */
-const SAME_IN_BOTH = new Set(['RSVP', 'Video', 'Seminar', 'Webinar', 'Gathering', 'Gala / Award', 'Dress code']);
 const INDONESIAN_WORDS = /\b(dan|yang|untuk|dari|dengan|tidak|sudah|belum|kamu|anda|undangan|acara|tamu|silakan|mohon|hadir|kirim|lihat|simpan|unduh|tutup|buka|ucapan|kado|hadiah|galeri|foto|pukul|tahun|anak|lahir|putra|putri|ke-)\b/i;
 
-test('G-018: the dictionary has the same keys, shapes and function arities in both languages', () => {
-  const walk = (id: unknown, en: unknown, path: string): string[] => {
-    if (typeof id !== typeof en) return [`${path}: ${typeof id} vs ${typeof en}`];
-    if (typeof id === 'function') return (id as () => unknown).length === (en as () => unknown).length ? [] : [`${path}: arity`];
-    if (Array.isArray(id) || Array.isArray(en)) return Array.isArray(id) && Array.isArray(en) && id.length === en.length ? [] : [`${path}: tuple length`];
-    if (id && typeof id === 'object') {
-      const keys = new Set([...Object.keys(id), ...Object.keys(en as object)]);
+test('G-018: English is the one set written here, and a registered language must have its keys, shapes and arities', () => {
+  const walk = (source: unknown, other: unknown, path: string): string[] => {
+    if (typeof source !== typeof other) return [`${path}: ${typeof source} vs ${typeof other}`];
+    if (typeof source === 'function') return (source as () => unknown).length === (other as () => unknown).length ? [] : [`${path}: arity`];
+    if (Array.isArray(source) || Array.isArray(other)) return Array.isArray(source) && Array.isArray(other) && source.length === other.length ? [] : [`${path}: tuple length`];
+    if (source && typeof source === 'object') {
+      const keys = new Set([...Object.keys(source), ...Object.keys(other as object)]);
       return [...keys].flatMap((key) =>
-        key in (id as object) && key in (en as object)
-          ? walk((id as Record<string, unknown>)[key], (en as Record<string, unknown>)[key], path ? `${path}.${key}` : key)
-          : [`${path ? `${path}.` : ''}${key}: missing in ${key in (id as object) ? 'en' : 'id'}`],
+        key in (source as object) && key in (other as object)
+          ? walk((source as Record<string, unknown>)[key], (other as Record<string, unknown>)[key], path ? `${path}.${key}` : key)
+          : [`${path ? `${path}.` : ''}${key}: missing in ${key in (source as object) ? 'the translation' : 'the source'}`],
       );
     }
     return [];
   };
-  assert.deepEqual(walk(GUEST_COPY.id, GUEST_COPY.en, ''), []);
-  assert.equal(leaves(GUEST_COPY.id).length, leaves(GUEST_COPY.en).length);
+  // ADR-O25: the repository carries the English set alone; the owner's translation system registers every other one.
+  assert.deepEqual(Object.keys(GUEST_COPY), ['en']);
+  for (const [language, copy] of Object.entries(GUEST_COPY)) assert.deepEqual(walk(GUEST_COPY.en, copy, ''), [], language);
+  // The comparison reports what a translation leaves out or reshapes, so a registered set cannot drift unseen.
+  const withoutOne: Record<string, unknown> = { ...GUEST_COPY.en };
+  delete withoutOne.invitation;
+  assert.deepEqual(walk(GUEST_COPY.en, withoutOne, ''), ['invitation: missing in the translation']);
+  assert.deepEqual(walk(GUEST_COPY.en, { ...GUEST_COPY.en, retryIn: 'text' }, ''), ['retryIn: function vs string']);
+  assert.deepEqual(walk(GUEST_COPY.en, { ...GUEST_COPY.en, retryIn: () => 'text' }, ''), ['retryIn: arity']);
   assert.ok(leaves(GUEST_COPY.en).length > 200, 'the dictionary covers the guest page, not a sample of it');
 });
 
 test('G-018: no Indonesian is left in the English set', () => {
-  const id = new Map(leaves(GUEST_COPY.id));
-  const untranslated = leaves(GUEST_COPY.en).filter(([path, text]) => text === id.get(path) && !SAME_IN_BOTH.has(text) && /\p{L}{2,}/u.test(text));
-  assert.deepEqual(untranslated, []);
   const indonesian = leaves(GUEST_COPY.en).filter(([path, text]) => INDONESIAN_WORDS.test(text) && !(path === 'people.parentsLine' || path.startsWith('rsvp.condition') || path === 'rsvp.deadlinePassed' || path === 'provenance'));
   assert.deepEqual(indonesian, []);
   // Functions that wrap host words keep them verbatim and translate only their own frame.
@@ -106,23 +108,36 @@ test('G-018: no Indonesian is left in the English set', () => {
   assert.equal(GUEST_COPY.en.retryIn(1), 'Please try again in 1 minute.');
 });
 
-test('G-018: one resolver decides every guest surface; the classic layout, unset, unknown and flag off read Indonesian', () => {
+test('G-018: one resolver decides every guest surface; a page speaks English until its language is registered', () => {
   const on = {};
   const off = { FLAG_GUEST_LANGUAGE: 'off' };
-  for (const familyId of FAMILY_IDS) {
-    assert.equal(guestPageLanguage({ theme: { familyId }, settings: { language: 'en' } }, on), 'en', familyId);
-    assert.equal(guestPageLanguage({ theme: { familyId }, settings: { language: 'id' } }, on), 'id', familyId);
-    assert.equal(guestPageLanguage({ theme: { familyId }, settings: {} }, on), 'id', `${familyId}: unset`);
-    assert.equal(guestPageLanguage({ theme: { familyId }, settings: { language: 'fr' } }, on), 'id', `${familyId}: unknown`);
-    assert.equal(guestPageLanguage({ theme: { familyId }, settings: { language: 'en' } }, off), 'id', `${familyId}: flag off`);
+  // No translation is registered (ADR-O25), so every stored choice resolves to the source language, on every layout:
+  // the design families, the classic layout (no family) and a retired family id alike.
+  for (const familyId of [...FAMILY_IDS, undefined, 'retired-family']) {
+    for (const language of ['en', 'id', 'fr', undefined]) {
+      const config = { ...(familyId ? { theme: { familyId } } : {}), settings: language ? { language } : {} };
+      for (const env of [on, off]) assert.equal(guestPageLanguage(config, env), 'en', `${familyId ?? 'classic'}: ${language ?? 'unset'}`);
+    }
   }
-  // D-041: the classic layout (no family, or a retired family id) stays Indonesian whatever is stored.
-  assert.equal(guestPageLanguage({ settings: { language: 'en' } }, on), 'id');
-  assert.equal(guestPageLanguage({ theme: { familyId: 'retired-family' }, settings: { language: 'en' } }, on), 'id');
-  assert.equal(guestPageLanguage(null, on), 'id');
-  assert.equal(guestLanguageOf('en', on), 'en');
-  assert.equal(guestLanguageOf('en', off), 'id');
-  assert.equal(guestLanguageOf(undefined, on), 'id');
+  assert.equal(guestPageLanguage(null, on), 'en');
+  for (const language of ['en', 'id', 'fr', undefined, null]) assert.equal(guestLanguageOf(language, on), 'en', String(language));
+  // The day a translation is registered, the invitations that chose it speak it and the others keep English; unknown
+  // and unset stay English, and the flag's rollback returns every page to the source language.
+  const registry: Partial<Record<'id' | 'en', GuestCopy>> = GUEST_COPY;
+  registry.id = GUEST_COPY.en;
+  try {
+    assert.equal(guestLanguageOf('id', on), 'id');
+    assert.equal(guestLanguageOf('en', on), 'en');
+    assert.equal(guestLanguageOf('fr', on), 'en');
+    assert.equal(guestLanguageOf(undefined, on), 'en');
+    assert.equal(guestLanguageOf('id', off), 'en');
+    assert.equal(guestPageLanguage({ settings: { language: 'id' } }, on), 'id', 'the classic layout follows the same rule');
+    assert.equal(guestPageLanguage({ theme: { familyId: FAMILY_IDS[0] }, settings: { language: 'id' } }, on), 'id');
+    assert.equal(guestPageLanguage({ theme: { familyId: FAMILY_IDS[0] }, settings: { language: 'id' } }, off), 'en');
+  } finally {
+    delete registry.id;
+  }
+  assert.deepEqual(Object.keys(GUEST_COPY), ['en']);
   // Every guest surface asks the same resolver.
   for (const file of [
     'components/invitation/public-renderer.tsx',
@@ -157,16 +172,7 @@ function memorialConfig(): DetailConfig {
   };
 }
 
-/** Visible text and accessible labels, the words a guest reads or hears; element ids and class names are not copy. */
-function guestWords(html: string): string[] {
-  const body = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
-  const unescape = (value: string) => value.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const labels = [...body.matchAll(/\b(?:aria-label|alt|title|placeholder|aria-roledescription)="([^"]*)"/g)].map((match) => unescape(match[1]));
-  const text = body.replace(/<[^>]+>/g, '\n').split('\n').map((value) => unescape(value).trim()).filter(Boolean);
-  return [...labels, ...text];
-}
-
-test('G-018: unset, Indonesian and flag off render byte-identically; the classic layout ignores English (D-041)', (t) => {
+test('G-018: until a translation is registered, every stored language and the rollback render one page, in English, on every layout', (t) => {
   // One clock for every render: the countdown prints the seconds left, which would differ between two renders otherwise.
   t.mock.method(Date, 'now', () => Date.parse('2026-11-11T06:00:00Z'));
   const configs: [string, string, DetailConfig][] = [
@@ -181,11 +187,13 @@ test('G-018: unset, Indonesian and flag off render byte-identically; the classic
       const page = (language?: string, flag?: string) =>
         withFlag(flag, () => renderGuestPage({ config: withLanguage(withFamily(stored, familyId), language), invitation, guest: fixtureGuest() }));
       const unset = page(undefined);
-      assert.equal(page('id'), unset, `${label}/${content}: explicit Indonesian`);
+      assert.equal(page('en'), unset, `${label}/${content}: explicit English`);
+      assert.equal(page('id'), unset, `${label}/${content}: Indonesian is stored but not registered, so the page speaks the source language`);
       assert.equal(page('en', 'off'), unset, `${label}/${content}: flag off`);
-      if (!familyId) assert.equal(page('en'), unset, `${label}/${content}: classic stays Indonesian`);
-      else assert.notEqual(page('en'), unset, `${label}/${content}: a family follows English`);
-      assert.doesNotMatch(unset, / lang="/, `${label}/${content}: an Indonesian page adds no lang attribute`);
+      assert.equal(page('id', 'off'), unset, `${label}/${content}: flag off, Indonesian stored`);
+      // A family names its language on the page; the classic layout's markup is frozen (D-041) and relies on the document's.
+      if (familyId) assert.match(unset, /<main lang="en"/, `${label}/${content}: the page names its language`);
+      else assert.doesNotMatch(unset, / lang="/, `${label}/${content}: the classic layout adds no lang attribute`);
     }
   }
 });
@@ -201,23 +209,14 @@ test('G-018: every family renders its own words, dates and labels in English, we
     ['questions', 'wedding', row('review-gapura-questions').config],
     ['music', 'wedding', row('review-gapura-music').config],
   ];
-  const idOnly = leaves(GUEST_COPY.id)
-    .filter(([path, text]) => text !== new Map(leaves(GUEST_COPY.en)).get(path) && text.length >= 4 && !SAME_IN_BOTH.has(text))
-    .map(([, text]) => text);
   for (const familyId of FAMILY_IDS) {
     for (const [content, eventType, stored] of cases) {
       const config = withLanguage(withFamily(stored, familyId), 'en');
       const html = renderGuestPage({ config, invitation: fixtureInvitation({ eventType }), guest: fixtureGuest(), guestPassHref: '/i/budi-sari/budi-hartono/pass' });
       const key = `${familyId}/${content}`;
       assert.match(html, /<main lang="en"/, `${key}: the layout marks its English root`);
-      const hostText = strings(stored).join('\n');
-      const words = guestWords(html);
-      // Whole words only: "Profil" is Indonesian, "Profile" is not.
-      const leaked = idOnly.filter((text) => {
-        const pattern = new RegExp(`(?:^|[^\\p{L}])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^\\p{L}])`, 'u');
-        return words.some((word) => pattern.test(word)) && !hostText.includes(text);
-      });
-      assert.deepEqual(leaked, [], `${key}: no Indonesian product words`);
+      // The case above holds that the product's own words carry no Indonesian. The comparison of the rendered page against
+      // a second set of words went with that set (the owner's word of 2026-12-09).
     }
     const wedding = renderGuestPage({ config: withLanguage(withFamily(row('review-gapura-full').config, familyId), 'en'), invitation: fixtureInvitation(), guest: fixtureGuest() });
     // Each family greets the guest in its own voice: Riang says "For", the others "Dear".
@@ -270,28 +269,29 @@ test('G-018: long names and host words are printed as written in English', () =>
   }
 });
 
-test('G-018: the gift card names the account holder in the page language; Indonesian keeps its exact text nodes', () => {
+test('G-018: the gift card names the account holder in the page’s words, whatever language is stored', () => {
   const config: DetailConfig = { gift: { enabled: true, accounts: [{ label: 'Bank Contoh', kind: 'bank', number: '1234567890', holder: 'Laras Ayuningtyas' }] } };
   for (const familyId of FAMILY_IDS) {
-    const id = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest() });
-    const en = renderGuestPage({ config: withLanguage(withFamily(config, familyId), 'en'), guest: fixtureGuest() });
-    assert.ok(id.includes('a.n. Laras Ayuningtyas'), familyId);
-    assert.ok(en.includes('Account name: Laras Ayuningtyas') && !en.includes('a.n. '), familyId);
+    for (const language of [undefined, 'id', 'en']) {
+      const page = renderGuestPage({ config: withLanguage(withFamily(config, familyId), language), guest: fixtureGuest() });
+      assert.ok(page.includes('Account name: Laras Ayuningtyas') && !page.includes('a.n. '), `${familyId}: ${language ?? 'unset'}`);
+    }
   }
 });
 
-test('G-018: the link preview speaks the page language; an Indonesian card keeps its pre-G-018 version', () => {
+test('G-018: the link preview speaks the page language: one card for every stored language until a translation is registered', () => {
   const base = { couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } }, events: [{ id: 'ev-a1', title: 'Akad', startAt: '2026-12-28T00:30:00+08:00' }], theme: { paletteId: 'sage' } } as DetailConfig;
   const gapura = withFamily(base, 'gapura');
-  // `5k07ql` is this card's version on the tree before G-018 (s49, rendered there); unchanged, so no cached card goes stale.
-  for (const config of [base, withLanguage(base, 'en'), gapura, withLanguage(gapura, 'id')]) assert.equal(previewImageVersion(previewImageModel('wedding', config, true)), '5k07ql');
-  const english = previewImageModel('wedding', withLanguage(gapura, 'en'), true);
-  assert.equal(english.label, 'Wedding Invitation');
-  assert.equal(english.date, 'Monday, 28 December 2026');
-  assert.equal(invitationShareMetadata({ slug: 'budi-sari', eventType: 'wedding' }, withLanguage(gapura, 'en')).openGraph.locale, 'en_GB');
-  assert.equal(invitationShareMetadata({ slug: 'budi-sari', eventType: 'wedding' }, withLanguage(base, 'en')).openGraph.locale, 'id_ID');
-  assert.equal(invitationDisplayName('birthday', {}, guestCopy('en').invitation), 'Invitation');
-  assert.equal(invitationDisplayName('birthday', {}, guestCopy('id').invitation), 'Undangan');
+  // The card's words became English with the page (the owner's word of 2026-12-09), so its version moved once, from
+  // `5k07ql` to `97n0e0`, and a cached card is drawn again. From here it is one card for every stored language and layout.
+  for (const config of [base, withLanguage(base, 'en'), withLanguage(base, 'id'), gapura, withLanguage(gapura, 'en'), withLanguage(gapura, 'id')]) {
+    assert.equal(previewImageVersion(previewImageModel('wedding', config, true)), '97n0e0');
+    assert.equal(invitationShareMetadata({ slug: 'budi-sari', eventType: 'wedding' }, config).openGraph.locale, 'en_GB');
+  }
+  const card = previewImageModel('wedding', withLanguage(gapura, 'id'), true);
+  assert.equal(card.label, 'Wedding Invitation');
+  assert.equal(card.date, 'Monday, 28 December 2026');
+  for (const language of ['en', 'id'] as const) assert.equal(invitationDisplayName('birthday', {}, guestCopy(language).invitation), 'Invitation');
 });
 
 test('G-018: the document language comes from the guest route the proxy names, never from the client', () => {
@@ -319,7 +319,7 @@ test('G-018: the document language comes from the guest route the proxy names, n
 
 test('G-018: the guest pass speaks the page language and keeps no Indonesian of its own', () => {
   const page = source('app/i/[slug]/[guestSlug]/pass/page.tsx');
-  for (const text of ['Tunjukkan QR', 'Kembali ke undangan', 'QR pass untuk', 'sudah tidak berlaku', 'lang="id"', "'QR pass tamu'"]) assert.ok(!page.includes(text), text);
+  for (const text of ['Tunjukkan QR', 'Back to the invitation', 'QR pass untuk', 'sudah tidak berlaku', 'lang="id"', "'Guest QR pass'"]) assert.ok(!page.includes(text), text);
   for (const key of ['pass.title', 'pass.qrAlt(', 'pass.expired', 'pass.instructions', 'pass.back', 'lang={language}', ', language);']) assert.ok(page.includes(key), key);
   // The pass's own guards are unchanged (personal link, flag, opt-in and secret, now one rule), then a signed, expiring token.
   assert.match(page, /if \(!guestPassAvailable\(data\) \|\| !secret\) notFound\(\);/);
@@ -328,7 +328,7 @@ test('G-018: the guest pass speaks the page language and keeps no Indonesian of 
 });
 
 test('G-018: every guest 404 reads in the visitor locale (title, body and document) and says nothing about the invitation', () => {
-  assert.equal(GUEST_COPY.id.notFoundTitle, 'Undangan tidak ditemukan', 'the Indonesian 404 title the pages always had');
+  assert.equal(GUEST_COPY.en.notFoundTitle, 'Invitation not found', 'the Indonesian 404 title the pages always had');
   assert.equal(GUEST_COPY.en.notFoundTitle, 'Invitation not found');
   for (const page of ['app/i/[slug]/page.tsx', 'app/i/[slug]/[guestSlug]/page.tsx']) {
     assert.match(source(page), /if \(!data\) return \{ title: guestCopy\(await getLocale\(\)\)\.notFoundTitle \};/, page);

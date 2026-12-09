@@ -78,7 +78,7 @@ function formatter(timeZone: string, format: keyof typeof FORMATS, locale: strin
  * "Sabtu, 21 November 2026" (or "Saturday 21 November 2026" with `en-GB`, G-018) in the event's zone, or null for a
  * missing / invalid value.
  */
-export function formatEventDate(value?: string | null, fallbackZone?: string | null, locale = 'id-ID'): string | null {
+export function formatEventDate(value?: string | null, fallbackZone?: string | null, locale = 'en-GB'): string | null {
   const resolved = resolve(value, fallbackZone);
   if (!resolved) return null;
   return formatter(resolved.timeZone, 'dateLong', locale).format(resolved.date);
@@ -87,7 +87,7 @@ export function formatEventDate(value?: string | null, fallbackZone?: string | n
 export type EventDateParts = { weekday: string; day: string; month: string; monthShort: string; year: string };
 
 /** Weekday, day, month and year in the event's zone, for date tiles; null for a missing / invalid value. */
-export function eventDateParts(value?: string | null, fallbackZone?: string | null, locale = 'id-ID'): EventDateParts | null {
+export function eventDateParts(value?: string | null, fallbackZone?: string | null, locale = 'en-GB'): EventDateParts | null {
   const resolved = resolve(value, fallbackZone);
   if (!resolved) return null;
   const parts = (format: keyof typeof FORMATS) =>
@@ -97,7 +97,7 @@ export function eventDateParts(value?: string | null, fallbackZone?: string | nu
 }
 
 /** "08.00 WIB" ("08:00 WIB" with `en-GB`) in the event's zone, or null for a missing / invalid value. */
-export function formatEventTime(value?: string | null, fallbackZone?: string | null, locale = 'id-ID'): string | null {
+export function formatEventTime(value?: string | null, fallbackZone?: string | null, locale = 'en-GB'): string | null {
   const resolved = resolve(value, fallbackZone);
   if (!resolved) return null;
   return `${formatter(resolved.timeZone, 'time24', locale).format(resolved.date)} ${resolved.label}`;

@@ -261,11 +261,11 @@ test('B-011: every layout posts the link identity from both forms (the token, or
 
     const expired = renderGuestPage({ config: withFamily(config, familyId), guest: tokenized, readOnly: true });
     assert.equal(formCount(expired), 0, `${label}: an expired invitation takes no responses`);
-    assert.ok(expired.includes('RSVP untuk undangan ini sudah ditutup.') && expired.includes('sudah melewati masa aktif'), `${label}: read-only notices`);
+    assert.ok(expired.includes('RSVP for this invitation is closed.') && expired.includes('has passed its active period'), `${label}: read-only notices`);
 
     const anonymous = renderGuestPage({ config: withFamily(config, familyId), guest: null });
     assert.equal(formCount(anonymous), 0, `${label}: no personal link, no form`);
-    assert.ok(anonymous.includes('tautan undangan personal'), `${label}: explains where to respond`);
+    assert.ok(anonymous.includes('personal invitation link'), `${label}: explains where to respond`);
   }
 });
 
@@ -286,9 +286,9 @@ test('B-010: the preview image uses the page palette, names and the event-zone d
   }
   assert.deepEqual(paletteHex('unknown'), paletteHex('ivory'));
   const model = previewImageModel('wedding', weddingConfig);
-  assert.equal(model.label, 'Undangan Pernikahan');
+  assert.equal(model.label, 'Wedding Invitation');
   assert.equal(model.name, 'Sari & Budi');
-  assert.equal(model.date, 'Minggu, 27 Desember 2026');
+  assert.equal(model.date, 'Sunday, 27 December 2026');
   assert.equal(model.colors.bg, '#f5f8f4');
 });
 
@@ -314,7 +314,7 @@ test('B-010: share metadata points at the 1200×630 image and the opening copy, 
   assert.equal(image.width, 1200);
   assert.equal(image.height, 630);
   assert.equal(meta.openGraph.description, 'Kami mengundang Anda.');
-  assert.equal(meta.openGraph.locale, 'id_ID');
+  assert.equal(meta.openGraph.locale, 'en_GB');
   assert.equal(meta.twitter.card, 'summary_large_image');
   // G-047 (D-069): a passcode-protected invitation's preview is its cover for everyone (`coverOnly`), still per invitation.
   for (const page of ['app/i/[slug]/page.tsx', 'app/i/[slug]/[guestSlug]/page.tsx']) {

@@ -33,7 +33,7 @@ export const RENDER_CAPABILITIES = {
   // G-035 (I-16): `guestShare: false` hides the design families' share actions and Story image (`invite-share.ts`).
   // G-055 (I-30): `cardExport` is the host's opt-in to export printable cards; the guest page never reads it.
   settings: { rendered: ['title', 'openingCopy', 'occasion', 'countdown', 'language', 'guestShare'], storedOnly: ['fontFamily'], hostOnly: ['linkSlug', 'cardExport'] },
-  // s20 (D-038, `lib/invitation/portraits.ts`): a couple's photos open a "Mempelai" section with each name and parents line.
+  // s20 (D-038, `lib/invitation/portraits.ts`): a couple's photos open a couple section with each name and parents line.
   // B-023 (D-049): on the design families the full names, parents lines and child order render without a photo too
   // (`coupleProfiles`); the legacy layout shows them with a photo only (D-041).
   couple: {
@@ -69,7 +69,7 @@ export const RENDER_CAPABILITIES = {
   theme: { rendered: ['paletteId', 'familyId', 'sectionOrder', 'fontPairing', 'cover.imageUrl', 'cover.headline'], storedOnly: [], hostOnly: ['templateId'] },
   // D-037: `inviteOnly` decides who sees an event (`lib/invitation/event-eligibility.ts`) and is never shown itself, like `id`.
   events: { rendered: ['title', 'startAt', 'endAt', 'venueName', 'address', 'mapUrl', 'note'], storedOnly: [], hostOnly: ['id', 'inviteOnly'] },
-  // B-009 (D-045): a playable http(s) source plays from the "Buka Undangan" cover (`autoplay` unset or on) or from the
+  // B-009 (D-045): a playable http(s) source plays from the open button of the cover (`autoplay` unset or on) or from the
   // music control (`autoplay` off); the title names the control for screen readers.
   music: { rendered: ['enabled', 'assetUrl', 'title', 'autoplay'], storedOnly: [] },
   greetings: { rendered: ['enabled', 'prayer'], storedOnly: [] },

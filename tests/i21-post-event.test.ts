@@ -11,7 +11,7 @@ import { detailConfigSchema } from '../lib/invitation/detail-config';
 import { RENDER_CAPABILITIES } from '../lib/invitation/content-contract';
 import { serveGuestPhoto, type GuestPhotoDeps } from '../lib/invitation/guest-photo-delivery';
 import { receiveGuestPhoto, UPLOAD_FRAMING_BYTES, type GuestPhotoUploadDeps } from '../lib/invitation/guest-photo-upload';
-import { GUEST_COPY } from '../lib/invitation/guest-copy';
+import { GUEST_COPY, guestCopy } from '../lib/invitation/guest-copy';
 import {
   EVENT_END_GRACE_MS,
   GUEST_PHOTO_EXT,
@@ -55,12 +55,12 @@ const config = (postEvent: object | undefined, extra: object = {}) =>
     postEvent,
     ...extra,
   }) as never;
-const OPEN = config({ enabled: true, message: 'Terima kasih sudah hadir (fiktif)', photos: true });
+const OPEN = config({ enabled: true, message: 'Thank you sudah hadir (fiktif)', photos: true });
 const after = Date.parse(RESEPSI_END) + 1;
 const published = { status: 'PUBLISHED', expiresAt: null };
 
 test('I-21: the section is schema-checked, classified as rendered, and absent means off', () => {
-  assert.ok(detailConfigSchema.safeParse({ postEvent: { enabled: true, message: 'Terima kasih', photos: true } }).success);
+  assert.ok(detailConfigSchema.safeParse({ postEvent: { enabled: true, message: 'Thank you', photos: true } }).success);
   assert.ok(!detailConfigSchema.safeParse({ postEvent: { enabled: true, message: 'x'.repeat(1001) } }).success, 'the message is capped at 1000');
   assert.ok(!detailConfigSchema.safeParse({ postEvent: { enabled: 'yes' } }).success, 'switches are booleans');
   // R-X7: a default would be applied to a partial save before the merge and switch off what the stored section has on.
@@ -68,7 +68,7 @@ test('I-21: the section is schema-checked, classified as rendered, and absent me
   assert.deepEqual(RENDER_CAPABILITIES.postEvent, { rendered: ['enabled', 'message', 'photos'], storedOnly: [] });
   assert.deepEqual(postEventSettings({}), { enabled: false, message: null, photos: false });
   assert.deepEqual(postEventSettings({ postEvent: { enabled: false, photos: true } as never }), { enabled: false, message: null, photos: false }, 'photos need the memory');
-  assert.deepEqual(postEventSettings({ postEvent: { enabled: true, message: '  Terima kasih  ', photos: true } as never }), { enabled: true, message: 'Terima kasih', photos: true });
+  assert.deepEqual(postEventSettings({ postEvent: { enabled: true, message: '  Thank you  ', photos: true } as never }), { enabled: true, message: 'Thank you', photos: true });
 });
 
 test('I-21: the memory opens after the last event this audience may see (endAt, else start + grace), per audience (D-037)', () => {
@@ -167,7 +167,7 @@ test('I-21: the photo route serves visible photos to the link and a guest their 
 });
 
 const memory = (overrides: Partial<PostEventMemoryView> = {}): PostEventMemoryView => ({
-  message: 'Terima kasih sudah hadir (fiktif)',
+  message: 'Thank you sudah hadir (fiktif)',
   photosOn: true,
   photos: [
     { id: 1, src: '/i/x/budi/kenangan/1', mine: false, review: 'visible' },
@@ -182,7 +182,7 @@ const memory = (overrides: Partial<PostEventMemoryView> = {}): PostEventMemoryVi
 test('I-21: every design family renders the memory in its language; the legacy layout never does', () => {
   for (const { label, familyId } of LAYOUTS) {
     for (const language of ['id', 'en'] as const) {
-      const copy = GUEST_COPY[language].memory;
+      const copy = guestCopy(language).memory;
       const cfg = withFamily({ ...(OPEN as object), settings: { language } } as never, familyId);
       const html = renderGuestPage({ config: cfg, memory: memory() });
       if (!familyId) {
@@ -190,7 +190,7 @@ test('I-21: every design family renders the memory in its language; the legacy l
         continue;
       }
       assert.match(html, /<section id="kenangan" aria-labelledby="kenangan-heading"/, `${label} ${language}`);
-      assert.ok(html.includes('Terima kasih sudah hadir (fiktif)'), `${label}: the host's words`);
+      assert.ok(html.includes('Thank you sudah hadir (fiktif)'), `${label}: the host's words`);
       assert.ok(html.includes(copy.photosHeading) && html.includes(copy.pending) && html.includes(copy.remove), `${label} ${language}: photos, review, removal`);
       assert.ok(html.includes('src="/i/x/budi/kenangan/2"') && html.includes('loading="lazy"'), `${label}: photos through their route, lazily`);
       assert.match(html, /<input[^>]*name="photo"[^>]*>/, `${label}: the upload field`);
@@ -215,11 +215,11 @@ test('I-21: without a memory (before the event, switched off, the link of a clos
   for (const { label, familyId } of LAYOUTS) {
     const cfg = withFamily(OPEN, familyId);
     assert.equal(renderGuestPage({ config: cfg }), renderGuestPage({ config: cfg, memory: null }), label);
-    assert.ok(!renderGuestPage({ config: cfg }).includes('Terima kasih sudah hadir (fiktif)'), `${label}: the message never travels before it opens`);
+    assert.ok(!renderGuestPage({ config: cfg }).includes('Thank you sudah hadir (fiktif)'), `${label}: the message never travels before it opens`);
   }
   const viewOnly = renderGuestPage({ config: withFamily(OPEN, 'kartu'), memory: memory({ upload: null, owner: null, notice: null, photos: [{ id: 1, src: '/i/x/kenangan/1', mine: false, review: 'visible' }] }) });
   assert.doesNotMatch(viewOnly, /name="photo"/, 'the invitation link only views');
-  assert.ok(!viewOnly.includes(GUEST_COPY.id.memory.remove));
+  assert.ok(!viewOnly.includes(GUEST_COPY.en.memory.remove));
 });
 
 test('I-21: one writer for guest photos; the gallery, the editor and the media library never list them; the routes gate first', () => {

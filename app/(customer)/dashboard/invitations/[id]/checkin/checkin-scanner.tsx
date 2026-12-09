@@ -50,7 +50,7 @@ const MANUAL_REFUSALS: Record<Exclude<ManualCheckInResult, { ok: true }>['reason
   unconfirmed: 'The check-in could not be confirmed. Check again before repeating it.',
 };
 
-const clock = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 const timeOf = (iso?: string | null) => (iso ? clock.format(new Date(iso)) : '');
 const isRejection = (outcome: Outcome) => !['checked-in', 'already', 'queued'].includes(outcome);
 

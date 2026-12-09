@@ -5,7 +5,7 @@ import type { CoverLabels, GuestLanguage } from '@/lib/invitation/guest-copy';
 import { InvitationIcon } from './icons';
 
 /**
- * B-009 (D-045): background music and the "Buka Undangan" cover gate, one small client island around the server-rendered
+ * B-009 (D-045): background music and the "Open Invitation" cover gate, one small client island around the server-rendered
  * layout of an invitation with playable music. It renders and runs only there. Next.js lists a route's client chunks
  * statically, so every guest page downloads its chunk (5.6 KB decoded, measured in E-061). A lazy boundary was not used:
  * it could stream the gate after the content it must cover, and a page without JavaScript would never show either.
@@ -13,7 +13,7 @@ import { InvitationIcon } from './icons';
  * - The gate is in the server HTML and works from first paint without JavaScript: both links point at the gate itself
  *   (`#sampul`), so a tap makes it `:target` and the stylesheet hides it (`app/globals.css`).
  * - Once hydrated, the same tap is handled here: the gate leaves and the music starts inside that tap, the only moment a
- *   browser allows sound. "Buka tanpa musik" opens without it. Escape opens without music too.
+ *   browser allows sound. "Open without music" opens without it. Escape opens without music too.
  * - I-15: the gate's exit is the only motion (0.7 s, well inside the 1.5 s limit) and is skipped under reduced motion.
  * - While the gate is shown the page behind it is inert, so focus stays on the gate; afterwards focus moves to the page.
  * - The music control is a toggle (`aria-pressed`) that appears only once it can work, and not at all if the source
@@ -30,11 +30,11 @@ const LEAVE_MS = 700;
 
 /** The gate's own words before G-018, kept as the default so the legacy layout's page stays byte-identical (D-041). */
 const INDONESIAN_LABELS: CoverLabels = {
-  dear: 'Kepada Yth.',
-  open: 'Buka Undangan',
-  withMusic: 'Dengan musik latar.',
-  withoutMusic: 'Buka tanpa musik',
-  music: 'Musik latar',
+  dear: 'Dear',
+  open: 'Open Invitation',
+  withMusic: 'With background music.',
+  withoutMusic: 'Open without music',
+  music: 'Background music',
 };
 
 export function CoverAudio({

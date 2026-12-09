@@ -10,28 +10,28 @@ import { catalogDefaultConfig } from './template-defaults';
 import { getThemeArt } from './theme-art';
 
 /**
- * Jembatan antara katalog kode dan tabel `templates` di database.
+ * The bridge between the catalog in code and the `templates` table in the database.
  *
- * - Katalog (lib/invitation/templates.ts) adalah sumber kebenaran DESAIN:
- *   63 tema lengkap dengan preset DetailConfig, palet, motif, dan tier.
- * - Tabel `templates` adalah sumber kebenaran IDENTITAS: id integer yang
- *   direferensikan `invitations.template_id` dan `orders.template_id`.
+ * - The catalog (lib/invitation/templates.ts) is the source of truth for DESIGN:
+ *   63 themes, each with its DetailConfig preset, palette, motif and tier.
+ * - The `templates` table is the source of truth for IDENTITY: the integer id that
+ *   `invitations.template_id` and `orders.template_id` refer to.
  *
- * Baris dicocokkan berdasarkan NAMA (unik di katalog), sama seperti seed lama,
- * sehingga sync aman diulang dan tidak menggandakan tema. `defaultConfig`
- * diisi preset katalog, jadi `createInvitation` men-seed draf undangan dengan
- * konfigurasi tema yang persis sama dengan preview publik — dan customer
- * tinggal mengubahnya sendiri lewat editor dashboard.
+ * Rows are matched by NAME (unique in the catalog), as the first seed did,
+ * so a sync is safe to repeat and never duplicates a theme. `defaultConfig`
+ * holds the catalog preset, so `createInvitation` seeds a draft invitation with
+ * exactly the configuration the public preview shows, and the customer
+ * changes it from there in the editor of the dashboard.
  *
- * Basis data aset foto (lib/invitation/theme-art.ts) juga ikut disimpan di
- * sini: cover unik tiap tema masuk ke kolom `thumbnail`, dan set lengkapnya
- * (cover + galeri) masuk ke `defaultConfig.art`. FE publik tidak membaca
- * basis data ini secara langsung — ini fondasi internal untuk editor dan
- * untuk men-generate template baru di masa depan.
+ * The photo asset register (lib/invitation/theme-art.ts) is stored here
+ * too: the unique cover of each theme goes into the `thumbnail` column, and the whole set
+ * (cover + gallery) into `defaultConfig.art`. The public frontend does not read
+ * this register directly: it is the internal base for the editor and
+ * for generating new templates later.
  *
- * PENTING: file ini sengaja TIDAK meng-import 'server-only' ataupun
- * lib/invitation/create.ts supaya tetap bisa dijalankan scripts/seed-templates.ts
- * lewat tsx di luar runtime Next.
+ * IMPORTANT: this file deliberately does NOT import 'server-only' or
+ * lib/invitation/create.ts, so that scripts/seed-templates.ts can still run it
+ * through tsx outside the Next runtime.
  */
 
 // The category → event type mapping is pure and lives in `template-event-types.ts` (B-036), re-exported here for the
@@ -43,9 +43,9 @@ function toRow(tpl: InvitationTemplate) {
   return {
     name: tpl.name,
     category: tpl.category,
-    // premium & signature dua-duanya berbayar; kolom DB hanya kenal boolean.
+    // premium and signature are both paid; the database column knows only a boolean.
     isPremium: tpl.tier !== 'free',
-    // Basis data aset: cover unik per tema + galeri, tersimpan di DB.
+    // The asset register: a unique cover per theme plus a gallery, stored in the database.
     thumbnail: art.cover,
     // `art` is template-owned; createInvitation sets it aside before the strict schema (B-001).
     defaultConfig: catalogDefaultConfig(tpl),
@@ -74,7 +74,7 @@ async function upsertCatalogTemplate(
   return { row, created: true };
 }
 
-/** Upsert seluruh katalog ke DB. Aman diulang kapan pun katalog berubah. */
+/** Upserts the whole catalog into the database. Safe to repeat whenever the catalog changes. */
 export async function syncTemplateCatalog(): Promise<{
   created: number;
   updated: number;
@@ -91,9 +91,9 @@ export async function syncTemplateCatalog(): Promise<{
 }
 
 /**
- * Resolve slug katalog (mis. dari /templates/[slug]) menjadi baris DB.
- * Kalau temanya belum pernah di-sync, baris dibuat saat itu juga — jadi
- * deep-link dari katalog publik tetap jalan meski seed belum dijalankan.
+ * Resolves a catalog slug (for example from /templates/[slug]) to its database row.
+ * When the theme was never synced, the row is created then and there, so
+ * a deep link from the public catalog works even before the seed has run.
  *
  * B.11 (ADR-O22; docs/build/contracts.md §9): this is the lookup creation uses, so it answers nothing for a template of
  * an excluded category. That is decided on the catalog entry, before any row is read or written. The seed

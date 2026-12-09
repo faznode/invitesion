@@ -43,7 +43,7 @@ const personalOnly: DetailConfig = { ...base, gift: { ...base.gift!, personalOnl
 
 /** Every restricted detail, in each shape a page could carry it. */
 const leaks = (html: string) =>
-  [NUMBER, EWALLET, digits(NUMBER), digits(EWALLET), HOLDER, NOTE, QRIS, '/media/protected/', 'gift-qris.img', '/gift/qris', 'hadiah-nomor-'].filter((marker) =>
+  [NUMBER, EWALLET, digits(NUMBER), digits(EWALLET), HOLDER, NOTE, QRIS, '/media/protected/', 'gift-qris.img', '/gift/qris', 'gift-number-'].filter((marker) =>
     html.includes(marker),
   );
 
@@ -76,15 +76,15 @@ test('B-026: a personal link shows the accounts, the families\u2019 copy row and
   for (const { label, familyId } of LAYOUTS) {
     const html = renderGuestPage({ config: withFamily(personalOnly, familyId), guest: fixtureGuest() });
     assert.ok(html.includes(NUMBER) && html.includes(EWALLET) && html.includes(HOLDER), `${label}: the details`);
-    assert.match(html, /<img src="\/i\/budi-sari\/budi-hartono\/gift\/qris" alt="Kode QRIS untuk tanda kasih"/, `${label}: the personal QRIS route`);
+    assert.match(html, /<img src="\/i\/budi-sari\/budi-hartono\/gift\/qris" alt="QRIS code for gifts"/, `${label}: the personal QRIS route`);
     assert.ok(!html.includes('/media/protected/'), `${label}: the storage path never reaches a guest`);
     assert.ok(!html.includes(GIFT_WITHHELD_TEXT), `${label}: no notice`);
-    assert.doesNotMatch(html, />Salin</, `${label}: the copy button appears only once it can work (after hydration)`);
+    assert.doesNotMatch(html, />Copy</, `${label}: the copy button appears only once it can work (after hydration)`);
     if (familyId) {
-      assert.match(html, new RegExp(`id="hadiah-nomor-0"[^>]*>${NUMBER}</p>`), `${label}: the number the fallback selects`);
+      assert.match(html, new RegExp(`id="gift-number-0"[^>]*>${NUMBER}</p>`), `${label}: the number the fallback selects`);
       assert.equal(html.match(/<div class="mt-3 flex min-h-11 flex-wrap/g)?.length, 2, `${label}: one reserved copy row per number`);
     } else {
-      assert.ok(!html.includes('hadiah-nomor-') && !html.includes('min-h-11 flex-wrap'), 'legacy: frozen account markup, no copy row (D-041)');
+      assert.ok(!html.includes('gift-number-') && !html.includes('min-h-11 flex-wrap'), 'legacy: frozen account markup, no copy row (D-041)');
     }
   }
   const tokened = renderGuestPage({ config: withFamily(personalOnly, 'kartu'), guest: fixtureGuest({ linkToken: 'Tk9pQ2xx_-AbCdEfGh1234' }) });
@@ -124,9 +124,11 @@ test('B-026 / D-041: a legacy page with gift accounts and no new setting renders
     },
   };
   const sha = (html: string) => createHash('sha256').update(html).digest('hex');
-  assert.equal(sha(renderGuestPage({ config: legacy, guest: fixtureGuest() })), '0c70a9790ee2c49ee74d0e3442c2a077975ae7623d36d05a207d13e0260bc5b7');
-  assert.equal(sha(renderGuestPage({ config: legacy })), '363644024e061e52c1d9d635a386fb60b199bcbdbce93b7cdfd3506ee32a7c00');
-  assert.equal(sha(renderGuestPage({ config: legacy, preview: true })), '363644024e061e52c1d9d635a386fb60b199bcbdbce93b7cdfd3506ee32a7c00');
+  // 2026-12-09 (B.17): every value below moved once, when the guest page's words became English only (the owner's
+  // word; ADR-O25). The markup and the classes these pins guard did not change; only the text nodes and labels did.
+  assert.equal(sha(renderGuestPage({ config: legacy, guest: fixtureGuest() })), '2e6a933651ce672698d65a73a3e17b1f0101d020ede405fbd547f3c3883c454e');
+  assert.equal(sha(renderGuestPage({ config: legacy })), '26c6176e85425c6c5769e5595140ebe023cc77471333ebf0399804d2a9fe4c0f');
+  assert.equal(sha(renderGuestPage({ config: legacy, preview: true })), '26c6176e85425c6c5769e5595140ebe023cc77471333ebf0399804d2a9fe4c0f');
 });
 
 test('B-026: only this invitation\u2019s protected upload renders or is delivered as its QRIS', () => {

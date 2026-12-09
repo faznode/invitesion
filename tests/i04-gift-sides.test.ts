@@ -25,12 +25,12 @@ test('sides: two families on a wedding only; empty is unattributed, anything els
 test('labels name each family after the couple, in the couple\u2019s own order', () => {
   const { sideLabels, sideOrder } = rules();
   const config = { couple: { bride: { fullName: 'Sari Wulandari', nickName: 'Sari' }, groom: { fullName: 'Budi Hartono' }, displayOrder: 'groom-first' } };
-  assert.deepEqual(sideLabels(config), { bride: 'Keluarga Sari (mempelai wanita)', groom: 'Keluarga Budi Hartono (mempelai pria)' });
+  assert.deepEqual(sideLabels(config), { bride: 'Family of Sari (bride)', groom: 'Family of Budi Hartono (groom)' });
   assert.deepEqual(sideOrder(config), ['groom', 'bride']);
   assert.deepEqual(sideOrder({ couple: { displayOrder: 'bride-first' } }), ['bride', 'groom']);
   assert.deepEqual(sideOrder(null), ['bride', 'groom']);
-  assert.deepEqual(sideLabels(null), { bride: 'Keluarga mempelai wanita', groom: 'Keluarga mempelai pria' });
-  assert.deepEqual(sideLabels({ couple: { bride: { nickName: '  ' }, groom: { nickName: 'Bu\u202eDi' } } }), { bride: 'Keluarga mempelai wanita', groom: 'Keluarga Bu Di (mempelai pria)' });
+  assert.deepEqual(sideLabels(null), { bride: 'Family of the bride', groom: 'Family of the groom' });
+  assert.deepEqual(sideLabels({ couple: { bride: { nickName: '  ' }, groom: { nickName: 'Bu\u202eDi' } } }), { bride: 'Family of the bride', groom: 'Family of Bu Di (groom)' });
 });
 
 test('totals per family, then the unattributed entries (every entry recorded before I-04)', () => {
@@ -61,9 +61,9 @@ test('the gift export names the family, empty when unattributed', () => {
     ],
     labels,
   ).split('\n');
-  assert.equal(lines[0].split(',')[1], '"Pihak"');
-  assert.equal(lines[1], '"Keluarga Pak RT","Keluarga Budi (mempelai pria)","Tidak","Amplop","300000","","2026-12-12 19:30"');
-  assert.equal(lines[2], '"Dewi","","Ya","Transfer","","","2026-12-12 19:30"');
+  assert.equal(lines[0].split(',')[1], '"Side"');
+  assert.equal(lines[1], '"Keluarga Pak RT","Family of Budi (groom)","No","Envelope","300000","","2026-12-12 19:30"');
+  assert.equal(lines[2], '"Dewi","","Yes","Transfer","","","2026-12-12 19:30"');
 });
 
 test('the writer: a side only on a wedding, part of the replay comparison, kept when a form omits it', () => {

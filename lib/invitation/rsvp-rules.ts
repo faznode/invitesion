@@ -14,8 +14,8 @@ export function isRsvpStatus(value: string, options: { maybe?: boolean } = {}): 
   return (RSVP_STATUSES as readonly string[]).includes(value);
 }
 
-/** What a guest reads back about their last answer. */
-export const RSVP_ANSWER_TEXT: Record<RsvpStatus, string> = { CONFIRMED: 'hadir', DECLINED: 'tidak hadir', MAYBE: 'mungkin hadir' };
+/** The roster's words for a stored answer. A guest reads the words of their own language, the `answers` of the guest copy. */
+export const RSVP_ANSWER_TEXT: Record<RsvpStatus, string> = { CONFIRMED: 'attending', DECLINED: 'not attending', MAYBE: 'maybe' };
 
 /** Answers per status (B-027: "maybe" is counted on its own and never as attending). Unknown stored values are left out. */
 export function rsvpCounts(rows: readonly { rsvpStatus: string }[]): Record<RsvpStatus | 'PENDING', number> {
@@ -28,7 +28,7 @@ export type RsvpSummary = { total: number; counts: Record<RsvpStatus | 'PENDING'
 
 /**
  * One guest list's RSVP picture for the host's dashboards (E-033): answers per status, as `rsvpCounts`, and the people
- * the "hadir" answers bring. `seats` adds up `attending_count` over CONFIRMED rows; a CONFIRMED row without one (an
+ * the "attending" answers bring. `seats` adds up `attending_count` over CONFIRMED rows; a CONFIRMED row without one (an
  * answer from before B-007) counts in `seatsUnknown` instead of being guessed from the allowance. "Maybe" and a decline
  * never add seats.
  */

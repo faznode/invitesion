@@ -5,8 +5,8 @@
  * `/dashboard/invitations/<id>/insights`; reminders go through the B-018 builder (`guestWhatsApp`).
  *
  * Follow-up rule: only a guest without an answer (`PENDING`) needs a nudge. One who never opened their link is
- * "belum membuka" (unopened); one who opened it and still has not answered is "belum menjawab" (unanswered). Answered
- * guests, including "mungkin", are in neither list. Server-side helpers only (personal links use `node:crypto` through
+ * "unopened"; one who opened it and still has not answered is "unanswered". Answered
+ * guests, including "maybe", are in neither list. Server-side helpers only (personal links use `node:crypto` through
  * `guest-link.ts`); the view receives plain data.
  */
 import { csvRow } from '@/lib/csv';
@@ -65,7 +65,7 @@ export type AnalyticsTotals = {
   guests: number;
   /** Guests whose personal link counted at least one open. */
   opened: number;
-  /** Guests with an answer: hadir, mungkin or tidak hadir. */
+  /** Guests with an answer: attending, maybe or not attending. */
   answered: number;
   unopened: number;
   unanswered: number;
@@ -147,7 +147,7 @@ export function opensByDay(rows: readonly DailyOpens[], today: string, days = OP
   });
 }
 
-const DIGEST_DATE = new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const DIGEST_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** "Sabtu, 7 November 2026" for a `YYYY-MM-DD` local date. */
 export function formatLocalDay(day: string): string {
@@ -163,17 +163,17 @@ export function rsvpDigest(input: { title: string; today: string; zone: Indonesi
   const { totals } = input;
   const { counts, seats, seatsUnknown } = totals.rsvp;
   const lines = [
-    `Ringkasan RSVP · ${input.title}`,
+    `RSVP summary · ${input.title}`,
     `${formatLocalDay(input.today)} (${INDONESIAN_ZONES[input.zone]})`,
     '',
-    `Tamu: ${totals.guests}`,
-    `Hadir: ${counts.CONFIRMED} tamu · ${seats} orang`,
-    ...(seatsUnknown > 0 ? [`(${seatsUnknown} jawaban hadir tanpa jumlah orang)`] : []),
-    `Mungkin: ${counts.MAYBE}`,
-    `Tidak hadir: ${counts.DECLINED}`,
-    `Belum menjawab: ${totals.unanswered} (sudah membuka undangan)`,
-    `Belum membuka: ${totals.unopened}`,
-    `Dibuka hari ini: ${input.openedToday} tamu`,
+    `Guests: ${totals.guests}`,
+    `Attending: ${counts.CONFIRMED} guests · ${seats} people`,
+    ...(seatsUnknown > 0 ? [`(${seatsUnknown} attending without a number of people)`] : []),
+    `Maybe: ${counts.MAYBE}`,
+    `Not attending: ${counts.DECLINED}`,
+    `No answer yet: ${totals.unanswered} (opened the invitation)`,
+    `Not opened yet: ${totals.unopened}`,
+    `Opened today: ${input.openedToday} guests`,
   ];
   return lines.join('\n');
 }

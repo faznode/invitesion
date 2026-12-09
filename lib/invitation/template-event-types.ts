@@ -14,17 +14,17 @@ export type CoreEventType = OccasionProfile;
 const CORE_EVENT_TYPES: readonly string[] = OCCASION_PROFILES;
 
 /**
- * Kategori katalog (27) → event type inti (6) yang dipahami pipeline
- * pembuatan undangan, aturan publish, dan agen desain.
+ * Catalog category (27) → core event type (6), which the pipeline that
+ * creates invitations, the publish rules and the design agent understand.
  */
 export const templateEventTypes = Object.fromEntries(
   OCCASIONS.map((occasion) => [occasion.id, occasion.profile]),
 ) as Record<TemplateCategory, CoreEventType>;
 
 /**
- * Menerjemahkan kategori yang tersimpan di DB menjadi event type inti.
- * Menerima kategori katalog baru maupun kategori inti lawas (baris seed lama),
- * dan mengembalikan null untuk nilai tak dikenal.
+ * Translates a category stored in the database into its core event type.
+ * Accepts a catalog category as well as an earlier core category (rows of the first seed),
+ * and returns null for a value it does not know.
  */
 export function resolveEventType(category: string): CoreEventType | null {
   if (category in templateEventTypes) {

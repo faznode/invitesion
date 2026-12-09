@@ -6,7 +6,7 @@
  * - A save's answer never replaces the editor's config: the edits made while it was in flight stay, stay "unsaved", and
  *   go out in the next save. An answer only moves the base version and what counts as saved.
  * - Automatic mode saves `debounceMs` after the last edit (the backlog's "≤ 2 s after idle" is debounce plus one request)
- *   and retries transport failures with a growing delay. Manual mode saves only on `flush()`, the "Simpan" button.
+ *   and retries transport failures with a growing delay. Manual mode saves only on `flush()`, the "Save" button.
  * - A conflict (another tab or device stored a newer version) stops saving until the host chooses: `overwrite()` rebases
  *   this tab's edits on the stored version and saves them; reloading loads the stored version. Nothing is overwritten
  *   silently.

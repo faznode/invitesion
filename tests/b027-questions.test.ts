@@ -126,7 +126,7 @@ test('B-027 2b: every layout asks the questions inside the RSVP form, with nativ
     assert.match(tagsNamed(page, 'q:lagu')[0] ?? '', /maxLength="500"/i, `${label}: text limit`);
     assert.match(tagsNamed(page, 'q:catatan')[0] ?? '', /maxLength="2000"/i, `${label}: long-text limit`);
     assert.match(tagsNamed(page, 'q:anak')[0] ?? '', /type="number"[^>]*min="0"[^>]*max="100000"/, `${label}: number bounds`);
-    assert.ok(page.includes('Isi jika jawaban untuk “Pilihan menu” adalah “Vegetarian”.'), `${label}: the condition in words`);
+    assert.ok(page.includes('Answer if your answer to “Pilihan menu” is “Vegetarian”.'), `${label}: the condition in words`);
     assert.doesNotMatch(statusButton(page, 'CONFIRMED'), /formNoValidate/i, `${label}: "hadir" runs the browser check`);
     assert.match(statusButton(page, 'DECLINED'), /formNoValidate=""/i, `${label}: a decline skips it`);
     assert.match(statusButton(page, 'MAYBE'), /formNoValidate=""/i, `${label}: "mungkin" skips it`);
@@ -134,20 +134,20 @@ test('B-027 2b: every layout asks the questions inside the RSVP form, with nativ
 });
 
 test('B-027 2b: a returning guest sees the stored answers; a refused answer is named and marked', () => {
-  const guest = fixtureGuest({ rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Ikan', bantuan: ['Parkir'], anak: 2, lagu: 'Bengawan Solo', catatan: 'Terima kasih' } });
+  const guest = fixtureGuest({ rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Ikan', bantuan: ['Parkir'], anak: 2, lagu: 'Bengawan Solo', catatan: 'Thank you' } });
   const page = renderGuestPage({ config, guest });
   assert.ok(tagsNamed(page, 'q:menu').some((tag) => tag.includes('value="Ikan"') && /\bchecked=""/.test(tag)));
   assert.ok(tagsNamed(page, 'q:bantuan').some((tag) => tag.includes('value="Parkir"') && /\bchecked=""/.test(tag)));
   assert.ok(tagsNamed(page, 'q:bantuan').some((tag) => tag.includes('value="Antar-jemput"') && !/\bchecked=""/.test(tag)));
   assert.match(tagsNamed(page, 'q:anak')[0] ?? '', /value="2"/);
   assert.match(tagsNamed(page, 'q:lagu')[0] ?? '', /value="Bengawan Solo"/);
-  assert.match(page, /<textarea[^>]*name="q:catatan"[^>]*>Terima kasih<\/textarea>/);
+  assert.match(page, /<textarea[^>]*name="q:catatan"[^>]*>Thank you<\/textarea>/);
   const refused = renderGuestPage({ config, guest, status: { rsvp: 'answers', rsvpq: 'lagu' } });
-  assert.match(refused, /role="alert"[^>]*>Konfirmasimu belum tersimpan\. Mohon periksa jawaban untuk “<bdi>Lagu permintaan<\/bdi>”\./);
+  assert.match(refused, /role="alert"[^>]*>Your reply was not saved\. Please check your answer to “<bdi>Lagu permintaan<\/bdi>”\./);
   assert.match(tagsNamed(refused, 'q:lagu')[0] ?? '', /aria-invalid="true"[^>]*aria-describedby="rsvp-lagu-error"/);
   assert.ok(refused.includes('id="rsvp-lagu-error"'));
   const unknown = renderGuestPage({ config, guest, status: { rsvp: 'answers', rsvpq: 'not-a-question' } });
-  assert.match(unknown, /role="alert"[^>]*>Konfirmasimu belum tersimpan\. Mohon periksa jawabanmu\./, 'never echoes the query');
+  assert.match(unknown, /role="alert"[^>]*>Your reply was not saved\. Please check your answers\./, 'never echoes the query');
 });
 
 test('B-027 2b: flag off or form off renders no questions and leaves the form markup as before', (t) => {

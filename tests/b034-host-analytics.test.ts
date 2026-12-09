@@ -155,17 +155,17 @@ test('I-29: the digest is counts only, dated in the host\u2019s zone, and names 
   assert.equal(
     text,
     [
-      'Ringkasan RSVP · Budi & Sari',
-      'Sabtu, 7 November 2026 (WIB)',
+      'RSVP summary · Budi & Sari',
+      'Saturday, 7 November 2026 (WIB)',
       '',
-      'Tamu: 10',
-      'Hadir: 2 tamu · 3 orang',
-      '(1 jawaban hadir tanpa jumlah orang)',
-      'Mungkin: 1',
-      'Tidak hadir: 1',
-      'Belum menjawab: 2 (sudah membuka undangan)',
-      'Belum membuka: 3',
-      'Dibuka hari ini: 2 tamu',
+      'Guests: 10',
+      'Attending: 2 guests · 3 people',
+      '(1 attending without a number of people)',
+      'Maybe: 1',
+      'Not attending: 1',
+      'No answer yet: 2 (opened the invitation)',
+      'Not opened yet: 3',
+      'Opened today: 2 guests',
     ].join('\n'),
   );
   for (const row of rows) {
@@ -173,7 +173,7 @@ test('I-29: the digest is counts only, dated in the host\u2019s zone, and names 
   }
   assert.ok(!/\d{8,}/.test(text) && !text.includes('0812'), 'no phone number');
   const known = rsvpDigest({ title: 'X', today: '2026-11-07', zone: 'Asia/Makassar', totals: analyticsTotals(rows.filter((r) => r.attendingCount !== null || r.rsvpStatus !== 'CONFIRMED')), openedToday: 0 });
-  assert.ok(!known.includes('tanpa jumlah orang') && known.includes('(WITA)'));
+  assert.ok(!known.includes('without a number of people') && known.includes('(WITA)'));
   const share = new URL(whatsAppShareLink(text));
   assert.equal(share.origin + share.pathname, 'https://wa.me/', 'no recipient: WhatsApp asks whom to send it to');
   assert.equal(share.searchParams.get('text'), text);
@@ -245,15 +245,15 @@ test('B-034: the page shows the counts, both lists with one-tap reminders and th
   assert.equal(reminders.length, 5, 'one reminder per follow-up guest with a usable number');
   assert.ok(reminders.every((href) => href.startsWith('https://wa.me/6281234567890?text=Halo%20')));
   assert.ok(html.includes('href="/dashboard/invitations/42/analytics?list=unopened"') && html.includes('href="/dashboard/invitations/42/analytics?list=unanswered"'));
-  assert.ok(html.includes('Marked as sent 1 Nov, 09.00 WIB') && html.includes('Not marked as sent yet'));
-  assert.ok(html.includes('Last opened 2 Nov, 17.00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17.00 WIB)');
+  assert.ok(html.includes('Marked as sent 1 Nov, 09:00 WIB') && html.includes('Not marked as sent yet'));
+  assert.ok(html.includes('Last opened 2 Nov, 17:00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17:00 WIB)');
   assert.match(html, /12 visits in total: 10 from personal links, 2 from the general link\./);
   assert.match(html, /6 visits · 5 guests/);
   assert.match(html, /<th scope="row"[^>]*>Kantor<\/th>/);
   assert.match(html, /<th scope="row"[^>]*>No group<\/th>/);
   assert.match(html, /<th scope="row"[^>]*>Akad Nikah<\/th><td[^>]*>10<\/td><td[^>]*>4 \(7\)<\/td>/);
-  assert.ok(html.includes('Ringkasan RSVP · Budi &amp; Sari'));
-  assert.ok(html.includes('href="https://wa.me/?text=Ringkasan%20RSVP'));
+  assert.ok(html.includes('RSVP summary · Budi &amp; Sari'));
+  assert.ok(html.includes('href="https://wa.me/?text=RSVP%20summary'));
   assert.ok(html.includes('target="_blank" rel="noreferrer"'));
 });
 

@@ -339,7 +339,7 @@ function make(seed: TemplateSeed): InvitationTemplate {
 }
 
 export const invitationTemplates: InvitationTemplate[] = [
-  // ————— Pernikahan —————
+  // ————— Weddings —————
   make({ id: 101, slug: 'eternal-ivory', name: 'Eternal Ivory', category: 'wedding', styleTags: ['elegant', 'minimal'], motif: 'arch', tier: 'premium', paletteId: 'ivory', font: 'serif', sample: { eyebrow: 'THE WEDDING OF', names: 'Alya & Raka', date: '20 . 12 . 2026' }, tagline: { id: 'Putih gading klasik dengan lengkung arch yang tenang', en: 'Quiet ivory classic framed by a soft arch' } }),
   make({ id: 102, slug: 'rose-gold-romance', name: 'Rose Gold Romance', category: 'wedding', styleTags: ['floral', 'elegant'], motif: 'floral', tier: 'premium', paletteId: 'rose-gold', font: 'serif', sample: { eyebrow: 'UNDANGAN PERNIKAHAN', names: 'Nadia & Fajar', date: 'Sabtu, 14 Februari 2027' }, tagline: { id: 'Rona rose gold dengan taburan floral di tiap sudut', en: 'Rose gold glow with florals in every corner' } }),
   make({ id: 103, slug: 'sage-garden', name: 'Sage Garden', category: 'wedding', styleTags: ['floral', 'boho'], motif: 'botanical', tier: 'free', paletteId: 'sage', font: 'serif', sample: { eyebrow: 'THE WEDDING OF', names: 'Sinta & Bayu', date: '08 . 08 . 2026' }, tagline: { id: 'Hijau sage dan dedaunan untuk pesta kebun', en: 'Sage greens and foliage for a garden party' } }),
@@ -363,7 +363,7 @@ export const invitationTemplates: InvitationTemplate[] = [
   // ————— Bridal shower —————
   make({ id: 113, slug: 'blush-brunch', name: 'Blush Brunch', category: 'bridal-shower', styleTags: ['playful', 'floral'], motif: 'confetti', tier: 'free', paletteId: 'rose-gold', font: 'serif', sample: { eyebrow: 'BRIDAL SHOWER', names: 'Bride to Be: Salma', date: 'Sabtu, 11 Juli 2026' }, tagline: { id: 'Merona ceria untuk pesta menjelang hari H', en: 'Blushing and cheerful before the big day' } }),
   make({ id: 114, slug: 'boho-picnic', name: 'Boho Picnic', category: 'bridal-shower', styleTags: ['boho', 'illustrated'], motif: 'botanical', tier: 'premium', paletteId: 'terracotta', font: 'sans', sample: { eyebrow: 'BRIDAL SHOWER', names: 'Tara & The Girls', date: 'Minggu, 9 Agustus 2026' }, tagline: { id: 'Piknik boho santai dengan dedaunan terakota', en: 'Laid-back boho picnic with terracotta leaves' } }),
-  // ————— Ulang tahun —————
+  // ————— Birthdays —————
   make({ id: 115, slug: 'confetti-pop', name: 'Confetti Pop', category: 'birthday', styleTags: ['playful', 'bold'], motif: 'confetti', tier: 'free', paletteId: 'confetti', font: 'sans', sample: { eyebrow: 'YOU ARE INVITED', names: 'Kenzie is Turning 7!', date: 'Minggu, 15 Maret 2026' }, tagline: { id: 'Taburan confetti untuk pesta anak yang meriah', en: 'A confetti burst for a lively kids party' } }),
   make({ id: 116, slug: 'pastel-wonder', name: 'Pastel Wonder', category: 'birthday', styleTags: ['playful'], motif: 'balloons', tier: 'free', paletteId: 'lavender', font: 'sans', sample: { eyebrow: 'BIRTHDAY PARTY', names: 'Arunika ke-5', date: 'Sabtu, 2 Mei 2026' }, tagline: { id: 'Balon pastel lembut untuk si kecil', en: 'Soft pastel balloons for the little one' } }),
   make({ id: 117, slug: 'neon-night', name: 'Neon Night', category: 'birthday', styleTags: ['bold', 'modern'], motif: 'stars', tier: 'premium', paletteId: 'midnight', font: 'sans', sample: { eyebrow: 'BIRTHDAY BASH', names: 'Radit Turns 21', date: '21 . 08 . 2026' }, tagline: { id: 'Gelap, berani, dan siap pesta sampai larut', en: 'Dark, bold, and ready to party late' } }),

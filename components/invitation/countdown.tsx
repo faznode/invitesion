@@ -10,8 +10,8 @@ const UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
 const INDONESIAN_LABELS: CountdownLabels = {
   days: 'Hari',
   hours: 'Jam',
-  minutes: 'Menit',
-  seconds: 'Detik',
+  minutes: 'Minutes',
+  seconds: 'Seconds',
   toEvent: '{days} hari lagi menuju {title}',
   toEventOne: '{days} hari lagi menuju {title}',
 };

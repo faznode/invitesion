@@ -7,7 +7,7 @@ import type { Portrait } from './portraits';
  * B-029 (G-033): the profile an aqiqah, khitanan or tasyakuran host typed (the "ceremony blocks"), rendered when filled.
  * `buildGuestView()` passes the stored fields; this module keeps, per event type, exactly the fields that type's editor
  * tab offers, so a value left from another ceremony type never reaches the page. Values are trimmed, blanks dropped and
- * calendar dates formatted as written. The host's own words (doa, catatan, pesan syukur) are shown as typed: the product
+ * calendar dates formatted as written. The host's own words (prayer, note, thanksgiving message) are shown as typed: the product
  * adds no religious wording (ADR-O04). s20 (D-038): the honouree's photo, decided by `ceremonyPortrait` (children's
  * privacy rule), is passed in and shown above the facts; a photo alone is enough for the section.
  */
@@ -25,14 +25,14 @@ export function isCeremonyEventType(value: string): value is CeremonyEventType {
   return (CEREMONY_EVENT_TYPES as readonly string[]).includes(value);
 }
 
-/** The editor's names for the thanksgiving categories (`editor.tsx`, tasyakuran tab). */
+/** The names of the thanksgiving categories, as the editor (`editor.tsx`, tasyakuran tab) and the guest page show them. */
 export const THANKSGIVING_LABELS = {
-  housewarming: 'Rumah baru',
-  promotion: 'Naik jabatan',
-  graduation: 'Kelulusan / wisuda',
-  new_business: 'Usaha baru',
-  hajj_umrah: 'Haji / umrah',
-  other: 'Lainnya',
+  housewarming: 'New home',
+  promotion: 'Promotion',
+  graduation: 'Graduation',
+  new_business: 'New business',
+  hajj_umrah: 'Hajj / umrah',
+  other: 'Other',
 } as const;
 
 type ThanksgivingCategory = keyof typeof THANKSGIVING_LABELS;
@@ -60,7 +60,7 @@ const plainDate = (locale: string) => {
  * "3 Oktober 2026" ("3 October 2026" with `en-GB`, G-018) for a stored calendar date (YYYY-MM-DD). A date has no zone, so
  * it is shown exactly as written.
  */
-export function formatPlainDate(value: string | undefined, locale = 'id-ID'): string | undefined {
+export function formatPlainDate(value: string | undefined, locale = 'en-GB'): string | undefined {
   const match = value?.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return undefined;
   const [year, month, day] = match.slice(1).map(Number);
@@ -79,8 +79,8 @@ export function ceremonyProfileOf(
   input: CeremonyProfileInput | undefined,
   portrait?: Portrait | null,
   occasion?: Occasion,
-  copy: GuestCopy = GUEST_COPY.id,
-  locale = 'id-ID',
+  copy: GuestCopy = GUEST_COPY.en,
+  locale = 'en-GB',
 ): CeremonyProfile | null {
   if (!input || !isCeremonyEventType(eventType)) return null;
   const label = copy.profile;

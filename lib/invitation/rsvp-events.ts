@@ -52,9 +52,9 @@ export type EventAnswersResult =
   | { ok: false; eventId: string };
 
 /**
- * The overall RSVP the per-event answers amount to: "hadir" if any event is "hadir", else "mungkin" if any is "mungkin",
- * else "tidak hadir". People attending overall = the largest per-event "hadir" count: the fewest distinct people the
- * answers imply (who attends which event is not recorded per person). "Mungkin" never adds people.
+ * The overall RSVP the per-event answers amount to: "attending" if any event is "attending", else "maybe" if any is "maybe",
+ * else "not attending". People attending overall = the largest per-event "attending" count: the fewest distinct people the
+ * answers imply (who attends which event is not recorded per person). "Maybe" never adds people.
  */
 export function overallFromEvents(answers: readonly EventAnswer[]): { status: RsvpStatus; attendingCount: number | null } {
   const confirmed = answers.filter((answer) => answer.status === 'CONFIRMED');
@@ -64,8 +64,8 @@ export function overallFromEvents(answers: readonly EventAnswer[]): { status: Rs
 }
 
 /**
- * One answer for every event the form asked about, by the single RSVP's rules: "hadir" stores the requested people clamped
- * to 1…allowance, "mungkin" (only while its flag is on) stores no headcount, a decline stores 0. Every listed event must
+ * One answer for every event the form asked about, by the single RSVP's rules: "attending" stores the requested people clamped
+ * to 1…allowance, "maybe" (only while its flag is on) stores no headcount, a decline stores 0. Every listed event must
  * be answered: a form rendered before the host added an event is refused naming that event, never stored half answered.
  * Fields for events no longer listed (deleted after the page was rendered) are ignored, and so are fields naming another
  * invitation's events: only this config's ids are read.
@@ -120,9 +120,9 @@ export type HostRsvpUpdate = { rsvpStatus: HostRsvpStatus; attendingCount: numbe
 
 /**
  * The overall answer a host's per-event answers amount to. Unlike a guest's submission (which answers every event), the
- * host may have set some events only: "hadir" if any is "hadir", else "mungkin" if any is "mungkin", else "tidak hadir"
- * once every asked event is declined, else still "belum menjawab". People: the largest per-event "hadir" count, or
- * unknown (null) when any "hadir" has no count, never guessed from the allowance (E-033).
+ * host may have set some events only: "attending" if any is "attending", else "maybe" if any is "maybe", else "not attending"
+ * once every asked event is declined, else still "no answer yet". People: the largest per-event "attending" count, or
+ * unknown (null) when any "attending" has no count, never guessed from the allowance (E-033).
  */
 export function overallFromAskedAnswers(asked: readonly AskedEvent[], answers: EventAnswers): { rsvpStatus: HostRsvpStatus; attendingCount: number | null } {
   const given = asked.flatMap((event) => (answers[event.id] ? [answers[event.id]] : []));
@@ -142,10 +142,10 @@ export function overallFromAskedAnswers(asked: readonly AskedEvent[], answers: E
  * answers could contradict the overall one.
  *
  * Without per-event RSVP for this guest (`asked` empty): the status, and the people attending by the guest rules: 0 for a
- * decline, unknown for "mungkin" and "belum menjawab", and for "hadir" the number the guest gave with an earlier "hadir",
+ * decline, unknown for "maybe" and "no answer yet", and for "attending" the number the guest gave with an earlier "attending",
  * else unknown. Per-event answers follow D-036's single-answer rule (`singleAnswerEventAnswers` without an asked event).
- * With per-event RSVP: the answer applies to every asked event, or to `eventId` alone, keeping a "hadir" count the guest
- * gave for that event; "belum menjawab" removes the event's answer; the overall answer follows from the events.
+ * With per-event RSVP: the answer applies to every asked event, or to `eventId` alone, keeping an "attending" count the guest
+ * gave for that event; "no answer yet" removes the event's answer; the overall answer follows from the events.
  */
 export function hostRsvpUpdate(input: {
   status: HostRsvpStatus;
@@ -179,7 +179,7 @@ export type EventRsvpSummary = {
   id: string;
   title: string;
   counts: Record<RsvpStatus | 'PENDING', number>;
-  /** People the "hadir" answers for this event bring. */
+  /** People the "attending" answers for this event bring. */
   seats: number;
   /** D-037: guests this event is for (every guest unless it is invite-only). */
   invited: number;
@@ -187,7 +187,7 @@ export type EventRsvpSummary = {
 };
 
 /**
- * Per-event picture for the host. A guest with no answer for an event counts as "belum menjawab" for it, never as a
+ * Per-event picture for the host. A guest with no answer for an event counts as "no answer yet" for it, never as a
  * decline, including a guest who answered once for the whole invitation before per-event RSVP was switched on.
  * D-037: an invite-only event counts only the guests invited to it (pass `inviteOnlyOn`, the flag); an answer kept from
  * before a guest was uninvited stays stored and is not counted.

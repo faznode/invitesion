@@ -19,7 +19,7 @@ const STATE_STYLE: Record<TeamRowState, { label: string; tone: string }> = {
   expired: { label: 'Expired', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
 };
 
-const when = (at: Date) => at.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const when = (at: Date) => at.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /**
  * G-044 (D-057): the owner's team page. Join links for co-hosts and ushers, who accepted each one, and revocation.

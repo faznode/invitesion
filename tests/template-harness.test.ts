@@ -77,7 +77,7 @@ test('harness: renderer escapes every fixture and refuses raw placeholders', () 
   const english = renderTemplate(SAMPLES[0], manifest, 'default', 'en');
   assert.ok(english.includes('The wedding of'));
   const times = renderTemplate(SAMPLES[0], manifest, 'default');
-  for (const label of ['08.00 WIB', '19.00 WITA', '10.30 WIT']) assert.ok(times.includes(label), label);
+  for (const label of ['08:00 WIB', '19:00 WITA', '10:30 WIT']) assert.ok(times.includes(label), label);
   assert.ok(new RenderError('x') instanceof Error);
 });
 

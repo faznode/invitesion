@@ -18,7 +18,7 @@ const base: DetailConfig = {
   events: [{ title: 'Resepsi', startAt: '2099-01-04T19:00:00+08:00' }],
 };
 const withRsvp = (rsvp: NonNullable<DetailConfig['rsvp']>): DetailConfig => ({ ...base, rsvp });
-const nameCell = (html: string) => /<dt class="text-sm font-semibold">Nama<\/dt><dd dir="auto" class="([^"]*)">([^<]*)<\/dd>/.exec(html);
+const nameCell = (html: string) => /<dt class="text-sm font-semibold">Name<\/dt><dd dir="auto" class="([^"]*)">([^<]*)<\/dd>/.exec(html);
 const answerButtons = (html: string) => html.match(/<button\b[^>]*\bname="status"/g)?.length ?? 0;
 
 test('B-027: the deadline is an instant, closed from that instant on; missing or unreadable never closes', () => {
@@ -64,20 +64,20 @@ test('B-027: an open deadline is announced in the event wall clock; a passed one
     const open = renderGuestPage({ config: withFamily(withRsvp({ enabled: true, deadline: FUTURE }), familyId), guest: fixtureGuest() });
     // s17 (E-025): "maybe" joins the two answers while RSVP_MAYBE is on (its default); tests/b027-maybe.test.ts covers off.
     assert.equal(answerButtons(open), 3, `${label}: every answer offered before the deadline`);
-    assert.match(open, /Mohon konfirmasi sebelum <span class="font-semibold">[^<]*2 Januari 2099, 23\.59 WITA<\/span>/, `${label}: deadline in WITA`);
+    assert.match(open, /Please reply by <span class="font-semibold">[^<]*2 January 2099, 23:59 WITA<\/span>/, `${label}: deadline in WITA`);
 
     const closed = renderGuestPage({ config: withFamily(withRsvp({ enabled: true, deadline: PAST }), familyId), guest: fixtureGuest() });
     assert.equal(answerButtons(closed), 0, `${label}: no answer buttons after the deadline`);
-    assert.match(closed, /Batas waktu konfirmasi kehadiran sudah lewat \([^)]*2 Januari 2020, 23\.59 WIB\)\./, `${label}: says why, with the deadline`);
+    assert.match(closed, /The reply deadline has passed \([^)]*2 January 2020, 23:59 WIB\)\./, `${label}: says why, with the deadline`);
     assert.equal(formCount(closed), 1, `${label}: the guestbook stays open`);
     assert.deepEqual(hiddenInputValues(closed, 'guestSlug'), ['budi-hartono'], `${label}: only the guestbook posts`);
 
     const expired = renderGuestPage({ config: withFamily(withRsvp({ enabled: true, deadline: PAST }), familyId), guest: fixtureGuest(), readOnly: true });
-    assert.ok(expired.includes('RSVP untuk undangan ini sudah ditutup.'), `${label}: read-only explanation`);
+    assert.ok(expired.includes('RSVP for this invitation is closed.'), `${label}: read-only explanation`);
     assert.equal(expired.includes('Batas waktu konfirmasi'), false, `${label}: read-only wins over the deadline`);
 
     const anonymous = renderGuestPage({ config: withFamily(withRsvp({ enabled: true, deadline: FUTURE }), familyId), guest: null });
-    assert.ok(anonymous.includes('tautan undangan personal'), `${label}: explains where to respond`);
+    assert.ok(anonymous.includes('personal invitation link'), `${label}: explains where to respond`);
     assert.equal(anonymous.includes('Mohon konfirmasi sebelum'), false, `${label}: no form, no deadline line`);
   }
 });
@@ -89,8 +89,8 @@ test('B-027: a refused write is announced as an alert in every layout', () => {
       guest: fixtureGuest(),
       status: { rsvp: 'closed', wish: 'closed' },
     });
-    assert.match(page, /role="alert"[^>]*>Konfirmasimu belum tersimpan karena RSVP untuk undangan ini sudah ditutup\./, `${label}: RSVP refusal`);
-    assert.match(page, /role="alert"[^>]*>Ucapanmu belum tersimpan karena buku tamu undangan ini sudah ditutup\./, `${label}: guestbook refusal`);
+    assert.match(page, /role="alert"[^>]*>Your reply was not saved because RSVP for this invitation is closed\./, `${label}: RSVP refusal`);
+    assert.match(page, /role="alert"[^>]*>Your wish was not saved because the guest book for this invitation is closed\./, `${label}: guestbook refusal`);
   }
 });
 

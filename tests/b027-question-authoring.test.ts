@@ -49,7 +49,7 @@ test('E-031: a new question gets an id the schema accepts and no other question 
   assert.notEqual(two.questions[1].id, two.questions[0].id, 'same clock tick, different id');
   assert.deepEqual(two.questions[1], { id: two.questions[1].id, label: '', type: 'text', required: false });
   const full = Array.from({ length: QUESTION_LIMITS.questions }, (_, index) => ({ ...LAGU, id: `q${index}` }));
-  assert.deepEqual(addQuestion(full), { questions: full, notes: [`Maksimal ${QUESTION_LIMITS.questions} pertanyaan.`] });
+  assert.deepEqual(addQuestion(full), { questions: full, notes: [`At most ${QUESTION_LIMITS.questions} questions.`] });
 });
 
 test('E-031: a condition can name only an earlier choice question with a written option, so a cycle cannot be authored', () => {
@@ -59,7 +59,7 @@ test('E-031: a condition can name only an earlier choice question with a written
   const result = setCondition(LIST, 3, 'menu', ['Vegetarian', 'Vegetarian', 'Ayam']);
   assert.deepEqual(result.questions[3].conditional, { questionId: 'menu', in: ['Vegetarian'] }, 'only what the source offers, once');
   const backwards = setCondition(CONDITIONED, 0, 'jenis', ['Vegan']);
-  assert.deepEqual(backwards, { questions: CONDITIONED, notes: ['Syarat hanya bisa merujuk pertanyaan pilihan yang berada di atasnya.'] });
+  assert.deepEqual(backwards, { questions: CONDITIONED, notes: ['A condition can only name a choice question above it.'] });
   assert.deepEqual(setCondition(LIST, 3, 'lagu', ['x']).questions, LIST, 'a text question is no source');
   assert.equal(setCondition(CONDITIONED, 3, null).questions[3].conditional, undefined);
 });
@@ -69,7 +69,7 @@ test('E-031: moving keeps every condition below its source', () => {
   const up = moveQuestion(moveQuestion(CONDITIONED, 3, -1).questions, 2, -1).questions;
   assert.deepEqual(up.map((question) => question.id), ['menu', 'jenis', 'lagu', 'bus']);
   assert.equal(canMove(up, 1, -1), false, 'not above its source');
-  assert.deepEqual(moveQuestion(up, 1, -1), { questions: up, notes: ['Pertanyaan bersyarat harus tetap berada di bawah pertanyaan yang menjadi syaratnya.'] });
+  assert.deepEqual(moveQuestion(up, 1, -1), { questions: up, notes: ['A conditional question must stay below the question its condition names.'] });
   assert.equal(canMove(up, 0, 1), false, 'a source not below its dependant');
   assert.equal(canMove(up, 0, -1), false, 'not past the top');
   assert.equal(canMove(up, up.length - 1, 1), false, 'not past the bottom');
@@ -79,18 +79,18 @@ test('E-031: moving keeps every condition below its source', () => {
 test('E-031: deleting or retyping a source, or removing the chosen option, removes the condition and says so', () => {
   const removed = removeQuestion(CONDITIONED, 0);
   assert.equal(removed.questions.find((question) => question.id === 'jenis')?.conditional, undefined);
-  assert.deepEqual(removed.notes, ['Syarat pada “Jenis vegetarian” dihapus karena pertanyaan sumbernya (“Pilihan menu”) dihapus; pertanyaan itu kini ditanyakan kepada semua tamu.']);
+  assert.deepEqual(removed.notes, ['The condition on “Jenis vegetarian” was removed because its source question (“Pilihan menu”) was removed; that question is now asked of every guest.']);
   const retyped = setType(CONDITIONED, 0, 'text');
   assert.equal(retyped.questions[0].options, undefined, 'a text question carries no options');
   assert.equal(retyped.questions[3].conditional, undefined);
-  assert.deepEqual(retyped.notes, ['Syarat pada “Jenis vegetarian” dihapus karena “Pilihan menu” tidak lagi berupa pilihan; pertanyaan itu kini ditanyakan kepada semua tamu.']);
+  assert.deepEqual(retyped.notes, ['The condition on “Jenis vegetarian” was removed because “Pilihan menu” is no longer a choice question; that question is now asked of every guest.']);
   assert.deepEqual(setType(LIST, 1, 'radio'), { questions: [MENU, { ...LAGU, type: 'radio', options: [''] }, BUS, JENIS], notes: [] });
   const two = setCondition(LIST, 3, 'menu', ['Ikan', 'Vegetarian']).questions;
   const lessOne = removeOption(two, 0, 1);
   assert.deepEqual(lessOne, { questions: [{ ...MENU, options: ['Daging', 'Vegetarian'] }, LAGU, BUS, { ...JENIS, conditional: { questionId: 'menu', in: ['Vegetarian'] } }], notes: [] });
   const none = removeOption(lessOne.questions, 0, 1);
   assert.equal(none.questions[3].conditional, undefined);
-  assert.deepEqual(none.notes, ['Syarat pada “Jenis vegetarian” dihapus karena pilihan “Vegetarian” yang menjadi syaratnya dihapus; pertanyaan itu kini ditanyakan kepada semua tamu.']);
+  assert.deepEqual(none.notes, ['The condition on “Jenis vegetarian” was removed because the option “Vegetarian” its condition names was removed; that question is now asked of every guest.']);
 });
 
 test('E-031: renaming an option renames it in the conditions; clearing it never silently re-points one', () => {
@@ -98,7 +98,7 @@ test('E-031: renaming an option renames it in the conditions; clearing it never 
   assert.deepEqual(renamed.questions[3].conditional, { questionId: 'menu', in: ['Vegetarian (tanpa daging)'] });
   assert.deepEqual(validateQuestions(renamed.questions), []);
   const retypedAfterClearing = renameOption(renameOption(CONDITIONED, 0, 2, '').questions, 0, 2, 'Nabati');
-  assert.deepEqual(validateQuestions(retypedAfterClearing.questions), [{ index: 3, field: 'conditional', message: 'Jawaban syarat tidak ada lagi di pilihan sumbernya.' }], 'the host is asked to choose again');
+  assert.deepEqual(validateQuestions(retypedAfterClearing.questions), [{ index: 3, field: 'conditional', message: 'An answer of the condition is no longer among the options of its source.' }], 'the host is asked to choose again');
 });
 
 test('E-031: what blocks saving is named per field; a clear list is stored trimmed and accepted by the detail API', () => {
@@ -112,16 +112,16 @@ test('E-031: what blocks saving is named per field; a clear list is stored trimm
   assert.deepEqual(
     validateQuestions(draft).map(({ index, field, message }) => [index, field, message]),
     [
-      [0, 'label', 'Tulis pertanyaannya.'],
-      [1, 'options', 'Dua pilihan tidak boleh sama.'],
-      [2, 'options', 'Tambahkan minimal satu pilihan.'],
-      [3, 'label', 'Maksimal 200 karakter.'],
-      [4, 'conditional', 'Pilih minimal satu jawaban untuk syaratnya.'],
+      [0, 'label', 'Write the question.'],
+      [1, 'options', 'Two options cannot be the same.'],
+      [2, 'options', 'Add at least one option.'],
+      [3, 'label', 'At most 200 characters.'],
+      [4, 'conditional', 'Choose at least one answer for the condition.'],
     ],
   );
   const many = { ...MENU, options: Array.from({ length: 25 }, (_, index) => `Pilihan ${index + 1}`) };
   const tooMany = setCondition([many, LAGU], 1, 'menu', many.options).questions;
-  assert.deepEqual(validateQuestions(tooMany), [{ index: 1, field: 'conditional', message: 'Maksimal 20 jawaban untuk syaratnya.' }], 'the schema allows 20 condition values');
+  assert.deepEqual(validateQuestions(tooMany), [{ index: 1, field: 'conditional', message: 'At most 20 answers for the condition.' }], 'the schema allows 20 condition values');
   const clear: CustomQuestion[] = [
     { ...MENU, label: '  Pilihan menu ', options: [' Ikan', 'Vegetarian '] },
     { ...JENIS, conditional: { questionId: 'menu', equals: 'Vegetarian ' } },
@@ -215,7 +215,7 @@ test('E-031: the editor labels every control, ties each issue to its field, and 
   const labelInput = [...html.matchAll(/<input[^>]*>/g)].map(([input]) => input).find((input) => input.includes('aria-invalid="true"') && input.includes('placeholder=')) ?? '';
   const describedBy = /aria-describedby="([^"]+)"/.exec(labelInput)?.[1];
   assert.ok(describedBy, 'the blank wording is marked invalid and described');
-  assert.match(html, new RegExp(`id="${describedBy}"[^>]*>Tulis pertanyaannya\\.<`));
+  assert.match(html, new RegExp(`id="${describedBy}"[^>]*>Write the question\\.<`));
   assert.equal((html.match(/aria-invalid="true"/g) ?? []).length, 1, 'only the field with an issue');
   assert.match(tag(/<button[^>]*aria-label="Move question 1 up"[^>]*>/), /disabled=""/, 'the first cannot move up');
   assert.match(tag(/<button[^>]*aria-label="Move question 4 down"[^>]*>/), /disabled=""/, 'the last cannot move down');
@@ -227,12 +227,12 @@ test('E-031: the editor labels every control, ties each issue to its field, and 
   assert.match(html, /aria-live="polite"/);
   assert.ok(html.includes('4<!-- --> of <!-- -->50<!-- --> questions') || html.includes('4 of 50 questions'));
   const quiet = render(false);
-  assert.ok(!quiet.includes('aria-invalid') && !quiet.includes('Tulis pertanyaannya.'), 'no issue is shown before a save attempt');
+  assert.ok(!quiet.includes('aria-invalid') && !quiet.includes('Write the question.'), 'no issue is shown before a save attempt');
 });
 
 test('E-031 / D-035: a stored condition naming a deleted question reaches the host, who chooses again before saving', () => {
   const stored: CustomQuestion[] = [MENU, { ...LAGU, conditional: { questionId: 'dihapus', equals: 'x' } }];
-  assert.deepEqual(validateQuestions(stored), [{ index: 1, field: 'conditional', message: 'Syarat harus merujuk pertanyaan pilihan yang berada di atasnya.' }]);
+  assert.deepEqual(validateQuestions(stored), [{ index: 1, field: 'conditional', message: 'The condition must name a choice question above it.' }]);
   assert.equal(storedRegistrationForm({ enabled: true }, stored).valid, false, 'the detail API refuses it as well');
   const html = renderToStaticMarkup(createElement(QuestionEditor, { questions: stored, onChange: () => {}, showIssues: true }));
   assert.ok(html.includes('The earlier condition no longer applies, choose again'), 'the old condition is named, not hidden');

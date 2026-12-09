@@ -239,7 +239,7 @@ async function main() {
     const rina = guestWhatsApp({ phone: '0812-1111-0005', name: 'Rina Kartika', link: `${ORIGIN}/i/${mine.slug}/${TOKEN}`, template: TEMPLATE });
     check('the page renders Rina\u2019s reminder exactly as the B-018 builder makes it', 'href' in rina && html.includes(`href="${rina.href.replace(/&/g, '&amp;')}"`));
     check('the page renders no guest of another invitation', !html.includes('Rahasia Tamu Lain') && !csv.includes('Rahasia') && !hostileCsv.includes('Rahasia'));
-    check('the digest is counts only', text.includes('Tamu: 10') && text.includes('Hadir: 2 tamu · 3 orang') && !rows.some((r) => text.includes(r.name)), text.split('\n')[1]);
+    check('the digest is counts only', text.includes('Guests: 10') && text.includes('Attending: 2 guests · 3 people') && !rows.some((r) => text.includes(r.name)), text.split('\n')[1]);
 
     // Negative control: a duplicate VIEW written around the writer must be caught by the consistency check.
     const [stray] = await db.insert(analyticsEvents).values({ invitationId: mine.id, guestId: id.budi, eventType: 'VIEW', createdAt: new Date('2026-11-05T03:05:00Z') }).returning({ id: analyticsEvents.id });

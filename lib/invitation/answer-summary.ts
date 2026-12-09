@@ -16,7 +16,7 @@ export type QuestionSummary = {
   type: CustomQuestion['type'];
   /** Guests with a stored answer. */
   answered: number;
-  /** Guests who answered "hadir" or "mungkin", to whom the question applied, and who left it empty. */
+  /** Guests who answered "attending" or "maybe", to whom the question applied, and who left it empty. */
   unanswered: number;
   /** D-035: the condition names a deleted question, so guests are not asked; answers stored earlier still count. */
   orphaned: boolean;
@@ -80,7 +80,7 @@ export function guestAnswerLines(
     ...events.flatMap((event) => {
       const answer = eventAnswers[event.id];
       if (!answer) return [];
-      const people = answer.status === 'CONFIRMED' && answer.attending !== null ? ` (${answer.attending} orang)` : '';
+      const people = answer.status === 'CONFIRMED' && answer.attending !== null ? ` (${answer.attending} people)` : '';
       return [{ key: `event:${event.id}`, label: event.title, value: `${RSVP_ANSWER_TEXT[answer.status]}${people}` }];
     }),
     ...questions.flatMap((question) =>

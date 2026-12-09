@@ -20,7 +20,7 @@ const GROUPS: { review: PhotoReview; title: string }[] = [
   { review: 'hidden', title: 'Hidden' },
 ];
 const DONE: Record<string, string> = { visible: 'The photo is shown on the invitation.', hidden: 'The photo is hidden.', deleted: 'The photo is deleted.' };
-const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /**
  * I-21 (D-070): the host's review of the photos guests shared after the event. The owner of a live invitation only;

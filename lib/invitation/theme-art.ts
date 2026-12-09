@@ -14,20 +14,20 @@ import { THEME_ART_REGISTER, type ThemeArtAsset } from './theme-art-register';
  * three pools no catalog template uses (watercolor, lavender, graduation) still name Unsplash photos for a template
  * outside the catalog; `REMOTE_THEME_ART_POOLS` names that boundary, and the remote ids stay for the rollback.
  *
- * BASIS DATA ASET FOTO TEMA — ±105 foto dari Unsplash (Unsplash License:
- * gratis komersial, tanpa atribusi), dikurasi ke 22 “mood pool”.
+ * THE REGISTER OF THEME PHOTO ASSETS: about 105 photos from Unsplash (Unsplash License:
+ * free for commercial use, no attribution), curated into 22 “mood pools”.
  *
- * Prinsip art direction:
- * 1. UNIK — setiap template diberi cover BERBEDA lewat penugasan round-robin
- *    per pool (lihat REGISTRY di bawah), jadi tidak ada dua tema dengan
- *    wajah yang sama.
- * 2. ELEGAN, BUKAN LEBAY — foto selalu dirender di bawah tint palet tema
- *    (duotone), bukan foto mentah warna-warni.
- * 3. TERSIMPAN DI DATABASE — template-sync menulis cover ke kolom
- *    `templates.thumbnail` dan seluruh set ke `defaultConfig.art`; FE tidak
- *    membaca basis data ini secara langsung.
- * 4. SIAP TUMBUH — pool jauh lebih besar dari kebutuhan 63 tema sekarang,
- *    jadi katalog bisa ditambah banyak template baru tanpa cari aset lagi.
+ * The principles of the art direction:
+ * 1. UNIQUE: every template gets a DIFFERENT cover, assigned round-robin
+ *    per pool (see REGISTRY below), so no two themes share
+ *    one face.
+ * 2. ELEGANT, NOT LOUD: a photo is always rendered under the tint of the palette of its theme
+ *    (duotone), never as a raw photo in full colour.
+ * 3. STORED IN THE DATABASE: template-sync writes the cover into the column
+ *    `templates.thumbnail` and the whole set into `defaultConfig.art`; the frontend does not
+ *    read this register directly.
+ * 4. READY TO GROW: the pools are far larger than the 63 themes of today need,
+ *    so the catalog can take many new templates without a search for new assets.
  */
 
 export type ThemeArt = {
@@ -37,61 +37,61 @@ export type ThemeArt = {
   card?: string;
 };
 
-// URL dirakit dari potongan agar tidak dirusak linkifier saat transfer file.
+// The URL is assembled from pieces so that no linkifier mangles it when the file is transferred.
 const asset = (id: string, width = 1200): string =>
   ['https:', '//unsplash.com/photos/', id, '/download?force=true&w=', String(width)].join('');
 
 const POOLS = {
-  /** Buket pengantin & bunga putih segar. */
+  /** A bridal bouquet and fresh white flowers. */
   floral: ['M9plHtqtooo', 'y6Qj8MmFn_Y', 'jziexf1zCpE', 'U-ouhtPgHH4', 'LW5SptinceM', 'EqN9ZNTQL8A'],
-  /** Peony pink — romantis, lembut. */
+  /** Pink peonies: romantic, soft. */
   peony: ['yH6pheDeWyU', 'BjvINSPxoOc', 'OwJQokh_1nE', '9QEgC4UrHDQ', 'VaTGtmvpwdU', 'UsGgbGAlNmg', 'RZDf061Fijo', 'gas1Mjc1qtk', 'b5MN1_rkCEo'],
-  /** Mawar merah dark & moody — dramatis, mewah. */
+  /** Red roses, dark and moody: dramatic, luxurious. */
   rose: ['TODIpV2vemM', 'dW4ANPdrCmE', 'exgKAjOQ_MA', 'Hee4oIesRzs', 'QqxzTna6Zo8'],
-  /** Lukisan bunga cat air — lembut untuk acara keluarga. */
+  /** Watercolour flower paintings: gentle, for family events. */
   watercolor: ['EqN9ZNTQL8A', 'U-ouhtPgHH4', 'dYI8Zuq6NKw', '3j1wHuGWyWo', 'y6Qj8MmFn_Y', 'LW5SptinceM'],
-  /** Sakura — musim semi, merah muda. */
+  /** Cherry blossom: spring, pink. */
   sakura: ['bBWHtMOvxKY', 'jc7gs-3GIvU', 'rXP0_9J1fjU', 'rrtosiORvAI', 'McsNra2VRQQ', 'lFTtQqVfx6g', 'Ml8WeLdCnRU'],
-  /** Ladang lavender — ungu kalem. */
+  /** Lavender fields: a calm purple. */
   lavender: ['c1Jp-fo53U8', 'DY5uVaNm-gE', 'gnx_-muR0uw', 'OJimPBFyz6w', 'NrflUuJJK0I', 'nD9tEn63suc'],
-  /** Eucalyptus & greenery minimal. */
+  /** Eucalyptus and minimal greenery. */
   eucalyptus: ['735H1YX-5Wg', 'vFSq5jKgJcY', 'hX_hf2lPpUU', '9FgX4ESZt5A', 'jQeueSlRa5k'],
-  /** Bulan purnama & langit malam. */
+  /** A full moon and the night sky. */
   night: ['ve_uN9V8xqU', '9ETLKjGT23s', 'gy_aWlGJ3OI'],
-  /** Dedaunan tropis gelap — rimbun. */
+  /** Dark tropical foliage: lush. */
   tropics: ['Z06J1uXTmE4', 'Xb-6me_7ppI', 'aTEZUXCkCa0', 'NY8rjKmuXKA', 'Zsq1vCXdkEY', 'Vi_I8vX65Hc'],
-  /** Terasering sawah Bali — sangat Indonesia. */
+  /** The rice terraces of Bali: very Indonesian. */
   sawah: ['FlQeHeTPClU', 'D4gTA7MFv7g', 'b_4C5VyoJ2A'],
-  /** Kain batik Indonesia asli. */
+  /** Genuine Indonesian batik cloth. */
   batik: ['rIaTxHPwPQs', 'N7RwH3-iG-c', 'fCwagrCDsXE', 'Je5LAz-fTxk', '_udDObpRQeE', 'FAouwi10XCc'],
-  /** Arsitektur & ornamen geometris Islam. */
+  /** Islamic architecture and geometric ornament. */
   islamic: ['NzGCJCiQslU', '-oUlREmJ_VU', '1fc8VMZaJeo', 'qHzx-RY5h08', 'yj6nstGYdbo'],
-  /** Dried flowers & pampas — boho krem. */
+  /** Dried flowers and pampas: boho cream. */
   boho: ['3pR7d-tIRx8', '3j1wHuGWyWo', 'LW5SptinceM', 'Fwvpv1SYeOo', '9mn4cCxprHs', 'y-IwXNMxN_o', '1JsFbR94CCQ'],
-  /** Pantai golden hour. */
+  /** A beach at golden hour. */
   beach: ['YVTgL0HquOQ', 'KMn4VEeEPR8', 'NwgnUajOL7Q'],
-  /** Kabut hutan pagi — halus, puitis. */
+  /** Morning mist in a forest: delicate, poetic. */
   mist: ['3pW91fGAKiE', 'N6Hfx-W2tIk', 'tkoA1sWwHUg', 'vrzUbp1nCuA'],
-  /** Tekstur kain emas — mewah. */
+  /** The texture of gold cloth: luxurious. */
   gold: ['6vYqSpWjiaQ', 'hLJ0KNUcaLE', 'l4O01JjSGxw', '7WXsn8Rof-8', 'Qh8qQctzg-A'],
-  /** Marmer putih — minimal, bersih. */
+  /** White marble: minimal, clean. */
   marble: ['li0iC0rjvvg', 'EIYA7E626Xk', '1LsEMVqgY3Y', 'Oa38AE0E8W0', 'fcWAwPKpkTU', 'qc_MTi2640E'],
-  /** Lilin & bokeh hangat — intim. */
+  /** Candles and warm bokeh: intimate. */
   candle: ['t_FNrFEGkaI', 'HSSLmfWJgaA', 'YQnXnnbRXa8', 'KJndGPNN0Rw', 'wKkJ7exEJmI', 'Q7qr5v0XHaE', 'U9luDrrHdME'],
-  /** Balon pastel — pesta ceria. */
+  /** Pastel balloons: a cheerful party. */
   party: ['Hli3R6LKibo', 'egBDGW-fgF0', '2uEIkDj1ZkE', 'YX0rzQ-N6rc', 'a_vaToRnvPs', '5eRjQXca4ro'],
-  /** Kembang api malam. */
+  /** Fireworks at night. */
   fireworks: ['QEOcq1OgUmA', 'E47cbxI3Tf0', 'TWkB2rKYQ5o', '9xPjoOnzsfA', 'qHgt7a68dR4', 'kNE4fC9wOZo', 'YZdyJGsgW68', 'aFg0DKV8ojk', 'nmIZ--tz1Qw'],
-  /** Wisuda — toga & selebrasi. */
+  /** Graduation: gowns and celebration. */
   graduation: ['_kd5cxwZOK4', 'iggWDxHTAUQ', '2RouMSg9Rnw', 'IK07skiu2QY', 'vtenHhT-iug', 'NXnX56qv2c0'],
-  /** Ballroom & lampu gantung — formal. */
+  /** A ballroom and chandeliers: formal. */
   elegant: ['V9MbvZdcjrA', 'ZsmGM195K1w', 'EJQnHC6GEe8'],
 } satisfies Record<string, string[]>;
 
 export type ThemeArtPoolKey = keyof typeof POOLS;
 type PoolKey = ThemeArtPoolKey;
 
-/** Override per tema signature — pasangan seni paling pas. */
+/** An override per signature theme: the art that suits it best. */
 const SLUG_POOLS: Record<string, PoolKey> = {
   'melati-suci': 'floral',
   'garden-rose': 'rose',
@@ -192,10 +192,10 @@ const groupByPool = (register: readonly ThemeArtAsset[]): Map<PoolKey, ThemeArtA
 };
 
 /**
- * Registry deterministik: iterasi katalog sekali, tiap pool punya counter
- * sendiri — template ke-n dalam satu pool memakai foto ke-n. Hasilnya
- * setiap tema mendapat cover unik (sampai pool-nya habis) dan urutan galeri
- * yang bergeser, tanpa random sehingga aman untuk SSR & seeding DB.
+ * A deterministic registry: one pass over the catalog, and each pool keeps its own
+ * counter, so the n-th template of a pool uses its n-th photo. As a result
+ * every theme gets a unique cover (until its pool runs out) and a gallery order
+ * that shifts, with nothing random, so it is safe for SSR and for seeding the database.
  *
  * A pool with register entries resolves to its self-hosted files; any other pool to its remote photos. Exported so a
  * test can prove that an empty register reproduces the pre-G-016 output (the rollback).

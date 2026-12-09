@@ -12,7 +12,7 @@ import { invitationPreviewImagePath } from './public-path';
  * stay out of it because the same image is cached and shown to everyone the link is forwarded to.
  * The URL carries a hash of exactly what the image shows, so an edit produces a new URL instead of a stale cached card.
  */
-/** The event types the card names; every other type reads "Undangan" (G-018: in the invitation's language). */
+/** The event types the card names; every other type reads the fallback word for an invitation (G-018: in the invitation's language). */
 const LABELLED_EVENT_TYPES = new Set(['wedding', 'birthday', 'corporate']);
 
 export const PREVIEW_IMAGE_SIZE = { width: 1200, height: 630 } as const;

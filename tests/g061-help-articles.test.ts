@@ -34,7 +34,7 @@ const GATED_WORDS: Array<[RegExp, CapabilityId[]]> = [
   [/hitung mundur|countdown|kalender|calendar/i, ['countdownCalendar']],
   [/pertanyaan|question/i, ['rsvpQuestions', 'answerSummary']],
   [/per acara|per event/i, ['rsvpPerEvent']],
-  [/mungkin hadir|\bmaybe\b/i, ['rsvpMaybe']],
+  [/maybe|\bmaybe\b/i, ['rsvpMaybe']],
   [/whatsapp/i, ['whatsappLinks']],
   // Guest-data exports; a receipt's own PDF is covered by `receipts` above.
   [/ekspor|export|\bcsv\b/i, ['guestCsvExport', 'wishesBook', 'seatingLog']],

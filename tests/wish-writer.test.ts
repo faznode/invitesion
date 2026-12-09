@@ -132,10 +132,10 @@ test('host moderation and replies: owner token, one key per action, the outcome 
   assert.equal(sent[0].headers.authorization, 'Bearer tok');
   assert.equal(sent[1].headers['idempotency-key'], sent[0].headers['idempotency-key'], 'a retried delete replays');
 
-  const reply = scriptApi({ status: 200, body: { id: 7, hostReply: 'Terima kasih' } });
-  assert.deepEqual(await host.replyToWishThroughApi({ invitationId: 3, wishId: 7, reply: ' Terima kasih ', ownerToken: 'tok' }, ENV), { kind: 'saved' });
+  const reply = scriptApi({ status: 200, body: { id: 7, hostReply: 'Thank you' } });
+  assert.deepEqual(await host.replyToWishThroughApi({ invitationId: 3, wishId: 7, reply: ' Thank you ', ownerToken: 'tok' }, ENV), { kind: 'saved' });
   assert.equal(reply[0].url, 'http://api.test/v1/invitations/3/wishes/7/reply');
-  assert.deepEqual(JSON.parse(reply[0].body), { reply: ' Terima kasih ' });
+  assert.deepEqual(JSON.parse(reply[0].body), { reply: ' Thank you ' });
 
   const cases: Array<[Scripted, unknown]> = [
     [problem(404, 'invitation_or_wish.not_found'), { kind: 'notfound' }],

@@ -12,10 +12,10 @@ import { activePeriodOver } from './active-period';
  * has no control yet.
  */
 export const EVENT_OPERATIONS_FIELDS = [
-  { key: 'timezone', label: 'Zona waktu, mis. Asia/Jakarta', type: 'text' },
-  { key: 'venueContactName', label: 'Nama kontak venue', type: 'text' },
-  { key: 'venueContactPhone', label: 'Telepon kontak venue', type: 'tel' },
-  { key: 'staffNotes', label: 'Catatan untuk panitia', type: 'text' },
+  { key: 'timezone', label: 'Time zone, e.g. Asia/Jakarta', type: 'text' },
+  { key: 'venueContactName', label: 'Venue contact name', type: 'text' },
+  { key: 'venueContactPhone', label: 'Venue contact phone', type: 'tel' },
+  { key: 'staffNotes', label: 'Notes for the crew', type: 'text' },
 ] as const;
 
 /** The values of `streaming.platform`, in the schema's order. */
@@ -26,7 +26,7 @@ const STREAMING_PLATFORM_LABELS: Record<StreamingPlatform, string> = {
   youtube: 'YouTube',
   instagram: 'Instagram',
   zoom: 'Zoom',
-  other: 'Lainnya',
+  other: 'Other',
 };
 
 /** `[value, label]` pairs, the shape the editor's `Select` takes. */

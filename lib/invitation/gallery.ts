@@ -92,5 +92,5 @@ export const MASONRY_PORTRAIT_ASPECTS = ['aspect-[3/4]', 'aspect-[5/6]', 'aspect
 
 /** The accessible name of a gallery photo's trigger and of the photo in the lightbox (hosts write no captions yet). */
 export function photoLabel(index: number, total: number): string {
-  return `Foto ${index + 1} dari ${total}`;
+  return `Photo ${index + 1} of ${total}`;
 }

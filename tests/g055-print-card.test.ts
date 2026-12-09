@@ -118,7 +118,7 @@ test('G-055: the card prints only the link preview model, the caption and an own
   assert.match(image, /\{copy\.card\.scan\}/);
   assert.match(image, /\{cardAddressText\(target\)\}/);
   assert.doesNotMatch(image, /config\.(gift|rsvp|guestbook|couple|events|eventOperations)/, 'no field outside the preview model');
-  assert.equal(GUEST_COPY.id.card.scan, 'Pindai kode ini untuk membuka undangan');
+  assert.equal(GUEST_COPY.en.card.scan, 'Scan this code to open the invitation');
   assert.equal(GUEST_COPY.en.card.scan, 'Scan this code to open the invitation');
 });
 

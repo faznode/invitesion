@@ -106,20 +106,20 @@ test('B-025: every family shows each photo as a named link to its original; the 
     const found = triggers(html);
     assert.deepEqual(found.map((t) => t.href), PHOTO_URLS, `${layout.label}: one link per photo, in order, to the original`);
     assert.deepEqual(found.map((t) => t.index), [0, 1, 2, 3, 4], layout.label);
-    assert.deepEqual(found.map((t) => t.label), PHOTO_URLS.map((_, i) => `Buka ${photoLabel(i, 5).toLowerCase()}`), layout.label);
+    assert.deepEqual(found.map((t) => t.label), PHOTO_URLS.map((_, i) => `Open ${photoLabel(i, 5).toLowerCase()}`), layout.label);
     for (const trigger of found) {
       assert.match(trigger.image, new RegExp(`^<img src="${trigger.href}" alt="" loading="lazy" class="[^"]+"/>$`), `${layout.label}: the photo itself is decorative and lazy`);
       assert.ok(trigger.box.includes('focus-visible:outline'), `${layout.label}: a visible focus ring`);
     }
     const dialog = dialogOf(html);
     assert.equal(html.match(/<dialog\b/g)?.length, 1, `${layout.label}: one lightbox`);
-    assert.match(dialog, /^<dialog aria-label="Galeri foto" class="[^"]*\bm-0 h-full max-h-none w-full max-w-none\b/, layout.label);
+    assert.match(dialog, /^<dialog aria-label="Photo gallery" class="[^"]*\bm-0 h-full max-h-none w-full max-w-none\b/, layout.label);
     assert.ok(!/<img\b|<source\b/.test(dialog), `${layout.label}: the closed lightbox holds no image to request`);
-    for (const name of ['Tutup galeri', 'Foto sebelumnya', 'Foto berikutnya']) {
+    for (const name of ['Close gallery', 'Previous photo', 'Next photo']) {
       assert.match(dialog, new RegExp(`<button type="button" aria-label="${name}" class="[^"]*min-h-11 min-w-11[^"]*">`), `${layout.label}: ${name} is a 44 px button`);
     }
     const single = dialogOf(render(layout, undefined, photos.slice(0, 1)));
-    assert.ok(single.includes('Tutup galeri') && !single.includes('Foto berikutnya'), `${layout.label}: one photo has nothing to step to`);
+    assert.ok(single.includes('Close gallery') && !single.includes('Next photo'), `${layout.label}: one photo has nothing to step to`);
   }
 });
 
@@ -148,7 +148,7 @@ test('B-025: the three layouts are distinct on every family; grid is the familyâ
     assert.match(masonry, /<div class="mt-\d+ columns-2[^"]* gap-3">/, `${family}: CSS columns`);
 
     const carousel = render(layout, { enabled: true, layout: 'carousel' });
-    assert.match(carousel, /<div role="region" aria-label="Galeri 5 foto, geser untuk melihat semuanya" tabindex="0" class="[^"]*\bflex snap-x snap-mandatory gap-3 overflow-x-auto\b[^"]*motion-safe:scroll-smooth/, `${family}: one keyboard-scrollable row`);
+    assert.match(carousel, /<div role="region" aria-label="Gallery of 5 photos, swipe to see them all" tabindex="0" class="[^"]*\bflex snap-x snap-mandatory gap-3 overflow-x-auto\b[^"]*motion-safe:scroll-smooth/, `${family}: one keyboard-scrollable row`);
     for (const trigger of triggers(carousel)) {
       assert.ok(trigger.box.endsWith(' w-4/5 shrink-0 snap-center'), family);
       assert.ok(trigger.image.includes('class="aspect-[4/5] w-full '), `${family}: carousel photos are sized before they load`);
@@ -180,19 +180,19 @@ test('B-025: a video is a facade: a link to its own page, no player and nothing 
     assert.ok(!/youtube-nocookie\.com|player\.vimeo\.com|ytimg|vimeocdn/.test(html), `${layout.label}: no provider URL a browser would request`);
     // React's static markup gives server-action forms an `action="javascript:throw â€¦"` placeholder; links are the concern.
     assert.ok(!/href="javascript:/i.test(html) && !html.includes('alert(1)'), `${layout.label}: an unsafe link is dropped`);
-    assert.match(html, new RegExp(`<a href="https://www\\.youtube\\.com/watch\\?v=${YT}" target="_blank" rel="noopener noreferrer" class="[^"]+">[^]*?Putar video 1</span><span class="[^"]+">YouTube dimuat setelah diketuk</span></a>`), layout.label);
-    assert.match(html, new RegExp(`<a href="https://vimeo\\.com/${VIMEO}" target="_blank" rel="noopener noreferrer" class="[^"]+">[^]*?Putar video 2</span><span class="[^"]+">Vimeo dimuat setelah diketuk</span></a>`), layout.label);
-    assert.match(html, /<a href="https:\/\/video\.contoh\.example\/acara\/1" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 [^"]+">Tonton video 3<\/a>/, layout.label);
-    assert.ok(html.indexOf('Putar video 1') > html.lastIndexOf('data-lightbox-index'), `${layout.label}: videos follow the photos`);
+    assert.match(html, new RegExp(`<a href="https://www\\.youtube\\.com/watch\\?v=${YT}" target="_blank" rel="noopener noreferrer" class="[^"]+">[^]*?Play video 1</span><span class="[^"]+">YouTube loads after you tap</span></a>`), layout.label);
+    assert.match(html, new RegExp(`<a href="https://vimeo\\.com/${VIMEO}" target="_blank" rel="noopener noreferrer" class="[^"]+">[^]*?Play video 2</span><span class="[^"]+">Vimeo loads after you tap</span></a>`), layout.label);
+    assert.match(html, /<a href="https:\/\/video\.contoh\.example\/acara\/1" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 [^"]+">Watch video 3<\/a>/, layout.label);
+    assert.ok(html.indexOf('Play video 1') > html.lastIndexOf('data-lightbox-index'), `${layout.label}: videos follow the photos`);
     assert.match(html, /<div class="grid gap-4 sm:grid-cols-2"><div class="aspect-video w-full /, `${layout.label}: two players side by side from sm`);
-    assert.ok(html.indexOf('Tonton video 3') > html.indexOf('Putar video 2'), `${layout.label}: plain links after the players`);
+    assert.ok(html.indexOf('Watch video 3') > html.indexOf('Play video 2'), `${layout.label}: plain links after the players`);
     const lone = render(layout, undefined, [videos[0]]);
-    assert.match(lone, /Putar video<\/span>/, `${layout.label}: a lone video is just "video"`);
+    assert.match(lone, /Play video<\/span>/, `${layout.label}: a lone video is just "video"`);
     assert.match(lone, /<div class="grid gap-4"><div class="aspect-video w-full /, `${layout.label}: a lone player keeps the full width`);
     const videosOnly = render(layout, undefined, videos.slice(0, 2));
-    assert.ok(videosOnly.includes('Galeri') && videosOnly.includes('Putar video 1') && triggers(videosOnly).length === 0, `${layout.label}: a gallery of videos alone`);
+    assert.ok(videosOnly.includes('Gallery') && videosOnly.includes('Play video 1') && triggers(videosOnly).length === 0, `${layout.label}: a gallery of videos alone`);
     const off = render(layout, { enabled: false }, [...photos, ...videos]);
-    assert.ok(!/Putar video|data-lightbox-index|<dialog\b/.test(off), `${layout.label}: a switched-off gallery shows neither`);
+    assert.ok(!/Play video|data-lightbox-index|<dialog\b/.test(off), `${layout.label}: a switched-off gallery shows neither`);
   }
 });
 

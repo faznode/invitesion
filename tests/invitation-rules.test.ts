@@ -42,8 +42,8 @@ test('a complete wedding has no blockers', () => {
 test('an empty config is blocked on both name and schedule', () => {
   const reasons = publishBlockers('wedding', {});
   assert.equal(reasons.length, 2);
-  assert.match(reasons[0], /Nama/);
-  assert.match(reasons[1], /jadwal/);
+  assert.match(reasons[0], /names/);
+  assert.match(reasons[1], /schedule/);
 });
 
 test('a wedding with only one name is still blocked', () => {
@@ -51,7 +51,7 @@ test('a wedding with only one name is still blocked', () => {
     ...weddingReady,
     couple: { bride: { fullName: 'Siti' } },
   });
-  assert.match(reasons.join(' '), /Nama/);
+  assert.match(reasons.join(' '), /names/);
 });
 
 test('an event without a start time is blocked', () => {
@@ -60,7 +60,7 @@ test('an event without a start time is blocked', () => {
     events: [{ title: 'Akad' }],
   });
   assert.equal(reasons.length, 1);
-  assert.match(reasons[0], /waktu mulai/);
+  assert.match(reasons[0], /start time/);
 });
 
 test('an invalid config is reported as invalid, not as missing fields', () => {
@@ -68,7 +68,7 @@ test('an invalid config is reported as invalid, not as missing fields', () => {
   // "you forgot a name" — the customer would have no idea what to fix.
   const reasons = publishBlockers('wedding', { unknownKey: true });
   assert.equal(reasons.length, 1);
-  assert.match(reasons[0], /tidak valid/);
+  assert.match(reasons[0], /not valid/);
 });
 
 test('each event type reads its own honouree fields', () => {

@@ -133,18 +133,18 @@ test('exports: one row per guest and per gift, no phone column, formula cells ne
     { guestId: 2, name: '=HYPERLINK("https://evil.example","klik")', category: null, tableId: null, seat: null, souvenirAt: null, checkedInAt: null },
   ];
   const seating = seatingCsv(rows, tables).split('\n');
-  assert.equal(seating[0], '"Nama","Kategori","Meja","Kursi","Suvenir","Suvenir diberikan (WIB)","Check-in (WIB)"');
-  assert.equal(seating[1], '"Budi Hartono","Keluarga","Meja 1","A1","Ya","2026-12-12 19:00","2026-12-12 18:55"');
-  assert.equal(seating[2], `"'=HYPERLINK(""https://evil.example"",""klik"")","","","","Belum","",""`);
+  assert.equal(seating[0], '"Name","Category","Table","Seat","Souvenir","Souvenir given (WIB)","Check-in (WIB)"');
+  assert.equal(seating[1], '"Budi Hartono","Keluarga","Meja 1","A1","Yes","2026-12-12 19:00","2026-12-12 18:55"');
+  assert.equal(seating[2], `"'=HYPERLINK(""https://evil.example"",""klik"")","","","","Not yet","",""`);
   assert.equal(seating.length, 3);
 
   const gifts = giftsCsv([
     { id: 9, guestId: 1, giverName: 'Budi Hartono', kind: 'envelope', amount: 500_000, note: null, receivedAt: new Date('2026-12-12T12:30:00Z'), side: null },
     { id: 8, guestId: null, giverName: '+Keluarga Besar', kind: 'present', amount: null, note: '@set piring', receivedAt: new Date('2026-12-12T12:10:00Z'), side: null },
   ]).split('\n');
-  assert.equal(gifts[0], '"Pemberi","Pihak","Tamu terdaftar","Jenis","Nominal (Rp)","Catatan","Dicatat (WIB)"');
-  assert.equal(gifts[1], '"Budi Hartono","","Ya","Amplop","500000","","2026-12-12 19:30"');
-  assert.equal(gifts[2], `"'+Keluarga Besar","","Tidak","Kado","","'@set piring","2026-12-12 19:10"`);
+  assert.equal(gifts[0], '"Giver","Side","Registered guest","Kind","Amount (Rp)","Note","Recorded (WIB)"');
+  assert.equal(gifts[1], '"Budi Hartono","","Yes","Envelope","500000","","2026-12-12 19:30"');
+  assert.equal(gifts[2], `"'+Keluarga Besar","","No","Present","","'@set piring","2026-12-12 19:10"`);
   assert.doesNotMatch(seating.join('\n') + gifts.join('\n'), /phone|telepon|WhatsApp/i);
 });
 

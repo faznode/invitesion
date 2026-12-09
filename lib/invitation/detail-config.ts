@@ -303,7 +303,7 @@ export const detailConfigSchema = z
           .enum(['housewarming', 'promotion', 'graduation', 'new_business', 'hajj_umrah', 'other'])
           .optional(),
         thanksgivingTitle: optionalText(160),
-        achievement: optionalText(300), // kampus/jabatan/alamat baru/nama usaha
+        achievement: optionalText(300), // campus, position, new address or business name
       })
       .optional(),
 

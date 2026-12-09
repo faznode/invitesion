@@ -53,7 +53,7 @@ export function SwitchedOffNotices({ props, view, className }: { props: GuestPag
   );
 }
 
-export function ReadOnlyNotice({ className = 'mx-auto max-w-xl px-6', copy = GUEST_COPY.id }: { className?: string; copy?: GuestCopy }) {
+export function ReadOnlyNotice({ className = 'mx-auto max-w-xl px-6', copy = GUEST_COPY.en }: { className?: string; copy?: GuestCopy }) {
   return (
     <p className={className}>
       <span className="block rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-800">
@@ -187,10 +187,10 @@ export function CalendarLinks({
  */
 /** The legacy layout's headings (Indonesian, D-041); the design families read `view.copy.programme`. */
 export const PROGRAMME_HEADINGS = {
-  about: GUEST_COPY.id.programme.about,
-  agenda: GUEST_COPY.id.programme.agenda,
-  speakers: GUEST_COPY.id.programme.speakers,
-  info: GUEST_COPY.id.programme.info,
+  about: GUEST_COPY.en.programme.about,
+  agenda: GUEST_COPY.en.programme.agenda,
+  speakers: GUEST_COPY.en.programme.speakers,
+  info: GUEST_COPY.en.programme.info,
 };
 
 export type ProgrammeSectionId = keyof typeof PROGRAMME_HEADINGS;
@@ -500,7 +500,7 @@ export function PortraitsBody({
 }
 
 /** The legacy layout's heading (Indonesian, D-041); the design families read `view.copy.sections.share`. */
-export const SHARE_HEADING = GUEST_COPY.id.sections.share;
+export const SHARE_HEADING = GUEST_COPY.en.sections.share;
 
 /**
  * B-029: the wedding hashtag (`view.share`): each tag as text a guest can select in one tap, then the filter link when
@@ -539,10 +539,10 @@ export function ShareBody({ view, align }: { view: GuestView; align: 'center' | 
 
 /** B-026: the element id of one account's number, which the copy button selects when the Clipboard API cannot write. */
 export function giftNumberId(index: number) {
-  return `hadiah-nomor-${index}`;
+  return `gift-number-${index}`;
 }
 
-export const GIFT_WITHHELD_TEXT = GUEST_COPY.id.gift.withheld;
+export const GIFT_WITHHELD_TEXT = GUEST_COPY.en.gift.withheld;
 
 /**
  * B-026 (D-047): what the invitation link shows in place of gift details the host keeps to personal links. The details
@@ -633,7 +633,7 @@ export function CorporateLogo({ view, align, className = '' }: { view: GuestView
 
 /**
  * S22-K2 (s23r): the cover's classification labels (a corporate event's category, then the cover headline such as
- * "Undangan Resmi") on one line that wraps label by label. Told apart by colour and a gap, not a separator glyph, so a
+ * "Invitation Resmi") on one line that wraps label by label. Told apart by colour and a gap, not a separator glyph, so a
  * wrap never leaves a dot alone at the start or end of a line, centred or start-aligned.
  */
 export function CoverEyebrow({
@@ -840,7 +840,7 @@ export function RsvpBlock({
   const { invitation, guest, readOnly, status } = props;
   const { tone, canRsvp, rsvpMaybe, rsvpQuestions, rsvpEvents, rsvpDeadlineText, rsvpClosedByDeadline, copy } = view;
   const t = copy.rsvp;
-  // The stored answer in the guest's language (`RSVP_ANSWER_TEXT` in Indonesian); an unknown stored value shows nothing.
+  // The stored answer in the guest's language (the `answers` of the guest copy); an unknown stored value shows nothing.
   const lastAnswer = guest ? (t.answers as Partial<Record<string, string>>)[guest.rsvpStatus] : undefined;
   const refusedQuestion = status.rsvp === 'answers' ? rsvpQuestions.find((question) => question.id === status.rsvpq) : undefined;
   // D-036: with an answer per event there is one submit button; the action derives the overall answer from the events.
@@ -849,7 +849,7 @@ export function RsvpBlock({
   // B-013: whole minutes until the limit's window ends, when the refusal said (`rsvpr`, seconds).
   const retrySeconds = status.rsvp === 'busy' && /^\d{1,5}$/.test(status.rsvpr ?? '') ? Number(status.rsvpr) : 0;
   const retryMinutes = retrySeconds > 0 ? Math.ceil(retrySeconds / 60) : 0;
-  // "Required" means required for "hadir" (D-034): the other answers skip the browser's check, the action applies the same rule.
+  // "Required" means required for "attending" (D-034): the other answers skip the browser's check, the action applies the same rule.
   const skipRequired = rsvpQuestions.length > 0 || undefined;
   const closedText = readOnly ? t.closed : rsvpClosedByDeadline ? t.deadlinePassed(rsvpDeadlineText) : t.personalOnly;
   return (
@@ -951,7 +951,7 @@ export function RsvpBlock({
                 defaultValue={rsvpDefaultCount(guest)}
                 className={`h-11 w-full rounded-lg border ${tone.line} ${tone.field} px-3 text-sm`}
               />
-              {/* "Maybe" stores no headcount and a decline stores 0, so the number only counts with "hadir" (s17 finding R2). */}
+              {/* "Maybe" stores no headcount and a decline stores 0, so the number only counts with "attending" (s17 finding R2). */}
               <span className={`block text-xs ${tone.muted}`}>
                 {t.countNote[0]}
                 {guest.guestCount || 1}

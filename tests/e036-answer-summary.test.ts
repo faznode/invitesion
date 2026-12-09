@@ -61,8 +61,8 @@ test('a guest\u2019s lines: per-event answers in event order, then stored questi
     events,
   );
   assert.deepEqual(lines, [
-    { key: 'event:ev-2', label: 'Resepsi', value: 'hadir (3 orang)' },
-    { key: 'event:ev-1', label: 'Akad', value: 'tidak hadir' },
+    { key: 'event:ev-2', label: 'Resepsi', value: 'attending (3 people)' },
+    { key: 'event:ev-1', label: 'Akad', value: 'not attending' },
     { key: 'question:menu', label: 'Pilihan menu', value: 'Ikan' },
     { key: 'question:bantuan', label: 'Bantuan', value: 'Parkir; Kursi roda' },
   ]);

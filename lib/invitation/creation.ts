@@ -11,7 +11,7 @@ import { draftSlugBase, initialDraftConfig, type TrialInput } from './trial';
 
 /**
  * B-037 (D-055): the one entry for creating a draft invitation, for every product caller (the wizard's save, the catalog's
- * "Pakai tema" path, the dashboard's template picker). `BACKEND_CONTENT` (default `next`) selects exactly one writer per
+ * "Use theme" path, the dashboard's template picker). `BACKEND_CONTENT` (default `next`) selects exactly one writer per
  * call, the same flag as the editor's saves, so `invitations.config` and `invitation_versions` have one writer whichever
  * way it points; the branch for `rust` returns its own outcome and never falls back to the TypeScript writer.
  *

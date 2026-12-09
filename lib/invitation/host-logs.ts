@@ -18,7 +18,7 @@ export const MAX_GIFTS = 5_000;
 
 export const GIFT_KINDS = ['envelope', 'present', 'transfer', 'other'] as const;
 export type GiftKind = (typeof GIFT_KINDS)[number];
-export const GIFT_KIND_LABEL: Record<GiftKind, string> = { envelope: 'Amplop', present: 'Kado', transfer: 'Transfer', other: 'Lainnya' };
+export const GIFT_KIND_LABEL: Record<GiftKind, string> = { envelope: 'Envelope', present: 'Present', transfer: 'Transfer', other: 'Other' };
 
 export function isGiftKind(value: unknown): value is GiftKind {
   return typeof value === 'string' && (GIFT_KINDS as readonly string[]).includes(value);
@@ -52,13 +52,13 @@ function coupleName(config: unknown, side: FamilySide): string | null {
   return null;
 }
 
-/** "Keluarga Sari (mempelai wanita)", or the role alone when the couple's names are not filled in. */
+/** "Family of Sari (bride)", or the role alone when the couple's names are not filled in. */
 export function sideLabels(config: unknown): Record<FamilySide, string> {
   const bride = coupleName(config, 'bride');
   const groom = coupleName(config, 'groom');
   return {
-    bride: bride ? `Keluarga ${bride} (mempelai wanita)` : 'Keluarga mempelai wanita',
-    groom: groom ? `Keluarga ${groom} (mempelai pria)` : 'Keluarga mempelai pria',
+    bride: bride ? `Family of ${bride} (bride)` : 'Family of the bride',
+    groom: groom ? `Family of ${groom} (groom)` : 'Family of the groom',
   };
 }
 
@@ -199,22 +199,22 @@ export function wib(at: Date | null): string {
 /** The seating and souvenir export: one row per guest, cells neutralised for spreadsheets (B-006). */
 export function seatingCsv(rows: readonly GuestLogRow[], tables: readonly SeatingTable[]): string {
   const names = new Map(tables.map((table) => [table.id, table.name]));
-  const lines = [csvRow(['Nama', 'Kategori', 'Meja', 'Kursi', 'Suvenir', 'Suvenir diberikan (WIB)', 'Check-in (WIB)'])];
+  const lines = [csvRow(['Name', 'Category', 'Table', 'Seat', 'Souvenir', 'Souvenir given (WIB)', 'Check-in (WIB)'])];
   for (const row of rows) {
-    lines.push(csvRow([row.name, row.category ?? '', row.tableId === null ? '' : (names.get(row.tableId) ?? ''), row.seat ?? '', row.souvenirAt ? 'Ya' : 'Belum', wib(row.souvenirAt), wib(row.checkedInAt)]));
+    lines.push(csvRow([row.name, row.category ?? '', row.tableId === null ? '' : (names.get(row.tableId) ?? ''), row.seat ?? '', row.souvenirAt ? 'Yes' : 'Not yet', wib(row.souvenirAt), wib(row.checkedInAt)]));
   }
   return lines.join('\n');
 }
 
 /**
- * The gift log export, newest first as stored; cells neutralised for spreadsheets (B-006). `Pihak` (I-04) is the family the
+ * The gift log export, newest first as stored; cells neutralised for spreadsheets (B-006). `Side` (I-04) is the family the
  * entry is attributed to, empty when it is not.
  */
 export function giftsCsv(gifts: readonly GiftLogRow[], labels: Record<FamilySide, string> = sideLabels(null)): string {
-  const lines = [csvRow(['Pemberi', 'Pihak', 'Tamu terdaftar', 'Jenis', 'Nominal (Rp)', 'Catatan', 'Dicatat (WIB)'])];
+  const lines = [csvRow(['Giver', 'Side', 'Registered guest', 'Kind', 'Amount (Rp)', 'Note', 'Recorded (WIB)'])];
   for (const gift of gifts) {
     lines.push(
-      csvRow([gift.giverName, gift.side ? labels[gift.side] : '', gift.guestId === null ? 'Tidak' : 'Ya', GIFT_KIND_LABEL[gift.kind], gift.amount ?? '', gift.note ?? '', wib(gift.receivedAt)]),
+      csvRow([gift.giverName, gift.side ? labels[gift.side] : '', gift.guestId === null ? 'No' : 'Yes', GIFT_KIND_LABEL[gift.kind], gift.amount ?? '', gift.note ?? '', wib(gift.receivedAt)]),
     );
   }
   return lines.join('\n');

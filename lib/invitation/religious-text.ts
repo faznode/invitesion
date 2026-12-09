@@ -86,7 +86,7 @@ export function verifiedBlockFor(corpusId: string | null | undefined, corpus: Re
   return { id, text, citation, language, source, ...(translationEdition && { translationEdition }), verifiedBy, verifiedAt };
 }
 
-const indonesianProvenance = (source: string, verifiedBy: string, verifiedAt: string) => `Sumber: ${source}. Diperiksa oleh ${verifiedBy} (${verifiedAt}).`;
+const sourceProvenance = (source: string, verifiedBy: string, verifiedAt: string) => `Source: ${source}. Checked by ${verifiedBy} (${verifiedAt}).`;
 
 /**
  * I-11: the provenance line printed under a verified block (source, translation, who checked it and when). G-018: the
@@ -95,7 +95,7 @@ const indonesianProvenance = (source: string, verifiedBy: string, verifiedAt: st
  */
 export function provenanceLine(
   block: VerifiedReligiousBlock,
-  frame: (source: string, verifiedBy: string, verifiedAt: string) => string = indonesianProvenance,
+  frame: (source: string, verifiedBy: string, verifiedAt: string) => string = sourceProvenance,
 ): string {
   const source = block.translationEdition ? `${block.source}, ${block.translationEdition}` : block.source;
   return frame(source, block.verifiedBy, block.verifiedAt);

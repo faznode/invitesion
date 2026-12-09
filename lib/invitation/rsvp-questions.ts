@@ -125,7 +125,7 @@ export function askableQuestions(questions: readonly CustomQuestion[]): CustomQu
 
 /**
  * The answers to store with this RSVP, or the first question (in the host's order) the guest has to fix. A decline
- * stores none (null clears earlier answers); "required" holds for "hadir" only; the answer to a question whose condition
+ * stores none (null clears earlier answers); "required" holds for "attending" only; the answer to a question whose condition
  * does not hold is dropped, valid or not.
  */
 export function parseRsvpAnswers(

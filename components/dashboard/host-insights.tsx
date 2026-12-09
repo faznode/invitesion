@@ -18,7 +18,7 @@ export type HostInsightsProps = {
   digest: { text: string; href: string };
 };
 
-const SHORT_DAY = new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+const SHORT_DAY = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 const moments = new Map<string, Intl.DateTimeFormat>();
 
 function shortDay(day: string): string {
@@ -29,7 +29,7 @@ function shortDay(day: string): string {
 function moment(at: Date, zone: IndonesianZone): string {
   let format = moments.get(zone);
   if (!format) {
-    format = new Intl.DateTimeFormat('id-ID', { timeZone: zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    format = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     moments.set(zone, format);
   }
   return `${format.format(at)} ${INDONESIAN_ZONES[zone]}`;

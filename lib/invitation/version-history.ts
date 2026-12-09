@@ -10,34 +10,34 @@ export const HISTORY_PAGE_SIZE = 30;
 
 /** The editor's names for the config's sections; a section without one is shown by its key. */
 export const SECTION_LABELS: Record<string, string> = {
-  settings: 'Pengaturan',
-  couple: 'Mempelai',
-  birthdayPerson: 'Yang berulang tahun',
-  ceremonyProfile: 'Profil acara',
-  corporateProfile: 'Profil perusahaan',
-  theme: 'Tema & cover',
-  events: 'Acara',
-  music: 'Musik',
-  greetings: 'Salam & doa',
-  postEvent: 'Kenangan setelah acara',
-  gift: 'Hadiah',
+  settings: 'Settings',
+  couple: 'Couple',
+  birthdayPerson: 'Birthday person',
+  ceremonyProfile: 'Event profile',
+  corporateProfile: 'Organiser',
+  theme: 'Theme & cover',
+  events: 'Events',
+  music: 'Music',
+  greetings: 'Wishes & prayers',
+  postEvent: 'Memories after the event',
+  gift: 'Gifts',
   rsvp: 'RSVP',
-  gallery: 'Galeri',
-  streaming: 'Siaran langsung',
-  story: 'Cerita',
-  instagramStory: 'Story Instagram',
-  quote: 'Kutipan',
-  guestbook: 'Buku ucapan',
-  eventPlanner: 'Perencana acara',
-  registrationForm: 'Formulir pendaftaran',
-  mealPreferences: 'Pilihan menu',
-  communications: 'Komunikasi',
+  gallery: 'Gallery',
+  streaming: 'Streaming',
+  story: 'Love story',
+  instagramStory: 'Instagram Story',
+  quote: 'Quote',
+  guestbook: 'Guestbook',
+  eventPlanner: 'Event planner',
+  registrationForm: 'Registration form',
+  mealPreferences: 'Meal choices',
+  communications: 'Communications',
   checkInSettings: 'Check-in',
-  seatingPlan: 'Denah tempat duduk',
-  secondaryEvents: 'Acara tambahan',
-  ticketing: 'Tiket',
-  eventOperations: 'Operasional acara',
-  whatsappTemplate: 'Templat WhatsApp',
+  seatingPlan: 'Seating plan',
+  secondaryEvents: 'Additional events',
+  ticketing: 'Tickets',
+  eventOperations: 'Event operations',
+  whatsappTemplate: 'WhatsApp template',
 };
 
 /** JSON with object keys in one order, so two equal sections compare equal whatever order they were stored in. */
@@ -65,10 +65,10 @@ export function changedSections(current: unknown, version: unknown): string[] {
 
 /** Who saved a version: the editor (customer) or the assistant. */
 export function versionAuthor(createdBy: string): string {
-  return createdBy === 'ai-agent' ? 'Dibuat asisten' : 'Disimpan dari editor';
+  return createdBy === 'ai-agent' ? 'Made by the assistant' : 'Saved from the editor';
 }
 
-const VERSION_TIME = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const VERSION_TIME = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /** When a version was saved, in Western Indonesia Time (the dashboard's convention). */
 export function versionTime(createdAt: Date): string {

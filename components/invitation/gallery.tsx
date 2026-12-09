@@ -32,7 +32,7 @@ export function GalleryBody({ view, frame }: { view: GuestView; frame: GalleryFr
   if (!gallery.length && !videos.length) return null;
   const total = gallery.length;
   const embeds = videos.filter((video) => video.kind === 'embed').length;
-  // G-018: the page's language; "Foto 2 dari 5" in Indonesian, as `photoLabel` (`gallery.ts`) and the lightbox say it.
+  // G-018: the page's language; "Photo 2 dari 5" in Indonesian, as `photoLabel` (`gallery.ts`) and the lightbox say it.
   const videoLabel = (index: number) => (videos.length > 1 ? `${copy.gallery.video} ${index + 1}` : copy.gallery.video);
   const photoName = (index: number) => copy.lightbox.photo.replace('{n}', () => String(index + 1)).replace('{total}', () => String(total));
   const trigger = (asset: MediaAsset, index: number, box: string, image: string, sizes: string) => (
