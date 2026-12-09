@@ -78,6 +78,6 @@ Everything stays in the repository, each thing in its place; no bundle and no ar
 ## Next action (for the next session)
 1. Read `docs/build/progress.md` §2: "Left to do" is the order.
 2. A design's own `strings` under ADR-O31: the slots are held by the `customization` gate; an opening or a closing sentence declared as a fixed string is not judged yet (`tools/template-harness/slot-content.ts`).
-3. Read the nine inputs on their screens, each with a save and the guest page after it.
+3. Read the five inputs not yet saved through a browser, each with a save and the guest page after it; the corporate agenda and speakers first, because their rows editor was never opened.
 4. Ask the owner whether "every text" includes the guest page's own headings and labels.
 5. The mock designs' preset texts as ADR-O25's remainder; then the rest of surface 2, surfaces 4 to 7 and B.9.
