@@ -208,12 +208,7 @@ export default async function CatalogAdminDetailPage({ params }: { params: Promi
               <Field label={copy.detail.fields.locales}>{(manifest?.locales ?? ['id', 'en']).join(', ').toUpperCase()}</Field>
               <Field label={copy.detail.fields.defaultLocale}>{(manifest?.defaultLocale ?? '—').toUpperCase()}</Field>
               <Field label={copy.detail.fields.schemaVersion}>{manifest?.schemaVersion ?? '—'}</Field>
-              <Field label={copy.detail.fields.taglineId}>
-                <span lang="id">{template.tagline.id}</span>
-              </Field>
-              <Field label={copy.detail.fields.taglineEn}>
-                <span lang="en">{template.tagline.en}</span>
-              </Field>
+              <Field label={copy.detail.fields.tagline}>{template.tagline}</Field>
             </dl>
           </section>
 

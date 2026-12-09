@@ -38,10 +38,10 @@ export function ConfirmSave({ editHref }: { editHref: string }) {
           className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
         >
           {pending ? <LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
-          {pending ? 'Menyimpan…' : 'Simpan draf'}
+          {pending ? 'Saving…' : 'Save the draft'}
         </button>
         <Link href={editHref} className="rounded-full border border-border px-6 py-3 font-semibold text-foreground hover:bg-muted">
-          Ubah dulu
+          Edit first
         </Link>
       </div>
     </form>

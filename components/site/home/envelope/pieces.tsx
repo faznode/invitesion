@@ -3,13 +3,7 @@ import c from '../../invite-card.module.css';
 import e from './envelope.module.css';
 import type { QrMatrix } from './suite-data';
 
-export type CardLanguage = 'en' | 'id';
-
 /* Every name, number and account on the table is sample data. */
-const CARD_TEXT: Record<CardLanguage, { greeting: string; date: string }> = {
-  en: { greeting: 'Dear Dewi Lestari', date: 'Saturday 12 June 2027' },
-  id: { greeting: 'Kepada Yth. Dewi Lestari', date: 'Sabtu, 12 Juni 2027' },
-};
 
 type Reply = 'yes' | 'maybe' | 'seen' | 'none';
 
@@ -18,8 +12,8 @@ const REPLY_CLASS: Record<Reply, string> = { yes: e.pillYes, maybe: e.pillMaybe,
 const GUESTS: { name: string; reply: Reply; label: string }[] = [
   { name: 'Dewi Lestari', reply: 'yes', label: 'Coming, 2' },
   { name: 'Bayu Pratama', reply: 'maybe', label: 'Maybe' },
-  { name: 'Tante Rina', reply: 'yes', label: 'Coming, 3' },
-  { name: 'Om Hendra', reply: 'seen', label: 'Opened' },
+  { name: 'Aunt Rina', reply: 'yes', label: 'Coming, 3' },
+  { name: 'Uncle Hendra', reply: 'seen', label: 'Opened' },
 ];
 
 /** A real QR code, crisp at any size. Decorative: the card's own words say what it is for. */
@@ -40,44 +34,21 @@ function Tick({ order = 0 }: { order?: number }) {
   );
 }
 
-/** The invitation itself: the product's own card, greeting the guest by name, in the language the host picked. */
-export function InvitationCard({
-  language,
-  onLanguage,
-  bilingual,
-}: {
-  language: CardLanguage;
-  onLanguage: (next: CardLanguage) => void;
-  bilingual: boolean;
-}) {
-  const text = CARD_TEXT[language];
+/** The invitation itself: the product's own card, greeting the guest by name. */
+export function InvitationCard() {
   return (
     <div className={c.card}>
       <div className={`${c.sheet} ${e.cardSheet}`}>
         <div className={c.plate}>
           <Image src="/site/covers/wedding.webp" alt="" fill sizes="(min-width: 1024px) 240px, 52vw" className={c.photo} />
         </div>
-        <div className={c.text} lang={language}>
-          <span key={`greeting-${language}`} className={`${c.eyebrow} ${e.inkIn}`}>
-            {text.greeting}
-          </span>
+        <div className={c.text}>
+          <span className={c.eyebrow}>Dear Dewi Lestari</span>
           <span className={c.names}>Sari & Raka</span>
-          <span key={`date-${language}`} className={`${c.date} ${e.inkIn}`}>
-            {text.date}
-          </span>
+          <span className={c.date}>Saturday 12 June 2027</span>
           <span className={c.place}>Bandung</span>
         </div>
       </div>
-      {bilingual ? (
-        <div className={e.langTab} role="group" aria-label="Language on the card">
-          <button type="button" aria-pressed={language === 'id'} aria-label="ID, Indonesian" onClick={() => onLanguage('id')}>
-            ID
-          </button>
-          <button type="button" aria-pressed={language === 'en'} aria-label="EN, English" onClick={() => onLanguage('en')}>
-            EN
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -121,7 +92,7 @@ export function RsvpCard() {
         <p className={e.fill}>
           <span className={e.fillLabel}>Song request</span>
           <span className={e.hand} style={{ '--w': 3 } as React.CSSProperties}>
-            <span>Sempurna!</span>
+            <span>Perfect!</span>
           </span>
         </p>
       </div>

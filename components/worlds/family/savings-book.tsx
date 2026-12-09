@@ -5,8 +5,8 @@ import { Check, Copy } from 'lucide-react';
 import d from '../shared/details.module.css';
 
 const ROWS = [
-  { id: 'account', label: 'Nomor rekening', value: '7123 4567 89', copy: '7123456789', note: 'Bank Contoh Syariah' },
-  { id: 'address', label: 'Kirim kado ke', value: 'Rumah Eyang, Jalan Kaliurang km 7, Sleman', copy: 'Rumah Eyang, Jalan Kaliurang km 7, Sleman', note: 'Diterima setiap hari' },
+  { id: 'account', label: 'Account number', value: '7123 4567 89', copy: '7123456789', note: 'Sample Bank' },
+  { id: 'address', label: 'Gift address', value: 'Grandma’s house, Jalan Kaliurang km 7, Sleman', copy: 'Grandma’s house, Jalan Kaliurang km 7, Sleman', note: 'Any day of the week' },
 ] as const;
 
 type RowId = (typeof ROWS)[number]['id'];
@@ -33,9 +33,9 @@ export function FamilySavingsBook() {
   return (
     <div className={d.book}>
       <div className={d.bookCover}>
-        <span className={d.bookKicker}>Buku tabungan</span>
+        <span className={d.bookKicker}>Savings book</span>
         <b className={d.bookName}>Alana Putri Pratama</b>
-        <span className={d.bookKicker}>Tabungan pendidikan</span>
+        <span className={d.bookKicker}>Education savings</span>
       </div>
       <div className={d.bookPage}>
         <dl className="m-0">
@@ -49,14 +49,14 @@ export function FamilySavingsBook() {
                 </span>
                 <button type="button" className={d.copyBtn} onClick={() => copy(row)} aria-label={`Copy ${row.label.toLowerCase()}`}>
                   {copied === row.id ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                  <span aria-hidden="true">{copied === row.id ? 'Disalin' : 'Salin'}</span>
+                  <span aria-hidden="true">{copied === row.id ? 'Copied' : 'Copy'}</span>
                 </button>
               </dd>
             </div>
           ))}
         </dl>
         <p className={d.bookThanks} role="status">
-          {copied ? 'Disalin. Terima kasih atas tanda kasihnya.' : 'Doa restu Bapak/Ibu sudah lebih dari cukup.'}
+          {copied ? 'Copied. Thank you for the gift.' : 'Your good wishes are already more than enough.'}
         </p>
       </div>
     </div>

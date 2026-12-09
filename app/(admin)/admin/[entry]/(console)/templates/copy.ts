@@ -66,8 +66,7 @@ type Copy = {
       motif: string;
       locales: string;
       defaultLocale: string;
-      taglineId: string;
-      taglineEn: string;
+      tagline: string;
       schemaVersion: string;
     };
     tierHeading: string;
@@ -188,8 +187,7 @@ export const CATALOG_ADMIN_COPY: Copy = {
       motif: 'Motif',
       locales: 'Languages',
       defaultLocale: 'Default language',
-      taglineId: 'Tagline (ID)',
-      taglineEn: 'Tagline (EN)',
+      tagline: 'Tagline',
       schemaVersion: 'Schema version',
     },
     tierHeading: 'Tier and entitlement',

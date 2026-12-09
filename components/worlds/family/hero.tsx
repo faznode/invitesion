@@ -22,7 +22,7 @@ export function FamilyHero({ count }: { count: number }) {
           <h1 id="world-title" className={`${s.h1} ${x.nurseryTitle}`}>
             For the gatherings that feel like home.
           </h1>
-          <p className={`${s.lead} ${x.nurseryLead}`}>Baby showers, gender reveals and graduations. Easy for Eyang to read, easy for the cousins to share.</p>
+          <p className={`${s.lead} ${x.nurseryLead}`}>Baby showers, gender reveals and graduations. Easy for Grandma to read, easy for the cousins to share.</p>
           <div className={x.actions}>
             <Link href="#designs" className={`${s.btn} ${s.btnLg} ${x.fieldBtn}`}>
               Open the album of {count} <ArrowRight aria-hidden="true" />

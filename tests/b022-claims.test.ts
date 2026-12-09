@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
+  EVENT_TYPE_KIND_OF,
   buildMarketingPages,
   marketingPageCopy,
   marketingPageMetadata,
@@ -16,6 +17,7 @@ import {
 import { marketingClaimNeeds, marketingCopy } from '../app/marketing-copy';
 import { CAPABILITIES, claimStatus, type CapabilityDefinition, type CapabilityId } from '../lib/marketing/capabilities';
 import { RENDER_CAPABILITIES } from '../lib/invitation/content-contract';
+import { OCCASIONS } from '../lib/occasions/registry';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const CATEGORIES: MarketingCategory[] = ['event-types', 'features', 'resources'];
@@ -36,7 +38,7 @@ const find = (pages: ReturnType<typeof buildMarketingPages>, category: Marketing
 /** A word in the copy that makes a claim, and the capabilities that may back it. */
 const LEXICON: Array<[RegExp, CapabilityId[]]> = [
   [/\bQR\b|check-in/i, ['guestPass', 'checkInScanner']],
-  [/cashless|iuran|donasi|kontribusi|amplop|donation|envelope/i, ['giftAccounts', 'cashlessCollection', 'giftLog']],
+  [/cashless|iuran|donasi|kontribusi|amplop|donation|envelope|\bdues\b/i, ['giftAccounts', 'cashlessCollection', 'giftLog']],
   [/pengingat|reminder/i, ['followUpLists', 'whatsappAutomation']],
   [/sekali klik|one click|blast|massal|bulk/i, ['whatsappAutomation']],
   [/e-?mail/i, ['emailSending', 'supportEmail']],
@@ -57,9 +59,9 @@ const LEXICON: Array<[RegExp, CapabilityId[]]> = [
   [/ekspor|unduh|export|download/i, ['guestCsvExport', 'wishesBook', 'seatingLog']],
   [/\bcsv\b/i, ['guestCsvExport', 'guestImport', 'seatingLog']],
   [/co-host|petugas|usher/i, ['teamAccess']],
-  [/membuka undangan|pembukaan|belum membuka/i, ['openTracking']],
+  [/membuka undangan|pembukaan|belum membuka|opened the invitation|invitation opens|not opened/i, ['openTracking']],
   [/whatsapp/i, ['whatsappLinks', 'whatsappAutomation', 'invitationPage']],
-  [/tautan pendaftaran|pendaftaran terbuka/i, ['selfRegistration']],
+  [/tautan pendaftaran|pendaftaran terbuka|registration link|open registration/i, ['selfRegistration']],
 ];
 
 function unbackedWords(text: string, needs: readonly CapabilityId[]) {
@@ -111,7 +113,7 @@ test('B-022: copy that mentions a capability names it (registry and homepage, bo
       }
     }
   }
-  for (const locale of ['id', 'en'] as const) {
+  for (const locale of ['en'] as const) {
     for (const [key, needsList] of Object.entries(marketingClaimNeeds)) {
       const items = marketingCopy[locale][key as keyof typeof marketingClaimNeeds] as readonly unknown[];
       assert.equal(items.length, needsList.length, `${locale}.${key}: one capability list per item`);
@@ -170,7 +172,7 @@ test('B-022: the mismatches found in the audit stay resolved, with flags off and
   // Public links cannot take an RSVP: open registration is the flagged self-registration link.
   assert.equal(find(defaults, 'features', 'event-registration').highlights.find((h) => h.needs.includes('selfRegistration'))?.status, 'conditional');
   // WhatsApp is one tap per guest; automated sending is roadmap only.
-  for (const locale of ['id', 'en'] as const) assert.doesNotMatch(JSON.stringify(marketingCopy[locale].heroSlides), /sekali klik|one click/i);
+  assert.doesNotMatch(JSON.stringify(marketingCopy.en.heroSlides), /one click/i);
 });
 
 test('B-022: homepage lists claim only what ships; the roadmap lists only what has not', () => {
@@ -181,9 +183,7 @@ test('B-022: homepage lists claim only what ships; the roadmap lists only what h
       else assert.equal(status, 'available', `${key}[${index}] (${needs.join(', ')})`);
     });
   }
-  for (const locale of ['id', 'en'] as const) {
-    assert.doesNotMatch(marketingCopy[locale].roadmapItems.join(' '), /analytics|analitik|export|ekspor|cashless|drag/i);
-  }
+  assert.doesNotMatch(marketingCopy.en.roadmapItems.join(' '), /analytics|export|cashless|drag/i);
 });
 
 // The live chrome is the site shell (components/site). The pre-redesign marketing header and footer are archived
@@ -221,4 +221,48 @@ test('B-022: every URL of an existing page is kept, and only pages whose claims 
       else assert.deepEqual(metadata.robots, { index: false, follow: true }, `${page.slug} kept out of search`);
     }
   }
+});
+
+// AR-60 (owner, 2026-12-09): Invitesion is English only until the owner's translation system exists. A second language
+// is planned; no page presents one as included, and none calls English planned.
+test('AR-60: a second language is planned everywhere, and the public site offers no language choice', () => {
+  for (const [name, env] of Object.entries(ENVS)) {
+    for (const id of ['interfaceBilingual', 'guestPageBilingual'] as const) assert.equal(claimStatus([id], env), 'roadmap', `${name}: ${id}`);
+    const page = find(pagesBy(env), 'features', 'multi-language');
+    assert.equal(page.availability, 'roadmap', name);
+    assert.equal(page.status, 'roadmap', name);
+    assert.deepEqual(page.summaryNeeds, [], name);
+    // A highlight that carries the label "Planned" is about a language to come, never about English.
+    for (const highlight of page.highlights) {
+      if (highlight.status !== 'available') assert.doesNotMatch(highlight.title, /english/i, `${name}: "${highlight.title}"`);
+    }
+    assert.ok(page.highlights.some((highlight) => highlight.status === 'available'), `${name}: one highlight says what works today`);
+  }
+  // No other page names either capability: a claim elsewhere would be labelled Planned.
+  for (const category of CATEGORIES) {
+    for (const page of pagesBy(ENVS.defaults)[category]) {
+      if (page.slug === 'multi-language') continue;
+      const needs: readonly CapabilityId[] = [...page.summaryNeeds, ...page.highlights.flatMap((highlight) => highlight.needs)];
+      assert.ok(!needs.includes('interfaceBilingual') && !needs.includes('guestPageBilingual'), `${category}/${page.slug}`);
+    }
+  }
+  // The showcase pieces that offered a second language are gone, and the pages they stood on name none.
+  assert.ok(!existsSync(join(process.cwd(), 'components/worlds/family/languages.tsx')), 'the family languages piece is removed');
+  for (const path of ['components/site/home/sections.tsx', 'components/site/home/envelope/pieces.tsx', 'components/site/home/envelope/envelope-suite.tsx', 'app/family/page.tsx']) {
+    assert.doesNotMatch(source(path), /indonesian|bahasa|bilingual|onLanguage/i, path);
+  }
+});
+
+// ADR-O32 (2026-12-09, closes Q-O16 (a)): a company's year-end party is a business event. Its page exists, is one kind
+// of the active `corporate` occasion, and its copy names no holiday: the excluded `holiday-gathering` stays excluded.
+test('ADR-O32: the company holiday party page is a corporate event and names no holiday of the excluded category', () => {
+  assert.deepEqual(EVENT_TYPE_KIND_OF, { 'holiday-parties': 'corporate' });
+  assert.equal(OCCASIONS.find((occasion) => occasion.id === 'corporate')?.status, 'active');
+  assert.equal(OCCASIONS.find((occasion) => occasion.id === 'holiday-gathering')?.status, 'excluded');
+  const page = find(pagesBy(ENVS.defaults), 'event-types', 'holiday-parties');
+  assert.equal(page.availability, 'available');
+  assert.ok(marketingPageCopy['event-types']['holiday-parties'], 'the page has copy of its own');
+  const words = [page.summary, ...page.highlights.flatMap((highlight) => [highlight.title, highlight.text])].join(' ');
+  assert.doesNotMatch(words, /holiday|christmas|natal|lebaran|halal ?bihalal|hari raya/i);
+  assert.match(words, /company|team/i);
 });

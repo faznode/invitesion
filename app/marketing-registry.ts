@@ -11,11 +11,6 @@ export type HighlightCopy = { title: string; text: string; needs: readonly Capab
 export type MarketingHighlight = HighlightCopy & { status: ClaimStatus };
 type PageCopy = {
   availability?: PageAvailability;
-  /**
-   * Set on an entry whose copy is English (ADR-O25). An entry without it is still Indonesian, renders with
-   * `lang="id"` and is on the English-only remainder; it gains this line in the change that translates it.
-   */
-  language?: 'en';
   summary: string;
   /** Capabilities the summary claims. An unavailable page's summary describes the absence and claims nothing. */
   summaryNeeds: readonly CapabilityId[];
@@ -26,8 +21,6 @@ export type MarketingPage = {
   slug: string;
   category: MarketingCategory;
   eyebrow: string;
-  /** The language the summary and the highlights are written in: `id` until the entry is translated (ADR-O25). */
-  language: 'en' | 'id';
   summary: string;
   summaryNeeds: readonly CapabilityId[];
   availability: PageAvailability;
@@ -37,14 +30,14 @@ export type MarketingPage = {
 };
 
 const EYEBROWS: Record<MarketingCategory, string> = {
-  'event-types': 'JENIS ACARA',
-  features: 'FITUR INVITESION',
+  'event-types': 'EVENT TYPES',
+  features: 'INVITESION FEATURES',
   resources: 'RESOURCE & COMPANY',
 };
 
-const NOT_PLANNED = 'Belum tersedia dan belum direncanakan.';
-const contactHighlight: HighlightCopy = { title: 'Hubungi tim', text: 'Kirim pertanyaanmu ke hello@invitesion.id.', needs: ['supportEmail'] };
-const csvHighlight = (text: string): HighlightCopy => ({ title: 'Ekspor CSV', text, needs: ['guestCsvExport'] });
+const NOT_PLANNED = 'Not available, and not planned.';
+const contactHighlight: HighlightCopy = { title: 'Contact the team', text: 'Send your question to hello@invitesion.id.', needs: ['supportEmail'] };
+const csvHighlight = (text: string): HighlightCopy => ({ title: 'CSV export', text, needs: ['guestCsvExport'] });
 const notPublished = (summary: string): PageCopy => ({ availability: 'unsupported', summary, summaryNeeds: [], highlights: [contactHighlight] });
 
 /**
@@ -52,33 +45,33 @@ const notPublished = (summary: string): PageCopy => ({ availability: 'unsupporte
  * stay true whatever the event.
  */
 const eventTypeFallback: PageCopy = {
-  summary: 'Susun halaman undangan, tautan personal, dan konfirmasi kehadiran yang sesuai dengan karakter acara ini.',
+  summary: 'Build an invitation page, personal links and an RSVP that suit the character of this event.',
   summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
   highlights: [
-    { title: 'Form RSVP yang fleksibel', text: 'Tanyakan kehadiran, jumlah pendamping, hingga pertanyaan khusus sesuai kebutuhan acara.', needs: ['rsvp', 'rsvpQuestions'] },
-    { title: 'Tautan personal untuk tiap tamu', text: 'Kirim tautan personal lewat WhatsApp satu per satu, atau salin tautannya ke kanal lain.', needs: ['personalLinks', 'whatsappLinks'] },
-    { title: 'Pantauan kehadiran real-time', text: 'Lihat siapa yang sudah membuka undangan dan mengonfirmasi kehadiran langsung dari dashboard.', needs: ['openTracking', 'rsvp', 'insights'] },
+    { title: 'A flexible RSVP form', text: 'Ask who is coming, how many they bring, and any question of your own that the event needs.', needs: ['rsvp', 'rsvpQuestions'] },
+    { title: 'A personal link for every guest', text: 'Send each personal link on WhatsApp, one guest at a time, or copy the link into any other channel.', needs: ['personalLinks', 'whatsappLinks'] },
+    { title: 'Replies as they come in', text: 'See on the dashboard who has opened the invitation and who has replied.', needs: ['openTracking', 'rsvp', 'insights'] },
   ],
 };
 
 /**
  * Hand-written copy per category and slug. Every feature and resource has an entry (the cross-check test enforces it),
  * so no generic text can make an integration or a policy look real; event types fall back to `eventTypeFallback`.
+ * An event type of an excluded category has no entry: it builds no page (step B.12), so its copy left with the
+ * translation of this file (step B.17). The copy is English, the source language (ADR-O25).
  */
 const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
   'event-types': {
     weddings: {
-      summary: 'Undangan pernikahan digital yang elegan: love story, galeri prewedding, detail akad dan resepsi, RSVP dengan jumlah pendamping, sampai ucapan dan info hadiah — semua dalam satu tautan personal.',
+      summary: 'An elegant digital wedding invitation: your love story, a pre-wedding gallery, the details of the ceremony and the reception, RSVP with the number of companions, wishes and gift details, all behind one personal link.',
       summaryNeeds: ['loveStory', 'gallery', 'eventDetails', 'rsvp', 'wishes', 'giftAccounts', 'personalLinks'],
       highlights: [
-        { title: 'Love story & galeri prewedding', text: 'Ceritakan perjalanan kalian lewat timeline, foto, dan video yang tampil mengikuti tema pilihan.', needs: ['loveStory', 'gallery', 'videoEmbeds'] },
-        { title: 'RSVP dengan plus-one', text: 'Tamu mengonfirmasi kehadiran dan jumlah pendamping lewat tautan pribadinya, hasilnya langsung masuk dashboard.', needs: ['rsvp', 'personalLinks', 'guestList'] },
-        { title: 'Ucapan & info hadiah', text: 'Tamu menitipkan doa dan ucapan di halaman undangan. Nomor rekening atau QRIS kalian bisa ditampilkan untuk tamu yang ingin memberi hadiah; transfernya langsung ke kalian, tidak melalui Invitesion.', needs: ['wishes', 'giftAccounts'] },
+        { title: 'Love story & pre-wedding gallery', text: 'Tell your story with a timeline, photos and video, shown in the style of the theme you chose.', needs: ['loveStory', 'gallery', 'videoEmbeds'] },
+        { title: 'RSVP with a plus-one', text: 'Guests confirm that they are coming, and how many they bring, on their personal link; the answer goes straight to your dashboard.', needs: ['rsvp', 'personalLinks', 'guestList'] },
+        { title: 'Wishes & gift details', text: 'Guests leave their wishes and prayers on the invitation page. Your account number or QRIS code can be shown to guests who want to send a gift; the transfer goes straight to you, not through Invitesion.', needs: ['wishes', 'giftAccounts'] },
       ],
     },
     'wedding-anniversaries': {
-      // English since step B.9: its Indonesian summary carried the bare slug of an excluded category (LK-05).
-      language: 'en',
       summary: 'Celebrate your years together with a warm invitation: a gallery of memories, the order of the evening, and replies from family and friends.',
       summaryNeeds: ['gallery', 'eventDetails', 'rsvp'],
       highlights: [
@@ -88,465 +81,442 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'bridal-showers': {
-      summary: 'Kejutan manis sebelum hari-H: undangan bridal shower dengan hitung mundur, halaman yang tidak diindeks mesin pencari, dan rekap konfirmasi yang gampang dipantau.',
+      summary: 'A sweet surprise before the big day: a bridal shower invitation with a countdown, a page search engines do not list, and replies that are easy to follow.',
       summaryNeeds: ['countdownCalendar', 'unlistedPages', 'rsvp', 'insights'],
       highlights: [
-        { title: 'Tema ceria & hitung mundur', text: 'Pilih tampilan yang cocok untuk pesta lajang, lengkap dengan hitung mundur menuju acara.', needs: ['themeCatalog', 'countdownCalendar'] },
-        { title: 'Tidak muncul di mesin pencari', text: 'Halaman undangan tidak diindeks mesin pencari, jadi hanya orang yang menerima tautannya yang bisa membukanya. Siapa pun yang memegang tautan tetap bisa meneruskannya.', needs: ['unlistedPages'] },
-        { title: 'Koordinasi panitia mudah', text: 'Pantau siapa yang sudah konfirmasi supaya games dan konsumsi bisa disiapkan pas.', needs: ['rsvp', 'insights'] },
+        { title: 'A cheerful theme & a countdown', text: 'Choose a look that suits the party, with a countdown to the day.', needs: ['themeCatalog', 'countdownCalendar'] },
+        { title: 'Not listed by search engines', text: 'Search engines do not list the invitation page, so only people who receive the link can open it. Anyone who holds the link can still pass it on.', needs: ['unlistedPages'] },
+        { title: 'Easy for the organisers', text: 'Follow who has confirmed, so games and catering are prepared for the right number.', needs: ['rsvp', 'insights'] },
       ],
     },
     birthdays: {
-      summary: 'Dari ulang tahun anak sampai pesta dewasa — undangan digital dengan hitung mundur, lokasi, dan RSVP yang gampang diisi siapa pun.',
+      summary: 'From a birthday party for a child to one for grown-ups: a digital invitation with a countdown, the location, and an RSVP anyone can fill in.',
       summaryNeeds: ['countdownCalendar', 'eventDetails', 'mapLink', 'rsvp'],
       highlights: [
-        { title: 'Tema untuk segala usia', text: 'Pilih dari puluhan tema di katalog, dari yang ceria sampai yang elegan.', needs: ['themeCatalog'] },
-        { title: 'Hitung mundur hari-H', text: 'Bangun antusiasme tamu dengan countdown di halaman undangan dan tombol simpan ke kalender.', needs: ['countdownCalendar'] },
-        { title: 'RSVP super sederhana', text: 'Orang tua atau teman cukup membuka tautan personalnya dan menekan satu tombol untuk konfirmasi.', needs: ['rsvp', 'personalLinks'] },
-      ],
-    },
-    'aqiqah-and-khitanan': {
-      summary: 'Sampaikan kabar bahagia keluarga — profil sang anak, doa, informasi acara, dan konfirmasi kehadiran keluarga besar dalam satu halaman.',
-      summaryNeeds: ['ceremonyProfiles', 'openingWords', 'eventDetails', 'rsvp'],
-      highlights: [
-        { title: 'Profil sang anak', text: 'Nama, orang tua, tanggal lahir, dan makna nama tampil rapi. Foto anak hanya muncul bila kalian mengizinkannya, dan hanya di tautan personal.', needs: ['ceremonyProfiles'] },
-        { title: 'Informasi lengkap untuk keluarga', text: 'Cantumkan waktu, lokasi, dan susunan acara agar keluarga besar tidak salah jadwal.', needs: ['eventDetails', 'mapLink'] },
-        { title: 'Konfirmasi lintas generasi', text: 'Tautan cukup dibuka dari WhatsApp — mudah bahkan untuk anggota keluarga yang jarang pakai aplikasi.', needs: ['personalLinks', 'whatsappLinks', 'rsvp'] },
+        { title: 'Themes for every age', text: 'Choose from dozens of themes in the catalogue, from playful to elegant.', needs: ['themeCatalog'] },
+        { title: 'A countdown to the day', text: 'Build anticipation with a countdown on the invitation page and a button that saves the date to a calendar.', needs: ['countdownCalendar'] },
+        { title: 'A very simple RSVP', text: 'A parent or a friend opens their personal link and presses one button to confirm.', needs: ['rsvp', 'personalLinks'] },
       ],
     },
     'baby-showers': {
-      summary: 'Umumkan kedatangan si kecil dengan halaman yang menggemaskan — cerita singkat, galeri, dan RSVP untuk orang-orang terdekat.',
+      summary: 'Announce the arrival of your little one with a lovely page: a short story, a gallery, and an RSVP for the people closest to you.',
       summaryNeeds: ['loveStory', 'gallery', 'rsvp'],
       highlights: [
-        { title: 'Pengumuman yang personal', text: 'Tulis cerita menanti si kecil dan tampilkan foto maternity di galeri.', needs: ['loveStory', 'gallery'] },
-        { title: 'Daftar tamu terdekat', text: 'Acara kecil tetap butuh kepastian — lihat siapa saja yang datang sebelum hari-H.', needs: ['rsvp', 'guestList'] },
-        { title: 'Bagikan ke grup keluarga', text: 'Kirim tautan undangan ke grup WhatsApp keluarga dan sahabat tanpa cetak apa pun.', needs: ['invitationPage'] },
+        { title: 'A personal announcement', text: 'Write the story of waiting for your little one and show your maternity photos in the gallery.', needs: ['loveStory', 'gallery'] },
+        { title: 'A list of your closest guests', text: 'A small event still needs certainty: see who is coming before the day.', needs: ['rsvp', 'guestList'] },
+        { title: 'Share it with the family group', text: 'Send the invitation link to the WhatsApp groups of family and friends, with nothing to print.', needs: ['invitationPage'] },
       ],
     },
     'gender-reveals': {
-      summary: 'Bikin momen pengumuman si kecil makin seru — hitung mundur menuju reveal, pertanyaan tebakan di form RSVP, dan konfirmasi orang-orang terdekat.',
+      summary: 'Make the announcement even more fun: a countdown to the reveal, a guessing question on the RSVP form, and replies from the people closest to you.',
       summaryNeeds: ['countdownCalendar', 'rsvpQuestions', 'rsvp'],
       highlights: [
-        { title: 'Tema sesuai suasana', text: 'Pilih tema dan palet warna dari katalog yang cocok dengan suasana acara.', needs: ['themeCatalog'] },
-        { title: 'Ajak tamu ikut menebak', text: 'Tambahkan pertanyaan tebakan “cowok atau cewek?” di form RSVP dan lihat rekap jawabannya di dashboard.', needs: ['rsvpQuestions', 'answerSummary'] },
-        { title: 'Countdown menuju reveal', text: 'Hitung mundur di halaman undangan membangun antisipasi sebelum momen puncak.', needs: ['countdownCalendar'] },
-      ],
-    },
-    syukuran: {
-      summary: 'Syukuran rumah baru, kelahiran, jabatan, atau nazar — sampaikan rasa syukur lewat undangan hangat dengan doa, agenda, dan konfirmasi keluarga besar.',
-      summaryNeeds: ['openingWords', 'eventDetails', 'rsvp'],
-      highlights: [
-        { title: 'Pembuka penuh makna', text: 'Awali undangan dengan doa, kutipan, atau kata pengantar yang kamu tulis sendiri.', needs: ['openingWords'] },
-        { title: 'Fleksibel untuk segala syukuran', text: 'Satu format untuk syukuran rumah, kelahiran, promosi, hingga keberangkatan haji.', needs: ['ceremonyProfiles'] },
-        { title: 'Kepastian jumlah tamu', text: 'Konfirmasi kehadiran masuk real-time supaya konsumsi dan tempat bisa disiapkan pas.', needs: ['rsvp', 'insights'] },
-      ],
-    },
-    'celebrations-of-life': {
-      summary: 'Undangan tahlilan, haul, dan doa bersama yang khidmat — kabar tersampaikan dengan hormat tanpa harus menghubungi kerabat satu per satu.',
-      summaryNeeds: ['invitationPage', 'eventDetails'],
-      highlights: [
-        { title: 'Nuansa tenang & hormat', text: 'Pilih tema yang teduh dan sederhana, sesuai untuk momen mengenang dan mendoakan.', needs: ['themeCatalog'] },
-        { title: 'Informasi jelas untuk kerabat', text: 'Waktu, lokasi, dan rangkaian tahlilan hari ke-7 hingga haul tersusun sebagai beberapa acara di satu halaman.', needs: ['eventDetails', 'mapLink'] },
-        { title: 'Satu tautan untuk semua', text: 'Bagikan satu tautan undangan ke keluarga besar dan jamaah lewat WhatsApp, tanpa perlu broadcast berulang.', needs: ['invitationPage'] },
+        { title: 'A theme for the mood', text: 'Choose a theme and a colour palette from the catalogue that suit the mood of the event.', needs: ['themeCatalog'] },
+        { title: 'Let guests guess', text: 'Add the question “boy or girl?” to the RSVP form and see the count of answers on the dashboard.', needs: ['rsvpQuestions', 'answerSummary'] },
+        { title: 'A countdown to the reveal', text: 'The countdown on the invitation page builds anticipation before the big moment.', needs: ['countdownCalendar'] },
       ],
     },
     reunions: {
-      summary: 'Kumpulkan kembali teman lama: halaman reuni dengan agenda dan lokasi, tautan personal untuk tiap alumni, dan rekap kehadiran yang terkumpul sendiri.',
+      summary: 'Bring old friends back together: a reunion page with the programme and the location, a personal link for every alumnus, and replies that add themselves up.',
       summaryNeeds: ['eventDetails', 'personalLinks', 'rsvp', 'insights'],
       highlights: [
-        { title: 'Tautan personal untuk tiap alumni', text: 'Impor daftar angkatan dari spreadsheet, lalu kirim tautan personal tiap orang lewat WhatsApp — satu ketuk per alumni.', needs: ['guestImport', 'personalLinks', 'whatsappLinks'] },
-        { title: 'Pendaftaran lewat satu tautan', text: 'Satu tautan pendaftaran untuk grup angkatan; panitia meninjau permintaan yang masuk sebelum tautan personal dibuat.', needs: ['selfRegistration'] },
-        { title: 'Info iuran dari panitia', text: 'Tampilkan rekening atau QRIS panitia di halaman reuni. Pembayaran langsung ke panitia; Invitesion tidak menerima, memproses, atau mencocokkan dana.', needs: ['giftAccounts'] },
-        { title: 'Data hadir lintas kota', text: 'Tambahkan pertanyaan asal kota di form RSVP untuk mengatur rundown dan konsumsi.', needs: ['rsvpQuestions', 'answerSummary'] },
+        { title: 'A personal link for every alumnus', text: 'Import the class list from a spreadsheet, then send each person their link on WhatsApp, one tap per alumnus.', needs: ['guestImport', 'personalLinks', 'whatsappLinks'] },
+        { title: 'Sign-up through one link', text: 'One registration link for the class group; the organisers review each request before a personal link is made.', needs: ['selfRegistration'] },
+        { title: 'Dues, paid to the organisers', text: 'Show the account or the QRIS code of the organisers on the reunion page. Payment goes straight to them; Invitesion does not receive, process or reconcile any money.', needs: ['giftAccounts'] },
+        { title: 'Who comes from where', text: 'Ask which city each guest travels from on the RSVP form, to plan the programme and the catering.', needs: ['rsvpQuestions', 'answerSummary'] },
       ],
     },
     graduations: {
-      summary: 'Rayakan kelulusan dengan halaman yang membanggakan — momen perjalanan studi, detail seremoni, dan undangan untuk keluarga serta sahabat.',
+      summary: 'Celebrate a graduation with a page to be proud of: moments from the years of study, the details of the ceremony, and invitations for family and friends.',
       summaryNeeds: ['gallery', 'eventDetails', 'personalLinks'],
       highlights: [
-        { title: 'Cerita perjalanan studi', text: 'Tampilkan galeri dan cerita dari hari pertama sampai sidang sebagai pembuka undangan wisuda.', needs: ['gallery', 'loveStory'] },
-        { title: 'Detail acara yang jelas', text: 'Waktu seremoni, lokasi, dan catatan seperti dress code tersampaikan rapi ke semua tamu.', needs: ['eventDetails', 'mapLink'] },
-        { title: 'Ucapan dari jauh', text: 'Keluarga di luar kota tetap bisa memberi ucapan langsung dari halaman undangan.', needs: ['wishes'] },
-      ],
-    },
-    'holiday-gatherings': {
-      summary: 'Halal bihalal, natal keluarga, atau kumpul akhir tahun — satu halaman untuk agenda, lokasi, dan konfirmasi cepat seluruh keluarga.',
-      summaryNeeds: ['eventDetails', 'mapLink', 'rsvp'],
-      highlights: [
-        { title: 'Cocok untuk semua perayaan', text: 'Pilih tema hangat dari katalog untuk halal bihalal, natal, tahun baru, hingga arisan keluarga.', needs: ['themeCatalog'] },
-        { title: 'Agenda & lokasi jelas', text: 'Susunan acara dan tautan peta lokasi ada di satu tempat, tidak tenggelam di chat grup.', needs: ['eventDetails', 'mapLink'] },
-        { title: 'Konfirmasi kilat', text: 'Anggota keluarga cukup sekali ketuk di tautan personalnya untuk memberi kabar hadir atau berhalangan.', needs: ['rsvp', 'personalLinks'] },
+        { title: 'The story of your studies', text: 'Open the invitation with a gallery and a story, from the first day to the final defence.', needs: ['gallery', 'loveStory'] },
+        { title: 'Clear event details', text: 'The time of the ceremony, the location and notes such as the dress code reach every guest in one place.', needs: ['eventDetails', 'mapLink'] },
+        { title: 'Wishes from far away', text: 'Family in another city can still send their wishes on the invitation page.', needs: ['wishes'] },
       ],
     },
     'product-launches': {
-      summary: 'Perkenalkan produk, brand, atau gerai baru dengan halaman peluncuran yang berkesan — countdown, agenda, dan undangan personal untuk media, mitra, dan tamu VIP.',
+      summary: 'Introduce a new product, brand or store with a launch page people remember: a countdown, the agenda, and personal invitations for the press, partners and VIP guests.',
       summaryNeeds: ['countdownCalendar', 'corporateProgramme', 'personalLinks'],
       highlights: [
-        { title: 'Kesan pertama yang kuat', text: 'Halaman bergaya premium dengan hitung mundur menuju momen peluncuran atau grand opening.', needs: ['themeCatalog', 'countdownCalendar'] },
-        { title: 'Undangan terkurasi', text: 'Kirim tautan personal ke media, mitra, dan pelanggan setia — daftar hadir terkontrol penuh.', needs: ['personalLinks', 'guestList'] },
-        { title: 'Detail acara satu pintu', text: 'Rundown, lokasi, dan dress code tersampaikan rapi tanpa perlu balas pesan satu-satu.', needs: ['corporateProgramme', 'eventDetails'] },
+        { title: 'A strong first impression', text: 'A premium-looking page with a countdown to the launch or the grand opening.', needs: ['themeCatalog', 'countdownCalendar'] },
+        { title: 'A curated guest list', text: 'Send personal links to the press, partners and loyal customers; the guest list stays fully under your control.', needs: ['personalLinks', 'guestList'] },
+        { title: 'Every detail in one place', text: 'The programme, the location and the dress code are all there, with no need to answer messages one by one.', needs: ['corporateProgramme', 'eventDetails'] },
+      ],
+    },
+    // ADR-O32: a company's year-end party is a business event, one kind of the `corporate` occasion. The copy stays on
+    // the work party and names no holiday of any faith; the excluded `holiday-gathering` stays excluded.
+    'holiday-parties': {
+      summary: 'Throwing the company year-end party? Put the whole plan on one page, send everyone their own link, and know who is coming before you book the food.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'One page with the whole plan', text: 'Date, venue, dress code and the run of the night, all in one place your team can open on their phone.', needs: ['invitationPage', 'eventDetails'] },
+        { title: 'Plus-ones and food needs, sorted', text: 'Ask who is bringing a partner and who needs a vegetarian plate. The answers land right next to each name.', needs: ['rsvp', 'rsvpQuestions'] },
+        { title: 'A headcount you can trust', text: 'See who has opened the invite and who has replied, so the caterer gets a real number.', needs: ['openTracking', 'rsvp', 'insights'] },
       ],
     },
     conferences: {
-      summary: 'Konferensi dan seminar butuh informasi yang rapi — agenda dan pembicara di satu halaman, tautan personal untuk peserta terdaftar, dan data peserta terpusat.',
+      summary: 'Conferences and seminars need tidy information: the agenda and the speakers on one page, a personal link for every registered participant, and participant data in one place.',
       summaryNeeds: ['corporateProgramme', 'personalLinks', 'guestList'],
       highlights: [
-        { title: 'Agenda & pembicara', text: 'Susun agenda, daftar pembicara, dan kontak panitia dalam satu halaman yang mudah dipindai peserta.', needs: ['corporateProgramme'] },
-        { title: 'Data peserta terpusat', text: 'Tanyakan instansi dan kebutuhan khusus lewat pertanyaan RSVP; jawabannya terkumpul di dashboard dan bisa diekspor ke CSV.', needs: ['rsvpQuestions', 'answerSummary', 'guestCsvExport'] },
-        { title: 'Check-in QR di lokasi', text: 'Setiap peserta membawa QR unik di tautan personalnya untuk dipindai panitia di pintu masuk.', needs: ['guestPass', 'checkInScanner'] },
+        { title: 'Agenda & speakers', text: 'Put the agenda, the list of speakers and the contact of the organisers on one page that participants can take in quickly.', needs: ['corporateProgramme'] },
+        { title: 'Participant data in one place', text: 'Ask for the organisation and special needs with RSVP questions; the answers are collected on the dashboard and can be exported to CSV.', needs: ['rsvpQuestions', 'answerSummary', 'guestCsvExport'] },
+        { title: 'QR check-in at the venue', text: 'Every participant carries a unique QR code on their personal link, for the organisers to scan at the door.', needs: ['guestPass', 'checkInScanner'] },
       ],
     },
     'workshops-and-classes': {
-      summary: 'Undang peserta workshop, kelas, atau pelatihan dengan halaman info yang meyakinkan, batas waktu konfirmasi, dan pengingat lewat WhatsApp.',
+      summary: 'Invite participants to a workshop, a class or a training with a convincing information page, a deadline for replies, and reminders on WhatsApp.',
       summaryNeeds: ['corporateProgramme', 'rsvpDeadline', 'followUpLists', 'whatsappLinks'],
       highlights: [
-        { title: 'Halaman info yang meyakinkan', text: 'Materi, pemateri, dan benefit kelas tersaji rapi sehingga calon peserta yakin hadir.', needs: ['corporateProgramme'] },
-        { title: 'Batas waktu konfirmasi', text: 'Tentukan tenggat RSVP; setelah lewat, form konfirmasi tertutup dengan sendirinya.', needs: ['rsvpDeadline'] },
-        { title: 'Pengingat lewat WhatsApp', text: 'Dashboard menyusun daftar peserta yang belum menjawab beserta tautan WhatsApp berisi pesan pengingat, untuk dikirim panitia satu per satu.', needs: ['followUpLists', 'whatsappLinks'] },
+        { title: 'A convincing information page', text: 'The content, the trainers and what participants gain are set out clearly, so people are sure they want to come.', needs: ['corporateProgramme'] },
+        { title: 'A deadline for replies', text: 'Set an RSVP deadline; once it has passed, the reply form closes by itself.', needs: ['rsvpDeadline'] },
+        { title: 'Reminders on WhatsApp', text: 'The dashboard lists the participants who have not answered, each with a WhatsApp link that carries a reminder message, for the organisers to send one by one.', needs: ['followUpLists', 'whatsappLinks'] },
       ],
     },
     'networking-events': {
-      summary: 'Undang komunitas profesional untuk saling terhubung — halaman acara yang kredibel, konfirmasi tanpa akun, dan daftar peserta yang terkontrol.',
+      summary: 'Invite a professional community to connect: a credible event page, replies without an account, and a participant list you control.',
       summaryNeeds: ['themeCatalog', 'rsvp', 'guestList'],
       highlights: [
-        { title: 'Tampil profesional', text: 'Halaman bergaya bersih dan modern yang pantas dibagikan ke jejaring bisnis.', needs: ['themeCatalog'] },
-        { title: 'Konfirmasi tanpa akun', text: 'Peserta cukup membuka tautan personalnya dan menjawab — tanpa membuat akun.', needs: ['personalLinks', 'rsvp'] },
-        { title: 'Kenali siapa yang datang', text: 'Tanyakan instansi atau jabatan di form RSVP agar sesi perkenalan lebih mudah disiapkan.', needs: ['rsvpQuestions', 'answerSummary'] },
+        { title: 'A professional look', text: 'A clean, modern page that is fit to share with a business network.', needs: ['themeCatalog'] },
+        { title: 'Replies without an account', text: 'Participants open their personal link and answer, without creating an account.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'Know who is coming', text: 'Ask for the organisation or the job title on the RSVP form, so introductions are easier to prepare.', needs: ['rsvpQuestions', 'answerSummary'] },
       ],
     },
     'galas-and-benefit-dinners': {
-      summary: 'Gala dinner, malam penghargaan, dan galang dana menuntut kesan mewah — undangan elegan, tautan personal atas nama tiap tamu, dan pengelolaan konfirmasi yang presisi.',
+      summary: 'A gala dinner, an awards night or a fundraiser calls for a touch of luxury: an elegant invitation, a personal link in the name of each guest, and precise handling of replies.',
       summaryNeeds: ['themeCatalog', 'personalLinks', 'rsvp'],
       highlights: [
-        { title: 'Undangan bernuansa mewah', text: 'Pilih tema elegan dari katalog yang selaras dengan acara black-tie.', needs: ['themeCatalog'] },
-        { title: 'Perlakuan khusus tamu VIP', text: 'Tautan personal atas nama tiap tamu membuat undangan terasa eksklusif, bukan broadcast.', needs: ['personalLinks'] },
-        { title: 'Info donasi', text: 'Tampilkan rekening atau QRIS penyelenggara untuk tamu yang ingin berdonasi. Transfer langsung ke penyelenggara; Invitesion tidak memproses atau mencatat dana.', needs: ['giftAccounts'] },
+        { title: 'An invitation with a touch of luxury', text: 'Choose an elegant theme from the catalogue that matches a black-tie event.', needs: ['themeCatalog'] },
+        { title: 'Special care for VIP guests', text: 'A personal link in the name of each guest makes the invitation feel exclusive, not like a broadcast.', needs: ['personalLinks'] },
+        { title: 'Donation details', text: 'Show the account or the QRIS code of the organiser for guests who want to donate. The transfer goes straight to the organiser; Invitesion does not process or record any money.', needs: ['giftAccounts'] },
       ],
     },
     'retirement-parties': {
-      summary: 'Lepas masa purnabakti dengan penghormatan yang layak — perjalanan karier, ucapan rekan kerja, dan undangan acara perpisahan dalam satu halaman.',
+      summary: 'Mark a retirement with the honour it deserves: the story of a career, wishes from colleagues, and the invitation to the farewell on one page.',
       summaryNeeds: ['gallery', 'wishes', 'eventDetails'],
       highlights: [
-        { title: 'Kilas balik perjalanan karier', text: 'Tampilkan galeri dan cerita pengabdian dari tahun pertama hingga purnatugas.', needs: ['gallery', 'loveStory'] },
-        { title: 'Ucapan dari rekan kerja', text: 'Kolega lintas kota bisa menitipkan pesan dan doa langsung dari halaman undangan.', needs: ['wishes'] },
-        { title: 'Formal namun hangat', text: 'Pilih tema elegan yang cocok untuk acara instansi, BUMN, maupun perusahaan swasta.', needs: ['themeCatalog'] },
+        { title: 'A look back at a career', text: 'Show a gallery and the story of the years of service, from the first to the last.', needs: ['gallery', 'loveStory'] },
+        { title: 'Wishes from colleagues', text: 'Colleagues in other cities can leave a message and their good wishes on the invitation page.', needs: ['wishes'] },
+        { title: 'Formal, yet warm', text: 'Choose an elegant theme that suits an event of a public body, a state-owned company or a private one.', needs: ['themeCatalog'] },
       ],
     },
     'client-and-vip-events': {
-      summary: 'Apresiasi klien, pelanggan setia, dan tamu VIP dengan undangan personal atas nama masing-masing — eksklusif, rapi, dan mudah dikonfirmasi.',
+      summary: 'Thank clients, loyal customers and VIP guests with a personal invitation in the name of each one: exclusive, tidy and easy to answer.',
       summaryNeeds: ['personalLinks', 'rsvp'],
       highlights: [
-        { title: 'Personal, bukan broadcast', text: 'Setiap undangan menyapa nama tamu — detail kecil yang menunjukkan penghargaan besar.', needs: ['personalLinks'] },
-        { title: 'Daftar tamu terkurasi', text: 'Kelompokkan tamu per segmen dengan kategori dan pantau konfirmasinya per kelompok.', needs: ['guestCategory', 'insights'] },
-        { title: 'Citra brand terjaga', text: 'Halaman undangan dengan logo dan tema yang halus memperkuat kesan perusahaan kamu.', needs: ['themeCatalog', 'corporateProgramme'] },
+        { title: 'Personal, not a broadcast', text: 'Every invitation greets the guest by name: a small detail that shows great regard.', needs: ['personalLinks'] },
+        { title: 'A curated guest list', text: 'Group guests by segment with categories, and follow the replies of each group.', needs: ['guestCategory', 'insights'] },
+        { title: 'Your brand, well kept', text: 'An invitation page with your logo and a refined theme strengthens the impression your company makes.', needs: ['themeCatalog', 'corporateProgramme'] },
       ],
     },
     'team-building-and-offsites': {
-      summary: 'Ajak tim keluar kantor tanpa drama koordinasi — agenda kegiatan, lokasi, dan konfirmasi kehadiran karyawan terkumpul dalam satu tempat.',
+      summary: 'Take the team out of the office without the coordination drama: the programme, the location and the replies of every employee in one place.',
       summaryNeeds: ['corporateProgramme', 'eventDetails', 'rsvp'],
       highlights: [
-        { title: 'Rundown kegiatan jelas', text: 'Jadwal, titik kumpul, dan barang bawaan tersampaikan sekali — tidak tenggelam di grup chat.', needs: ['corporateProgramme', 'eventDetails'] },
-        { title: 'Konfirmasi per divisi', text: 'Beri kategori per divisi untuk melihat siapa yang ikut dari tiap tim.', needs: ['guestCategory', 'insights'] },
-        { title: 'Kebutuhan khusus tercatat', text: 'Tanyakan preferensi makanan dan kebutuhan khusus lewat pertanyaan RSVP.', needs: ['rsvpQuestions'] },
+        { title: 'A clear programme', text: 'The schedule, the meeting point and what to bring are said once, and do not sink in a group chat.', needs: ['corporateProgramme', 'eventDetails'] },
+        { title: 'Replies by division', text: 'Give each division a category to see who is joining from every team.', needs: ['guestCategory', 'insights'] },
+        { title: 'Special needs on record', text: 'Ask for food preferences and special needs with RSVP questions.', needs: ['rsvpQuestions'] },
       ],
     },
   },
 
   features: {
     'event-registration': {
-      summary: 'Kumpulkan konfirmasi peserta lewat tautan personal: hadir atau tidak, jumlah pendamping, dan jawaban atas pertanyaan khusus — semuanya masuk ke dashboard.',
+      summary: 'Collect the replies of participants through personal links: coming or not, the number of companions, and the answers to your own questions, all on the dashboard.',
       summaryNeeds: ['personalLinks', 'rsvp', 'rsvpQuestions', 'guestList'],
       highlights: [
-        { title: 'Tautan personal per peserta', text: 'Tambahkan peserta satu per satu atau impor dari spreadsheet; tiap orang menerima tautan dengan namanya sendiri.', needs: ['guestImport', 'personalLinks'] },
-        { title: 'Pertanyaan pendaftaran', text: 'Tambahkan pertanyaan pilihan atau isian, wajib atau opsional, bahkan yang muncul sesuai jawaban sebelumnya.', needs: ['rsvpQuestions'] },
-        { title: 'Pendaftaran terbuka', text: 'Satu tautan pendaftaran untuk disebar luas, dengan antrean permintaan yang ditinjau penyelenggara.', needs: ['selfRegistration'] },
+        { title: 'A personal link for every participant', text: 'Add participants one by one or import them from a spreadsheet; each person receives a link with their own name.', needs: ['guestImport', 'personalLinks'] },
+        { title: 'Registration questions', text: 'Add choice or free-text questions, required or optional, even ones that appear only after a certain answer.', needs: ['rsvpQuestions'] },
+        { title: 'Open registration', text: 'One registration link to share widely, with a queue of requests that the organiser reviews.', needs: ['selfRegistration'] },
       ],
     },
     'online-rsvps': {
-      summary: 'Kumpulkan kepastian hadir tanpa menagih satu-satu — tamu konfirmasi lewat tautan personalnya, hasilnya masuk dashboard saat itu juga.',
+      summary: 'Know who is coming without chasing people one by one: guests reply on their personal link, and the answer is on your dashboard at once.',
       summaryNeeds: ['rsvp', 'personalLinks', 'insights'],
       highlights: [
-        { title: 'Form yang bisa diatur', text: 'Tanya jumlah pendamping, preferensi makanan, atau pertanyaan khusus lainnya.', needs: ['rsvp', 'rsvpQuestions'] },
-        { title: 'Ingatkan yang belum menjawab', text: 'Daftar tamu yang belum menjawab tersedia lengkap dengan tautan WhatsApp berisi pesan pengingat, untuk dikirim satu per satu.', needs: ['followUpLists', 'whatsappLinks'] },
-        { title: 'Rekap real-time', text: 'Angka hadir, mungkin, dan berhalangan selalu terkini untuk keputusan katering.', needs: ['rsvp', 'rsvpMaybe', 'insights'] },
+        { title: 'A form you can shape', text: 'Ask for the number of companions, food preferences, or any other question of your own.', needs: ['rsvp', 'rsvpQuestions'] },
+        { title: 'Remind those who have not answered', text: 'The list of guests who have not answered comes with a WhatsApp link that carries a reminder message, to send one by one.', needs: ['followUpLists', 'whatsappLinks'] },
+        { title: 'Counts that stay current', text: 'The numbers for attending, maybe and not attending are always current, ready for the catering decision.', needs: ['rsvp', 'rsvpMaybe', 'insights'] },
       ],
     },
     'form-builder': {
-      summary: 'Tambahkan pertanyaan sendiri ke form RSVP — pilihan atau isian, wajib atau opsional — dan lihat rekap jawabannya di dashboard.',
+      summary: 'Add your own questions to the RSVP form, choice or free text, required or optional, and see the count of answers on the dashboard.',
       summaryNeeds: ['rsvpQuestions', 'answerSummary'],
       highlights: [
-        { title: 'Jenis pertanyaan', text: 'Pertanyaan pilihan atau isian teks, masing-masing bisa dijadikan wajib.', needs: ['rsvpQuestions'] },
-        { title: 'Pertanyaan bersyarat', text: 'Tampilkan pertanyaan hanya bila jawaban sebelumnya cocok, supaya form tetap singkat.', needs: ['rsvpQuestions'] },
-        { title: 'Rekap & ekspor', text: 'Ringkasan jawaban tampil di daftar tamu dan ikut terunduh di ekspor CSV.', needs: ['answerSummary', 'guestCsvExport'] },
+        { title: 'Kinds of question', text: 'Choice questions or free-text ones; each can be made required.', needs: ['rsvpQuestions'] },
+        { title: 'Conditional questions', text: 'Show a question only when an earlier answer matches, so the form stays short.', needs: ['rsvpQuestions'] },
+        { title: 'Summary & export', text: 'A summary of the answers shows on the guest list and is part of the CSV export.', needs: ['answerSummary', 'guestCsvExport'] },
       ],
     },
     'embeddable-forms': {
       availability: 'unsupported',
-      summary: 'Form Invitesion belum bisa disematkan di situs lain: halaman Invitesion menolak dibingkai situs lain demi keamanan. Tamu menjawab RSVP langsung di tautan personalnya.',
+      summary: 'An Invitesion form cannot be embedded in another site yet: for security, Invitesion pages refuse to be framed by another site. Guests answer the RSVP on their personal link.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Menyematkan form', text: NOT_PLANNED, needs: ['embeddableForms'] },
-        { title: 'Yang tersedia sekarang', text: 'Form RSVP di halaman undangan, dibuka lewat tautan personal tiap tamu.', needs: ['rsvp', 'personalLinks'] },
+        { title: 'Embedding a form', text: NOT_PLANNED, needs: ['embeddableForms'] },
+        { title: 'What is available now', text: 'The RSVP form on the invitation page, opened through the personal link of each guest.', needs: ['rsvp', 'personalLinks'] },
       ],
     },
     'event-ticketing': {
       availability: 'unsupported',
-      summary: 'Invitesion tidak menjual tiket dan tidak memproses pembayaran dari tamu. Undangan bersifat personal dan konfirmasinya tanpa biaya bagi tamu.',
+      summary: 'Invitesion does not sell tickets and does not process payments from guests. An invitation is personal, and replying costs a guest nothing.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Penjualan tiket', text: NOT_PLANNED, needs: ['ticketing'] },
-        { title: 'Yang tersedia sekarang', text: 'Kirim tautan personal ke daftar tamu yang sudah kamu tentukan, lalu pantau konfirmasinya.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'Ticket sales', text: NOT_PLANNED, needs: ['ticketing'] },
+        { title: 'What is available now', text: 'Send personal links to the guest list you have chosen, then follow the replies.', needs: ['personalLinks', 'rsvp'] },
       ],
     },
     donations: {
       availability: 'unsupported',
-      summary: 'Invitesion tidak menerima atau memproses donasi. Penyelenggara bisa menampilkan rekening atau QRIS sendiri di halaman acara; transfer langsung ke penyelenggara.',
+      summary: 'Invitesion does not receive or process donations. An organiser can show their own account or QRIS code on the event page; the transfer goes straight to the organiser.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Pemrosesan & rekap donasi', text: 'Belum tersedia: Invitesion tidak menerima dana, tidak mengirim tanda terima, dan tidak mencocokkan transfer.', needs: ['cashlessCollection'] },
-        { title: 'Info rekening & QRIS', text: 'Tampilkan nomor rekening atau gambar QRIS penyelenggara, bisa hanya untuk tamu dengan tautan personal.', needs: ['giftAccounts'] },
+        { title: 'Processing & reconciling donations', text: 'Not available: Invitesion receives no money, sends no receipts and does not reconcile transfers.', needs: ['cashlessCollection'] },
+        { title: 'Account & QRIS details', text: 'Show the account number or the QRIS image of the organiser, to guests with a personal link only if you wish.', needs: ['giftAccounts'] },
       ],
     },
     'appointment-scheduling': {
       availability: 'unsupported',
-      summary: 'Invitesion tidak menyediakan penjadwalan janji temu. Setiap undangan memuat acara dengan waktu yang ditentukan penyelenggara.',
+      summary: 'Invitesion does not offer appointment scheduling. Every invitation holds events at the times the organiser sets.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Pemesanan slot waktu', text: NOT_PLANNED, needs: ['appointmentScheduling'] },
-        { title: 'Jadwal acara', text: 'Satu undangan bisa memuat beberapa acara dengan waktu, lokasi, dan catatan masing-masing.', needs: ['eventDetails'] },
+        { title: 'Booking a time slot', text: NOT_PLANNED, needs: ['appointmentScheduling'] },
+        { title: 'Event schedule', text: 'One invitation can hold several events, each with its own time, location and note.', needs: ['eventDetails'] },
       ],
     },
     'payment-processing': {
       availability: 'unsupported',
-      summary: 'Invitesion tidak memproses pembayaran dari tamu. Hadiah dan iuran ditransfer tamu langsung ke rekening atau QRIS yang kamu tampilkan.',
+      summary: 'Invitesion does not process payments from guests. Guests transfer gifts and dues straight to the account or the QRIS code you show.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Amplop digital & rekap otomatis', text: 'Belum tersedia: tidak ada pembayaran tamu yang diproses dan tidak ada pencocokan transfer otomatis.', needs: ['cashlessCollection'] },
-        { title: 'Info rekening & QRIS', text: 'Tampilkan rekening bank, e-wallet, atau gambar QRIS di halaman undangan.', needs: ['giftAccounts'] },
-        { title: 'Catatan hadiah manual', text: 'Penyelenggara bisa mencatat sendiri hadiah yang diterima di log hari-H.', needs: ['giftLog'] },
+        { title: 'Digital envelopes & automatic reconciliation', text: 'Not available: no guest payment is processed and no transfer is matched automatically.', needs: ['cashlessCollection'] },
+        { title: 'Account & QRIS details', text: 'Show a bank account, an e-wallet or a QRIS image on the invitation page.', needs: ['giftAccounts'] },
+        { title: 'A manual gift record', text: 'The organiser can record the gifts received in the log of the day.', needs: ['giftLog'] },
       ],
     },
     'guest-list-management': {
-      summary: 'Semua tamu dalam satu daftar yang hidup — status undangan, konfirmasi, dan kategori tanpa spreadsheet berantakan.',
+      summary: 'Every guest in one living list: the state of each invitation, the replies and the categories, without a messy spreadsheet.',
       summaryNeeds: ['guestList', 'openTracking', 'rsvp', 'guestCategory'],
       highlights: [
-        { title: 'Impor & kelompokkan tamu', text: 'Tempel dari spreadsheet atau unggah CSV, pratinjau dulu, lalu kelompokkan dengan kategori keluarga, kantor, atau komunitas.', needs: ['guestImport', 'guestCategory'] },
-        { title: 'Status per tamu', text: 'Lihat siapa yang sudah membuka undangan, membalas, atau perlu di-follow-up.', needs: ['openTracking', 'rsvp', 'followUpLists'] },
-        { title: 'Kategori & jawaban khusus', text: 'Tandai VIP atau keluarga lewat kategori; alergi dan kebutuhan khusus ditanyakan di form RSVP.', needs: ['guestCategory', 'rsvpQuestions'] },
+        { title: 'Import & group guests', text: 'Paste from a spreadsheet or upload a CSV, preview it first, then group guests with categories such as family, office or community.', needs: ['guestImport', 'guestCategory'] },
+        { title: 'A status for every guest', text: 'See who has opened the invitation, who has replied, and who needs a follow-up.', needs: ['openTracking', 'rsvp', 'followUpLists'] },
+        { title: 'Categories & special answers', text: 'Mark VIP guests or family with a category; allergies and special needs are asked on the RSVP form.', needs: ['guestCategory', 'rsvpQuestions'] },
       ],
     },
     'seating-charts': {
-      summary: 'Catat meja dan kursi tiap tamu, serta suvenir yang sudah diberikan, di log hari-H milik penyelenggara.',
+      summary: 'Record the table and the seat of each guest, and the souvenirs already handed out, in the log of the day that only the organiser sees.',
       summaryNeeds: ['seatingLog'],
       highlights: [
-        { title: 'Meja & kursi per tamu', text: 'Buat daftar meja, lalu tetapkan meja dan kursi tiap tamu; bisa diekspor ke CSV.', needs: ['seatingLog'] },
-        { title: 'Suvenir terdata', text: 'Tandai tamu yang sudah menerima suvenir di hari-H.', needs: ['seatingLog'] },
-        { title: 'Denah drag-and-drop', text: NOT_PLANNED, needs: ['seatingChartEditor'] },
+        { title: 'A table & a seat for every guest', text: 'Make a list of tables, then give each guest a table and a seat; it can be exported to CSV.', needs: ['seatingLog'] },
+        { title: 'Souvenirs on record', text: 'Mark the guests who have received their souvenir on the day.', needs: ['seatingLog'] },
+        { title: 'A drag-and-drop seating chart', text: NOT_PLANNED, needs: ['seatingChartEditor'] },
       ],
     },
     'menu-and-dietary': {
-      summary: 'Tanyakan pilihan menu dan pantangan makanan lewat pertanyaan RSVP, lalu lihat rekapnya untuk katering.',
+      summary: 'Ask for the menu choice and dietary restrictions with RSVP questions, then see the count for the caterer.',
       summaryNeeds: ['rsvpQuestions', 'answerSummary'],
       highlights: [
-        { title: 'Pertanyaan menu', text: 'Tambahkan pertanyaan pilihan menu atau alergi ke form RSVP.', needs: ['rsvpQuestions'] },
-        { title: 'Rekap untuk katering', text: 'Hitungan jawaban tampil di daftar tamu dan ikut di ekspor CSV.', needs: ['answerSummary', 'guestCsvExport'] },
+        { title: 'Menu questions', text: 'Add a question about the menu choice or allergies to the RSVP form.', needs: ['rsvpQuestions'] },
+        { title: 'A count for the caterer', text: 'The count of answers shows on the guest list and is part of the CSV export.', needs: ['answerSummary', 'guestCsvExport'] },
       ],
     },
     'contact-tagging': {
-      summary: 'Beri setiap tamu satu kategori — keluarga, kantor, VIP — untuk memfilter daftar dan membaca konfirmasi per kelompok.',
+      summary: 'Give every guest one category, such as family, office or VIP, to filter the list and read the replies by group.',
       summaryNeeds: ['guestCategory', 'insights'],
       highlights: [
-        { title: 'Kategori per tamu', text: 'Satu kategori per tamu, bisa diisi saat menambah atau mengimpor tamu.', needs: ['guestCategory', 'guestImport'] },
-        { title: 'Rekap per kelompok', text: 'Halaman insight menghitung kehadiran per kategori dan per acara.', needs: ['insights'] },
+        { title: 'A category for every guest', text: 'One category per guest, filled in when you add guests or import them.', needs: ['guestCategory', 'guestImport'] },
+        { title: 'Counts by group', text: 'The insights page counts attendance by category and by event.', needs: ['insights'] },
       ],
     },
     'email-communications': {
       availability: 'unsupported',
-      summary: 'Invitesion belum mengirim email. Tautan personal dibagikan lewat WhatsApp atau disalin ke kanal lain, termasuk email pribadimu.',
+      summary: 'Invitesion does not send email yet. Personal links are shared on WhatsApp or copied into another channel, your own email included.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Pengiriman email dari Invitesion', text: NOT_PLANNED, needs: ['emailSending'] },
-        { title: 'Yang tersedia sekarang', text: 'Tautan WhatsApp per tamu berisi pesanmu, dan tautan personal yang bisa disalin ke kanal mana pun.', needs: ['whatsappLinks', 'personalLinks'] },
+        { title: 'Email sent by Invitesion', text: NOT_PLANNED, needs: ['emailSending'] },
+        { title: 'What is available now', text: 'A WhatsApp link for each guest that carries your message, and a personal link you can copy into any channel.', needs: ['whatsappLinks', 'personalLinks'] },
       ],
     },
     'event-website-builder': {
-      summary: 'Susun halaman acara lengkap tanpa koding — agenda, lokasi, galeri, countdown, love story, dan ucapan dalam satu halaman yang rapi.',
+      summary: 'Build a complete event page without code: the programme, the location, a gallery, a countdown, your love story and wishes on one tidy page.',
       summaryNeeds: ['eventDetails', 'mapLink', 'gallery', 'countdownCalendar', 'loveStory', 'wishes'],
       highlights: [
-        { title: 'Bagian yang bisa diatur', text: 'Aktifkan hanya bagian yang acara kamu butuhkan, dari love story sampai catatan dress code.', needs: ['loveStory', 'eventDetails'] },
-        { title: 'Tampil baik di ponsel', text: 'Mayoritas tamu membuka lewat WhatsApp — tema dirancang untuk layar kecil.', needs: ['themeCatalog', 'invitationPage'] },
-        { title: 'Perubahan langsung tayang', text: 'Ubah jam atau lokasi kapan saja; tamu melihat versi terbaru saat membuka tautannya.', needs: ['liveEdits'] },
+        { title: 'Sections you switch on', text: 'Switch on only the sections your event needs, from the love story to a note on the dress code.', needs: ['loveStory', 'eventDetails'] },
+        { title: 'Looks good on a phone', text: 'Most guests open the link from WhatsApp, so the themes are designed for a small screen.', needs: ['themeCatalog', 'invitationPage'] },
+        { title: 'Changes go live at once', text: 'Change the time or the location whenever you need; guests see the newest version when they open their link.', needs: ['liveEdits'] },
       ],
     },
     'online-invitations': {
-      summary: 'Buat undangan digital yang bisa dibuka di perangkat mana pun — pilih tema, isi detail acara, dan sebar dalam hitungan menit.',
+      summary: 'Make a digital invitation that opens on any device: choose a theme, fill in the event details, and share it within minutes.',
       summaryNeeds: ['themeCatalog', 'eventDetails', 'personalLinks'],
       highlights: [
-        { title: 'Puluhan tema siap pakai', text: 'Desain untuk pernikahan hingga acara komunitas, tinggal ganti isi.', needs: ['themeCatalog'] },
-        { title: 'Musik & sampul pembuka', text: 'Beri kesan pertama dengan sampul “Buka Undangan” yang memutar musik latar pilihanmu.', needs: ['music'] },
-        { title: 'Tautan personal per tamu', text: 'Setiap tamu menerima tautan dengan namanya sendiri — terasa diundang, bukan di-broadcast.', needs: ['personalLinks'] },
+        { title: 'Dozens of ready themes', text: 'Designs for anything from a wedding to a community event; you only change the content.', needs: ['themeCatalog'] },
+        { title: 'Music & an opening cover', text: 'Make a first impression with an opening cover that starts the background music you chose.', needs: ['music'] },
+        { title: 'A personal link for every guest', text: 'Every guest receives a link with their own name: it feels like an invitation, not a broadcast.', needs: ['personalLinks'] },
       ],
     },
     'qr-code-rsvps': {
-      summary: 'Setiap tamu mendapat QR unik di tautan personalnya untuk check-in di lokasi — antrean masuk cepat dan data kehadiran akurat.',
+      summary: 'Every guest gets a unique QR code on their personal link for check-in at the venue: a short queue at the door and accurate attendance data.',
       summaryNeeds: ['guestPass', 'checkInScanner'],
       highlights: [
-        { title: 'QR unik per tamu', text: 'Kode dibuat dari tautan personal tiap tamu dan ditandatangani, sehingga tidak bisa dipalsukan.', needs: ['guestPass'] },
-        { title: 'Check-in hitungan detik', text: 'Pindai dengan kamera ponsel panitia atau pemindai genggam; tetap berjalan saat sinyal putus dan punya cara manual.', needs: ['checkInScanner'] },
-        { title: 'Data hadir aktual', text: 'Bandingkan konfirmasi dengan kehadiran nyata untuk laporan pasca-acara.', needs: ['checkInScanner', 'insights'] },
+        { title: 'A unique QR code for every guest', text: 'The code is made from the personal link of each guest and signed, so it cannot be forged.', needs: ['guestPass'] },
+        { title: 'Check-in within seconds', text: 'Scan with the camera of a phone or a handheld scanner; it keeps working when the signal drops, and there is a manual way too.', needs: ['checkInScanner'] },
+        { title: 'Actual attendance', text: 'Compare the replies with who really came, for the report after the event.', needs: ['checkInScanner', 'insights'] },
       ],
     },
     'guest-list-app': {
-      summary: 'Kelola daftar tamu dari browser ponsel — tanpa memasang aplikasi. Tambah tamu, kirim tautan, dan pantau konfirmasi di mana saja.',
+      summary: 'Manage the guest list from the browser of your phone, with no app to install. Add guests, send links and follow the replies wherever you are.',
       summaryNeeds: ['guestList', 'whatsappLinks', 'insights'],
       highlights: [
-        { title: 'Tanpa aplikasi', text: 'Dashboard berjalan di browser ponsel maupun laptop.', needs: ['guestList'] },
-        { title: 'Kirim dari ponsel', text: 'Ketuk tombol WhatsApp di tiap tamu untuk mengirim tautan personalnya.', needs: ['whatsappLinks'] },
-        { title: 'Bersama tim', text: 'Ajak co-host ikut mengelola daftar tamu dan check-in.', needs: ['teamAccess', 'checkInScanner'] },
+        { title: 'No app needed', text: 'The dashboard runs in the browser of a phone or a laptop.', needs: ['guestList'] },
+        { title: 'Send from your phone', text: 'Tap the WhatsApp button beside a guest to send their personal link.', needs: ['whatsappLinks'] },
+        { title: 'Together with a team', text: 'Invite a co-host to help manage the guest list and the check-in.', needs: ['teamAccess', 'checkInScanner'] },
       ],
     },
     'multi-language': {
-      summary: 'Dashboard dan situs Invitesion tersedia dalam Bahasa Indonesia dan Inggris, dan halaman undangan untuk tamu bisa tampil dalam salah satunya.',
-      summaryNeeds: ['interfaceBilingual', 'guestPageBilingual'],
+      availability: 'roadmap',
+      summary: 'Right now Invitesion is in English, from your dashboard to the page your guests open. More languages are on the way, and we will switch them on once our translation system is ready.',
+      summaryNeeds: [],
       highlights: [
-        { title: 'Bahasa sesuai pengunjung', text: 'Bahasa situs dan dashboard dipilih otomatis dari negara dan pengaturan browser, dan bisa diganti kapan saja.', needs: ['interfaceBilingual'] },
-        { title: 'Undangan dwibahasa untuk tamu', text: 'Pilih Bahasa Indonesia atau Inggris untuk label, tanggal, dan pemberitahuan di halaman tamu pada desain Gapura, Kartu, Riang, dan Lontar. Teks yang kamu tulis tidak diterjemahkan, dan tata letak klasik tetap berbahasa Indonesia.', needs: ['guestPageBilingual'] },
+        { title: 'Your own words, your own language', text: 'Names, stories and greetings show up exactly the way you type them. Write them in any language you like.', needs: ['invitationPage'] },
+        { title: 'A dashboard in your language', text: 'We are building a translation system for the dashboard and this site. Until it ships, both stay in English.', needs: ['interfaceBilingual'] },
+        { title: 'A guest page in the language your guests read', text: 'The plan is simple: pick a language for each invitation, and the buttons, labels and dates your guests see follow it. Not live yet.', needs: ['guestPageBilingual'] },
       ],
     },
     'event-check-in-app': {
-      summary: 'Pemindai check-in di browser ponsel panitia: pindai QR tamu, sambut dengan namanya, dan catat kehadiran — tanpa aplikasi tambahan.',
+      summary: 'A check-in scanner in the browser of a phone: scan the QR code of a guest, greet them by name and record that they came, with no extra app.',
       summaryNeeds: ['checkInScanner'],
       highlights: [
-        { title: 'Kamera atau pemindai genggam', text: 'Gunakan kamera ponsel atau pemindai genggam di meja penerima tamu.', needs: ['checkInScanner'] },
-        { title: 'Tahan sinyal putus', text: 'Pindaian disimpan dulu saat koneksi hilang dan dikirim begitu tersambung lagi.', needs: ['checkInScanner'] },
-        { title: 'Petugas penerima tamu', text: 'Ajak petugas dengan akses khusus meja check-in.', needs: ['teamAccess', 'checkInScanner'] },
+        { title: 'A camera or a handheld scanner', text: 'Use the camera of a phone or a handheld scanner at the welcome desk.', needs: ['checkInScanner'] },
+        { title: 'Works when the signal drops', text: 'A scan is kept while the connection is lost and sent as soon as it returns.', needs: ['checkInScanner'] },
+        { title: 'Staff at the welcome desk', text: 'Invite an usher with access to the check-in desk only.', needs: ['teamAccess', 'checkInScanner'] },
       ],
     },
     'badge-printing': {
       availability: 'unsupported',
-      summary: 'Invitesion tidak mencetak name tag atau badge. QR tamu ada di tautan personal untuk dipindai saat check-in.',
+      summary: 'Invitesion does not print name tags or badges. The QR code of a guest is on their personal link, to be scanned at check-in.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Cetak badge', text: NOT_PLANNED, needs: ['badgePrinting'] },
-        { title: 'QR di tautan personal', text: 'Tamu menunjukkan QR dari ponselnya untuk check-in.', needs: ['guestPass'] },
+        { title: 'Badge printing', text: NOT_PLANNED, needs: ['badgePrinting'] },
+        { title: 'A QR code on the personal link', text: 'A guest shows the QR code on their phone to check in.', needs: ['guestPass'] },
       ],
     },
     'live-attendance': {
-      summary: 'Lihat tamu yang sudah check-in selama acara berlangsung, langsung dari pemindai panitia.',
+      summary: 'See the guests who have checked in while the event is under way, straight from the scanner of the organisers.',
       summaryNeeds: ['checkInScanner'],
       highlights: [
-        { title: 'Kehadiran tercatat seketika', text: 'Setiap pindaian langsung tercatat sebagai kehadiran tamu.', needs: ['checkInScanner'] },
-        { title: 'Konfirmasi vs kehadiran', text: 'Bandingkan konfirmasi RSVP dengan kehadiran nyata setelah acara.', needs: ['checkInScanner', 'insights'] },
+        { title: 'Attendance recorded at once', text: 'Every scan is recorded at once as the attendance of that guest.', needs: ['checkInScanner'] },
+        { title: 'Replies against attendance', text: 'Compare the RSVP replies with who really came, after the event.', needs: ['checkInScanner', 'insights'] },
       ],
     },
     'analytics-and-reporting': {
-      summary: 'Pahami perjalanan tamu dari undangan dibuka sampai menjawab RSVP — angka penting dalam satu dashboard, lengkap dengan ekspor CSV.',
+      summary: 'Follow each guest from the moment the invitation is opened to the RSVP reply: the numbers that matter on one dashboard, with a CSV export.',
       summaryNeeds: ['insights', 'openTracking', 'guestCsvExport'],
       highlights: [
-        { title: 'Statistik pembukaan', text: 'Ketahui berapa tamu yang sudah membuka undangan, dan lihat pembukaan 14 hari terakhir.', needs: ['openTracking', 'insights'] },
-        { title: 'Daftar follow-up', text: 'Daftar “belum membuka” dan “belum menjawab” siap ditindaklanjuti lewat WhatsApp.', needs: ['followUpLists', 'whatsappLinks', 'openTracking'] },
-        csvHighlight('Unduh data tamu, jawaban RSVP, dan jawaban pertanyaan khusus untuk laporan panitia.'),
+        { title: 'Opening statistics', text: 'Know how many guests have opened the invitation, and see the invitation opens of the last 14 days.', needs: ['openTracking', 'insights'] },
+        { title: 'Follow-up lists', text: 'The lists “not opened” and “not answered” are ready to follow up on WhatsApp.', needs: ['followUpLists', 'whatsappLinks', 'openTracking'] },
+        csvHighlight('Download guest data, RSVP replies and the answers to your own questions for the report of the organisers.'),
       ],
     },
     salesforce: {
       availability: 'unsupported',
-      summary: 'Invitesion tidak terhubung ke Salesforce. Data tamu bisa diunduh sebagai CSV lalu diimpor ke CRM pilihanmu.',
+      summary: 'Invitesion does not connect to Salesforce. Guest data can be downloaded as CSV and then loaded into the CRM you use.',
       summaryNeeds: [],
-      highlights: [{ title: 'Integrasi Salesforce', text: NOT_PLANNED, needs: ['crmIntegrations'] }, csvHighlight('Unduh daftar tamu dan jawaban RSVP sebagai CSV.')],
+      highlights: [{ title: 'Salesforce integration', text: NOT_PLANNED, needs: ['crmIntegrations'] }, csvHighlight('Download the guest list and the RSVP replies as CSV.')],
     },
     hubspot: {
       availability: 'unsupported',
-      summary: 'Invitesion tidak terhubung ke HubSpot. Data tamu bisa diunduh sebagai CSV lalu diimpor ke CRM pilihanmu.',
+      summary: 'Invitesion does not connect to HubSpot. Guest data can be downloaded as CSV and then loaded into the CRM you use.',
       summaryNeeds: [],
-      highlights: [{ title: 'Integrasi HubSpot', text: NOT_PLANNED, needs: ['crmIntegrations'] }, csvHighlight('Unduh daftar tamu dan jawaban RSVP sebagai CSV.')],
+      highlights: [{ title: 'HubSpot integration', text: NOT_PLANNED, needs: ['crmIntegrations'] }, csvHighlight('Download the guest list and the RSVP replies as CSV.')],
     },
     stripe: {
       availability: 'unsupported',
-      summary: 'Invitesion tidak memproses pembayaran tamu, baik lewat Stripe maupun penyedia lain. Rekening atau QRIS milikmu bisa ditampilkan di halaman undangan.',
+      summary: 'Invitesion does not process guest payments, through Stripe or any other provider. Your own account or QRIS code can be shown on the invitation page.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Pembayaran tamu lewat Stripe', text: NOT_PLANNED, needs: ['cashlessCollection'] },
-        { title: 'Info rekening & QRIS', text: 'Tampilkan rekening atau gambar QRIS untuk hadiah.', needs: ['giftAccounts'] },
+        { title: 'Guest payments through Stripe', text: NOT_PLANNED, needs: ['cashlessCollection'] },
+        { title: 'Account & QRIS details', text: 'Show an account or a QRIS image for gifts.', needs: ['giftAccounts'] },
       ],
     },
     'google-analytics': {
       availability: 'unsupported',
-      summary: 'Halaman undangan tidak memasang Google Analytics. Pembukaan undangan dihitung oleh Invitesion sendiri dan tampil di dashboard.',
+      summary: 'The invitation page does not load Google Analytics. Invitesion counts the invitation opens itself and shows them on the dashboard.',
       summaryNeeds: [],
       highlights: [
-        { title: 'Integrasi Google Analytics', text: NOT_PLANNED, needs: ['thirdPartyAnalytics'] },
-        { title: 'Statistik bawaan', text: 'Jumlah tamu yang sudah membuka undangan dan yang sudah menjawab tampil di halaman insight.', needs: ['openTracking', 'insights'] },
+        { title: 'Google Analytics integration', text: NOT_PLANNED, needs: ['thirdPartyAnalytics'] },
+        { title: 'Built-in statistics', text: 'The number of guests who have opened the invitation, and of those who have answered, shows on the insights page.', needs: ['openTracking', 'insights'] },
       ],
     },
     zapier: {
       availability: 'unsupported',
-      summary: 'Invitesion belum punya integrasi Zapier atau webhook keluar. Data tamu bisa diunduh sebagai CSV untuk diolah di alat lain.',
+      summary: 'Invitesion has no Zapier integration and no outgoing webhooks yet. Guest data can be downloaded as CSV to work with in another tool.',
       summaryNeeds: [],
-      highlights: [{ title: 'Integrasi Zapier', text: NOT_PLANNED, needs: ['automationIntegrations'] }, csvHighlight('Unduh data tamu untuk diolah di alat lain.')],
+      highlights: [{ title: 'Zapier integration', text: NOT_PLANNED, needs: ['automationIntegrations'] }, csvHighlight('Download guest data to work with in another tool.')],
     },
     'api-and-export': {
-      summary: 'Unduh data tamu dan jawaban RSVP sebagai CSV kapan saja. API publik belum tersedia.',
+      summary: 'Download guest data and RSVP replies as CSV whenever you need. A public API is not available yet.',
       summaryNeeds: ['guestCsvExport'],
       highlights: [
-        csvHighlight('Daftar tamu, status, jumlah pendamping, dan jawaban pertanyaan khusus dalam satu berkas.'),
-        { title: 'Ekspor log hari-H', text: 'Unduh data meja, suvenir, dan catatan hadiah dari log hari-H.', needs: ['seatingLog', 'giftLog'] },
-        { title: 'API publik', text: NOT_PLANNED, needs: ['publicApi'] },
+        csvHighlight('The guest list, each status, the number of companions and the answers to your own questions in one file.'),
+        { title: 'Export of the log of the day', text: 'Download the tables, the souvenirs and the gift record from the log of the day.', needs: ['seatingLog', 'giftLog'] },
+        { title: 'A public API', text: NOT_PLANNED, needs: ['publicApi'] },
       ],
     },
   },
 
   resources: {
-    'case-studies': notPublished('Belum ada studi kasus yang dipublikasikan.'),
-    'event-spotlights': notPublished('Belum ada sorotan acara yang dipublikasikan.'),
-    reviews: notPublished('Belum ada ulasan pelanggan yang dipublikasikan di halaman ini.'),
+    'case-studies': notPublished('No case study has been published yet.'),
+    'event-spotlights': notPublished('No event spotlight has been published yet.'),
+    reviews: notPublished('No customer review has been published on this page yet.'),
     'privacy-and-security': {
-      summary: 'Data acara dan tamu adalah milikmu — begini Invitesion menjaga halaman undangan dan data tamu saat ini.',
+      summary: 'The data of your event and your guests is yours. This is how Invitesion looks after invitation pages and guest data today.',
       summaryNeeds: ['unlistedPages', 'personalLinks'],
       highlights: [
-        { title: 'Koneksi HTTPS', text: 'Halaman Invitesion dilayani lewat koneksi HTTPS yang terenkripsi.', needs: ['invitationPage'] },
-        { title: 'Tidak diindeks mesin pencari', text: 'Halaman undangan dan tautan personal tidak diindeks mesin pencari; hanya yang menerima tautannya yang bisa membukanya.', needs: ['unlistedPages', 'personalLinks'] },
-        { title: 'Detail hadiah bisa dibatasi', text: 'Nomor rekening dan QRIS bisa ditampilkan hanya di tautan personal, tidak di tautan umum.', needs: ['giftAccounts'] },
-        { title: 'Pembukaan dihitung sendiri', text: 'Invitesion mencatat kapan tautan personal dibuka untuk dashboard penyelenggara, tanpa layanan analitik pihak ketiga.', needs: ['openTracking'] },
+        { title: 'An HTTPS connection', text: 'Invitesion pages are served over an encrypted HTTPS connection.', needs: ['invitationPage'] },
+        { title: 'Not listed by search engines', text: 'Search engines do not list invitation pages or personal links; only people who receive a link can open it.', needs: ['unlistedPages', 'personalLinks'] },
+        { title: 'Gift details can be restricted', text: 'Account numbers and the QRIS code can be shown on personal links only, not on the general link.', needs: ['giftAccounts'] },
+        { title: 'Opens counted in-house', text: 'Invitesion records when a personal link is opened, for the dashboard of the organiser, with no third-party analytics service.', needs: ['openTracking'] },
       ],
     },
-    'event-roi-calculator': notPublished('Kalkulator ROI acara belum tersedia.'),
+    'event-roi-calculator': notPublished('An event ROI calculator is not available yet.'),
     sales: {
-      summary: 'Untuk kebutuhan acara khusus atau pembelian dalam jumlah banyak, hubungi tim Invitesion lewat email.',
+      summary: 'For a special event or a large order, write to the Invitesion team by email.',
       summaryNeeds: ['supportEmail'],
       highlights: [
         contactHighlight,
-        { title: 'Ruang kerja reseller', text: 'Kelola undangan klien bersama staf: pengelola klien dan staf meja tamu, dengan akses yang bisa dicabut.', needs: ['resellerWorkspace'] },
-        { title: 'Kredit reseller', text: 'Kredit dan paket untuk reseller sedang direncanakan.', needs: ['workspaceCredits'] },
+        { title: 'A reseller workspace', text: 'Manage the invitations of your clients together with your staff: client managers and welcome-desk staff, each with access you can withdraw.', needs: ['resellerWorkspace'] },
+        { title: 'Reseller credits', text: 'Credits and packages for resellers are being planned.', needs: ['workspaceCredits'] },
       ],
     },
     // G-061: /resources/help-center is its own route (app/resources/help-center); this entry feeds the resources index card.
     'help-center': {
-      summary: 'Panduan langkah demi langkah untuk fitur yang sudah tersedia: membuat undangan, mengelola tamu dan ucapan. Tim kami juga bisa dihubungi lewat email.',
+      summary: 'Step-by-step guides for the features that are available: making an invitation, managing guests and wishes. You can also reach our team by email.',
       summaryNeeds: ['helpArticles', 'supportEmail'],
       highlights: [
         contactHighlight,
-        { title: 'Panduan per tugas', text: 'Setiap panduan hanya terbit bila fitur yang dijelaskannya sudah tersedia untuk semua pengguna.', needs: ['helpArticles'] },
+        { title: 'A guide for every task', text: 'A guide is published only when the feature it explains is available to every user.', needs: ['helpArticles'] },
       ],
     },
-    'community-forum': notPublished('Belum ada forum komunitas.'),
-    'press-and-blog': notPublished('Belum ada artikel atau siaran pers yang dipublikasikan.'),
+    'community-forum': notPublished('There is no community forum yet.'),
+    'press-and-blog': notPublished('No article or press release has been published yet.'),
     faq: {
-      summary: 'Jawaban singkat untuk pertanyaan yang paling sering diajukan tentang harga, masa aktif, tema, dan tamu.',
+      summary: 'Short answers to the questions asked most often about the price, the active period, themes and guests.',
       summaryNeeds: ['draftPreview', 'themeCatalog'],
       highlights: [
-        { title: 'Berapa lama undangan aktif?', text: 'Sekali bayar per undangan, aktif 12 bulan. Draf dan pratinjau bisa dibuat tanpa biaya.', needs: ['draftPreview'] },
-        { title: 'Apakah tamu perlu akun?', text: 'Tidak. Tamu cukup membuka tautan personalnya untuk melihat undangan dan menjawab RSVP.', needs: ['personalLinks', 'rsvp'] },
-        { title: 'Bisakah ganti tema?', text: 'Bisa. Paket Standard berganti antar tema Standard; Premium membuka semua tema premium.', needs: ['themeSwitch'] },
+        { title: 'How long does an invitation stay active?', text: 'One payment per invitation, active for 12 months. A draft and its preview cost nothing.', needs: ['draftPreview'] },
+        { title: 'Do guests need an account?', text: 'No. A guest opens their personal link to see the invitation and answer the RSVP.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'Can I change the theme?', text: 'Yes. The Standard package switches between Standard themes; Premium opens every premium theme.', needs: ['themeSwitch'] },
       ],
     },
     contact: {
-      summary: 'Hubungi tim Invitesion lewat email di hello@invitesion.id.',
+      summary: 'Write to the Invitesion team by email at hello@invitesion.id.',
       summaryNeeds: ['supportEmail'],
       highlights: [contactHighlight],
     },
-    'app-status': notPublished('Halaman status layanan belum tersedia.'),
-    careers: notPublished('Belum ada lowongan yang dipublikasikan.'),
-    affiliates: notPublished('Program afiliasi belum tersedia.'),
+    'app-status': notPublished('A service status page is not available yet.'),
+    careers: notPublished('No vacancy has been published yet.'),
+    affiliates: notPublished('An affiliate programme is not available yet.'),
   },
 };
 
@@ -668,7 +638,6 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
     slug,
     category,
     eyebrow: EYEBROWS[category],
-    language: copy.language ?? 'id',
     summary: copy.summary,
     summaryNeeds: copy.summaryNeeds,
     availability,
@@ -686,12 +655,19 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
  * exist; no page is built for them (step B.12).
  *
  * A title that was only another name for an occasion has left the list of titles above: it is an alias in the registry
- * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or
- * `holiday-parties` (step B.2).
+ * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or one kind
+ * of an active occasion (`EVENT_TYPE_KIND_OF` below).
  */
 export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = Object.fromEntries(
   OCCASIONS.map((occasion) => [occasion.pages.eventType, occasion.id]),
 );
+
+/**
+ * ADR-O32 (2026-12-09, closes Q-O16 (a)): a page that is one kind of an active occasion without being that occasion's
+ * own page. A company's year-end party is a corporate event, so its page sits with the business pages. It is not the
+ * excluded `holiday-gathering`, and its copy names no holiday of any faith.
+ */
+export const EVENT_TYPE_KIND_OF: Readonly<Record<string, TemplateCategory>> = { 'holiday-parties': 'corporate' };
 
 /** True for the address of an event-type title whose category is excluded: such a title has no page (B.12). */
 export function isExcludedEventType(slug: string): boolean {

@@ -16,7 +16,7 @@ import { ConfirmSave } from './confirm-save';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Simpan draf undangan · Invitesion',
+  title: 'Save your invitation draft · Invitesion',
   robots: { index: false, follow: false },
 };
 
@@ -52,10 +52,10 @@ export default async function SaveTrialPage() {
         {state && template && fields ? (
           <>
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-primary">Hampir selesai</p>
-              <h1 className="text-balance font-serif text-4xl leading-tight text-foreground">Simpan draf undanganmu</h1>
+              <p className="text-sm font-semibold text-primary">Almost there</p>
+              <h1 className="text-balance font-serif text-4xl leading-tight text-foreground">Save your invitation draft</h1>
               <p className="text-pretty leading-relaxed text-muted-foreground">
-                Ini isian yang kamu coba tadi. Setelah disimpan, draf masuk ke akunmu dan kamu bisa melengkapinya di editor.
+                This is what you tried just now. Once saved, the draft goes to your account and you can finish it in the editor.
               </p>
             </div>
             <dl className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
@@ -70,13 +70,13 @@ export default async function SaveTrialPage() {
                 </div>
               ) : null}
               <div className="flex flex-col gap-1 px-5 py-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tanggal acara</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Event date</dt>
                 <dd className="text-base text-foreground">
-                  {startAt ? `${formatEventDate(startAt) ?? state.date}, ${formatEventTime(startAt) ?? state.time}` : 'Belum diisi'}
+                  {startAt ? `${formatEventDate(startAt) ?? state.date}, ${formatEventTime(startAt) ?? state.time}` : 'Not filled in yet'}
                 </dd>
               </div>
               <div className="flex flex-col gap-1 px-5 py-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tema</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Design</dt>
                 <dd className="flex items-center gap-3 text-base text-foreground">
                   <span className="flex gap-1" aria-hidden="true">
                     {[template.palette.bg, template.palette.accent, template.palette.ink].map((color, index) => (
@@ -93,16 +93,16 @@ export default async function SaveTrialPage() {
           </>
         ) : (
           <div className="flex flex-col gap-4">
-            <h1 className="text-balance font-serif text-4xl leading-tight text-foreground">Tidak ada draf yang menunggu</h1>
+            <h1 className="text-balance font-serif text-4xl leading-tight text-foreground">No draft is waiting</h1>
             <p className="text-pretty leading-relaxed text-muted-foreground">
-              Isian dari wizard sudah disimpan, sudah kedaluwarsa, atau dibuat di perangkat lain. Pilih tema untuk mencoba lagi.
+              What you typed in the wizard is already saved, has expired, or was made on another device. Pick a design to try again.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/templates" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90">
-                Lihat katalog tema
+                See the design catalog
               </Link>
               <Link href="/dashboard/invitations" className="rounded-full border border-border px-6 py-3 font-semibold text-foreground hover:bg-muted">
-                Undangan saya
+                My invitations
               </Link>
             </div>
           </div>

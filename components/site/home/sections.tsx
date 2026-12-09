@@ -130,7 +130,6 @@ const SUITE: SuiteEntry[] = [
   { group: 'guests', name: '“Maybe” as an answer', needs: ['rsvpMaybe'], piece: 'rsvp' },
   { group: 'guests', name: 'Your own questions', needs: ['rsvpQuestions'], piece: 'rsvp' },
   { group: 'guests', name: 'Wishes and gift details', needs: ['wishes', 'giftAccounts'], piece: 'gift' },
-  { group: 'guests', name: 'Indonesian or English', needs: ['guestPageBilingual'], piece: 'invite' },
   { group: 'hosts', name: 'One live guest list', needs: ['guestList', 'followUpLists', 'openTracking'], piece: 'clipboard' },
   { group: 'hosts', name: 'CSV export', needs: ['guestCsvExport'], piece: 'csv' },
   { group: 'hosts', name: 'Event planner', needs: ['eventPlanner'], piece: 'planner' },
@@ -142,14 +141,12 @@ export function CapabilitiesMenu() {
   const items = SUITE.map(({ group, name, needs, piece }) => ({ group, name, piece, status: claimStatus(needs) })).filter(
     (item) => item.status !== 'unsupported',
   );
-  const bilingual = claimStatus(['guestPageBilingual']);
   return (
     <EnvelopeSuite
       guests={items.filter((item) => item.group === 'guests')}
       hosts={items.filter((item) => item.group === 'hosts')}
       giftQr={qrMatrix('https://invitesion.id/pricing')}
       passQr={qrMatrix('https://invitesion.id')}
-      bilingual={bilingual === 'available' || bilingual === 'conditional'}
     />
   );
 }
@@ -253,19 +250,13 @@ export function PricingMenu({ locale, currency }: { locale: Locale; currency: Cu
 
 /* ── FAQ as reading text ─────────────────────────────────────────────── */
 export function FaqNotes() {
-  const bilingual = claimStatus(['guestPageBilingual']);
   const workspaces = claimStatus(['resellerWorkspace']);
   const faq: [string, string][] = [
     ['Do guests need an app or an account?', 'No. They open their link in any browser, read the invitation and answer in a tap.'],
     ['Can I change things after sharing?', 'Yes. Edits show on the live page right away, and earlier versions are kept so you can restore one.'],
     ['How long does an invitation stay live?', 'Twelve months from the day you publish it.'],
     ['How do I pay?', 'QRIS when you pay in rupiah, a card through Stripe otherwise. One payment per invitation, never a subscription.'],
-    [
-      'Can the invitation be in English?',
-      bilingual === 'available'
-        ? 'Yes. Each invitation chooses Indonesian or English for its guest page on the newer designs.'
-        : 'English guest pages are in a limited trial on the newer designs; the workspace already speaks both.',
-    ],
+    ['What language is the invitation in?', 'English for now. The buttons, labels and dates your guests see are in English, and your own words show up exactly as you type them, in any language you like.'],
     ['Who can see my invitation?', 'Only people with the link. Invitation pages are not listed in search engines.'],
     ['What if I change my mind about the design?', 'Switch templates from the editor and keep your details. After paying, a different design is a new activation unless you’re on Premium.'],
     [

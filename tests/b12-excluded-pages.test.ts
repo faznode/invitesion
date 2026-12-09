@@ -66,7 +66,10 @@ test('a template page exists only for a template of an active category', () => {
   const page = source('app/templates/[slug]/page.tsx');
   assert.equal(page.match(/const template = activeTemplateBySlug\(slug\);/g)?.length, 2, 'the metadata and the page read the one lookup');
   assert.match(page, /const template = activeTemplateBySlug\(slug\);\n {2}if \(!template\) notFound\(\);/, 'not found, as for an unknown slug');
-  assert.ok(page.indexOf('if (!template) notFound();') < page.indexOf('await getLocale()'), 'refused before anything about the visitor is read');
+  // The preview reads no language any more (ADR-O33); the guest's name from `?to=` is the one thing of the visitor it uses.
+  assert.doesNotMatch(page, /getLocale/, 'the preview is written in one language');
+  const refusal = page.indexOf('if (!template) notFound();');
+  assert.ok(refusal > 0 && refusal < page.indexOf('const guestName'), 'refused before anything about the visitor is used');
   assert.match(page, /if \(!template\) return \{ title: 'Design preview' \};/, 'the metadata names nothing of an excluded template');
   assert.doesNotMatch(page, /getTemplateBySlug|isDiscoverableTemplate|robots/, 'no "kept out of search but still open" state is left');
   assert.doesNotMatch(page, /generateStaticParams/, 'no template address is a static parameter');

@@ -224,7 +224,7 @@ export const WORLD_DNA = {
  * still listed, under its label alone. A hidden category may keep a note; discovery decides whether it is shown.
  */
 export const CATEGORY_NOTES: Partial<Record<TemplateCategory, string>> = {
-  wedding: 'Akad and resepsi, on one page',
+  wedding: 'Ceremony and reception, on one page',
   anniversary: 'Ten, twenty-five or fifty years together',
   'bridal-shower': 'A lighter afternoon before the big day',
   birthday: 'First candles to sweet seventeen, and well beyond',

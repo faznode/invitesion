@@ -52,7 +52,7 @@ export const catalogManifestSchema = z
     entitlement: z.enum(['standard', 'premium']),
     locales: z.array(z.enum(['id', 'en'])).min(1),
     defaultLocale: z.enum(['id', 'en']),
-    tagline: z.object({ id: z.string().min(1), en: z.string().min(1) }).strict(),
+    tagline: z.string().min(1),
     palette: z
       .object({
         id: z.string().min(1),

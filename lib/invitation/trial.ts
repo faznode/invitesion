@@ -47,8 +47,8 @@ export const trialInputSchema = z
     /** Groom (wedding) or organiser (corporate); unused for the other types. */
     second: nameField,
     /** The event's date, `YYYY-MM-DD`, or empty while the visitor has not chosen one. */
-    date: z.union([z.literal(''), z.string().date('Tanggal tidak valid.')]),
-    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Jam tidak valid.'),
+    date: z.union([z.literal(''), z.string().date('That date is not valid.')]),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'That time is not valid.'),
     zone: z.enum(TRIAL_ZONES),
   })
   .strict();
@@ -91,26 +91,27 @@ export function trialFieldsFor(eventType: string, occasion?: Occasion): TrialFie
   if (occasion === 'memorial') return { first: MEMORIAL_COPY.nameField, second: null, secondRequired: false };
   switch (eventType) {
     case 'wedding':
-      return { first: 'Nama panggilan mempelai wanita', second: 'Nama panggilan mempelai pria', secondRequired: true };
+      return { first: 'Bride’s nickname', second: 'Groom’s nickname', secondRequired: true };
     case 'birthday':
-      return { first: 'Nama yang berulang tahun', second: null, secondRequired: false };
+      return { first: 'Name of the birthday person', second: null, secondRequired: false };
     case 'aqiqah':
     case 'khitanan':
-      return { first: 'Nama anak', second: null, secondRequired: false };
+      return { first: 'Child’s name', second: null, secondRequired: false };
     case 'corporate':
-      return { first: 'Nama acara', second: 'Penyelenggara', secondRequired: false };
+      return { first: 'Event name', second: 'Organiser', secondRequired: false };
     default:
-      return { first: 'Nama tuan rumah', second: null, secondRequired: false };
+      return { first: 'Host’s name', second: null, secondRequired: false };
   }
 }
 
-const EVENT_TITLES: Record<string, { id: string; en: string }> = {
-  wedding: { id: 'Resepsi', en: 'Reception' },
-  birthday: { id: 'Pesta Ulang Tahun', en: 'Birthday Party' },
-  aqiqah: { id: 'Aqiqah', en: 'Aqiqah' },
-  khitanan: { id: 'Khitanan', en: 'Khitanan' },
-  tasyakuran: { id: 'Tasyakuran', en: 'Thanksgiving' },
-  corporate: { id: 'Acara Utama', en: 'Main Event' },
+/** The title of a new draft's first event, in English, the source language (ADR-O25, ADR-O33). */
+const EVENT_TITLES: Record<string, string> = {
+  wedding: 'Reception',
+  birthday: 'Birthday Party',
+  aqiqah: 'Aqiqah',
+  khitanan: 'Khitanan',
+  tasyakuran: 'Thanksgiving',
+  corporate: 'Main Event',
 };
 
 /**
@@ -158,10 +159,9 @@ export function applyTrialContent(config: Config, eventType: string, input: Omit
       next.ceremonyProfile = withoutUndefined({ ...section(config, 'ceremonyProfile'), nickName: filled(first) ?? section(config, 'ceremonyProfile').nickName });
   }
   if (input.date) {
-    const language = section(config, 'settings').language === 'en' ? 'en' : 'id';
-    // B-032: a memorial preset's first event is never titled "Tasyakuran / Thanksgiving".
-    const titles = occasionOf(config) === 'memorial' ? MEMORIAL_COPY.firstEventTitle : (EVENT_TITLES[eventType] ?? EVENT_TITLES.tasyakuran);
-    next.events = [{ id: trialEventId(key), title: titles[language], startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}` }];
+    // B-032: a memorial preset's first event is never titled "Thanksgiving".
+    const title = occasionOf(config) === 'memorial' ? MEMORIAL_COPY.firstEventTitle : (EVENT_TITLES[eventType] ?? EVENT_TITLES.tasyakuran);
+    next.events = [{ id: trialEventId(key), title, startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}` }];
   }
   return next;
 }
@@ -220,9 +220,9 @@ export type TrialFieldIssue = { field: 'first' | 'second' | 'date'; message: str
 export function trialSaveIssues(eventType: string, input: Omit<TrialInput, 'slug'>, occasion?: Occasion): TrialFieldIssue[] {
   const fields = trialFieldsFor(eventType, occasion);
   const issues: TrialFieldIssue[] = [];
-  if (!input.first.trim()) issues.push({ field: 'first', message: `${fields.first} wajib diisi.` });
-  if (fields.second && fields.secondRequired && !input.second.trim()) issues.push({ field: 'second', message: `${fields.second} wajib diisi.` });
-  if (!input.date) issues.push({ field: 'date', message: 'Tanggal acara wajib diisi.' });
+  if (!input.first.trim()) issues.push({ field: 'first', message: `${fields.first} is required.` });
+  if (fields.second && fields.secondRequired && !input.second.trim()) issues.push({ field: 'second', message: `${fields.second} is required.` });
+  if (!input.date) issues.push({ field: 'date', message: 'The event date is required.' });
   return issues;
 }
 

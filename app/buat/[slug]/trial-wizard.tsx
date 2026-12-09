@@ -26,10 +26,10 @@ const ZONES = [
 ] as const;
 
 const STATUS_TEXT: Record<PreviewStatus, string> = {
-  sample: 'Nama contoh dipakai sampai kamu mengetik.',
+  sample: 'Sample names are shown until you type.',
   updating: 'Memperbarui pratinjau…',
   updated: 'Pratinjau memakai isianmu.',
-  invalid: 'Periksa isian yang ditandai.',
+  invalid: 'Check the marked fields.',
 };
 
 const UPDATE_DELAY_MS = 450;
@@ -142,10 +142,10 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
     <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
       <form onSubmit={save} noValidate aria-describedby="trial-intro" className="flex flex-col gap-8 lg:w-[26rem] lg:shrink-0">
         <div className="flex flex-col gap-3">
-          <p className="text-sm font-semibold text-primary">Coba gratis, tanpa akun</p>
-          <h1 className="text-balance font-serif text-4xl leading-tight text-foreground lg:text-5xl">Lihat undanganmu dengan namamu sendiri</h1>
+          <p className="text-sm font-semibold text-primary">Try it free, no account needed</p>
+          <h1 className="text-balance font-serif text-4xl leading-tight text-foreground lg:text-5xl">See your invitation with your own names</h1>
           <p id="trial-intro" className="text-pretty leading-relaxed text-muted-foreground">
-            Ketik nama dan tanggal acara, pilih tema, lalu lihat hasilnya langsung. Belum ada yang disimpan sampai kamu menekan Simpan.
+            Type the names and the event date, pick a design, and see the result right away. Nothing is saved until you press Save.
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               autoComplete="off"
               maxLength={nameMax}
               value={values.first}
-              placeholder={placeholders.first ? `Contoh: ${placeholders.first}` : undefined}
+              placeholder={placeholders.first ? `Example: ${placeholders.first}` : undefined}
               aria-invalid={Boolean(errors.first)}
               aria-describedby={describedBy('first')}
               onChange={(event) => change('first', event.target.value)}
@@ -184,7 +184,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
                 autoComplete="off"
                 maxLength={nameMax}
                 value={values.second}
-                placeholder={placeholders.second ? `Contoh: ${placeholders.second}` : undefined}
+                placeholder={placeholders.second ? `Example: ${placeholders.second}` : undefined}
                 aria-invalid={Boolean(errors.second)}
                 aria-describedby={describedBy('second')}
                 onChange={(event) => change('second', event.target.value)}
@@ -197,10 +197,10 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">2 · Tanggal acara</legend>
+          <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">2 · Event date</legend>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="trial-date" className="text-sm font-medium text-foreground">
-              Tanggal
+              Date
             </label>
             <input
               id="trial-date"
@@ -218,7 +218,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="trial-time" className="text-sm font-medium text-foreground">
-                Jam mulai
+                Start time
               </label>
               <input
                 id="trial-time"
@@ -255,7 +255,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">3 · Tema</legend>
+          <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">3 · Design</legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {themes.map((theme) => (
               <label
@@ -283,7 +283,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               </label>
             ))}
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">Mencoba semua tema gratis. Tema Premium dibayar saat undangan diaktifkan.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">Trying every design is free. A Premium design is paid for when the invitation is activated.</p>
           {fieldError('slug')}
         </fieldset>
 
@@ -308,13 +308,13 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
             >
               {saving ? <LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
-              {saving ? 'Menyimpan…' : signedIn ? 'Simpan sebagai draf' : 'Masuk & simpan draf'}
+              {saving ? 'Saving…' : signedIn ? 'Save as a draft' : 'Sign in & save the draft'}
             </button>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {signedIn
-              ? 'Draf masuk ke akunmu dan bisa kamu lanjutkan di editor.'
-              : 'Kamu akan diminta masuk atau daftar. Isian ini tetap ada di perangkat ini selama 6 jam.'}
+              ? 'The draft goes to your account, and you can carry on in the editor.'
+              : 'You will be asked to sign in or sign up. What you typed stays on this device for 6 hours.'}
           </p>
         </div>
       </form>
@@ -331,7 +331,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
         <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-card p-2 shadow-xl">
           <iframe
             src={previewSrc}
-            title="Pratinjau undangan dengan isianmu"
+            title="A preview of the invitation with what you typed"
             onLoad={() => setFrameLoading(false)}
             className="block h-[70dvh] w-full rounded-[1.5rem] bg-card lg:h-[46rem]"
           />

@@ -15,29 +15,29 @@ import { submitRegistration } from './actions';
 export const dynamic = 'force-dynamic';
 
 // A registration link is shared by hand and collects personal data: keep it out of search results.
-export const metadata: Metadata = { title: 'Pendaftaran tamu', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Guest registration', robots: { index: false, follow: false } };
 
 type Query = { daftar?: string; field?: string; r?: string; k?: string };
 
 const FIELD_MESSAGES: Record<string, string> = {
-  name: 'Nama wajib diisi, paling banyak 150 karakter.',
-  phone: 'Nomor WhatsApp tidak valid. Pakai nomor seluler, misalnya 0812-3456-7890.',
-  seats: `Jumlah orang harus 1 sampai ${ROSTER_LIMITS.maxRegistrationSeats}.`,
-  category: 'Data tidak valid.',
+  name: 'A name is required, 150 characters at most.',
+  phone: 'That WhatsApp number is not valid. Use a mobile number, for example 0812-3456-7890.',
+  seats: `The number of people must be 1 to ${ROSTER_LIMITS.maxRegistrationSeats}.`,
+  category: 'That entry is not valid.',
 };
 
 function notice(q: Query): string | null {
   switch (q.daftar) {
     case 'invalid':
-      return FIELD_MESSAGES[q.field ?? ''] ?? 'Data tidak valid. Periksa lagi isiannya.';
+      return FIELD_MESSAGES[q.field ?? ''] ?? 'That entry is not valid. Please check what you typed.';
     case 'full':
-      return 'Pendaftaran sedang penuh. Hubungi tuan rumah secara langsung.';
+      return 'Registration is full for now. Please contact the host directly.';
     case 'busy': {
       const minutes = /^\d+$/.test(q.r ?? '') ? Math.max(1, Math.ceil(Number(q.r) / 60)) : null;
-      return `Terlalu banyak pendaftaran dalam waktu singkat. Coba lagi${minutes ? ` dalam ${minutes} menit` : ' nanti'}.`;
+      return `Too many registrations in a short time. Try again${minutes ? ` in ${minutes} minutes` : ' later'}.`;
     }
     case 'retry':
-      return 'Pendaftaran belum bisa dipastikan terkirim karena gangguan sambungan. Kirim sekali lagi; data tidak akan tercatat dua kali.';
+      return 'We could not confirm that your registration was sent, because the connection dropped. Send it once more; nothing is recorded twice.';
     default:
       return null;
   }
@@ -58,7 +58,7 @@ export default async function RegistrationPage({ params, searchParams }: { param
     .where(and(eq(guestRegistrationLinks.token, token), liveInvitation))
     .limit(1);
   if (!link || link.status === 'DRAFT') notFound();
-  const title = normalizeStoredConfig(link.config ?? {}).config.settings?.title?.trim() || 'Undangan';
+  const title = normalizeStoredConfig(link.config ?? {}).config.settings?.title?.trim() || 'Invitation';
   const open = registrationOpen(link, new Date());
   const q = await searchParams;
   const message = notice(q);
@@ -67,23 +67,23 @@ export default async function RegistrationPage({ params, searchParams }: { param
   return (
     <main className="flex min-h-dvh items-start justify-center bg-slate-50 px-4 py-10 sm:items-center">
       <div className="w-full max-w-md rounded-2xl border bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-brand-600">Pendaftaran tamu</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-brand-600">Guest registration</p>
         <h1 className="mt-2 text-balance text-2xl font-bold text-slate-950">{title}</h1>
         {!open ? (
-          <p className="mt-4 text-sm leading-relaxed text-slate-600">Pendaftaran untuk undangan ini sudah ditutup.</p>
+          <p className="mt-4 text-sm leading-relaxed text-slate-600">Registration for this invitation is closed.</p>
         ) : q.daftar === 'ok' ? (
           <div role="status" className="mt-4 flex flex-col gap-4">
             <p className="text-sm leading-relaxed text-slate-700">
-              Terima kasih, pendaftaran Anda sudah kami terima. Tuan rumah akan meninjaunya dan mengirimkan undangan pribadi bila disetujui.
+              Thank you, we have received your registration. The host will review it and send you a personal invitation if it is approved.
             </p>
             <Link href={`/daftar/${token}`} className="text-sm font-semibold text-brand-600 underline underline-offset-4">
-              Daftarkan orang lain
+              Register someone else
             </Link>
           </div>
         ) : (
           <>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Isi nama Anda untuk didaftarkan ke daftar tamu. Tuan rumah akan meninjau pendaftaran ini terlebih dahulu.
+              Fill in your name to be added to the guest list. The host reviews each registration first.
             </p>
             {message && (
               <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -94,18 +94,18 @@ export default async function RegistrationPage({ params, searchParams }: { param
               <input type="hidden" name="token" value={token} />
               <input type="hidden" name="key" value={key} />
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-800">
-                Nama lengkap
+                Full name
                 <input name="name" required maxLength={150} autoComplete="name" className="h-11 rounded-lg border px-3 text-base font-normal outline-none focus:border-brand-600" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-800">
-                Nomor WhatsApp <span className="font-normal text-slate-500">(opsional)</span>
+                WhatsApp number <span className="font-normal text-slate-500">(optional)</span>
                 <input name="phone" type="tel" inputMode="tel" maxLength={30} autoComplete="tel" placeholder="0812-3456-7890" className="h-11 rounded-lg border px-3 text-base font-normal outline-none focus:border-brand-600" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-800">
-                Jumlah orang yang hadir
+                Number of people attending
                 <input name="guestCount" type="number" min={1} max={ROSTER_LIMITS.maxRegistrationSeats} defaultValue={1} required className="h-11 w-28 rounded-lg border px-3 text-base font-normal outline-none focus:border-brand-600" />
               </label>
-              <button className="mt-2 min-h-12 rounded-lg bg-brand-600 px-5 text-sm font-bold text-white">Kirim pendaftaran</button>
+              <button className="mt-2 min-h-12 rounded-lg bg-brand-600 px-5 text-sm font-bold text-white">Send registration</button>
             </form>
           </>
         )}

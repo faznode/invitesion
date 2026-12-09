@@ -4,9 +4,9 @@ import { statusWord } from '../shared/story';
 import st from '../shared/stories.module.css';
 
 const CIRCLES = [
-  { name: 'Mama’s side', count: 24, faces: ['DL', 'RM', 'IP'], names: 'Tante Dewi, Om Hendra, cousin Rina and 21 more', tone: 'var(--blush)' },
+  { name: 'Mama’s side', count: 24, faces: ['DL', 'RM', 'IP'], names: 'Aunt Dewi, Uncle Hendra, cousin Rina and 21 more', tone: 'var(--blush)' },
   { name: 'Papa’s side', count: 31, faces: ['BS', 'AP', 'YP'], names: 'Pakde Budi, Bude Ayu, little Yoga and 28 more', tone: 'var(--sky)' },
-  { name: 'The neighbours', count: 12, faces: ['RT', 'SR', 'LK'], names: 'Pak RT, Ibu Siti, the Kurnia twins and 9 more', tone: 'var(--butter)' },
+  { name: 'The neighbours', count: 12, faces: ['RT', 'SR', 'LK'], names: 'Mr Rahmat, Mrs Siti, the Kurnia twins and 9 more', tone: 'var(--butter)' },
 ] as const;
 
 /** A family guest list is sorted by family, not by alphabet: three circles, each with its own reply count. */

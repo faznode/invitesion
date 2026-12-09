@@ -8,7 +8,7 @@
       "category": "holiday-gathering",
       "pages": ["/event-types", "/event-types/holiday-parties"],
       "register": "LK-02",
-      "reason": "The event-type page for a company's holiday party and its entry on the index of event types. Whether that page belongs to the excluded category or is a business event in scope is the owner's question Q-O16 (a); until the answer the two pages stay as they are, and no other page may use the word."
+      "reason": "The event-type page for a company's year-end party and its entry on the index of event types. Decided on 2026-12-09 (ADR-O32, closes Q-O16 (a)): a company holiday party is a business event in scope, one kind of the corporate occasion, so the page stays and keeps the word in its title. No other page may use the word, and the excluded category's own words stay off every page."
     }
   ]
 }

@@ -3,7 +3,7 @@
  * Colours come from the world frame (--ink, --ink-2, --paper, --mist, --world-accent), so every piece reads as its world.
  */
 
-/* ---------- Weddings: mempelai in arches, then the galeri on a snap rail ---------- */
+/* ---------- Weddings: the couple in arches, then the gallery on a snap rail ---------- */
 .couple { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; }
 @media (min-width: 760px) {
@@ -208,7 +208,7 @@
 .stackBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .print { transition: none; } }
 
-/* ---------- Family: tanda kasih in a savings book opened for the baby ---------- */
+/* ---------- Family: a gift in a savings book opened for the baby ---------- */
 .book {
   display: flex;
   flex-direction: column;

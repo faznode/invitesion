@@ -10,7 +10,7 @@ import st from '../shared/stories.module.css';
 const SAMPLE = { bank: 'BCA', number: '0123 4567 89', holder: 'Sari Wulandari' };
 
 /**
- * The digital amplop: the seal opens the envelope and the gift card slides out with the account number and a copy
+ * The digital gift envelope: the seal opens the envelope and the gift card slides out with the account number and a copy
  * button. Closed, the card is inert so its button is never a hidden tab stop.
  */
 export function WeddingGifts() {
@@ -70,14 +70,14 @@ export function WeddingGifts() {
           </ul>
         </div>
 
-        <div className={st.amplop} data-open={open}>
-          <div className={st.amplopBack} aria-hidden="true" />
-          <div className={st.amplopCard} inert={!open} aria-hidden={!open} id="gift-card">
-            <span className={st.amplopKicker}>A wedding gift for Sari & Raka</span>
-            <span className={st.amplopBank}>{SAMPLE.bank}</span>
-            <span className={st.amplopNumber}>{SAMPLE.number}</span>
-            <span className={st.amplopHolder}>{SAMPLE.holder}</span>
-            <button type="button" className={`${s.btn} ${s.btnSm} ${st.amplopCopy}`} onClick={copy} aria-live="polite">
+        <div className={st.giftEnvelope} data-open={open}>
+          <div className={st.giftEnvelopeBack} aria-hidden="true" />
+          <div className={st.giftEnvelopeCard} inert={!open} aria-hidden={!open} id="gift-card">
+            <span className={st.giftEnvelopeKicker}>A wedding gift for Sari & Raka</span>
+            <span className={st.giftEnvelopeBank}>{SAMPLE.bank}</span>
+            <span className={st.giftEnvelopeNumber}>{SAMPLE.number}</span>
+            <span className={st.giftEnvelopeHolder}>{SAMPLE.holder}</span>
+            <button type="button" className={`${s.btn} ${s.btnSm} ${st.giftEnvelopeCopy}`} onClick={copy} aria-live="polite">
               {copied ? (
                 <>
                   <Check aria-hidden="true" /> Copied
@@ -89,12 +89,12 @@ export function WeddingGifts() {
               )}
             </button>
           </div>
-          <div className={st.amplopFront} aria-hidden="true" />
-          <div className={st.amplopFlap}>
+          <div className={st.giftEnvelopeFront} aria-hidden="true" />
+          <div className={st.giftEnvelopeFlap}>
             <button
               ref={sealRef}
               type="button"
-              className={st.amplopSeal}
+              className={st.giftEnvelopeSeal}
               aria-expanded={open}
               aria-controls="gift-card"
               aria-label="Open the gift envelope"
@@ -104,7 +104,7 @@ export function WeddingGifts() {
             </button>
           </div>
           {open ? (
-            <button ref={closeRef} type="button" className={`${s.iconBtn} ${st.amplopClose}`} aria-label="Close the envelope" onClick={() => toggle(false)}>
+            <button ref={closeRef} type="button" className={`${s.iconBtn} ${st.giftEnvelopeClose}`} aria-label="Close the envelope" onClick={() => toggle(false)}>
               <X aria-hidden="true" />
             </button>
           ) : null}

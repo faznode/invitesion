@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   EVENT_TYPE_CATEGORY,
+  EVENT_TYPE_KIND_OF,
   marketingHref,
   marketingIndexPaths,
   marketingPages,
@@ -21,8 +22,8 @@ import r from './registry.module.css';
 
 /**
  * The feature, event-type and resource pages. Their copy lives in `app/marketing-registry.ts`, where B-022 ties every
- * claim to a shipped capability. An entry is Indonesian until it is translated and renders with `lang="id"`; a
- * translated entry says `language: 'en'` there and renders in the page's own language (ADR-O25).
+ * claim to a shipped capability. The copy is English, the source language (ADR-O25), so it renders in the page's own
+ * language and carries no `lang` attribute of its own.
  */
 
 type Intro = { title: string; lead: string; tint: PageTint; sticker: string; back: string };
@@ -72,7 +73,7 @@ function StatusTag({ status }: { status: ClaimStatus }) {
 /** The world an event-type page belongs to, through its template category and the shared discovery groups. */
 function worldOf(page: Pick<MarketingPage, 'category' | 'slug'>): World | null {
   if (page.category !== 'event-types') return null;
-  const category = EVENT_TYPE_CATEGORY[page.slug];
+  const category = EVENT_TYPE_CATEGORY[page.slug] ?? EVENT_TYPE_KIND_OF[page.slug];
   const group = category ? groupOfCategory(category) : null;
   return group ? (WORLDS.find((entry) => entry.id === group) ?? null) : null;
 }
@@ -91,7 +92,7 @@ function Rows({ pages, withSummary }: { pages: readonly MarketingPage[]; withSum
             </span>
           </Link>
           {withSummary ? (
-            <p className={r.rowText} lang={page.language === 'en' ? undefined : 'id'}>
+            <p className={r.rowText}>
               {page.summary}
             </p>
           ) : null}
@@ -167,7 +168,7 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
     <SiteShell>
       <PageHero
         title={page.title}
-        lead={<span lang={page.language === 'en' ? undefined : 'id'}>{page.summary}</span>}
+        lead={page.summary}
         tint={intro.tint}
         aside={<Image src={intro.sticker} alt="" width={200} height={200} className={s.sticker} style={{ position: 'static' }} />}
       >
@@ -190,7 +191,7 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
       <section className={s.section} aria-labelledby="details-title">
         <div className={s.wrap}>
           <SectionHead id="details-title" title="The details" />
-          <ul className={`${r.highlights} mt-10`} lang={page.language === 'en' ? undefined : 'id'}>
+          <ul className={`${r.highlights} mt-10`}>
             {page.highlights.map((highlight, index) => (
               <li key={highlight.title} className={`${r.highlight} ${s.reveal}`} data-reveal="" style={{ '--i': index } as React.CSSProperties}>
                 <h3>{highlight.title}</h3>

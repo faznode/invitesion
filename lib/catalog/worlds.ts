@@ -35,7 +35,7 @@ export const WORLDS: readonly World[] = [
     tint: 'blush',
     cover: '/site/covers/wedding.webp',
     coverAlt: 'A bride and groom holding a bouquet of jasmine and blush roses',
-    blurb: 'Akad, resepsi, anniversaries and showers',
+    blurb: 'Ceremonies, receptions, anniversaries and showers',
   },
   {
     id: 'birthdays',

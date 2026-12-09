@@ -43,9 +43,11 @@ const DEFAULTS = {
    * G-018 (I-31): a guest page speaks its invitation's language (`settings.language`) where the guest page's words exist
    * in it (`GUEST_COPY` in `lib/invitation/guest-copy.ts`), and English, the source language (ADR-O25), otherwise: labels,
    * dates and notices, the document language, metadata, the link preview and the guest pass. Off renders every guest page
-   * in the source language (the rollback); the stored setting is neither read nor removed.
+   * in the source language and hides the editor's language choice; the stored setting is neither read nor removed.
+   * Off by default since 2026-12-09 (ADR-O33): no translation is registered until the owner's translation system exists,
+   * so the choice changed nothing a guest reads. `FLAG_GUEST_LANGUAGE=on` offers it again.
    */
-  GUEST_LANGUAGE: true,
+  GUEST_LANGUAGE: false,
   /**
    * G-035 (I-16): a published invitation's design-family page offers its guests the invitation link (the device's share
    * sheet, a copy fallback and WhatsApp) and a 9:16 Status / Story image made from the link preview's public data
