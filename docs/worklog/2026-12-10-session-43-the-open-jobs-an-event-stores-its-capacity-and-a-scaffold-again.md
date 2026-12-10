@@ -64,7 +64,7 @@
 | 19:21:22 to 19:29:13 | `bce57cd` (export of `cbe700a`) | Job `rust`, first half: every step ok, exit 0, 471 s cold; clippy with warnings denied; the engine's suite 166 of 166; the contract step |
 | 19:24 to 19:26 | the measurement build of `76237e1` on port 3000 | The fonts of six site pages in a rendered browser: no page requests a face it does not draw (AR-76) |
 | 19:26 to 19:29 | the working files from `38e373d` to `0b954e3` | `tsc --noEmit` failed once on the new test file (a row without a field its type asks for), fixed in `0b954e3`, then exit 0; the whole unit suite 1381 of 1381 |
-| 19:29 onwards | `4f84ad9` (export of `0b954e3`) | The second half of job `rust` and job `database`: `progress.md` §5 |
+| 19:29:29 to 19:30:55 | `4f84ad9` (export of `0b954e3`) | Job `rust`, second half: 18 of 18 steps ok (63 s). Job `database`: PASS, 15 of 15 steps (23 s) |
 
 ### What this turn learned about the machine
 - The platform's browser reaches the sandbox on port 3000 and on no other port: a production build read in a browser is served there, with the preview's server stopped.
@@ -72,5 +72,4 @@
 - Every job writes to one copy folder by default. `CI_COPY=<folder>` gives a job its own, so job `rust` did not remove the build the browser was reading.
 
 ### For the next session
-1. What `progress.md` §2, item 3 of the second turn's block names as not run.
-2. Step E.4, slice 3, part 2: both reply writers count under the invitation's row lock (`progress.md` §2 item 5; D-133, points 7 and 8).
+1. Step E.4, slice 3, part 2: both reply writers count under the invitation's row lock (`progress.md` §2 item 5; D-133, points 7 and 8).
