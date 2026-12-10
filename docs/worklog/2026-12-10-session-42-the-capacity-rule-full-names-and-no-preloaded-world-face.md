@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-10 — Session 42: the capacity rule, "full names", no preloaded world face, and a replaced sandbox
 > WHAT: Worksheet of the forty-second session. Step E.4's slice 1 (the capacity rule and its vectors in TypeScript and in the engine, D-131), AR-77 closed on the owner's word, AR-76's fix built and proven in a production build's font manifest. The sandbox was replaced in the middle of the session; this page says what survived, what did not, and what the next session does first.
-> STATUS: HANDED OFF. `develop` holds GitHub's `4232753`, the forty-first session's six commits up to `f063122`, the code commit `cafb5bf` (tree `fbdfad3`) and the records commits after it. Nothing is pushed. No job ran on the new tree; the engine's capacity files are proven in a scratch crate, not yet inside the engine's crate.
+> STATUS: HANDED OFF. `develop` holds GitHub's `4232753`, the forty-first session's six commits up to `f063122`, the code commits `cafb5bf` (tree `fbdfad3`), `5f993de` and `1fe5567` (tree `9b46ddf`, the newest code) and the records commits. Nothing is pushed. No job ran on the new tree; the engine's capacity files are proven in a scratch crate, not yet inside the engine's crate.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/decisions.md, docs/build/phases.md, docs/build/audit-register.md, docs/build/engineer-handoff-prompt.md, docs/build/contracts.md, docs/systems/guest-management.md
 > GREP: worklog, session 42, E.4, capacity, waiting list, seats, decideCapacity, rsvp-capacity.json, D-131, AR-76, preload, world face, font manifest, AR-77, full names, sandbox replaced, bundle, commit often, work folder
@@ -18,7 +18,7 @@
 - Update `progress.md` and the engineer handoff before ending, so the next agent picks up the open work.
 
 ## What was built
-1. **AR-77, closed.** `publishBlockers` says "The full names on the invitation are not filled in yet." The rule is unchanged.
+1. **AR-77, closed.** `publishBlockers` says "The full names on the invitation are not filled in yet." to a wedding. The rule is unchanged. Each kind of invitation now reads what its own rule asks for (`honoureeBlocker`, commit `1fe5567`, tree `9b46ddf`): a wedding the full names, a birthday the full name, a company event the name of the event or of the organisation, the ceremony types the name of the person honoured or the title of the thanksgiving, any other type the title of the invitation. The wedding's sentence is the owner's; the other four are the engineer's reading, because "full names" would be wrong where the rule asks for no person's name, and they are the owner's to change.
 2. **AR-76, the fix.** `preload: false` on the face of each world (`components/worlds/family/type.ts`, `birthdays/type.ts`, `community/type.ts`). The face, its axes, its sizes and `display: swap` are unchanged.
 3. **Step E.4, slice 1 of 4.** `lib/invitation/rsvp-capacity.ts`, `services/api/src/rsvp/capacity.rs` (registered in `rsvp/mod.rs`), `contracts/vectors/rsvp-capacity.json`, `tests/e4-rsvp-capacity.test.ts`, `services/api/tests/rsvp_capacity_vectors.rs`. The seven readings are D-131. No reply writer, page or stored field uses the rule.
 4. `tests/ar76-ar77-faces-and-full-names.test.ts` holds items 1 and 2 in source.
@@ -35,6 +35,7 @@
 | After it, 15:54 UTC | The engine's two files as committed, in a scratch crate with `serde_json` 1.0.157 alone, compiler 1.100.1 | compile; 5 of 5; `cargo clippy --all-targets -- -D warnings` exit 0; `rustfmt --check` named the layout of one enum variant, fixed by the formatter in `5f993de`, then exit 0 |
 | After it, 15:56 UTC | A rendered browser on the preview's development server (agent-browser's Chrome 159.0.8154.59) | `/pricing` requests two font files, 50.5 KiB, the root layout's two, and no world face; `/family`, `/birthdays` and `/community` each request three, the third being the world's own face (117.8, 29 and 128.2 KiB), which `document.fonts` reports as loaded and the headline's computed family names first; each page carries two font preload links, the root layout's |
 | After it | The preview, `/` | 200 |
+| On `1fe5567`, the newest code | `tsc --noEmit` exit 0; the whole unit suite, 1371 of 1371, 0 failed, exit 0; `tests/ar76-ar77-faces-and-full-names.test.ts` | 5 of 5 for the file |
 
 ## The replacement (15:49 UTC)
 - A tool call answered "Vercel Sandbox not found". The next one ran on a new machine, up 0 minutes. Its `.git` was a clone of a bundle of `HEAD` (`f063122`). Every uncommitted file of the session was gone: the ten files of items 1 to 4.
