@@ -7,7 +7,10 @@
  *
  * Two placements, chosen per announcement in the console:
  * - `strip`: one line in the header area of every public page, for light information.
- * - `popup`: a card in the corner that a visitor closes, for a discount or a new design.
+ * - `popup`: a modal in the middle of the screen that a visitor closes, for a discount or a new design (ADR-O40).
+ *
+ * Both are shown inside the dashboard too (ADR-O40): a signed-in host reads what every public page shows and can
+ * close either one. An announcement limited to occasion pages stays on those pages.
  *
  * An announcement never changes a price. A discount is a coupon or a change of `lib/pricing.ts`; an announcement may
  * only say what the price list and the checkout really do.
@@ -202,6 +205,9 @@ export function showsOn(announcement: Pick<Announcement, 'worlds'>, world: strin
 /**
  * The one announcement a placement shows on a page: an urgent notice before anything else, then the one that opened
  * last. One a visitor closed is left out, unless it is pinned.
+ *
+ * `everyOneCloses` is the dashboard's rule (ADR-O40, the owner's word: a host closes it as they want): there a pinned
+ * strip carries a close button too, so one a host closed is left out whether it is pinned or not.
  */
 export function openAnnouncement(
   list: readonly Announcement[],
@@ -209,13 +215,14 @@ export function openAnnouncement(
   world: string | undefined,
   now: Date,
   closed: (announcement: Announcement) => boolean = () => false,
+  everyOneCloses = false,
 ): Announcement | null {
   const open = list.filter(
     (announcement) =>
       announcement.placement === placement &&
       showsOn(announcement, world) &&
       isOpen(announcement, now) &&
-      !(announcement.dismissible && closed(announcement)),
+      !((announcement.dismissible || everyOneCloses) && closed(announcement)),
   );
   const urgency = (announcement: Announcement) => (announcement.tone === 'urgent' ? 1 : 0);
   const opened = (announcement: Announcement) => timeOf(announcement.startsAt) ?? announcement.version;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { Check, Eye, LoaderCircle } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Eye, LoaderCircle } from 'lucide-react';
 import { saveTrial, updateTrial, type TrialField, type TrialFieldErrors, type TrialFormValues } from '../actions';
 
 export type TrialThemeOption = {
@@ -14,6 +14,9 @@ export type TrialThemeOption = {
   occasion: string | null;
 };
 
+/** A design of the same category whose wizard is another one: `occasion` says which occasion it belongs to. */
+export type TrialThemeLink = Omit<TrialThemeOption, 'occasion'> & { occasion: string };
+
 type Props = {
   initial: TrialFormValues;
   /** D-055: one key for this wizard's draft, sent with every update and save (a repeat then finds the same draft). */
@@ -22,6 +25,8 @@ type Props = {
   placeholders: { first: string; second: string };
   nameMax: number;
   themes: TrialThemeOption[];
+  /** The rest of the visitor's category (ADR-O39): designs that ask for another form, each a link to its own wizard. */
+  moreInCategory: TrialThemeLink[];
   /** The occasion the designs above belong to (D-123): named under the list, beside the way to every other occasion. */
   occasionLabel: string | null;
   signedIn: boolean;
@@ -52,7 +57,7 @@ const keepTyping = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === 'Enter') event.preventDefault();
 };
 
-export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, occasionLabel, signedIn }: Props) {
+export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, moreInCategory, occasionLabel, signedIn }: Props) {
   // Held for the wizard's lifetime: a re-render of the page (each update sets the cookie) must not change it.
   const [key] = useState(draftKey);
   const [values, setValues] = useState<TrialFormValues>(initial);
@@ -297,6 +302,38 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
             ))}
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">Trying every design is free. A Premium design is paid for when the invitation is activated.</p>
+          {moreInCategory.length > 0 ? (
+            <details className="group rounded-xl border border-border bg-card" data-more-in-category="" open={moreInCategory.length <= 6}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                <span>{`More designs in this category (${moreInCategory.length})`}</span>
+                <ChevronDown size={16} className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="flex flex-col gap-2 border-t border-border p-3">
+                <p className="text-xs leading-relaxed text-muted-foreground">These ask for different details, so each one opens with its own form.</p>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {moreInCategory.map((theme) => (
+                    <li key={theme.slug}>
+                      <Link
+                        href={`/create/${theme.slug}`}
+                        className="flex items-center gap-3 rounded-xl border border-dashed border-border p-3 transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        <span className="flex shrink-0 gap-1" aria-hidden="true">
+                          {theme.swatch.map((color, index) => (
+                            <span key={index} className="size-4 rounded-full border border-border" style={{ backgroundColor: color }} />
+                          ))}
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-sm font-medium text-foreground">{theme.name}</span>
+                          <span className="text-xs text-muted-foreground">{`${theme.occasion} · ${theme.premium ? 'Premium' : 'Standard'}`}</span>
+                        </span>
+                        <ArrowUpRight size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ) : null}
           <p className="text-xs leading-relaxed text-muted-foreground" data-other-occasions="">
             {occasionLabel ? `Your occasion: ${occasionLabel}. ` : null}
             Planning another kind of event?{' '}

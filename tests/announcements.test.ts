@@ -192,7 +192,7 @@ function filesUnder(dir: string): string[] {
   });
 }
 
-test('nothing a visitor reads is written in code, and only the public site carries an announcement', () => {
+test('nothing a visitor reads is written in code, and the public site and the dashboard carry the announcements', () => {
   assert.equal(existsSync(join(process.cwd(), 'lib/marketing/promotions.ts')), false, 'the list in code of D-124 is gone');
   assert.equal(existsSync(join(process.cwd(), 'components/site/promo-banner.tsx')), false);
 
@@ -203,17 +203,23 @@ test('nothing a visitor reads is written in code, and only the public site carri
   assert.match(header, /style=\{\{ viewTransitionName: 'site-header' \}\}\s*>\s*\{banner\}\s*<div className=\{`\$\{s\.wrap\} \$\{h\.bar\}`\}>/);
 
   const importers = [...filesUnder('app'), ...filesUnder('components')].filter((file) => /from '(?:@\/components\/site|\.)\/announcements'/.test(source(file)));
-  assert.deepEqual(importers, ['components/site/site-shell.tsx'], 'the public site\u2019s shell is the only place an announcement is shown');
+  // ADR-O40 (the owner's word, 2026-12-10): the dashboard shows the announcements too. A guest's page, the console,
+  // the preview and the wizard carry none.
+  assert.deepEqual(
+    [...importers].sort(),
+    ['app/(customer)/dashboard/customer-shell.tsx', 'components/site/site-shell.tsx'],
+    'the public site\u2019s shell and the dashboard\u2019s shell are the two places an announcement is shown',
+  );
   for (const dir of ['app/(customer)', 'app/(admin)', 'app/i', 'app/preview', 'app/create']) {
     const carriers = filesUnder(dir).filter((file) => /site-shell/.test(source(file)));
-    assert.deepEqual(carriers, [], `${dir}: a guest page, the dashboard, the console and the wizard carry no announcement`);
+    assert.deepEqual(carriers, [], `${dir}: none of these is built on the public site\u2019s shell`);
   }
 
   const client = source('components/site/announcements.tsx');
   assert.match(client, /fetch\('\/api\/announcements', \{ credentials: 'omit' \}\)/, 'the browser asks the published list');
-  assert.match(client, /openAnnouncement\(published, placement, world, new Date\(now\), wasClosed\)/);
-  assert.equal((client.match(/aria-label="Close this announcement"/g) ?? []).length, 2, 'both placements have a named close button');
-  assert.match(client, /event\.key === 'Escape'/, 'Escape closes the pop-up');
+  assert.match(client, /openAnnouncement\(published, placement, world, new Date\(now\), wasClosed, everyOneCloses\)/);
+  assert.equal((client.match(/aria-label="Close this announcement"/g) ?? []).length, 3, 'the strip, the dashboard\u2019s strip and the modal each have a named close button');
+  assert.match(client, /onCancel=\{\(event\) => \{/, 'Escape closes the pop-up through the same path as its buttons');
 });
 
 test("the public read only reads, and each of the console's actions checks the admin first", () => {

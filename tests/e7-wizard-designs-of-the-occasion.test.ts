@@ -13,7 +13,7 @@ import { creatableTemplateBySlug, discoverableTemplates, isExcludedCategory } fr
 import { occasionOfCategory } from '../lib/invitation/occasion';
 import { templateEventTypes } from '../lib/invitation/template-event-types';
 import { invitationTemplates } from '../lib/invitation/templates';
-import { themeSwitchOptions, wizardThemeOptions } from '../lib/invitation/theme-switch';
+import { themeSwitchOptions, wizardThemeOptions, wizardThemesOfOtherForms } from '../lib/invitation/theme-switch';
 import { OCCASIONS } from '../lib/occasions/registry';
 
 const source = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
@@ -71,6 +71,61 @@ test('a category that is not an active occasion narrows nothing', () => {
   assert.ok(excluded);
   const sameForm = themeSwitchOptions(excluded.profile);
   assert.deepEqual(wizardThemeOptions(excluded.profile, undefined, excluded.id).map((option) => option.id), sameForm.map((option) => option.id));
+});
+
+// Second slice (ADR-O39, the owner's word of 2026-12-10): within one category a visitor sees the other designs of
+// that category. The choices are one form's, so the rest of the category is offered as links to its own wizards.
+test('the whole category is reachable from every wizard: its choices and its links are every design of the group, once each', () => {
+  const byId = (a: number, b: number) => a - b;
+  let wizardsWithLinks = 0;
+  for (const template of startable) {
+    const group = groupOf(template);
+    assert.ok(group, `${template.slug} belongs to a browsing group`);
+    const kind = occasionOfCategory(template.category);
+    const choices = offeredFor(template).map((option) => option.id);
+    const links = wizardThemesOfOtherForms(formOf(template), kind, template.category);
+    if (links.length > 0) wizardsWithLinks += 1;
+    const reached = [...choices, ...links.map((option) => option.id)];
+    assert.equal(new Set(reached).size, reached.length, `${template.slug}: a design is offered twice`);
+    // B-032: a memorial keeps to memorial designs, and no other wizard leads to one.
+    const whole = startable.filter((candidate) => groupOf(candidate) === group && occasionOfCategory(candidate.category) === kind).map((candidate) => candidate.id);
+    assert.deepEqual([...reached].sort(byId), [...whole].sort(byId), `${template.slug}: every design of its category, and no other`);
+    for (const link of links) {
+      const design = invitationTemplates.find((candidate) => candidate.id === link.id);
+      assert.ok(design && creatableTemplateBySlug(design.slug), `${template.slug}: "${link.name}" has a wizard of its own`);
+      assert.notEqual(formOf(design as Design), formOf(template), `${template.slug}: "${link.name}" shares the form, so it is a choice and not a link`);
+      assert.equal(link.occasion, occasionOfDesign(link.id)?.label, `${template.slug}: "${link.name}" is named by its occasion`);
+    }
+  }
+  assert.ok(wizardsWithLinks > 0, 'at least one category spans more than one form');
+});
+
+test('an anniversary reaches every wedding-category design, where it reached only its own form\u2019s before', () => {
+  const anniversary = startable.find((template) => template.category === 'anniversary');
+  assert.ok(anniversary, 'an anniversary design exists');
+  const choices = offeredFor(anniversary);
+  const links = wizardThemesOfOtherForms(formOf(anniversary), occasionOfCategory(anniversary.category), anniversary.category);
+  const whole = startable.filter((candidate) => groupOf(candidate) === groupOf(anniversary));
+  assert.ok(links.length > 0 && choices.length < whole.length, 'its category spans more than its form');
+  assert.equal(choices.length + links.length, whole.length);
+});
+
+test('a category that is not an active occasion gets no link', () => {
+  assert.deepEqual(wizardThemesOfOtherForms('corporate', undefined, 'no-such-occasion'), []);
+  const excluded = OCCASIONS.find((entry) => entry.status === 'excluded');
+  assert.ok(excluded);
+  assert.deepEqual(wizardThemesOfOtherForms(excluded.profile, undefined, excluded.id), []);
+});
+
+test('the page hands the rest of the category to the wizard, which lists it as links to those wizards', () => {
+  const page = source('app/create/[slug]/page.tsx');
+  assert.match(page, /wizardThemesOfOtherForms\(eventType, occasion, template\.category\)/);
+  assert.match(page, /entry && creatableTemplateBySlug\(entry\.slug\) \?/, 'a link is made only to a wizard that exists');
+  assert.match(page, /moreInCategory=\{moreInCategory\}/);
+  const wizard = source('app/create/[slug]/trial-wizard.tsx');
+  assert.match(wizard, /data-more-in-category=""/);
+  assert.match(wizard, /href=\{`\/create\/\$\{theme\.slug\}`\}/);
+  assert.match(wizard, /each one opens with its own form/);
 });
 
 test('the page names the occasion and the way to the others, and a design of another occasion says whose it is', () => {

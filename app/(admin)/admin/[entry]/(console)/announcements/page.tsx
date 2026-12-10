@@ -37,8 +37,8 @@ const ERRORS: Record<string, string> = {
 };
 
 const PLACEMENT_COPY: Record<Placement, { label: string; help: string }> = {
-  strip: { label: 'Header strip', help: 'One line above the menu of every public page. Best for light information.' },
-  popup: { label: 'Pop-up card', help: 'A card in the corner that a visitor closes. Best for a discount or a new design.' },
+  strip: { label: 'Header strip', help: 'One line above the menu of every public page, and above every page of the dashboard. Best for light information.' },
+  popup: { label: 'Pop-up', help: 'A window in the middle of the screen, over a dimmed page, that a reader closes. On the public site and in the dashboard. Best for a discount or a new design.' },
 };
 
 const TONE_LABEL: Record<Tone, string> = {
@@ -82,7 +82,7 @@ function Feedback({ feedback }: { feedback: Search }) {
     : feedback.saved
       ? 'The changes are saved. Visitors who closed the earlier wording will see the new one.'
       : feedback.published
-        ? 'Published. It reaches every public page within a minute.'
+        ? 'Published. It reaches every public page and the dashboard within a minute.'
         : feedback.paused
           ? 'Switched off. It leaves the public pages within a minute.'
           : feedback.deleted
@@ -157,7 +157,7 @@ function AnnouncementForm({ row }: { row?: SiteAnnouncementRow }) {
 
       <fieldset>
         <legend className={label}>Pages it is shown on</legend>
-        <p className={help}>Leave every box empty to show it on every public page. Tick occasions to show it on their pages only.</p>
+        <p className={help}>Leave every box empty to show it on every public page and in the dashboard. Tick occasions to show it on their pages only; the dashboard then does not show it.</p>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
           {WORLDS.map((world) => (
             <label key={world.id} className="flex items-center gap-2 text-sm text-slate-800">
@@ -184,7 +184,7 @@ function AnnouncementForm({ row }: { row?: SiteAnnouncementRow }) {
       <label className="flex items-start gap-2 text-sm text-slate-800">
         <input type="checkbox" name="dismissible" defaultChecked={row ? row.dismissible : true} className="mt-1" />
         <span>
-          Visitors can close the header strip. <span className="text-slate-600">Untick it for a notice everyone must see. A pop-up can always be closed.</span>
+          Visitors can close the header strip. <span className="text-slate-600">Untick it for a notice every visitor of the public site must see. In the dashboard a host can always close it, and a pop-up can always be closed.</span>
         </span>
       </label>
 
@@ -258,9 +258,10 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           Announcements
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Everything the public site announces is written here: a discount, a new design, an urgent notice or plain
-          information. Nothing is fixed in the site itself. A published announcement reaches every public page within a
-          minute; one placement shows one announcement at a time, an urgent notice first, then the newest.
+          Everything the public site and the dashboard announce is written here: a discount, a new design, an urgent
+          notice or plain information. Nothing is fixed in the site itself. A published announcement reaches every public
+          page and the dashboard within a minute; one placement shows one announcement at a time, an urgent notice first,
+          then the newest.
         </p>
 
         <Feedback feedback={feedback} />
@@ -275,7 +276,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         <h2 className="mt-8 text-base font-semibold text-slate-900">All announcements</h2>
         {rows.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed bg-white p-6 text-sm leading-6 text-slate-600">
-            Nothing is announced yet. The public site shows no strip and no pop-up until you publish one.
+            Nothing is announced yet. The public site and the dashboard show no strip and no pop-up until you publish one.
           </p>
         ) : (
           <ul className="mt-3 grid gap-4">
