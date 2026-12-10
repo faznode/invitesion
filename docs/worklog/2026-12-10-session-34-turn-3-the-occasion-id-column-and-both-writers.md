@@ -22,7 +22,9 @@ The owner's instruction for the turn: continue from where the last turn stopped 
 - [x] The preview's server restarted, because its database is migrated once at its start; the stored id seen through the preview.
 - [x] Jobs `database` and `rust`, whole, on tree `5c544af`: PASS. The unit suite on the working files: 1288 of 1288.
 - [x] AR-73 found and closed (commit `3ca1853`, tree `b1eb3fd`).
-- [ ] Job `app` on tree `b1eb3fd`: `docs/build/progress.md` §5 has its result; when it names none, the job was not finished in the turn.
+- [x] Job `app` on tree `b1eb3fd`, the turn's last code: PASS, 266 s (08:17:24 to 08:21:50 UTC), 8 of 8 steps, the unit suite 1289 of 1289 on both clocks, 101 static pages, the leak sweep clean.
+- [x] The stored id seen through the preview a second time, on the server started after job `app` (08:22 UTC). In that draft's editor the tabs read "Host & thanksgiving" and "Thanksgiving events" and never "graduation": AR-38, which step E.3 answers now that the row knows its occasion.
+- [x] Q-O27 written for the owner: which themes the switch offers once an invitation knows its occasion.
 - [ ] Not done: E.3 to E.7; the voice of the marketing registry (B.17); job `product-gates`.
 
 ## What step E.2 holds now
