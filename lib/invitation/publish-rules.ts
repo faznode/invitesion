@@ -40,7 +40,7 @@ export function publishBlockers(eventType: string, rawConfig: unknown): string[]
   }
   const reasons: string[] = [];
 
-  if (!hasHonouree(eventType, config)) reasons.push('The names on the invitation are not filled in yet.');
+  if (!hasHonouree(eventType, config)) reasons.push('The full names on the invitation are not filled in yet.');
 
   const events = config.events ?? [];
   if (events.length === 0) {
