@@ -32,7 +32,7 @@
 - `tsc --noEmit`: exit 0, three times, the last on the working files of `e669fca`.
 - The whole suite: see `docs/build/progress.md` §5, the closing line, for the last run's counts.
 - By `curl` on the preview's server: `docs/build/verification-register.md` §2, the first rows.
-- In a rendered browser at 836 px (13:29 to 13:35 UTC): the plain and the designed not-found pages; as the fixture host, an event saved as Online on draft 2 and read on `/preview/2` as "Online event". The first look at the preview was made while the editor still said "Saving…" and showed no event; the look after the save shows it. Draft 2 of the preview's fixture database keeps that event.
+- In a rendered browser at 836 px (13:29 to 13:35 UTC): the plain and the designed not-found pages; as the fixture host, an event saved as Online on draft 2 and read on `/preview/2` as "Online event". The first look at the preview was made while the editor still said "Saving…" and showed no event; the look after the save shows it. The event was removed from draft 2 afterwards and saved (13:39), so the preview's fixture is as it was found. A click made in the editor within about two seconds of the page's load did nothing, three times; after a short wait the same click worked. Not looked into: it may be the page not yet being ready for input in a development build.
 - **Not run:** jobs `app`, `database`, `rust`, `product-gates`, `research`.
 
 ## Not done, not proven
