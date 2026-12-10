@@ -32,8 +32,12 @@ The owner's instruction for the turn: finish what is not done or not proven; spe
 - **Nothing a host or a guest sees changed.** No page, writer or editor reads a profile yet, and with the flag off `activeProfileFor` answers nothing.
 
 ## What was found about the rest of E.2
-- The engine's creation statement is a compile-time-checked query. Its offline query data is kept under `services/api` (99 files) and the tool that regenerates it is not installed in the sandbox. Adding the column to the engine's statement therefore needs that tool installed, or a build against a database that already has the migration.
-- For that reason the column was not added on one side only: a column one writer fills and the other does not would be a difference between the writers.
+- The engine's creation statement is a compile-time-checked query (`services/api/src/content/create.rs`). Its offline query data is kept under `services/api` (99 files) and is regenerated with `bash scripts/api/contract.sh generate` against a database that drizzle-kit has migrated. Postgres runs in the sandbox on port 5433, so the step can be built here.
+- The column was not started in this turn: the migration, both writers, the regenerated query data and the three jobs that prove them did not fit in what was left of it, and a column one writer fills and the other does not would be a difference between the writers.
+- A first note of this turn said the regenerating tool was missing from the sandbox. That was wrong and is corrected here, in `docs/build/progress.md` and in the handoff: the project's own script does it.
+
+## A pin that had to follow
+Job `app` failed on the first code commit (tree `942b67c`), 1283 of 1284 in the unit suite: `tests/w11-guest-write-limits.test.ts` pins the number of flags in `lib/flags.ts`, and step E.1 added one. The pin holds 32 now. The plan's pages said 30 and were already one behind since B.8; they say 32.
 
 ## Files changed
 - `lib/occasions/registry.ts`, `lib/occasions/profiles.ts` (new), `lib/flags.ts`, `.env.example`, `tests/e1-niche-profiles.test.ts` (new).

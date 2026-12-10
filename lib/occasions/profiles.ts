@@ -61,7 +61,11 @@ export type ProfileField = {
   readonly id: string;
   /** What the editor calls it, in English, the source language (ADR-O25). */
   readonly label: string;
-  /** True for the facts an invitation of the profile cannot be published without. */
+  /**
+   * True for the names the profile leads with. It is not the publish rule, which stays where it is
+   * (`lib/invitation/publish-rules.ts`): a couple's two full names, a celebrant's full name, and for an organiser the
+   * event's name or its own, either one.
+   */
   readonly required: boolean;
   /**
    * The field of today's content contract that holds this fact (`RENDER_CAPABILITIES`), so asking for it needs no
