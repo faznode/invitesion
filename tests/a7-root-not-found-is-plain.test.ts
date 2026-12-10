@@ -39,6 +39,7 @@ test('A.7 (b): the root layout preloads no display font, so a guest page is not 
   const layout = source('app/layout.tsx');
   assert.match(layout, /const jakarta = Plus_Jakarta_Sans\(\{ subsets: \['latin'\], variable: '--font-jakarta', display: 'swap', preload: false \}\);/);
   assert.doesNotMatch(layout, /from '@\/components\/(site|worlds)\//, 'the root layout imports nothing of the site either');
+  assert.doesNotMatch(source('app/global-error.tsx'), /components\/(site|worlds)\//, 'nor does the third root file (contracts.md §5, point 8)');
 });
 
 test('A.7: the designed screen is a component of the site, and an unknown address answers 404 with it', () => {

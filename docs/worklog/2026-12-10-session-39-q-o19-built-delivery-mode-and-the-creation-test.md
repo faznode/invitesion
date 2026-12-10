@@ -38,7 +38,7 @@
 ## Not done, not proven
 - Step A.7's measurement: the three `product bytes` steps. The step stays open.
 - Step E.3 (a).
-- The "Online event" row at a phone's width and on the four family layouts in a browser.
+- The "Online event" row on the four family layouts in a browser (read at 836 and 390 px on the default layout).
 - An unknown slug under `/event-types`, `/features` and `/resources` gets the plain page (D-128 (3)).
 - The display font is not preloaded on the site's own pages either (D-128 (4)); what first paint looks like there was not read in a browser.
 
