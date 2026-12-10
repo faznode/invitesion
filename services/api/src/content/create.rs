@@ -15,7 +15,7 @@ use utoipa::ToSchema;
 
 use super::creation::{
     CreationDecision, CreationInput, SLUG_SUFFIX_LIMIT, base36, catalog_id_of_defaults, creation_decision,
-    first_free_slug, is_creation_key, is_slug_base, slug_candidates,
+    creation_occasion_id, first_free_slug, is_creation_key, is_slug_base, slug_candidates,
 };
 use super::http::host;
 use super::rules::Tier;
@@ -159,6 +159,7 @@ pub async fn create_draft(
         CreationDecision::Write => {}
     }
 
+    let occasion_id = creation_occasion_id(category.as_deref());
     let candidates = slug_candidates(&request.slug_base);
     for _ in 0..SLUG_ATTEMPTS {
         let taken = sqlx::query_scalar!("select slug from invitations where slug = any($1)", &candidates[..])
@@ -170,15 +171,17 @@ pub async fn create_draft(
             format!("{}-{}", request.slug_base, base36(u128::try_from(millis).unwrap_or_default()))
         });
         // A conflict is this key committed by a concurrent request (answered below) or the slug taken meanwhile (retried).
+        // E.2: the row stores its occasion id, the template's category when that is an active occasion.
         let row = sqlx::query!(
-            "insert into invitations (user_id, template_id, slug, event_type, config, status, creation_key) \
-             values ($1, $2, $3, $4, $5, 'DRAFT', $6) on conflict do nothing returning id, slug",
+            "insert into invitations (user_id, template_id, slug, event_type, config, status, creation_key, occasion_id) \
+             values ($1, $2, $3, $4, $5, 'DRAFT', $6, $7) on conflict do nothing returning id, slug",
             owner.user_id,
             request.template_id,
             slug,
             request.event_type,
             request.config,
-            request.creation_key
+            request.creation_key,
+            occasion_id
         )
         .fetch_optional(&mut *tx)
         .await

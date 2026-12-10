@@ -47,6 +47,7 @@ export function fixtureInvitation(overrides: Partial<Invitation> = {}): Invitati
     clientLabel: null,
     guestPasscodeHash: null,
     guestPasscodeSetAt: null,
+    occasionId: null,
     ...overrides,
   };
 }

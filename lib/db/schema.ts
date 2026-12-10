@@ -106,6 +106,11 @@ export const invitations = pgTable(
     // so never in a version, the editor's payload or a restore). Null = no passcode. Written only by `guest-passcode-db.ts`.
     guestPasscodeHash: varchar('guest_passcode_hash', { length: 200 }),
     guestPasscodeSetAt: timestamp('guest_passcode_set_at'),
+    // E.2 (D-120): the occasion this invitation was created for: its template's category when that is an active occasion
+    // (`creationOccasionId`, the rule both creation writers share), as wide as `templates.category`. Null for a creation
+    // without a template and for every row made before the step: a reader then derives the occasion from what is stored,
+    // as before (`occasionOfInvitation`). Written once, in the statement that creates the row; no editor changes it.
+    occasionId: varchar('occasion_id', { length: 30 }),
   },
   // Unique per owner, and only where a key exists: rows created before B-037 (all null) never collide.
   (t) => ({

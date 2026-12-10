@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "insert into invitations (user_id, template_id, slug, event_type, config, status, creation_key) values ($1, $2, $3, $4, $5, 'DRAFT', $6) on conflict do nothing returning id, slug",
+  "query": "insert into invitations (user_id, template_id, slug, event_type, config, status, creation_key, occasion_id) values ($1, $2, $3, $4, $5, 'DRAFT', $6, $7) on conflict do nothing returning id, slug",
   "describe": {
     "columns": [
       {
@@ -33,6 +33,7 @@
         "Varchar",
         "Varchar",
         "Jsonb",
+        "Varchar",
         "Varchar"
       ]
     },
@@ -41,5 +42,5 @@
       false
     ]
   },
-  "hash": "4b48cf630abd09236d1a6a4ee13582b1c8e5c294a5a1bf90503b252f5db1a860"
+  "hash": "af353ee3d519463f6ee746de1f6c3323a75e616fc131dd313c4ec6a25af2a444"
 }

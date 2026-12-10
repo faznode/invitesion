@@ -36,6 +36,7 @@ export function trialPreviewInvitation(eventType: string, config: DetailConfig, 
     clientLabel: null,
     guestPasscodeHash: null,
     guestPasscodeSetAt: null,
+    occasionId: null,
     ...overrides,
   };
 }

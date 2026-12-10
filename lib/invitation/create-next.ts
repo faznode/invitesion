@@ -7,6 +7,7 @@ import type { Tier } from '@/lib/pricing';
 import {
   catalogIdOfDefaults,
   creationDecision,
+  creationOccasionId,
   firstFreeSlug,
   isCreationKey,
   isSlugBase,
@@ -23,7 +24,8 @@ import {
  * 2. the template row (category, tier, defaults) and the shared decision (`creationDecision`);
  * 3. the taken slugs among `base`, `base-2` … `base-200` in one indexed lookup, and the first free one;
  * 4. the row, `on conflict do nothing`: a conflict is either this key committed by a concurrent request (answered from
- *    step 1's lookup, now visible) or a slug taken meanwhile (steps 3–4 again);
+ *    step 1's lookup, now visible) or a slug taken meanwhile (steps 3–4 again). The row stores its occasion id (E.2):
+ *    the template's category when that is an active occasion, by the shared rule `creationOccasionId`;
  * 5. version 1, live, in the same transaction.
  * The owner is the caller's session user, never a submitted id.
  */
@@ -84,6 +86,7 @@ export async function createDraftNext(input: DraftCreateRequest & { userId: numb
           config: input.config,
           status: 'DRAFT',
           creationKey: input.creationKey,
+          occasionId: creationOccasionId(templateCategory),
         })
         .onConflictDoNothing()
         .returning({ id: invitations.id, slug: invitations.slug });

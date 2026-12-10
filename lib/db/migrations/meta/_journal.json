@@ -232,6 +232,13 @@
       "when": 1796743568834,
       "tag": "0032_order_provider_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796890033862,
+      "tag": "0033_invitation_occasion_id",
+      "breakpoints": true
     }
   ]
 }
