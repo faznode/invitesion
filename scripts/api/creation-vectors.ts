@@ -13,6 +13,7 @@ import {
   catalogIdOfDefaults,
   CORE_EVENT_TYPES,
   creationDecision,
+  creationOccasionId,
   firstFreeSlug,
   isCreationKey,
   isSlugBase,
@@ -142,6 +143,11 @@ const out = {
   slugs,
   catalogIds,
   keys,
+  // E.2 (ADR-O18): the occasion id a creation stores: every catalog category, then names that are not one, then no template.
+  occasionIds: [...Object.keys(templateEventTypes), 'Wedding', 'weddings', 'mystery', '', null].map((templateCategory) => ({
+    templateCategory,
+    expect: creationOccasionId(templateCategory),
+  })),
   decisions,
 };
 const text = `${JSON.stringify(out, null, 2)}\n`;

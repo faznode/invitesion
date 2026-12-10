@@ -58,6 +58,17 @@ export function isCreationExcluded(templateCategory: string | null, eventType: s
   return templateCategory === null ? isInactiveForm(eventType) : isExcludedTemplateCategory(templateCategory);
 }
 
+/**
+ * E.2 (ADR-O18): the occasion id a creation stores beside its event type. It is the template row's category when that
+ * is an active occasion of the registry, and null otherwise: a creation without a template, and a template row seeded
+ * before the catalog whose category is a form name. Null means "derive the occasion from what is stored, as before the
+ * step" to every reader (`occasionOfInvitation`). An excluded category never gets here: `creationDecision` refuses it.
+ */
+export function creationOccasionId(templateCategory: string | null): string | null {
+  if (templateCategory === null || !Object.hasOwn(templateEventTypes, templateCategory)) return null;
+  return isExcludedCategory(templateCategory) ? null : templateCategory;
+}
+
 export type CreationIssue = {
   path: 'eventType' | 'theme.templateId' | 'templateCategory';
   reason: 'event-type' | 'template-mismatch' | 'category-excluded';

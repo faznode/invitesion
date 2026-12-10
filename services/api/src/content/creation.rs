@@ -103,6 +103,17 @@ pub fn creation_excluded(template_category: Option<&str>, event_type: &str) -> b
 }
 
 /// The catalog id a template row's stored defaults name (`default_config.theme.templateId`, a positive integer), or none.
+/// E.2 (ADR-O18): the occasion id a creation stores beside its event type (`creationOccasionId`). The template row's
+/// category when that is an active occasion; nothing for a creation without a template and for a row seeded before the
+/// catalog whose category is a form name. Nothing means "derive the occasion from what is stored, as before the step".
+pub fn creation_occasion_id(template_category: Option<&str>) -> Option<&'static str> {
+    let category = template_category?;
+    CATEGORY_EVENT_TYPES
+        .iter()
+        .map(|(known, _)| *known)
+        .find(|known| *known == category && !is_excluded_category(known))
+}
+
 pub fn catalog_id_of_defaults(default_config: Option<&Value>) -> Option<i64> {
     let id = default_config?.get("theme")?.get("templateId")?;
     let number = id.as_f64()?;
