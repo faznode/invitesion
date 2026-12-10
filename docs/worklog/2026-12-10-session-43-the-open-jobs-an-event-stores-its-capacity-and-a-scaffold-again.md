@@ -61,9 +61,10 @@
 |---|---|---|
 | 19:15:12 to 19:21:06 | `76237e1` (export of `ab2d603`) | Job `app` PASS, 8 of 8 steps, 354 s: the unit suite 1376 of 1376 on both clocks, 101 static pages, the build free of warnings, the leak sweep PASS |
 | 19:18 | working files of `cbe700a` | The step's three test files 17 of 17; `rustfmt --check` exit 0 |
-| 19:21 onwards | `bce57cd` (export of `cbe700a`) | Job `rust`, first half: formatting ok, clippy with warnings denied ok (139 s); the engine's suite: see `progress.md` §5 |
+| 19:21:22 to 19:29:13 | `bce57cd` (export of `cbe700a`) | Job `rust`, first half: every step ok, exit 0, 471 s cold; clippy with warnings denied; the engine's suite 166 of 166; the contract step |
 | 19:24 to 19:26 | the measurement build of `76237e1` on port 3000 | The fonts of six site pages in a rendered browser: no page requests a face it does not draw (AR-76) |
-| 19:26 onwards | `38e373d` | `tsc --noEmit` and the whole unit suite: see `progress.md` §5 |
+| 19:26 to 19:29 | the working files from `38e373d` to `0b954e3` | `tsc --noEmit` failed once on the new test file (a row without a field its type asks for), fixed in `0b954e3`, then exit 0; the whole unit suite 1381 of 1381 |
+| 19:29 onwards | `4f84ad9` (export of `0b954e3`) | The second half of job `rust` and job `database`: `progress.md` §5 |
 
 ### What this turn learned about the machine
 - The platform's browser reaches the sandbox on port 3000 and on no other port: a production build read in a browser is served there, with the preview's server stopped.
