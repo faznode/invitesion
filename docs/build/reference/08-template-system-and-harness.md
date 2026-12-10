@@ -71,7 +71,7 @@ One engine, the same modules; the profile only decides the defaults. "On" = swit
 | Seating, souvenir and gift logs | Offered | — | — | Offered | — |
 | Co-host and usher roles | Offered | Offered | Offered | On | On |
 
-Every module in this table exists in code today (`05-feature-matrix-and-gaps.md` §2 gives each one's state). What does not exist is this table as data: the conditions are spread through the editor as comparisons against event-type names.
+Every module in this table exists in code today (`05-feature-matrix-and-gaps.md` §2 gives each one's state). Since step E.1 (2026-12-10) this table and the one of §3 are data, in `lib/occasions/profiles.ts`; `tests/e1-niche-profiles.test.ts` reads both tables from this page, so a change here fails until the data follows. The editor does not read the data yet: until step E.3 its conditions are still comparisons against event-type names.
 
 ## 5. The template contract: content is editable, design is locked (ADR-O16)
 | Part | What it is | Where |
