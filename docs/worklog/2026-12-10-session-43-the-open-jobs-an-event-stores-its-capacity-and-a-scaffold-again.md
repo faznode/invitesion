@@ -53,7 +53,7 @@
 - The editor's capacity field stays in slice 3. Build the next slice of E.4. With time left, job `app` on the new code or the fonts on a production build.
 
 ### What was built
-1. **Step E.4, slice 3, part 1 of 3** (commit `cbe700a`, tree `bce57cd`; D-133): `lib/invitation/rsvp-event-seats.ts` (`seatsHeldAt`, `decideSeats`), `services/api/src/rsvp/seats.rs` (`seats_held_at`, `decide_seats`), the lists `eventSeats` (21) and `writes` (19) of `contracts/vectors/rsvp-capacity.json`, `tests/e4-event-seats.test.ts` (5 tests) and two tests of `services/api/tests/rsvp_capacity_vectors.rs`. No reply writer calls the count and no screen offers the setting.
+1. **Step E.4, slice 3, part 1 of 3** (commit `cbe700a`, tree `bce57cd`; D-133): `lib/invitation/rsvp-event-seats.ts` (`seatsHeldAt`, `decideSeats`), `services/api/src/rsvp/seats.rs` (`seats_held_at`, `decide_seats`), the lists `eventSeats` (21) and `writes` (19) of `contracts/vectors/rsvp-capacity.json`, `tests/e4-event-seats.test.ts` (6 tests; the sixth, the exhaustive check with an answer per event, was added at 19:35 UTC) and two tests of `services/api/tests/rsvp_capacity_vectors.rs`. No reply writer calls the count and no screen offers the setting.
 2. **AR-76 closed** by a browser read of a production build; the audit register and the verification register hold the numbers.
 
 ### What ran, and on which tree
