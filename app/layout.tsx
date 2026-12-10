@@ -11,7 +11,10 @@ import { HOME_CURRENCY, tierPriceLabel } from '@/lib/pricing';
  * Manrope stays for the wordmark asset and, with Instrument Serif, for issued invitations whose templates were designed
  * in them; neither is preloaded, so a page only fetches them when it renders them.
  */
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' });
+// Step A.7 (b) (the owner's yes to Q-O19, 2026-12-10): not preloaded. This layout is every route's, so a preload here
+// reaches a guest's invitation page, which never draws the face. A page that draws it fetches it when its text is laid
+// out, and shows the fallback until then (`display: 'swap'`).
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap', preload: false });
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['500', '600'],

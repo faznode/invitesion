@@ -35,6 +35,12 @@ test('A.7: the root not-found boundary imports nothing of the public site', () =
   assert.ok(!existsSync(join(root, 'app/not-found.module.css')), 'its stylesheet moved with the designed screen');
 });
 
+test('A.7 (b): the root layout preloads no display font, so a guest page is not sent one it never draws', () => {
+  const layout = source('app/layout.tsx');
+  assert.match(layout, /const jakarta = Plus_Jakarta_Sans\(\{ subsets: \['latin'\], variable: '--font-jakarta', display: 'swap', preload: false \}\);/);
+  assert.doesNotMatch(layout, /from '@\/components\/(site|worlds)\//, 'the root layout imports nothing of the site either');
+});
+
 test('A.7: the designed screen is a component of the site, and an unknown address answers 404 with it', () => {
   const screen = source('components/site/not-found-screen.tsx');
   assert.match(screen, /import \{ SiteShell \} from '@\/components\/site\/site-shell';/);
