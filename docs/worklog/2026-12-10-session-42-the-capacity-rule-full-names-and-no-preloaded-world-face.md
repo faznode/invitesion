@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-10 — Session 42: the capacity rule, "full names", no preloaded world face, and a replaced sandbox
 > WHAT: Worksheet of the forty-second session. Step E.4's slice 1 (the capacity rule and its vectors in TypeScript and in the engine, D-131), AR-77 closed on the owner's word, AR-76's fix built and proven in a production build's font manifest. The sandbox was replaced in the middle of the session; this page says what survived, what did not, and what the next session does first.
-> STATUS: HANDED OFF. `develop` holds GitHub's `4232753`, the forty-first session's six commits up to `f063122`, the code commit `cafb5bf` (tree `fbdfad3`) and the records commits after it. Nothing is pushed. No job ran on the new tree; the engine's capacity files are not compiled in their committed layout.
+> STATUS: HANDED OFF. `develop` holds GitHub's `4232753`, the forty-first session's six commits up to `f063122`, the code commit `cafb5bf` (tree `fbdfad3`) and the records commits after it. Nothing is pushed. No job ran on the new tree; the engine's capacity files are proven in a scratch crate, not yet inside the engine's crate.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/decisions.md, docs/build/phases.md, docs/build/audit-register.md, docs/build/engineer-handoff-prompt.md, docs/build/contracts.md, docs/systems/guest-management.md
 > GREP: worklog, session 42, E.4, capacity, waiting list, seats, decideCapacity, rsvp-capacity.json, D-131, AR-76, preload, world face, font manifest, AR-77, full names, sandbox replaced, bundle, commit often, work folder
@@ -31,24 +31,26 @@
 | Before the replacement | `cargo test --test rsvp_capacity_vectors` on the first text of the engine's files | 5 of 5 (compiled in 18.91 s) |
 | After it, on `cafb5bf` | `tests/e4-rsvp-capacity.test.ts`, `tests/ar76-ar77-faces-and-full-names.test.ts`, `tests/b037-trial-wizard.test.ts`, `tests/e7-skip-the-date-for-now.test.ts` | 27 of 27 |
 | After it, on `cafb5bf` | `tsc --noEmit` | exit 0 |
-| After it | The whole unit suite (`pnpm test`) | see `progress.md` §5 |
+| After it, on the code of `cafb5bf` | The whole unit suite (`pnpm test`) | 1369 of 1369, exit 0 |
+| After it, 15:54 UTC | The engine's two files as committed, in a scratch crate with `serde_json` 1.0.157 alone, compiler 1.100.1 | compile; 5 of 5; `cargo clippy --all-targets -- -D warnings` exit 0; `rustfmt --check` named the layout of one enum variant, fixed by the formatter in `5f993de`, then exit 0 |
+| After it, 15:56 UTC | A rendered browser on the preview's development server (agent-browser's Chrome 159.0.8154.59) | `/pricing` requests two font files, 50.5 KiB, the root layout's two, and no world face; `/family`, `/birthdays` and `/community` each request three, the third being the world's own face (117.8, 29 and 128.2 KiB), which `document.fonts` reports as loaded and the headline's computed family names first; each page carries two font preload links, the root layout's |
 | After it | The preview, `/` | 200 |
 
 ## The replacement (15:49 UTC)
 - A tool call answered "Vercel Sandbox not found". The next one ran on a new machine, up 0 minutes. Its `.git` was a clone of a bundle of `HEAD` (`f063122`). Every uncommitted file of the session was gone: the ten files of items 1 to 4.
 - `/vercel/share/work` was gone with it: the Rust toolchain and its build cache, the jobs' PostgreSQL, Chrome for Testing, Lighthouse, the job copies and their `node_modules`. The project's own `node_modules` and the preview's server were there.
 - The files were written again from the session's own text and committed at once (`cafb5bf`, 15:51 UTC). Two edit calls were refused at first, because the tool believed the files already changed; reading each file again cleared it.
-- The engine's two files were re-laid by hand for the project's `rustfmt.toml` (120 columns, `use_small_heuristics = "Max"`): line breaks, a `let … else` on one line, a named index variable in the test, one `expect` message. **That text has not been compiled.**
+- The engine's two files were re-laid by hand for the project's `rustfmt.toml` (120 columns, `use_small_heuristics = "Max"`): line breaks, a `let … else` on one line, a named index variable in the test, one `expect` message. **That text was compiled afterwards by itself (the table above), not yet inside the engine's crate.**
 
 ## Not done, not proven
 - **AR-76 in a browser on a production build.** The production server started by hand answered 500, from the session's own environment for it (the build had passed); about five minutes went into finding its settings one by one. Use the job's script next time.
-- **The engine's capacity files:** not compiled as committed; `cargo fmt --check` and `cargo clippy -- -D warnings` never confirmed.
+- **The engine's capacity files inside the engine's own crate:** job `rust` has not run on them. By themselves they compile, pass and are clean under clippy and rustfmt (the table above).
 - **Step E.4, slices 2 to 4** (`progress.md` §2 item 6).
 - **Jobs `app`, `rust`, `database`, `product-gates` on tree `fbdfad3`:** not run.
 - AR-77's sentence was not read on the invitations page in a browser.
 
 ## For the next session
-1. The tooling of handoff §3, since the work folder is gone.
+1. The rest of the tooling of handoff §3: the Rust toolchain and agent-browser's Chrome are back; the jobs' PostgreSQL, Chrome for Testing and Lighthouse are not.
 2. Job `rust`; fix what it names in the two capacity files.
 3. AR-76 in a browser on a production build, with the job's own server.
 4. The jobs on the new tree.
