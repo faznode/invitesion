@@ -5,8 +5,8 @@ import type { GiftCopyLabels } from '@/lib/invitation/guest-copy';
 
 type CopyState = 'idle' | 'copied' | 'selected';
 
-/** The button's words before G-018 (Indonesian); the design families pass their page's language. */
-const INDONESIAN_LABELS: GiftCopyLabels = { copy: 'Copy', number: 'number', copied: 'Number copied', selected: 'Number selected; copy it from the menu' };
+/** The button's words when a caller passes none; every design passes its page's own (`guest-copy.ts`). */
+const DEFAULT_LABELS: GiftCopyLabels = { copy: 'Copy', number: 'number', copied: 'Number copied', selected: 'Number selected; copy it from the menu' };
 
 /**
  * B-026 (D-047): copies an account number exactly as the host stored it. The button appears once hydrated, like the music
@@ -22,7 +22,7 @@ export function GiftCopyButton({
   accentClass,
   mutedClass,
   align = 'start',
-  labels = INDONESIAN_LABELS,
+  labels = DEFAULT_LABELS,
 }: {
   number: string;
   label: string;

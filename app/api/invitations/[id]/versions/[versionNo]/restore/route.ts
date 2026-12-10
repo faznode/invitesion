@@ -54,6 +54,9 @@ export async function POST(req: Request, { params }: Ctx) {
     // changed between the restore's read and its write.
     case 'design':
       return apiError(422, 'DESIGN_LOCKED', 'The template design is locked; only its content can change', { paths: outcome.issues.map((issue) => issue.path) });
+    // A version saved before the schedule rule may hold an event that ends before it starts; it is refused like a save.
+    case 'schedule':
+      return apiError(422, 'INVALID_SCHEDULE', 'An event has to end after it starts', { paths: outcome.issues.map((issue) => issue.path) });
     // D-040: field paths only, never the stored values.
     case 'media':
       return apiError(400, 'INVALID_MEDIA', `Image not allowed here: ${outcome.issues.map((issue) => issue.path).join(', ')}`);

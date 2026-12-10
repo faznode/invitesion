@@ -29,7 +29,7 @@ const GATE_ID = 'cover';
 const LEAVE_MS = 700;
 
 /** The gate's own words before G-018, kept as the default so the legacy layout's page stays byte-identical (D-041). */
-const INDONESIAN_LABELS: CoverLabels = {
+const DEFAULT_LABELS: CoverLabels = {
   dear: 'Dear',
   open: 'Open Invitation',
   withMusic: 'With background music.',
@@ -41,7 +41,7 @@ export function CoverAudio({
   music,
   gate,
   style,
-  labels = INDONESIAN_LABELS,
+  labels = DEFAULT_LABELS,
   lang,
   children,
 }: {

@@ -5,6 +5,7 @@ import { ApiProblem, apiConfigFromEnv, apiPostTo, type ApiProblemIssue } from '@
 import type { ContentWriteOutcome, ContentWriteRequest } from './content-rules';
 import { DESIGN_LOCK_REASON, LOCKED_DESIGN_PATHS, type DesignLockIssue } from './design-lock';
 import type { MediaReferenceIssue } from './media-ownership';
+import { SCHEDULE_ISSUE_PATH, SCHEDULE_REASON, type ScheduleIssue } from './schedule-rules';
 import { THEME_ISSUE_PATHS, THEME_ISSUE_REASONS, type ThemeIssue } from './theme-entitlement';
 
 /**
@@ -31,6 +32,12 @@ const designIssues = (issues: ApiProblemIssue[] = []): DesignLockIssue[] =>
   issues
     .filter((issue) => LOCKED_PATHS.has(issue.path) && issue.reason === DESIGN_LOCK_REASON)
     .map((issue) => ({ path: issue.path as DesignLockIssue['path'], reason: DESIGN_LOCK_REASON }));
+
+/** An event's end and the rule's one reason only, so a problem can never name another field. */
+const scheduleIssuesOf = (issues: ApiProblemIssue[] = []): ScheduleIssue[] =>
+  issues
+    .filter((issue) => typeof issue?.path === 'string' && SCHEDULE_ISSUE_PATH.test(issue.path) && issue.reason === SCHEDULE_REASON)
+    .map((issue) => ({ path: issue.path, reason: SCHEDULE_REASON }));
 
 const mediaIssues = (issues: ApiProblemIssue[] = []): MediaReferenceIssue[] =>
   issues.filter((issue) => MEDIA_REASONS.has(issue.reason)).map((issue) => ({ path: issue.path, reason: issue.reason as MediaReferenceIssue['reason'] }));
@@ -73,6 +80,8 @@ export async function writeContentThroughApi(
         break;
       case 'content.design_locked':
         return { kind: 'design', issues: designIssues(error.extras.issues) };
+      case 'content.schedule_invalid':
+        return { kind: 'schedule', issues: scheduleIssuesOf(error.extras.issues) };
       case 'content.media_refused':
         return { kind: 'media', issues: mediaIssues(error.extras.issues) };
       case 'content.theme_not_entitled':

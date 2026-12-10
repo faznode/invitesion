@@ -123,6 +123,8 @@ function statusText(snapshot: AutosaveSnapshot, en: boolean): string {
     switch (problem.reason) {
       case 'invalid':
         return 'Not saved yet: a field is not valid.';
+      case 'schedule':
+        return 'Not saved yet: an event has to end after it starts. Check its end time.';
       case 'media':
         return 'Not saved yet: that image cannot be used here.';
       case 'theme':

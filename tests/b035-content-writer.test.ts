@@ -83,6 +83,14 @@ test("the API's refusals map to the outcomes the TypeScript writer returns", asy
       problem(422, 'content.theme_not_entitled', { issues: [{ path: 'theme.paletteId', reason: 'premium-palette' }, { path: 'theme.other', reason: 'premium-palette' }] }),
       { kind: 'theme', issues: [{ path: 'theme.paletteId', reason: 'premium-palette' }] },
     ],
+    // The engine's schedule rule reaches the caller as the TypeScript writer's refusal; a path that is no event's end
+    // and a reason the rule does not cite are dropped.
+    [
+      problem(422, 'content.schedule_invalid', {
+        issues: [{ path: 'events.1.endAt', reason: 'end-not-after-start' }, { path: 'events.1.startAt', reason: 'end-not-after-start' }, { path: 'events.2.endAt', reason: 'made-up' }, 'junk'],
+      }),
+      { kind: 'schedule', issues: [{ path: 'events.1.endAt', reason: 'end-not-after-start' }] },
+    ],
     // Step B.6: the engine's own design lock reaches the caller as the TypeScript writer's refusal; a path the lock does
     // not hold and a reason it does not cite are dropped.
     [
@@ -246,6 +254,7 @@ test('the detail route sends the loaded version and answers each outcome', () =>
   assert.match(route, /const \{ expectedVersion, \.\.\.sections \} = body/);
   assert.match(route, /saveInvitationContent\(/);
   assert.match(route, /case 'conflict':\s*return apiError\(409, 'VERSION_CONFLICT', [^,]+, \{ currentVersion: outcome\.currentVersion \}\)/);
+  assert.match(route, /case 'schedule':\s*return apiError\(422, 'INVALID_SCHEDULE', [^,]+, \{ paths: outcome\.issues\.map\(\(issue\) => issue\.path\) \}\)/);
   assert.match(route, /case 'media':\s*return apiError\(400, 'INVALID_MEDIA'/);
   assert.match(route, /case 'theme':\s*return apiError\(403, 'THEME_NOT_ENTITLED'/);
   assert.match(route, /return Response\.json\(\{ data: content\.config, version: content\.version \}\)/, 'GET returns the version with the config');

@@ -39,6 +39,7 @@ const REFUSALS: Record<string, string> = {
   VERSION_CONFLICT: 'The invitation just changed in another tab or on another device. Reload this page, then try again.',
   ALREADY_CURRENT: 'This version is already the current one.',
   UNRESTORABLE: 'This version cannot be restored because its content no longer fits the current invitation format.',
+  INVALID_SCHEDULE: 'This version has an event that ends before it starts, so it cannot be restored.',
   INVALID_MEDIA: 'This version uses a photo that was deleted or may not be used here, so it cannot be restored.',
   THEME_NOT_ENTITLED: 'This version uses a theme that is not part of the plan of this invitation, so it cannot be restored.',
   SAVE_UNCONFIRMED: 'The restore could not be confirmed. Reload the page to see the latest version before trying again.',

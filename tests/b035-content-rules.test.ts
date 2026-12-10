@@ -14,6 +14,7 @@ import { FAMILY_IDS } from '../lib/invitation/families';
 import { isProtectedMediaPath, isUploadedMediaPath, mediaPathInvitationId } from '../lib/invitation/image-url';
 import { childPhotoField, GIFT_QRIS_FIELD } from '../lib/invitation/media-ownership';
 import { paletteIds } from '../lib/invitation/palettes';
+import { SCHEDULE_ISSUE_PATH, SCHEDULE_REASON, scheduleIssues } from '../lib/invitation/schedule-rules';
 import { invitationTemplates } from '../lib/invitation/templates';
 import { CATALOG_THEME_TIERS, FALLBACK_PALETTE_ID, paletteTier } from '../lib/invitation/theme-entitlement';
 
@@ -23,6 +24,7 @@ type Vectors = {
   templates: [number, string][];
   lockedDesignPaths: string[];
   designLockReason: string;
+  scheduleReason: string;
   designFamilies: string[];
   templatePalettes: [number, string][];
   childPhotoFields: Record<string, string | null>;
@@ -65,7 +67,30 @@ test('every decision and tier lookup matches the vectors', () => {
     kinds.add(decision.kind);
     assert.deepEqual(decision, expect, name);
   }
-  assert.deepEqual([...kinds].sort(), ['conflict', 'design', 'media', 'theme', 'write'], 'every outcome is covered');
+  assert.deepEqual([...kinds].sort(), ['conflict', 'design', 'media', 'schedule', 'theme', 'write'], 'every outcome is covered');
+});
+
+test('the schedule: an event ends after it starts, judged on the events a save sent, by instants', () => {
+  assert.equal(vectors.scheduleReason, SCHEDULE_REASON);
+  const refused = vectors.decisions.filter(({ expect }) => (expect as { kind: string }).kind === 'schedule');
+  assert.ok(refused.length >= 6, `the schedule rule is covered (${refused.length} refusals)`);
+  for (const { name, expect } of refused) {
+    for (const issue of (expect as { issues: { path: string; reason: string }[] }).issues) {
+      assert.match(issue.path, SCHEDULE_ISSUE_PATH, name);
+      assert.equal(issue.reason, SCHEDULE_REASON, name);
+    }
+  }
+  const saved = vectors.decisions.filter(({ name, expect }) => name.startsWith('schedule:') && (expect as { kind: string }).kind === 'write');
+  assert.ok(saved.length >= 6, `what the rule lets through is covered too (${saved.length} saves)`);
+
+  const event = (startAt: unknown, endAt: unknown) => ({ title: 'Ceremony', startAt, endAt });
+  const early = { events: [event('2026-06-01T10:00:00+07:00', '2026-06-01T09:00:00+07:00')] };
+  assert.deepEqual(scheduleIssues(early, ['events']), [{ path: 'events.0.endAt', reason: SCHEDULE_REASON }]);
+  assert.deepEqual(scheduleIssues(early, ['quote']), [], 'events the save did not send are not judged');
+  assert.deepEqual(scheduleIssues({ events: [event('2026-06-01T10:00:00+07:00', '2026-06-01T09:00:00+05:00')] }, ['events']), [], 'instants, not clock times');
+  for (const broken of [null, undefined, 'broken', 7, [], { events: 'soon' }, { events: [null, 'x', [], event(1, 2), event('soon', 'later')] }]) {
+    assert.deepEqual(scheduleIssues(broken, ['events']), [], JSON.stringify(broken));
+  }
 });
 
 test('step B.6: the vectors carry the locked paths, the reason, the design families and each theme\u2019s own palette', () => {

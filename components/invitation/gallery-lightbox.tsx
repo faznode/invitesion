@@ -23,13 +23,13 @@ export type LightboxTone = { bg: string; ink: string; line: string };
 
 const SWIPE_PX = 48;
 
-/** The lightbox's words before G-018 (Indonesian); the design families pass their page's language. */
-const INDONESIAN_LABELS: LightboxLabels = {
+/** The lightbox's words when a caller passes none; every design passes its page's own (`guest-copy.ts`). */
+const DEFAULT_LABELS: LightboxLabels = {
   dialog: 'Photo gallery',
   close: 'Close gallery',
   previous: 'Previous photo',
   next: 'Next photo',
-  play: 'Putar',
+  play: 'Play',
   loadsOnTap: 'loads after you tap',
   photo: 'Photo {n} of {total}',
 };
@@ -42,7 +42,7 @@ function fillPhotoLabel(template: string, index: number, total: number): string 
 export function GalleryLightbox({
   photos,
   tone,
-  labels = INDONESIAN_LABELS,
+  labels = DEFAULT_LABELS,
   children,
 }: {
   photos: LightboxPhoto[];
@@ -177,7 +177,7 @@ export function VideoFacade({
   video,
   tone,
   label,
-  labels = INDONESIAN_LABELS,
+  labels = DEFAULT_LABELS,
 }: {
   video: Extract<GalleryVideo, { kind: 'embed' }>;
   tone: LightboxTone & { card: string; muted: string };

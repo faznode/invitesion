@@ -2,6 +2,7 @@ import type { Tier } from '../pricing';
 import { designLockIssues, type DesignLockIssue } from './design-lock';
 import type { DetailConfig } from './detail-config';
 import { mediaReferenceIssues, type MediaReferenceIssue } from './media-ownership';
+import { scheduleIssues, type ScheduleIssue } from './schedule-rules';
 import { changedThemeFields, needsTierLookup, storedThemeFields, themeChangeIssues, type ThemeFields, type ThemeIssue } from './theme-entitlement';
 
 /**
@@ -11,6 +12,7 @@ import { changedThemeFields, needsTierLookup, storedThemeFields, themeChangeIssu
  *
  * Order: a stale base is refused before the content is judged (it was prepared from a config that is no longer stored);
  * then the design lock (step B.6: a template's design changes only by a switch to another template, `design-lock.ts`);
+ * then the schedule (an event ends after it starts, `schedule-rules.ts`, on the events the save sent);
  * then D-040's media references and the theme entitlement (B-041, with B-036's switch within the tier), in the order the
  * editor's PATCH has always answered them. The version is `max(invitation_versions.version_no)` for the invitation, 0
  * when it has no row yet: creation writes 1 and every content write the next number in the transaction that holds the
@@ -37,6 +39,7 @@ export type ContentWriteInput = {
 export type ContentRefusal =
   | { kind: 'conflict'; currentVersion: number }
   | { kind: 'design'; issues: DesignLockIssue[] }
+  | { kind: 'schedule'; issues: ScheduleIssue[] }
   | { kind: 'media'; issues: MediaReferenceIssue[] }
   | { kind: 'theme'; issues: ThemeIssue[] };
 
@@ -82,6 +85,9 @@ export function contentDecision(input: ContentWriteInput, tier: Tier): ContentDe
   // Step B.6: the design lock, on every save and every locked path, whatever sections the save sent.
   const locked = designLockIssues(input.storedConfig, input.config);
   if (locked.length) return { kind: 'design', issues: locked };
+  // An event ends after it starts: judged on the events this save sent, before anything that needs the tier.
+  const schedule = scheduleIssues(input.config, input.touchedSections);
+  if (schedule.length) return { kind: 'schedule', issues: schedule };
   return referenceAndThemeRefusal(input, tier) ?? { kind: 'write', nextVersion: input.currentVersion + 1 };
 }
 

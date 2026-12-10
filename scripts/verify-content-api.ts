@@ -307,6 +307,21 @@ async function main() {
       check(`${backend}: another invitation's protected photo is refused, this invitation's is stored (D-040)`,
         foreign.status === 400 && foreign.body.error.code === 'INVALID_MEDIA' && own.status === 200 && own.body.version === 2);
 
+      // An event ends after it starts (`schedule-rules.ts`), through the editor's real save: the selected writer refuses
+      // with 422 INVALID_SCHEDULE naming the end's path and writes nothing; the corrected schedule is stored.
+      const scheduled = await invitation(owner.id, `schedule-${backend}`);
+      const partyStart = '2026-06-01T10:00:00+07:00';
+      const beforeSchedule = await state(scheduled);
+      // The event names its own id: a new event without one gets a random id, and the two writers' answers are compared.
+      const party = (endAt: string) => ({ events: [{ id: 'party', title: 'Party', startAt: partyStart, endAt }], expectedVersion: 1 });
+      const endsEarly = record(await call(backend, 'PATCH', scheduled, party('2026-06-01T09:00:00+07:00')));
+      const afterEndsEarly = await state(scheduled);
+      const endsLater = record(await call(backend, 'PATCH', scheduled, party('2026-06-01T12:00:00+07:00')));
+      check(`${backend}: an event that ends before it starts is refused and writes nothing; the corrected schedule is stored`,
+        endsEarly.status === 422 && endsEarly.body.error.code === 'INVALID_SCHEDULE' && same(endsEarly.body.error.details, { paths: ['events.0.endAt'] })
+          && same(afterEndsEarly, beforeSchedule) && endsLater.status === 200 && endsLater.body.version === 2,
+        `${endsEarly.status} ${endsEarly.body?.error?.code} ${JSON.stringify(endsEarly.body?.error?.details)}, then ${endsLater.status} v${endsLater.body?.version}`);
+
       // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
       // order, its font pairing or the palette is refused with 422 DESIGN_LOCKED naming the paths, before either writer
       // and before the writers' own theme rules, and writes nothing. `call` serialises the body as `sendDetailSave` does,

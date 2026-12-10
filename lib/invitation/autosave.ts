@@ -10,13 +10,13 @@
  * - A conflict (another tab or device stored a newer version) stops saving until the host chooses: `overwrite()` rebases
  *   this tab's edits on the stored version and saves them; reloading loads the stored version. Nothing is overwritten
  *   silently.
- * - A refusal (invalid field, image or theme not allowed) is not retried with the same content; the next edit tries again.
+ * - A refusal (invalid field, an event that ends before it starts, image or theme not allowed) is not retried with the same content; the next edit tries again.
  */
 
 export type SaveResult =
   | { kind: 'saved'; version: number }
   | { kind: 'conflict'; currentVersion: number }
-  | { kind: 'refused'; reason: 'invalid' | 'media' | 'theme' | 'notfound' | 'signin' }
+  | { kind: 'refused'; reason: 'invalid' | 'schedule' | 'media' | 'theme' | 'notfound' | 'signin' }
   | { kind: 'retry'; reason: 'network' | 'server' | 'unconfirmed' };
 
 export type SaveRequest<C> = { config: C; expectedVersion: number };
@@ -239,6 +239,7 @@ export function saveResultOf(status: number, body: unknown): SaveResult {
   if (status === 409 && code === 'VERSION_CONFLICT' && Number.isInteger(currentVersion)) {
     return { kind: 'conflict', currentVersion: currentVersion as number };
   }
+  if (code === 'INVALID_SCHEDULE') return { kind: 'refused', reason: 'schedule' };
   if (code === 'INVALID_MEDIA') return { kind: 'refused', reason: 'media' };
   if (code === 'THEME_NOT_ENTITLED') return { kind: 'refused', reason: 'theme' };
   if (status === 401) return { kind: 'refused', reason: 'signin' };
