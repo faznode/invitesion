@@ -168,7 +168,7 @@ itself, through the helpers of its own file.
 - **Guest surface under `/i/[slug]`:** the guest gate (`guestAccessLocked`, `loadGuestGate`) or `passcodeGateActive`,
   called directly or handed to the function that serves the request.
 - **Payment webhook:** the provider's signature over the raw body.
-- **Public by design:** seven entry points on the test's reviewed list `PUBLIC_BY_DESIGN`, each with its reason and the
+- **Public by design:** eight entry points (the eighth is `/api/announcements`, the public read of ADR-O38) on the test's reviewed list `PUBLIC_BY_DESIGN`, each with its reason and the
   calls the reason depends on (`docs/build/contracts.md` §4).
 
 When you add an entry point, give it its surface's guard. If it needs none, add it to the list with the reason; the

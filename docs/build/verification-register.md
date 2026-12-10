@@ -1053,6 +1053,30 @@ One machine, booted 21:40 UTC, with PostgreSQL 16, the pinned Rust toolchain and
 
 Not proven in this turn: a graduation, a retirement, a baby shower, a gender reveal and a community event in a rendered browser (the test alone); jobs `database` and `rust` on tree `53cfc25` (the change touches neither the schema nor the engine; both passed on `61dd1b8`).
 
+### Thirty-seventh session (2026-12-10): the announcements the console manages (ADR-O38), on commit `bf691f6` (tree `d9f4ee5`)
+
+| Command or check | Tree | Result |
+|---|---|---|
+| Job `rust`, first half, from one export | `f06022c`, the merged tree the session started on (the last code of the thirty-sixth session, on which job `rust` had not run) | **PASS** (PARTIAL by its filter), 364 s cold, 12:09:15 to 12:15:19 UTC: 6 of 6 steps; the engine's suite 158 of 158 |
+| Job `rust`, second half, from the same export | `f06022c` | **PASS** (PARTIAL by its filter), 82 s: 18 of 18 steps; the content step 112 of 112, the creation step 62 of 62 |
+| Job `database`, from the same export | `f06022c` | **PASS**, 26 s, 15 of 15 steps |
+| `tsc --noEmit` | the working files of `bf691f6` before its last two edits (the cache directive and its pin) | exit 0, 12:13:56 UTC |
+| `tests/announcements.test.ts` and `tests/b10-authorization-coverage.test.ts` | `d9f4ee5` | PASS, 17 of 17 |
+| The whole unit suite, in the repository | the working files of `bf691f6` before its last two edits | **1324 of 1324**, 12:14:17 to 12:16:32 UTC |
+| Job `database`, from one export | `d9f4ee5` | **PASS**, 31 s, 15 of 15 steps, with migration 0034 |
+| Job `app`, whole, with no server on port 3000 | `d9f4ee5` | **PASS**, 351 s, 12:20:28 to 12:26:19 UTC: 8 of 8 steps ok; the unit suite **1324 of 1324** on both clocks; the production build free of warnings, 101 static pages; the leak sweep passes, the five counted classes 0 |
+| Job `rust`: the contract step, then the second half, from the same export | `d9f4ee5` | The contract step **ok** (41 s): `openapi.json`, `schema.d.ts` and `.sqlx` are current with migration 0034. The second half: **PASS** (PARTIAL by its filter), 93 s, 12:21:44 to 12:23:17 UTC: 18 of 18 steps; the content step 112 of 112, the creation step 62 of 62 |
+| The console's page, in a rendered browser, signed in as the fixture admin | the working files of `bf691f6` | The menu entry opens the page; a strip and a pop-up written through the form are saved switched off and the public read answers an empty list; published, both read "Live now"; an edit and both deletes work; the empty state returns |
+| The public site, in a rendered browser, 1280 px and 390 px | the same working files | The strip is the header's first row (44 px; three lines on a phone); the pop-up sits in the bottom-right corner (a sheet with 12 px margins on a phone) and covers no heading and no call to action; no sideways scroll; Escape and the buttons close them; both stay closed after a reload; an edited announcement is shown again |
+| An urgent, pinned strip for the business pages only, in a rendered browser | the same working files | `/business` shows it on a red field with no close button; `/weddings` shows no strip. Before the cache directive was corrected, `/business` showed the answer from before the edit |
+| The preview's server started again after job `app` | the working files of the closing commit (the code of `d9f4ee5`) | `/`, `/templates`, `/pricing`, `/business` and `/api/announcements` answer 200 (12:26:40 UTC); the public read answers an empty list; the table holds no row |
+| The offer tone on the strip, in a rendered browser on that server | the same working files | Written and published in the console as a discount or offer: the janur field, ink text, an ink underline under its link, 44 px, with its close button (`/templates`, 1280 px). Deleted afterwards; the homepage then shows no strip and no pop-up, header 76 px |
+| `agent-browser vitals` on `/templates` with a published strip, 1280 px, the development preview | the same working files | Cumulative layout shift 0.03 (one shift of 0.0344 at about 1.6 s, the strip arriving); first contentful paint 776 ms. A lab reading of the development server, not a production figure |
+| A scheduled announcement on an open page, in a rendered browser, 390 px | the same working files | Start 19:30 WIB (12:30:00 UTC), published at 12:28:52: the console reads "Scheduled"; `/pricing` shows no strip at 12:28:57 and at 12:30:02; with no reload the strip is there at 12:30:54 |
+| `agent-browser vitals` on `/pricing` with a published strip, 390 px, the development preview | the same working files | Cumulative layout shift 0.05; first contentful paint 660 ms. A lab reading of the development server |
+
+Not proven in this session: the new-design tone rendered (it shares the information strip's colours); an announcement's end reached on an open page (the rule's tests only); the layout shift on a production build; job `product-gates`. One press of the browser tool landed elsewhere (two deletes pressed one right after the other: the second ended on the preview's entry page and the row stayed); pressed after the page had settled, the delete worked.
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

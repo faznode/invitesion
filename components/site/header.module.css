@@ -29,11 +29,19 @@
 .header[data-hidden='true'] { transform: translateY(-100%); }
 
 /*
- * ── The promotion strip (lib/marketing/promotions.ts) ─────────────────
+ * ── The announcement strip (lib/announcements/rules.ts) ───────────────
  * The header's first row, in ink on every page: it keeps its own ground over an occasion's hero field, and its link
- * carries the janur underline, the same pen as the nav's marker.
+ * carries the janur underline, the same pen as the nav's marker. The tone the console chose changes the ground: an
+ * offer takes the janur field with ink on it, an urgent notice a red one. Each pair is above 7:1.
  */
 .promo { background-color: var(--ink); color: var(--paper); }
+.promo[data-tone='promotion'] { background-color: var(--janur); color: var(--ink); }
+.promo[data-tone='urgent'] { background-color: var(--alert, #a4281b); color: var(--paper); }
+.promo[data-tone='promotion'] .promoLink { text-decoration-color: var(--ink); }
+.promo[data-tone='urgent'] .promoLink { text-decoration-color: var(--paper); }
+.promo[data-tone='promotion'] .promoClose:hover { background-color: color-mix(in oklab, var(--ink) 14%, transparent); }
+.promo[data-tone='promotion'] :is(.promoLink, .promoClose):focus-visible { outline-color: var(--ink); }
+.promo[data-tone='urgent'] :is(.promoLink, .promoClose):focus-visible { outline-color: var(--paper); }
 .promoRow { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-block: 4px; }
 .promoText { flex: 1; margin: 0; text-align: center; text-wrap: balance; font: 560 0.875rem/1.45 var(--font-display); letter-spacing: -0.005em; }
 .promoLink {
