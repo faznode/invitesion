@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-10 — Session 34, second turn: the five niche profiles (E.1) and the occasion id a creation stores (E.2, its rule)
 > WHAT: Worksheet of the second turn of the twenty-first engineer session. Begins Phase E on the owner's word. Builds step E.1: every active occasion names one of five niche profiles, whose fields and module defaults are data, behind the new `FLAG_OCCASION_PROFILES` (off). Builds the rule of step E.2 in both languages with shared vectors: the occasion id a creation stores, and how a stored invitation finds its occasion. Records the owner's word on payment (D-120).
-> STATUS: HANDED OFF after the second turn. E.1 is built; E.2 is in flight (no column, no migration, no writer yet). The live state is `docs/build/progress.md` §2; its "Left to do" is where the next turn starts.
+> STATUS: HANDED OFF after the second turn. E.1 is done on tree `f99c9a9` (job `app` passes whole); E.2 is in flight (no column, no migration, no writer yet). The live state is `docs/build/progress.md` §2; its "Left to do" is where the next turn starts.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/engineer-handoff-prompt.md, docs/build/decisions.md, docs/build/reference/08-template-system-and-harness.md, AGENTS.md
 > GREP: worklog, session 34, turn 2, Phase E, E.1, E.2, niche profiles, nicheProfile, FLAG_OCCASION_PROFILES, occasion id, creationOccasionId, creation_occasion_id, module defaults, ADR-O18, AR-38, AR-70, D-120, card rail, payment on hold
@@ -25,7 +25,7 @@ The owner's instruction for the turn: finish what is not done or not proven; spe
 - [ ] Not done: the rest of E.2 (the column, its migration, both writers, job `database`, the creation check through both writers); E.3 to E.7; the voice of the marketing registry (B.17); the other public sentences read against the flags.
 
 ## What step E.1 holds
-- **Which occasion is on which profile** is the plan's table: Couple 3, Celebrant 3, Family arrival 2, Organisation 12, Community 3. Three occasions move away from the form they borrow today once E.3 reads this: an anniversary to Couple, a graduation and a retirement to Celebrant; baby showers and gender reveals to Family arrival; reunions and shows to Community.
+- **Which occasion is on which profile** is the plan's table: Couple 3, Celebrant 3, Family arrival 2, Organisation 12, Community 3. Eight occasions are on a profile other than the form they borrow today, and change form once E.3 reads this: an anniversary goes to Couple; a graduation and a retirement to Celebrant; a baby shower and a gender reveal to Family arrival; a community event, a reunion and shows to Community.
 - **The module table is read from the plan's page by the test**, cell by cell, with its two limits ("sessions", "gallery"). The page and the data cannot differ.
 - **A flag only ever closes a module.** Community's self-registration is "On" in the plan and stays closed while its flag is off; the same holds for the guest pass, the day-of logs and the team roles.
 - **A field names a stored path only where the content contract holds the fact today.** The test checks each path against `RENDER_CAPABILITIES`. Family arrival names no stored path, and three facts of other profiles name none.
@@ -38,6 +38,9 @@ The owner's instruction for the turn: finish what is not done or not proven; spe
 
 ## A pin that had to follow
 Job `app` failed on the first code commit (tree `942b67c`), 1283 of 1284 in the unit suite: `tests/w11-guest-write-limits.test.ts` pins the number of flags in `lib/flags.ts`, and step E.1 added one. The pin holds 32 now. The plan's pages said 30 and were already one behind since B.8; they say 32.
+
+## A sentence of mine that was wrong
+The first commit's comment on a field's `required` said it marks a fact an invitation cannot be published without. The publish rule (`lib/invitation/publish-rules.ts`) asks an organiser for the event's name or its own, either one, so the sentence was wrong for Organisation and Community. The comment now says what the data means: the names a profile leads with. No value changed (commit `5c275e1`; D-120, reading 10). The second run of job `app` was stopped by hand for it, after its type check and unit suite had passed, and the job ran whole on the last code.
 
 ## Files changed
 - `lib/occasions/registry.ts`, `lib/occasions/profiles.ts` (new), `lib/flags.ts`, `.env.example`, `tests/e1-niche-profiles.test.ts` (new).
