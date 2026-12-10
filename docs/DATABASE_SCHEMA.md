@@ -124,6 +124,8 @@ guests
   rsvp_event_answers jsonb nullable ← jawaban per acara (B-027 2c, migrasi 0014, D-036): { [eventId]: { status, attending } }, kunci = id acara
                                      yang tetap (bukan urutan); ditulis UPDATE yang sama dengan status + attending_count + rsvp_answers;
                                      jawaban untuk acara yang dihapus tetap tersimpan; jawaban tunggal (flag on) mengosongkannya; flag off = tidak dibaca/ditulis
+  rsvp_waiting jsonb nullable ← the waiting list (step E.4, D-134, migration 0035, session 44): { joinedAt, events: [{ id, party }] } while the party waits for a seat at those events; null = not waiting;
+                                     the reply status stays one of the four words; read only through `readWaiting`; the TypeScript reply writer and its override write it, the engine does not yet
   invited_event_ids jsonb nullable ← acara khusus undangan yang boleh dilihat tamu ini (D-037, migrasi 0015, s20): array id acara yang tetap;
                                      id acara yang dihapus / dibuka lagi tetap tersimpan dan tidak berpengaruh; acara ditandai `inviteOnly` di
                                      invitations.config.events (bukan id tamu di config); flag INVITE_ONLY_EVENTS off = tidak dibaca/ditulis
