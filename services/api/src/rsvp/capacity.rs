@@ -62,7 +62,9 @@ pub struct CapacityQuestion {
 pub enum CapacityDecision {
     Accept,
     /// Nothing is written. `seats_available` is the most this guest may hold now, never less than what they hold.
-    Full { seats_available: u64 },
+    Full {
+        seats_available: u64,
+    },
     /// The whole party waits on the list and holds no seat; a party is never split between seats and the list.
     Queue,
 }
