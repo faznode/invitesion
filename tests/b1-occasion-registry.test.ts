@@ -38,49 +38,48 @@ const ROOT = process.cwd();
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** The lists as they stood before the step, in their order: id, Indonesian label, English label, form. */
+/** The lists as they stood before the step, in their order: id, label, form. The second label a row held went with step B.17 (ADR-O25). */
 const BEFORE = [
-  ['wedding', 'Pernikahan', 'Wedding', 'wedding'],
-  ['anniversary', 'Anniversary', 'Anniversary', 'tasyakuran'],
-  ['bridal-shower', 'Bridal shower', 'Bridal shower', 'wedding'],
-  ['birthday', 'Ulang tahun', 'Birthday', 'birthday'],
-  ['aqiqah-khitanan', 'Aqiqah & Khitanan', 'Aqiqah & Khitanan', 'aqiqah'],
-  ['syukuran', 'Syukuran', 'Thanksgiving', 'tasyakuran'],
-  ['baby-shower', 'Baby shower', 'Baby shower', 'tasyakuran'],
-  ['graduation', 'Wisuda', 'Graduation', 'tasyakuran'],
-  ['reunion', 'Reuni', 'Reunion', 'corporate'],
-  ['holiday-gathering', 'Hari raya', 'Holiday', 'tasyakuran'],
-  ['corporate', 'Korporat', 'Corporate', 'corporate'],
-  ['gender-reveal', 'Gender reveal', 'Gender reveal', 'tasyakuran'],
-  ['tahlilan', 'Tahlilan & Doa', 'Memorial', 'tasyakuran'],
-  ['retirement', 'Purnabakti', 'Retirement', 'corporate'],
-  ['product-launch', 'Launching & Brand', 'Launch', 'corporate'],
-  ['conference', 'Konferensi & Summit', 'Conference', 'corporate'],
-  ['tradeshow', 'Pameran & Expo', 'Tradeshow', 'corporate'],
-  ['sales-kickoff', 'Sales Kickoff', 'Sales kickoff', 'corporate'],
-  ['workshop', 'Workshop & Training', 'Workshop', 'corporate'],
-  ['networking', 'Networking', 'Networking', 'corporate'],
-  ['team-building', 'Team Building', 'Team building', 'corporate'],
-  ['investor-meeting', 'Investor & RUPS', 'Investor', 'corporate'],
-  ['gala', 'Gala & Fundraising', 'Gala', 'corporate'],
-  ['client-vip', 'Klien & VIP', 'Client & VIP', 'corporate'],
-  ['employee-appreciation', 'Apresiasi Karyawan', 'Employee', 'corporate'],
-  ['shows', 'Pertunjukan', 'Shows', 'corporate'],
-  ['community-event', 'Komunitas', 'Community', 'tasyakuran'],
+  ['wedding', 'Wedding', 'wedding'],
+  ['anniversary', 'Anniversary', 'tasyakuran'],
+  ['bridal-shower', 'Bridal shower', 'wedding'],
+  ['birthday', 'Birthday', 'birthday'],
+  ['aqiqah-khitanan', 'Aqiqah & Khitanan', 'aqiqah'],
+  ['syukuran', 'Thanksgiving', 'tasyakuran'],
+  ['baby-shower', 'Baby shower', 'tasyakuran'],
+  ['graduation', 'Graduation', 'tasyakuran'],
+  ['reunion', 'Reunion', 'corporate'],
+  ['holiday-gathering', 'Holiday', 'tasyakuran'],
+  ['corporate', 'Corporate', 'corporate'],
+  ['gender-reveal', 'Gender reveal', 'tasyakuran'],
+  ['tahlilan', 'Memorial', 'tasyakuran'],
+  ['retirement', 'Retirement', 'corporate'],
+  ['product-launch', 'Launch', 'corporate'],
+  ['conference', 'Conference', 'corporate'],
+  ['tradeshow', 'Tradeshow', 'corporate'],
+  ['sales-kickoff', 'Sales kickoff', 'corporate'],
+  ['workshop', 'Workshop', 'corporate'],
+  ['networking', 'Networking', 'corporate'],
+  ['team-building', 'Team building', 'corporate'],
+  ['investor-meeting', 'Investor', 'corporate'],
+  ['gala', 'Gala', 'corporate'],
+  ['client-vip', 'Client & VIP', 'corporate'],
+  ['employee-appreciation', 'Employee', 'corporate'],
+  ['shows', 'Shows', 'corporate'],
+  ['community-event', 'Community', 'tasyakuran'],
 ] as const;
 
-/** The five groups as they stood: id, English label, Indonesian label, the menu in its order. */
+/** The five groups as they stood: id, label, the menu in its order. */
 const GROUPS_BEFORE = [
-  ['weddings', 'Weddings', 'Pernikahan', ['wedding', 'anniversary', 'bridal-shower']],
-  ['birthdays', 'Birthdays', 'Ulang Tahun', ['birthday']],
-  ['family-private', 'Family & Private Events', 'Keluarga & Acara Pribadi', ['baby-shower', 'gender-reveal', 'graduation']],
+  ['weddings', 'Weddings', ['wedding', 'anniversary', 'bridal-shower']],
+  ['birthdays', 'Birthdays', ['birthday']],
+  ['family-private', 'Family & Private Events', ['baby-shower', 'gender-reveal', 'graduation']],
   [
     'business-organizations',
     'Business & Organizations',
-    'Bisnis & Organisasi',
     ['corporate', 'product-launch', 'conference', 'tradeshow', 'sales-kickoff', 'workshop', 'networking', 'team-building', 'investor-meeting', 'client-vip', 'employee-appreciation', 'retirement'],
   ],
-  ['community-entertainment', 'Community & Entertainment', 'Komunitas & Hiburan', ['community-event', 'shows', 'reunion', 'gala']],
+  ['community-entertainment', 'Community & Entertainment', ['community-event', 'shows', 'reunion', 'gala']],
 ] as const;
 
 /** The owner's list (ADR-O22), in the order the shared creation vectors carry it. */
@@ -146,19 +145,19 @@ test('no reader changed: the computed lists equal the lists as they stood, value
   assert.equal(ids.length, 27);
   assert.deepEqual(templateCategories, ids);
   assert.deepEqual(Object.keys(templateCategoryLabels), ids);
-  for (const [id, labelId, labelEn, form] of BEFORE) {
-    assert.deepEqual(templateCategoryLabels[id], { id: labelId, en: labelEn }, id);
+  for (const [id, label, form] of BEFORE) {
+    assert.equal(templateCategoryLabels[id], label, id);
     assert.equal(templateEventTypes[id], form, id);
   }
   assert.deepEqual(
     Object.entries(templateEventTypes),
-    BEFORE.map(([id, , , form]) => [id, form]),
+    BEFORE.map(([id, , form]) => [id, form]),
     'the category-to-form pairs, in the order the shared creation vectors carry them',
   );
   assert.deepEqual([...EXCLUDED_CATEGORIES], EXCLUDED_BEFORE, 'the excluded set, in the order the shared creation vectors carry it');
   assert.deepEqual(
-    CATALOG_GROUPS.map((group) => [group.id, group.label.en, group.label.id, [...group.categories]]),
-    GROUPS_BEFORE.map(([id, en, indonesian, categories]) => [id, en, indonesian, [...categories]]),
+    CATALOG_GROUPS.map((group) => [group.id, group.label, [...group.categories]]),
+    GROUPS_BEFORE.map(([id, label, categories]) => [id, label, [...categories]]),
   );
   assert.deepEqual({ ...CONFIGURABLE_PLACEMENTS }, { reunion: 'community-entertainment', retirement: 'business-organizations', gala: 'community-entertainment' });
   assert.deepEqual(Object.keys(CONFIGURABLE_PLACEMENTS), ['reunion', 'retirement', 'gala']);
@@ -168,16 +167,16 @@ test('no reader changed: the computed lists equal the lists as they stood, value
 
 test('each list is the registry read one way', () => {
   assert.deepEqual(
-    OCCASIONS.map((occasion) => [occasion.id, occasion.labels.id, occasion.labels.en, occasion.profile]),
+    OCCASIONS.map((occasion) => [occasion.id, occasion.label, occasion.profile]),
     BEFORE.map((row) => [...row]),
   );
   assert.deepEqual(templateCategories, OCCASIONS.map((occasion) => occasion.id));
-  assert.deepEqual({ ...templateCategoryLabels }, Object.fromEntries(OCCASIONS.map((occasion) => [occasion.id, { ...occasion.labels }])));
+  assert.deepEqual({ ...templateCategoryLabels }, Object.fromEntries(OCCASIONS.map((occasion) => [occasion.id, occasion.label])));
   assert.deepEqual({ ...templateEventTypes }, Object.fromEntries(OCCASIONS.map((occasion) => [occasion.id, occasion.profile])));
   assert.deepEqual([...EXCLUDED_CATEGORIES], excludedOccasions().map((occasion) => occasion.id));
   assert.deepEqual(
-    CATALOG_GROUPS.map((group) => ({ id: group.id, label: { ...group.label }, categories: [...group.categories] })),
-    OCCASION_GROUPS.map((group) => ({ id: group.id, label: { ...group.label }, categories: occasionsInGroup(group.id).map((occasion) => occasion.id) })),
+    CATALOG_GROUPS.map((group) => ({ id: group.id, label: group.label, categories: [...group.categories] })),
+    OCCASION_GROUPS.map((group) => ({ id: group.id, label: group.label, categories: occasionsInGroup(group.id).map((occasion) => occasion.id) })),
   );
   assert.deepEqual(
     Object.entries(CONFIGURABLE_PLACEMENTS),
@@ -203,7 +202,7 @@ test('the rules of the registry: two states, one group and one place for an acti
     assert.equal(occasion.group !== null, occasion.status === 'active', `${occasion.id}: in a group exactly when it is active`);
     if (occasion.group !== null) assert.ok(groupIds.includes(occasion.group), `${occasion.id}: a real group`);
     assert.ok(forms.includes(occasion.profile), `${occasion.id}: one of the six forms`);
-    assert.ok(occasion.labels.id.length > 0 && occasion.labels.en.length > 0, `${occasion.id}: both labels`);
+    assert.ok(occasion.label.length > 0, `${occasion.id}: a label`);
     if (occasion.reviewable) assert.equal(occasion.status, 'active', `${occasion.id}: only a placement can be reviewed`);
   }
 
@@ -226,6 +225,8 @@ test('the rules of the registry: two states, one group and one place for an acti
   assert.equal(invitationTemplates.filter((template) => isExcludedCategory(template.category)).length, 11);
 
   assert.doesNotMatch(source('lib/occasions/registry.ts'), /^import /m, 'the registry is data and imports nothing, so every layer can read it');
+  // One label, in English, per occasion and per group (ADR-O25; step B.17): no pair of languages is written in the registry.
+  assert.doesNotMatch(source('lib/occasions/registry.ts'), /labels?: \{|\bid: '[A-Z]/, 'the registry holds no second label');
 });
 
 test('the page table: one address per occasion, none shared, and a page exactly for an active one (AR-49)', () => {
@@ -319,7 +320,7 @@ test('no surface keeps a list of its own: the four files read the registry', () 
   const templates = source('lib/invitation/templates.ts');
   assert.match(templates, /^export type TemplateCategory = OccasionId;$/m);
   assert.match(templates, /^export const templateCategoryLabels = Object\.fromEntries\($/m);
-  assert.doesNotMatch(templates, /\| 'wedding'|wedding: \{ id: 'Pernikahan'/, 'neither the ids nor the labels are written here');
+  assert.doesNotMatch(templates, /\| 'wedding'|wedding: 'Wedding'/, 'neither the ids nor the labels are written here');
 
   const forms = source('lib/invitation/template-event-types.ts');
   assert.match(forms, /^export type CoreEventType = OccasionProfile;$/m);

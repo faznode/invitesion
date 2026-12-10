@@ -93,24 +93,24 @@ export const templatePalettes: Record<string, TemplatePalette> = Object.fromEntr
   }),
 );
 
-/** Computed from the occasion registry (step B.1): one pair of labels per occasion, in the catalog's order. */
+/** Computed from the occasion registry (step B.1): one label per occasion, in the catalog's order. */
 export const templateCategoryLabels = Object.fromEntries(
-  OCCASIONS.map((occasion) => [occasion.id, occasion.labels]),
-) as Record<TemplateCategory, { id: string; en: string }>;
+  OCCASIONS.map((occasion) => [occasion.id, occasion.label]),
+) as Record<TemplateCategory, string>;
 
-export const templateStyleTagLabels: Record<TemplateStyleTag, { id: string; en: string }> = {
-  elegant: { id: 'Elegan', en: 'Elegant' },
-  minimal: { id: 'Minimal', en: 'Minimal' },
-  floral: { id: 'Floral', en: 'Floral' },
-  boho: { id: 'Boho', en: 'Boho' },
-  luxury: { id: 'Mewah', en: 'Luxury' },
-  playful: { id: 'Ceria', en: 'Playful' },
-  islamic: { id: 'Islami', en: 'Islamic' },
-  vintage: { id: 'Vintage', en: 'Vintage' },
-  modern: { id: 'Modern', en: 'Modern' },
-  illustrated: { id: 'Ilustrasi', en: 'Illustrated' },
-  bold: { id: 'Bold', en: 'Bold' },
-  watercolor: { id: 'Cat air', en: 'Watercolor' },
+export const templateStyleTagLabels: Record<TemplateStyleTag, string> = {
+  elegant: 'Elegant',
+  minimal: 'Minimal',
+  floral: 'Floral',
+  boho: 'Boho',
+  luxury: 'Luxury',
+  playful: 'Playful',
+  islamic: 'Islamic',
+  vintage: 'Vintage',
+  modern: 'Modern',
+  illustrated: 'Illustrated',
+  bold: 'Bold',
+  watercolor: 'Watercolor',
 };
 
 export type InvitationTemplate = {

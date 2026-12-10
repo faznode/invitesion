@@ -57,7 +57,7 @@ export default async function TemplatesPage({ searchParams }: Query) {
   const counts = catalogGroupCounts();
   const items = toCatalogItems(filterCatalog({ ...filters, category: 'all', style: 'all' }), locale, await getVisitorCurrency());
   const world = filters.group === 'all' ? null : WORLD_BY_GROUP.get(filters.group);
-  const groupLabel = (id: CatalogGroupId) => WORLD_BY_GROUP.get(id)?.label ?? CATALOG_GROUPS.find((group) => group.id === id)!.label.en;
+  const groupLabel = (id: CatalogGroupId) => WORLD_BY_GROUP.get(id)?.label ?? CATALOG_GROUPS.find((group) => group.id === id)!.label;
 
   return (
     <SiteShell>

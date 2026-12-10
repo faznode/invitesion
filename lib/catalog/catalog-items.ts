@@ -30,8 +30,8 @@ export type CatalogItem = {
   useHref: string;
 };
 
-export function categoryLabel(category: TemplateCategory, locale: Locale = 'en'): string {
-  return templateCategoryLabels[category][locale];
+export function categoryLabel(category: TemplateCategory): string {
+  return templateCategoryLabels[category];
 }
 
 /**
@@ -54,9 +54,9 @@ export function toCatalogItems(templates: readonly InvitationTemplate[], locale:
       slug: template.slug,
       name: template.name,
       category: template.category,
-      categoryLabel: categoryLabel(template.category, locale),
+      categoryLabel: categoryLabel(template.category),
       styles: template.styleTags,
-      styleLabels: template.styleTags.map((tag) => templateStyleTagLabels[tag][locale]),
+      styleLabels: template.styleTags.map((tag) => templateStyleTagLabels[tag]),
       tier: template.tier,
       activation: template.tier === 'free' ? standard : premium,
       tagline: template.tagline,

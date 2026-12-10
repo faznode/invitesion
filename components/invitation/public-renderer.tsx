@@ -236,7 +236,7 @@ function LegacyLayout({ props, view }: LayoutProps) {
             rel="noreferrer"
             className={`mt-6 inline-flex min-h-11 items-center rounded-full border border-current px-6 text-sm font-semibold ${tone.accent}`}
           >
-            Tonton siaran
+            Watch the stream
           </a>
         </Section>
       )}

@@ -8,8 +8,8 @@ import { detailConfigSchema, type DetailConfig } from '../lib/invitation/detail-
 import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
 const UPLOAD = '/media/12/0123456789abcdef01234567.jpg';
-const REMOTE = 'https://cdn.contoh.test/sampul.jpg';
-const HOSTILE = ['javascript:alert(1)', 'data:image/svg+xml,<svg onload=alert(1)>', 'blob:https://x.test/1', 'file:///etc/passwd', 'ftp://x.test/sampul.jpg'];
+const REMOTE = 'https://cdn.contoh.test/cover.jpg';
+const HOSTILE = ['javascript:alert(1)', 'data:image/svg+xml,<svg onload=alert(1)>', 'blob:https://x.test/1', 'file:///etc/passwd', 'ftp://x.test/cover.jpg'];
 
 // A past event: no countdown, so two renders of the same config are byte-identical, and Lontar shows its usual
 // arrangement, the photo beside the date band (without a band it frames the photo on its own: E-032, S17-L1).

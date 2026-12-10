@@ -19,7 +19,7 @@ const withMusic = (music: DetailConfig['music'], config: DetailConfig = base): D
 const audioTags = (html: string) => html.match(/<audio\b[^>]*>/g) ?? [];
 const firstAudio = (html: string) => audioTags(html)[0] ?? '';
 const mainOf = (html: string) => html.slice(html.indexOf('<main'), html.lastIndexOf('</main>') + '</main>'.length);
-const hasGate = (html: string) => /<div[^>]*\bid="sampul"/.test(html);
+const hasGate = (html: string) => /<div[^>]*\bid="cover"/.test(html);
 const hasAttribute = (html: string, name: string) => new RegExp(`<[^>]+\\s${name}(=|\\s|/?>)`).test(html);
 
 test('B-009: safeAudioSrc keeps http(s) URLs only', () => {
@@ -34,16 +34,16 @@ test('B-009: with playable music every layout opens behind a labelled cover gate
   for (const { label, familyId } of LAYOUTS) {
     const html = renderGuestPage({ config: withFamily(withMusic({ enabled: true, assetUrl: SONG, title: 'Lagu Contoh' }), familyId), guest: fixtureGuest() });
     assert.ok(hasGate(html), `${label}: the gate is in the server HTML`);
-    assert.ok(html.indexOf('id="sampul"') < html.indexOf('<main'), `${label}: the gate comes first in reading and tab order`);
-    const gate = html.slice(Math.max(0, html.lastIndexOf('<div', html.indexOf('id="sampul"'))), html.indexOf('<main'));
+    assert.ok(html.indexOf('id="cover"') < html.indexOf('<main'), `${label}: the gate comes first in reading and tab order`);
+    const gate = html.slice(Math.max(0, html.lastIndexOf('<div', html.indexOf('id="cover"'))), html.indexOf('<main'));
     assert.match(gate, /role="dialog"/);
     assert.match(gate, /aria-modal="true"/);
     assert.match(gate, /aria-labelledby="cover-title"/);
     assert.match(gate, /aria-describedby="cover-guest"/);
     assert.match(gate, /class="inv-cover-gate /, `${label}: the stylesheet's :target rule applies`);
     // Both links point at the gate itself: a tap makes it :target and the stylesheet hides it, with or without JavaScript.
-    assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Open Invitation<\/a>/, `${label}: visible Indonesian label = accessible name`);
-    assert.match(gate, /<a\b[^>]*href="#sampul"[^>]*>Open without music<\/a>/);
+    assert.match(gate, /<a\b[^>]*href="#cover"[^>]*>Open Invitation<\/a>/, `${label}: visible label = accessible name`);
+    assert.match(gate, /<a\b[^>]*href="#cover"[^>]*>Open without music<\/a>/);
     assert.match(gate, /min-h-12/, `${label}: a 48 px target`);
     assert.match(gate, /Wedding Invitation/);
     assert.match(gate, /Dear/);

@@ -34,7 +34,7 @@ export function PriceTag({ locale, currency }: { locale: Locale; currency: Curre
 export function PlanSheets({ locale, currency }: { locale: Locale; currency: Currency }) {
   const copy = getMarketingCopy(locale, currency);
   const plans = [
-    { name: 'Draft and preview', price: locale === 'id' ? 'Gratis' : 'Free', per: 'while you prepare', desc: copy.pricingPlanBody, items: copy.pricingIncluded, className: s.fieldMist },
+    { name: 'Draft and preview', price: 'Free', per: 'while you prepare', desc: copy.pricingPlanBody, items: copy.pricingIncluded, className: s.fieldMist },
     { name: 'Standard', price: copy.tierStandardPrice, per: 'per invitation, live 12 months', desc: copy.tierStandardDesc, items: copy.tierStandardItems, className: s.fieldButter },
     { name: 'Premium', price: copy.tierPremiumPrice, per: 'per invitation, live 12 months', desc: copy.tierPremiumDesc, items: copy.tierPremiumItems, className: p.planInk },
   ];

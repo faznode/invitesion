@@ -53,7 +53,7 @@
 }
 .gBtn:hover { opacity: 0.9; }
 
-/* ——— Scene: kanvas ornamen (dipakai gate & hero) ——— */
+/* ——— Scene: the ornament canvas (used by the gate and the hero) ——— */
 .scene {
   position: relative; overflow: hidden; flex: 1;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -80,7 +80,7 @@
 }
 @keyframes hintBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 7px); } }
 
-/* Kelopak jatuh — floral & botanical */
+/* Falling petals — floral & botanical */
 .petals {
   position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   background-image:
@@ -94,7 +94,7 @@
 .scene[data-motif='botanical'] .petals { opacity: 1; animation: petalScroll 16s linear infinite; }
 @keyframes petalScroll { to { background-position: 32px 320px; } }
 
-/* Buket sudut — floral */
+/* Corner bouquets — floral */
 .scene[data-motif='floral']::before,
 .scene[data-motif='floral']::after { content: ''; position: absolute; z-index: 1; width: 240px; height: 240px; pointer-events: none; }
 .scene[data-motif='floral']::before {
@@ -116,7 +116,7 @@
 }
 @keyframes sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(2.2deg); } }
 
-/* Sulur daun — botanical */
+/* Leaf tendrils — botanical */
 .scene[data-motif='botanical']::before,
 .scene[data-motif='botanical']::after { content: ''; position: absolute; z-index: 1; pointer-events: none; }
 .scene[data-motif='botanical']::before {
@@ -232,11 +232,11 @@
 }
 .hero { min-height: 100vh; }
 
-/* ——— Reveal saat scroll ——— */
+/* ——— Reveal on scroll ——— */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.8s ease, transform 0.8s ease; }
 .reveal[data-shown='true'] { opacity: 1; transform: none; }
 
-/* ——— Seksi ——— */
+/* ——— Sections ——— */
 .section { padding: 52px 30px; text-align: center; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
 .sTitle {
   margin: 0 0 8px; font-size: 21px; font-weight: 600; letter-spacing: 0.02em;
@@ -323,7 +323,7 @@
 .tTitle { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
 .tBody { margin: 0; font-size: 13px; line-height: 1.65; opacity: 0.78; }
 
-/* ——— Kado ——— */
+/* ——— Gifts ——— */
 .giftCard {
   margin: 0 auto 12px; max-width: 310px; padding: 18px 20px;
   border: 1px dashed color-mix(in srgb, var(--a) 55%, transparent);
@@ -368,7 +368,7 @@
 .wishBadge { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; background: color-mix(in srgb, var(--a) 24%, var(--bg)); color: color-mix(in srgb, var(--a) 90%, var(--ink)); }
 .wishText { margin: 0; font-size: 13px; line-height: 1.6; opacity: 0.82; }
 
-/* ——— Penutup ——— */
+/* ——— Closing ——— */
 .closing { margin: 0 auto; max-width: 40ch; font-size: 14px; line-height: 1.8; opacity: 0.85; }
 .closingKicker { margin: 26px 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.28em; opacity: 0.6; }
 .closingNames { margin: 0; font-size: 30px; font-weight: 600; }

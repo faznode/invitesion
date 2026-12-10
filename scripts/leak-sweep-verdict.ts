@@ -18,6 +18,28 @@ export const EXCLUDED_CATEGORY_WORDS = [
   ['holiday-gathering', ['hari raya', 'halal bihalal', 'halalbihalal', 'lebaran', 'natal', 'holiday', 'holidays', 'christmas']],
 ] as const;
 
+/**
+ * The Indonesian name each excluded category carried in the occasion registry until step B.17. The registry holds one
+ * label now, in English (ADR-O25), so the sweep keeps these spellings itself and goes on searching for them as names:
+ * a mock design or an older text can still carry one, and a name is searched as TEXT and PAYLOAD, two counted classes
+ * (D-117). One entry per excluded category; a category that becomes active leaves this list with its words above.
+ */
+export const EXCLUDED_CATEGORY_NAMES = [
+  ['aqiqah-khitanan', ['Aqiqah & Khitanan']],
+  ['tahlilan', ['Tahlilan & Doa']],
+  ['syukuran', ['Syukuran']],
+  ['holiday-gathering', ['Hari raya']],
+] as const;
+
+/**
+ * The names the sweep searches for one excluded category: the registry's label and the names above, each once. Only a
+ * name of more than one word is a name term; a single word is held by the word table above, where a person reads it.
+ */
+export function excludedNameTerms(category: string, label: string): string[] {
+  const own: readonly string[] = EXCLUDED_CATEGORY_NAMES.find(([id]) => id === category)?.[1] ?? [];
+  return [...new Set([label, ...own])].filter((name) => name.includes(' ') || name.includes('&'));
+}
+
 export const COUNTED_KINDS = ['LINK', 'TEXT', 'PAYLOAD', 'PAGE', 'LISTING'] as const;
 
 export type SweepFinding = { kind: string; locale: string; term: string; category: string; pages: readonly string[]; count: number; snippet?: string };

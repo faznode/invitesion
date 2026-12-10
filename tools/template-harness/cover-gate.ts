@@ -1,5 +1,5 @@
 /**
- * Cover-gate acceptance (B-009, D-045; I-15's rules as acceptance): the "Buka Undangan" cover and the background music of
+ * Cover-gate acceptance (B-009, D-045; I-15's rules as acceptance): the "Open Invitation" cover and the background music of
  * an invitation, in headless Chrome against the real routes.
  *
  *   npx tsx tools/template-harness/cover-gate.ts --out <dir> --base http://127.0.0.1:3100 \
@@ -8,13 +8,13 @@
  *   npx tsx tools/template-harness/cover-gate.ts --write-tone <file.wav>   # the fixture's audio: generated here, no licence
  *
  * Per music page (Chrome with `--autoplay-policy=user-gesture-required`, so sound needs the guest's own gesture):
- *   first-paint  the gate shows at 360 × 800; its open link is a link named "Buka Undangan" in Chrome's accessibility tree;
+ *   first-paint  the gate shows at 360 × 800; its open link is a link named "Open Invitation" in Chrome's accessibility tree;
  *                nothing of the audio is fetched; after hydration the page behind is inert and the document does not scroll.
- *   no-js        with JavaScript off, Tab reaches "Buka Undangan" first and a click on it opens the invitation.
+ *   no-js        with JavaScript off, Tab reaches "Open Invitation" first and a click on it opens the invitation.
  *   tap          one click starts the music, the gate is gone within 1.5 s (I-15) and focus moves into the page.
  *   reduced      under prefers-reduced-motion the gate has no transition and is gone at once.
  *   toggle       the music control reports aria-pressed="true" while playing; a click pauses it, another resumes.
- *   quiet        "Buka tanpa musik" opens without sound; the control is offered unpressed.
+ *   quiet        "Open without music" opens without sound; the control is offered unpressed.
  *   keyboard     Enter on the focused open link opens with music; Escape on the gate opens without it.
  *   notice       the page after a form post (`?rsvp=saved`) shows no gate.
  * Per --manual page (`autoplay: false`): no gate, the control offered unpressed. Per --plain page: no gate, audio or control.
@@ -136,7 +136,7 @@ async function load(cdp: Cdp, url: string) {
 }
 
 /** React marks the nodes it has hydrated; the island's handlers exist from then on. */
-const HYDRATED = `(() => { const gate = document.getElementById('sampul'); const node = gate ?? document.querySelector('audio'); return !!node && Object.keys(node).some((key) => key.startsWith('__reactProps')); })()`;
+const HYDRATED = `(() => { const gate = document.getElementById('cover'); const node = gate ?? document.querySelector('audio'); return !!node && Object.keys(node).some((key) => key.startsWith('__reactProps')); })()`;
 
 async function clickSelector(cdp: Cdp, selector: string) {
   const box = await evaluate<{ x: number; y: number } | null>(cdp, `(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
@@ -151,8 +151,8 @@ async function key(cdp: Cdp, name: 'Tab' | 'Enter' | 'Escape') {
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: codes[name] });
 }
 
-const OPEN = '#sampul a[href="#sampul"]:first-of-type';
-const QUIET = '#sampul a[href="#sampul"]:nth-of-type(2)';
+const OPEN = '#cover a[href="#cover"]:first-of-type';
+const QUIET = '#cover a[href="#cover"]:nth-of-type(2)';
 const OPEN_FOCUSED = `document.activeElement?.matches(${JSON.stringify(OPEN)}) === true`;
 /**
  * The music control is the toggle that follows the island's `<audio>`, outside the layout's `<main>`. G-036's reading
@@ -162,7 +162,7 @@ const OPEN_FOCUSED = `document.activeElement?.matches(${JSON.stringify(OPEN)}) =
 export const MUSIC_CONTROL = 'audio ~ button[aria-pressed]';
 const MUSIC = `document.querySelector(${JSON.stringify(MUSIC_CONTROL)})`;
 const STATE = `(() => {
-  const gate = document.getElementById('sampul');
+  const gate = document.getElementById('cover');
   const audio = document.querySelector('audio');
   const toggle = ${MUSIC};
   return {
@@ -210,9 +210,9 @@ export async function runCoverGate(options: { base: string; pages: string[]; man
         check('first-paint: the gate shows and the page has one audio element with preload="none"', before.gateShown && before.audioCount === 1 && before.preload === 'none', before);
         check('first-paint: nothing of the audio is fetched before a tap', audioSrc !== '' && !requested.includes(audioSrc), { audioSrc, fetched: requested.includes(audioSrc) });
         const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
-        const { nodes } = await cdp.send('Accessibility.queryAXTree', { nodeId: root.nodeId, accessibleName: 'Buka Undangan' });
+        const { nodes } = await cdp.send('Accessibility.queryAXTree', { nodeId: root.nodeId, accessibleName: 'Open Invitation' });
         const roles = (nodes as { role?: { value?: string }; ignored?: boolean }[]).filter((node) => !node.ignored).map((node) => node.role?.value);
-        check('first-paint: Chrome exposes a link named "Buka Undangan"', roles.includes('link'), roles);
+        check('first-paint: Chrome exposes a link named "Open Invitation"', roles.includes('link'), roles);
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(join(options.out, `${page}-gate-360.png`), Buffer.from(shot.data, 'base64'));
         const hydratedIn = await waitFor(cdp, `${HYDRATED} && !!document.querySelector('main')?.closest('[inert]')`, 10_000);
@@ -222,7 +222,7 @@ export async function runCoverGate(options: { base: string; pages: string[]; man
         // tap
         const clickedAt = Date.now();
         await clickSelector(cdp, OPEN);
-        const goneIn = await waitFor(cdp, `(() => { const g = document.getElementById('sampul'); return !g || g.hidden || getComputedStyle(g).display === 'none'; })()`, 3000);
+        const goneIn = await waitFor(cdp, `(() => { const g = document.getElementById('cover'); return !g || g.hidden || getComputedStyle(g).display === 'none'; })()`, 3000);
         const playingIn = await waitFor(cdp, `(() => { const a = document.querySelector('audio'); return !!a && !a.paused && a.currentTime > 0; })()`, 4000);
         const opened = await state();
         check(`tap: one click starts the music and the gate is gone within ${OPEN_LIMIT_MS} ms (I-15)`, goneIn !== null && goneIn <= OPEN_LIMIT_MS && playingIn !== null, { goneIn, playingIn, sinceClick: Date.now() - clickedAt });
@@ -244,20 +244,20 @@ export async function runCoverGate(options: { base: string; pages: string[]; man
         await waitFor(cdp, `!!${MUSIC}`, 3000);
         await sleep(300);
         const quiet = await state();
-        check('quiet: "Buka tanpa musik" opens without sound and offers the control unpressed', !quiet.gateShown && !quiet.playing && quiet.pressed === 'false', quiet);
+        check('quiet: "Open without music" opens without sound and offers the control unpressed', !quiet.gateShown && !quiet.playing && quiet.pressed === 'false', quiet);
 
         // React's event handlers can be attached before the effect sets focus. Wait for the
         // guest-visible state the keyboard check needs, without moving focus from the test.
         await load(cdp, url(page));
         const focusedIn = await waitFor(cdp, OPEN_FOCUSED, 10_000);
         await key(cdp, 'Enter');
-        const keyGone = await waitFor(cdp, `(() => { const g = document.getElementById('sampul'); return !g || g.hidden; })()`, 3000);
+        const keyGone = await waitFor(cdp, `(() => { const g = document.getElementById('cover'); return !g || g.hidden; })()`, 3000);
         const keyPlaying = await waitFor(cdp, `(() => { const a = document.querySelector('audio'); return !!a && !a.paused; })()`, 3000);
-        check('keyboard: focus starts on "Buka Undangan" and Enter opens with music', focusedIn !== null && keyGone !== null && keyPlaying !== null, { focusedIn, keyGone, keyPlaying });
+        check('keyboard: focus starts on "Open Invitation" and Enter opens with music', focusedIn !== null && keyGone !== null && keyPlaying !== null, { focusedIn, keyGone, keyPlaying });
         await load(cdp, url(page));
         const escapeFocusedIn = await waitFor(cdp, OPEN_FOCUSED, 10_000);
         await key(cdp, 'Escape');
-        const escGone = await waitFor(cdp, `(() => { const g = document.getElementById('sampul'); return !g || g.hidden; })()`, 3000);
+        const escGone = await waitFor(cdp, `(() => { const g = document.getElementById('cover'); return !g || g.hidden; })()`, 3000);
         await sleep(300);
         const esc = await state();
         check('keyboard: Escape opens without music', escapeFocusedIn !== null && escGone !== null && !esc.playing, { escapeFocusedIn, escGone, ...esc });
@@ -267,9 +267,9 @@ export async function runCoverGate(options: { base: string; pages: string[]; man
         await load(cdp, url(page));
         await waitFor(cdp, HYDRATED, 10_000);
         // `motion-reduce:transition-none` removes the transitioned properties; the duration utility stays and moves nothing.
-        const transition = await evaluate<string>(cdp, `getComputedStyle(document.getElementById('sampul')).transitionProperty`);
+        const transition = await evaluate<string>(cdp, `getComputedStyle(document.getElementById('cover')).transitionProperty`);
         await clickSelector(cdp, OPEN);
-        const reducedGone = await waitFor(cdp, `(() => { const g = document.getElementById('sampul'); return !g || g.hidden; })()`, 1000);
+        const reducedGone = await waitFor(cdp, `(() => { const g = document.getElementById('cover'); return !g || g.hidden; })()`, 1000);
         check('reduced: no transition, and the gate is gone at once', transition === 'none' && reducedGone !== null && reducedGone <= 150, { transition, reducedGone });
         await motion('');
 
@@ -285,9 +285,9 @@ export async function runCoverGate(options: { base: string; pages: string[]; man
         const firstTabOnOpen = await evaluate<boolean>(cdp, OPEN_FOCUSED);
         await clickSelector(cdp, OPEN);
         await sleep(200);
-        const noJs = await evaluate<{ shown: boolean; scrolls: boolean }>(cdp, `(() => { const g = document.getElementById('sampul'); return { shown: getComputedStyle(g).display !== 'none', scrolls: getComputedStyle(document.documentElement).overflow !== 'hidden' }; })()`);
+        const noJs = await evaluate<{ shown: boolean; scrolls: boolean }>(cdp, `(() => { const g = document.getElementById('cover'); return { shown: getComputedStyle(g).display !== 'none', scrolls: getComputedStyle(document.documentElement).overflow !== 'hidden' }; })()`);
         await cdp.send('Emulation.setScriptExecutionDisabled', { value: false });
-        check('no-js: Tab reaches "Buka Undangan" first and a click opens the invitation', firstTabOnOpen && !noJs.shown && noJs.scrolls, { firstTabOnOpen, ...noJs });
+        check('no-js: Tab reaches "Open Invitation" first and a click opens the invitation', firstTabOnOpen && !noJs.shown && noJs.scrolls, { firstTabOnOpen, ...noJs });
       } catch (error) {
         check('the run completed', false, String(error));
         await cdp.send('Emulation.setScriptExecutionDisabled', { value: false }).catch(() => undefined);
@@ -309,7 +309,7 @@ export async function runCoverGate(options: { base: string; pages: string[]; man
       await load(cdp, url(page));
       await sleep(500);
       const s = await state();
-      const gateNode = await evaluate<boolean>(cdp, `!!document.getElementById('sampul')`);
+      const gateNode = await evaluate<boolean>(cdp, `!!document.getElementById('cover')`);
       checks.push({ name: 'plain: no gate, no audio, no control', pass: !gateNode && s.audioCount === 0 && s.pressed === null, detail: JSON.stringify(s) });
       rows.push({ page, kind: 'plain', checks, verdict: gateVerdict(checks) });
     }

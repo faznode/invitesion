@@ -198,9 +198,9 @@ export default async function CatalogAdminDetailPage({ params }: { params: Promi
               <Field label={copy.detail.fields.slug}>
                 <span className="font-mono">{template.slug}</span>
               </Field>
-              <Field label={copy.detail.fields.category}>{templateCategoryLabels[template.category]?.[locale] ?? template.category}</Field>
+              <Field label={copy.detail.fields.category}>{templateCategoryLabels[template.category] ?? template.category}</Field>
               <Field label={copy.detail.fields.styleTags}>
-                {template.styleTags.map((tag) => templateStyleTagLabels[tag]?.[locale] ?? tag).join(', ')}
+                {template.styleTags.map((tag) => templateStyleTagLabels[tag] ?? tag).join(', ')}
               </Field>
               <Field label={copy.detail.fields.motif}>
                 <span className="font-mono">{template.motif}</span>

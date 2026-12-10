@@ -12,7 +12,7 @@ import s from './site.module.css';
 
 /** The looks people ask for most, offered as shortcuts in the occasions tray (each a real `/templates?style=` filter). */
 const SHORTCUT_STYLES: readonly TemplateStyleTag[] = ['elegant', 'minimal', 'floral', 'playful', 'islamic', 'vintage'];
-const HEADER_STYLES: HeaderStyle[] = SHORTCUT_STYLES.map((id) => ({ id, label: templateStyleTagLabels[id].en }));
+const HEADER_STYLES: HeaderStyle[] = SHORTCUT_STYLES.map((id) => ({ id, label: templateStyleTagLabels[id] }));
 
 /**
  * Chrome for every public page of the rebuilt platform.

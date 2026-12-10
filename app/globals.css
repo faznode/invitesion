@@ -299,7 +299,7 @@ main[data-reading='large'] *::after {
 }
 
 /*
- * B-009 (D-045): the cover gate of an invitation with music. Its links point at the gate itself (#sampul), so before any
+ * B-009 (D-045): the cover gate of an invitation with music. Its links point at the gate itself (#cover), so before any
  * script runs a tap makes it :target and it disappears: the invitation opens without JavaScript. The client island
  * (`components/invitation/cover-audio.tsx`) does the same with the `hidden` attribute and starts the music on that tap.
  * While the gate is shown the page behind it does not scroll. Unlayered on purpose: these rules must beat the gate's

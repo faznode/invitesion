@@ -138,7 +138,7 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   client invitation of its workspace and nothing else; staff land on `/dashboard/workspace`, which lists each client
   invitation with the link its role allows (the desk by a full page load, D-056).
 - **Staff links:** one-time, shown once to the owner with a WhatsApp share, stored as SHA-256, 7 days, one account, at
-  most 50 live rows per workspace. `/join/workspace/<secret>` shows the workspace and role (Indonesian frame, `lang="id"`,
+  most 50 live rows per workspace. `/join/workspace/<secret>` shows the workspace and role (the document's language, English;
   no referrer, noindex) and accepts only on a POST; signed out, the secret waits in the `inv_ws_join` cookie (HttpOnly,
   SameSite=Lax, Secure over HTTPS, `Path=/join/workspace`, one hour) through sign-in to `/join/workspace/accept`, and is
   cleared on acceptance. Used, expired, revoked, unknown and malformed links all read "invalid".
@@ -221,7 +221,7 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
 ## Musik latar & sampul "Buka Undangan" (B-009, D-045; s28)
 - Hanya undangan dengan musik yang **bisa diputar**: `music.enabled` dan `music.assetUrl` berupa URL http(s) (`lib/invitation/audio-url.ts`). Preset yang hanya menyimpan `music: { enabled: true }` tanpa URL tidak menampilkan apa-apa. Unggahan saat ini hanya gambar, jadi musik selalu tautan yang diketik tuan rumah; tuan rumah bertanggung jawab atas hak lagunya (editor mengingatkan).
 - `autoplay` kosong atau `true` (default editor "Putar saat undangan dibuka"): halaman dibuka dengan sampul tipografis (jenis acara atau judul sampul tuan rumah, nama, tanggal, "Kepada Yth." + nama tamu bila tautan pribadi) dan tombol **Buka Undangan**; ketukan itu memutar musik (satu-satunya saat peramban mengizinkan suara). "Buka tanpa musik" dan Escape membuka tanpa suara. `autoplay: false`: tanpa sampul, hanya tombol musik.
-- Bekerja sejak cat pertama tanpa JavaScript (tautan `#sampul` + CSS `:target`); setelah hidrasi, halaman di belakang sampul `inert` dan tidak menggulir. Keluar sampul 0,7 dtk (I-15: ≤ 1,5 dtk), langsung tanpa animasi bila `prefers-reduced-motion`.
+- Bekerja sejak cat pertama tanpa JavaScript (tautan `#cover` + CSS `:target`); setelah hidrasi, halaman di belakang sampul `inert` dan tidak menggulir. Keluar sampul 0,7 dtk (I-15: ≤ 1,5 dtk), langsung tanpa animasi bila `prefers-reduced-motion`.
 - Satu `<audio preload="none" loop>`: tidak ada byte audio yang diambil sebelum tamu mengetuk (pihak ketiga pemilik URL tidak melihat tamu yang tidak memutar). Tombol musik (`aria-pressed`) muncul setelah halaman siap, tidak muncul bila sumbernya gagal diputar.
 - Tamu yang kembali dari kiriman form (`?rsvp=`, `?wish=`) tidak melihat sampul lagi (pemberitahuannya tetap terlihat).
 - Flag `FLAG_GUEST_MUSIC` (default on); off = HTML halaman persis seperti sebelumnya, setelan tersimpan tidak dibaca. HTML halaman tanpa musik byte-identik (layout tidak diubah; sampul adalah pulau klien `components/invitation/cover-audio.tsx` di luar `<main>`). Semua halaman tamu tetap mengunduh chunk pulau itu (5,6 KB; Next.js mendaftar chunk rute secara statis), tetapi hanya berjalan di halaman bermusik.

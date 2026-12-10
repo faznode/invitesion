@@ -110,6 +110,16 @@ fn the_design_lock_lists_are_the_typescript_ones() {
     assert_eq!(rules::catalog_theme_palette(5.0), None);
 }
 
+/// The schedule rule's one reason, and at least one refusal and one save that carry an end time, so the rule is run.
+#[test]
+fn the_schedule_reason_is_the_typescript_one() {
+    let vectors = vectors();
+    assert_eq!(vectors["scheduleReason"], rules::SCHEDULE_REASON);
+    let decisions = vectors["decisions"].as_array().expect("decisions");
+    let refused = decisions.iter().filter(|case| case["expect"]["kind"] == "schedule").count();
+    assert!(refused >= 6, "the schedule rule is covered ({refused} refusals)");
+}
+
 #[test]
 fn the_child_photo_fields_and_the_qris_field_are_the_typescript_ones() {
     let vectors = vectors();
@@ -135,6 +145,7 @@ fn decision_json(decision: ContentDecision) -> Value {
             json!({ "kind": "conflict", "currentVersion": current_version })
         }
         ContentDecision::Design(issues) => json!({ "kind": "design", "issues": issues }),
+        ContentDecision::Schedule(issues) => json!({ "kind": "schedule", "issues": issues }),
         ContentDecision::Media(issues) => json!({ "kind": "media", "issues": issues }),
         ContentDecision::Theme(issues) => json!({ "kind": "theme", "issues": issues }),
         ContentDecision::Write { next_version } => json!({ "kind": "write", "nextVersion": next_version }),

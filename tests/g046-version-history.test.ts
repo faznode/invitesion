@@ -102,7 +102,7 @@ test('G-046: the route answers each refusal in its own words; flag first, then t
   assert.match(route, /export async function POST\(req: Request, \{ params \}: Ctx\) \{\n  if \(!isFlagOn\('VERSION_HISTORY'\)\) return apiError\(404, 'NOT_FOUND', 'Not found'\);/);
   assert.match(route, /if \(user\.role === 'ADMIN'\) return apiError\(403, 'FORBIDDEN', 'Customer session required'\);/);
   assert.match(route, /if \(!Number\.isInteger\(expectedVersion\) \|\| \(expectedVersion as number\) < 0\)/, 'a restore always names the version it replaces');
-  for (const [code, status] of [['VERSION_CONFLICT', 409], ['ALREADY_CURRENT', 409], ['NOT_FOUND', 404], ['UNRESTORABLE', 422], ['INVALID_MEDIA', 400], ['THEME_NOT_ENTITLED', 403], ['SAVE_UNCONFIRMED', 503]] as const) {
+  for (const [code, status] of [['VERSION_CONFLICT', 409], ['ALREADY_CURRENT', 409], ['NOT_FOUND', 404], ['UNRESTORABLE', 422], ['INVALID_SCHEDULE', 422], ['INVALID_MEDIA', 400], ['THEME_NOT_ENTITLED', 403], ['SAVE_UNCONFIRMED', 503]] as const) {
     assert.match(route, new RegExp(`apiError\\(${status}, '${code}'`), code);
   }
 });

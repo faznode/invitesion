@@ -4,13 +4,15 @@
 //! `contracts/vectors/content-rules.json` (`tests/content_vectors.rs`).
 //!
 //! Order: a stale base is refused before the content is judged, then the design lock (step B.6, the port of
-//! `designLockIssues` in `design-lock.ts`), then references, then the theme. The version is
+//! `designLockIssues` in `design-lock.ts`), then the schedule (an event ends after it starts, the port of
+//! `scheduleIssues` in `schedule-rules.ts`), then references, then the theme. The version is
 //! `max(invitation_versions.version_no)` for the invitation, 0 without a row.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::problem::ProblemIssue;
+use crate::rsvp::js::date_parse_ms;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -495,6 +497,30 @@ pub fn design_lock_issues(stored: &Value, next: &Value) -> Vec<ProblemIssue> {
         .collect()
 }
 
+/// The one reason a schedule refusal cites (`SCHEDULE_REASON` in `schedule-rules.ts`).
+pub const SCHEDULE_REASON: &str = "end-not-after-start";
+
+/// An event ends after it starts: for the events a save sent, every event whose `startAt` and `endAt` both name an
+/// instant (`date_parse_ms`: what the schema accepts and V8 reads) and whose end is not later, to the millisecond. A
+/// time that names no instant is the schema's to refuse, not this rule's. The port of `scheduleIssues`
+/// (`schedule-rules.ts`); issues come in the order of the events.
+pub fn schedule_issues(config: &Value, touched: &[String]) -> Vec<ProblemIssue> {
+    if !touched.iter().any(|section| section == "events") {
+        return Vec::new();
+    }
+    let Some(events) = config.get("events").and_then(Value::as_array) else { return Vec::new() };
+    let mut issues = Vec::new();
+    for (index, event) in events.iter().enumerate() {
+        let instant = |key: &str| event.get(key).and_then(Value::as_str).and_then(date_parse_ms);
+        if let (Some(start), Some(end)) = (instant("startAt"), instant("endAt"))
+            && end <= start
+        {
+            issues.push(issue(&format!("events.{index}.endAt"), SCHEDULE_REASON));
+        }
+    }
+    issues
+}
+
 /// One write as the decision sees it, under the lock. The purchased theme is not an input: the writer reads it only for
 /// the tier lookup (D-054).
 pub struct ContentWriteInput<'a> {
@@ -514,6 +540,8 @@ pub enum ContentDecision {
     },
     /// Step B.6: a locked design path would change.
     Design(Vec<ProblemIssue>),
+    /// An event's end is not after its start (`schedule_issues`).
+    Schedule(Vec<ProblemIssue>),
     Media(Vec<ProblemIssue>),
     Theme(Vec<ProblemIssue>),
     Write {
@@ -556,6 +584,11 @@ pub fn content_decision(input: &ContentWriteInput<'_>, tier: Tier) -> ContentDec
     let locked = design_lock_issues(input.stored_config, input.config);
     if !locked.is_empty() {
         return ContentDecision::Design(locked);
+    }
+    // An event ends after it starts: judged on the events this save sent, before anything that needs the tier.
+    let schedule = schedule_issues(input.config, input.touched_sections);
+    if !schedule.is_empty() {
+        return ContentDecision::Schedule(schedule);
     }
     reference_and_theme_refusal(input, tier)
         .unwrap_or(ContentDecision::Write { next_version: input.current_version.saturating_add(1) })

@@ -14,7 +14,7 @@
  *   keyboard   Enter on a focused photo link opens the lightbox on that photo with focus on its close button; the counter
  *              and the image name follow ArrowRight / ArrowLeft (wrapping); Tab never reaches the page behind; Escape
  *              closes it, focus returns to that photo link and the page scrolls again.
- *   pointer    a click on a photo opens it, "Foto berikutnya" steps, "Tutup galeri" closes and returns focus.
+ *   pointer    a click on a photo opens it, "Next photo" steps, "Close gallery" closes and returns focus.
  *   requests   the closed lightbox holds no image; the open one shows the photo it names (loaded).
  *   reduced    under prefers-reduced-motion nothing animates while the lightbox is open (I-15).
  *   video      no provider request and no player before a tap; a tap on the YouTube poster makes exactly one player
@@ -347,8 +347,8 @@ export async function runGalleryGate(options: { base: string; pages: string[]; l
         await waitFor(cdp, OPEN_AT(1, total), 3000);
         await waitFor(cdp, LIGHTBOX_IMAGE_LOADED, 10_000);
         const opened = await state();
-        check('keyboard: Enter opens the first photo with focus on "Tutup galeri"', opened.open && opened.counter === `1 / ${total}` && opened.activeLabel === 'Tutup galeri' && opened.locked, opened);
-        check('requests: the open lightbox shows the photo it names', opened.loaded && opened.imgCount === 1 && opened.alt === `Foto 1 dari ${total}` && opened.label === `Foto 1 dari ${total}`, opened);
+        check('keyboard: Enter opens the first photo with focus on "Close gallery"', opened.open && opened.counter === `1 / ${total}` && opened.activeLabel === 'Close gallery' && opened.locked, opened);
+        check('requests: the open lightbox shows the photo it names', opened.loaded && opened.imgCount === 1 && opened.alt === `Photo 1 of ${total}` && opened.label === `Photo 1 of ${total}`, opened);
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(join(options.out, `${page}-lightbox.png`), Buffer.from(shot.data, 'base64'));
         if (axeSource) {
@@ -357,11 +357,11 @@ export async function runGalleryGate(options: { base: string; pages: string[]; l
         }
         await key(cdp, 'ArrowRight');
         const next = await state();
-        check('keyboard: ArrowRight shows the next photo', next.counter === `2 / ${total}` && next.alt === `Foto 2 dari ${total}`, next);
+        check('keyboard: ArrowRight shows the next photo', next.counter === `2 / ${total}` && next.alt === `Photo 2 of ${total}`, next);
         await key(cdp, 'ArrowLeft');
         await key(cdp, 'ArrowLeft');
         const wrapped = await state();
-        check('keyboard: ArrowLeft wraps to the last photo', wrapped.counter === `${total} / ${total}` && wrapped.alt === `Foto ${total} dari ${total}`, wrapped);
+        check('keyboard: ArrowLeft wraps to the last photo', wrapped.counter === `${total} / ${total}` && wrapped.alt === `Photo ${total} of ${total}`, wrapped);
         const tabbed: (string | null)[] = [];
         let escaped = false;
         for (let i = 0; i < 6; i++) {
@@ -384,14 +384,14 @@ export async function runGalleryGate(options: { base: string; pages: string[]; l
         await click(cdp, 'a[data-lightbox-index="2"]');
         await waitFor(cdp, OPEN_AT(3, total), 3000);
         const clicked = await state();
-        await click(cdp, 'dialog button[aria-label="Foto berikutnya"]');
+        await click(cdp, 'dialog button[aria-label="Next photo"]');
         await waitFor(cdp, OPEN_AT(4, total), 3000);
         const stepped = await state();
-        await click(cdp, 'dialog button[aria-label="Tutup galeri"]');
+        await click(cdp, 'dialog button[aria-label="Close gallery"]');
         const shutSettledMs = await waitFor(cdp, SETTLED_CLOSED, 3000);
         const shut = await state();
         check(
-          'pointer: a click opens the photo, "Foto berikutnya" steps, "Tutup galeri" closes and returns focus',
+          'pointer: a click opens the photo, "Next photo" steps, "Close gallery" closes and returns focus',
           clicked.open && clicked.counter === `3 / ${total}` && stepped.counter === `4 / ${total}` && shutSettledMs !== null && !shut.open && shut.activeTrigger === 2,
           { clicked: clicked.counter, stepped: stepped.counter, shut, settledMs: shutSettledMs },
         );
@@ -430,7 +430,7 @@ export async function runGalleryGate(options: { base: string; pages: string[]; l
         );
         const plain = await evaluate<{ target: string | null; rel: string | null } | null>(
           cdp,
-          `(() => { const a = [...document.querySelectorAll('a[target="_blank"]')].find((link) => link.textContent.startsWith('Tonton video')); return a ? { target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`,
+          `(() => { const a = [...document.querySelectorAll('a[target="_blank"]')].find((link) => link.textContent.startsWith('Watch video')); return a ? { target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`,
         );
         check('video: another page opens in a new tab without the opener', plain?.target === '_blank' && /\bnoopener\b/.test(plain.rel ?? '') && /\bnoreferrer\b/.test(plain.rel ?? ''), plain);
       } catch (error) {
@@ -446,7 +446,7 @@ export async function runGalleryGate(options: { base: string; pages: string[]; l
         await load(cdp, url(page));
         const legacy = await evaluate<{ dialogs: number; links: number; frames: number; facades: number; images: number }>(
           cdp,
-          `({ dialogs: document.querySelectorAll('dialog').length, links: document.querySelectorAll('a[data-lightbox-index]').length, frames: document.querySelectorAll('iframe').length, facades: [...document.querySelectorAll('a')].filter((a) => /^(Putar|Tonton) video/.test(a.textContent.trim())).length, images: document.querySelectorAll('main img').length })`,
+          `({ dialogs: document.querySelectorAll('dialog').length, links: document.querySelectorAll('a[data-lightbox-index]').length, frames: document.querySelectorAll('iframe').length, facades: [...document.querySelectorAll('a')].filter((a) => /^(Play|Watch) video/.test(a.textContent.trim())).length, images: document.querySelectorAll('main img').length })`,
         );
         check('legacy (D-041): no lightbox, no video, the photos as plain images', legacy.dialogs === 0 && legacy.links === 0 && legacy.frames === 0 && legacy.facades === 0 && legacy.images >= 3, legacy);
       } catch (error) {

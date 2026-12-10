@@ -9,7 +9,7 @@
 #                      families' photo-less couple profiles under stress, B-023)
 #   cover-fold         the greeting fits the first viewport on phones and a laptop
 #   rendered-contrast  Lighthouse color-contrast on every layout and the dark palette
-#   cover-gate         B-009: the "Buka Undangan" cover and the music on every layout (no-JS opening, the tap that starts
+#   cover-gate         B-009: the "Open Invitation" cover and the music on every layout (no-JS opening, the tap that starts
 #                      the music, I-15's 1.5 s, reduced motion, the toggle, keyboard), with a tone generated in this copy
 #   gift-privacy       B-026 / G-021: gift details kept to personal links reach no other audience (HTML, RSC payload,
 #                      metadata, calendar file, preview image) and both QRIS routes serve only who may see them

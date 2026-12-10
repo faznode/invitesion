@@ -200,6 +200,7 @@ test("the detail API's answers map to the loop's results", () => {
     [200, { data: {}, version: 12 }, { kind: 'saved', version: 12 }],
     [200, { data: {} }, { kind: 'retry', reason: 'server' }],
     [409, { error: { code: 'VERSION_CONFLICT', details: { currentVersion: 13 } } }, { kind: 'conflict', currentVersion: 13 }],
+    [422, { error: { code: 'INVALID_SCHEDULE', details: { paths: ['events.0.endAt'] } } }, { kind: 'refused', reason: 'schedule' }],
     [400, { error: { code: 'INVALID_MEDIA' } }, { kind: 'refused', reason: 'media' }],
     [403, { error: { code: 'THEME_NOT_ENTITLED' } }, { kind: 'refused', reason: 'theme' }],
     [401, { error: { code: 'UNAUTHENTICATED' } }, { kind: 'refused', reason: 'signin' }],

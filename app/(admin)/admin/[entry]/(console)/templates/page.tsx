@@ -53,7 +53,7 @@ export default async function CatalogAdminPage({
     { value: null, label: copy.filter.all, count: searched.length },
     ...categories.map((value) => ({
       value,
-      label: templateCategoryLabels[value]?.[locale] ?? value,
+      label: templateCategoryLabels[value] ?? value,
       count: searched.filter((row) => row.category === value).length,
     })),
   ];
@@ -194,7 +194,7 @@ export default async function CatalogAdminPage({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-slate-700">
-                    {templateCategoryLabels[row.category]?.[locale] ?? row.category}
+                    {templateCategoryLabels[row.category] ?? row.category}
                     {isExcludedCategory(row.category) && (
                       <span className="ml-2 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">{copy.excluded}</span>
                     )}

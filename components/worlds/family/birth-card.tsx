@@ -12,14 +12,14 @@ const WORDS = [
 
 const STATS = [
   { label: 'Born', value: 'Monday, 1 March 2027', Icon: CalendarHeart },
-  { label: 'Jam', value: '05.42 WIB', Icon: Clock },
-  { label: 'Berat', value: '3,2 kg', Icon: Weight },
-  { label: 'Panjang', value: '49 cm', Icon: Ruler },
+  { label: 'Time', value: '05:42 WIB', Icon: Clock },
+  { label: 'Weight', value: '3.2 kg', Icon: Weight },
+  { label: 'Length', value: '49 cm', Icon: Ruler },
 ] as const;
 
 /**
  * The birth announcement a family invitation opens with: the baby's full name, each word explained on a tap (the
- * "arti nama" families love to share), and the four numbers every relative asks for first.
+ * meaning of a name, which families love to share), and the four numbers every relative asks for first.
  */
 export function FamilyBirthCard() {
   const [active, setActive] = useState(0);

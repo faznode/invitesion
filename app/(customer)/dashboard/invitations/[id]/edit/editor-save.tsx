@@ -123,6 +123,8 @@ function statusText(snapshot: AutosaveSnapshot, en: boolean): string {
     switch (problem.reason) {
       case 'invalid':
         return 'Not saved yet: a field is not valid.';
+      case 'schedule':
+        return 'Not saved yet: an event has to end after it starts. Check its end time.';
       case 'media':
         return 'Not saved yet: that image cannot be used here.';
       case 'theme':
@@ -222,12 +224,12 @@ export function ConflictBanner({ save, en }: { save: EditorSave; en: boolean }) 
 /**
  * The owner preview (`/preview/<id>`, the guest renderer) beside the fields, reloaded after each save, so it shows exactly
  * what is stored. The next frame loads hidden and replaces the shown one with its scroll position, so a save neither
- * flashes nor jumps. The cover stays open (`#sampul`, the gate's own no-JavaScript path) except on the cover's tab.
+ * flashes nor jumps. The cover stays open (`#cover`, the gate's own no-JavaScript path) except on the cover's tab.
  */
 export function PreviewPane({ href, version, showCover, en }: { href: string; version: number; showCover: boolean; en: boolean }) {
   const [shown, setShown] = useState(version);
   const frames = useRef(new Map<number, HTMLIFrameElement>());
-  const srcOf = (v: number) => `${href}${href.includes('?') ? '&' : '?'}v=${v}${showCover ? '' : '#sampul'}`;
+  const srcOf = (v: number) => `${href}${href.includes('?') ? '&' : '?'}v=${v}${showCover ? '' : '#cover'}`;
   const loading = version !== shown ? version : null;
 
   function loaded(v: number) {

@@ -1,7 +1,6 @@
 import { ClerkProvider } from '@clerk/nextjs';
-import { clerkAppearance, clerkLocalization } from '@/lib/auth/clerk-appearance';
+import { clerkAppearance } from '@/lib/auth/clerk-appearance';
 import { isFixtureMode } from '@/lib/dev/fixture-mode';
-import { getLocale } from '@/lib/locale-server';
 
 /**
  * B-015: Clerk's client provider, only around the route groups where someone signs in — `(login)`, `(customer)` and
@@ -15,9 +14,9 @@ import { getLocale } from '@/lib/locale-server';
  */
 export async function AuthProvider({ children }: { children: React.ReactNode }) {
   if (isFixtureMode()) return <>{children}</>;
-  const locale = await getLocale();
+  // No `localization`: Clerk's built-in English is the source language (ADR-O33).
   return (
-    <ClerkProvider appearance={clerkAppearance} localization={clerkLocalization(locale)}>
+    <ClerkProvider appearance={clerkAppearance}>
       {children}
     </ClerkProvider>
   );

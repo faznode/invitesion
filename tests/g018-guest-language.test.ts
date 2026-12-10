@@ -317,7 +317,8 @@ test('G-018: the document language comes from the guest route the proxy names, n
   const set = proxy.indexOf(`requestHeaders.set(GUEST_ROUTE_HEADER`);
   assert.ok(removed > 0 && set > removed, 'a client copy is removed before the proxy sets its own');
   assert.equal(GUEST_ROUTE_HEADER, 'x-guest-route');
-  assert.match(source('app/layout.tsx'), /lang = \(await guestDocumentLanguage\(\)\) \?\? \(await getLocale\(\)\)/);
+  // Every other page says the source language (ADR-O33; tests/adr-o33-one-language.test.ts).
+  assert.match(source('app/layout.tsx'), /lang = \(await guestDocumentLanguage\(\)\) \?\? SOURCE_LOCALE;/);
 });
 
 test('G-018: the guest pass speaks the page language and keeps no Indonesian of its own', () => {

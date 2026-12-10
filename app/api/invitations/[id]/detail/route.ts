@@ -80,6 +80,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
     // Step B.6: the shared write path's own lock (it judges the config stored when it writes); the answer of the check above.
     case 'design':
       return apiError(422, 'DESIGN_LOCKED', 'The template design is locked; only its content can change', { paths: outcome.issues.map((issue) => issue.path) });
+    // An event ends after it starts (`schedule-rules.ts`): the paths of the ends only, never the stored times.
+    case 'schedule':
+      return apiError(422, 'INVALID_SCHEDULE', 'An event has to end after it starts', { paths: outcome.issues.map((issue) => issue.path) });
     // D-040: field paths only, never the stored values.
     case 'media':
       return apiError(400, 'INVALID_MEDIA', `Image not allowed here: ${outcome.issues.map((issue) => issue.path).join(', ')}`);

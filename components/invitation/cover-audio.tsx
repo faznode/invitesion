@@ -11,7 +11,7 @@ import { InvitationIcon } from './icons';
  * it could stream the gate after the content it must cover, and a page without JavaScript would never show either.
  *
  * - The gate is in the server HTML and works from first paint without JavaScript: both links point at the gate itself
- *   (`#sampul`), so a tap makes it `:target` and the stylesheet hides it (`app/globals.css`).
+ *   (`#cover`), so a tap makes it `:target` and the stylesheet hides it (`app/globals.css`).
  * - Once hydrated, the same tap is handled here: the gate leaves and the music starts inside that tap, the only moment a
  *   browser allows sound. "Open without music" opens without it. Escape opens without music too.
  * - I-15: the gate's exit is the only motion (0.7 s, well inside the 1.5 s limit) and is skipped under reduced motion.
@@ -25,11 +25,11 @@ export type CoverGateContent = { kicker: string; names: string[]; dateText?: str
 
 type GateState = 'shown' | 'leaving' | 'gone';
 
-const GATE_ID = 'sampul';
+const GATE_ID = 'cover';
 const LEAVE_MS = 700;
 
 /** The gate's own words before G-018, kept as the default so the legacy layout's page stays byte-identical (D-041). */
-const INDONESIAN_LABELS: CoverLabels = {
+const DEFAULT_LABELS: CoverLabels = {
   dear: 'Dear',
   open: 'Open Invitation',
   withMusic: 'With background music.',
@@ -41,7 +41,7 @@ export function CoverAudio({
   music,
   gate,
   style,
-  labels = INDONESIAN_LABELS,
+  labels = DEFAULT_LABELS,
   lang,
   children,
 }: {

@@ -33,7 +33,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { EVENT_TYPE_CATEGORY } from '@/app/marketing-registry';
 import { EXCLUDED_CATEGORIES } from '@/lib/catalog/discovery';
 import { invitationTemplates, templateCategoryLabels, type TemplateCategory } from '@/lib/invitation/templates';
-import { EXCLUDED_CATEGORY_WORDS, judgeSweep, type ReviewedWords } from './leak-sweep-verdict';
+import { EXCLUDED_CATEGORY_WORDS, excludedNameTerms, judgeSweep, type ReviewedWords } from './leak-sweep-verdict';
 
 const KINDS = ['LINK', 'TEXT', 'WORD', 'PAYLOAD', 'PAGE', 'LISTING'] as const;
 type Kind = (typeof KINDS)[number];
@@ -67,12 +67,10 @@ const phrase = (value: string, flags = 'g') => new RegExp(`(?<![\\p{L}])${escape
 /** Names the product itself gives the excluded things: exact matches are leaks wherever they are visible. */
 const nameTerms: Term[] = [
   ...excludedTemplates.map((template) => ({ label: template.name, category: template.category, pattern: phrase(template.name) })),
-  ...[...excludedCategories].flatMap((category) => {
-    const labels = templateCategoryLabels[category as TemplateCategory];
-    return [...new Set([labels.id, labels.en])]
-      .filter((label) => label.includes(' ') || label.includes('&'))
-      .map((label) => ({ label, category, pattern: phrase(label, 'gi') }));
-  }),
+  // The registry holds one label, in English (ADR-O25); the Indonesian names are the sweep's own list (D-117).
+  ...[...excludedCategories].flatMap((category) =>
+    excludedNameTerms(category, templateCategoryLabels[category as TemplateCategory]).map((label) => ({ label, category, pattern: phrase(label, 'gi') })),
+  ),
 ];
 /** Words that denote an excluded category. A match is a pointer for review, not proof of a listing. */
 const wordTerms: Term[] = EXCLUDED_CATEGORY_WORDS.flatMap(([category, words]) =>
@@ -125,7 +123,7 @@ function links(html: string, from: URL): URL[] {
 /** The excluded thing an address points at, or null for an address of an active category. */
 function excludedTarget(url: URL): { label: string; category: string } | null {
   const [, section, slug] = url.pathname.split('/');
-  if ((section === 'templates' || section === 'buat' || section === 'event-types') && slug && categoryOfSlug.has(slug)) {
+  if ((section === 'templates' || section === 'create' || section === 'event-types') && slug && categoryOfSlug.has(slug)) {
     return { label: url.pathname, category: categoryOfSlug.get(slug)! };
   }
   const filter = url.searchParams.get('category');

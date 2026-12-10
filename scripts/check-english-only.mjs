@@ -74,7 +74,11 @@ const STRONG = new Set(
   mudah aman besar kecil banyak sedikit lainnya sendiri bersama langsung otomatis publik pribadi umum
   perayaan wisuda reuni sesi malam pertunjukan rumah nenek kakek aula ruang ruangan kenangan
   peran kerja gerbang panggung bazar kuliner lomba anak parkir warga pasar tenang
-  korporat komunitas konferensi pameran klien karyawan apresiasi purnabakti`
+  korporat komunitas konferensi pameran klien karyawan apresiasi purnabakti
+  sampul usia ayah tempat berat panjang arti sekolah pencapaian pembicara kapasitas pendamping jadwal siaran uji terbatas
+  rencana desain kendala tersesat pengirim elegan mewah ceria islami ilustrasi hiburan bisnis organisasi
+  izinkan dipertahankan dipakai kunci tertutup selama kelopak jatuh buket sudut sulur daun saat seksi kado penutup kanvas ornamen pembuka
+  karakter maksimal masukkan pratinjau memeriksa isian peringatan kesalahan`
     .split(/\s+/)
     .filter(Boolean),
 );
@@ -85,7 +89,7 @@ const STRONG = new Set(
  */
 const WEAK = new Set(
   `dari pada ini itu dan di ke nama hari bulan jam kata lama ada doa restu putra putri satu dua tiga halo hai ibu bapak peta masa
-  sama kita kami salah gratis foto jalan gedung kota bahasa raya balai`
+  sama kita kami salah gratis foto jalan gedung kota bahasa raya balai pendidikan`
     .split(/\s+/)
     .filter(Boolean),
 );

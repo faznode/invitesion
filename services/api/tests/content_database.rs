@@ -318,6 +318,38 @@ async fn a_save_writes_the_next_version_and_a_stale_base_writes_nothing() {
     assert_eq!(version_three, after_second.0, "the version row holds the stored config");
 }
 
+/// An event ends after it starts: the engine refuses the save itself, so the rule holds when it is the only writer. The
+/// answer names the end's path, nothing is written, events the save did not send are not judged, and the corrected
+/// schedule is stored.
+#[tokio::test]
+async fn an_event_that_ends_before_it_starts_is_refused_and_writes_nothing() {
+    let keys = owner_keys().await;
+    let mut f = Fixture::new().await;
+    let (owner, sub) = f.user("schedule", "CUSTOMER").await;
+    let invitation =
+        f.invitation(owner, "schedule", "wedding", None, json!({ "quote": { "enabled": false } }), true).await;
+    let app = app(&f.pool, &keys);
+    let bearer = token(&keys, &sub);
+    let event = |end: &str| json!({ "events": [{ "title": "Ceremony", "startAt": "2026-06-01T10:00:00+07:00", "endAt": end }] });
+    let early = "2026-06-01T09:00:00+07:00";
+
+    let before = f.state(invitation).await;
+    let refused = post(&app, &path(invitation), &save(1, event(early), &["events"]), Some(&bearer), None).await;
+    let after_refused = f.state(invitation).await;
+    let not_sent = post(&app, &path(invitation), &save(1, event(early), &["quote"]), Some(&bearer), None).await;
+    let corrected =
+        post(&app, &path(invitation), &save(2, event("2026-06-01T12:00:00+07:00"), &["events"]), Some(&bearer), None)
+            .await;
+    f.remove().await;
+
+    assert_eq!(refused.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(refused.body["code"], "content.schedule_invalid");
+    assert_eq!(refused.body["issues"], json!([{ "path": "events.0.endAt", "reason": "end-not-after-start" }]));
+    assert_eq!(after_refused, before, "a refused schedule writes nothing");
+    assert_eq!(not_sent.body, json!({ "version": 2 }), "events the save did not send are not judged");
+    assert_eq!(corrected.body, json!({ "version": 3 }));
+}
+
 #[tokio::test]
 async fn an_invitation_without_a_version_row_starts_at_one() {
     let keys = owner_keys().await;

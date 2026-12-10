@@ -45,7 +45,7 @@ export type ImportOutcome =
   | { kind: 'refused'; summary: ImportSummary }
   | OwnerRefusal;
 
-/** What the import page shows after "Pratinjau": the decoded rows beside the live writer's verdicts, or why not. */
+/** What the import page shows after "Preview": the decoded rows beside the live writer's verdicts, or why not. */
 export type ImportPreview =
   | { ok: true; rows: ParsedImportRow[]; delimiter: ImportDelimiter; header: boolean; summary: ImportSummary }
   | { ok: false; error: ImportParseError | 'notfound' | 'unconfirmed'; rowCount?: number };

@@ -260,7 +260,7 @@ export function occasionCategories(world: World): OccasionCategory[] {
   const templates = worldTemplates(world.id);
   return worldCategories(world.id).map((category) => ({
     id: category,
-    label: templateCategoryLabels[category].en,
+    label: templateCategoryLabels[category],
     note: CATEGORY_NOTES[category] ?? null,
     href: `${world.path}?category=${category}#designs`,
     count: templates.filter((template) => template.category === category).length,

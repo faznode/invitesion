@@ -42,9 +42,9 @@ test('an excluded template stays in the registry, so existing invitations keep r
 });
 
 test('the menu is exactly All plus five groups, in order, with English labels', () => {
-  assert.equal(ALL_GROUP_LABEL.en, 'All');
+  assert.equal(ALL_GROUP_LABEL, 'All');
   assert.deepEqual(
-    CATALOG_GROUPS.map((group) => group.label.en),
+    CATALOG_GROUPS.map((group) => group.label),
     ['Weddings', 'Birthdays', 'Family & Private Events', 'Business & Organizations', 'Community & Entertainment'],
   );
 });

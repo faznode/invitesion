@@ -36,7 +36,7 @@ const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
 const nameField = z
   .string()
   .transform((value) => value.replace(CONTROL_CHARS, '').replace(BIDI_CONTROLS, '').trim())
-  .pipe(z.string().max(TRIAL_NAME_MAX, `Maksimal ${TRIAL_NAME_MAX} karakter.`));
+  .pipe(z.string().max(TRIAL_NAME_MAX, `At most ${TRIAL_NAME_MAX} characters.`));
 
 export const trialInputSchema = z
   .object({

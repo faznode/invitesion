@@ -72,7 +72,7 @@ export function GuestImport({ invitationId, preview, commit }: Props) {
             disabled={!text.trim() || pending}
             className="min-h-11 rounded-lg bg-brand-600 px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {pending ? 'Memeriksa…' : 'Pratinjau'}
+            {pending ? 'Checking…' : 'Preview'}
           </button>
         </div>
       </div>
@@ -95,7 +95,7 @@ function Preview({ invitationId, text, answer, commit }: { invitationId: number;
   return (
     <div className="flex flex-col gap-4 rounded-xl border bg-white p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <h2 className="mr-2 font-bold text-slate-900">Pratinjau</h2>
+        <h2 className="mr-2 font-bold text-slate-900">Preview</h2>
         <Count tone="ok" label="ready to import" value={summary.ok} />
         <Count tone="skip" label="duplicates" value={summary.duplicate} />
         <Count tone="bad" label="invalid" value={summary.invalid} />
@@ -111,7 +111,7 @@ function Preview({ invitationId, text, answer, commit }: { invitationId: number;
           <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th scope="col" className="px-3 py-2">Row</th>
-              <th scope="col" className="px-3 py-2">Nama</th>
+              <th scope="col" className="px-3 py-2">Name</th>
               <th scope="col" className="px-3 py-2">WhatsApp</th>
               <th scope="col" className="px-3 py-2">Category</th>
               <th scope="col" className="px-3 py-2">Guests</th>

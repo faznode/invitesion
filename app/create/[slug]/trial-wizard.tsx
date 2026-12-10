@@ -28,7 +28,7 @@ const ZONES = [
 const STATUS_TEXT: Record<PreviewStatus, string> = {
   sample: 'Sample names are shown until you type.',
   updating: 'Updating the preview…',
-  updated: 'Pratinjau memakai isianmu.',
+  updated: 'The preview shows what you typed.',
   invalid: 'Check the marked fields.',
 };
 
@@ -150,7 +150,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
         </div>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">1 · Nama</legend>
+          <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">1 · Names</legend>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="trial-first" className="text-sm font-medium text-foreground">
               {fields.first}
@@ -300,7 +300,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-3 text-sm font-semibold text-foreground lg:hidden"
             >
               <Eye size={16} aria-hidden="true" />
-              Pratinjau
+              Preview
             </a>
             <button
               type="submit"
@@ -322,7 +322,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
       <section id="trial-preview" aria-labelledby="trial-preview-title" className="flex flex-1 flex-col items-center gap-3 lg:sticky lg:top-6">
         <div className="flex w-full max-w-sm items-baseline justify-between gap-3">
           <h2 id="trial-preview-title" className="font-serif text-2xl text-foreground">
-            Pratinjau
+            Preview
           </h2>
           <p aria-live="polite" className="text-right text-xs text-muted-foreground">
             {STATUS_TEXT[status]}

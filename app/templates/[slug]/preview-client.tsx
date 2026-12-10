@@ -221,7 +221,7 @@ export default function PreviewClient({ template, guestName, wizard = false }: P
     '--s': template.palette.soft,
   } as CSSProperties;
 
-  // Kunci scroll selama gate tertutup.
+  // Lock scrolling while the gate is closed.
   useEffect(() => {
     document.body.style.overflow = opened ? '' : 'hidden';
     return () => {
@@ -375,7 +375,7 @@ export default function PreviewClient({ template, guestName, wizard = false }: P
           <span className={styles.scrollHint} aria-hidden="true">▾</span>
         </section>
 
-        {/* Pembuka */}
+        {/* Opening */}
         {preset.settings?.openingCopy ? (
           <section className={`${styles.section} ${styles.reveal}`} data-reveal>
             {preset.greetings?.prayer ? <p className={styles.prayer}>{preset.greetings.prayer}</p> : null}
@@ -483,7 +483,7 @@ export default function PreviewClient({ template, guestName, wizard = false }: P
           </section>
         ) : null}
 
-        {/* Kado */}
+        {/* Gifts */}
         {preset.gift?.enabled ? (
           <section className={`${styles.section} ${styles.reveal}`} data-reveal>
             <h2 className={styles.sTitle}>{t.gift}</h2>
@@ -574,7 +574,7 @@ export default function PreviewClient({ template, guestName, wizard = false }: P
           </div>
         </section>
 
-        {/* Penutup */}
+        {/* Closing */}
         <section className={`${styles.section} ${styles.reveal}`} data-reveal>
           <p className={styles.closing}>{t.closing}</p>
           <p className={styles.closingKicker}>{t.closingKicker}</p>

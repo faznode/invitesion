@@ -942,7 +942,7 @@ export type CustomerSessionSummary = typeof customerSessionSummary.$inferSelect;
 export type MediaAsset = typeof mediaAssets.$inferSelect;
 export type NewMediaAsset = typeof mediaAssets.$inferInsert;
 
-// Activity log action enum (dipertahankan dari starter, dipakai auth/session)
+// Activity log action enum (kept from the starter, used by auth and the session)
 export enum ActivityType {
   SIGN_UP = 'SIGN_UP',
   SIGN_IN = 'SIGN_IN',

@@ -6,7 +6,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXCLUDED_CATEGORIES } from '../lib/catalog/discovery';
-import { COUNTED_KINDS, EXCLUDED_CATEGORY_WORDS, judgeSweep, type ReviewedWords, type SweepFinding } from '../scripts/leak-sweep-verdict';
+import { templateCategoryLabels } from '../lib/invitation/templates';
+import { COUNTED_KINDS, EXCLUDED_CATEGORY_NAMES, EXCLUDED_CATEGORY_WORDS, excludedNameTerms, judgeSweep, type ReviewedWords, type SweepFinding } from '../scripts/leak-sweep-verdict';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const committed = JSON.parse(source('scripts/leak-sweep-reviewed-words.json')) as ReviewedWords;
@@ -98,6 +99,36 @@ test('B.9: job app runs the sweep as a step, with the reviewed list, on its own 
   assert.match(sweep, /process\.exit\(verdict\.ok \? 0 : 1\);/);
   assert.match(sweep, /const wordTerms: Term\[\] = EXCLUDED_CATEGORY_WORDS\.flatMap\(/, 'one word table, the one the verdict is tested with');
   assert.doesNotMatch(sweep, /existing\.pages\.length < \d+/, 'every page of a finding is kept: the list is held page by page');
+});
+
+// Step B.17 (D-117): the occasion registry holds one label, in English. Before, the sweep took an excluded category's
+// Indonesian name from the registry's second label; it keeps those names itself now, so it goes on finding them.
+test('B.9: the sweep still searches the Indonesian names of the excluded categories, from its own list', () => {
+  assert.deepEqual([...EXCLUDED_CATEGORY_NAMES.map(([category]) => category)].sort(), [...EXCLUDED_CATEGORIES].sort(), 'one entry per excluded category, none for an active one');
+
+  // Exactly the names the sweep searched while the registry held two labels: nothing is searched less than before.
+  const searched = EXCLUDED_CATEGORIES.flatMap((category) => excludedNameTerms(category, templateCategoryLabels[category]));
+  assert.deepEqual([...searched].sort(), ['Aqiqah & Khitanan', 'Hari raya', 'Tahlilan & Doa']);
+
+  // The case the list exists for: the registry's label alone finds neither of these two.
+  assert.deepEqual(excludedNameTerms('holiday-gathering', templateCategoryLabels['holiday-gathering']), ['Hari raya']);
+  assert.deepEqual(excludedNameTerms('tahlilan', templateCategoryLabels.tahlilan), ['Tahlilan & Doa']);
+  assert.deepEqual(excludedNameTerms('no-such-category', 'Holiday'), [], 'control: without an entry, a one-word label gives no name term');
+
+  // A one-word name is no name term; the word table holds it, where a person reads each match.
+  const words = new Map<string, readonly string[]>(EXCLUDED_CATEGORY_WORDS.map(([category, list]) => [category, list]));
+  for (const [category, names] of EXCLUDED_CATEGORY_NAMES) {
+    for (const name of names) {
+      if (name.includes(' ') || name.includes('&')) continue;
+      assert.ok(words.get(category)?.includes(name.toLowerCase()), `${name}: a one-word name is in the word table`);
+    }
+  }
+
+  const sweep = source('scripts/discovery-leak-sweep.ts');
+  assert.match(sweep, /excludedNameTerms\(category, templateCategoryLabels\[category as TemplateCategory\]\)/, 'the sweep builds its name terms with the tested rule');
+  assert.doesNotMatch(sweep, /labels\.id|labels\.en/, 'the sweep reads no second label');
+  // The link rule names the creation wizard by its route (ADR-O35): a link to the wizard of an excluded design is a LINK.
+  assert.match(sweep, /section === 'templates' \|\| section === 'create' \|\| section === 'event-types'/);
 });
 
 // LK-01 and LK-05, closed with this step: a showcase piece of the public site portrays an occasion the catalog lists.

@@ -87,7 +87,7 @@ export const CONFIGURABLE_PLACEMENTS: Readonly<Partial<Record<TemplateCategory, 
 
 type GroupDefinition = {
   id: CatalogGroupId;
-  label: { en: string; id: string };
+  label: string;
   categories: readonly TemplateCategory[];
 };
 
@@ -100,7 +100,7 @@ export const CATALOG_GROUPS: readonly GroupDefinition[] = OCCASION_GROUPS.map((g
   categories: occasionsInGroup(group.id).map((occasion) => occasion.id),
 }));
 
-export const ALL_GROUP_LABEL = { en: 'All' } as const;
+export const ALL_GROUP_LABEL = 'All';
 
 const groupByCategory = new Map<TemplateCategory, CatalogGroupId>(
   CATALOG_GROUPS.flatMap((group) => group.categories.map((category) => [category, group.id] as const)),
