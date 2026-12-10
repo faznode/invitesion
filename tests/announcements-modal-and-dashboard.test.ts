@@ -81,4 +81,5 @@ test('the dashboard\u2019s shell places the strip above the page and the modal b
   assert.doesNotMatch(dashboardStrip, /shown\.dismissible/, 'its close button does not depend on the pin');
   const css = source('components/site/announcements.module.css');
   assert.match(css, /@media print \{\s*\.dashStrip \{ display: none; \}/, 'a printed dashboard page carries no announcement');
+  assert.match(css, /@media print \{[^}]*\}\s*(?:\/\*[^*]*\*\/\s*)?\.modal \{ display: none; \}/, 'nor the pop-up over a printed guest list');
 });

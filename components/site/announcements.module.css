@@ -202,4 +202,6 @@
 }
 @media print {
   .dashStrip { display: none; }
+  /* A host who prints a guest list while the pop-up is open gets the list, not the pop-up over it. */
+  .modal { display: none; }
 }
