@@ -163,3 +163,16 @@ test('the action writes per-event answers in the same UPDATE as the status, scop
   assert.match(commit, /meta: \{ status, guestCount: attendingCount, source: 'public', \.\.\.\(waiting && \{ waiting: queued \}\) \}/, 'analytics carries no answers');
   assert.match(source('lib/db/migrations/0014_guest_rsvp_event_answers.sql'), /ALTER TABLE "guests" ADD COLUMN "rsvp_event_answers" jsonb;/);
 });
+
+test('E.4 (D-134): every layout tells a guest that an event is full, with the seats left for them, or that they wait on the list', () => {
+  for (const layout of LAYOUTS) {
+    const page = (status: Record<string, string>) => renderGuestPage({ config: withFamily(config, layout.familyId), guest: fixtureGuest(), status });
+    assert.match(page({ rsvp: 'full', rsvpe: 'ev-2', rsvps: '2' }), /Your reply was not saved\. Only 2 seats are left for you( at [^.<]+)?\. Please reply for fewer people\./, layout.label);
+    assert.match(page({ rsvp: 'full', rsvpe: 'ev-2', rsvps: '1' }), /Only 1 seat is left for you( at [^.<]+)?\./, layout.label);
+    assert.match(page({ rsvp: 'full', rsvpe: 'ev-2', rsvps: '0' }), /Your reply was not saved because [^.<]+ is full\./, layout.label);
+    // A number the page cannot read is no promise of seats, and an event it does not list is not named.
+    assert.match(page({ rsvp: 'full', rsvpe: 'no-such-event', rsvps: '2 seats' }), /Your reply was not saved because this event is full\./, layout.label);
+    assert.match(page({ rsvp: 'waiting', rsvpe: 'ev-2' }), /is full, so you are on the waiting list\. You do not have a seat yet\./, layout.label);
+    assert.doesNotMatch(page({ rsvp: 'saved' }), /waiting list|is full/, layout.label);
+  }
+});

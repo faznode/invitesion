@@ -1,8 +1,8 @@
 /**
  * Step E.4, slice 3, part 1: how the seats of one event are counted from the guests' stored rows, and what a whole
- * reply meets when it is asked of every event that has a capacity. Pure functions over plain data. No reply writer
- * calls them yet: the count under the invitation's row lock in both writers is part 2 (`docs/build/progress.md` §2,
- * D-133). The engine's port is `services/api/src/rsvp/seats.rs`, and the lists `eventSeats` and `writes` of
+ * reply meets when it is asked of every event that has a capacity. Pure functions over plain data. Since part 2
+ * the TypeScript reply writer's transaction calls them under the invitation's lock (`rsvp-commit.ts`, D-134); the
+ * engine's writer does not yet (`docs/build/progress.md` §2). The engine's port is `services/api/src/rsvp/seats.rs`, and the lists `eventSeats` and `writes` of
  * `contracts/vectors/rsvp-capacity.json` run against both, so a change to the count starts with the vectors.
  *
  * The count in one paragraph: a guest holds seats at an event only while the event is for them (an invite-only event
