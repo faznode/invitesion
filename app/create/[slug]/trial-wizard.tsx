@@ -40,6 +40,13 @@ const ZONES = [
   { value: 'Asia/Jayapura', label: 'WIT' },
 ] as const;
 
+/** The editor's words for the same choice ("How guests attend" on an event). */
+const MODES = [
+  { value: 'in_person', label: 'In person' },
+  { value: 'virtual', label: 'Online' },
+  { value: 'hybrid', label: 'In person and online' },
+] as const;
+
 const STATUS_TEXT: Record<PreviewStatus, string> = {
   sample: 'Sample names are shown until you type.',
   updating: 'Updating the preview…',
@@ -118,6 +125,12 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
     else timer.current = setTimeout(pushUpdate, UPDATE_DELAY_MS);
   };
 
+  // Step E.7, "Skip for now": the date may wait, and not every browser's date field has its own way to empty it.
+  const clearDate = () => {
+    change('date', '', true);
+    document.getElementById('trial-date')?.focus();
+  };
+
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // Taps in the same frame arrive before `disabled` renders; only the first one saves (the key covers what slips past).
@@ -160,7 +173,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
           <p className="text-sm font-semibold text-primary">Try it free, no account needed</p>
           <h1 className="text-balance font-serif text-4xl leading-tight text-foreground lg:text-5xl">See your invitation with your own names</h1>
           <p id="trial-intro" className="text-pretty leading-relaxed text-muted-foreground">
-            Type the names and the event date, pick a design, and see the result right away. Nothing is saved until you press Save.
+            Type the names, add the event date if you have one, pick a design, and see the result right away. Nothing is saved until you press Save.
           </p>
         </div>
 
@@ -216,6 +229,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="trial-date" className="text-sm font-medium text-foreground">
               Date
+              <span className="font-normal text-muted-foreground"> (optional)</span>
             </label>
             <input
               id="trial-date"
@@ -223,11 +237,23 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               type="date"
               value={values.date}
               aria-invalid={Boolean(errors.date)}
-              aria-describedby={describedBy('date')}
+              aria-describedby={describedBy('date', 'trial-date-hint')}
               onChange={(event) => change('date', event.target.value, true)}
               onKeyDown={keepTyping}
               className={inputClass}
             />
+            <p id="trial-date-hint" className="text-xs leading-relaxed text-muted-foreground">
+              No date yet? Skip it for now and add it in the editor before you publish.
+            </p>
+            {values.date ? (
+              <button
+                type="button"
+                onClick={clearDate}
+                className="inline-flex min-h-11 items-center self-start text-sm font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Clear the date
+              </button>
+            ) : null}
             {fieldError('date')}
           </div>
           <div className="flex gap-3">
@@ -267,6 +293,26 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               </select>
             </div>
           </div>
+          {values.date ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="trial-mode" className="text-sm font-medium text-foreground">
+                How guests attend
+              </label>
+              <select
+                id="trial-mode"
+                name="mode"
+                value={values.mode ?? 'in_person'}
+                onChange={(event) => change('mode', event.target.value as TrialFormValues['mode'], true)}
+                className={inputClass}
+              >
+                {MODES.map((mode) => (
+                  <option key={mode.value} value={mode.value}>
+                    {mode.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">

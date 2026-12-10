@@ -137,13 +137,14 @@ test('the input schema bounds and cleans what a visitor can type', () => {
   assert.equal(trialInputSchema.safeParse({ ...base, date: '' }).success, true, 'an empty date while typing');
 });
 
-test("placeholders fill only the preview; a save needs the names the event type asks for and the date", () => {
+test("placeholders fill only the preview; a save needs the names the event type asks for, and the date may wait (E.7)", () => {
   const template = getTemplateBySlug('eternal-ivory')!;
   const placeholders = trialPlaceholders(template, 'wedding');
   assert.deepEqual(placeholders, { first: 'Alya', second: 'Raka' });
   assert.deepEqual(previewInput(EMPTY_TRIAL_INPUT, placeholders, 'wedding'), { ...EMPTY_TRIAL_INPUT, first: 'Alya', second: 'Raka' });
   assert.deepEqual(previewInput(typed({ second: '' }), placeholders, 'wedding'), { ...typed(), second: 'Raka' });
-  assert.deepEqual(trialSaveIssues('wedding', EMPTY_TRIAL_INPUT).map((issue) => issue.field), ['first', 'second', 'date']);
+  assert.deepEqual(trialSaveIssues('wedding', EMPTY_TRIAL_INPUT).map((issue) => issue.field), ['first', 'second']);
+  assert.deepEqual(trialSaveIssues('wedding', typed({ date: '' })), [], 'no date yet: the draft is saved without one');
   assert.deepEqual(trialSaveIssues('corporate', typed({ second: '' })), [], 'the organiser is optional');
   assert.deepEqual(trialSaveIssues('birthday', typed({ second: '' })), []);
   assert.deepEqual(trialSaveIssues('wedding', typed()), []);

@@ -66,6 +66,7 @@ export default async function TrialWizardPage({ params }: PageProps) {
     date: carried ? state.date : EMPTY_TRIAL_INPUT.date,
     time: carried ? state.time : EMPTY_TRIAL_INPUT.time,
     zone: carried ? state.zone : EMPTY_TRIAL_INPUT.zone,
+    ...(carried && state.mode ? { mode: state.mode } : {}),
   };
   // Step E.7, first slice (D-123, D-125): the wizard offers the designs of the occasion the visitor came for first,
   // then those of the same browsing group. Every other group is the visitor's own choice, one link away in the catalog.

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { boundedSlugBase, catalogIdOfDefaults } from './creation-rules';
-import { detailConfigSchema, type DetailConfig } from './detail-config';
+import { detailConfigSchema, EVENT_DELIVERY_MODES, type DetailConfig } from './detail-config';
 import { EVENT_ID_PATTERN, legacyEventPosition } from './event-ids';
 import { newInvitationConfig } from './new-invitation';
 import { MEMORIAL_COPY, occasionOf, type Occasion } from './occasion';
@@ -50,6 +50,8 @@ export const trialInputSchema = z
     date: z.union([z.literal(''), z.string().date('That date is not valid.')]),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'That time is not valid.'),
     zone: z.enum(TRIAL_ZONES),
+    /** How guests attend (`events[].deliveryMode`). Read only with a date: a wizard's draft has an event only then. */
+    mode: z.enum(EVENT_DELIVERY_MODES).optional(),
   })
   .strict();
 
@@ -161,7 +163,9 @@ export function applyTrialContent(config: Config, eventType: string, input: Omit
   if (input.date) {
     // B-032: a memorial preset's first event is never titled "Thanksgiving".
     const title = occasionOf(config) === 'memorial' ? MEMORIAL_COPY.firstEventTitle : (EVENT_TITLES[eventType] ?? EVENT_TITLES.tasyakuran);
-    next.events = [{ id: trialEventId(key), title, startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}` }];
+    // In person is the page as it always was, so no field is stored for it (the editor's rule for the same choice).
+    const deliveryMode = input.mode && input.mode !== 'in_person' ? input.mode : undefined;
+    next.events = [withoutUndefined({ id: trialEventId(key), title, startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}`, deliveryMode })];
   }
   return next;
 }
@@ -214,15 +218,18 @@ export function previewInput(input: Omit<TrialInput, 'slug'>, placeholders: { fi
   };
 }
 
-export type TrialFieldIssue = { field: 'first' | 'second' | 'date'; message: string };
+export type TrialFieldIssue = { field: 'first' | 'second'; message: string };
 
-/** What a save needs before it may create the draft: the names the event type asks for and the date. */
+/**
+ * What a save needs before it may create the draft: the names the event type asks for. The date may wait (step E.7,
+ * "Skip for now"): `applyTrialContent` sets no event without one, so the draft starts as a draft made from the catalog
+ * does, and publishing still refuses an invitation with no schedule (`publishBlockers`).
+ */
 export function trialSaveIssues(eventType: string, input: Omit<TrialInput, 'slug'>, occasion?: Occasion): TrialFieldIssue[] {
   const fields = trialFieldsFor(eventType, occasion);
   const issues: TrialFieldIssue[] = [];
   if (!input.first.trim()) issues.push({ field: 'first', message: `${fields.first} is required.` });
   if (fields.second && fields.secondRequired && !input.second.trim()) issues.push({ field: 'second', message: `${fields.second} is required.` });
-  if (!input.date) issues.push({ field: 'date', message: 'The event date is required.' });
   return issues;
 }
 

@@ -8,13 +8,14 @@ import { HOME_CURRENCY, tierPriceLabel } from '@/lib/pricing';
 /*
  * Two families build the platform: Plus Jakarta Sans (drawn by Tokotype in Jakarta) for every word the platform says,
  * and Cormorant Garamond italic for the handwritten notes and the invitation cards themselves.
- * Manrope stays for the wordmark asset and, with Instrument Serif, for issued invitations whose templates were designed
- * in them; neither is preloaded, so a page only fetches them when it renders them.
+ * Manrope stays for the `sans` heading pairing of an issued invitation and two dashboard readouts, and Instrument Serif
+ * for an invitation's headings; neither is preloaded, so a page only fetches them when it renders them.
  */
-// Step A.7 (b) (the owner's yes to Q-O19, 2026-12-10): not preloaded. This layout is every route's, so a preload here
-// reaches a guest's invitation page, which never draws the face. A page that draws it fetches it when its text is laid
-// out, and shows the fallback until then (`display: 'swap'`).
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap', preload: false });
+// Step A.7 (b), as measured (fortieth session, 2026-12-10; D-129): this layout is every route's, so it preloads only the
+// face every route draws. That is Plus Jakarta Sans: the `body` rule sets it and an invitation's page draws its text in
+// it too, so a guest fetched it with or without the preload, and without it saw the fallback first. The face a guest
+// page was sent and never drew is Manrope (23.9 KiB on every page): it is the one that is not preloaded.
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' });
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['500', '600'],
@@ -23,7 +24,7 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
   preload: false,
 });
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-sans' });
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-sans', display: 'swap', preload: false });
 const instrumentSerif = Instrument_Serif({
   weight: '400',
   subsets: ['latin'],

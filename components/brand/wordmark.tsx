@@ -15,7 +15,10 @@ import { Manrope } from 'next/font/google';
  * - `app` (default): the signed-in and auth surfaces. 800 weight, -0.08em tracking, ink inherited from the surface.
  * - `site`: the public mark, -0.03em tracking, ink pinned to the system ink so a section's colours cannot restyle it.
  *
- * Same options as the root layout's Manrope so the browser fetches one file for both.
+ * This declaration is the one that preloads the face, on the pages that show the mark. The root layout declares the same
+ * face without a preload since the fortieth session (D-129): it is every route's, and a guest's invitation page never
+ * draws Manrope. Do not align the two again: preloading at the root sends 23.9 KiB to every invitation page, and
+ * dropping the preload here makes the mark arrive late on every page that shows it.
  */
 const wordmarkFont = Manrope({ subsets: ['latin'] });
 

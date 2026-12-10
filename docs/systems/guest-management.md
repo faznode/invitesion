@@ -325,3 +325,6 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   publik `public, max-age=31536000, immutable`), file CSV / PDF yang sudah diunduh, tangkapan layar. Tidak ada purge CDN.
   Durasi, teks pemberitahuan ID/EN dan retensi data keuangan menunggu keputusan pemilik + konsultan hukum (UU PDP, EXT);
   B-021 tetap terblokir sampai itu ada.
+
+## Capacity and a waiting list (step E.4, slice 1 of 4; 2026-12-10)
+The rule exists as pure functions and nothing calls it yet: `lib/invitation/rsvp-capacity.ts` and the engine's port `services/api/src/rsvp/capacity.rs`, held equal by `contracts/vectors/rsvp-capacity.json`. A capacity counts seats: an "attending" answer holds as many seats as people it brings, and one seat when no count is stored. An answer is accepted while its seats fit beside the seats the other guests hold; when it does not fit it is refused, with the seats the guest may still have, or the whole party waits on the list, by the host's setting. A guest never loses a seat they hold, and a seated guest is never moved to the list. The host's override is not asked the rule. The seven readings are D-131 (`docs/build/decisions.md`). Open: the stored setting and the editor's field, the count under the invitation's row lock in both reply writers, the host's promotion as an outbox event (`docs/build/progress.md` §2).

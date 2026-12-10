@@ -1,0 +1,88 @@
+{
+  "description": "Step E.4, slice 1: the capacity rule of an event as data. Run against the TypeScript rule (lib/invitation/rsvp-capacity.ts) by tests/e4-rsvp-capacity.test.ts and against the engine's port (services/api/src/rsvp/capacity.rs) by services/api/tests/rsvp_capacity_vectors.rs. No reply writer calls the rule yet; both must pass this file before one does.",
+  "capacityMax": 100000,
+  "capacity": [
+    { "value": 1, "expected": 1 },
+    { "value": 50, "expected": 50 },
+    { "value": 50.0, "expected": 50 },
+    { "value": 100000, "expected": 100000 },
+    { "value": 100001, "expected": null },
+    { "value": 0, "expected": null },
+    { "value": -5, "expected": null },
+    { "value": 2.5, "expected": null },
+    { "value": "50", "expected": null },
+    { "value": null, "expected": null },
+    { "value": true, "expected": null },
+    { "value": [50], "expected": null },
+    { "value": {}, "expected": null }
+  ],
+  "whenFull": [
+    { "value": "queue", "expected": "queue" },
+    { "value": "refuse", "expected": "refuse" },
+    { "value": "QUEUE", "expected": "refuse" },
+    { "value": " queue", "expected": "refuse" },
+    { "value": null, "expected": "refuse" },
+    { "value": 1, "expected": "refuse" },
+    { "value": true, "expected": "refuse" }
+  ],
+  "seats": [
+    { "name": "no answers hold no seat", "rows": [], "expected": 0 },
+    {
+      "name": "each attending answer holds its count",
+      "rows": [
+        { "rsvpStatus": "CONFIRMED", "attendingCount": 2 },
+        { "rsvpStatus": "CONFIRMED", "attendingCount": 1 }
+      ],
+      "expected": 3
+    },
+    { "name": "an attending answer without a count holds one seat", "rows": [{ "rsvpStatus": "CONFIRMED", "attendingCount": null }], "expected": 1 },
+    {
+      "name": "a count below one holds one seat",
+      "rows": [
+        { "rsvpStatus": "CONFIRMED", "attendingCount": 0 },
+        { "rsvpStatus": "CONFIRMED", "attendingCount": -2 }
+      ],
+      "expected": 2
+    },
+    {
+      "name": "only an attending answer holds seats",
+      "rows": [
+        { "rsvpStatus": "DECLINED", "attendingCount": null },
+        { "rsvpStatus": "MAYBE", "attendingCount": null },
+        { "rsvpStatus": "PENDING", "attendingCount": null },
+        { "rsvpStatus": "QUEUED", "attendingCount": 4 },
+        { "rsvpStatus": "confirmed", "attendingCount": 3 },
+        { "rsvpStatus": "CONFIRMED", "attendingCount": 5 }
+      ],
+      "expected": 5
+    }
+  ],
+  "decisions": [
+    { "name": "no capacity accepts any party", "capacity": null, "whenFull": "refuse", "seatsTakenByOthers": 500, "seatsHeld": 0, "seatsAsked": 9, "expected": { "kind": "accept" } },
+    { "name": "a party that takes exactly the last seats is accepted", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 7, "seatsHeld": 0, "seatsAsked": 3, "expected": { "kind": "accept" } },
+    { "name": "one seat too many is refused with the seats left", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 7, "seatsHeld": 0, "seatsAsked": 4, "expected": { "kind": "full", "seatsAvailable": 3 } },
+    { "name": "a full event refuses", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 10, "seatsHeld": 0, "seatsAsked": 1, "expected": { "kind": "full", "seatsAvailable": 0 } },
+    { "name": "a full event with a waiting list queues", "capacity": 10, "whenFull": "queue", "seatsTakenByOthers": 10, "seatsHeld": 0, "seatsAsked": 1, "expected": { "kind": "queue" } },
+    { "name": "a party is never split: it queues whole", "capacity": 10, "whenFull": "queue", "seatsTakenByOthers": 8, "seatsHeld": 0, "seatsAsked": 3, "expected": { "kind": "queue" } },
+    { "name": "a waiting list does not queue a party that fits", "capacity": 10, "whenFull": "queue", "seatsTakenByOthers": 8, "seatsHeld": 0, "seatsAsked": 2, "expected": { "kind": "accept" } },
+    { "name": "a decline is accepted at a full event", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 10, "seatsHeld": 0, "seatsAsked": 0, "expected": { "kind": "accept" } },
+    { "name": "a seated guest keeps their seats after the capacity was lowered", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 10, "seatsHeld": 2, "seatsAsked": 2, "expected": { "kind": "accept" } },
+    { "name": "a seated guest may lower their party at an event over its capacity", "capacity": 10, "whenFull": "queue", "seatsTakenByOthers": 12, "seatsHeld": 3, "seatsAsked": 1, "expected": { "kind": "accept" } },
+    { "name": "a seated guest may give up their seats", "capacity": 10, "whenFull": "queue", "seatsTakenByOthers": 12, "seatsHeld": 3, "seatsAsked": 0, "expected": { "kind": "accept" } },
+    { "name": "a seated guest may grow into free seats", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 5, "seatsHeld": 2, "seatsAsked": 5, "expected": { "kind": "accept" } },
+    { "name": "a seated guest who asks for more than fits is refused and stays seated", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 8, "seatsHeld": 2, "seatsAsked": 3, "expected": { "kind": "full", "seatsAvailable": 2 } },
+    { "name": "a seated guest is never moved to the waiting list", "capacity": 10, "whenFull": "queue", "seatsTakenByOthers": 8, "seatsHeld": 2, "seatsAsked": 3, "expected": { "kind": "full", "seatsAvailable": 2 } },
+    { "name": "an event over its capacity has no seat left", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 14, "seatsHeld": 0, "seatsAsked": 1, "expected": { "kind": "full", "seatsAvailable": 0 } },
+    { "name": "a seated guest at an event over its capacity may hold what they hold", "capacity": 10, "whenFull": "refuse", "seatsTakenByOthers": 14, "seatsHeld": 1, "seatsAsked": 2, "expected": { "kind": "full", "seatsAvailable": 1 } },
+    { "name": "the only seat is given once", "capacity": 1, "whenFull": "refuse", "seatsTakenByOthers": 0, "seatsHeld": 0, "seatsAsked": 1, "expected": { "kind": "accept" } },
+    { "name": "the second guest for the only seat waits", "capacity": 1, "whenFull": "queue", "seatsTakenByOthers": 1, "seatsHeld": 0, "seatsAsked": 1, "expected": { "kind": "queue" } },
+    { "name": "the second guest for the only seat is refused", "capacity": 1, "whenFull": "refuse", "seatsTakenByOthers": 1, "seatsHeld": 0, "seatsAsked": 1, "expected": { "kind": "full", "seatsAvailable": 0 } }
+  ],
+  "standing": [
+    { "capacity": null, "seats": 40, "expected": { "seatsLeft": null, "seatsOver": 0 } },
+    { "capacity": 50, "seats": 0, "expected": { "seatsLeft": 50, "seatsOver": 0 } },
+    { "capacity": 50, "seats": 40, "expected": { "seatsLeft": 10, "seatsOver": 0 } },
+    { "capacity": 50, "seats": 50, "expected": { "seatsLeft": 0, "seatsOver": 0 } },
+    { "capacity": 50, "seats": 53, "expected": { "seatsLeft": 0, "seatsOver": 3 } }
+  ]
+}
