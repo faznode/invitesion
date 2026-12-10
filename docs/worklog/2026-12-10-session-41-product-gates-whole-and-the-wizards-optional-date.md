@@ -34,7 +34,9 @@
 - `tests/e7-skip-the-date-for-now.test.ts` (6 tests), `tests/b037-trial-wizard.test.ts` and `tests/b032-memorial.test.ts`: 32 of 32 (15:10 UTC, the working files that became `5bf607a`).
 - `tsc --noEmit`: exit 0 (15:10 UTC, the same files). `node scripts/check-english-only.mjs`: OK.
 - The wizard in a rendered browser, flag on (above).
-- Job `app` on tree `951b34a` (the code of `e4a2920` and the records): `docs/build/progress.md` §5 has its result.
+- Job `app` on tree `951b34a` (the code of `e4a2920` and the records): PASS whole, 8 of 8 steps, 264 s (15:17:39 to 15:22:03 UTC); the unit suite 1359 of 1359 on both clocks; the production build with the proxy free of warnings, 101 static pages; the leak sweep clean. The copy also held this worklog, written while the copy was made.
+- The stylesheets of that production build against those of the build of tree `5a838fb`: the same six files by name and size, 355,558 bytes. The wizard's new controls added no byte to the shared stylesheet. The three `product bytes` steps were not run again on the new code.
+- `node scripts/check-docs-links.mjs`: 0 unresolved (15:19 UTC).
 
 ## Not done, not proven
 - Step E.3 (a): on hold on the owner's word (ADR-O45). AR-75 is the owner's at the design reset.
