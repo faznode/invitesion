@@ -75,6 +75,40 @@ test('E.4: an accepted reply never takes a seat that is not there at any event, 
   assert.equal(asked, 3 * 4 * 2 * 5 * 4 * 5);
 });
 
+test('E.4: with an answer per event each event is decided on its own seats, and a refusal wins over a waiting list', () => {
+  const mode: SeatMode = { perEvent: true, inviteOnly: false };
+  const answer = (seats: number) => (seats > 0 ? { status: 'CONFIRMED', attending: seats } : { status: 'DECLINED', attending: 0 });
+  const row = (a: number, b: number): SeatRow => ({
+    rsvpStatus: a + b > 0 ? 'CONFIRMED' : 'DECLINED',
+    attendingCount: Math.max(a, b),
+    rsvpEventAnswers: { a: answer(a), b: answer(b) },
+  });
+  const fits = (capacity: number, others: number, held: number, want: number) => want <= Math.max(held, capacity - others, 0);
+  let asked = 0;
+  for (const whenFull of ['refuse', 'queue'] as const) {
+    for (const capA of [1, 2]) {
+      for (const capB of [1, 2]) {
+        // Event `a` follows the host's setting; event `b` always refuses.
+        const events: SeatEvent[] = [{ id: 'a', capacity: capA, whenFull }, { id: 'b', capacity: capB }];
+        for (let oa = 0; oa <= 2; oa += 1) for (let ob = 0; ob <= 2; ob += 1) for (let ha = 0; ha <= 2; ha += 1) for (let hb = 0; hb <= 2; hb += 1) for (let wa = 0; wa <= 3; wa += 1) for (let wb = 0; wb <= 3; wb += 1) {
+          const decision = decideSeats({ events, mode, others: [row(oa, ob)], stored: row(ha, hb), next: row(wa, wb) });
+          const where = JSON.stringify({ whenFull, capA, capB, oa, ob, ha, hb, wa, wb });
+          const fitsA = fits(capA, oa, ha, wa);
+          const fitsB = fits(capB, ob, hb, wb);
+          const refusedAtA = !fitsA && (whenFull === 'refuse' || ha > 0);
+          asked += 1;
+          if (fitsA && fitsB) assert.deepEqual(decision, { kind: 'accept' }, where);
+          else if (refusedAtA || !fitsB) {
+            assert.equal(decision.kind, 'full', where);
+            if (decision.kind === 'full') assert.deepEqual(decision.events.map((event) => event.eventId), [...(refusedAtA ? ['a'] : []), ...(fitsB ? [] : ['b'])], where);
+          } else assert.deepEqual(decision, { kind: 'queue', eventIds: ['a'] }, where);
+        }
+      }
+    }
+  }
+  assert.equal(asked, 2 * 2 * 2 * 3 ** 4 * 4 ** 2);
+});
+
 test('E.4: the count agrees with the host\'s per-event summary wherever every attending answer carries its count', () => {
   const events = [{ id: 'talk', title: 'Talk' }, { id: 'vip', title: 'Reception', inviteOnly: true }];
   const rows: (SeatRow & { rsvpEventAnswers: unknown })[] = [
