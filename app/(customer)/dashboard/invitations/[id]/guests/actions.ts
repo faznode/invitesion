@@ -13,7 +13,7 @@ import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { tickedInviteIds } from '@/lib/invitation/event-eligibility';
 import { accessFor } from '@/lib/invitation/members-db';
 import { decideHostRsvp, isHostRsvpStatus } from '@/lib/invitation/rsvp-decision';
-import { readWaiting, waitingAfterHostAnswer } from '@/lib/invitation/rsvp-waiting';
+import { waitingAfterHostAnswer } from '@/lib/invitation/rsvp-waiting';
 import { writeHostRsvpThroughApi } from '@/lib/invitation/rsvp-writer';
 import { addRosterGuest, rosterOperation, setRosterCategoryInvitation, setRosterInvitedEvents, type RosterCaller } from '@/lib/invitation/roster';
 import { rosterNotice } from '@/lib/invitation/roster-notices';
@@ -85,13 +85,14 @@ export async function updateGuestOperation(formData: FormData) {
     if (!update) redirect(`${path}?error=invalid`);
     // E.4 (D-133 point 7, D-134): the override takes the invitation's lock first, like every reply writer, and is not
     // asked the capacity rule: seating a waiting party is the host's decision. The answer it sets ends the party's wait
-    // (for the one event, when the host answers one event), so promoting from the list is this same operation.
+    // (for the one event, when the host answers one event), so promoting from the list is this same operation. One
+    // statement, as before: the answer and the list never disagree after it.
     await db.transaction(async (tx) => {
-      await tx.execute(sql`select id from invitations where id = ${invitationId} for update`);
+      await tx.execute(sql`select id from invitations where id = ${invitationId} and deleted_at is null for no key update`);
       const [locked] = await tx.select({ rsvpWaiting: guests.rsvpWaiting }).from(guests).where(and(eq(guests.id,guestId),eq(guests.invitationId,invitationId))).for('update');
-      const promoted = readWaiting(locked?.rsvpWaiting);
-      await tx.update(guests).set({ ...update, rsvpWaiting: waitingAfterHostAnswer(locked?.rsvpWaiting, eventId) }).where(and(eq(guests.id,guestId),eq(guests.invitationId,invitationId)));
-      await tx.insert(analyticsEvents).values({invitationId,guestId,eventType:'RSVP',meta:{status:update.rsvpStatus,source:'dashboard',...(promoted && { fromWaiting: promoted.events.map((event) => event.id) })}});
+      const answer = { ...update, rsvpWaiting: waitingAfterHostAnswer(locked?.rsvpWaiting, eventId) };
+      await tx.update(guests).set(answer).where(and(eq(guests.id,guestId),eq(guests.invitationId,invitationId)));
+      await tx.insert(analyticsEvents).values({invitationId,guestId,eventType:'RSVP',meta:{status:update.rsvpStatus,source:'dashboard'}});
     });
   }
   revalidatePath(path);

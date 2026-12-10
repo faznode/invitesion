@@ -102,7 +102,8 @@ test('B-027: wiring — both actions refuse before writing, with the page rule a
   // R-03: the shared decision checks the switch and the deadline first, at this request's clock, before the one write.
   const decidedAt = rsvp.indexOf('now: Date.now() })');
   // W1.2 (D-072) moved each one write into its key's transaction (`tx.update(guests)`, `tx.insert(guestMessages)`).
-  const rsvpWrite = rsvp.indexOf('.update(guests)');
+  // E.4 (D-134): the RSVP's one write is inside `commitGuestRsvp` (`lib/invitation/rsvp-commit.ts`), called here.
+  const rsvpWrite = rsvp.indexOf('commitGuestRsvp(db, ');
   assert.ok(decidedAt > 0 && rsvpWrite > 0 && decidedAt < rsvpWrite, 'RSVP decides at the request clock before the write');
   const decision = readFileSync(join(process.cwd(), 'lib/invitation/rsvp-decision.ts'), 'utf8');
   assert.match(decision, /const closed = rsvpClosedReason\(config\.rsvp, input\.now\);\n\s*if \(closed\) return \{ kind: 'closed', reason: closed \};/, 'RSVP checks its switch and deadline');

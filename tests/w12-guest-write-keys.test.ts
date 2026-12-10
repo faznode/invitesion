@@ -80,19 +80,24 @@ const inOrder = (text: string, needles: string[]) => {
   return at.slice(1).flatMap((position, i) => (position > at[i] ? [] : [`${needles[i + 1]} before ${needles[i]}`]));
 };
 
-function pins(actions: string) {
+// E.4 (D-134): the RSVP's transaction is `commitGuestRsvp`, which the action calls; its pins read that file.
+const COMMIT = 'lib/invitation/rsvp-commit.ts';
+
+function pins(actions: string, commit: string = source(COMMIT)) {
   const rsvp = defaultBranch(actions, 'submitRsvp');
   const wish = defaultBranch(actions, 'submitGuestMessage');
   return {
-    rsvpOrder: inOrder(rsvp, ['await openInvitationFor(', 'await lookupIdempotent(db, rsvpScope, rsvpKey, rsvpHash', "await guestWriteRefusal('rsvp'", 'decideGuestRsvp(', 'db.transaction(']),
+    rsvpOrder: inOrder(rsvp, ['await openInvitationFor(', 'await lookupIdempotent(db, rsvpScope, rsvpKey, rsvpHash', "await guestWriteRefusal('rsvp'", 'decideGuestRsvp(', 'commitGuestRsvp(db, ']),
     rsvpReplay: [
-      ...inOrder(rsvp, ["if (rsvpPrior.kind === 'replay') rsvpSaved(slug, guestSlug);", "if (rsvpPrior.kind === 'mismatch') rsvpKey = randomUUID();"]),
+      ...inOrder(rsvp, ["if (rsvpPrior.kind === 'replay') await rsvpSaved(slug, guestSlug, context.guest.id);", "if (rsvpPrior.kind === 'mismatch') rsvpKey = randomUUID();"]),
       ...(rsvp.includes("isRsvpFormKey(formRsvpKey) ? formRsvpKey : randomUUID()") ? [] : ['the form key is not read']),
     ],
     rsvpTransaction: [
-      // The Rust writer's lock order: the guest's row (`for update`), then the key, then the writes.
-      ...inOrder(rsvp, ['db.transaction(async (tx) => {', ".for('update');", 'await recordIdempotent(tx, rsvpScope, key, rsvpHash, 200, rsvpSavedBody(status, attendingCount)', 'await tx.update(guests)', 'await tx.insert(analyticsEvents)']),
-      ...(/\bdb\.(?:update|insert)\(/.test(rsvp) ? ['a write outside the transaction'] : []),
+      // The lock order: the invitation's row (`for no key update`, E.4), the guest's row (`for update`, as the Rust
+      // writer), then the key, then the writes.
+      ...inOrder(commit, ['database.transaction(async (tx)', '.from(invitations)', ".for('no key update');", '.from(guests)', ".for('update');", 'await recordIdempotent(tx, input.scope, input.key, input.hash, 200, rsvpSavedBody(status, attendingCount)', '.update(guests)', 'await tx.insert(analyticsEvents)']),
+      ...(/\.for\('update'\)/.test(commit.slice(0, commit.indexOf('.from(guests)'))) ? ['the invitation is locked with `for update`, which deadlocks against an insert that names it'] : []),
+      ...(/\bdb\.(?:update|insert)\(/.test(rsvp) || /\bdatabase\.(?:update|insert)\(/.test(commit) ? ['a write outside the transaction'] : []),
     ],
     wishOrder: inOrder(wish, ['await openInvitationFor(', 'await lookupIdempotent(db, wishScope, wishKey, wishHash', "await guestWriteRefusal('wish'", 'decideGuestWish(', 'db.transaction(']),
     wishReplay: [
@@ -104,7 +109,7 @@ function pins(actions: string) {
       ...(/\bdb\.(?:update|insert)\(/.test(wish) ? ['a write outside the transaction'] : []),
     ],
     twins: [
-      ...(/if \(\(await lookupIdempotent\(db, rsvpScope, rsvpKey, rsvpHash, new Date\(\)\)\)\.kind === 'replay'\) rsvpSaved\(slug, guestSlug\);\n\s+\/\/ .*\n\s+await commitRsvp\(randomUUID\(\)\);/.test(rsvp) ? [] : ['rsvp: a lost race does not replay the twin']),
+      ...(/if \(\(await lookupIdempotent\(db, rsvpScope, rsvpKey, rsvpHash, new Date\(\)\)\)\.kind === 'replay'\) await rsvpSaved\(slug, guestSlug, context\.guest\.id\);\n\s+\/\/ .*\n\s+outcome = await commitRsvp\(randomUUID\(\)\);/.test(rsvp) ? [] : ['rsvp: a lost race does not replay the twin']),
       ...(/if \(twin\.kind === 'replay'\) wishAnswered\(slug, guestSlug, replayedWishNotice\(twin\.body\)\);\n\s+\/\/ .*\n\s+await commitWish\(randomUUID\(\)\);/.test(wish) ? [] : ['wish: a lost race does not replay the twin']),
     ],
   };
@@ -128,8 +133,16 @@ test('mutation controls: each pin fails on its own mutation and only there', () 
     "  await guestWriteRefusal('rsvp', context.guest.id);\n  const rsvpPrior = await lookupIdempotent(db, rsvpScope, rsvpKey, rsvpHash, new Date());\n",
   );
   assert.deepEqual(failing(pins(limiterFirst)), ['rsvpOrder']);
-  assert.deepEqual(failing(pins(mutate('await tx.update(guests)', 'await db.update(guests)'))), ['rsvpTransaction']);
-  assert.deepEqual(failing(pins(mutate(".where(eq(guests.id, context.guest.id)).for('update');", '.where(eq(guests.id, context.guest.id));'))), ['rsvpTransaction']);
+  // E.4 (D-134): the RSVP's transaction is in `lib/invitation/rsvp-commit.ts`, so its mutations are made there.
+  const commit = source(COMMIT);
+  const mutateCommit = (from: string, to: string) => {
+    assert.ok(commit.includes(from), `the mutation target exists: ${from}`);
+    return commit.replace(from, to);
+  };
+  assert.deepEqual(failing(pins(actions, mutateCommit('await tx.insert(analyticsEvents)', 'await database.insert(analyticsEvents)'))), ['rsvpTransaction']);
+  assert.deepEqual(failing(pins(actions, mutateCommit(".for('no key update');", ';'))), ['rsvpTransaction']);
+  assert.deepEqual(failing(pins(actions, mutateCommit(".for('no key update');", ".for('update');"))), ['rsvpTransaction']);
+  assert.deepEqual(failing(pins(mutate('commitGuestRsvp(db, {', 'commitElsewhere(db, {'))), ['rsvpOrder']);
   assert.deepEqual(failing(pins(mutate("if (wishPrior.kind === 'mismatch') wishKey = randomUUID();", ''))), ['wishReplay']);
   assert.deepEqual(failing(pins(mutate('wishSavedBody(wish.id, decision.isHidden)', '{ id: wish.id }'))), ['wishTransaction']);
   assert.deepEqual(failing(pins(mutate("if (twin.kind === 'replay') wishAnswered(slug, guestSlug, replayedWishNotice(twin.body));", ''))), ['twins']);

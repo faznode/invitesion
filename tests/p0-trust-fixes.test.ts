@@ -255,8 +255,12 @@ test('B-007: attendance is clamped to 1…allowance and the status whitelist hol
 test('B-007: the action writes attending_count, never guest_count; the migration is additive', () => {
   const action = source('app/i/[slug]/actions.ts');
   // B-027 (D-034, s17) adds the answers to the same write; status and attending count still lead it.
-  assert.match(action, /set\(\{ rsvpStatus: status, attendingCount[,}\s]/);
+  // E.4 (D-134): the write is in the action's transaction, `commitGuestRsvp` (`lib/invitation/rsvp-commit.ts`).
+  const commit = source('lib/invitation/rsvp-commit.ts');
+  assert.match(action, /commitGuestRsvp\(db, /);
+  assert.match(commit, /set\(\{\s*rsvpStatus: status,\s*attendingCount[,}\s]/);
   assert.doesNotMatch(action, /set\(\{[^}]*guestCount/);
+  assert.doesNotMatch(commit, /set\(\{[^}]*guestCount/);
   const migration = source('lib/db/migrations/0009_guest_attending_count.sql').trim();
   assert.equal(migration, 'ALTER TABLE "guests" ADD COLUMN "attending_count" integer;');
 });

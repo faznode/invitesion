@@ -4,13 +4,18 @@
  * is asked, on rows read after the invitation's lock, so two guests can never both take the last seat.
  *
  * Lock order, the same in every writer: the invitation's row, then the guest's row, then the idempotency key. Two
- * guests of one invitation queue on the first lock and never wait on each other's second. The config the capacity is
+ * guests of one invitation queue on the first lock and never wait on each other's second. The first lock is
+ * `for no key update`, never `for update`: every insert of a row that names the invitation (an analytics row, a view,
+ * a new guest) takes `for key share` on the invitation's row, which `for update` blocks. The engine's writer inserts
+ * its analytics row while it holds the guest's row, so `for update` here deadlocked against it (found by job `rust`'s
+ * end-to-end step on tree `bf3e932`); `for no key update` still queues every writer that takes it and blocks no insert.
+ * The config the capacity is
  * asked with is the one the locked read returns. The key, the answer, the waiting list and the analytics row commit
  * together or not at all; a refusal (`full`) and a twin write nothing.
  *
  * Kept free of `next/*` so a script can call it against a scratch database (`scripts/verify-rsvp-capacity.ts`).
  */
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { analyticsEvents, guests, invitations } from '@/lib/db/schema';
 import type * as schema from '@/lib/db/schema';
@@ -57,7 +62,12 @@ const seatColumns = {
 export async function commitGuestRsvp(database: PostgresJsDatabase<typeof schema>, input: RsvpCommitInput): Promise<RsvpCommit> {
   const { invitationId, guestId, write } = input;
   return database.transaction(async (tx): Promise<RsvpCommit> => {
-    const [invitation] = await tx.select({ config: invitations.config }).from(invitations).where(eq(invitations.id, invitationId)).for('update');
+    // B-031: only a live row is locked, so a reply sent after the owner deleted the invitation writes nothing.
+    const [invitation] = await tx
+      .select({ config: invitations.config })
+      .from(invitations)
+      .where(and(eq(invitations.id, invitationId), isNull(invitations.deletedAt)))
+      .for('no key update');
     if (!invitation) return { kind: 'gone' };
     const [stored] = await tx
       .select({ ...seatColumns, rsvpWaiting: guests.rsvpWaiting })

@@ -89,7 +89,8 @@ function defaultsProblems(text: string): string[] {
 function pins(actions: string, keys: string) {
   return {
     // W1.2 moved the writes into one transaction (`tx.`), still after the decision.
-    rsvp: orderProblems(defaultBranch(actionBody(actions, 'submitRsvp')), 'rsvp', 'decideGuestRsvp(', 'tx.update(guests)'),
+    // E.4 (D-134): the RSVP's writes are inside `commitGuestRsvp`, which the action calls after the decision.
+    rsvp: orderProblems(defaultBranch(actionBody(actions, 'submitRsvp')), 'rsvp', 'decideGuestRsvp(', 'commitGuestRsvp(db, '),
     wish: orderProblems(defaultBranch(actionBody(actions, 'submitGuestMessage')), 'wish', 'decideGuestWish(', '.insert(guestMessages)'),
     step: stepProblems(actions),
     defaults: defaultsProblems(keys),

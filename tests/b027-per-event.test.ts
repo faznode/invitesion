@@ -152,9 +152,14 @@ test('the action writes per-event answers in the same UPDATE as the status, scop
   assert.match(decision, /mergeEventAnswers\(storedEventAnswers, parsed\.answers\)/);
   // D-037 moved the rule into `singleAnswerEventAnswers` (flag off: untouched; per-event off: null), unit-tested in tests/d037-*.
   assert.match(decision, /rsvpEventAnswers = singleAnswerEventAnswers\(\{ flagOn: perEventOn, listed,/, 'a single answer replaces per-event answers only while the flag is on');
-  assert.match(action, /\.\.\.\(rsvpEventAnswers !== undefined && \{ rsvpEventAnswers \}\) \}\)\.where\(eq\(guests\.id, context\.guest\.id\)\);/);
+  // E.4 (D-134): the one statement moved into the locked transaction (`commitGuestRsvp`), which the action calls and
+  // which adds the waiting list to the same statement; the action holds no reply write of its own.
+  const commit = source('lib/invitation/rsvp-commit.ts');
+  assert.match(action, /commitGuestRsvp\(db, \{ invitationId: context\.invitation\.id, guestId: context\.guest\.id, write: decision, /);
+  assert.match(commit, /\.\.\.\(rsvpEventAnswers !== undefined && \{ rsvpEventAnswers \}\),\n\s*rsvpWaiting: waiting \? waiting\.rsvpWaiting : null,\n\s*\}\)\n\s*\.where\(eq\(guests\.id, guestId\)\);/);
   // W1.2 (D-072): the one statement runs inside the key's transaction (`tx.update(guests)`).
-  assert.equal((action.match(/\.update\(guests\)/g) ?? []).length, 1, 'one statement');
-  assert.match(action, /meta: \{ status, guestCount: attendingCount, source: 'public' \}/, 'analytics carries no answers');
+  assert.equal((commit.match(/\.update\(guests\)/g) ?? []).length, 1, 'one statement');
+  assert.equal((action.match(/\.update\(guests\)/g) ?? []).length, 0, 'and none in the action');
+  assert.match(commit, /meta: \{ status, guestCount: attendingCount, source: 'public', \.\.\.\(waiting && \{ waiting: queued \}\) \}/, 'analytics carries no answers');
   assert.match(source('lib/db/migrations/0014_guest_rsvp_event_answers.sql'), /ALTER TABLE "guests" ADD COLUMN "rsvp_event_answers" jsonb;/);
 });

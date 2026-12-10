@@ -146,11 +146,15 @@ test('wiring: the action and the dashboard read the same rules, and every host w
   assert.match(decision, /visibleEvents\(listed, guestAudience\(guest\), input\.flags\.inviteOnlyEvents\)/);
   assert.match(decision, /singleAnswerEventAnswers\(/);
   // W1.2 (D-072): the UPDATE runs inside the key's transaction (`tx.update(guests)`).
-  assert.equal(action.match(/\.update\(guests\)/g)?.length, 1, 'still one UPDATE per RSVP');
+  // E.4 (D-134): that transaction is `commitGuestRsvp` (`lib/invitation/rsvp-commit.ts`), which the action calls.
+  assert.equal(read('lib/invitation/rsvp-commit.ts').match(/\.update\(guests\)/g)?.length, 1, 'still one UPDATE per RSVP');
+  assert.equal(action.match(/commitGuestRsvp\(db, /g)?.length, 1, 'through one call');
   const host = read('app/(customer)/dashboard/invitations/[id]/guests/actions.ts');
   // G-044 (D-057): the owner or a co-host (`guests`), through the flag-aware guard, before any write.
   assert.match(host, /const access = await accessFor\(user\.id, invitationId, 'guests'\);\s*if \(!access\) redirect\('\/dashboard\/invitations'\);/);
-  for (const write of host.match(/await db\.update\(guests\)[\s\S]*?\.where\([^;]*/g) ?? []) {
+  const hostWrites = host.match(/await (?:db|tx)\.update\(guests\)[\s\S]*?\.where\([^;]*/g) ?? [];
+  assert.ok(hostWrites.length >= 1, 'the override write is found (E.4: it runs in a transaction, `tx.update`)');
+  for (const write of hostWrites) {
     assert.match(write, /eq\(guests\.invitationId, ?invitationId\)|eq\(guests\.id,guestId\)/, write.slice(0, 80));
   }
   assert.match(host, /inviteOnlyEvents: isFlagOn\('INVITE_ONLY_EVENTS'\)/);

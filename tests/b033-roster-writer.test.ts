@@ -334,7 +334,9 @@ test('guards: each facade write picks one writer with no fallback, and every cal
 
   // The per-invitation actions keep one direct write: the host's RSVP override (R-03's writer, RSVP columns only).
   const scoped = source('app/(customer)/dashboard/invitations/[id]/guests/actions.ts');
-  assert.deepEqual(scoped.match(/\.update\(guests\)\.set\(\w+\)/g), ['.update(guests).set(update)']);
+  // E.4 (D-134): that one write stores the decided answer together with what is left of the party's wait (`answer`).
+  assert.deepEqual(scoped.match(/\.update\(guests\)\.set\(\w+\)/g), ['.update(guests).set(answer)']);
+  assert.match(scoped, /const answer = \{ \.\.\.update, rsvpWaiting: waitingAfterHostAnswer\(locked\?\.rsvpWaiting, eventId\) \};/);
   assert.match(scoped, /const update = decideHostRsvp\(/);
   assert.equal(existsSync(join(process.cwd(), 'app/(customer)/dashboard/guests/actions.ts')), false, 'the all-guests list is a chooser: its action file is gone');
 });

@@ -168,7 +168,9 @@ test('B-027 2b wiring: the action checks answers after every refusal and before 
   const action = source('app/i/[slug]/actions.ts');
   const rsvp = action.slice(action.indexOf('export async function submitRsvp'), action.indexOf('export async function submitGuestMessage'));
   // W1.2 (D-072) moved the one write into the key's transaction (`tx.update(guests)`).
-  const write = rsvp.indexOf('.update(guests)');
+  // E.4 (D-134) moved it into the locked transaction (`commitGuestRsvp`), which the action calls after the decision.
+  const write = rsvp.indexOf('commitGuestRsvp(db, ');
+  const commit = source('lib/invitation/rsvp-commit.ts');
   // R-03: every refusal is decided before the one write, in the decision's order: closed, the answer, then the questions.
   const decide = rsvp.indexOf('decideGuestRsvp({');
   const refused = rsvp.indexOf("if (decision.kind !== 'write') redirect(");
@@ -179,9 +181,10 @@ test('B-027 2b wiring: the action checks answers after every refusal and before 
   const body = decision.slice(decision.indexOf('export function decideGuestRsvp'), decision.indexOf('export const HOST_RSVP_STATUSES'));
   const order = ['rsvpClosedReason(', 'isRsvpStatus(submitted, { maybe })', 'input.flags.questions ?', 'parseRsvpAnswers(form, questions, status)', "return { kind: 'answers', questionId: parsed.questionId }"].map((marker) => body.indexOf(marker));
   assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), `decision order ${order.join(', ')}`);
-  assert.match(rsvp, /\.\.\.\(rsvpAnswers !== undefined && \{ rsvpAnswers \}\)/, 'undefined leaves stored answers untouched');
-  assert.equal((rsvp.match(/\.update\(guests\)/g) ?? []).length, 1, 'status, headcount and answers in one statement');
+  assert.match(commit, /\.\.\.\(write\.rsvpAnswers !== undefined && \{ rsvpAnswers: write\.rsvpAnswers \}\)/, 'undefined leaves stored answers untouched');
+  assert.equal((commit.match(/\.update\(guests\)/g) ?? []).length, 1, 'status, headcount and answers in one statement');
   assert.doesNotMatch(rsvp, /meta: \{[^}]*answers/i, 'answers never enter analytics events');
+  assert.doesNotMatch(commit, /meta: \{[^}]*answers/i, 'nor from the transaction');
 });
 
 test('B-027 2b: the export adds one neutralised column per stored question and keeps the old header without questions', () => {
