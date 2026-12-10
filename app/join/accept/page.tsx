@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { joinPreview } from '@/lib/invitation/members-db';
 import { acceptJoin } from '../actions';
@@ -9,7 +10,10 @@ import { readJoinToken, SIGN_IN_TO_JOIN } from '../join-session';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Accept a team invitation', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while TEAM_ACCESS is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('TEAM_ACCESS', { title: 'Accept a team invitation', robots: { index: false, follow: false } });
+}
 
 type Refusal = keyof typeof JOIN_REFUSALS;
 const isRefusal = (value: unknown): value is Refusal => typeof value === 'string' && value in JOIN_REFUSALS;

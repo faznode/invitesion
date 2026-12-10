@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft, Download } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { familySidesApply, logTotals, parseId, planTables, rupiah, sideLabels, sideOrder, tableUse } from '@/lib/invitation/host-logs';
 import { loadHostLogs } from '@/lib/invitation/host-logs-db';
@@ -13,7 +14,10 @@ import { TablesSection } from './tables-section';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Tables, souvenirs & gifts', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while HOST_LOGS is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('HOST_LOGS', { title: 'Tables, souvenirs & gifts', robots: { index: false, follow: false } });
+}
 
 const NOTICES: Record<string, string> = {
   'table-added': 'Table added.',

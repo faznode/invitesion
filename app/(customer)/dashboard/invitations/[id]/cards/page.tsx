@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft, Download } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { parseId } from '@/lib/invitation/host-logs';
@@ -13,7 +14,10 @@ import { loadCardGuests } from '@/lib/invitation/print-card-db';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Printed cards & e-cards', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while CARD_EXPORT is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('CARD_EXPORT', { title: 'Printed cards & e-cards', robots: { index: false, follow: false } });
+}
 
 /** Why the cards are not offered, in the owner's words: each reason names what would make them available. */
 const UNAVAILABLE: Record<'draft' | 'expired' | 'off', string> = {

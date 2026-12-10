@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft, UserRound } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { ROLE_COPY, type TeamRowState } from '@/lib/invitation/members';
 import { accessFor, teamOf, type TeamRow } from '@/lib/invitation/members-db';
@@ -11,7 +12,10 @@ import { TeamInvite } from './team-invite';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Team & ushers', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while TEAM_ACCESS is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('TEAM_ACCESS', { title: 'Team & ushers', robots: { index: false, follow: false } });
+}
 
 const STATE_STYLE: Record<TeamRowState, { label: string; tone: string }> = {
   active: { label: 'Active', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },

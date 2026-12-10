@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useId } from 'react';
 import { Check, Lock } from 'lucide-react';
 import type { ThemeSwitchOption } from '@/lib/invitation/theme-switch';
@@ -85,6 +86,14 @@ export function ThemeSwitch({
       </div>
       <p className="text-xs leading-5 text-pretty text-slate-500">
         {summary} · Palette: {paletteId ?? 'default'}.{someLocked ? ' Premium themes open after the plan is upgraded.' : ''}
+      </p>
+      {/* ADR-O37: the switch lists this invitation's own occasion; every other occasion's themes are in the theme list. */}
+      <p className="text-xs leading-5 text-pretty text-slate-500">
+        Planning a different kind of event? Its themes are in the{' '}
+        <Link href="/dashboard/templates" className="underline underline-offset-2">
+          theme list
+        </Link>
+        . Picking one there starts a new invitation.
       </p>
     </fieldset>
   );

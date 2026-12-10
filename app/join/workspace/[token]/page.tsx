@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { staffJoinPreview } from '@/lib/workspace/workspace-db';
 import { JoinMessage, JoinShell } from '../../join-shell';
@@ -10,11 +11,14 @@ import { STAFF_JOIN_REFUSALS, StaffRoleSummary } from '../staff-role';
 export const dynamic = 'force-dynamic';
 
 // The path carries the link's secret: never indexed, never sent on as a referrer.
-export const metadata: Metadata = {
-  title: 'Join a workspace',
-  robots: { index: false, follow: false },
-  referrer: 'no-referrer',
-};
+// AR-74: the page answers not found while WORKSPACES is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('WORKSPACES', {
+    title: 'Join a workspace',
+    robots: { index: false, follow: false },
+    referrer: 'no-referrer',
+  });
+}
 
 /**
  * G-052 (D-067): a workspace staff link. It shows the workspace and the role, and accepts only on a POST: signed in,

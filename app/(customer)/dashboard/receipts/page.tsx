@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Clock3, ReceiptText } from 'lucide-react';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { getLocale } from '@/lib/locale-server';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
@@ -13,7 +14,10 @@ import { requestReceiptAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Receipts', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while RECEIPTS is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('RECEIPTS', { title: 'Receipts', robots: { index: false, follow: false } });
+}
 
 type Search = { requested?: string; error?: string };
 

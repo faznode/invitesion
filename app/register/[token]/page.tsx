@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { guestRegistrationLinks, invitations } from '@/lib/db/schema';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { liveInvitation } from '@/lib/invitation/deletion-db';
@@ -15,7 +16,10 @@ import { submitRegistration } from './actions';
 export const dynamic = 'force-dynamic';
 
 // A registration link is shared by hand and collects personal data: keep it out of search results.
-export const metadata: Metadata = { title: 'Guest registration', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while SELF_REGISTRATION is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('SELF_REGISTRATION', { title: 'Guest registration', robots: { index: false, follow: false } });
+}
 
 type Query = { result?: string; field?: string; r?: string; k?: string };
 

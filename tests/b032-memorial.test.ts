@@ -124,7 +124,7 @@ test('B-032: the wizard asks for the one remembered and checks that name', () =>
   assert.deepEqual(issue, { field: 'first', message: `${MEMORIAL_COPY.nameField} is required.` });
   const page = source('app/create/[slug]/page.tsx');
   assert.match(page, /trialFieldsFor\(eventType, occasion\)/);
-  assert.match(page, /themeSwitchOptions\(eventType, undefined, occasion\)/);
+  assert.match(page, /wizardThemeOptions\(eventType, occasion, template\.category\)/);
   assert.match(page, /occasionOfCategory\(stateTemplate\.category\) === occasion/, 'typed names never carry from a celebration into a memorial');
   assert.match(source('app/create/actions.ts'), /trialSaveIssues\(templateEventTypes\[template\.category\], state, occasionOfCategory\(template\.category\)\)/);
 });
@@ -143,7 +143,7 @@ test('B-032: a memorial is offered memorial themes only; celebrations keep their
   assert.equal(themeSwitchOptions('tasyakuran').length, activeTasyakuran.length, 'without an occasion the list is every active theme of the form');
   const celebration = invitationTemplates.find((template) => template.category === 'syukuran')!;
   assert.equal(themeSwitchOptions('tasyakuran', celebration.id, 'memorial')[0].id, celebration.id, 'the theme in use stays offered');
-  assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /themeSwitchOptions\(invitation\.eventType, [^\n]*occasionOf\(config\)\)/);
+  assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /themeSwitchOptions\(invitation\.eventType, [^\n]*occasionOf\(config\), ownOccasion\?\.id \?\? null\)/);
 });
 
 test('B-032: on every layout a memorial page has no countdown, music or gift, keeps the calendar links and never says thanksgiving', () => {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicInvitationRenderer } from '@/components/invitation/public-renderer';
 import { creatableTemplateBySlug } from '@/lib/catalog/discovery';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { catalogDefaultConfig } from '@/lib/invitation/template-defaults';
@@ -13,10 +14,13 @@ import { readTrialState } from '../trial-session';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Design preview',
-  robots: { index: false, follow: false },
-};
+// AR-74: the page answers not found while CREATION_WIZARD is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('CREATION_WIZARD', {
+    title: 'Design preview',
+    robots: { index: false, follow: false },
+  });
+}
 
 /** Stands in for the draft key before the visitor has typed anything (no date, so no event carries it). */
 const NO_KEY = '00000000-0000-4000-8000-000000000000';

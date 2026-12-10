@@ -6,6 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
 import { db } from '@/lib/db/drizzle';
 import { guests } from '@/lib/db/schema';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { loadEditorContent } from '@/lib/invitation/content';
 import { passCheckInEnabled, passLookupKey, passManualAllowed, passSigningSecret } from '@/lib/invitation/guest-pass';
@@ -16,7 +17,10 @@ import { CheckinScanner, type RosterEntry } from './checkin-scanner';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Check-in desk', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while GUEST_PASS is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('GUEST_PASS', { title: 'Check-in desk', robots: { index: false, follow: false } });
+}
 
 /**
  * B-024 (D-056): the host's scanner. The page hands the scanner each guest's display name under a one-way key of the

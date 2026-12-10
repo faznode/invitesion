@@ -172,18 +172,19 @@ test('B-022: the mismatches found in the audit stay resolved, with flags off and
   // Public links cannot take an RSVP: open registration is the flagged self-registration link.
   assert.equal(find(defaults, 'features', 'event-registration').highlights.find((h) => h.needs.includes('selfRegistration'))?.status, 'conditional');
   // WhatsApp is one tap per guest; automated sending is roadmap only.
-  assert.doesNotMatch(JSON.stringify(marketingCopy.en.heroSlides), /one click/i);
+  assert.doesNotMatch(JSON.stringify(marketingCopy.en), /one click/i);
 });
 
-test('B-022: homepage lists claim only what ships; the roadmap lists only what has not', () => {
+// AR-70 (closed 2026-12-10): the roadmap list of the homepage as it was before the redesign is gone with the rest of
+// that page's copy. The live homepage labels each capability from its status (`components/site/home/sections.tsx`).
+test('B-022: the plan lists claim only what ships', () => {
+  const keys = Object.keys(marketingClaimNeeds);
+  assert.deepEqual(keys, ['pricingIncluded', 'tierStandardItems', 'tierPremiumItems'], 'the lists the pricing page shows, and no list no page reads');
   for (const [key, needsList] of Object.entries(marketingClaimNeeds)) {
     needsList.forEach((needs, index) => {
-      const status = claimStatus(needs, ENVS.defaults);
-      if (key === 'roadmapItems') assert.ok(status === 'conditional' || status === 'roadmap', `${key}[${index}] is ${status}`);
-      else assert.equal(status, 'available', `${key}[${index}] (${needs.join(', ')})`);
+      assert.equal(claimStatus(needs, ENVS.defaults), 'available', `${key}[${index}] (${needs.join(', ')})`);
     });
   }
-  assert.doesNotMatch(marketingCopy.en.roadmapItems.join(' '), /analytics|export|cashless|drag/i);
 });
 
 // The live chrome is the site shell (components/site). The pre-redesign marketing header and footer are archived

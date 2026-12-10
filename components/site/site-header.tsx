@@ -61,7 +61,18 @@ const MARKER_INSET = 13;
 
 export type HeaderStyle = { id: string; label: string };
 
-export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; total: number; styles: HeaderStyle[] }) {
+export function SiteHeader({
+  worlds,
+  total,
+  styles,
+  banner,
+}: {
+  worlds: HeaderWorld[];
+  total: number;
+  styles: HeaderStyle[];
+  /** The promotion strip (`promo-banner.tsx`): the header's first row, so it stays and hides with the bar. */
+  banner?: React.ReactNode;
+}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -168,6 +179,7 @@ export function SiteHeader({ worlds, total, styles }: { worlds: HeaderWorld[]; t
       inert={sheetOpen}
       style={{ viewTransitionName: 'site-header' }}
     >
+      {banner}
       <div className={`${s.wrap} ${h.bar}`}>
         <span className={h.brand}>
           <Wordmark look="site" size="md" />

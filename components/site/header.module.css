@@ -28,6 +28,46 @@
 [data-top='dark'] .header[data-scrolled='false'] .marker { height: 4px; bottom: 6px; }
 .header[data-hidden='true'] { transform: translateY(-100%); }
 
+/*
+ * ── The promotion strip (lib/marketing/promotions.ts) ─────────────────
+ * The header's first row, in ink on every page: it keeps its own ground over an occasion's hero field, and its link
+ * carries the janur underline, the same pen as the nav's marker.
+ */
+.promo { background-color: var(--ink); color: var(--paper); }
+.promoRow { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-block: 4px; }
+.promoText { flex: 1; margin: 0; text-align: center; text-wrap: balance; font: 560 0.875rem/1.45 var(--font-display); letter-spacing: -0.005em; }
+.promoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 10px;
+  color: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--janur);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.promoLink svg { width: 14px; height: 14px; transition: transform 240ms var(--ease-out-soft); }
+.promoLink:hover svg { transform: translateX(3px); }
+.promoClose {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.promoClose:hover { background-color: color-mix(in oklab, var(--paper) 16%, transparent); }
+.promoClose svg { width: 16px; height: 16px; }
+.promoLink:focus-visible, .promoClose:focus-visible { outline: 3px solid var(--janur); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .promoLink svg { transition: none; } }
+
 .bar { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); min-height: 76px; }
 .brand { flex: none; }
 

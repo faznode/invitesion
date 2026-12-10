@@ -5,6 +5,7 @@ import { Wordmark } from '@/components/brand/wordmark';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { creatableTemplateBySlug } from '@/lib/catalog/discovery';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { formatEventDate, formatEventTime } from '@/lib/invitation/event-time';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
@@ -15,10 +16,13 @@ import { ConfirmSave } from './confirm-save';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Save your invitation draft',
-  robots: { index: false, follow: false },
-};
+// AR-74: the page answers not found while CREATION_WIZARD is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('CREATION_WIZARD', {
+    title: 'Save your invitation draft',
+    robots: { index: false, follow: false },
+  });
+}
 
 const ZONE_OFFSETS: Record<string, string> = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00' };
 
@@ -83,7 +87,7 @@ export default async function SaveTrialPage() {
                     ))}
                   </span>
                   <span>
-                    {template.name} <span className="text-sm text-muted-foreground">({template.tier === 'free' ? 'Standar' : 'Premium'})</span>
+                    {template.name} <span className="text-sm text-muted-foreground">({template.tier === 'free' ? 'Standard' : 'Premium'})</span>
                   </span>
                 </dd>
               </div>

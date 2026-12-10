@@ -4,7 +4,7 @@ import { and, desc, eq, isNull, lt, sql } from 'drizzle-orm';
 import { ZodError } from 'zod';
 import { backendFor } from '@/lib/backend';
 import { db } from '@/lib/db/drizzle';
-import { invitations, invitationVersions } from '@/lib/db/schema';
+import { invitations, invitationVersions, templates } from '@/lib/db/schema';
 import * as api from './content-api';
 import * as next from './content-next';
 import { normalizeStoredConfig, prepareConfigWrite, prepareRestoreWrite } from './content-read';
@@ -77,6 +77,24 @@ export async function loadThemeTier(invitationId: number, userId: number): Promi
     .where(and(eq(invitations.id, invitationId), eq(invitations.userId, userId), isNull(invitations.deletedAt)))
     .limit(1);
   return row ? next.themeTierOf(db, invitationId, row.templateId) : null;
+}
+
+/**
+ * ADR-O37: what names the owner's invitation's occasion, for the editor: its stored occasion id (step E.2) and, for a
+ * row from before that step, the category of its template. Read the pair with `occasionOfInvitation`
+ * (`lib/occasions/profiles.ts`). Null when the invitation is not this owner's.
+ */
+export async function loadInvitationOccasion(
+  invitationId: number,
+  userId: number,
+): Promise<{ occasionId: string | null; templateCategory: string | null } | null> {
+  const [row] = await db
+    .select({ occasionId: invitations.occasionId, templateCategory: templates.category })
+    .from(invitations)
+    .leftJoin(templates, eq(templates.id, invitations.templateId))
+    .where(and(eq(invitations.id, invitationId), eq(invitations.userId, userId), isNull(invitations.deletedAt)))
+    .limit(1);
+  return row ?? null;
 }
 
 /**

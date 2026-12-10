@@ -89,7 +89,8 @@ test('B-002: no page claims a free plan or carries a price literal', () => {
     const copy = getMarketingCopy(locale, 'IDR');
     const text = JSON.stringify(copy);
     assert.doesNotMatch(text, /Rp\s?0\b/);
-    assert.ok(!['GRATIS', 'FREE'].includes(copy.pricingBadge), `badge ${copy.pricingBadge}`);
+    // AR-70: the badge went with the unread copy; no text of the plan sheets says the product is free.
+    assert.doesNotMatch(text, /\b(GRATIS|FREE)\b/);
     assert.doesNotMatch(text, /All free features|Semua fitur gratis/);
   }
   for (const path of ['app/page.tsx', 'app/pricing/page.tsx', 'app/marketing-copy.ts', 'app/layout.tsx']) {

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { loadVersionHistory } from '@/lib/invitation/content';
 import { parseId } from '@/lib/invitation/host-logs';
@@ -11,7 +12,10 @@ import { HistoryAnnouncer, RestoreVersion } from './restore-version';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Version history', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while VERSION_HISTORY is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('VERSION_HISTORY', { title: 'Version history', robots: { index: false, follow: false } });
+}
 
 /**
  * G-046: the owner's version history. Every save is a version; each older one can be restored as a new version (the

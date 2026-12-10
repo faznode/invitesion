@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { staffJoinPreview } from '@/lib/workspace/workspace-db';
 import { JoinMessage, JoinShell } from '../../join-shell';
@@ -10,7 +11,10 @@ import { STAFF_JOIN_REFUSALS, StaffRoleSummary } from '../staff-role';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Accept a staff invitation', robots: { index: false, follow: false } };
+// AR-74: the page answers not found while WORKSPACES is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('WORKSPACES', { title: 'Accept a staff invitation', robots: { index: false, follow: false } });
+}
 
 type Refusal = keyof typeof STAFF_JOIN_REFUSALS;
 const isRefusal = (value: unknown): value is Refusal => typeof value === 'string' && value in STAFF_JOIN_REFUSALS;

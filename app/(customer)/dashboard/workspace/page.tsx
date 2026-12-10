@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { invitationStatusLabel, type Locale } from '@/lib/i18n';
 import { memberHome, WORKSPACE_ROLE_AS_MEMBER, WORKSPACE_ROLES, workspaceRoleCopy, type TeamRowState } from '@/lib/invitation/members';
@@ -26,7 +27,8 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: `${COPY.eyebrow} · Invitesion`, robots: { index: false, follow: false } };
+  // AR-74: the page answers not found while WORKSPACES is off, and then it names no title either.
+  return metadataBehindFlag('WORKSPACES', { title: `${COPY.eyebrow} · Invitesion`, robots: { index: false, follow: false } });
 }
 
 type NoticeKey = 'created' | 'revoked' | 'assigned' | 'unassigned' | 'left' | 'joined' | 'name' | 'exists' | 'client' | 'notfound';

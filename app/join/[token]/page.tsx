@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { joinPreview } from '@/lib/invitation/members-db';
 import { acceptJoin, beginJoin } from '../actions';
@@ -9,11 +10,14 @@ import { JOIN_REFUSALS, JoinMessage, JoinShell, RoleSummary } from '../join-shel
 export const dynamic = 'force-dynamic';
 
 // The path carries the link's secret: never indexed, never sent on as a referrer.
-export const metadata: Metadata = {
-  title: 'Join an invitation’s team',
-  robots: { index: false, follow: false },
-  referrer: 'no-referrer',
-};
+// AR-74: the page answers not found while TEAM_ACCESS is off, and then it names no title either.
+export function generateMetadata(): Metadata {
+  return metadataBehindFlag('TEAM_ACCESS', {
+    title: 'Join an invitation’s team',
+    robots: { index: false, follow: false },
+    referrer: 'no-referrer',
+  });
+}
 
 /**
  * G-044 (D-057): a team join link. It shows the invitation and the role, and accepts only on a POST: signed in, here;

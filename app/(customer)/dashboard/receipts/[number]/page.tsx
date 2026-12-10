@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Wordmark } from '@/components/brand/wordmark';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { getUser } from '@/lib/db/queries';
+import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
 import { formatReceiptNumber, parseReceiptNumber, railLabel, receiptItem } from '@/lib/payment/receipt-format';
@@ -14,12 +15,13 @@ export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ number: string }> };
 
+// AR-74: the page answers not found while RECEIPTS is off, and then it names no title either.
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const number = parseReceiptNumber((await params).number);
-  return {
+  return metadataBehindFlag('RECEIPTS', {
     title: number === null ? 'Receipt' : `Receipt ${formatReceiptNumber(number)}`,
     robots: { index: false, follow: false },
-  };
+  });
 }
 
 /**

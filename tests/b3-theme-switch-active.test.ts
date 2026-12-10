@@ -150,6 +150,6 @@ test('the rule is the catalog\u2019s one discovery rule, and the editor hands th
   assert.match(source('lib/invitation/theme-switch.ts'), /isDiscoverableTemplate\(template\) && resolveEventType\(template\.category\) === eventType/);
   assert.match(
     source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'),
-    /themeSwitchOptions\(invitation\.eventType, typeof storedTemplateId === 'number' \? storedTemplateId : undefined, occasionOf\(config\)\)/,
+    /themeSwitchOptions\(invitation\.eventType, typeof storedTemplateId === 'number' \? storedTemplateId : undefined, occasionOf\(config\), ownOccasion\?\.id \?\? null\)/,
   );
 });
