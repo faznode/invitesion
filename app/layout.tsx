@@ -1,8 +1,8 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Instrument_Serif, Manrope, Plus_Jakarta_Sans } from 'next/font/google';
+import { SOURCE_LOCALE } from '@/lib/i18n';
 import { guestDocumentLanguage } from '@/lib/invitation/guest-document-language';
-import { getLocale } from '@/lib/locale-server';
 import { HOME_CURRENCY, tierPriceLabel } from '@/lib/pricing';
 
 /*
@@ -52,7 +52,6 @@ export const metadata: Metadata = {
     description: 'One invitation page, one personal link per guest, one RSVP list that keeps itself up to date.',
     type: 'website',
     locale: 'en_US',
-    alternateLocale: ['id_ID'],
   },
   twitter: {
     card: 'summary_large_image',
@@ -67,8 +66,9 @@ export const viewport: Viewport = { themeColor: '#ffffff', colorScheme: 'light' 
 // B-015: no ClerkProvider here. Guest pages (`/i/*`), marketing pages and `/preview` never use Clerk's client components;
 // the route groups that do — (login), (customer), (admin) — wrap themselves in `AuthProvider`.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // G-018 (I-31): a guest invitation page is in its invitation's language; every other page in the visitor's locale.
-  const lang = (await guestDocumentLanguage()) ?? (await getLocale());
+  // G-018 (I-31): a guest invitation page is in its invitation's language. Every other page is in the source language
+  // (ADR-O33): the site offers no language choice, so nothing a request carries can name another one.
+  const lang = (await guestDocumentLanguage()) ?? SOURCE_LOCALE;
   return (
     <html
       lang={lang}

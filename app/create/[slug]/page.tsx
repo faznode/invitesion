@@ -68,8 +68,7 @@ export default async function TrialWizardPage({ params }: PageProps) {
   });
 
   return (
-    // The wizard's copy is Indonesian whatever the visitor's locale (the root layout's `lang` follows the locale).
-    <div lang="id" className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Wordmark size="sm" />

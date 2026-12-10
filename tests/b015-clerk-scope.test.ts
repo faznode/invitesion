@@ -26,14 +26,15 @@ test('B-015: the root layout no longer mounts Clerk', () => {
   assert.match(layout, /<html\b/, 'root layout still renders the document');
 });
 
-test('B-015: each signed-in route group wraps its pages in AuthProvider, which keeps the appearance and localisation', () => {
+test('B-015: each signed-in route group wraps its pages in AuthProvider, which keeps the appearance', () => {
   for (const group of AUTH_GROUPS) {
     const layout = source(`${group}/layout.tsx`);
     assert.match(layout, /import \{ AuthProvider \} from '@\/components\/auth\/auth-provider';/, group);
     assert.match(layout, /<AuthProvider>\{children\}<\/AuthProvider>/, group);
   }
   const provider = source('components/auth/auth-provider.tsx');
-  assert.match(provider, /<ClerkProvider appearance=\{clerkAppearance\} localization=\{clerkLocalization\(locale\)\}>/);
+  // No `localization`: Clerk's built-in English is the source language (ADR-O33; tests/adr-o33-one-language.test.ts).
+  assert.match(provider, /<ClerkProvider appearance=\{clerkAppearance\}>/);
 });
 
 // Shared by more than one signed-in group, so they live in components/auth; the next test pins who may import them.

@@ -4,10 +4,10 @@ import { Check, Minus } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
 import { ROLE_COPY, type MemberRole } from '@/lib/invitation/members';
 
-/** The join pages' frame: Indonesian copy whatever the visitor's locale, as on the wizard. */
+/** The join pages' frame. Its language is the document's (ADR-O33): the frame names none of its own. */
 export function JoinShell({ children }: { children: ReactNode }) {
   return (
-    <div lang="id" className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-3xl items-center px-4 py-3">
           <Wordmark size="sm" />

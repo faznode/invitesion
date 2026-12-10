@@ -4,7 +4,7 @@
 > STATUS: HANDED OFF after the first turn. Step B.17 stays open: the voice of the hand-written marketing copy and the remainder in tests, scripts and documents are left. The live state is `docs/build/progress.md` §2; its "Left to do" is where the next session starts.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/decisions.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/engineer-handoff-prompt.md, docs/build/audit-register.md, AGENTS.md
-> GREP: worklog, session 33, D-117, AR-63, occasion registry, one label, style labels, leak sweep, excluded names, cover gate, English only, word list, B.17
+> GREP: worklog, session 33, D-117, D-118, AR-63, AR-65, AR-66, AR-67, occasion registry, one label, style labels, leak sweep, excluded names, cover gate, English only, word list, document language, preview variables, page weight, B.17
 > UPDATED: 2026-12-09
 
 ## Session goal
@@ -78,6 +78,17 @@ No file under `services/api` or `contracts` differs between tree `a938bcb` and t
 - The preview's server was stopped for the restore and for job `app`; `docs/build/progress.md` §5 says when it answered again.
 - The harness's cover gate ran twice (AR-64): 64 of 69 checks on tree `fb43ec3`, then 69 of 69 on tree `97ac6bb` after commit `20f4ad0` gave the tool the gate's English name. It ran with the Chrome the session's browser tool installs; the handoff's §3 has the command.
 - The memory note failed to save again, with the platform's error. Nothing of it is in the project.
+
+## Second turn (started 2026-12-09 23:57 UTC on a machine booted at 23:56 UTC)
+- [x] The restore (handoff §8, case 2, no bundle): the working files hash to the first turn's last tree `406d023`; `develop` holds them as `f7feed1` on `2408937`.
+- [x] The document's language and five neighbours (AR-65, D-118; commit `ae48211`, tree `61174d3`).
+- [x] Three pages read in a rendered browser with the old cookies set.
+- [x] Job `database` was red on 4 steps: the sandbox exports the preview's settings into every command (AR-66). The runner drops them; 15 of 15 without them.
+- [x] Ten Indonesian texts in words the check lets through, translated; the check knows 8 more words.
+- [x] Job `product-gates` on the whole list of steps: the page weight is red as it was (step A.7, AR-19; this turn's AR-67 was a duplicate and is withdrawn); stopped by hand before its browser steps finished.
+- [ ] Not done: six browser steps of `product-gates`, the marketing copy's voice, the refusal of an event's end, the rest of the remainder.
+
+Files changed in the second turn: `app/layout.tsx`, `proxy.ts`, `lib/locale-server.ts`, `lib/i18n.ts`, `lib/auth/clerk-appearance.ts`, `components/auth/auth-provider.tsx`, `components/site/pricing/plan-sheets.tsx`, `app/join/join-shell.tsx`, `app/create/save/page.tsx`, `app/create/[slug]/page.tsx`, `app/create/[slug]/trial-wizard.tsx`, `app/(customer)/dashboard/workspace/actions.ts`, `app/(customer)/dashboard/profile/actions.ts`, `components/dashboard/guest-import.tsx`, `lib/invitation/trial.ts`, `lib/invitation/roster-outcomes.ts`, `scripts/ci/local.sh`, `scripts/dev/session-commit.sh`, `scripts/check-english-only.mjs`, `scripts/english-only-baseline.json`, `tests/adr-o33-one-language.test.ts`, `tests/ci-preview-env.test.ts`, `tests/b015-clerk-scope.test.ts`, `tests/g018-guest-language.test.ts`, `docs/systems/guest-management.md` and the records.
 
 ## Next action
 `docs/build/progress.md` §2, "Left to do".

@@ -18,6 +18,15 @@ CI_DB=${CI_DB:-invitesion_ci}
 LOGS=$WORK/logs
 mkdir -p "$LOGS"
 
+# The hosting sandbox exports the preview's .env.development.local into every shell command it runs (`set -a; . <file>`),
+# so a job started there inherits what scripts/dev/ensure-preview-env.mjs wrote for the owner-review preview: fixture
+# mode, the in-process fixture database, its pool size, the preview's admin path and address. With fixture mode on,
+# sign-in is the fixture's and never the one a check stubs: four steps of job `database` failed on that alone
+# (AR-66, 2026-12-10). A job names its own database and address, so none of the five is inherited.
+# tests/ci-preview-env.test.ts holds this list against what ensure-preview-env.mjs writes.
+PREVIEW_ONLY_VARIABLES=(INVITESION_FIXTURE_MODE POSTGRES_URL POSTGRES_POOL_MAX ADMIN_ENTRY_PATH NEXT_PUBLIC_APP_URL)
+unset "${PREVIEW_ONLY_VARIABLES[@]}"
+
 if [ -f "$WORK/tools/env.sh" ]; then . "$WORK/tools/env.sh"; fi
 if [ -d "$WORK/rust/cargo/bin" ]; then
   export RUSTUP_HOME=$WORK/rust/rustup CARGO_HOME=$WORK/rust/cargo PATH=$WORK/rust/cargo/bin:$PATH

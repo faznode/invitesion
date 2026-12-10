@@ -77,7 +77,8 @@ const STRONG = new Set(
   korporat komunitas konferensi pameran klien karyawan apresiasi purnabakti
   sampul usia ayah tempat berat panjang arti sekolah pencapaian pembicara kapasitas pendamping jadwal siaran uji terbatas
   rencana desain kendala tersesat pengirim elegan mewah ceria islami ilustrasi hiburan bisnis organisasi
-  izinkan dipertahankan dipakai kunci tertutup selama kelopak jatuh buket sudut sulur daun saat seksi kado penutup kanvas ornamen pembuka`
+  izinkan dipertahankan dipakai kunci tertutup selama kelopak jatuh buket sudut sulur daun saat seksi kado penutup kanvas ornamen pembuka
+  karakter maksimal masukkan pratinjau memeriksa isian peringatan kesalahan`
     .split(/\s+/)
     .filter(Boolean),
 );

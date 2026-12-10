@@ -15,7 +15,6 @@ import {
   type WorkspaceRole,
 } from '@/lib/invitation/members';
 import { getPublicOrigin } from '@/lib/invitation/public-url';
-import { getLocale, t } from '@/lib/locale-server';
 import { whatsAppShareLink } from '@/lib/invitation/whatsapp';
 import {
   assignClientInvitation,
@@ -62,7 +61,6 @@ export type StaffLinkState =
 /** A staff link for one role. The secret travels back in this answer only; the row stores its SHA-256. */
 export async function createStaffLinkAction(_previous: StaffLinkState, formData: FormData): Promise<StaffLinkState> {
   const user = await signedInCustomer();
-  const locale = await getLocale();
   const role = formData.get('role');
   if (!isWorkspaceRole(role)) return { status: 'error', message: 'Choose a role for this link.' };
   const label = normalizeLabel(formData.get('label'));

@@ -28,9 +28,9 @@ export function localeFromAcceptLanguage(value?: string | null): Locale | null {
 export const SOURCE_LOCALE: Locale = 'en';
 
 /**
- * Auto policy: the source language for every visitor, until the translation system ships. A visitor's own choice in the
- * language switcher still wins (proxy.ts). The two readers above are kept for that system, which will choose by place
- * and browser again.
+ * The one policy: the source language for every visitor, until the translation system ships (ADR-O33). The site offers
+ * no language choice, so the proxy reads none (proxy.ts). The two readers above are kept for that system, which will
+ * choose by place and browser again.
  */
 export function resolveLocale(): Locale {
   return SOURCE_LOCALE;

@@ -138,7 +138,7 @@ center). Hanya baca; kode `lib/invitation/host-analytics.ts` (aturan murni) dan 
   client invitation of its workspace and nothing else; staff land on `/dashboard/workspace`, which lists each client
   invitation with the link its role allows (the desk by a full page load, D-056).
 - **Staff links:** one-time, shown once to the owner with a WhatsApp share, stored as SHA-256, 7 days, one account, at
-  most 50 live rows per workspace. `/join/workspace/<secret>` shows the workspace and role (Indonesian frame, `lang="id"`,
+  most 50 live rows per workspace. `/join/workspace/<secret>` shows the workspace and role (the document's language, English;
   no referrer, noindex) and accepts only on a POST; signed out, the secret waits in the `inv_ws_join` cookie (HttpOnly,
   SameSite=Lax, Secure over HTTPS, `Path=/join/workspace`, one hour) through sign-in to `/join/workspace/accept`, and is
   cleared on acceptance. Used, expired, revoked, unknown and malformed links all read "invalid".

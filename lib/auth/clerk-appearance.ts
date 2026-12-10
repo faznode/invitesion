@@ -1,5 +1,3 @@
-import { idID } from '@clerk/localizations';
-
 /**
  * Clerk's hosted forms, dressed as part of this product.
  *
@@ -80,13 +78,5 @@ export const clerkAppearance = {
   },
 };
 
-/**
- * Indonesian by default, English when the visitor's locale resolved to English.
- *
- * The product's default language is Indonesian, and an auth form that suddenly
- * switches to English is the most visible seam a third-party component can
- * introduce. `undefined` selects Clerk's built-in English.
- */
-export function clerkLocalization(locale: string) {
-  return locale === 'en' ? undefined : idID;
-}
+// No localisation is passed to Clerk: its built-in English is the source language (ADR-O33). The owner's translation
+// system decides how the forms are translated when it ships.

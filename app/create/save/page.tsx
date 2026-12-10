@@ -41,8 +41,7 @@ export default async function SaveTrialPage() {
   const startAt = state?.date ? `${state.date}T${state.time}:00${ZONE_OFFSETS[state.zone]}` : null;
 
   return (
-    // Indonesian copy whatever the visitor's locale, as on the wizard.
-    <div lang="id" className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-3xl items-center px-4 py-3">
           <Wordmark size="sm" />

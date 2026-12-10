@@ -12,7 +12,7 @@ import { saveAvatar } from '@/lib/storage';
 const optional = (max: number) => z.string().trim().max(max).optional().or(z.literal(''));
 
 const schema = z.object({
-  name: z.string().trim().min(2, 'nama minimal 2 karakter').max(100),
+  name: z.string().trim().min(2, 'name needs at least 2 characters').max(100),
   email: z.string().trim().email('invalid email'),
   phone: optional(30),
   whatsapp: optional(30),
