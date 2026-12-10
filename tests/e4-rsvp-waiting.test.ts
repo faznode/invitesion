@@ -1,0 +1,95 @@
+// Step E.4, slice 3, part 2 (D-134): the waiting list as a guest's row stores it, the row a queued reply stores, what
+// the host's answer does to the list, and that the follow-up lists leave a waiting party out. The writer's transaction
+// itself is proven on a database by `scripts/verify-rsvp-capacity.ts`.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { analyticsTotals, followUpKind, followUpLists, type AnalyticsGuest } from '../lib/invitation/host-analytics';
+import { seatsHeldAt } from '../lib/invitation/rsvp-event-seats';
+import type { AskedEvent } from '../lib/invitation/rsvp-events';
+import { isWaiting, queuedReply, readWaiting, waitingAfterHostAnswer, waitingListOf } from '../lib/invitation/rsvp-waiting';
+
+const JOINED = '2026-12-10T08:00:00.000Z';
+const NOW = new Date('2026-12-10T09:30:00.000Z');
+const asked = [{ id: 'gala', title: 'Gala' }, { id: 'tour', title: 'Tour' }] as AskedEvent[];
+
+test('E.4: the stored waiting list is read leniently, entry by entry', () => {
+  assert.deepEqual(readWaiting({ joinedAt: JOINED, events: [{ id: 'gala', party: 2 }] }), { joinedAt: JOINED, events: [{ id: 'gala', party: 2 }] });
+  for (const raw of [null, undefined, 'gala', 7, [], {}, { joinedAt: JOINED }, { joinedAt: 'soon', events: [{ id: 'gala', party: 1 }] }, { joinedAt: JOINED, events: [] }, { joinedAt: JOINED, events: 'gala' }]) {
+    assert.equal(readWaiting(raw), null, JSON.stringify(raw));
+  }
+  // A damaged entry costs only itself; a repeated event is read once.
+  const mixed = { joinedAt: JOINED, events: [{ id: 'gala', party: 0 }, { id: '', party: 1 }, { id: 'tour', party: 1.5 }, null, { id: 'tour', party: 3 }, { id: 'tour', party: 9 }, { id: 'big', party: 100_001 }] };
+  assert.deepEqual(readWaiting(mixed), { joinedAt: JOINED, events: [{ id: 'tour', party: 3 }] });
+  assert.equal(isWaiting({ rsvpWaiting: mixed }), true);
+  assert.equal(isWaiting({ rsvpWaiting: { joinedAt: JOINED, events: [{ id: 'gala', party: 0 }] } }), false);
+  assert.equal(isWaiting({}), false);
+});
+
+test('E.4: one answer for the invitation queues as "no answer yet", holding no seat at any event', () => {
+  const stored = queuedReply({ write: { status: 'CONFIRMED', attendingCount: 3 }, eventIds: ['gala'], asked: [], storedWaiting: null, now: NOW });
+  assert.deepEqual(stored, { rsvpStatus: 'PENDING', attendingCount: null, rsvpWaiting: { joinedAt: NOW.toISOString(), events: [{ id: 'gala', party: 3 }] } });
+  for (const id of ['gala', 'tour']) assert.equal(seatsHeldAt(stored, { id, capacity: 1 }, { perEvent: false, inviteOnly: false }), 0, id);
+  // An attending answer with no usable count asked for one seat (D-131), and per-event answers of an earlier setting are cleared.
+  const legacy = queuedReply({ write: { status: 'CONFIRMED', attendingCount: null, rsvpEventAnswers: { gala: { status: 'CONFIRMED', attending: 2 } } }, eventIds: ['gala', 'tour'], asked: [], storedWaiting: null, now: NOW });
+  assert.deepEqual(legacy.rsvpWaiting.events, [{ id: 'gala', party: 1 }, { id: 'tour', party: 1 }]);
+  assert.equal(legacy.rsvpEventAnswers, null);
+});
+
+test('E.4: with an answer per event the queued events are not stored and the others keep their seats', () => {
+  const answers = { gala: { status: 'CONFIRMED' as const, attending: 2 }, tour: { status: 'CONFIRMED' as const, attending: 4 } };
+  const stored = queuedReply({ write: { status: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: answers }, eventIds: ['tour'], asked, storedWaiting: null, now: NOW });
+  assert.deepEqual(stored, {
+    rsvpStatus: 'CONFIRMED',
+    attendingCount: 2,
+    rsvpEventAnswers: { gala: { status: 'CONFIRMED', attending: 2 } },
+    rsvpWaiting: { joinedAt: NOW.toISOString(), events: [{ id: 'tour', party: 4 }] },
+  });
+  const mode = { perEvent: true, inviteOnly: false };
+  assert.equal(seatsHeldAt(stored, { id: 'gala' }, mode), 2);
+  assert.equal(seatsHeldAt(stored, { id: 'tour' }, mode), 0);
+  // Every answered event queued: nothing is left, so the overall answer is "no answer yet".
+  const all = queuedReply({ write: { status: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: answers }, eventIds: ['gala', 'tour'], asked, storedWaiting: null, now: NOW });
+  assert.deepEqual([all.rsvpStatus, all.attendingCount, all.rsvpEventAnswers], ['PENDING', null, null]);
+  // Declining the other event while waiting for one: the decline is stored, the overall answer stays open.
+  const declined = queuedReply({ write: { status: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: { gala: { status: 'DECLINED', attending: 0 }, tour: answers.tour } }, eventIds: ['tour'], asked, storedWaiting: null, now: NOW });
+  assert.deepEqual([declined.rsvpStatus, declined.attendingCount], ['PENDING', null]);
+});
+
+test('E.4: a party that already waits keeps the time it joined', () => {
+  const waiting = { joinedAt: JOINED, events: [{ id: 'gala', party: 1 }] };
+  const again = queuedReply({ write: { status: 'CONFIRMED', attendingCount: 2 }, eventIds: ['gala'], asked: [], storedWaiting: waiting, now: NOW });
+  assert.deepEqual(again.rsvpWaiting, { joinedAt: JOINED, events: [{ id: 'gala', party: 2 }] });
+});
+
+test('E.4: the host\'s answer ends the wait, for one event when one event is answered', () => {
+  const waiting = { joinedAt: JOINED, events: [{ id: 'gala', party: 2 }, { id: 'tour', party: 2 }] };
+  assert.equal(waitingAfterHostAnswer(waiting, undefined), null);
+  assert.deepEqual(waitingAfterHostAnswer(waiting, 'gala'), { joinedAt: JOINED, events: [{ id: 'tour', party: 2 }] });
+  assert.equal(waitingAfterHostAnswer({ joinedAt: JOINED, events: [{ id: 'gala', party: 2 }] }, 'gala'), null);
+  assert.deepEqual(waitingAfterHostAnswer(waiting, 'other'), waiting);
+  assert.equal(waitingAfterHostAnswer(null, 'gala'), null);
+});
+
+test('E.4: the host\'s list for an event is ordered by the time each party joined', () => {
+  const rows = [
+    { id: 3, rsvpWaiting: { joinedAt: '2026-12-10T08:00:02.000Z', events: [{ id: 'gala', party: 1 }] } },
+    { id: 9, rsvpWaiting: { joinedAt: '2026-12-10T08:00:01.000Z', events: [{ id: 'gala', party: 4 }, { id: 'tour', party: 4 }] } },
+    { id: 2, rsvpWaiting: { joinedAt: '2026-12-10T08:00:01.000Z', events: [{ id: 'gala', party: 2 }] } },
+    { id: 5, rsvpWaiting: { joinedAt: '2026-12-10T07:00:00.000Z', events: [{ id: 'tour', party: 1 }] } },
+    { id: 6, rsvpWaiting: null },
+  ];
+  assert.deepEqual(waitingListOf(rows, 'gala').map((entry) => [entry.guest.id, entry.party]), [[2, 2], [9, 4], [3, 1]]);
+  assert.deepEqual(waitingListOf(rows, 'tour').map((entry) => entry.guest.id), [5, 9]);
+  assert.deepEqual(waitingListOf(rows, 'none'), []);
+});
+
+test('E.4: a waiting party is in neither follow-up list and gets no reminder, while its status stays one of the four words', () => {
+  const guest = (id: number, extra: Partial<AnalyticsGuest>): AnalyticsGuest => ({ id, name: `Guest ${id}`, slug: `g${id}`, linkToken: null, phone: null, category: null, rsvpStatus: 'PENDING', attendingCount: null, openedCount: 1, openedAt: null, sentAt: null, ...extra });
+  const waiting = { joinedAt: JOINED, events: [{ id: 'gala', party: 2 }] };
+  const rows = [guest(1, {}), guest(2, { rsvpWaiting: waiting }), guest(3, { openedCount: 0 }), guest(4, { openedCount: 0, rsvpWaiting: waiting }), guest(5, { rsvpWaiting: { joinedAt: JOINED, events: [] } })];
+  assert.deepEqual(rows.map((row) => followUpKind(row)), ['unanswered', null, 'unopened', null, 'unanswered']);
+  const lists = followUpLists(rows);
+  assert.deepEqual([lists.unanswered.map((row) => row.id), lists.unopened.map((row) => row.id)], [[1, 5], [3]]);
+  const totals = analyticsTotals(rows);
+  assert.deepEqual([totals.unanswered, totals.unopened, totals.rsvp.counts.PENDING], [2, 1, 5]);
+});

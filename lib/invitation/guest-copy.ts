@@ -158,6 +158,13 @@ const EN = {
   },
   rsvp: {
     refusedClosed: 'Your reply was not saved because RSVP for this invitation is closed.',
+    /** Step E.4: an event had no room for the reply. `seats` is what this guest may still have there; `event` its title when known. */
+    full: (seats: number, event?: string) =>
+      seats > 0
+        ? `Your reply was not saved. Only ${seats} ${seats === 1 ? 'seat is' : 'seats are'} left for you${event ? ` at ${event}` : ''}. Please reply for fewer people.`
+        : `Your reply was not saved because ${event ?? 'this event'} is full.`,
+    /** Step E.4: the party was put on the waiting list and holds no seat yet. */
+    waiting: (event?: string) => `${event ?? 'This event'} is full, so you are on the waiting list. You do not have a seat yet. The host decides who gets a seat that becomes free.`,
     closed: 'RSVP for this invitation is closed.',
     deadlinePassed: (deadline?: string) => `The reply deadline has passed${deadline ? ` (${deadline})` : ''}.`,
     personalOnly: 'You can reply through the personal invitation link sent to you.',

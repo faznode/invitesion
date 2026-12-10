@@ -93,10 +93,12 @@ test('E.4, slices 1 and 2: the schema reads the rule\'s two constants; no reply 
     }
   };
   for (const root of ['app', 'components', 'lib']) walk(root);
-  // Slice 3, part 1 adds the count over the guests' rows, which asks the rule; `tests/e4-event-seats.test.ts` holds that nothing calls the count.
+  // Slice 3, part 1 adds the count over the guests' rows, which asks the rule. Part 2 (D-134) adds the reply writer's
+  // transaction (it asks whether any event has a capacity before it reads the other guests) and the waiting list (the
+  // seats a queued party asked for); `tests/e4-event-seats.test.ts` holds that the transaction is the count's one caller.
   assert.deepEqual(
     callers,
-    [join('lib', 'invitation', 'detail-config.ts'), join('lib', 'invitation', 'rsvp-event-seats.ts')],
+    [join('lib', 'invitation', 'detail-config.ts'), join('lib', 'invitation', 'rsvp-commit.ts'), join('lib', 'invitation', 'rsvp-event-seats.ts'), join('lib', 'invitation', 'rsvp-waiting.ts')],
     'the slice that wires the rule into a writer changes this expectation and adds its own proof',
   );
 });

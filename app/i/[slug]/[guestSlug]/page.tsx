@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
 
 type Params = {
   params: Promise<{ slug: string; guestSlug: string }>;
-  searchParams: Promise<{ rsvp?: string; wish?: string; rsvpq?: string; rsvpe?: string; rsvpr?: string; rsvpk?: string; wishr?: string; wishk?: string; unlock?: string; minutes?: string; photo?: string }>;
+  searchParams: Promise<{ rsvp?: string; wish?: string; rsvpq?: string; rsvpe?: string; rsvps?: string; rsvpr?: string; rsvpk?: string; wishr?: string; wishk?: string; unlock?: string; minutes?: string; photo?: string }>;
 };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

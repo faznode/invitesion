@@ -203,6 +203,11 @@ export const guests = pgTable(
     // Invite-only events this guest is invited to, [eventId, ...] (D-037); read only through `readInvitedEventIds`.
     // Null = none. Open events are never listed: every guest sees them.
     invitedEventIds: jsonb('invited_event_ids'),
+    // Step E.4 (D-134): the waiting list. { joinedAt, events: [{ id, party }] } while the party waits for a seat at
+    // those events; null = not waiting. The reply status stays one of the four words (a waiting party reads PENDING,
+    // or keeps the answers of its other events), so this column, read only through `readWaiting`, is what tells a
+    // waiting guest from one who has not answered: the follow-up lists and reminders leave a waiting guest out.
+    rsvpWaiting: jsonb('rsvp_waiting'),
     checkedInAt: timestamp('checked_in_at'),
     // Opaque link credential (B-011). Null = legacy guest reachable by slug; set = reachable by this token only.
     linkToken: varchar('link_token', { length: 32 }),

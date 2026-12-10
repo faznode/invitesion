@@ -69,6 +69,7 @@ export function fixtureGuest(overrides: Partial<Guest> = {}): Guest {
     attendingCount: null,
     rsvpEventAnswers: null,
     invitedEventIds: null,
+    rsvpWaiting: null,
     rsvpAnswers: null,
     checkedInAt: null,
     linkToken: null,

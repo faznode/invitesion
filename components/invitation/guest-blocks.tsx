@@ -853,6 +853,8 @@ export function RsvpBlock({
   // D-036: with an answer per event there is one submit button; the action derives the overall answer from the events.
   const perEvent = rsvpEvents.length > 0;
   const refusedEvent = status.rsvp === 'events' ? rsvpEvents.find((event) => event.id === status.rsvpe) : undefined;
+  // E.4: the event a `full` or `waiting` notice is about, named when the guest answers per event; else "this event".
+  const capacityEvent = status.rsvp === 'full' || status.rsvp === 'waiting' ? rsvpEvents.find((event) => event.id === status.rsvpe) : undefined;
   // B-013: whole minutes until the limit's window ends, when the refusal said (`rsvpr`, seconds).
   const retrySeconds = status.rsvp === 'busy' && /^\d{1,5}$/.test(status.rsvpr ?? '') ? Number(status.rsvpr) : 0;
   const retryMinutes = retrySeconds > 0 ? Math.ceil(retrySeconds / 60) : 0;
@@ -864,6 +866,8 @@ export function RsvpBlock({
       {status.rsvp === 'saved' && <Notice kind="success">{t.saved}</Notice>}
       {status.rsvp === 'invalid' && <Notice kind="error">{t.invalid}</Notice>}
       {status.rsvp === 'closed' && <Notice kind="error">{t.refusedClosed}</Notice>}
+      {status.rsvp === 'full' && <Notice kind="error">{t.full(/^\d{1,6}$/.test(status.rsvps ?? '') ? Number(status.rsvps) : 0, capacityEvent?.title)}</Notice>}
+      {status.rsvp === 'waiting' && <Notice kind="success">{t.waiting(capacityEvent?.title)}</Notice>}
       {status.rsvp === 'busy' && (
         <Notice kind="error">
           {t.busy}{' '}

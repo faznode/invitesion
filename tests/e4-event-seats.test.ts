@@ -1,7 +1,7 @@
 // Step E.4, slice 3, part 1: how an event's seats are counted and what a whole reply meets, as shared vectors (the
 // lists `eventSeats` and `writes` of `contracts/vectors/rsvp-capacity.json`), run here against the TypeScript rule. The
-// engine's port passes the same lists (`services/api/tests/rsvp_capacity_vectors.rs`). No reply writer calls the count
-// yet; the last test holds that, so the part that wires it changes this file on purpose.
+// engine's port passes the same lists (`services/api/tests/rsvp_capacity_vectors.rs`). Since part 2 the TypeScript reply
+// writer's transaction is the count's one caller; the last test holds that and the transaction's lock order.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -125,7 +125,7 @@ test('E.4: the count agrees with the host\'s per-event summary wherever every at
   }
 });
 
-test('E.4, slice 3, part 1: no reply writer and no page calls the count yet', () => {
+test('E.4, slice 3, part 2: the count has one caller, the reply writer\'s transaction, and no page calls it', () => {
   const callers: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -135,5 +135,13 @@ test('E.4, slice 3, part 1: no reply writer and no page calls the count yet', ()
     }
   };
   for (const root of ['app', 'components', 'lib']) walk(root);
-  assert.deepEqual(callers, [], 'the part that wires the count into a writer changes this expectation and adds its own proof');
+  // Part 2 (D-134): `commitGuestRsvp` asks the count under the invitation's lock; its proof on a database is
+  // `scripts/verify-rsvp-capacity.ts`. A second caller would be a count outside that lock.
+  assert.deepEqual(callers, [join('lib', 'invitation', 'rsvp-commit.ts')]);
+  const writer = readFileSync(join('app', 'i', '[slug]', 'actions.ts'), 'utf8');
+  assert.match(writer, /commitGuestRsvp\(db, /, 'the public reply action writes through the locked transaction');
+  assert.doesNotMatch(writer, /tx\.update\(guests\)/, 'and holds no reply write of its own');
+  const commit = readFileSync(join('lib', 'invitation', 'rsvp-commit.ts'), 'utf8');
+  const order = ['.from(invitations)', '.from(guests)', 'decideSeats(', 'recordIdempotent(', '.update(guests)'].map((needle) => commit.indexOf(needle));
+  assert.ok(order.every((at, i) => at > 0 && (i === 0 || order[i - 1] < at)), 'lock order: the invitation, the guest, the count, the key, then the write');
 });

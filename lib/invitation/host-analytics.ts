@@ -14,6 +14,7 @@ import { indonesianZoneOf, INDONESIAN_ZONES, isIndonesianZone, type IndonesianZo
 import { guestLinkSegment } from '@/lib/invitation/guest-link';
 import { guestPath } from '@/lib/invitation/public-path';
 import { rsvpSummary, type RsvpSummary } from '@/lib/invitation/rsvp-rules';
+import { isWaiting } from '@/lib/invitation/rsvp-waiting';
 import { guestWhatsApp, type GuestWhatsApp } from '@/lib/invitation/whatsapp';
 
 export type AnalyticsGuest = {
@@ -28,6 +29,8 @@ export type AnalyticsGuest = {
   openedCount: number;
   openedAt: Date | null;
   sentAt: Date | null;
+  /** `guests.rsvp_waiting` as stored (step E.4); absent or null = not waiting. Read through `isWaiting`. */
+  rsvpWaiting?: unknown;
 };
 
 export type FollowUpKind = 'unopened' | 'unanswered';
@@ -37,9 +40,12 @@ export function isFollowUpKind(value: unknown): value is FollowUpKind {
   return value === 'unopened' || value === 'unanswered';
 }
 
-/** Which follow-up list a guest belongs to, or null when they have answered (or carry an unknown status). */
-export function followUpKind(guest: Pick<AnalyticsGuest, 'rsvpStatus' | 'openedCount'>): FollowUpKind | null {
-  if (guest.rsvpStatus !== 'PENDING') return null;
+/**
+ * Which follow-up list a guest belongs to, or null when they have answered (or carry an unknown status). Step E.4
+ * (D-134): a party on a waiting list reads `PENDING` and has answered, so it is in neither list and gets no reminder.
+ */
+export function followUpKind(guest: Pick<AnalyticsGuest, 'rsvpStatus' | 'openedCount' | 'rsvpWaiting'>): FollowUpKind | null {
+  if (guest.rsvpStatus !== 'PENDING' || isWaiting(guest)) return null;
   return guest.openedCount > 0 ? 'unanswered' : 'unopened';
 }
 

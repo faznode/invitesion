@@ -10,11 +10,13 @@ import { db } from '@/lib/db/drizzle';
 import { analyticsEvents, guestMessages, guests, invitations } from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
 import { lookupIdempotent, recordIdempotent } from '@/lib/idempotency';
+import { commitGuestRsvp } from '@/lib/invitation/rsvp-commit';
+import { readWaiting } from '@/lib/invitation/rsvp-waiting';
 import { activePeriodOver } from '@/lib/invitation/active-period';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { liveInvitation } from '@/lib/invitation/deletion-db';
 import { guestAccessLocked } from '@/lib/invitation/guest-gate';
-import { guestWriteScope, replayedWishNotice, rsvpRequestHash, rsvpSavedBody, wishRequestHash, wishSavedBody } from '@/lib/invitation/guest-write-keys';
+import { guestWriteScope, replayedWishNotice, rsvpRequestHash, wishRequestHash, wishSavedBody } from '@/lib/invitation/guest-write-keys';
 import {
   normalizePasscode,
   PASSCODE_UNLOCK_TTL_SECONDS,
@@ -187,7 +189,7 @@ export async function submitRsvp(formData: FormData) {
   const formRsvpKey = formData.get('rsvpKey');
   let rsvpKey = isRsvpFormKey(formRsvpKey) ? formRsvpKey : randomUUID();
   const rsvpPrior = await lookupIdempotent(db, rsvpScope, rsvpKey, rsvpHash, new Date());
-  if (rsvpPrior.kind === 'replay') rsvpSaved(slug, guestSlug);
+  if (rsvpPrior.kind === 'replay') await rsvpSaved(slug, guestSlug, context.guest.id);
   if (rsvpPrior.kind === 'mismatch') rsvpKey = randomUUID();
   // W1.1 (D-071): the limits before the decision, as the Rust writer counts them; a refusal writes nothing.
   const rsvpRetryAfter = await guestWriteRefusal('rsvp', context.guest.id);
@@ -196,38 +198,33 @@ export async function submitRsvp(formData: FormData) {
   // pure decision, shared with the Rust writer through contracts/vectors/rsvp-decisions.json.
   const decision = decideGuestRsvp({ config: context.config, guest: context.guest, submission, flags, now: Date.now() });
   if (decision.kind !== 'write') redirect(`${guestPath(slug, guestSlug)}?${rsvpRefusalQuery(decision)}`);
-  const { status, attendingCount, rsvpAnswers, rsvpEventAnswers } = decision;
 
-  // W1.2: the key, the answer and its analytics row commit together or not at all. The Rust writer's lock order (the
-  // guest's row, then the key), so a twin on either writer queues instead of deadlocking; a twin that committed the key
-  // already leaves this transaction writing nothing.
+  // W1.2 and E.4 (D-133 point 7, D-134): the key, the answer, the waiting list and the analytics row commit together or
+  // not at all, in `commitGuestRsvp`. Its lock order is the invitation's row, the guest's row, then the key, so a twin
+  // queues instead of deadlocking and the capacity of each event is asked on rows no other reply can change meanwhile.
   const commitRsvp = (key: string) =>
-    db.transaction(async (tx) => {
-      await tx.select({ id: guests.id }).from(guests).where(eq(guests.id, context.guest.id)).for('update');
-      if (!(await recordIdempotent(tx, rsvpScope, key, rsvpHash, 200, rsvpSavedBody(status, attendingCount), new Date()))) return false;
-      // One statement: status, headcount, question answers and per-event answers never disagree after a write (D-034, D-036).
-      await tx.update(guests).set({ rsvpStatus: status, attendingCount, ...(rsvpAnswers !== undefined && { rsvpAnswers }), ...(rsvpEventAnswers !== undefined && { rsvpEventAnswers }) }).where(eq(guests.id, context.guest.id));
-      await tx.insert(analyticsEvents).values({
-        invitationId: context.invitation.id,
-        guestId: context.guest.id,
-        eventType: 'RSVP',
-        // `guestCount` in event meta has always meant the people attending for this answer; kept for readers.
-        meta: { status, guestCount: attendingCount, source: 'public' },
-      });
-      return true;
-    });
-  if (!(await commitRsvp(rsvpKey))) {
-    if ((await lookupIdempotent(db, rsvpScope, rsvpKey, rsvpHash, new Date())).kind === 'replay') rsvpSaved(slug, guestSlug);
+    commitGuestRsvp(db, { invitationId: context.invitation.id, guestId: context.guest.id, write: decision, flags, scope: rsvpScope, key, hash: rsvpHash, now: new Date() });
+  let outcome = await commitRsvp(rsvpKey);
+  if (outcome.kind === 'twin') {
+    if ((await lookupIdempotent(db, rsvpScope, rsvpKey, rsvpHash, new Date())).kind === 'replay') await rsvpSaved(slug, guestSlug, context.guest.id);
     // Another answer under this form's key committed first: this one is a new submission.
-    await commitRsvp(randomUUID());
+    outcome = await commitRsvp(randomUUID());
   }
-  rsvpSaved(slug, guestSlug);
+  if (outcome.kind === 'gone') redirect(`${guestPath(slug, guestSlug)}?rsvp=closed`);
+  // E.4: nothing was written. The guest reads the first event without room and the seats they may still have there.
+  if (outcome.kind === 'full') redirect(`${guestPath(slug, guestSlug)}?rsvp=full&rsvpe=${encodeURIComponent(outcome.events[0].eventId)}&rsvps=${outcome.events[0].seatsAvailable}`);
+  await rsvpSaved(slug, guestSlug, context.guest.id);
 }
 
-/** A saved or replayed RSVP: the personal page renders again with the answer. */
-function rsvpSaved(slug: string, guestSlug: string): never {
+/**
+ * A stored or replayed RSVP: the personal page renders again with the answer. The notice is read from the row, so a
+ * replay tells a waiting party what its first answer told it (`rsvp=waiting`, `rsvpe` the first event waited for).
+ */
+async function rsvpSaved(slug: string, guestSlug: string, guestId: number): Promise<never> {
+  const [row] = await db.select({ rsvpWaiting: guests.rsvpWaiting }).from(guests).where(eq(guests.id, guestId)).limit(1);
+  const waiting = readWaiting(row?.rsvpWaiting);
   revalidatePath(guestPath(slug, guestSlug));
-  redirect(`${guestPath(slug, guestSlug)}?rsvp=saved`);
+  redirect(`${guestPath(slug, guestSlug)}?${waiting ? `rsvp=waiting&rsvpe=${encodeURIComponent(waiting.events[0].id)}` : 'rsvp=saved'}`);
 }
 
 /** The page's notice after a wish (`?wish=`; `wishr` the seconds until a limit's window ends, `wishk` the key to resend). */

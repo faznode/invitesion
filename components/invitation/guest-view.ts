@@ -52,7 +52,7 @@ export type GuestPageProps = {
    * Notices after a form post: `rsvpr` / `wishr` = seconds until a limit's window ends, `rsvpk` / `wishk` = the key a
    * retry must reuse.
    */
-  status: { rsvp?: string; wish?: string; rsvpq?: string; rsvpe?: string; rsvpr?: string; rsvpk?: string; wishr?: string; wishk?: string };
+  status: { rsvp?: string; wish?: string; rsvpq?: string; rsvpe?: string; rsvps?: string; rsvpr?: string; rsvpk?: string; wishr?: string; wishk?: string };
   /** The host's own preview (`/preview/[id]`): every event is shown, invite-only ones included (D-037). */
   preview?: boolean;
   /**
