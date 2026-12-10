@@ -2,16 +2,17 @@ import { randomUUID } from 'node:crypto';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { auth } from '@clerk/nextjs/server';
 import { ArrowLeft } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { hasSession } from '@/lib/auth/clerk-user';
 import { creatableTemplateBySlug, isExcludedCategory } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { templateEventTypes } from '@/lib/invitation/template-event-types';
 import { getTemplateBySlug, invitationTemplates } from '@/lib/invitation/templates';
-import { themeSwitchOptions } from '@/lib/invitation/theme-switch';
+import { wizardThemeOptions } from '@/lib/invitation/theme-switch';
 import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, trialFieldsFor, trialPlaceholders } from '@/lib/invitation/trial';
+import { OCCASIONS } from '@/lib/occasions/registry';
 import { readTrialState } from '../trial-session';
 import { TrialWizard, type TrialThemeOption } from './trial-wizard';
 
@@ -51,7 +52,7 @@ export default async function TrialWizardPage({ params }: PageProps) {
   const eventType = templateEventTypes[template.category];
   // B-032: a memorial theme asks for the name of the one remembered and offers memorial themes only.
   const occasion = occasionOfCategory(template.category);
-  const [state, session] = await Promise.all([readTrialState(), auth()]);
+  const [state, signedIn] = await Promise.all([readTrialState(), hasSession()]);
   const stateTemplate = state ? getTemplateBySlug(state.slug) : undefined;
   const carried =
     state &&
@@ -66,9 +67,12 @@ export default async function TrialWizardPage({ params }: PageProps) {
     time: carried ? state.time : EMPTY_TRIAL_INPUT.time,
     zone: carried ? state.zone : EMPTY_TRIAL_INPUT.zone,
   };
-  const themes: TrialThemeOption[] = themeSwitchOptions(eventType, undefined, occasion).flatMap((option) => {
+  // Step E.7, first slice (D-123, D-125): the wizard offers the designs of the occasion the visitor came for first,
+  // then those of the same browsing group. Every other group is the visitor's own choice, one link away in the catalog.
+  const ownOccasion = OCCASIONS.find((entry) => entry.id === template.category);
+  const themes: TrialThemeOption[] = wizardThemeOptions(eventType, occasion, template.category).flatMap((option) => {
     const entry = invitationTemplates.find((candidate) => candidate.id === option.id);
-    return entry && !isExcludedCategory(entry.category) ? [{ slug: entry.slug, name: option.name, premium: option.tier === 'premium', swatch: option.swatch }] : [];
+    return entry && !isExcludedCategory(entry.category) ? [{ slug: entry.slug, name: option.name, premium: option.tier === 'premium', swatch: option.swatch, occasion: option.otherOccasion }] : [];
   });
 
   return (
@@ -93,7 +97,8 @@ export default async function TrialWizardPage({ params }: PageProps) {
           placeholders={trialPlaceholders(template, eventType)}
           nameMax={TRIAL_NAME_MAX}
           themes={themes}
-          signedIn={Boolean(session.userId)}
+          occasionLabel={ownOccasion?.label ?? null}
+          signedIn={signedIn}
         />
       </main>
     </div>

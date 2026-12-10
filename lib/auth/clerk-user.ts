@@ -24,6 +24,19 @@ async function resolveFixtureUser(): Promise<User | null> {
 }
 
 /**
+ * Whether the visitor has a session at all, with no read of the database: for a public page that only words itself by
+ * the answer (the creation wizard's save step). It authorises nothing; every writer still resolves the local user.
+ *
+ * AR-50: the wizard's page asked Clerk directly. In fixture mode no Clerk middleware runs, so the page answered an
+ * error there and could not be reviewed. In fixture mode the answer is the fixture role's cookie, as for every other
+ * reader in this file; with Clerk it is the same question as before.
+ */
+export async function hasSession(): Promise<boolean> {
+  if (isFixtureMode()) return parseFixtureRole((await cookies()).get(FIXTURE_ROLE_COOKIE)?.value) !== null;
+  return Boolean((await auth()).userId);
+}
+
+/**
  * The only bridge between Clerk and this application's identity.
  *
  * Clerk owns credentials, sessions, password reset, email verification, and

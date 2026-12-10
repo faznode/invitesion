@@ -175,6 +175,12 @@ When you add an entry point, give it its surface's guard. If it needs none, add 
 test fails until you do. The pin proves a guard is named, not that it is used correctly: tenant isolation is proven
 end to end (`scripts/verify-host-replay-isolation.ts`, `tests/g044-team-access.test.ts`).
 
+## Whether a visitor has a session, without the local user (AR-50; 2026-12-10)
+- `hasSession()` in `lib/auth/clerk-user.ts` answers one question, "is anyone signed in?", with no read of the database. It is for a public page that only words itself by the answer: the creation wizard's save step (`app/create/[slug]/page.tsx`).
+- It authorises nothing. Every writer still resolves the local user (`resolveLocalUser()`), and ownership is judged there.
+- In fixture mode it reads the fixture role's cookie; with Clerk it asks Clerk. The fixture branch comes first, because in fixture mode no Clerk middleware runs and Clerk refuses the question: that was AR-50, which kept the wizard an error screen in the owner-review preview.
+- **No file of `app/` imports Clerk's `auth` or `currentUser`.** `lib/auth/clerk-user.ts` is the one bridge; `tests/ar50-wizard-renders-in-fixture-mode.test.ts` walks `app/` and holds the rule.
+
 ## Risiko yang diterima
 
 - **Vendor di jalur kritis.** Clerk down = customer tidak bisa masuk dashboard. Halaman undangan

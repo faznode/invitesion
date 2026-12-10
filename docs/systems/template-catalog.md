@@ -119,5 +119,13 @@ The owner's rule: a design is **fully customizable in its content**, every text 
 - **The editor's theme switch reads the stored occasion (ADR-O37, 2026-12-10).** It offers the themes of the invitation's own occasion: the stored occasion id or, for a row from before step E.2, its template's category (`loadInvitationOccasion`, `occasionOfInvitation`). An invitation with no occasion, or with an excluded or unknown one, keeps the list of its form. Every other occasion's themes are in the theme list, and the picker links to it. A theme's category is an occasion id, so a theme added to a category is offered to that occasion's invitations with no change to the rule (`lib/invitation/theme-switch.ts`). **No page reads a profile yet:** step E.3, the editor's forms per profile, is the first reader of the profiles.
 - **Where the rest is written:** `docs/DATABASE_SCHEMA.md` (`invitations.occasion_id`), `docs/build/contracts.md` §9, `docs/build/decisions.md` D-120 and D-121, `docs/build/phases.md` Phase E.
 
+## What the creation wizard offers (step E.7, first slice; D-125; 2026-12-10)
+- The wizard (`/create/<design>`, behind `FLAG_CREATION_WIZARD`, off by default) lists the designs of the visitor's own occasion first, then the designs of the other occasions of the same browsing group; each of those says whose design it is ("Launch · Premium"). The rule is `wizardThemeOptions` in `lib/invitation/theme-switch.ts`.
+- The list stays inside one form (event type), because the wizard's fields are the form's. Before this slice it was the whole form's list, which crosses groups: a conference was offered a reunion's design.
+- Under the list the page names the occasion and links to the catalog: every other kind of event is the visitor's own choice (D-123). Nothing is refused on the server: any creatable design's address opens its own wizard.
+- Choosing a design of another occasion makes the invitation that occasion's (the stored occasion id is the chosen design's category, step E.2).
+- A category that is not an active occasion narrows nothing. `tests/e7-wizard-designs-of-the-occasion.test.ts` walks every design a wizard can open from.
+- The editor's theme switch is narrower on purpose (ADR-O37): a stored invitation is offered its own occasion's themes only.
+
 ## Sumber (tervalidasi)
 - NN/G filter categories & mobile faceted tray, Prefixbox faceted filtering, Minted/Greenvelope/Canva taksonomi (occasion+style+color), Redis semantic-vs-keyword.

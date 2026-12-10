@@ -87,7 +87,7 @@ export default async function SaveTrialPage() {
                     ))}
                   </span>
                   <span>
-                    {template.name} <span className="text-sm text-muted-foreground">({template.tier === 'free' ? 'Standar' : 'Premium'})</span>
+                    {template.name} <span className="text-sm text-muted-foreground">({template.tier === 'free' ? 'Standard' : 'Premium'})</span>
                   </span>
                 </dd>
               </div>

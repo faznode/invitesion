@@ -1,10 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react';
+import Link from 'next/link';
 import { Check, Eye, LoaderCircle } from 'lucide-react';
 import { saveTrial, updateTrial, type TrialField, type TrialFieldErrors, type TrialFormValues } from '../actions';
 
-export type TrialThemeOption = { slug: string; name: string; premium: boolean; swatch: [string, string, string] };
+export type TrialThemeOption = {
+  slug: string;
+  name: string;
+  premium: boolean;
+  swatch: [string, string, string];
+  /** The occasion of a design that is not the visitor's own (D-125): choosing it makes the invitation that occasion's. */
+  occasion: string | null;
+};
 
 type Props = {
   initial: TrialFormValues;
@@ -14,6 +22,8 @@ type Props = {
   placeholders: { first: string; second: string };
   nameMax: number;
   themes: TrialThemeOption[];
+  /** The occasion the designs above belong to (D-123): named under the list, beside the way to every other occasion. */
+  occasionLabel: string | null;
   signedIn: boolean;
 };
 
@@ -42,7 +52,7 @@ const keepTyping = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === 'Enter') event.preventDefault();
 };
 
-export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, signedIn }: Props) {
+export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, occasionLabel, signedIn }: Props) {
   // Held for the wizard's lifetime: a re-render of the page (each update sets the cookie) must not change it.
   const [key] = useState(draftKey);
   const [values, setValues] = useState<TrialFormValues>(initial);
@@ -235,7 +245,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
             </div>
             <div className="flex w-28 flex-col gap-1.5">
               <label htmlFor="trial-zone" className="text-sm font-medium text-foreground">
-                Zona
+                Time zone
               </label>
               <select
                 id="trial-zone"
@@ -277,13 +287,26 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm font-medium text-foreground">{theme.name}</span>
-                  <span className="text-xs text-muted-foreground">{theme.premium ? 'Premium' : 'Standar'}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {theme.occasion ? `${theme.occasion} · ` : null}
+                    {theme.premium ? 'Premium' : 'Standard'}
+                  </span>
                 </span>
                 {values.slug === theme.slug ? <Check size={16} className="shrink-0 text-primary" aria-hidden="true" /> : null}
               </label>
             ))}
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">Trying every design is free. A Premium design is paid for when the invitation is activated.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground" data-other-occasions="">
+            {occasionLabel ? `Your occasion: ${occasionLabel}. ` : null}
+            Planning another kind of event?{' '}
+            <Link
+              href="/templates"
+              className="font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Browse every design
+            </Link>
+          </p>
           {fieldError('slug')}
         </fieldset>
 
