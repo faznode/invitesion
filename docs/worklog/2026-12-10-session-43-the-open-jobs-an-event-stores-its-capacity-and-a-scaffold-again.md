@@ -42,3 +42,34 @@
 2. AR-76 on that job's production build.
 3. Step E.4's slice 3: handoff §8, the forty-third session's paragraph, item 6.
 4. Keep every change as a script of exact replacements, write each tree id into the conversation, and commit after every group of files.
+
+## Second turn (19:13 UTC onwards)
+### Start state
+- The first turn's machine, 25 minutes old, as handoff §8 case 2 with no bundle: `.git` was one commit, `Initial commit from v0`, on `master`, with no remote and the platform's own `.gitignore` (15 lines). The working files held the first turn whole.
+- `develop` restored in one minute: GitHub's `develop` fetched (`8304b5e`, tree `9ee1f25`), the project's `.gitignore` taken from it, `git reset --mixed`, `git add -A`. The working files differ from GitHub in the first turn's 18 paths and in nothing else: restore commit `ab2d603`, tree `76237e1`. The first turn's three commits (`e45ac1c` to `7152cad`) are gone as objects; their content is in the restore commit.
+- Tooling: the Rust toolchain was on the disk. PostgreSQL 16.16 came back with `scripts/dev/local-stack.sh pg`; the engine's crates with `cargo fetch`; agent-browser's Chrome with its installer.
+
+### The owner's word
+- The editor's capacity field stays in slice 3. Build the next slice of E.4. With time left, job `app` on the new code or the fonts on a production build.
+
+### What was built
+1. **Step E.4, slice 3, part 1 of 3** (commit `cbe700a`, tree `bce57cd`; D-133): `lib/invitation/rsvp-event-seats.ts` (`seatsHeldAt`, `decideSeats`), `services/api/src/rsvp/seats.rs` (`seats_held_at`, `decide_seats`), the lists `eventSeats` (21) and `writes` (19) of `contracts/vectors/rsvp-capacity.json`, `tests/e4-event-seats.test.ts` (5 tests) and two tests of `services/api/tests/rsvp_capacity_vectors.rs`. No reply writer calls the count and no screen offers the setting.
+2. **AR-76 closed** by a browser read of a production build; the audit register and the verification register hold the numbers.
+
+### What ran, and on which tree
+| When (UTC) | Tree | Result |
+|---|---|---|
+| 19:15:12 to 19:21:06 | `76237e1` (export of `ab2d603`) | Job `app` PASS, 8 of 8 steps, 354 s: the unit suite 1376 of 1376 on both clocks, 101 static pages, the build free of warnings, the leak sweep PASS |
+| 19:18 | working files of `cbe700a` | The step's three test files 17 of 17; `rustfmt --check` exit 0 |
+| 19:21 onwards | `bce57cd` (export of `cbe700a`) | Job `rust`, first half: formatting ok, clippy with warnings denied ok (139 s); the engine's suite: see `progress.md` §5 |
+| 19:24 to 19:26 | the measurement build of `76237e1` on port 3000 | The fonts of six site pages in a rendered browser: no page requests a face it does not draw (AR-76) |
+| 19:26 onwards | `38e373d` | `tsc --noEmit` and the whole unit suite: see `progress.md` §5 |
+
+### What this turn learned about the machine
+- The platform's browser reaches the sandbox on port 3000 and on no other port: a production build read in a browser is served there, with the preview's server stopped.
+- Job `app`'s own build keeps the proxy, and with the placeholder sign-in keys the proxy never answers (P-INV-010). A build for a browser is the measurement variant: set `proxy.ts` aside in the job's copy and build again, as job `product-gates` does.
+- Every job writes to one copy folder by default. `CI_COPY=<folder>` gives a job its own, so job `rust` did not remove the build the browser was reading.
+
+### For the next session
+1. What `progress.md` §2, item 3 of the second turn's block names as not run.
+2. Step E.4, slice 3, part 2: both reply writers count under the invitation's row lock (`progress.md` §2 item 5; D-133, points 7 and 8).

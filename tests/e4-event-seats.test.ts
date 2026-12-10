@@ -77,11 +77,12 @@ test('E.4: an accepted reply never takes a seat that is not there at any event, 
 
 test('E.4: the count agrees with the host\'s per-event summary wherever every attending answer carries its count', () => {
   const events = [{ id: 'talk', title: 'Talk' }, { id: 'vip', title: 'Reception', inviteOnly: true }];
-  const rows = [
+  const rows: (SeatRow & { rsvpEventAnswers: unknown })[] = [
     { rsvpStatus: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: { talk: { status: 'CONFIRMED', attending: 2 }, vip: { status: 'CONFIRMED', attending: 4 } }, invitedEventIds: ['vip'] },
     { rsvpStatus: 'CONFIRMED', attendingCount: 3, rsvpEventAnswers: { talk: { status: 'CONFIRMED', attending: 3 }, vip: { status: 'CONFIRMED', attending: 3 } }, invitedEventIds: [] },
     { rsvpStatus: 'DECLINED', attendingCount: 0, rsvpEventAnswers: { talk: { status: 'DECLINED', attending: 0 } } },
-    { rsvpStatus: 'CONFIRMED', attendingCount: 5 },
+    // Answered once before the host asked per event: no answer for either event, so no seat at either.
+    { rsvpStatus: 'CONFIRMED', attendingCount: 5, rsvpEventAnswers: null },
   ];
   const summary = eventRsvpSummary(rows, events, true);
   for (const event of events) {
