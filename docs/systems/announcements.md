@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # announcements.md — Announcements the admin console manages (the header strip and the modal pop-up)
 > WHAT: How the public site and the dashboard announce anything: a discount, a new design, an urgent notice, plain information. Every announcement is a row the admin console manages; none is written in code. Two placements: a strip in the header area and a modal pop-up a reader closes. Both are shown on the public site and inside the dashboard.
-> STATUS: LIVE (built 2026-12-10, thirty-seventh session; ADR-O38, D-126). The pop-up is a modal and the dashboard shows both placements since the thirty-eighth session (ADR-O40, D-127). Read in a rendered browser on the owner-review preview; not deployed.
+> STATUS: LIVE (built 2026-12-10, thirty-seventh session; ADR-O38, D-126). The pop-up is a modal and the dashboard shows both placements since the thirty-eighth session (ADR-O40, D-127). Every announcement is shown on both surfaces, with no audience switch, and the modal may open on the editor's pages, where the host closes it (owner, thirty-ninth session; ADR-O41, D-128; `tests/adr-o41-announcements-reach-the-editor.test.ts`). Read in a rendered browser on the owner-review preview; not deployed.
 > OWNER: Operator
 > DEPS: docs/build/decisions.md (ADR-O38, ADR-O40, D-126, D-127, D-124, D-123), docs/build/contracts.md (§4), docs/build/design-system.md, docs/systems/auth.md
 > GREP: announcement, announcements, promotion, promo, banner, strip, pop-up, popup, modal, dialog, dashboard, header, console, admin, Black Friday, discount, urgent, emergency, site_announcements, ADR-O38, ADR-O40, D-126, D-127, D-124
