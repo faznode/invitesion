@@ -42,7 +42,9 @@ test('E.3 (d): the content contract lists the field as rendered, and the page ha
   assert.deepEqual(GUEST_COPY.en.attendance, { virtual: 'Online event', hybrid: 'In person and online' });
 });
 
-test('E.3 (d): every layout says an online and a hybrid event, and nothing for an in-person one', () => {
+test('E.3 (d): every layout says an online and a hybrid event, and nothing for an in-person one', (t) => {
+  // A page counts down to its first event, so two renders a second apart differ; the comparison below needs one clock.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2099-12-01T00:00:00Z') });
   for (const { label, familyId } of LAYOUTS) {
     const plain = page(familyId);
     assert.ok(!plain.includes('data-delivery-mode'), `${label}: a stored event shows nothing new`);
