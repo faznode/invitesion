@@ -84,5 +84,28 @@
     { "capacity": 50, "seats": 40, "expected": { "seatsLeft": 10, "seatsOver": 0 } },
     { "capacity": 50, "seats": 50, "expected": { "seatsLeft": 0, "seatsOver": 0 } },
     { "capacity": 50, "seats": 53, "expected": { "seatsLeft": 0, "seatsOver": 3 } }
+  ],
+  "storedDescription": "Step E.4, slice 2: the setting a stored event carries, as both lenient reads find it (normalizeStoredConfig in lib/invitation/content-read.ts; read_rsvp_config in services/api/src/rsvp/content.rs). `events` is the stored section; `expected` is null when the section fails its schema and is dropped whole, as it is for any other field of an event. The last three cases pin events[].deliveryMode, which the engine's read did not judge before this slice (AR-78).",
+  "stored": [
+    { "name": "an event without a setting has no limit and refuses nothing", "events": [{ "title": "A" }], "expected": [{ "id": "ev-1", "capacity": null, "whenFull": "refuse" }] },
+    { "name": "a capacity and a waiting list", "events": [{ "id": "gala", "title": "Gala", "capacity": 80, "whenFull": "queue" }], "expected": [{ "id": "gala", "capacity": 80, "whenFull": "queue" }] },
+    { "name": "a capacity alone refuses once it is full", "events": [{ "id": "talk", "title": "Talk", "capacity": 30 }], "expected": [{ "id": "talk", "capacity": 30, "whenFull": "refuse" }] },
+    { "name": "the word refuse, written out", "events": [{ "title": "A", "capacity": 30, "whenFull": "refuse" }], "expected": [{ "id": "ev-1", "capacity": 30, "whenFull": "refuse" }] },
+    { "name": "a waiting list without a capacity is kept and never asked", "events": [{ "title": "A", "whenFull": "queue" }], "expected": [{ "id": "ev-1", "capacity": null, "whenFull": "queue" }] },
+    { "name": "the smallest and the largest capacity, each event its own", "events": [{ "title": "A", "capacity": 1 }, { "title": "B", "capacity": 100000 }, { "title": "C" }], "expected": [{ "id": "ev-1", "capacity": 1, "whenFull": "refuse" }, { "id": "ev-2", "capacity": 100000, "whenFull": "refuse" }, { "id": "ev-3", "capacity": null, "whenFull": "refuse" }] },
+    { "name": "a whole number written with a fraction of zero", "events": [{ "title": "A", "capacity": 50.0 }], "expected": [{ "id": "ev-1", "capacity": 50, "whenFull": "refuse" }] },
+    { "name": "zero seats is no capacity: the section fails", "events": [{ "title": "A", "capacity": 0 }], "expected": null },
+    { "name": "a capacity above the largest fails", "events": [{ "title": "A", "capacity": 100001 }], "expected": null },
+    { "name": "half a seat fails", "events": [{ "title": "A", "capacity": 12.5 }], "expected": null },
+    { "name": "a negative capacity fails", "events": [{ "title": "A", "capacity": -5 }], "expected": null },
+    { "name": "a capacity written as text fails", "events": [{ "title": "A", "capacity": "80" }], "expected": null },
+    { "name": "a capacity of null fails: the field is optional, not nullable", "events": [{ "title": "A", "capacity": null }], "expected": null },
+    { "name": "another word for the waiting list fails", "events": [{ "title": "A", "capacity": 30, "whenFull": "waitlist" }], "expected": null },
+    { "name": "the word in another case fails", "events": [{ "title": "A", "whenFull": "Queue" }], "expected": null },
+    { "name": "a waiting list of null fails", "events": [{ "title": "A", "whenFull": null }], "expected": null },
+    { "name": "one event with a bad capacity drops every event", "events": [{ "title": "A", "capacity": 10 }, { "title": "B", "capacity": 0 }], "expected": null },
+    { "name": "how guests attend does not touch the setting", "events": [{ "title": "A", "deliveryMode": "hybrid", "capacity": 30 }], "expected": [{ "id": "ev-1", "capacity": 30, "whenFull": "refuse" }] },
+    { "name": "an unknown way to attend fails the section", "events": [{ "title": "A", "deliveryMode": "online" }], "expected": null },
+    { "name": "a way to attend of null fails the section", "events": [{ "title": "A", "deliveryMode": null }], "expected": null }
   ]
 }

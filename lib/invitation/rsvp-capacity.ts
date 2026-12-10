@@ -1,7 +1,8 @@
 /**
- * Step E.4, slice 1: the capacity rule of an event, as pure functions over plain data. No call site reads it yet: the
- * content field, the count under the invitation's row lock in both reply writers and the host's promotion are the
- * slices after it (`docs/build/progress.md` §2). The engine's port is `services/api/src/rsvp/capacity.rs`, and
+ * Step E.4, slices 1 and 2: the capacity rule of an event, as pure functions over plain data, and the setting an event
+ * stores (`events[].capacity`, `events[].whenFull` in `detail-config.ts`, which reads this file's two constants). No
+ * reply writer and no screen reads it yet: the count under the invitation's row lock in both reply writers, the
+ * editor's field and the host's promotion are the slices after it (`docs/build/progress.md` §2). The engine's port is `services/api/src/rsvp/capacity.rs`, and
  * `contracts/vectors/rsvp-capacity.json` runs against both, so a change to the rule starts with the vectors.
  *
  * The rule in one paragraph: a capacity is a number of seats, and an "attending" answer holds as many seats as people it
@@ -28,6 +29,18 @@ export function readCapacity(value: unknown): number | null {
 /** Only the exact word `queue` opens a waiting list; any other stored value refuses. */
 export function readWhenFull(value: unknown): WhenFull {
   return value === 'queue' ? 'queue' : 'refuse';
+}
+
+/** The setting one event carries: its seats, `null` without a limit, and what an answer that no longer fits meets. */
+export type CapacitySetting = { capacity: number | null; whenFull: WhenFull };
+
+/**
+ * Step E.4, slice 2: the setting of a stored event (`events[].capacity`, `events[].whenFull`). The schema lets only a
+ * capacity and one of the two words through, so on a config that passed a read this changes nothing; it is written the
+ * lenient way all the same, so a caller that holds a raw event cannot turn a damaged value into a limit.
+ */
+export function capacitySettingOf(event: { capacity?: unknown; whenFull?: unknown }): CapacitySetting {
+  return { capacity: readCapacity(event.capacity), whenFull: readWhenFull(event.whenFull) };
 }
 
 /**

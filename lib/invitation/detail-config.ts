@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { FAMILY_IDS } from './families';
 import { isAbsoluteUrl, isProtectedMediaPath, isUploadedMediaPath } from './image-url';
 import { OCCASIONS } from './occasion';
+import { CAPACITY_MAX, WHEN_FULL } from './rsvp-capacity';
 
 /**
  * Typed contract for the invitation detail editor.
@@ -189,6 +190,11 @@ export const eventItemSchema = z.object({
   address: optionalText(400),
   mapUrl: z.string().url().max(500).optional(),
   deliveryMode: z.enum(EVENT_DELIVERY_MODES).optional(),
+  // Step E.4, slice 2: the seats of this event, and what an answer meets once they are taken (`rsvp-capacity.ts`).
+  // Optional and additive: an event without them has no limit. Both lenient reads keep them
+  // (`contracts/vectors/rsvp-capacity.json`, `stored`); no reply writer follows them yet, so no screen offers them.
+  capacity: z.number().int().min(1).max(CAPACITY_MAX).optional(),
+  whenFull: z.enum(WHEN_FULL).optional(),
   note: optionalText(500),
   // D-037: shown only to guests invited to it (`guests.invited_event_ids`); absent = open to every guest, as before.
   inviteOnly: z.boolean().optional(),

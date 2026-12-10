@@ -11,6 +11,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
+use super::capacity::{CAPACITY_MAX, WhenFull, read_capacity};
 use super::js::{is_zod_datetime, js_trim, json_integer, utf16_len};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,6 +26,10 @@ pub struct EventItem {
     /// Always set after `key_stored_events`; optional in the schema because older configs omit it.
     pub id: Option<String>,
     pub invite_only: Option<bool>,
+    /// Step E.4, slice 2: the seats of the event (`events[].capacity`); `None` without a limit.
+    pub capacity: Option<u32>,
+    /// What an answer that no longer fits meets (`events[].whenFull`); refused when the host set nothing.
+    pub when_full: WhenFull,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -253,6 +258,21 @@ fn read_events(value: &Value) -> Option<Vec<EventItem>> {
             optional_text(object, "venueName", 160).ok()?;
             optional_text(object, "address", 400).ok()?;
             optional_url(object, "mapUrl", 500).ok()?;
+            // Step E.3 (d): `z.enum(EVENT_DELIVERY_MODES).optional()`. The word is the page's and no rule reads it,
+            // but an event that carries another one fails the schema, and every event with it (AR-78).
+            if let Some(mode) = object.get("deliveryMode")
+                && !matches!(mode.as_str(), Some("in_person" | "virtual" | "hybrid"))
+            {
+                return None;
+            }
+            // Step E.4, slice 2: a whole number from 1 to `CAPACITY_MAX`, and one of the two words of `WHEN_FULL`.
+            optional_int(object, "capacity", 1.0, f64::from(CAPACITY_MAX)).ok()?;
+            let capacity = object.get("capacity").and_then(read_capacity);
+            let when_full = match object.get("whenFull").map(Value::as_str) {
+                None | Some(Some("refuse")) => WhenFull::Refuse,
+                Some(Some("queue")) => WhenFull::Queue,
+                Some(_) => return None,
+            };
             optional_text(object, "note", 500).ok()?;
             let invite_only = optional_bool(object, "inviteOnly").ok()?;
             if let Some(id) = &id
@@ -260,7 +280,7 @@ fn read_events(value: &Value) -> Option<Vec<EventItem>> {
             {
                 return None;
             }
-            Some(EventItem { id, invite_only })
+            Some(EventItem { id, invite_only, capacity, when_full })
         })
         .collect()
 }

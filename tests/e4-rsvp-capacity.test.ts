@@ -83,15 +83,15 @@ test('E.4: an accepted answer never takes a seat that is not there, and no guest
   }
 });
 
-test('E.4, slice 1: no reply writer and no page calls the rule yet', () => {
+test('E.4, slices 1 and 2: the schema reads the rule\'s two constants; no reply writer and no page calls the rule yet', () => {
   const callers: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path);
-      else if (/\.tsx?$/.test(name) && path !== join('lib', 'invitation', 'rsvp-capacity.ts') && /rsvp-capacity/.test(readFileSync(path, 'utf8'))) callers.push(path);
+      else if (/\.tsx?$/.test(name) && path !== join('lib', 'invitation', 'rsvp-capacity.ts') && /from '[^']*rsvp-capacity'/.test(readFileSync(path, 'utf8'))) callers.push(path);
     }
   };
   for (const root of ['app', 'components', 'lib']) walk(root);
-  assert.deepEqual(callers, [], 'the slice that wires the rule into a writer changes this expectation and adds its own proof');
+  assert.deepEqual(callers, [join('lib', 'invitation', 'detail-config.ts')], 'the slice that wires the rule into a writer changes this expectation and adds its own proof');
 });

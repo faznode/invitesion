@@ -6,7 +6,8 @@ use invitesion_api::rsvp::capacity::{
     CAPACITY_MAX, CapacityDecision, CapacityQuestion, CapacityStanding, WhenFull, capacity_standing, decide_capacity,
     read_capacity, read_when_full, seats_taken,
 };
-use serde_json::Value;
+use invitesion_api::rsvp::content::read_rsvp_config;
+use serde_json::{Value, json};
 
 fn vectors() -> Value {
     serde_json::from_str(include_str!("../../../contracts/vectors/rsvp-capacity.json"))
@@ -106,5 +107,30 @@ fn where_an_event_stands_for_its_host() {
             seats_over: seats(&case["expected"], "seatsOver"),
         };
         assert_eq!(capacity_standing(capacity(&case["capacity"]), seats(case, "seats")), expected);
+    }
+}
+
+/// Step E.4, slice 2: the setting a stored event carries, as the engine's lenient read finds it
+/// (`src/rsvp/content.rs`). The TypeScript read runs the same list (`tests/e4-event-capacity-setting.test.ts`).
+#[test]
+fn the_setting_a_stored_event_carries() {
+    let vectors = vectors();
+    let list = cases(&vectors, "stored");
+    assert!(list.len() >= 20);
+    for case in list {
+        let config = read_rsvp_config(&json!({ "events": case["events"] }));
+        let found = config.events.map(|events| {
+            events
+                .iter()
+                .map(|event| {
+                    let word = match event.when_full {
+                        WhenFull::Refuse => "refuse",
+                        WhenFull::Queue => "queue",
+                    };
+                    json!({ "id": event.id, "capacity": event.capacity, "whenFull": word })
+                })
+                .collect::<Vec<_>>()
+        });
+        assert_eq!(json!(found), case["expected"], "{}", case["name"]);
     }
 }
