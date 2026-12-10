@@ -67,7 +67,7 @@ export const RENDER_CAPABILITIES = {
   // layout ignores both (D-041), like `familyId` itself.
   theme: { rendered: ['paletteId', 'familyId', 'sectionOrder', 'fontPairing', 'cover.imageUrl', 'cover.headline'], storedOnly: [], hostOnly: ['templateId'] },
   // D-037: `inviteOnly` decides who sees an event (`lib/invitation/event-eligibility.ts`) and is never shown itself, like `id`.
-  events: { rendered: ['title', 'startAt', 'endAt', 'venueName', 'address', 'mapUrl', 'note'], storedOnly: [], hostOnly: ['id', 'inviteOnly'] },
+  events: { rendered: ['title', 'startAt', 'endAt', 'venueName', 'address', 'mapUrl', 'deliveryMode', 'note'], storedOnly: [], hostOnly: ['id', 'inviteOnly'] },
   // B-009 (D-045): a playable http(s) source plays from the open button of the cover (`autoplay` unset or on) or from the
   // music control (`autoplay` off); the title names the control for screen readers.
   music: { rendered: ['enabled', 'assetUrl', 'title', 'autoplay'], storedOnly: [] },

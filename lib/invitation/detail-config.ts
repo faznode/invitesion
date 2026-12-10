@@ -172,6 +172,14 @@ const eventOperationsSchema = z.object({
 // A single scheduled event (akad, resepsi, etc.). `id` (B-027 slice 2c, D-036) is the event's durable identity: per-event
 // answers name it, so it survives edits and reordering. Optional in the schema because older configs and writers omit it;
 // the read path and the write path give every event one (`lib/invitation/event-ids.ts`).
+/**
+ * Step E.3 (d) (CW-30): how guests attend one event. Optional and additive: an event without it is in person, as every
+ * stored event is, and its page shows nothing new. The join link of an online or hybrid event is the invitation's
+ * `streaming.url`; an event holds no link of its own.
+ */
+export const EVENT_DELIVERY_MODES = ['in_person', 'virtual', 'hybrid'] as const;
+export type EventDeliveryMode = (typeof EVENT_DELIVERY_MODES)[number];
+
 export const eventItemSchema = z.object({
   id: idText.optional(),
   title: trimmed(120),
@@ -180,6 +188,7 @@ export const eventItemSchema = z.object({
   venueName: optionalText(160),
   address: optionalText(400),
   mapUrl: z.string().url().max(500).optional(),
+  deliveryMode: z.enum(EVENT_DELIVERY_MODES).optional(),
   note: optionalText(500),
   // D-037: shown only to guests invited to it (`guests.invited_event_ids`); absent = open to every guest, as before.
   inviteOnly: z.boolean().optional(),
