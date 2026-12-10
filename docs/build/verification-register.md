@@ -1034,6 +1034,25 @@ One machine, booted 21:40 UTC, with PostgreSQL 16, the pinned Rust toolchain and
 
 **Not run in this turn:** the engine's own suite and the end-to-end half of job `rust` (the join pages and the registration page through the engine's writer); the gates of job `product-gates`. **Not opened in a browser:** the wizard (AR-50), a registration form or a join page with a live link, the memory page.
 
+### Thirty-fifth session, second turn (2026-12-10): step E.3's first slice and AR-48, on commit `6e4a0b5` (tree `53cfc25`)
+
+| Command or check | Tree | Result |
+|---|---|---|
+| `git rev-parse 'HEAD^{tree}'` at the turn's start, on the platform's snapshot `cd18e76` | `45d3c4d` | The tree the first turn ended on: no file was lost with the history |
+| `npx tsx --test tests/e3-editor-wording-per-profile.test.ts tests/e3-ar48-memories-reach-every-form.test.ts` | `53cfc25` | PASS, 8 of 8 |
+| The 23 test files that read the editor's folder | `53cfc25` | PASS, 203 of 203 |
+| `pnpm typecheck` | `53cfc25` | PASS, 30 s |
+| `pnpm test` | `53cfc25` (working files, before the ignore file was restored) | PASS, 1306 of 1306, 83 s |
+| `bash scripts/ci/local.sh app`, with no server on port 3000 | the code of `53cfc25` (the working files at 10:00:38 UTC, before the ignore file was restored) | **PASS**, 8 of 8 steps, 327 s: type check 28 s, unit suite 82 s, skewed clock 79 s, production build free of warnings 53 s, leak sweep 83 s |
+| Rendered browser, fixture host, flag off: the stored anniversary's editor | `53cfc25` | "Host & thanksgiving", "Thanksgiving events": unchanged |
+| Rendered browser, `FLAG_OCCASION_PROFILES=true` in a git-ignored `.env.local`: the same editor | `53cfc25` | "Couple", "Who the couple are, and the details of the anniversary.", "Events"; the conference, the birthday and the wedding keep their form's names |
+| Rendered browser, `FLAG_POST_EVENT_MEMORY=true` too: the conference draft's gallery section | `53cfc25` | The cards "Gallery" and "Memories after the event"; a save stored `postEvent: {"enabled": true}` (read with `psql`); the review page opens; the wedding keeps the card under its wishes |
+| `git ls-files -ci --exclude-from=<the project's .gitignore of ccf7851>` | `45d3c4d` | Prints nothing: no tracked file matches a rule the sandbox's template lacks |
+| Rendered browser after the restart of the preview's server, flags at their defaults: the stored anniversary's editor, the wedding's wishes | `53cfc25` | "Host & thanksgiving" again; no memory card |
+| Rendered browser, the same server: a new corporate draft's agenda row and speaker row (AR-44) | `53cfc25` | Saved; the speaker kept after a reload; `/preview/<id>` shows the time, the title, the name and the role. The public page `/i/[slug]` was not read |
+
+Not proven in this turn: a graduation, a retirement, a baby shower, a gender reveal and a community event in a rendered browser (the test alone); jobs `database` and `rust` on tree `53cfc25` (the change touches neither the schema nor the engine; both passed on `61dd1b8`).
+
 ## 3. Earlier claims, reconciled
 | Id | Claim (source) | Status | Evidence |
 |---|---|---|---|

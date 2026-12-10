@@ -19,6 +19,7 @@ import { themeSwitchOptions } from '@/lib/invitation/theme-switch';
 import { siteAddressOrNull } from '@/lib/invitation/link-preview';
 import { loadPublishedInvitationSummary } from '@/lib/invitation/public';
 import { getPublicOrigin } from '@/lib/invitation/public-url';
+import { editorWordingFor } from '@/lib/occasions/editor-wording';
 import { occasionOfInvitation } from '@/lib/occasions/profiles';
 import { InvitationEditor } from './editor';
 import type { PaletteOption } from './editor-appearance';
@@ -97,6 +98,9 @@ export default async function EditInvitationPage({
   const ownOccasion = stored ? occasionOfInvitation(stored) : null;
   // B-032: a memorial is offered memorial themes only.
   const themeOptions = themeSwitchOptions(invitation.eventType, typeof storedTemplateId === 'number' ? storedTemplateId : undefined, occasionOf(config), ownOccasion?.id ?? null);
+  // Step E.3 (AR-38): the names of the profile and events sections, from the occasion's profile while
+  // FLAG_OCCASION_PROFILES is on and from the stored form otherwise.
+  const wording = editorWordingFor(invitation.eventType, ownOccasion?.id ?? null);
 
   return (
     <InvitationEditor
@@ -104,6 +108,7 @@ export default async function EditInvitationPage({
       previewHref={ownerPreviewPath(id)}
       embedPreviewHref={`${ownerPreviewPath(id)}?embed=1`}
       eventType={invitation.eventType}
+      wording={wording}
       locale={locale}
       initialConfig={config}
       initialVersion={invitation.version}

@@ -79,3 +79,33 @@ The owner's instruction: read the brief and the last session's logs in full, ver
 - **Next step:** E.3, the editor's forms per profile behind `FLAG_OCCASION_PROFILES`. Its open point is decided (ADR-O37). Its starting notes are in the thirty-fourth session's third-turn block of `progress.md` §2, item 8.
 - **Not to be built, on the owner's word:** payment (Phase D, the card rail) and the deployment (Phase C).
 - **Nothing is pushed.** The commits are local on `develop`, on top of the remote's `857c9e7`; no bundle and no artifact is made.
+
+---
+
+# Second turn (09:48 UTC to the closing line in `progress.md` §5)
+
+## Start state
+- `git rev-parse --abbrev-ref HEAD`: `master`. `git rev-parse HEAD 'HEAD^{tree}'`: `cd18e76`, `45d3c4d`. `git status --short`: nothing.
+- The platform replaced `.git` at 09:39:21 UTC (handoff §8, case 2, no bundle). The working files were the first turn's last tree. `develop` was rebuilt as one commit, `3e6b1e5`, on `origin/develop` `857c9e7`.
+
+## The owner's word
+- Continue and finish what is not done or not proven.
+- AR-70: a remnant of the old design, not used in production. The removal stands.
+- The server side: the user's need first; other categories are the user's option; promotional banners will come. Recorded as D-123.
+
+## What was built (commit `6e4a0b5`, tree `53cfc25`)
+- `lib/occasions/editor-wording.ts` and its test: the editor's section names per niche profile, behind `FLAG_OCCASION_PROFILES` (step E.3, first slice; AR-38 in part).
+- `PostEventCard` and `memoryTab` in the editor, and their test: the memory card on every form (AR-48, closed).
+- `.gitignore`: the project's file again, from `ccf7851`. The remote's merge `857c9e7` carries the sandbox's template.
+
+## Checks
+- `verification-register.md` §2, this turn's section, has each row.
+
+## Not proven
+- Five of the six renamed occasions in a rendered browser; the fixture host stores an anniversary only.
+- Jobs `database` and `rust` on this tree; the change touches neither.
+
+## Handoff
+- **Next step:** E.3, item 7 (a) of `progress.md` §2: the form a new invitation is created with per profile, and where the unstored facts are kept.
+- **Nothing is pushed.** No bundle and no artifact is made.
+
