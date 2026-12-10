@@ -26,7 +26,7 @@ The owner's instruction for the turn: continue from where the last turn stopped 
 - [x] The stored id seen through the preview a second time, on the server started after job `app` (08:22 UTC). In that draft's editor the tabs read "Host & thanksgiving" and "Thanksgiving events" and never "graduation": AR-38, which step E.3 answers now that the row knows its occasion.
 - [x] Q-O27 written for the owner: which themes the switch offers once an invitation knows its occasion.
 - [x] AR-74 found in a rendered browser and closed for the wizard's page (commit `63adc08`, tree `7bb320b`): a closed page's not-found answer carried the wizard's title and description. Fifteen more pages of the same kind are open and listed in the audit register.
-- [ ] Job `app` on tree `7bb320b`, started at 08:25:10 UTC: `docs/build/progress.md` §5 has its result; when it names none, the job was not finished in the turn.
+- [x] Job `app` on tree `7bb320b`, the turn's last code: PASS, 255 s (08:25:19 to 08:29:34 UTC), 8 of 8 steps, the unit suite 1290 of 1290 on both clocks, the leak sweep clean. The preview answers again since 08:29:41 UTC.
 - [ ] Not done: the fifteen open pages of AR-74; E.3 to E.7; the voice of the marketing registry (B.17); the wizard's hint viewed (the wizard is closed in the preview); job `product-gates`.
 
 ## What step E.2 holds now
