@@ -22,7 +22,7 @@ One flag per domain, read on the server only: `BACKEND_<DOMAIN>=next|rust`, defa
 | Domain | Flag | Facts | Writer today | Writer after cutover | Shared vectors (`contracts/vectors/`) | Phase step |
 |---|---|---|---|---|---|---|
 | Views | `BACKEND_VIEWS` | open events, a guest's opened time and count | Next.js | Engine | `view-dedupe.json` | C1 |
-| Replies | `BACKEND_RSVP` | reply status, party size, answers, a reply per event | Next.js | Engine | `rsvp-rules.json`, `rsvp-decisions.json`, `guest-write-hashes.json`; `rsvp-capacity.json` (step E.4, slices 1 and 2: the rule, and the setting an event stores as both lenient reads find it; no writer calls the rule yet) | C2 |
+| Replies | `BACKEND_RSVP` | reply status, party size, answers, a reply per event | Next.js | Engine | `rsvp-rules.json`, `rsvp-decisions.json`, `guest-write-hashes.json`; `rsvp-capacity.json` (step E.4, slices 1 and 2 and slice 3's part 1: the rule, the setting an event stores as both lenient reads find it, and the lists `eventSeats` and `writes`, how an event's seats are counted from the guests' rows and what a whole reply meets; no writer calls the rule yet) | C2 |
 | Wishes | `BACKEND_WISHES` | wishes, moderation, replies | Next.js | Engine | `wish-decisions.json` | C2 |
 | Roster | `BACKEND_ROSTER` | guests, groups, invited events, imports, registrations, desk check-in | Next.js | Engine | `roster-rules.json`, `guest-pass.json`, `member-roles.json` | C3 |
 | Content and creation | `BACKEND_CONTENT` | the invitation's configuration, its versions, the new draft | Next.js | Engine; the design lock is in the shared path and in the engine since step B.6 | `content-rules.json`, `creation-rules.json` | C4 |
