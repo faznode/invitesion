@@ -1,0 +1,510 @@
+{
+ "id": "C-STM-001",
+ "competitor": "sitemu",
+ "kind": "marketing",
+ "url": "https://sitemu.id/",
+ "capturedAt": "2026-12-05T03:36:09.384+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "Allow: /",
+  "notBinding": [
+   "amazonbot",
+   "anthropic-ai (managed training section)",
+   "bytespider",
+   "ccbot"
+  ]
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 20973,
+   "evidenceId": "ev_16c53edcd08f0be3c337b7298705d6119ec8db35e0a6a64be9e8d3aae48e5af0",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 179,
+   "error": null,
+   "sha256": "a03b098bbb38871accb98e81ff80e7c730b6cdacfa7291df61ab2eb8001976b9",
+   "file": "_private/rea/C-STM-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_0dd59e86ee0631753d797f1982c81b84363e8f58931e897000887719004fb3d4",
+  "bundleEvidenceId": "ev_ef1eb61a384a30091ca0f61327ea3bb07dbd2ca15ec2ce618cf17a5323438ed4",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 1636,
+  "scripts": 29,
+  "resources": 12,
+  "completeness": "policy_filtered",
+  "bundleChunks": 29,
+  "bundleEndpoints": [
+   "/api/auth/logout",
+   "/api/auth/me",
+   ""
+  ],
+  "bundleInferences": [
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_03b49c367889632d247ebc5cdb4dfc5d28d01a2daa8a56b25ba9a71d3b290f0a",
+      "artifact_sha256": "ff7af259c7c11c16a2e0e7e932c4af724d15eec79c331e35e8a908bda62e8a14",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "[]",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_1a5c004fdaf95afb29940b2065b0eb5c7bfb3510578dfaa1321b90e500c65ac4",
+      "artifact_sha256": "a47b7dbe420fb3086e60d84fa92dea121ad4fbcdd3f196142dce6b896324f2b9",
+      "line": 1,
+      "column": 22680,
+      "detector": "call:children.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "[...]",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_1a5c004fdaf95afb29940b2065b0eb5c7bfb3510578dfaa1321b90e500c65ac4",
+      "artifact_sha256": "a47b7dbe420fb3086e60d84fa92dea121ad4fbcdd3f196142dce6b896324f2b9",
+      "line": 1,
+      "column": 23037,
+      "detector": "call:children.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "[[...]]",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_1a5c004fdaf95afb29940b2065b0eb5c7bfb3510578dfaa1321b90e500c65ac4",
+      "artifact_sha256": "a47b7dbe420fb3086e60d84fa92dea121ad4fbcdd3f196142dce6b896324f2b9",
+      "line": 1,
+      "column": 23150,
+      "detector": "call:children.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_376fe3ceb01a2b443fdec3b520b7ab7062d1c60238ed938f920e4db3dae8e7ac",
+      "artifact_sha256": "a37636e59eaa353ed13dca1bf647c8aaea474789c2a4cf74ec37980b55714333",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_8111d1c61e71ec33e34115784919269a703909bcc1ebe031a6b0fdeb4900a54c",
+      "artifact_sha256": "6eee69c6b728e80008c97bbc76c5079062ccc9766c406c53d358ebe1a658e864",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_a761713d7bf9e2e57d2560b406dfcf2b3774f3683098b798fb021c079b610766",
+      "artifact_sha256": "9d8df62d6ebde5414aa7f6725793913bbc067a3931012440da1751d563f8fcd5",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_b634264d78a4de3230a56206e6c0d428e834259a287f9625a0b14d9306f8eb3b",
+      "artifact_sha256": "4d332678a2ac9b21f77d64cdca7db8ac6b91569e8a6065474662343c9f4fb238",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_cdf63a3f2e9714fbc4dd3ebec83fe6dfe24d7429b00d9b67b3cbdb903e1e16b5",
+      "artifact_sha256": "d57c58d07b173f42875a02e74412c6de2d00a09d01ffc6a9470ebdd943fe94f7",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "React",
+    "confidence": "medium",
+    "basis": [
+     {
+      "script_key": "scr_dfcc2bf390fafce59b2440059f68f0321d9230b34e904a000eda2b15b713b9ae",
+      "artifact_sha256": "93552ef42437efdda5f51b9a7a000a1bda08bffdeb77a31ec0ffeebc5433ee90",
+      "line": null,
+      "column": null,
+      "detector": "react-runtime"
+     }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "loadEventMs": 4411,
+  "requests": 68,
+  "bytes": 1122266,
+  "byType": {
+   "Document": {
+    "requests": 1,
+    "bytes": 28433
+   },
+   "Stylesheet": {
+    "requests": 3,
+    "bytes": 23106
+   },
+   "Image": {
+    "requests": 25,
+    "bytes": 518279
+   },
+   "Script": {
+    "requests": 21,
+    "bytes": 443586
+   },
+   "Font": {
+    "requests": 1,
+    "bytes": 67588
+   },
+   "Fetch": {
+    "requests": 15,
+    "bytes": 35050
+   },
+   "XHR": {
+    "requests": 1,
+    "bytes": 440
+   },
+   "Other": {
+    "requests": 1,
+    "bytes": 5784
+   }
+  },
+  "protocols": [
+   "h3",
+   "h2"
+  ],
+  "scriptHosts": [
+   "sitemu.id",
+   "static.cloudflareinsights.com",
+   "www.googletagmanager.com",
+   "googleads.g.doubleclick.net"
+  ],
+  "scriptFiles": [
+   "fd9d1056-e15ede1b72a350b4.js",
+   "9664-8dd912d922f8978f.js",
+   "6137-4dc78bf963e49844.js",
+   "not-found-0be5b90d1d73e1de.js",
+   "8393-1223a35b36e303cb.js",
+   "5878-ad2da5fe648efcc2.js",
+   "page-5b2b56dfcc0827b7.js",
+   "webpack-55ac142f9d113443.js",
+   "main-app-f08746a56d62190b.js",
+   "layout-00ee856427d16ec5.js",
+   "4438-10d7f778444850f5.js",
+   "layout-b70f7f252a919349.js",
+   "2117-bfdcc9a5b11f92b1.js",
+   "6247-246255ca7e40a36f.js",
+   "email-decode.min.js",
+   "vce701823e78c4301a35b7e07294d87301792088814092",
+   "js",
+   "",
+   "page-526799c3c9be1c2f.js",
+   "page-88df47e29ac63970.js",
+   "page-68a836b781a11691.js"
+  ],
+  "fontFiles": [
+   {
+    "host": "sitemu.id",
+    "file": "4473ecc91f70f139-s.p.woff",
+    "bytes": 67588
+   }
+  ],
+  "thirdPartyHosts": [
+   "storage.sitemu.id",
+   "fonts.googleapis.com",
+   "static.cloudflareinsights.com",
+   "www.googletagmanager.com",
+   "analytics.google.com",
+   "www.google.com",
+   "googleads.g.doubleclick.net"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 10,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": true,
+    "gift": true,
+    "copyButton": false,
+    "maps": true,
+    "calendar": false,
+    "livestream": false,
+    "qr": true,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Menu",
+    "Previous slide",
+    "Next slide",
+    "Demo",
+    "Pesan",
+    "Apa itu undangan digital?",
+    "Berapa harga undangan pernikahan digital di Sitemu.id?",
+    "Apa keunggulan undangan pernikahan online di Sitemu.id?",
+    "Bagaimana cara memesan undangan digital di Sitemu.id?",
+    "Apakah Sitemu.id menyediakan undangan digital gratis?"
+   ]
+  },
+  "afterOpen": {
+   "title": "Undangan Digital Pernikahan Elegan - Coba Gratis & Jadi 5 Me",
+   "lang": "id",
+   "generator": null,
+   "viewport": "width=device-width, initial-scale=1",
+   "og": {
+    "image": false,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": true,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": true,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": true,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "relative overflow-hidden bg-white pt-24",
+     "heading": "Undangan Pernikahan Digital & Online",
+     "h": 868
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-white py-12 relative",
+     "heading": "",
+     "h": 330
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-16 bg-white relative overflow-hidden",
+     "heading": "Keunggulan sitemu.id",
+     "h": 717
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-24 bg-white relative overflow-hidden",
+     "heading": "Undangan Digital Gratis",
+     "h": 744
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-24 md:py-32 bg-[#FAFCFB] relative",
+     "heading": "Koleksi Tema Terpopuler",
+     "h": 1137
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-20 lg:py-28 bg-[#0F1D17] text-white",
+     "heading": "Ingin Desain Khusus & Berbeda? Buat Undangan Custom Sesuai K",
+     "h": 1906
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-16 bg-[#FAFCFB] overflow-hidden relative",
+     "heading": "Langkah Mudah Menuju Bahagia",
+     "h": 467
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-16 bg-white relative overflow-hidden",
+     "heading": "Momen Bahagia Bersama Kami",
+     "h": 643
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-20 lg:py-28 bg-[#FAFCFB] border-t",
+     "heading": "Hal yang Sering Ditanyakan",
+     "h": 1085
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-24 bg-white relative overflow-hidden",
+     "heading": "Siap Membuat Undangan Impianmu?",
+     "h": 541
+    }
+   ],
+   "sectionCount": 10,
+   "buttons": [
+    "Menu",
+    "Previous slide",
+    "Next slide",
+    "Demo",
+    "Pesan",
+    "Apa itu undangan digital?",
+    "Berapa harga undangan pernikahan digital di Sitemu.id?",
+    "Apa keunggulan undangan pernikahan online di Sitemu.id?",
+    "Bagaimana cara memesan undangan digital di Sitemu.id?",
+    "Apakah Sitemu.id menyediakan undangan digital gratis?"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [],
+    "canvases": 0,
+    "svgs": 95,
+    "images": 25,
+    "lazyImages": 21
+   },
+   "forms": [],
+   "fontsUsed": [
+    "__tenorSans_3bf5d3",
+    "__publicSans_dad445"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": true,
+    "gift": true,
+    "copyButton": false,
+    "maps": true,
+    "calendar": false,
+    "livestream": false,
+    "qr": true,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 1211,
+   "docHeight": 9279
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "c1b88532da9436e755c7685b0cab7853e3b60588c2fa39ce0484154365322a3e",
+  "rea-bundle.json": "6dc42e9ce93b67e891173313595daf8b1b04f8d8702b23c9ca8e796d6aeff040",
+  "_private/rea/C-STM-001/rea-scenario.json": "a03b098bbb38871accb98e81ff80e7c730b6cdacfa7291df61ab2eb8001976b9"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}

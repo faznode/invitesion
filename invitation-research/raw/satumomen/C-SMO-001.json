@@ -1,0 +1,449 @@
+{
+ "id": "C-SMO-001",
+ "competitor": "satumomen",
+ "kind": "marketing",
+ "url": "https://satumomen.com/",
+ "capturedAt": "2026-12-05T03:36:40.560+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "robots.txt 403 (unavailable: no rules)"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 18384,
+   "evidenceId": "ev_dee246b3ee63380916e8b2a993cbc1db3ce2d1e672ce6bc0da324a1b980820c8",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 218,
+   "error": null,
+   "sha256": "b95c680dffe46e7e088f9f970dea01fca43d8a9f073ff5508e02ed27faf0c879",
+   "file": "_private/rea/C-SMO-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_56a49543a72409b481051a0ceb94d8bba8bc8bd4d5eb0303e06c188ad5fb7012",
+  "bundleEvidenceId": "ev_a93532730c5f87906b0faaf02bba15f64afcf756b0ecfe5370b56aabce47c57d",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 2008,
+  "scripts": 6,
+  "resources": 31,
+  "completeness": "policy_filtered",
+  "bundleChunks": 6,
+  "bundleEndpoints": [],
+  "bundleInferences": []
+ },
+ "network": {
+  "loadEventMs": 2383,
+  "requests": 71,
+  "bytes": 2435111,
+  "byType": {
+   "Document": {
+    "requests": 1,
+    "bytes": 31541
+   },
+   "Script": {
+    "requests": 13,
+    "bytes": 1116268
+   },
+   "Image": {
+    "requests": 33,
+    "bytes": 1196860
+   },
+   "Stylesheet": {
+    "requests": 2,
+    "bytes": 30091
+   },
+   "Font": {
+    "requests": 1,
+    "bytes": 48464
+   },
+   "Manifest": {
+    "requests": 1,
+    "bytes": 740
+   },
+   "XHR": {
+    "requests": 2,
+    "bytes": 1053
+   },
+   "Other": {
+    "requests": 1,
+    "bytes": 2203
+   },
+   "Fetch": {
+    "requests": 9,
+    "bytes": 1695
+   },
+   "Ping": {
+    "requests": 8,
+    "bytes": 6196
+   }
+  },
+  "protocols": [
+   "h3",
+   "h2",
+   "data"
+  ],
+  "scriptHosts": [
+   "satumomen.com",
+   "static.cloudflareinsights.com",
+   "www.googletagmanager.com",
+   "googleads.g.doubleclick.net",
+   "analytics.tiktok.com"
+  ],
+  "scriptFiles": [
+   "rocket-loader.min.js",
+   "vce701823e78c4301a35b7e07294d87301792088814092",
+   "main.js",
+   "js",
+   "main.js",
+   "js",
+   "gtm.js",
+   "js",
+   "js",
+   "",
+   "events.js",
+   "main.MWVlZWIzOGEzMQ.js",
+   "identify_f7846436.js"
+  ],
+  "fontFiles": [
+   {
+    "host": "fonts.gstatic.com",
+    "file": "UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+    "bytes": 48464
+   }
+  ],
+  "thirdPartyHosts": [
+   "assets.satumomen.com",
+   "static.cloudflareinsights.com",
+   "fonts.googleapis.com",
+   "",
+   "fonts.gstatic.com",
+   "www.googletagmanager.com",
+   "www.google.com",
+   "googleads.g.doubleclick.net",
+   "ad.doubleclick.net",
+   "stats.g.doubleclick.net",
+   "analytics.google.com",
+   "www.googleadservices.com",
+   "analytics.tiktok.com",
+   "analytics-ipv6.tiktokw.us"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 21,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": true,
+    "rsvp": true,
+    "wishes": true,
+    "gift": true,
+    "copyButton": false,
+    "maps": true,
+    "calendar": false,
+    "livestream": true,
+    "qr": true,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Products",
+    "Solutions",
+    "Partners",
+    "Company",
+    "Harga",
+    "Log In",
+    "Daftar Gratis",
+    "Daftar & Coba Gratis",
+    "Dapatkan Domain Khusus",
+    "Selanjutnya"
+   ]
+  },
+  "afterOpen": {
+   "title": "Buat Undangan Online Digital Website - Satu Momen",
+   "lang": "id",
+   "generator": null,
+   "viewport": "width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5",
+   "og": {
+    "image": true,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": false,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": false,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": false,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [
+    {
+     "tag": "section",
+     "id": "hero",
+     "cls": "bg-primary pb-5",
+     "heading": "Buat Undangan Online Digital Website Untuk Syukuran",
+     "h": 1004
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "",
+     "heading": "Semua yang Kamu butuhkan untuk wujudkan Momen impian",
+     "h": 1154
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-3",
+     "heading": "Buat Undangan Online Digital Website 10 Menit Cukup Pake HP ",
+     "h": 651
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-soft py-3",
+     "heading": "Kirim Undangan Ke Semua Tamu Dalam Sekali Klik",
+     "h": 645
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-3",
+     "heading": "Bebas Input Nama Tamu Sebanyak-Banyaknya",
+     "h": 594
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-soft py-3",
+     "heading": "500+ Pilihan Tema Beragam Kategori Acara",
+     "h": 620
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-3",
+     "heading": "Bisa Custom Domain Atas Nama Pribadi atau Brand",
+     "h": 661
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-soft py-3",
+     "heading": "Atur Form RSVP Sesuai Kebutuhan",
+     "h": 594
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-3",
+     "heading": "Ratusan Pilihan Music Latar & Bisa Custom",
+     "h": 594
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-soft py-3",
+     "heading": "QR Code Check-in Acara",
+     "h": 589
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-3",
+     "heading": "Custom Background & Layout Halaman Undangan",
+     "h": 620
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-soft py-3",
+     "heading": "Ubah Warna, Ukuran, dan Jenis Huruf Pada Undangan",
+     "h": 620
+    },
+    {
+     "tag": "section",
+     "id": "features",
+     "cls": "py-3",
+     "heading": "Undangan impian dengan beragam fitur andalan",
+     "h": 1183
+    },
+    {
+     "tag": "section",
+     "id": "custom",
+     "cls": "bg-white py-5 px-0 px-xl-5",
+     "heading": "Undangan digital website custom untuk apapun acaramu",
+     "h": 1132
+    },
+    {
+     "tag": "section",
+     "id": "cheap",
+     "cls": "bg-white py-5 px-0 px-xl-5",
+     "heading": "Hemat waktu, tenaga, dan hemat biaya",
+     "h": 1145
+    },
+    {
+     "tag": "section",
+     "id": "step",
+     "cls": "bg-white py-5 px-0 px-xl-5",
+     "heading": "Kini Kamu bisa buat undangan digital hanya dengan 3 langkah ",
+     "h": 1043
+    },
+    {
+     "tag": "section",
+     "id": "payment",
+     "cls": "bg-white py-5 px-0 px-xl-5",
+     "heading": "Metode pembayaran lengkap",
+     "h": 650
+    },
+    {
+     "tag": "section",
+     "id": "package",
+     "cls": "bg-white py-5 px-0 px-xl-5",
+     "heading": "Special Price Today For You!",
+     "h": 1723
+    },
+    {
+     "tag": "section",
+     "id": "posts",
+     "cls": "bg-white pt-4",
+     "heading": "Artikel Terbaru",
+     "h": 1603
+    },
+    {
+     "tag": "section",
+     "id": "trusted",
+     "cls": "bg-white py-5 px-0 px-xl-5",
+     "heading": "Dipercaya oleh Lembaga dan Perusahaan Ternama",
+     "h": 648
+    },
+    {
+     "tag": "section",
+     "id": "faq",
+     "cls": "bg-white",
+     "heading": "FAQs",
+     "h": 1455
+    }
+   ],
+   "sectionCount": 21,
+   "buttons": [
+    "Products",
+    "Solutions",
+    "Partners",
+    "Company",
+    "Harga",
+    "Log In",
+    "Daftar Gratis",
+    "Daftar & Coba Gratis",
+    "Dapatkan Domain Khusus",
+    "Selanjutnya",
+    "Lihat Penawaran Lainnya",
+    "Close",
+    "Ambil Promo"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [
+     "satumomen.com"
+    ],
+    "canvases": 0,
+    "svgs": 44,
+    "images": 39,
+    "lazyImages": 32
+   },
+   "forms": [],
+   "fontsUsed": [
+    "Inter"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": true,
+    "rsvp": true,
+    "wishes": true,
+    "gift": true,
+    "copyButton": false,
+    "maps": true,
+    "calendar": false,
+    "livestream": true,
+    "qr": true,
+    "loveStory": false,
+    "gallery": true,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 761,
+   "docHeight": 19831
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "ff2a9fa1d199e9a10cd099e0edf67c968c41a9a1a05edc0598aa57d44bcaccf2",
+  "rea-bundle.json": "f2bcfd9825f0acd2e9b5d968e7cda6774554baa19adbbe1fec29838cdcc5be22",
+  "_private/rea/C-SMO-001/rea-scenario.json": "b95c680dffe46e7e088f9f970dea01fca43d8a9f073ff5508e02ed27faf0c879"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}

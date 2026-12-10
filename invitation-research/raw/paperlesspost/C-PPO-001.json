@@ -1,0 +1,405 @@
+{
+ "id": "C-PPO-001",
+ "competitor": "paperlesspost",
+ "kind": "marketing",
+ "url": "https://www.paperlesspost.com/",
+ "capturedAt": "2026-12-05T03:30:57.667+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "no matching rule"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 19132,
+   "evidenceId": "ev_23f71462a8ffc44ada3eab671997e4b5c1e83a27e7a0291ece413283e2b28f5b",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 880,
+   "error": null,
+   "sha256": "bd8acd54123149916586d4f4b12dcbf8cdb4e9dbd32d1aeb9d7eb4bc364271fe",
+   "file": "_private/rea/C-PPO-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_b221461e2b33611058733d3316e6299c333feadc0e1296a5aad33336135ceb5c",
+  "bundleEvidenceId": "ev_28aa70e490fd79a34efe29f0af6810dd63265529574a1377350e222b8844295f",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 6610,
+  "scripts": 5,
+  "resources": 2,
+  "completeness": "policy_filtered",
+  "bundleChunks": 0,
+  "bundleEndpoints": [],
+  "bundleInferences": []
+ },
+ "network": {
+  "loadEventMs": 2516,
+  "requests": 312,
+  "bytes": 11478681,
+  "byType": {
+   "Document": {
+    "requests": 2,
+    "bytes": 70020
+   },
+   "Stylesheet": {
+    "requests": 7,
+    "bytes": 62280
+   },
+   "Image": {
+    "requests": 137,
+    "bytes": 5370132
+   },
+   "Font": {
+    "requests": 3,
+    "bytes": 81017
+   },
+   "Script": {
+    "requests": 78,
+    "bytes": 2527147
+   },
+   "Media": {
+    "requests": 11,
+    "bytes": 3243807
+   },
+   "Preflight": {
+    "requests": 5,
+    "bytes": 0
+   },
+   "XHR": {
+    "requests": 24,
+    "bytes": 4785
+   },
+   "Other": {
+    "requests": 11,
+    "bytes": 21703
+   },
+   "Fetch": {
+    "requests": 32,
+    "bytes": 97181
+   },
+   "Ping": {
+    "requests": 2,
+    "bytes": 609
+   }
+  },
+  "protocols": [
+   "h2",
+   "h3"
+  ],
+  "scriptHosts": [
+   "ssr-releases-cdn.paperlesspost.com",
+   "cnstrc.com",
+   "www.googletagmanager.com",
+   "static.hotjar.com",
+   "s.pinimg.com",
+   "platform.iteratehq.com",
+   "connect.facebook.net",
+   "ct.pinterest.com"
+  ],
+  "scriptFiles": [
+   "1vbs59j9hne01.js",
+   "0l4lohi9587v4.js",
+   "0d_vhfgwi9ip3.js",
+   "3sn9ehz0-p0lf.js",
+   "1q-o3rh4ojfhr.js",
+   "43cuemkcmub32.js",
+   "3aam-5rs3kcdl.js",
+   "3l-ew-7cz294a.js",
+   "35ovrar9xipyc.js",
+   "3v5ezdd_gjeno.js",
+   "0vtrye5xourau.js",
+   "_ssgManifest.js",
+   "_buildManifest.js",
+   "2tq2_qxgvtk-4.js",
+   "3o_bvwhp_96k0.js",
+   "_clientMiddlewareManifest.js",
+   "0sbl57we4fesn.js",
+   "2ff5nl-_b8xw8.js",
+   "15-n8pwi1v99-.js",
+   "3ey758i71midi.js",
+   "0_zj8p6oe7ddo.js",
+   "1_-2bwk6p4epa.js",
+   "2-ofyf8zn_x26.js",
+   "33gv-mq7ubpiv.js",
+   "3__9r_mdm60q7.js",
+   "0w_anoo1-8172.js",
+   "0pwocjnop55ga.js",
+   "1oii9f8soorau.js",
+   "08x4isa39nqy7.js",
+   "turbopack-0048hrg4ac8n8.js",
+   "35n4mvvnmqblk.js",
+   "009b59b601zli.js",
+   "1n8f7jqo4usek.js",
+   "05eegglocsx0h.js",
+   "1fw2txs_1fkuy.js",
+   "1yqqhhxxgn6mw.js",
+   "31egttsefu2df.js",
+   "03w-mkcq16njr.js",
+   "2r6nfajjujcix.js",
+   "3hnzmf8bk3awg.js"
+  ],
+  "fontFiles": [
+   {
+    "host": "ssr-releases-cdn.paperlesspost.com",
+    "file": "basis_grotesque_regular.1gr9zlcx7dole.woff2",
+    "bytes": 27122
+   },
+   {
+    "host": "ssr-releases-cdn.paperlesspost.com",
+    "file": "basis_grotesque_bold.1h9_0_uqdrhae.woff2",
+    "bytes": 26889
+   },
+   {
+    "host": "ssr-releases-cdn.paperlesspost.com",
+    "file": "basis_grotesque_medium.2wsd77aw2bl_n.woff2",
+    "bytes": 27006
+   }
+  ],
+  "thirdPartyHosts": [
+   "ssr-releases-cdn.paperlesspost.com",
+   "assets.ppassets.com",
+   "cdn.builder.io",
+   "sessions.bugsnag.com",
+   "trk.ppassets.com",
+   "disco-cdn.paperlesspost.com",
+   "cnstrc.com",
+   "www.googletagmanager.com",
+   "static.hotjar.com",
+   "s.pinimg.com",
+   "www.google.com",
+   "ad.doubleclick.net",
+   "platform.iteratehq.com",
+   "connect.facebook.net",
+   "ct.pinterest.com",
+   "stats.g.doubleclick.net",
+   "analytics.google.com",
+   "iteratehq.com",
+   "content.hotjar.io",
+   "www.facebook.com",
+   "pwcdauseo-zone.cnstrc.com",
+   "telemetry.paperlesspost.com"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 4,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": true,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": true,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Navigation menu icon",
+    "Search icon",
+    "User icon",
+    "show Holiday sub categories",
+    "Holiday parties",
+    "Holiday party themes",
+    "For businesses",
+    "Holiday cards",
+    "Shop by photo count",
+    "show Card invitations sub categories"
+   ]
+  },
+  "afterOpen": {
+   "title": "Paperless Post®: Free Invitation Templates & Premium Designs",
+   "lang": "en",
+   "generator": null,
+   "viewport": "width=device-width",
+   "og": {
+    "image": false,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": false,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": true,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": true,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "min-w-0 py-10",
+     "heading": "Shop kids' birthday",
+     "h": 393
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "min-w-0 py-10",
+     "heading": "Shop adult birthday",
+     "h": 409
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "py-10",
+     "heading": "Top sellers",
+     "h": 1007
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "bg-[#dae8fc] px-6 py-10 text-black",
+     "heading": "How to create an online invitation with Paperless Post",
+     "h": 519
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "2xl:px-6 mt-8 mb-14 lg:mt-14",
+     "heading": "The complete online invitation platform",
+     "h": 546
+    },
+    {
+     "tag": "section",
+     "id": "",
+     "cls": "max-lg:bg-brand-panna-cotta max-lg:px-6 max-lg:py-10 lg:bg-[#F0EBDF]",
+     "heading": "Frequently asked questions",
+     "h": 842
+    }
+   ],
+   "sectionCount": 6,
+   "buttons": [
+    "Navigation menu icon",
+    "Search icon",
+    "User icon",
+    "show Holiday sub categories",
+    "Holiday parties",
+    "Holiday party themes",
+    "For businesses",
+    "Holiday cards",
+    "Shop by photo count",
+    "show Card invitations sub categories",
+    "Explore kids' birthday",
+    "Kids' birthday themes",
+    "Milestone birthdays",
+    "Save the dates",
+    "Explore adult birthday",
+    "Birthday party themes",
+    "Wedding invitations",
+    "More",
+    "Showers and parties",
+    "Wedding weekend",
+    "Explore baby",
+    "Baby shower themes",
+    "Specialty showers",
+    "Religious",
+    "Entertaining"
+   ],
+   "media": {
+    "audio": [],
+    "video": 9,
+    "iframes": [],
+    "canvases": 0,
+    "svgs": 208,
+    "images": 155,
+    "lazyImages": 43
+   },
+   "forms": [],
+   "fontsUsed": [
+    "Basis Grotesque"
+   ],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": true,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": true,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": true,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 5459,
+   "docHeight": 7313
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "b40aa49ee958ab1ac46d5bf53186e41ea6be351fb529ce6779516c170e05889d",
+  "rea-bundle.json": "0d6336b2e6860ce9d462f81f406e76431d5f0f5f452332b34809ccd2d01cec70",
+  "_private/rea/C-PPO-001/rea-scenario.json": "bd8acd54123149916586d4f4b12dcbf8cdb4e9dbd32d1aeb9d7eb4bc364271fe"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}

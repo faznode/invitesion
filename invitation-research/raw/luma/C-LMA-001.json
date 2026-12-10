@@ -1,0 +1,511 @@
+{
+ "id": "C-LMA-001",
+ "competitor": "luma",
+ "kind": "marketing",
+ "url": "https://lu.ma/",
+ "capturedAt": "2026-12-05T03:33:51.839+07:00",
+ "robots": {
+  "allowed": true,
+  "note": "no matching rule"
+ },
+ "method": "REA capture-browser-scenario (connect mode) drives navigation, settle and keyboard scroll; optional cover click (trusted CDP mouse click on the settled control: coverClickMethod, coverClickLanding) and scroll through the opened page by CDP after REA's scenario; CDP mobile emulation 412x915 @2.625 + Android Chrome UA, cold cache (no throttling); REA 6.8.0 inspect-web-page/analyze-web-bundle; custom structure pass (text features + animation libraries: no REA coverage); Lighthouse 12 mobile simulate (Slow 4G, 4x CPU) when present",
+ "driver": "rea",
+ "rea": {
+  "version": "6.8.0",
+  "scenario": {
+   "ok": true,
+   "exit": 0,
+   "ms": 19015,
+   "evidenceId": "ev_a11b275a2d5321e50dd076a31187def4f6379942f331bd4d21dbaec991b7f386",
+   "status": "incomplete",
+   "stepsCompleted": 32,
+   "stepsTotal": 32,
+   "failed": [],
+   "events": 576,
+   "error": null,
+   "sha256": "0273f3ca5c176349da37efee208cf68b3c3a36ebf90c44757f8b4319f30a63fa",
+   "file": "_private/rea/C-LMA-001/rea-scenario.json"
+  },
+  "emulation": {
+   "duringScenario": {
+    "android": true,
+    "width": 412,
+    "dpr": 2.625,
+    "coarsePointer": false,
+    "reducedMotion": false
+   },
+   "afterScenario": {
+    "android": true,
+    "width": 500,
+    "dpr": 1,
+    "coarsePointer": false,
+    "reducedMotion": false
+   }
+  },
+  "inspectEvidenceId": "ev_9b3feeb3d2b78ca595a9105f8d7bb935f23956036dc8572ec7a21c13407b6ca4",
+  "bundleEvidenceId": "ev_8ffe6b2e06d0a9f26baf32d69839938c5d0eabea88a0c40c0628547f1c1c9d8c",
+  "inspectError": null,
+  "bundleError": null,
+  "domNodes": 943,
+  "scripts": 118,
+  "resources": 46,
+  "completeness": "policy_filtered",
+  "bundleChunks": 118,
+  "bundleEndpoints": [
+   "/ethereum/link-address",
+   "/user/update",
+   "/chat/conversation/mark-as-read",
+   "/chat/conversation/create",
+   "/event/media/delete",
+   "/event/media/upload",
+   "/spam/report/create",
+   "/event/translate-description",
+   "/calendar/unfollow",
+   "/calendar/follow",
+   "https://www.google.com/maps/embed?pb=",
+   "/auth/sign-in-with-password",
+   "/auth/email/sign-in-with-code",
+   "/auth/email/send-sign-in-code",
+   "/google/import-contacts"
+  ],
+  "bundleInferences": [
+   {
+    "kind": "endpoint_candidate",
+    "value": "/guests/download-pass",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_04b6ee684b18cae88f3fabe822695bd4889d4aa70200ab71a21a8cb622ce48d7",
+      "artifact_sha256": "d7154415a6ef70a4f1ca34f7c8a74d7c2ccb7be231dc620c6ef417c7a915e379",
+      "line": 3,
+      "column": 7767,
+      "detector": "call:h.f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "/event/get-theme-templates",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_19e67214c1122bb8b4f10a6f17781b439f567eb502eec1b7450ed72f0762546d",
+      "artifact_sha256": "c31590008a7e00d0ba15346a09b707da26258e631fbba52c2926ae770bf27651",
+      "line": 3,
+      "column": 4270,
+      "detector": "call:t.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "/task/get-status",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_2cbb23e8f2f1627140e50e398fe723e5c22123d76e3454e3dd2a1e6da9344520",
+      "artifact_sha256": "388e83d03847a3c5a1e0b7c9e83abb1f7c53ef4f6e675ea46a0071111d689122",
+      "line": 2,
+      "column": 3932,
+      "detector": "call:a.f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "sentry.sample_rate",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_33d2b9ecd032a767ae83a5cf741ca2cb1f424513f3806baf034ae8b833661252",
+      "artifact_sha256": "8d1699aa530b08818decdb885f85e20ca6f233a5b1621059fdd9e2f62b163e27",
+      "line": 5,
+      "column": 12122,
+      "detector": "call:o.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "sentry.dsc",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_33d2b9ecd032a767ae83a5cf741ca2cb1f424513f3806baf034ae8b833661252",
+      "artifact_sha256": "8d1699aa530b08818decdb885f85e20ca6f233a5b1621059fdd9e2f62b163e27",
+      "line": 5,
+      "column": 12512,
+      "detector": "call:o.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "sentry.sample_rand",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_33d2b9ecd032a767ae83a5cf741ca2cb1f424513f3806baf034ae8b833661252",
+      "artifact_sha256": "8d1699aa530b08818decdb885f85e20ca6f233a5b1621059fdd9e2f62b163e27",
+      "line": 5,
+      "column": 12721,
+      "detector": "call:o.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "/user",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_4354ba34d0bab9f690f8755aae6b70818f770e9a61cd03a50c91608c42caa096",
+      "artifact_sha256": "5433c712085250f17cfee5772e3f6e43f0d5be3fa3ce5bf3299a2507dfa5575c",
+      "line": 3,
+      "column": 5201,
+      "detector": "call:R.f.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "React",
+    "confidence": "medium",
+    "basis": [
+     {
+      "script_key": "scr_44a7fdf811d1dce2c7c508ba7ed3c03fd0cba798585b986660d89156a7c4bef7",
+      "artifact_sha256": "7795c21f4628f4b15585c3902f4a81761376ed55026c40e51c01d1eedc632d98",
+      "line": null,
+      "column": null,
+      "detector": "react-runtime"
+     }
+    ]
+   },
+   {
+    "kind": "endpoint_candidate",
+    "value": "content-length",
+    "confidence": "low",
+    "basis": [
+     {
+      "script_key": "scr_4b9a24e803c156770a7d07d75453fd728d58b4fe60af27afedba79ac4ce188ce",
+      "artifact_sha256": "d04af2c04460973846c1427864010e98c82e5e05ae4c4a8da13c3f755fc15db7",
+      "line": 2,
+      "column": 60071,
+      "detector": "call:v.get:unverified-network-receiver"
+     }
+    ]
+   },
+   {
+    "kind": "vendor_fingerprint",
+    "value": "Next.js",
+    "confidence": "high",
+    "basis": [
+     {
+      "script_key": "scr_4fff03cdb88922e2c64b4ae2f53cacf1c0e66661cb746b6c1a4515e757c5b995",
+      "artifact_sha256": "4bc0bd8cfac3e9b4e5aa540a9cc3f3d8f4bb7939abac9274933a8d61920271f4",
+      "line": null,
+      "column": null,
+      "detector": "next-runtime"
+     }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "loadEventMs": 2659,
+  "requests": 238,
+  "bytes": 3063539,
+  "byType": {
+   "Document": {
+    "requests": 1,
+    "bytes": 117930
+   },
+   "Stylesheet": {
+    "requests": 1,
+    "bytes": 30565
+   },
+   "Script": {
+    "requests": 113,
+    "bytes": 2236048
+   },
+   "Manifest": {
+    "requests": 1,
+    "bytes": 983
+   },
+   "Preflight": {
+    "requests": 4,
+    "bytes": 0
+   },
+   "Image": {
+    "requests": 107,
+    "bytes": 619412
+   },
+   "Fetch": {
+    "requests": 5,
+    "bytes": 52255
+   },
+   "XHR": {
+    "requests": 1,
+    "bytes": 1840
+   },
+   "Other": {
+    "requests": 5,
+    "bytes": 4506
+   }
+  },
+  "protocols": [
+   "h2",
+   "h3"
+  ],
+  "scriptHosts": [
+   "luma.com"
+  ],
+  "scriptFiles": [
+   "3bk92fgc1i4tl.js",
+   "2ddtjqlm6ehl5.js",
+   "0mmtiplko0lun.js",
+   "2j13zbgdeckgi.js",
+   "1lsf66cv1ni_f.js",
+   "37fm8jx2-mfsi.js",
+   "3sihz92aexnvo.js",
+   "10emgdu6uwijy.js",
+   "1xyduenb7wcdy.js",
+   "0_f86xkmwuqwv.js",
+   "2rq0n54k9dut5.js",
+   "2igrv3k5rxoqy.js",
+   "3ad0g7mg21ild.js",
+   "2zzx-lmxh_89z.js",
+   "3qkxvavmywxfz.js",
+   "3vzj73bdyowwa.js",
+   "41pfmq-livmiq.js",
+   "2grov4heo0xq3.js",
+   "1z72eviw8i-bc.js",
+   "3z17i_ddc8eqv.js",
+   "2a_9ohbu5cy2i.js",
+   "1izw6yzgummr-.js",
+   "1knl5b8miwi4j.js",
+   "2cv_10ywgkd_u.js",
+   "turbopack-1ehmk5_b1z2p7.js",
+   "43tei2ymr0xd9.js",
+   "0qgrrve4_atrh.js",
+   "1ypbqzrb_lvaj.js",
+   "26dc2ovwvv7r2.js",
+   "2qak1o-fe0ow2.js",
+   "1aksn3wwchoov.js",
+   "0yej-vmwhb11u.js",
+   "1hxloji5tncpq.js",
+   "1d8bec7d56-p9.js",
+   "1--4xs02u6wg-.js",
+   "1acxylpie5f3r.js",
+   "3cp6q7j1jm9-p.js",
+   "0h1kloc178xgh.js",
+   "0tovlkz1wxwtg.js",
+   "_ssgManifest.js"
+  ],
+  "fontFiles": [],
+  "thirdPartyHosts": [
+   "luma.com",
+   "api.luma.com",
+   "images.lumacdn.com",
+   "o370968.ingest.us.sentry.io"
+  ]
+ },
+ "structure": {
+  "coverClicked": null,
+  "coverClickMethod": null,
+  "coverClickLanding": null,
+  "beforeOpen": {
+   "sectionCount": 6,
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": false,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "buttons": [
+    "Masuk",
+    "Buat Acara Pertama Anda",
+    "Temukan Acara",
+    "San Francisco",
+    "Amerika Utara",
+    "Asia & Pasifik",
+    "Amerika Selatan",
+    "Eropa",
+    "Afrika",
+    "Atlanta"
+   ]
+  },
+  "afterOpen": {
+   "title": "Luma",
+   "lang": "id",
+   "generator": null,
+   "viewport": "width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,shrink-to-fit=no,viewport-fit=cover",
+   "og": {
+    "image": true,
+    "title": true,
+    "description": true
+   },
+   "reducedMotionCss": false,
+   "libs": {
+    "gsap": false,
+    "scrollTrigger": false,
+    "aos": false,
+    "animateCss": false,
+    "wow": false,
+    "swiper": false,
+    "slick": false,
+    "owl": false,
+    "lottie": false,
+    "three": false,
+    "pixi": false,
+    "anime": false,
+    "motionOne": false,
+    "howler": false,
+    "jquery": false,
+    "bootstrap": false,
+    "tailwind": false,
+    "alpine": false,
+    "vue": false,
+    "nuxt": false,
+    "next": true,
+    "react": false,
+    "svelte": false,
+    "flutterWeb": false,
+    "wordpress": false,
+    "elementor": false,
+    "livewire": false,
+    "inertia": false
+   },
+   "sections": [
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "scroll-section-animation overflow-hidden",
+     "heading": "Acara Populer di San Francisco",
+     "h": 337
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "jsx-3962268688 landing-section-block popular-events-block",
+     "heading": "Acara Populer di San Francisco",
+     "h": 337
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "scroll-section-animation overflow-hidden",
+     "heading": "Acara Besar Mendatang",
+     "h": 332
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "jsx-3962268688 landing-section-block",
+     "heading": "Acara Besar Mendatang",
+     "h": 332
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "scroll-section-animation overflow-hidden",
+     "heading": "Jelajahi Komunitas Global",
+     "h": 248
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "jsx-3962268688 landing-section-block",
+     "heading": "Jelajahi Komunitas Global",
+     "h": 248
+    }
+   ],
+   "sectionCount": 6,
+   "buttons": [
+    "Masuk",
+    "Buat Acara Pertama Anda",
+    "Temukan Acara",
+    "San Francisco",
+    "Amerika Utara",
+    "Asia & Pasifik",
+    "Amerika Selatan",
+    "Eropa",
+    "Afrika",
+    "Atlanta",
+    "Austin",
+    "Boston",
+    "Calgary",
+    "Chicago",
+    "Dallas",
+    "Denver",
+    "Detroit",
+    "Edmonton",
+    "Houston",
+    "Kota Meksiko",
+    "Los Angeles",
+    "Miami",
+    "Minneapolis",
+    "Montreal",
+    "New York"
+   ],
+   "media": {
+    "audio": [],
+    "video": 0,
+    "iframes": [],
+    "canvases": 1,
+    "svgs": 8,
+    "images": 65,
+    "lazyImages": 21
+   },
+   "forms": [],
+   "fontsUsed": [],
+   "features": {
+    "coverGate": false,
+    "toGuest": false,
+    "countdown": false,
+    "rsvp": false,
+    "wishes": false,
+    "gift": false,
+    "copyButton": false,
+    "maps": false,
+    "calendar": false,
+    "livestream": false,
+    "qr": false,
+    "loveStory": false,
+    "gallery": false,
+    "dressCode": false,
+    "quranVerse": false,
+    "protocol": false,
+    "timezoneLabel": [],
+    "watermark": false,
+    "instagramFilter": false,
+    "musicControl": false
+   },
+   "domNodes": 780,
+   "docHeight": 3046
+  }
+ },
+ "lighthouse": null,
+ "files": {
+  "rea-inspect.json": "3271988af0a716e8766bf2ee1a72da70f2ef73b0704bd9a6f79abf099699c76d",
+  "rea-bundle.json": "384cb8dc7e9aa070df27ac0ae07c3eda7248be18b348de125d5e7dd107ce1ed3",
+  "_private/rea/C-LMA-001/rea-scenario.json": "0273f3ca5c176349da37efee208cf68b3c3a36ebf90c44757f8b4319f30a63fa"
+ },
+ "screenshot": "_private/thumbs (competitor, not committed)"
+}
