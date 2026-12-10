@@ -1,0 +1,15 @@
+# The schedule of the jobs runner: one pass a minute, the first one a minute after the server starts.
+# Install as /etc/systemd/system/invitesion-jobs.timer, then: systemctl enable --now invitesion-jobs.timer
+# A pass that is still running is not started a second time; the next one starts a minute after it began.
+
+[Unit]
+Description=Run the Invitesion jobs runner every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+Unit=invitesion-jobs.service
+
+[Install]
+WantedBy=timers.target

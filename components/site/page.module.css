@@ -1,0 +1,151 @@
+/* hallmark v2.0.0 · theme: custom (the site system in site.module.css) · scope: secondary platform pages: pricing, the global catalog, help, the feature, event-type and resource pages, not found · signature per page: a piece of stationery beside the head (a price tag, a fan of cards, a returned envelope, a contact card) */
+/* critique: one ink pill action per screen, flat pastel fields, real edges instead of outlines, sentence-case labels, no eyebrows, no numbered steps; every head shares the platform face and colour. */
+
+/* ── Page hero: the head on the left, its stationery on the right, never half a field left empty ─────────── */
+.hero { padding-top: clamp(8px, 1.6vw, 20px); }
+.heroField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 56px);
+  padding: clamp(24px, 5vw, 72px);
+}
+@media (min-width: 960px) {
+  .heroField { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: 400px; }
+}
+.heroText { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+/* A step below the homepage's head: secondary pages share the field with their stationery, and heads stay on two lines. */
+.heroText h1 { font-size: clamp(2.125rem, 5vw, 4.5rem); }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.heroAside { position: relative; display: grid; place-items: center; min-height: 220px; }
+
+/* ── Price tag (pricing hero) ─────────────────────────────────────────── */
+.priceTag {
+  position: relative;
+  width: min(100%, 340px);
+  padding: 56px 32px 30px;
+  border-radius: 26px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  rotate: -4deg;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.priceTagHole { position: absolute; top: 22px; left: 50%; width: 16px; height: 16px; border-radius: var(--r-pill); background: var(--butter); translate: -50% 0; }
+.priceTagFrom { font-size: 1rem; font-weight: 600; color: var(--ink-2); margin: 0; }
+.priceTagAmount { margin: 0; font-size: clamp(3rem, 6vw, 4.25rem); font-weight: 700; letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.priceTagNote { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.priceTagFoot { margin-top: 8px; padding-top: 14px; display: flex; justify-content: space-between; gap: 12px; font-size: 0.9375rem; font-weight: 600; background: radial-gradient(circle at 4px 2px, var(--mist-2) 2px, transparent 2.5px) 0 0 / 12px 4px repeat-x; }
+
+/* ── Plans on /pricing: three sheets, the premium one inked ─────────────── */
+.plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.plan { display: flex; flex-direction: column; gap: 18px; padding: clamp(28px, 3vw, 40px); border-radius: var(--r-card); }
+.planName { margin: 0; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; }
+.planPrice { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.planPrice strong { font-size: clamp(2.25rem, 3.4vw, 3rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.planPrice span { font-size: 0.9375rem; color: var(--ink-2); }
+.planDesc { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.planList { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.planList li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 0.9375rem; line-height: 1.45; color: var(--ink); }
+.planList svg { width: 18px; height: 18px; margin-top: 1px; color: var(--yes); }
+.planInk { background: var(--ink); color: var(--paper); }
+.planInk .planName, .planInk .planPrice strong, .planInk .planList li { color: var(--paper); }
+.planInk .planPrice span, .planInk .planDesc { color: color-mix(in oklab, var(--paper) 78%, transparent); }
+.planInk .planList svg { color: var(--janur); }
+.plansFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
+.plansFoot p { margin: 0; max-width: 52ch; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+
+/* ── A fan of three cards (catalog hero) ──────────────────────────────── */
+.fan { position: relative; width: min(100%, 380px); aspect-ratio: 1.08; }
+.fanCard { position: absolute; top: 6%; width: 52%; box-shadow: var(--shadow-pop); border-radius: 20px; transition: rotate 520ms var(--ease-spring), translate 520ms var(--ease-spring); }
+.fanCard:nth-child(1) { left: 0; rotate: -11deg; translate: 0 8%; }
+.fanCard:nth-child(2) { left: 24%; rotate: 1deg; z-index: 2; }
+.fanCard:nth-child(3) { left: 48%; rotate: 12deg; translate: 0 10%; }
+.fan:hover .fanCard:nth-child(1) { rotate: -15deg; translate: -6% 6%; }
+.fan:hover .fanCard:nth-child(3) { rotate: 16deg; translate: 6% 8%; }
+
+/* ── Occasion tabs on /templates ──────────────────────────────────────── */
+.tabsWrap { padding-top: clamp(28px, 4vw, 48px); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs a { min-height: 44px; }
+
+/* ── Returned envelope (not found) ────────────────────────────────────── */
+.returned { position: relative; display: grid; place-items: center; gap: 4px; }
+.returned img { rotate: -8deg; filter: drop-shadow(0 18px 22px color-mix(in oklab, var(--ink) 20%, transparent)); }
+.stamp {
+  position: absolute;
+  right: 4%;
+  top: 8%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--no);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  rotate: 9deg;
+  box-shadow: inset 0 0 0 2px var(--no), var(--shadow-float);
+}
+
+/* ── Help: topics as stacked sheets, a contact card beside the head ─────── */
+.contactCard {
+  width: min(100%, 360px);
+  padding: 32px;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  rotate: 2.5deg;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.contactCard p { margin: 0; }
+.contactTitle { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; }
+.contactMail { font-size: 1.125rem; font-weight: 650; color: var(--ink); text-decoration: underline; text-decoration-color: var(--janur); text-decoration-thickness: 3px; text-underline-offset: 6px; width: fit-content; border-radius: 4px; }
+.contactMail:hover { text-decoration-color: var(--ink); }
+.contactMail:focus-visible { outline: 3px solid var(--janur); outline-offset: 3px; }
+
+.topics { display: flex; flex-direction: column; gap: clamp(48px, 6vw, 80px); }
+.topic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+@media (min-width: 960px) { .topic { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; } }
+.topicTitle { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 24px 26px;
+  border-radius: 22px;
+  background: var(--mist);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 260ms var(--ease-out-soft);
+}
+.card:hover { background: var(--mist-2); transform: translateY(-3px); }
+.card:active { transform: translateY(0) scale(0.99); }
+.card:focus-visible { outline: 3px solid var(--janur); outline-offset: 3px; }
+.cardTitle { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; }
+.cardText { font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+.cardMore { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9375rem; font-weight: 600; }
+.cardMore svg { width: 16px; height: 16px; transition: transform 220ms var(--ease-out-soft); }
+.card:hover .cardMore svg { transform: translateX(3px); }
+
+/* ── Long reading (a help article, a registry page body) ─────────────── */
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 18px; font-size: 1.0625rem; line-height: 1.65; color: var(--ink); }
+.prose h2 { margin: 28px 0 0; font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+.prose p, .prose ul, .prose ol { margin: 0; }
+.prose ul, .prose ol { padding-left: 1.25em; display: flex; flex-direction: column; gap: 8px; }
+.prose a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--janur); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.prose a:hover { text-decoration-color: var(--ink); }
+.back { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); text-decoration: none; border-radius: 8px; }
+.back svg { width: 18px; height: 18px; transition: transform 220ms var(--ease-out-soft); }
+.back:hover svg { transform: translateX(-3px); }
+.back:focus-visible { outline: 3px solid var(--janur); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fanCard, .card, .card svg, .back svg, .cardMore svg { transition: none; }
+}
