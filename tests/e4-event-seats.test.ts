@@ -1,0 +1,104 @@
+// Step E.4, slice 3, part 1: how an event's seats are counted and what a whole reply meets, as shared vectors (the
+// lists `eventSeats` and `writes` of `contracts/vectors/rsvp-capacity.json`), run here against the TypeScript rule. The
+// engine's port passes the same lists (`services/api/tests/rsvp_capacity_vectors.rs`). No reply writer calls the count
+// yet; the last test holds that, so the part that wires it changes this file on purpose.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { eventRsvpSummary } from '../lib/invitation/rsvp-events';
+import { decideSeats, seatsHeldAt, type SeatEvent, type SeatMode, type SeatRow, type SeatsDecision } from '../lib/invitation/rsvp-event-seats';
+
+type Vectors = {
+  eventSeats: { name: string; row: SeatRow; event: SeatEvent & { title: string }; mode: SeatMode; expected: number }[];
+  writes: {
+    name: string;
+    events: (SeatEvent & { title: string })[];
+    mode: SeatMode;
+    others: SeatRow[];
+    stored: SeatRow;
+    next: SeatRow;
+    expected: SeatsDecision;
+  }[];
+};
+
+const vectors = JSON.parse(readFileSync(join(process.cwd(), 'contracts/vectors/rsvp-capacity.json'), 'utf8')) as Vectors;
+
+test('E.4: the seats one stored row holds at one event', () => {
+  assert.ok(vectors.eventSeats.length >= 21);
+  for (const { name, row, event, mode, expected } of vectors.eventSeats) assert.equal(seatsHeldAt(row, event, mode), expected, name);
+  const names = vectors.eventSeats.map((vector) => vector.name);
+  assert.equal(new Set(names).size, names.length, 'every case has its own name');
+});
+
+test('E.4: every write of the vectors is accepted, refused or queued', () => {
+  assert.ok(vectors.writes.length >= 19);
+  for (const { name, expected, ...question } of vectors.writes) assert.deepEqual(decideSeats(question), expected, name);
+  assert.deepEqual([...new Set(vectors.writes.map((vector) => vector.expected.kind))].sort(), ['accept', 'full', 'queue']);
+  const names = vectors.writes.map((vector) => vector.name);
+  assert.equal(new Set(names).size, names.length, 'every case has its own name');
+});
+
+test('E.4: an accepted reply never takes a seat that is not there at any event, and a refusal names only events that do not fit', () => {
+  const mode: SeatMode = { perEvent: false, inviteOnly: false };
+  const pending: SeatRow = { rsvpStatus: 'PENDING', attendingCount: null };
+  const party = (seats: number): SeatRow => (seats === 0 ? pending : { rsvpStatus: 'CONFIRMED', attendingCount: seats });
+  let asked = 0;
+  for (const first of [1, 2, 3]) {
+    for (const second of [null, 1, 2, 3]) {
+      for (const whenFull of ['refuse', 'queue'] as const) {
+        for (let others = 0; others <= 4; others += 1) {
+          for (let held = 0; held <= 3; held += 1) {
+            for (let want = 0; want <= 4; want += 1) {
+              const events: SeatEvent[] = [{ id: 'a', capacity: first, whenFull }, { id: 'b', ...(second !== null && { capacity: second }) }];
+              const decision = decideSeats({ events, mode, others: [party(others)], stored: party(held), next: party(want) });
+              const where = JSON.stringify({ first, second, whenFull, others, held, want });
+              const limits = [first, ...(second === null ? [] : [second])];
+              asked += 1;
+              if (want <= held) assert.equal(decision.kind, 'accept', `keeping or lowering is always accepted: ${where}`);
+              if (decision.kind === 'accept' && want > held) for (const limit of limits) assert.ok(others + want <= limit, `accepted past a capacity: ${where}`);
+              if (decision.kind === 'queue') {
+                assert.equal(held, 0, `a seated guest was moved to a list: ${where}`);
+                assert.deepEqual(decision.eventIds, ['a'], `only the event with a list queues: ${where}`);
+                if (second !== null) assert.ok(others + want <= second, `queued although the other event refuses: ${where}`);
+              }
+              if (decision.kind === 'full') {
+                assert.ok(decision.events.length >= 1);
+                for (const { seatsAvailable } of decision.events) assert.ok(seatsAvailable >= held && want > seatsAvailable, `named an event that fits: ${where}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(asked, 3 * 4 * 2 * 5 * 4 * 5);
+});
+
+test('E.4: the count agrees with the host\'s per-event summary wherever every attending answer carries its count', () => {
+  const events = [{ id: 'talk', title: 'Talk' }, { id: 'vip', title: 'Reception', inviteOnly: true }];
+  const rows = [
+    { rsvpStatus: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: { talk: { status: 'CONFIRMED', attending: 2 }, vip: { status: 'CONFIRMED', attending: 4 } }, invitedEventIds: ['vip'] },
+    { rsvpStatus: 'CONFIRMED', attendingCount: 3, rsvpEventAnswers: { talk: { status: 'CONFIRMED', attending: 3 }, vip: { status: 'CONFIRMED', attending: 3 } }, invitedEventIds: [] },
+    { rsvpStatus: 'DECLINED', attendingCount: 0, rsvpEventAnswers: { talk: { status: 'DECLINED', attending: 0 } } },
+    { rsvpStatus: 'CONFIRMED', attendingCount: 5 },
+  ];
+  const summary = eventRsvpSummary(rows, events, true);
+  for (const event of events) {
+    const counted = rows.reduce((seats, row) => seats + seatsHeldAt(row, event, { perEvent: true, inviteOnly: true }), 0);
+    assert.equal(counted, summary.find((entry) => entry.id === event.id)?.seats, event.id);
+  }
+});
+
+test('E.4, slice 3, part 1: no reply writer and no page calls the count yet', () => {
+  const callers: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.tsx?$/.test(name) && /from '[^']*rsvp-event-seats'/.test(readFileSync(path, 'utf8'))) callers.push(path);
+    }
+  };
+  for (const root of ['app', 'components', 'lib']) walk(root);
+  assert.deepEqual(callers, [], 'the part that wires the count into a writer changes this expectation and adds its own proof');
+});

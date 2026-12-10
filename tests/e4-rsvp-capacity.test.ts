@@ -93,5 +93,10 @@ test('E.4, slices 1 and 2: the schema reads the rule\'s two constants; no reply 
     }
   };
   for (const root of ['app', 'components', 'lib']) walk(root);
-  assert.deepEqual(callers, [join('lib', 'invitation', 'detail-config.ts')], 'the slice that wires the rule into a writer changes this expectation and adds its own proof');
+  // Slice 3, part 1 adds the count over the guests' rows, which asks the rule; `tests/e4-event-seats.test.ts` holds that nothing calls the count.
+  assert.deepEqual(
+    callers,
+    [join('lib', 'invitation', 'detail-config.ts'), join('lib', 'invitation', 'rsvp-event-seats.ts')],
+    'the slice that wires the rule into a writer changes this expectation and adds its own proof',
+  );
 });

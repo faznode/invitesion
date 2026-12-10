@@ -6,7 +6,8 @@ use invitesion_api::rsvp::capacity::{
     CAPACITY_MAX, CapacityDecision, CapacityQuestion, CapacityStanding, WhenFull, capacity_standing, decide_capacity,
     read_capacity, read_when_full, seats_taken,
 };
-use invitesion_api::rsvp::content::read_rsvp_config;
+use invitesion_api::rsvp::content::{EventItem, read_rsvp_config};
+use invitesion_api::rsvp::seats::{SeatMode, SeatRow, SeatsDecision, SeatsQuestion, decide_seats, seats_held_at};
 use serde_json::{Value, json};
 
 fn vectors() -> Value {
@@ -132,5 +133,71 @@ fn the_setting_a_stored_event_carries() {
                 .collect::<Vec<_>>()
         });
         assert_eq!(json!(found), case["expected"], "{}", case["name"]);
+    }
+}
+
+/// A vector's row of one guest, as the count reads it.
+fn seat_row(row: &Value) -> SeatRow<'_> {
+    SeatRow {
+        rsvp_status: row["rsvpStatus"].as_str().expect("a status"),
+        attending_count: row["attendingCount"].as_i64(),
+        rsvp_event_answers: row.get("rsvpEventAnswers"),
+        invited_event_ids: row.get("invitedEventIds"),
+    }
+}
+
+fn seat_mode(mode: &Value) -> SeatMode {
+    SeatMode {
+        per_event: mode["perEvent"].as_bool().expect("perEvent is a switch"),
+        invite_only: mode["inviteOnly"].as_bool().expect("inviteOnly is a switch"),
+    }
+}
+
+/// A vector's events as the engine's lenient read finds them, the way an endpoint will hold them.
+fn seat_events(events: &Value) -> Vec<EventItem> {
+    read_rsvp_config(&json!({ "events": events })).events.expect("a vector's events pass the lenient read")
+}
+
+/// Step E.4, slice 3, part 1: the seats one stored row holds at one event (`src/rsvp/seats.rs`). The TypeScript count
+/// runs the same list (`tests/e4-event-seats.test.ts`).
+#[test]
+fn the_seats_one_stored_row_holds_at_one_event() {
+    let vectors = vectors();
+    let list = cases(&vectors, "eventSeats");
+    assert!(list.len() >= 21);
+    for case in list {
+        let events = seat_events(&json!([case["event"]]));
+        let held = seats_held_at(&seat_row(&case["row"]), &events[0], seat_mode(&case["mode"]));
+        assert_eq!(held, seats(case, "expected"), "{}", case["name"]);
+    }
+}
+
+#[test]
+fn every_write_of_the_vectors_is_accepted_refused_or_queued() {
+    let vectors = vectors();
+    let list = cases(&vectors, "writes");
+    assert!(list.len() >= 19);
+    for case in list {
+        let events = seat_events(&case["events"]);
+        let others: Vec<SeatRow<'_>> = case["others"].as_array().expect("others").iter().map(seat_row).collect();
+        let decision = decide_seats(&SeatsQuestion {
+            events: &events,
+            mode: seat_mode(&case["mode"]),
+            others: &others,
+            stored: seat_row(&case["stored"]),
+            next: seat_row(&case["next"]),
+        });
+        let found = match decision {
+            SeatsDecision::Accept => json!({ "kind": "accept" }),
+            SeatsDecision::Full(refusing) => {
+                let named: Vec<Value> = refusing
+                    .iter()
+                    .map(|event| json!({ "eventId": event.event_id, "seatsAvailable": event.seats_available }))
+                    .collect();
+                json!({ "kind": "full", "events": named })
+            }
+            SeatsDecision::Queue(event_ids) => json!({ "kind": "queue", "eventIds": event_ids }),
+        };
+        assert_eq!(found, case["expected"], "{}", case["name"]);
     }
 }
