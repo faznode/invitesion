@@ -119,11 +119,29 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
     createdDaysAgo: number;
     guests?: GuestPlan;
     paid?: 'standard' | 'premium';
+    /** Step E.3 (AR-44): what a corporate host typed into the programme, so a public page shows an agenda and speakers. */
+    programme?: { agenda: { time?: string; title: string; speaker?: string }[]; speakers: { name: string; role?: string; org?: string }[] };
   }[] = [
     { owner: host, slug: 'sari-and-raka', template: 'sage-garden', status: 'PUBLISHED', createdDaysAgo: 30, guests: { confirmed: 14, maybe: 3, declined: 2, pending: 7, unopened: 4, checkedIn: 0 }, paid: 'standard' },
     { owner: host, slug: 'raka-turns-seven', template: invitationTemplates.find((t) => t.category === 'birthday')!.slug, status: 'DRAFT', createdDaysAgo: 4 },
     { owner: host, slug: 'mama-papa-30', template: invitationTemplates.find((t) => t.category === 'anniversary')!.slug, status: 'PUBLISHED', createdDaysAgo: 18, guests: { confirmed: 9, maybe: 1, declined: 1, pending: 3, unopened: 1 }, paid: 'premium' },
-    { owner: others[1], slug: 'kopi-senja-launch', template: invitationTemplates.find((t) => t.category === 'product-launch')!.slug, status: 'PUBLISHED', createdDaysAgo: 12, guests: { confirmed: 11, maybe: 2, declined: 1, pending: 4, unopened: 2, checkedIn: 6 }, paid: 'premium' },
+    {
+      owner: others[1],
+      slug: 'kopi-senja-launch',
+      template: invitationTemplates.find((t) => t.category === 'product-launch')!.slug,
+      status: 'PUBLISHED',
+      createdDaysAgo: 12,
+      guests: { confirmed: 11, maybe: 2, declined: 1, pending: 4, unopened: 2, checkedIn: 6 },
+      paid: 'premium',
+      // The preview's one published corporate invitation with a programme: `/i/kopi-senja-launch` shows it to a guest.
+      programme: {
+        agenda: [
+          { time: '18:30', title: 'Doors open and first pour' },
+          { time: '19:15', title: 'The story of the Senja blend', speaker: 'Laras Wibisono' },
+        ],
+        speakers: [{ name: 'Laras Wibisono', role: 'Head roaster', org: 'Kopi Senja Studio' }],
+      },
+    },
     { owner: others[0], slug: 'raka-and-friends-reunion', template: invitationTemplates.find((t) => t.category === 'reunion')!.slug, status: 'DRAFT', createdDaysAgo: 2 },
     { owner: others[2], slug: 'nadia-baby-shower', template: invitationTemplates.find((t) => t.category === 'baby-shower')!.slug, status: 'PUBLISHED', createdDaysAgo: 5, guests: { confirmed: 6, maybe: 2, declined: 0, pending: 5, unopened: 3 }, paid: 'standard' },
     { owner: others[3], slug: 'kampung-fest-2027', template: invitationTemplates.find((t) => t.category === 'community-event')!.slug, status: 'DRAFT', createdDaysAgo: 1 },
@@ -140,6 +158,8 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
     const tpl = bySlug(plan.template);
     const eventType = resolveEventType(tpl.category) ?? 'wedding';
     const published = plan.status === 'PUBLISHED';
+    const draft = initialDraftConfig(catalogDefaultConfig(tpl), eventType, null).config;
+    const config = plan.programme ? { ...draft, corporateProfile: { ...draft.corporateProfile, ...plan.programme } } : draft;
     const [row] = await db
       .insert(invitations)
       .values({
@@ -147,7 +167,7 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
         templateId: templateId(tpl),
         slug: plan.slug,
         eventType,
-        config: initialDraftConfig(catalogDefaultConfig(tpl), eventType, null).config,
+        config,
         status: plan.status,
         createdAt: daysAgo(plan.createdDaysAgo),
         publishedAt: published ? daysAgo(plan.createdDaysAgo - 1) : null,

@@ -65,6 +65,36 @@ export function wizardThemeOptions(eventType: string, occasion: Occasion | undef
   return [...inGroup.filter((option) => option.otherOccasion === null), ...inGroup.filter((option) => option.otherOccasion !== null)];
 }
 
+/** A design of the visitor's category that asks for another form: offered as a link to its own wizard. */
+export type WizardThemeLink = ThemeSwitchOption & { occasion: string };
+
+/**
+ * Step E.7, second slice (ADR-O39, the owner's word of 2026-12-10): within one category a visitor sees the other
+ * designs of that category. A wizard's fields are one form's, so a design of the same browsing group that asks for
+ * another form cannot be a choice inside this wizard: it is a link to its own wizard, listed under the choices. With
+ * `wizardThemeOptions` this is the whole category, from every wizard of it: an anniversary reached 4 of the 21
+ * wedding designs before, and reaches all 21 now.
+ *
+ * In the order of the occasions' registry, Standard before Premium within an occasion. A category that is not an
+ * active occasion has no group to complete and gets no link. B-032 holds here as in the choices: a memorial is
+ * offered memorial designs only, and no other wizard links to one.
+ */
+export function wizardThemesOfOtherForms(eventType: string, occasion: Occasion | undefined, category: string): WizardThemeLink[] {
+  const own = OCCASIONS.find((entry) => entry.id === category && entry.status === 'active');
+  if (!own) return [];
+  const offered = new Set(wizardThemeOptions(eventType, occasion, category).map((option) => option.id));
+  return OCCASIONS.filter((entry) => entry.status === 'active' && entry.group === own.group).flatMap((entry) => {
+    const rest = invitationTemplates.filter(
+      (template) =>
+        template.category === entry.id &&
+        isDiscoverableTemplate(template) &&
+        !offered.has(template.id) &&
+        (!occasion || occasionOfCategory(template.category) === occasion),
+    );
+    return [...rest.filter((template) => template.tier === 'free'), ...rest.filter((template) => template.tier !== 'free')].map((template) => ({ ...optionOf(template), occasion: entry.label }));
+  });
+}
+
 export function themeSwitchOptions(eventType: string, currentTemplateId?: number, occasion?: Occasion, occasionId?: string | null): ThemeSwitchOption[] {
   // ADR-O37 (the owner's answer to Q-O27): an invitation that knows its occasion is offered that occasion's themes and
   // no other's; the themes of other occasions are in the theme list, under their own categories. The id is the registry's

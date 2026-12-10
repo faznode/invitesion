@@ -6,7 +6,7 @@ import { useModalDrawer } from '@/hooks/use-modal-drawer';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Activity, FileText, LayoutDashboard, LogOut, Menu, Palette, ReceiptText,
+  Activity, FileText, LayoutDashboard, LogOut, Megaphone, Menu, Palette, ReceiptText,
   Settings, ShieldCheck, TicketPercent, UserRound, Users, X, type LucideIcon,
 } from 'lucide-react';
 import { SignOutButton } from '@/components/auth/sign-out-button';
@@ -31,6 +31,7 @@ export function AdminShell({ entry, children, locale, fixture = false }: AdminSh
       ['/customers', Users, 'Customers'],
       ['/orders', ReceiptText, 'Orders'],
       ['/coupons', TicketPercent, 'Coupons'],
+      ['/announcements', Megaphone, 'Announcements'],
     ]],
     ['Catalog', [['/templates', Palette, 'Themes']]],
     ['System', [

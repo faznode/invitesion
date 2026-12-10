@@ -58,6 +58,10 @@ const SURFACES: readonly { under: string; guard: GuardClass; what: string }[] = 
  * exists, or that has a guard, fails the test.
  */
 const PUBLIC_BY_DESIGN: Readonly<Record<string, { why: string; mustReference: readonly string[] }>> = {
+  'app/api/announcements/route.ts#GET': {
+    why: 'The announcements the admin console has published for visitors of the public site (ADR-O38). It takes no input, answers the same for everyone, and reads published rows that have not ended; the writers are console actions behind the admin guard.',
+    mustReference: ['publicAnnouncements'],
+  },
   'app/api/csp-report/route.ts#POST': {
     why: 'A report sink (B-038): browsers post CSP violations without a session. The body is read up to a byte limit, logged under a budget and never stored; every well-formed post gets the same answer.',
     mustReference: ['readAtMost', 'parseCspReports'],

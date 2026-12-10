@@ -103,6 +103,13 @@ export function EventFacts({
           </dd>
         </div>
       )}
+      {/* Step E.3 (d): said only for an online or a hybrid event; an event without a mode is in person, as before. */}
+      {(event.deliveryMode === 'virtual' || event.deliveryMode === 'hybrid') && (
+        <div className={rowClassName} data-delivery-mode={event.deliveryMode}>
+          <InvitationIcon name="radio" className={`h-4 w-4 shrink-0 ${tone.accent}`} />
+          <dd>{view.copy.attendance[event.deliveryMode]}</dd>
+        </div>
+      )}
     </dl>
   );
 }

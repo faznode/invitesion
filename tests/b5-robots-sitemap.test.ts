@@ -104,11 +104,16 @@ test('B.5: robots.txt disallows every private surface, names the sitemap, and le
   for (const category of excluded) assert.ok(!text.includes(category), `robots.txt does not name ${category}`);
 });
 
-/** The first URL segment of every page and route handler under `app/`; a route group `(name)` is not a segment. */
+/**
+ * The first URL segment of every page and route handler under `app/`; a route group `(name)` is not a segment.
+ * `app/[...missing]` is no address of its own: it answers 404 for every address no route knows (step A.7 (a)), so there
+ * is nothing to list and nothing to disallow.
+ */
 function topLevelRoutes(): string[] {
   const found = new Set<string>();
   const walk = (dir: string, first: string | null) => {
     for (const entry of readdirSync(join(process.cwd(), dir), { withFileTypes: true })) {
+      if (dir === 'app' && entry.name === '[...missing]') continue;
       if (entry.isDirectory()) walk(`${dir}/${entry.name}`, first ?? (/^\(.*\)$/.test(entry.name) ? null : entry.name));
       else if (first && /^(page|route)\.tsx?$/.test(entry.name)) found.add(first);
     }

@@ -239,6 +239,13 @@
       "when": 1796890033862,
       "tag": "0033_invitation_occasion_id",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796904648995,
+      "tag": "0034_site_announcements",
+      "breakpoints": true
     }
   ]
 }

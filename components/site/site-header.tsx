@@ -70,7 +70,7 @@ export function SiteHeader({
   worlds: HeaderWorld[];
   total: number;
   styles: HeaderStyle[];
-  /** The promotion strip (`promo-banner.tsx`): the header's first row, so it stays and hides with the bar. */
+  /** The announcement strip (`announcements.tsx`): the header's first row, so it stays and hides with the bar. */
   banner?: React.ReactNode;
 }) {
   const pathname = usePathname();

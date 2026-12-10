@@ -4,8 +4,7 @@ import { discoverableTemplates } from '@/lib/catalog/discovery';
 import { occasionIndex, WORLD_DNA } from '@/lib/catalog/dna';
 import type { WorldId } from '@/lib/catalog/worlds';
 import { templateStyleTagLabels, type TemplateStyleTag } from '@/lib/invitation/templates';
-import { activePromotion, promotionsFor } from '@/lib/marketing/promotions';
-import { PromoBanner } from './promo-banner';
+import { AnnouncementPopup, AnnouncementStrip } from './announcements';
 import { RevealObserver } from './reveal-observer';
 import { SmoothScroll } from './smooth-scroll';
 import { SiteFooter } from './site-footer';
@@ -49,10 +48,9 @@ export function SiteShell({ children, ground, world }: { children: React.ReactNo
     inkSoft: entry.dna.palette.hero.inkSoft,
     categories: entry.categories.map(({ id, label, href, count }) => ({ id, label, href, count })),
   }));
-  // The promotion strip (owner, 2026-12-10; D-124): the promotions this page's occasion can show, decided again in the
-  // browser at the visit. The list ships empty, so no strip is rendered until the owner lists a promotion.
-  const renderedAt = new Date();
-  const promotions = promotionsFor(world, renderedAt);
+  // Announcements (owner, 2026-12-10; ADR-O38): the admin console manages every one, and none is written here. The
+  // strip is the header's first row; the pop-up is a card in the corner. Both ask the console's published list from
+  // the browser, so this page stays rendered ahead of its visit, and both show what this page's occasion may see.
   return (
     <div className={s.page} id="top" data-site-shell="" data-top={dark ? 'dark' : undefined} style={ground ? top : undefined}>
       <a href="#main" className={s.skip}>
@@ -62,7 +60,7 @@ export function SiteShell({ children, ground, world }: { children: React.ReactNo
         worlds={worlds}
         total={discoverableTemplates.length}
         styles={HEADER_STYLES}
-        banner={promotions.length > 0 ? <PromoBanner initial={activePromotion(promotions, renderedAt)} candidates={promotions} /> : null}
+        banner={<AnnouncementStrip world={world} />}
       />
       <ViewTransition enter="page-in" exit="page-out" default="none">
         {/* One element for the transition to snapshot; the footer stays a sibling of <main> so it keeps its landmark. */}
@@ -71,6 +69,7 @@ export function SiteShell({ children, ground, world }: { children: React.ReactNo
           <SiteFooter />
         </div>
       </ViewTransition>
+      <AnnouncementPopup world={world} />
       <RevealObserver />
       <SmoothScroll />
     </div>

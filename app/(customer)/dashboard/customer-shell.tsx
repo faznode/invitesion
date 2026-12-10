@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Briefcase, FileText, LayoutDashboard, LogOut, Mail, Menu, Palette, ReceiptText, UserRound, Users, X, type LucideIcon } from 'lucide-react';
 import { SignOutButton } from '@/components/auth/sign-out-button';
+import { AnnouncementPopup, DashboardAnnouncementStrip } from '@/components/site/announcements';
 import type { Locale } from '@/lib/i18n';
 
 
@@ -160,7 +161,12 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
         </div>
       </div>
 
-      <main inert={open} className="min-w-0">{children}</main>
+      {/* Announcements of the console (ADR-O40): the strip above the page, the pop-up as a modal; a host closes either. */}
+      <main inert={open} className="min-w-0">
+        <DashboardAnnouncementStrip />
+        {children}
+      </main>
+      <AnnouncementPopup surface="dashboard" />
     </div>
   );
 }

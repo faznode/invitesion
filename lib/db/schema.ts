@@ -626,6 +626,35 @@ export const receiptCounters = pgTable('receipt_counters', {
  * optional cap on redemptions that still count and a per-customer limit (1: one use per rule). Stacking only between
  * coupons that all allow it. The rules are `lib/payment/coupons.ts`; the checks below refuse a malformed row anyway.
  */
+/**
+ * Announcements the admin console manages (owner, 2026-12-10; ADR-O38): the strip in the header area and the pop-up
+ * card of the public site. Every word a visitor reads in either is a row here; none is written in code.
+ * The rule that reads a row is `lib/announcements/rules.ts`; the only writer is `lib/announcements/store.ts`.
+ */
+export const siteAnnouncements = pgTable('site_announcements', {
+  id: serial('id').primaryKey(),
+  placement: varchar('placement', { length: 10 }).notNull(),
+  tone: varchar('tone', { length: 10 }).notNull(),
+  title: varchar('title', { length: 80 }),
+  message: varchar('message', { length: 280 }).notNull(),
+  ctaLabel: varchar('cta_label', { length: 32 }),
+  ctaHref: varchar('cta_href', { length: 200 }),
+  // The occasion worlds it is shown on (D-123); null shows it on every public page.
+  worlds: jsonb('worlds').$type<string[] | null>(),
+  startsAt: timestamp('starts_at'),
+  endsAt: timestamp('ends_at'),
+  dismissible: boolean('dismissible').notNull().default(true),
+  // A new announcement is saved switched off; publishing it is a separate, deliberate step.
+  active: boolean('active').notNull().default(false),
+  createdBy: integer('created_by')
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+export type SiteAnnouncementRow = typeof siteAnnouncements.$inferSelect;
+
 export const coupons = pgTable(
   'coupons',
   {

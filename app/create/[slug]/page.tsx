@@ -10,11 +10,11 @@ import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { templateEventTypes } from '@/lib/invitation/template-event-types';
 import { getTemplateBySlug, invitationTemplates } from '@/lib/invitation/templates';
-import { wizardThemeOptions } from '@/lib/invitation/theme-switch';
+import { wizardThemeOptions, wizardThemesOfOtherForms } from '@/lib/invitation/theme-switch';
 import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, trialFieldsFor, trialPlaceholders } from '@/lib/invitation/trial';
 import { OCCASIONS } from '@/lib/occasions/registry';
 import { readTrialState } from '../trial-session';
-import { TrialWizard, type TrialThemeOption } from './trial-wizard';
+import { TrialWizard, type TrialThemeLink, type TrialThemeOption } from './trial-wizard';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +74,12 @@ export default async function TrialWizardPage({ params }: PageProps) {
     const entry = invitationTemplates.find((candidate) => candidate.id === option.id);
     return entry && !isExcludedCategory(entry.category) ? [{ slug: entry.slug, name: option.name, premium: option.tier === 'premium', swatch: option.swatch, occasion: option.otherOccasion }] : [];
   });
+  // Step E.7, second slice (ADR-O39): the rest of the same category asks for another form, so each of those designs is
+  // a link to its own wizard. The choices above and these links together are every design of the category.
+  const moreInCategory: TrialThemeLink[] = wizardThemesOfOtherForms(eventType, occasion, template.category).flatMap((option) => {
+    const entry = invitationTemplates.find((candidate) => candidate.id === option.id);
+    return entry && creatableTemplateBySlug(entry.slug) ? [{ slug: entry.slug, name: option.name, premium: option.tier === 'premium', swatch: option.swatch, occasion: option.occasion }] : [];
+  });
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -97,6 +103,7 @@ export default async function TrialWizardPage({ params }: PageProps) {
           placeholders={trialPlaceholders(template, eventType)}
           nameMax={TRIAL_NAME_MAX}
           themes={themes}
+          moreInCategory={moreInCategory}
           occasionLabel={ownOccasion?.label ?? null}
           signedIn={signedIn}
         />

@@ -117,6 +117,8 @@ const EN = {
   until: 'until',
   watchStream: 'Watch the stream',
   seeLocation: 'View location',
+  // Step E.3 (d): an event's delivery mode, said only for an online or a hybrid event.
+  attendance: { virtual: 'Online event', hybrid: 'In person and online' },
   calendarGoogle: 'Save to Google Calendar',
   calendarFile: 'Download calendar (.ics)',
   readOnly: 'This invitation has passed its active period. You can still view the details, but RSVP and the guest book are closed.',

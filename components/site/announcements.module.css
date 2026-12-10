@@ -1,0 +1,207 @@
+/*
+ * The modal of an announcement and the dashboard's strip (lib/announcements/rules.ts,
+ * components/site/announcements.tsx). The public site's strip is styled with the header (header.module.css).
+ *
+ * The modal sits in the middle of the screen over a dimmed page, on every width (the owner's choice, ADR-O40). The
+ * short tab on its top edge takes the tone's colour: it is the same mark the header's navigation uses for the open
+ * page. Its colours are the site's tokens; inside the dashboard in dark mode they are the dashboard's slate.
+ */
+.modal {
+  --a-paper: var(--paper, #ffffff);
+  --a-ink: var(--ink, #17161b);
+  --a-ink-2: var(--ink-2, #4a4751);
+  --a-line: var(--line, #e4e2dc);
+  --a-wash: var(--mist-2, #e8e6e1);
+  --a-tab: var(--janur, #f0b91f);
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden auto;
+  border: 1px solid var(--a-line);
+  border-radius: 22px;
+  background-color: var(--a-paper);
+  color: var(--a-ink);
+  box-shadow:
+    0 40px 80px -32px rgb(23 22 27 / 0.55),
+    0 4px 16px rgb(23 22 27 / 0.12);
+  animation: modal-in 320ms var(--ease-out-soft, ease-out) both;
+}
+.modal::backdrop {
+  background-color: rgb(23 22 27 / 0.56);
+  backdrop-filter: blur(2px);
+  animation: scrim-in 240ms ease both;
+}
+.modal[data-tone='info'] { --a-tab: var(--a-ink-2); }
+.modal[data-tone='urgent'] { --a-tab: var(--alert, #a4281b); }
+:global(.dark) .modal[data-surface='dashboard'] {
+  --a-paper: #0f172a;
+  --a-ink: #f1f5f9;
+  --a-ink-2: #cbd5e1;
+  --a-line: #334155;
+  --a-wash: #1e293b;
+}
+
+.card {
+  position: relative;
+  padding: 36px 28px 24px;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28px;
+  width: 56px;
+  height: 5px;
+  border-radius: 0 0 5px 5px;
+  background-color: var(--a-tab);
+}
+
+.title {
+  margin: 0;
+  padding-right: 44px;
+  font: 660 1.375rem/1.25 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.body {
+  margin: 10px 0 0;
+  color: var(--a-ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-color: var(--a-ink);
+  color: var(--a-paper);
+  font: 600 0.9375rem/1 var(--font-display);
+  text-decoration: none;
+  transition: transform 200ms var(--ease-out-soft, ease-out);
+}
+.cta:hover { transform: translateY(-1px); }
+.cta svg { width: 16px; height: 16px; transition: transform 240ms var(--ease-out-soft, ease-out); }
+.cta:hover svg { transform: translateX(3px); }
+.dismiss {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--a-ink-2);
+  font: 600 0.9375rem/1 var(--font-display);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.dismiss:hover { background-color: var(--a-wash); color: var(--a-ink); }
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--a-ink-2);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.close:hover { background-color: var(--a-wash); color: var(--a-ink); }
+.close svg { width: 18px; height: 18px; }
+.cta:focus-visible, .dismiss:focus-visible, .close:focus-visible { outline: 3px solid var(--a-tab); outline-offset: 2px; }
+.modal[data-tone='info'] :is(.cta, .dismiss, .close):focus-visible { outline-color: var(--janur, #f0b91f); }
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/*
+ * The dashboard's strip: one line above the page a host is working on, in the public strip's three colourings. It
+ * always carries a close button.
+ */
+.dashStrip {
+  --d-ground: var(--ink, #17161b);
+  --d-ink: var(--paper, #ffffff);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 8px 4px 16px;
+  background-color: var(--d-ground);
+  color: var(--d-ink);
+}
+.dashStrip[data-tone='promotion'] { --d-ground: var(--janur, #f0b91f); --d-ink: var(--ink, #17161b); }
+.dashStrip[data-tone='urgent'] { --d-ground: var(--alert, #a4281b); --d-ink: #ffffff; }
+:global(.dark) .dashStrip:not([data-tone='promotion'], [data-tone='urgent']) { --d-ground: #1e293b; --d-ink: #f1f5f9; }
+.dashStripText {
+  flex: 1;
+  margin: 0;
+  font: 560 0.875rem/1.45 var(--font-display);
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.dashStripLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dashStripLink svg { width: 14px; height: 14px; }
+.dashStripClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.dashStripClose:hover { background-color: color-mix(in oklab, currentColor 16%, transparent); }
+.dashStripClose svg { width: 16px; height: 16px; }
+.dashStripLink:focus-visible, .dashStripClose:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .card { padding: 34px 22px 20px; }
+  .card::before { left: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal, .modal::backdrop { animation: none; }
+  .cta, .cta svg, .dismiss, .close { transition: none; }
+}
+@media print {
+  .dashStrip { display: none; }
+  /* A host who prints a guest list while the pop-up is open gets the list, not the pop-up over it. */
+  .modal { display: none; }
+}
