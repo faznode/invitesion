@@ -20,9 +20,13 @@ export const dynamic = 'force-dynamic';
 type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  // AR-74: where the page below answers not found, its response carries none of the wizard's words: with the flag off,
+  // and for a design no invitation may start from, the address has the site's default title like any unknown address.
+  if (!isFlagOn('CREATION_WIZARD')) return {};
   const template = creatableTemplateBySlug((await params).slug);
+  if (!template) return {};
   return {
-    title: template ? `Try ${template.name} with your names` : 'Try a design with your names',
+    title: `Try ${template.name} with your names`,
     description: 'Type the names and the event date, pick a design, and see your invitation right away. Save it as a draft after signing in.',
     robots: { index: false, follow: true },
   };

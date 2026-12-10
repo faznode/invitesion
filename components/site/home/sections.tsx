@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, CheckCheck, Minus, Plus } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
+import { howYouPay } from '@/lib/marketing/payment-claim';
 import { tierPriceLabel } from '@/lib/pricing';
 import type { Currency } from '@/lib/payment/money';
 import { SectionHead, Spark } from '../marks';
@@ -251,11 +252,12 @@ export function PricingMenu({ locale, currency }: { locale: Locale; currency: Cu
 /* ── FAQ as reading text ─────────────────────────────────────────────── */
 export function FaqNotes() {
   const workspaces = claimStatus(['resellerWorkspace']);
+  const coHosts = claimStatus(['teamAccess']);
   const faq: [string, string][] = [
     ['Do guests need an app or an account?', 'No. They open their link in any browser, read the invitation and answer in a tap.'],
     ['Can I change things after sharing?', 'Yes. Edits show on the live page right away, and earlier versions are kept so you can restore one.'],
     ['How long does an invitation stay live?', 'Twelve months from the day you publish it.'],
-    ['How do I pay?', 'QRIS when you pay in rupiah, a card through Stripe otherwise. One payment per invitation, never a subscription.'],
+    ['How do I pay?', `${howYouPay()} One payment per invitation, never a subscription.`],
     ['What language is the invitation in?', 'English for now. The buttons, labels and dates your guests see are in English, and your own words show up exactly as you type them, in any language you like.'],
     ['Who can see my invitation?', 'Only people with the link. Invitation pages are not listed in search engines.'],
     ['What if I change my mind about the design?', 'Switch templates from the editor and keep your details. After paying, a different design is a new activation unless you’re on Premium.'],
@@ -263,7 +265,9 @@ export function FaqNotes() {
       'I plan events for clients. Can I run several?',
       workspaces === 'available'
         ? 'Yes. A workspace keeps every client’s invitation in one place, with staff access.'
-        : 'Workspaces for organisers are in a limited trial. Until then, each invitation has its own owner and co-hosts.',
+        : coHosts === 'available'
+          ? 'Workspaces for organisers are in a limited trial. Until then, each invitation has its own owner and co-hosts.'
+          : 'Workspaces for organisers are in a limited trial, and so are co-hosts. Until then, each invitation has one owner.',
     ],
   ];
   return (

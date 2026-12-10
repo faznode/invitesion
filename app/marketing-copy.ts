@@ -13,7 +13,7 @@ export const marketingCopy = {
       { theme: 'wedding', tag: 'WEDDINGS', q: 'A wedding invitation to remember?', a: 'Absolutely.' },
       { theme: 'rsvp', tag: 'RSVP', q: 'Hundreds of guest confirmations?', a: 'Under control.' },
       { theme: 'whatsapp', tag: 'WHATSAPP', q: 'Share it with every guest?', a: 'One tap per guest.' },
-      { theme: 'party', tag: 'EVERY EVENT', q: 'Birthdays, aqiqah, reunions?', a: 'All covered.' },
+      { theme: 'party', tag: 'EVERY EVENT', q: 'Birthdays, graduations, reunions?', a: 'All covered.' },
     ] as readonly HeroSlide[],
     heroStageAria: 'Invitesion product preview',
     heroBody:
@@ -44,7 +44,7 @@ export const marketingCopy = {
       },
       {
         title: 'Premium Themes',
-        text: 'An exclusive theme collection for weddings, birthdays, aqiqah, and community events.',
+        text: 'An exclusive theme collection for weddings, birthdays, graduations, and community events.',
         href: '/features/event-website-builder',
       },
     ],
@@ -65,7 +65,7 @@ export const marketingCopy = {
     pricingBadge: 'TRY FIRST',
     pricingPlan: 'Draft and preview at no cost',
     pricingDraftPrice: 'Free draft',
-    pricingPlanBody: 'Create a draft, pick a theme and preview it first. Guests can open the invitation once it is activated with Standard or Premium.',
+    pricingPlanBody: 'Make a draft, pick a theme and see how it looks first. Guests can open it once you publish with Standard or Premium.',
     pricingIncluded: [
       'Personal invitation page',
       'RSVP and guest list',
@@ -76,7 +76,7 @@ export const marketingCopy = {
     pricingNote: 'For specialised event needs, talk to the Invitesion team once your event is created.',
     tierStandardLabel: 'STANDARD',
     tierStandardPer: 'per invitation · active 12 months',
-    tierStandardDesc: 'One chosen theme, full feature set.',
+    tierStandardDesc: 'One theme you choose, with everything on this list.',
     tierStandardItems: [
       'Live, shareable invitation for 12 months',
       '1 Standard theme of your choice',
@@ -87,10 +87,10 @@ export const marketingCopy = {
     ],
     tierPremiumLabel: 'PREMIUM',
     tierPremiumPer: 'per invitation · active 12 months',
-    tierPremiumDesc: 'All themes unlocked + switch anytime.',
+    tierPremiumDesc: 'Every theme is open to you, and you can switch whenever you like.',
     tierPremiumItems: [
-      'All Standard features',
-      'Access to all premium themes',
+      'Everything in Standard',
+      'Every premium theme',
       'Switch to any premium theme, anytime',
       'Priority support',
     ],

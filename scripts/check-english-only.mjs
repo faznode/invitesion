@@ -78,7 +78,10 @@ const STRONG = new Set(
   sampul usia ayah tempat berat panjang arti sekolah pencapaian pembicara kapasitas pendamping jadwal siaran uji terbatas
   rencana desain kendala tersesat pengirim elegan mewah ceria islami ilustrasi hiburan bisnis organisasi
   izinkan dipertahankan dipakai kunci tertutup selama kelopak jatuh buket sudut sulur daun saat seksi kado penutup kanvas ornamen pembuka
-  karakter maksimal masukkan pratinjau memeriksa isian peringatan kesalahan`
+  karakter maksimal masukkan pratinjau memeriksa isian peringatan kesalahan
+  boleh telepon surel sukses besok kemarin sekarang nanti segera rekan sahabat hormat diubah sebentar pastikan keterangan
+  rincian laporan draf arsip cadangan pulihkan baris kolom berkas pendek tinggi rendah kiri kanan bawah tengah depan belakang
+  putar tonton jeda berhenti arah petunjuk kirimkan balas jawab opsional urutkan saring lupa ingat verifikasi`
     .split(/\s+/)
     .filter(Boolean),
 );

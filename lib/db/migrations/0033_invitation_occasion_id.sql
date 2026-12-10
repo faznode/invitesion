@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ADD COLUMN "occasion_id" varchar(30);

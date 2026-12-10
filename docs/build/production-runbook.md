@@ -66,7 +66,7 @@ Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend 
 
 ## 7. Staging acceptance (Phase F.1 to F.8, F.13 to F.15) — OWNER: real accounts, legal texts
 - **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).
-- **Flag matrix:** a launch value for each of the 30 flags in `lib/flags.ts`, applied on staging first.
+- **Flag matrix:** a launch value for each of the 32 flags in `lib/flags.ts` (30 when first counted; `CARD_RAIL` and `OCCASION_PROFILES` came after), applied on staging first.
 - **Content-security policy:** report-only until a clean period, then `CSP_ENFORCE`.
 - **Rehearsals:** the migration on a copy of the target database; each alert fired once in a drill.
 - **Legal texts** present for every feature that needs one, or that feature off.

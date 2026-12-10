@@ -558,6 +558,136 @@
       "valid": false
     }
   ],
+  "occasionIds": [
+    {
+      "templateCategory": "wedding",
+      "expect": "wedding"
+    },
+    {
+      "templateCategory": "anniversary",
+      "expect": "anniversary"
+    },
+    {
+      "templateCategory": "bridal-shower",
+      "expect": "bridal-shower"
+    },
+    {
+      "templateCategory": "birthday",
+      "expect": "birthday"
+    },
+    {
+      "templateCategory": "aqiqah-khitanan",
+      "expect": null
+    },
+    {
+      "templateCategory": "syukuran",
+      "expect": null
+    },
+    {
+      "templateCategory": "baby-shower",
+      "expect": "baby-shower"
+    },
+    {
+      "templateCategory": "graduation",
+      "expect": "graduation"
+    },
+    {
+      "templateCategory": "reunion",
+      "expect": "reunion"
+    },
+    {
+      "templateCategory": "holiday-gathering",
+      "expect": null
+    },
+    {
+      "templateCategory": "corporate",
+      "expect": "corporate"
+    },
+    {
+      "templateCategory": "gender-reveal",
+      "expect": "gender-reveal"
+    },
+    {
+      "templateCategory": "tahlilan",
+      "expect": null
+    },
+    {
+      "templateCategory": "retirement",
+      "expect": "retirement"
+    },
+    {
+      "templateCategory": "product-launch",
+      "expect": "product-launch"
+    },
+    {
+      "templateCategory": "conference",
+      "expect": "conference"
+    },
+    {
+      "templateCategory": "tradeshow",
+      "expect": "tradeshow"
+    },
+    {
+      "templateCategory": "sales-kickoff",
+      "expect": "sales-kickoff"
+    },
+    {
+      "templateCategory": "workshop",
+      "expect": "workshop"
+    },
+    {
+      "templateCategory": "networking",
+      "expect": "networking"
+    },
+    {
+      "templateCategory": "team-building",
+      "expect": "team-building"
+    },
+    {
+      "templateCategory": "investor-meeting",
+      "expect": "investor-meeting"
+    },
+    {
+      "templateCategory": "gala",
+      "expect": "gala"
+    },
+    {
+      "templateCategory": "client-vip",
+      "expect": "client-vip"
+    },
+    {
+      "templateCategory": "employee-appreciation",
+      "expect": "employee-appreciation"
+    },
+    {
+      "templateCategory": "shows",
+      "expect": "shows"
+    },
+    {
+      "templateCategory": "community-event",
+      "expect": "community-event"
+    },
+    {
+      "templateCategory": "Wedding",
+      "expect": null
+    },
+    {
+      "templateCategory": "weddings",
+      "expect": null
+    },
+    {
+      "templateCategory": "mystery",
+      "expect": null
+    },
+    {
+      "templateCategory": "",
+      "expect": null
+    },
+    {
+      "templateCategory": null,
+      "expect": null
+    }
+  ],
   "decisions": [
     {
       "name": "a free catalog theme with its own theme, names and a date is written",

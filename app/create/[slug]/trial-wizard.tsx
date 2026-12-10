@@ -175,7 +175,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="trial-second" className="text-sm font-medium text-foreground">
                 {fields.second}
-                {fields.secondRequired ? null : <span className="font-normal text-muted-foreground"> (opsional)</span>}
+                {fields.secondRequired ? null : <span className="font-normal text-muted-foreground"> (optional)</span>}
               </label>
               <input
                 id="trial-second"

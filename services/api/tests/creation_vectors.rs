@@ -125,3 +125,21 @@ fn every_decision_matches_the_typescript_rules() {
         assert_eq!(decision_json(&decision), case["expect"], "{}", case["name"]);
     }
 }
+
+/// E.2 (ADR-O18): the occasion id a creation stores beside its event type is the template's category when that is an
+/// active occasion, and nothing otherwise; a reader then derives the occasion from what is stored, as before the step.
+#[test]
+fn e2_the_occasion_id_a_creation_stores_is_the_typescript_one() {
+    let vectors = vectors();
+    let cases = vectors["occasionIds"].as_array().expect("occasionIds");
+    assert!(cases.len() >= 27, "every catalog category is a case");
+    for case in cases {
+        let category = case["templateCategory"].as_str();
+        assert_eq!(creation::creation_occasion_id(category), case["expect"].as_str(), "{}", case["templateCategory"]);
+    }
+    for core in creation::CORE_EVENT_TYPES {
+        if !creation::CATEGORY_EVENT_TYPES.iter().any(|(category, _)| category == core) {
+            assert_eq!(creation::creation_occasion_id(Some(*core)), None, "{core} is a form, not an occasion");
+        }
+    }
+}

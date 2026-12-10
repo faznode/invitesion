@@ -121,6 +121,7 @@ async function main() {
   const { client: sql } = await import('../lib/db/drizzle');
   const actions = await import('../app/create/actions');
   const { createDraftInvitation, prepareDraftRequest } = await import('../lib/invitation/creation');
+  const { creationOccasionId } = await import('../lib/invitation/creation-rules');
   const { getTemplateRowBySlug } = await import('../lib/invitation/template-sync');
   const { getTemplateBySlug } = await import('../lib/invitation/templates');
   const { decodeTrialState, initialDraftConfig } = await import('../lib/invitation/trial');
@@ -248,7 +249,10 @@ async function main() {
       check(`${backend}: after signing in, the save creates the draft and opens the editor`, Number.isInteger(id), saved.redirect);
       check(`${backend}: the cookie is cleared after the save`, !jar.has('inv_trial'));
 
-      const [draft] = await sql`select id, user_id, slug, template_id, event_type, status, creation_key, config from invitations where id = ${id}`;
+      const [draft] = await sql`select id, user_id, slug, template_id, event_type, status, creation_key, occasion_id, config from invitations where id = ${id}`;
+      // E.2: the row stores its occasion id, the theme's category, by the rule both writers share.
+      check(`${backend}: E.2 the draft stores its theme's category as its occasion id (${sage.category})`,
+        draft?.occasion_id === sage.category && creationOccasionId(sage.category) === sage.category, String(draft?.occasion_id));
       const templateRow = await getTemplateRowBySlug(sage.slug);
       const expected = initialDraftConfig(templateRow?.defaultConfig, 'wedding', { input: typed, key: state!.key }).config;
       const versions = await versionsOf(id);
@@ -258,7 +262,7 @@ async function main() {
         `${(draft?.config as { couple?: { bride?: { nickName?: string } } })?.couple?.bride?.nickName}`);
       check(`${backend}: version 1, live, with the same config`, versions.length === 1 && versions[0].version_no === 1 && versions[0].is_live === true && same(versions[0].config, draft?.config));
       check(`${backend}: the slug comes from the typed names`, String(draft?.slug).startsWith(`sari-${backend}-${tag}-budi`), draft?.slug);
-      rows[backend].push(sorted({ template: draft?.template_id, type: draft?.event_type, status: draft?.status, config: draft?.config === null ? null : 'set', versions: versions.length }));
+      rows[backend].push(sorted({ template: draft?.template_id, type: draft?.event_type, occasion: draft?.occasion_id ?? null, status: draft?.status, config: draft?.config === null ? null : 'set', versions: versions.length }));
 
       // A lost answer: the browser still holds the cookie and saves again; a double tap; two concurrent saves.
       jar.set('inv_trial', kept);
@@ -507,16 +511,27 @@ async function main() {
         await signIn(owner);
         env.FLAG_DEFAULT_FAMILY = 'on';
         const failed: string[] = [];
+        const unstamped: string[] = [];
         for (const { label, theme } of groupThemes) {
           const link = await act(backend, () => useTemplatePage({ searchParams: Promise.resolve({ slug: theme.slug }) }));
           const id = editorId(link.redirect);
           const [draft] = Number.isInteger(id)
-            ? await sql`select i.event_type, t.category from invitations i join templates t on t.id = i.template_id where i.id = ${id} and i.user_id = ${owner.id}`
+            ? await sql`select i.event_type, i.occasion_id, t.category from invitations i join templates t on t.id = i.template_id where i.id = ${id} and i.user_id = ${owner.id}`
             : [];
           if (draft?.event_type !== templateEventTypes[theme.category] || draft?.category !== theme.category) failed.push(`${label}: ${link.redirect}`);
+          if (draft?.occasion_id !== theme.category || creationOccasionId(theme.category) !== theme.category) unstamped.push(`${label}: ${draft?.occasion_id}`);
         }
         check(`${backend}: B.11 one creation per active group still creates through the catalog link (${groupThemes.map(({ label }) => label).join(', ')})`,
           failed.length === 0, failed.join('; '));
+        check(`${backend}: E.2 each of those creations stores its theme's category as its occasion id`, unstamped.length === 0, unstamped.join('; '));
+
+        // E.2: a creation without a template has no category to store, so it stores no occasion id.
+        env.BACKEND_CONTENT = backend;
+        const bare = await createDraftInvitation(caller, { eventType: 'wedding', template: null, title: `e2 bare ${backend} ${tag}` });
+        delete env.BACKEND_CONTENT;
+        const [bareRow] = bare.kind === 'created' ? await sql`select template_id, occasion_id from invitations where id = ${bare.invitationId}` : [];
+        check(`${backend}: E.2 a creation without a template stores no occasion id`,
+          bare.kind === 'created' && bareRow?.template_id === null && bareRow?.occasion_id === null, JSON.stringify(bare).slice(0, 200));
 
         const drifted: string[] = [];
         for (const [index, { label, theme }] of celebrationThemes.entries()) {
@@ -526,13 +541,20 @@ async function main() {
             env.BACKEND_CONTENT = backend;
             const outcome = await createDraftInvitation(caller, { eventType: 'tasyakuran', template: row, title: row!.name });
             delete env.BACKEND_CONTENT;
-            const config = outcome.kind === 'created' ? ((await sql`select config from invitations where id = ${outcome.invitationId}`)[0].config as Stored) : null;
+            const written = outcome.kind === 'created' ? (await sql`select config, occasion_id from invitations where id = ${outcome.invitationId}`)[0] : null;
+            const config = (written?.config ?? null) as Stored;
             const expected = prepareDraftRequest({ eventType: 'tasyakuran', template: row, title: row!.name }).config;
             env.FLAG_DEFAULT_FAMILY = 'on';
-            return { config, asRequested: same(config, expected) && config?.settings?.occasion === undefined && config?.settings?.countdown === undefined };
+            return {
+              config,
+              occasionId: (written?.occasion_id ?? null) as string | null,
+              asRequested: same(config, expected) && config?.settings?.occasion === undefined && config?.settings?.countdown === undefined,
+            };
           };
           const on = await createWith('on');
           if (!(on.asRequested && on.config?.theme?.familyId === defaultFamilyFor('tasyakuran'))) drifted.push(`${label} (F-02 on)`);
+          // E.2: the form is shared by several categories; the column says which one this invitation is for.
+          if (on.occasionId !== label) drifted.push(`${label} (occasion id ${on.occasionId})`);
           // B-032's switch, once per writer: with F-02 off no family is chosen, as for every theme.
           if (index === 0) {
             const off = await createWith('off');

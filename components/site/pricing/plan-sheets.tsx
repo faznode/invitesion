@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { getMarketingCopy } from '@/app/marketing-copy';
 import type { Locale } from '@/lib/i18n';
+import { howYouPay } from '@/lib/marketing/payment-claim';
 import { tierPriceLabel } from '@/lib/pricing';
 import type { Currency } from '@/lib/payment/money';
 import { SectionHead } from '../marks';
@@ -68,7 +69,7 @@ export function PlanSheets({ locale, currency }: { locale: Locale; currency: Cur
           <Link href="/sign-up" className={s.btn}>
             Start a free draft <ArrowRight aria-hidden="true" />
           </Link>
-          <p>One payment per invitation, never a subscription. QRIS when you pay in rupiah, a card through Stripe otherwise.</p>
+          <p>One payment per invitation, never a subscription. {howYouPay()}</p>
         </div>
       </div>
     </section>

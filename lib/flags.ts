@@ -193,6 +193,13 @@ const DEFAULTS = {
    * default writers call no limiter, exactly as before W1.1 (the rollback); the Rust writers keep their limits.
    */
   GUEST_WRITE_LIMITS: true,
+  /**
+   * E.1 (ADR-O18): each active occasion's niche profile (`lib/occasions/profiles.ts`): the names and facts its editor
+   * asks for and the state each module starts in. Off until steps E.2 and E.3 are built and proven. Off: no profile is
+   * read, and creation and the editor use each occasion's event type exactly as before (the rollback); a stored
+   * occasion id is additive and stays.
+   */
+  OCCASION_PROFILES: false,
 } as const;
 
 export type FlagName = keyof typeof DEFAULTS;
