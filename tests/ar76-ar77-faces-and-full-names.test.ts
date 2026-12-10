@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { honoureeBlocker, publishBlockers } from '../lib/invitation/publish-rules';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
@@ -24,8 +25,21 @@ test('AR-76: the faces the homepage shows side by side are not preloaded either'
   for (const [call] of calls) assert.match(call, /preload: false/);
 });
 
-test('AR-77: the blocker for missing names says which names the rule asks for', () => {
-  const rules = source('lib/invitation/publish-rules.ts');
-  assert.match(rules, /reasons\.push\('The full names on the invitation are not filled in yet\.'\)/);
-  assert.doesNotMatch(rules, /'The names on the invitation/, 'the sentence that named no kind of name is gone');
+test('AR-77: each kind of invitation is told what its own rule asks for', () => {
+  assert.equal(honoureeBlocker('wedding'), 'The full names on the invitation are not filled in yet.');
+  assert.equal(honoureeBlocker('birthday'), 'The full name on the invitation is not filled in yet.');
+  assert.equal(honoureeBlocker('corporate'), 'The name of the event or of the organisation is not filled in yet.');
+  for (const type of ['aqiqah', 'tasyakuran', 'khitanan']) assert.match(honoureeBlocker(type), /person honoured/, type);
+  assert.equal(honoureeBlocker('a-type-no-rule-names'), 'The title of the invitation is not filled in yet.');
+});
+
+test('AR-77: an empty wedding reads that the full names are missing, an empty company event does not', () => {
+  assert.equal(publishBlockers('wedding', {})[0], 'The full names on the invitation are not filled in yet.');
+  assert.equal(publishBlockers('corporate', {})[0], 'The name of the event or of the organisation is not filled in yet.');
+  assert.doesNotMatch(source('lib/invitation/publish-rules.ts'), /'The names on the invitation/, 'the sentence that named no kind of name is gone');
+});
+
+test('AR-77: an invitation that has what its rule asks for is not told about names', () => {
+  const wedding = publishBlockers('wedding', { couple: { bride: { fullName: 'Sari Lestari' }, groom: { fullName: 'Budi Hartono' } } });
+  assert.ok(!wedding.some((reason) => /name/i.test(reason)), wedding.join(' / '));
 });

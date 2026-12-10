@@ -40,7 +40,7 @@ export function publishBlockers(eventType: string, rawConfig: unknown): string[]
   }
   const reasons: string[] = [];
 
-  if (!hasHonouree(eventType, config)) reasons.push('The full names on the invitation are not filled in yet.');
+  if (!hasHonouree(eventType, config)) reasons.push(honoureeBlocker(eventType));
 
   const events = config.events ?? [];
   if (events.length === 0) {
@@ -50,6 +50,28 @@ export function publishBlockers(eventType: string, rawConfig: unknown): string[]
   }
 
   return reasons;
+}
+
+/**
+ * What `hasHonouree` found missing, in the host's words (AR-77). Each kind of invitation is told what its own rule asks
+ * for: a wedding's rule asks for both full names, so a host who typed nicknames reads which names are meant; a company
+ * event's rule asks for no person's name at all. Keep the cases in step with `hasHonouree`.
+ */
+export function honoureeBlocker(eventType: string): string {
+  switch (eventType) {
+    case 'wedding':
+      return 'The full names on the invitation are not filled in yet.';
+    case 'birthday':
+      return 'The full name on the invitation is not filled in yet.';
+    case 'corporate':
+      return 'The name of the event or of the organisation is not filled in yet.';
+    case 'aqiqah':
+    case 'tasyakuran':
+    case 'khitanan':
+      return 'The name of the person honoured, or the title of the thanksgiving, is not filled in yet.';
+    default:
+      return 'The title of the invitation is not filled in yet.';
+  }
 }
 
 /** Whoever the invitation is about must at least be named. */
