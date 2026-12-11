@@ -36,7 +36,7 @@ credentials for a push).
 ## What this session learned
 1. **Read the clock, not your sense of it.** Four minutes into the turn the engineer believed ten had passed.
 2. **A machine that kept its files may still lack the compiler.** `ls $WORK/rust/cargo/bin` before job `rust`; the install is 10 seconds.
-3. **On the home page, bring a control into view yourself before the browser tool clicks it.** The site scrolls smoothly, and a click sent while the page still moved landed on the button below (the form's submit). Set `scrollBehavior` to `auto`, scroll, wait until `elementFromPoint` at the control's centre is the control, then click.
+3. **On the home page, bring a control into view yourself before the browser tool clicks it.** The site scrolls smoothly, and a click sent while the page still moved landed on the button below (the form's submit). Wait for hydration, set `scrollBehavior` to `auto`, scroll, wait until `elementFromPoint` at the control's centre is the control, then click. Set before hydration, that style shows as "1 Issue" in the development overlay: a hydration mismatch on `<html>` made by the check, not by the page (the page alone hydrates with no issue; read at 13:01 UTC).
 4. **A name is not a target.** "Birthday" is also a button of the hero; a click by role and name pressed that one. Use the form's own selector (`form[data-quick-start] [role=group] button`).
 5. **A browser component must not import `wizard-occasions.ts`:** it reaches the catalog and the registry. What the browser needs is in `quick-start.ts`.
 
