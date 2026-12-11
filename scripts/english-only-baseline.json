@@ -1,8 +1,7 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 4894,
+  "lines": 4870,
   "files": {
-    "AGENT_WORKFLOW.md": 14,
     "components/worlds/business/hero.tsx": 1,
     "contracts/vectors/creation-rules.json": 9,
     "contracts/vectors/guest-pass.json": 1,
@@ -46,7 +45,6 @@
     "docs/design-research/invitation-directions-islamic-family-events.md": 172,
     "docs/design-research/invitation-directions-wedding-birthday.md": 184,
     "docs/design-research/marketing-menu-ip-and-competitor-similarity-audit.md": 83,
-    "docs/review/review-personas.md": 10,
     "docs/specs/REBUILD-HANDOFF-A-Z.md": 282,
     "docs/systems/ai-agents.md": 28,
     "docs/systems/auth.md": 108,

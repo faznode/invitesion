@@ -1,26 +1,26 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# AGENT_WORKFLOW.md — Alur Kerja Baku
-> WHAT: Alur standar tiap sesi kerja agent di project ini. Tag `@AGENT_WORKFLOW.md`.
+# AGENT_WORKFLOW.md — The standard workflow
+> WHAT: The standard flow of every working session of an agent in this project. Tag `@AGENT_WORKFLOW.md`.
 > STATUS: LOCKED
 > OWNER: Architect
 > DEPS: AGENTS.md, docs/worklog/_TEMPLATE.md
 > GREP: workflow, loop, review, worklog, milestone, checklist
-> UPDATED: 2026-07-14
+> UPDATED: 2026-12-11 (sixty-second session: translated into English for step B.17, ADR-O25; no rule changed. Before: 2026-07-14)
 
-## Loop tiap sesi (wajib urut)
-1. **Orient** — baca AGENTS.md router → buka doc sistem yang relevan → cek OPEN ITEMS di PROJECT_OVERVIEW.md.
-2. **Worklog** — buka sesi baru di `docs/worklog/` dari `_TEMPLATE.md`. Isi goal + rencana.
-3. **Implement** — tulis kode + test targeted barengan. Ikutin doc sistem.
-4. **Run the app** — JALANIN beneran. Test manual + otomatis. Fix sampai ijo.
-5. **Self-heal docs** — update doc sistem yang kesentuh di sesi ini. Jaga 7-line summary tetap akurat.
-6. **Worklog close** — catat hasil, file yang diubah, next action. Commit worklog bareng kode.
-7. **Milestone? → Guardian review** — kalau ini akhir fase, minta Guardian review sebelum lanjut.
+## The loop of every session (mandatory, in this order)
+1. **Orient** — read the router in AGENTS.md → open the system document that applies → check OPEN ITEMS in PROJECT_OVERVIEW.md.
+2. **Worklog** — open a new session in `docs/worklog/` from `_TEMPLATE.md`. Fill in the goal and the plan.
+3. **Implement** — write the code and its targeted tests together. Follow the system document.
+4. **Run the app** — really RUN it. Test by hand and automatically. Fix until it is green.
+5. **Self-heal docs** — update the system documents this session touched. Keep the seven-line summary accurate.
+6. **Worklog close** — record the result, the files changed and the next action. Commit the worklog with the code.
+7. **Milestone? → Guardian review** — if this is the end of a phase, ask for Guardian's review before going on.
 
-## 4 titik review (cross-agent, penulis ≠ reviewer)
+## Four review points (across agents; the author is not the reviewer)
 `research → plan → implementation → wrap-up`
-Tiap titik, Guardian review pakai persona di `docs/review/review-personas.md`.
+At each point Guardian reviews with the personas in `docs/review/review-personas.md`.
 
-## Prinsip
-- Gagal 2x pendekatan sama → STOP, diagnosa root cause, ganti pendekatan. Jangan nambal.
-- Keputusan belum final → JANGAN tebak. Angkat ke Architect / cek OPEN ITEMS.
-- Semua artifact (kode, doc, worklog) di-commit bareng, satu unit kerja.
+## Principles
+- The same approach failed twice → STOP, find the root cause, change the approach. Do not patch over it.
+- A decision that is not final → do NOT guess. Raise it with the Architect, or check OPEN ITEMS.
+- Every artifact (code, documents, worklog) is committed together, as one unit of work.
