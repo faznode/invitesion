@@ -26,7 +26,12 @@ The owner's two instructions, in the owner's words:
 6. **The proof that a capacity edit leaves the waiting list alone (D-137, point 5).** A new check in `scripts/verify-content-api.ts`, through the editor's real save and each content writer.
 
 ## Checks
-See `docs/build/progress.md` §5, the lines of this session, for each job's result and time.
+- Code commits `7fa6a98` and `9e09e7f` (tree `cd251bc`). The second narrows one guard of this session's own.
+- The whole unit suite on `9e09e7f`: 1407 of 1407 (04:58:07 to 04:59:34 UTC). `tsc --noEmit` exit 0. Two earlier runs were red on one test each, both of this session's making (a fixture guest named in Indonesian; the new guard matching the word "guests" in the field's copy).
+- Job `rust` whole: PASS, 23 of 23 steps, 272 s (04:55:45 to 05:00:17 UTC), on the working files of that minute (the code of `7fa6a98` less one sentence of help text). A first start was red at clippy (an eighth argument). In it, through each writer: a waiting party of three confirmed is stored with 3; a capacity edit leaves both waiting rows as they were over six saves.
+- Job `database` whole: PASS, 16 of 16 steps, 34 s, on `9e09e7f`.
+- Job `app`: see `docs/build/progress.md` §5, the last line of this session.
+- In the preview's browser, with real keystrokes: the select survives Backspace to an empty field and back; an emptied save and a retyped save left a waiting party's row byte for byte the same (`progress.md` §5 has each step).
 
 ## Found, not fixed
 - **The waiting list of an event whose limit was lifted is out of sight.** `eventStandings` skips an event without a capacity, so its waiting parties are not listed on the guests page. They are still stored, still counted under "Waiting for a seat" on both dashboards, and still left out of "No reply yet". The host can seat each from the guest's own row. The editor now says so beside the number. Whether lifting a limit should seat the list, or the page should list it, is the owner's (D-137, point 6).
