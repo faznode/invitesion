@@ -76,7 +76,7 @@ Start state: the machine booted at 20:30 UTC, 62 minutes old. `.git` was the pla
 - [x] 21:36:50 UTC: job `app` on tree `c3c108e`: FAILED at the unit suite, 1225 of 1226. The new read of `invitations` lacked the deleted-row guard (B-031). Fixed and pinned: commit `ce23ba6` (tree `bbf7a51`).
 - [x] 21:36:54 to 21:41:14 UTC: the card read in a browser on invitations 1, 2 and 3 of the fixture host, at 1280 and 390 px, and compared with the page's own metadata.
 - [x] 21:39:41 UTC: the origin taken from `getPublicOrigin`, the one rule for it. Commit `532fcbb` (tree `25c4d1d`).
-- [x] 21:41:48 UTC: `Dipakai` on the theme card reads `In use`. Commit `ac5f046` (tree `bfb7a83`).
+- [x] 21:41:48 UTC: the theme card's status label now reads `In use`. Commit `ac5f046` (tree `bfb7a83`).
 - [x] 21:42 to 21:47 UTC: job `database` PASS on tree `bfb7a83`. Job `app`: each of its seven steps passed on that tree, in two runs. Beside the preview's server the production build was killed for memory, twice (exit 137; the kernel log names `next-build`); with the server stopped the build passed alone, free of warnings, 101 static pages. The preview's server was started again at 21:47 UTC.
 - [x] 21:48:12 to 21:51:14 UTC: job `app` PASS whole on tree `bfb7a83` (182 s, 7 of 7 steps, the unit suite 1227 of 1227 on both clocks, 101 static pages, a build free of warnings), with the preview's server stopped and started again after it. **B.16 is DONE.**
 

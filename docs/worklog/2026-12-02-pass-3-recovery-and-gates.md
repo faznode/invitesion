@@ -7,7 +7,7 @@
 > GREP: worklog, pass 3, recovery, sandbox reset, fixture seed, initialDraftConfig, B-015, B-018, roster guard, F-02, keepStoredDesign, version restore, build gate
 > UPDATED: 2026-12-02
 
-## Goal sesi
+## Session goal
 Continue the owner brief (dashboards, 404s, hero clean-up, testimonials, RSVP as a feature) from where pass 2 stopped, and finish the
 gates AGENTS.md requires before anything is called done.
 

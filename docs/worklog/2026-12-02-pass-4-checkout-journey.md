@@ -7,7 +7,7 @@
 > GREP: worklog, pass 4, checkout journey, checkoutJourney, activation panel, Deploy Run, order summary, quote, QRIS not configured, closeOrderUnpaid, confirmOrderPaid
 > UPDATED: 2026-12-02
 
-## Goal sesi
+## Session goal
 Owner brief "Frontend & Backend Continuation": start from `73e665e` (owner merge of passes 1–3), reconcile the worklogs with the
 live checkout and take the next incomplete workflow. Pass 3 left checkout untouched; the brief asks it to show what the customer pays
 for, where they are and what to do next, across pending, failed, expired, paid, receipt and publish states, without weakening
@@ -51,21 +51,21 @@ failed and an expired attempt, and the rail's operator setup text (`QRIS_STATIC_
 - `check-references.py` → 12 unresolved, all in `invitation-research/` pointing at files the earlier redesign moved
   (`app/hero-rotator.tsx`, `components/dashboard/use-modal-drawer.ts`, …); none from this pass.
 - Browser, fixture mode, real handlers (host `Sari`, admin seat, Indonesian via the `locale-pref` cookie so IDR → QRIS):
-  1. `/dashboard/invitations/2/checkout` (draft): "Belum dibayar", quote **Rp 149.000** (English: $19.00, Stripe copy).
-  2. "Lanjut ke pembayaran" → order `vne_3d0f…` **PENDING**; QRIS has no merchant string in the preview, so `?error=rail` and the panel
-     reads "Pembayaran belum dibuka / Belum ada yang perlu dilakukan…" (no false "scan" prompt).
-  3. Console Orders → "Tutup tanpa bayar" (`closeOrderUnpaid`) → host sees "Percobaan berakhir", step "Waktu bayar habis", quote back,
-     "Mulai pembayaran baru".
-  4. New attempt → `vne_4aea…` PENDING → console "Tandai lunas" (`confirmOrderPaid`) → host sees "Tayang", every step timestamped,
-     "Buka halaman tayang" → `/i/raka-turns-seven`.
+  1. `/dashboard/invitations/2/checkout` (draft): "Not paid", quote **Rp 149.000** (English: $19.00, Stripe copy).
+  2. "Continue to payment" → order `vne_3d0f…` **PENDING**; QRIS has no merchant string in the preview, so `?error=rail` and the panel
+     reads "Payment is not open yet / No action needed…" (no false "scan" prompt).
+  3. Console Orders → "Close without payment" (`closeOrderUnpaid`) → host sees "Attempt ended", step "Payment window expired", quote back,
+     "Start a new payment".
+  4. New attempt → `vne_4aea…` PENDING → console "Mark as paid" (`confirmOrderPaid`) → host sees "Published", every step timestamped,
+     "Open published page" → `/i/raka-turns-seven`.
   5. 390 px: panel first, no horizontal overflow (`scrollWidth` 390).
 
 ## Console Orders: status filters and reference search (second slice)
-- `orders/page.tsx`: status chips with live counts (`Semua / Menunggu / Lunas / Gagal / Kedaluwarsa`, `aria-current` on the active
+- `orders/page.tsx`: status chips with live counts (`All / Pending / Paid / Failed / Expired`, `aria-current` on the active
   one), a GET reference search (`ilike`, bound parameter, 64 chars max) that keeps the status, and an empty state with a reset link.
   Filters live in the URL; the G-053 confirm/close block and `assertAuthorizedAdmin` are untouched.
 - Verified as admin: counts 7 / 1 / 5 / 0 / 1 after the loop above; "Lunas" lists the 5 paid orders including `vne_4aea…`;
-  `?q=vne_4aea` finds one row; `?q=nothing-here` shows "Tidak ada pesanan yang cocok." g053 + checkout-journey → 18 / 18.
+  `?q=vne_4aea` finds one row; `?q=nothing-here` shows "No matching orders." g053 + checkout-journey → 18 / 18.
 
 ## Patterns adapted
 - UI Stacks Deploy Run → activation panel (current step, finished steps, next action) on the checkout page; driven by
