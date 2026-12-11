@@ -3,7 +3,8 @@
 // and only applies the stored rule. This file holds that condition in three places: the published contract, the
 // handler's own text, and the one caller. `scripts/verify-content-api.ts` sends such bodies to the running engine.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 const PATH = '/v1/invitations/{invitation}/waiting-list/seat';
@@ -71,4 +72,53 @@ test('E.4 (D-142): the one caller sends the two flags it was given and nothing o
   const facade = readFileSync('lib/invitation/content.ts', 'utf8');
   assert.equal(facade.split('seatWaitingListThroughApi(').length - 1, 1);
   assert.match(facade, /await seatWaitingListThroughApi\(\{ invitationId: request\.invitationId, flags \}, env\)/);
+});
+
+// D-144 (the owner's word of 2026-12-11): the two flags are inside the condition. They are computed on the server from
+// the deployment's settings and are never a value a browser sent. The settings are the third argument of the save
+// (`env`, the process's own by default), so no caller in the application may pass one.
+test('E.4 (D-144): the two flags of the pass are read from the deployment settings, and no caller of the save supplies settings', () => {
+  const facade = readFileSync('lib/invitation/content.ts', 'utf8');
+  assert.match(
+    facade,
+    /const flags = \{ perEvent: isFlagOn\('RSVP_PER_EVENT', env\), inviteOnlyEvents: isFlagOn\('INVITE_ONLY_EVENTS', env\) \};/,
+    'each flag is one read of the settings, in the function that runs the pass',
+  );
+  assert.match(facade, /export async function saveInvitationContent\(\n {2}caller: ContentCaller,\n {2}input: \{[^}]*\},\n {2}env: Env = process\.env,\n\)/);
+
+  const topLevelArguments = (source: string, open: number): number => {
+    let depth = 0;
+    let count = 0;
+    let seen = false;
+    for (let at = open; at < source.length; at++) {
+      const ch = source[at];
+      if ('([{'.includes(ch)) depth++;
+      else if (')]}'.includes(ch)) {
+        depth--;
+        if (depth === 0) return count + (seen ? 1 : 0);
+      } else if (ch === ',' && depth === 1) {
+        count++;
+        seen = false;
+      } else if (depth >= 1 && !/\s/.test(ch)) seen = true;
+    }
+    throw new Error('unbalanced call');
+  };
+  const callers: string[] = [];
+  for (const root of ['app', 'lib']) {
+    for (const entry of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+      if (!/\.tsx?$/.test(entry)) continue;
+      const file = join(root, entry);
+      if (file === join('lib', 'invitation', 'content.ts')) continue;
+      const source = readFileSync(file, 'utf8');
+      let from = 0;
+      for (;;) {
+        const call = source.indexOf('saveInvitationContent(', from);
+        if (call === -1) break;
+        from = call + 1;
+        callers.push(file);
+        assert.equal(topLevelArguments(source, call + 'saveInvitationContent'.length), 2, `${file}: the caller and the input, no settings`);
+      }
+    }
+  }
+  assert.deepEqual(callers.sort(), [join('app', 'api', 'invitations', '[id]', 'detail', 'route.ts'), join('lib', 'invitation', 'service.ts')], 'the two entries that save content');
 });
