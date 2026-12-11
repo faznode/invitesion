@@ -117,10 +117,11 @@ Left as they are, on purpose:
    tests/*.test.ts`). Do not edit a record while the unit suite runs, and run those four after the records change.
 
 ## Not done
-- **Job `app` whole on this session's tree.** Its first three steps ran here by hand (the type check, the unit suite
-  on the real clock and on the skewed one). The manifest checks, the production build, the refused start and the leak
-  sweep did not. No product file changed since the fifty-eighth session's PASS: this session changed one engine file,
-  one vector file, 28 test files, the remainder list and records.
+- **Job `app` whole on this session's tree.** Five of its eight steps ran here by hand: the type check, the unit suite
+  on the real clock and on the skewed one, and both manifest checks (families PASS with 4 manifests, catalog PASS with
+  64, none failing; 15:45:44 to 15:45:47 UTC on the files of commit `9c27422`). The production build, the refused start
+  and the leak sweep did not run. No product file changed since the fifty-eighth session's PASS: this session changed
+  one engine file, two vector files and one vector generator, 28 test files, the remainder list and records.
 - **The review:** `rules.rs` lines 229 to 563 and `rsvp-events.ts` lines 111 to 248. One thing of lines 135 to 228
   was not traced: whether every caller of `per_event_rsvp_events` hands it events that went through
   `key_stored_events` (the TypeScript side gives every event an id first; the engine keeps the events that have one).
