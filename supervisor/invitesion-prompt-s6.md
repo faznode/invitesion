@@ -288,7 +288,7 @@ OD-01 to OD-17 are S1 §11, unchanged. OD-18 and OD-19 are proposed by S6; until
 | OD-09 | Art review (147 files); corpus entries | W3.5 publishing, W3.6 |
 | OD-10 | Lift DA-01; DA-02 timing | every dark flag; AM-045, AM-046 |
 | OD-11 | Licensed audio; devices; a print run | AM-033; B-009 |
-| OD-12 | The "+ Buat event" flow | applied (default) in W1.5 |
+| OD-12 | The "+ Create event" flow | applied (default) in W1.5 |
 | OD-13 | Admin moderation scope | W3.4 |
 | OD-14 | CI policy (ADR-O13 decided), branch flow, stale branches | AM-030, AM-031 |
 | OD-15 | LICENSE line; `password_hash` drop; linter choice | AM-029, AM-014 (the drop), AM-019 |
@@ -1031,7 +1031,7 @@ Owner actions needed: <OD ids, external rows, publication>
 | E-099 English | Both drawer routines with the English labels. Historical grouping: 14 checks |
 | Mutation controls | A deliberate contrast regression, a missing top-level heading and broken inert behaviour each fail their assertion; each is restored. Historical grouping: 3 checks |
 | W1.3 admin asserts | Administrator access, other-customer private refusal and signed-out routing on the console pages, including activity and general. Historical grouping: 7 checks |
-| W1.6 overview links | At both widths the two "Lihat semua" destinations include the actual private entry and the clicks reach 200 console pages. Historical grouping: 7 checks |
+| W1.6 overview links | At both widths the two "View all" destinations include the actual private entry and the clicks reach 200 console pages. Historical grouping: 7 checks |
 | W1.4 retired route | `/api/user` answers 404 for the intended visitors, with an authenticated application-page control. Historical grouping: 3 checks |
 | W1.5 creation path | Indonesian and English CTA, template destination, heading and landmark structure, old blueprint routing, catalog accessibility, real draft creation through the existing facade. Historical grouping: 22 checks |
 | W1.1 burst | An isolated guest submits three distinct valid keys successfully, then the fourth shows the busy notice and retry window, for RSVP and wishes. Store attempt times and the window identity. Historical grouping: 6 checks |

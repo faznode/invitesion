@@ -6,7 +6,7 @@
 > DEPS: docs/build/README.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/competitor-workflows.md
 > GREP: worklog, build guide, docs/build, audit, A.3, next-font-stub, flow trace, REA, evite, partiful, luma, removal readiness
 
-## Goal sesi
+## Session goal
 Owner brief of 2026-12-05 (continuation): verify the merged checkpoint in the real workspace; audit the code and reconcile every earlier claim; use REA to follow product workflows beyond the homepage; turn the evidence into build steps; make `docs/` the source of truth with one path from setup to production; check whether `invitation-research/` can be removed; shorten the root README with a new cover.
 
 ## Progress log
@@ -27,7 +27,7 @@ Owner brief of 2026-12-05 (continuation): verify the merged checkpoint in the re
 - **Our own gap:** no control from the catalog or pricing page was found that starts creation (CW-02).
 - **Drift:** the capture browser is now build 159; earlier gate results used 156.
 
-## File diubah
+## Files changed
 - **Product checks:** `scripts/next-font-stub.ts` (new); `scripts/verify-workspaces.ts`, `verify-host-logs.ts`, `verify-retention.ts`, `verify-team-access-api.ts`, `verify-wishes-book.ts`; `scripts/seed-family-review.ts` (moved copy); `scripts/ci/product-gates.sh`; five files in `tests/`.
 - **Tools:** `scripts/check-docs-links.mjs` (new); `tools/research/flow-trace.mjs`, `tools/research/flow-plan.json` (new).
 - **Docs:** `docs/build/` (new); `README.md`; `docs/INDEX.md`; `AGENTS.md`; `docs/assets/readme/cover.png` (new); the old masterplan entry point now points to the guide.
@@ -43,13 +43,13 @@ Owner brief of 2026-12-05 (continuation): verify the merged checkpoint in the re
 | REA smoke on the fixture | exit 0 |
 | Not run | jobs `app`, `rust`, `product-gates`; anything with real credentials. The full unit suite after the seed move is recorded in `docs/build/verification-register.md` §2 if it finished in this session |
 
-## Blocker / catatan
+## Blockers and notes
 - Owner answers still gate A.2 (Q-O12), B (Q-O13, Q-O16), C (Q-O15, Q-O17), D (Q-O14) and F.
 - The sandbox loses everything outside the project folder: REA, Chrome, Postgres and the private trace output must be restored with the bootstrap script.
 - Do not run `pnpm build` in the project folder while the preview runs.
 - **The sandbox has about 4 GB of memory.** In this session the kernel killed the preview's dev server once, while two typechecks and the unit suite ran beside it. It was restarted and answers 200 again. Run heavy checks one at a time while the preview is up.
 
-## Next action (buat penerus)
+## Next action for the next engineer
 1. Run `pnpm test` once on the committed tree, then step **A.4**: install rustup, `bash scripts/ci/local.sh rust product-gates`.
 2. Step **A.6**: move `seed-local-demo.ts`, `local-stack.sh` and `bootstrap-sandbox.sh` out of the research folder; re-run the copy check without it.
 3. Step **B.1**: the occasion registry beside the old lists.

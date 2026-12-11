@@ -25,7 +25,7 @@
 | AM-003 | `/activity` lacks the page-level `assertAuthorizedAdmin` | LOW | Low (closed) | ✅ | W1.3 | E-102; `61473f1` / `eed1805`; served 7 / 7 in F4 |
 | AM-004 | Dead `/api/user` endpoint | LOW | Low (closed) | ✅ | W1.4 | E-104; `cc2bb00` / `9f1c4fd`; served 404 3 / 3 in F4 |
 | AM-005 | HSTS `includeSubDomains` scope not confirmed | n/r | Medium | 🚧 | S1 §7.10; launch criterion | SRC: `next.config.ts` sends `max-age=63072000; includeSubDomains`. Unblocked by the owner confirming that every subdomain serves HTTPS |
-| AM-006 | "+ Buat event" dead end (local-only blueprint picker) | MEDIUM | Medium (closed) | ✅ | W1.5 | E-105, OD-12's default; `0ef8c7d` / `3c2b287`; served 22 / 22 in F4 |
+| AM-006 | "+ Create event" dead end (local-only blueprint picker) | MEDIUM | Medium (closed) | ✅ | W1.5 | E-105, OD-12's default; `0ef8c7d` / `3c2b287`; served 22 / 22 in F4 |
 | AM-007 | Admin customers list: no pagination, search or detail page | n/r | Medium | 🚧 | W3.2 | SRC: no pagination or search in the list page. Unblocked by F6 (wave order) and W3.1 |
 | AM-008 | Admin invitations list: no pagination, search or detail page | n/r | Medium | 🚧 | W3.2 | as AM-007 |
 | AM-009 | No admin audit log (the unused `ActivityType` is to be replaced) | n/r | High | 🚧 | W3.1 | SRC: no audit table among 35 tables; six admin server actions (coupon create, activate, disable; order confirm, close; profile update). Unblocked by F6 (wave order) |
@@ -73,7 +73,7 @@
 | AM-051 | — | — | Low (provisional) | 🔍 | — | named by no repository file |
 | AM-052 | Pricing, entry tier and workspace commercial terms undecided | n/r | Medium | 🚧 | W6.2 | Unblocked by OD-05 |
 | AM-053 | Guest shell budget headroom is small | n/r | Medium | 🟡 | product-gates; F5 | REC: 635.5 KiB decoded on `14c450f`; W2.1 (`1702f5c`): 636.5 KiB decoded, 227 KiB transfer, 16 resources; headroom 3.5 KiB of 640. Remaining: re-measure at F5; a byte plan before any guest client change (W7.5) |
-| AM-054 | Admin overview "Lihat semua" links resolve outside the private entry and land on the 404 | LOW | Low (closed) | ✅ | W1.6 | was AM-s54-1; E-103; `588071e` / `5b72cd9`; served clicks 7 / 7 in F4 |
+| AM-054 | Admin overview "View all" links resolve outside the private entry and land on the 404 | LOW | Low (closed) | ✅ | W1.6 | was AM-s54-1; E-103; `588071e` / `5b72cd9`; served clicks 7 / 7 in F4 |
 | AM-055 | Dashboard analytics reads not measured on ≥ 10,000 rows (S2's W2.5 item; B-017) | LOW (provisional) | Medium | 🟢 | W2.5 | Scope recovered by S5 from the owner's retained S2; the original S2 text is still unavailable. REC: B-017 is PARTIAL ("the dashboard's analytics queries were not re-measured") |
 | AM-056 | LATEST lacked the map from local checkpoints to published commits | LOW | Low (closed) | ✅ | — | LATEST's Session 55 resume point opens with the map (s55) |
 | AM-057 | `/general` lacks the page-level `assertAuthorizedAdmin` | LOW | Low (closed) | ✅ | W1.3 | E-102 |
