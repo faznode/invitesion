@@ -3,7 +3,7 @@
 // itself is proven on a database by `scripts/verify-rsvp-capacity.ts`.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { analyticsTotals, followUpKind, followUpLists, type AnalyticsGuest } from '../lib/invitation/host-analytics';
@@ -158,6 +158,34 @@ test('E.4 (D-137): the host seats a waiting party with the seats it asked for, a
   // Every way of answering is in the list, and only "attending" ever carries a size.
   assert.ok(list.some((entry) => entry.eventId !== undefined) && list.some((entry) => entry.eventId === undefined));
   for (const entry of list.filter((entry) => entry.status !== 'CONFIRMED')) assert.ok([0, null].includes((entry.expected as { attendingCount: number | null }).attendingCount), entry.name);
+});
+
+// Step E.4, slice 4 (D-137): a capacity edit never touches the stored waiting list. The running proof is
+// `scripts/verify-content-api.ts` (each content writer, six saves, both waiting guests' rows compared whole). This is the
+// standing one: the places that can set the column are these and no others, and a content save writes the config and its
+// versions. A new writer of the column, or a content save that reaches a guest, has to change this list in the open.
+test('E.4 (D-137): only the reply writers and the host\'s override set a waiting list; no content save reaches a guest', () => {
+  const under = (dir: string, extension: RegExp) =>
+    readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((name) => extension.test(name)).map((name) => join(dir, name).replaceAll('\\', '/'));
+  const typescript = [...under('app', /\.tsx?$/), ...under('lib', /\.tsx?$/)].filter((file) => file !== 'lib/db/schema.ts');
+  // `rsvpWaiting: guests.rsvpWaiting` is a column read; anything else after the colon builds or stores the column.
+  const setters = typescript.filter((file) => /rsvpWaiting:(?!\s*guests\.rsvpWaiting\b)/.test(readFileSync(file, 'utf8'))).sort();
+  assert.deepEqual(setters, [
+    'app/(customer)/dashboard/invitations/[id]/guests/actions.ts', // the host's override
+    'lib/invitation/rsvp-commit.ts', // the guest's reply
+    'lib/invitation/rsvp-waiting.ts', // the rule that builds the row both of them store
+  ]);
+  const engine = under('services/api/src', /\.rs$/);
+  assert.deepEqual(engine.filter((file) => /rsvp_waiting\s*=/.test(readFileSync(file, 'utf8'))), ['services/api/src/rsvp/http.rs']);
+
+  // The TypeScript content writer: three statements, on the invitation and its versions.
+  const contentWriter = readFileSync('lib/invitation/content-next.ts', 'utf8');
+  assert.deepEqual([...contentWriter.matchAll(/\.(?:update|insert|delete)\((\w+)\)/g)].map((match) => match[1]).sort(), ['invitationVersions', 'invitationVersions', 'invitations']);
+  assert.doesNotMatch(contentWriter, /\bguests\b|rsvpWaiting|tx\.execute|sql`/);
+  // The engine's content writer does not know the table or the column at all.
+  const engineContent = engine.filter((file) => file.startsWith('services/api/src/content/'));
+  assert.ok(engineContent.length >= 3);
+  for (const file of engineContent) assert.doesNotMatch(readFileSync(file, 'utf8'), /\bguests\b|rsvp_waiting/, file);
 });
 
 test('E.4 (D-135): the committed lists are the ones the rule writes', () => {
