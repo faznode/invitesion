@@ -118,8 +118,8 @@ test('ADR-O17: no corpus folder ships, the module bundles no corpus file, and a 
 
 test('B-003: corpus schema refuses incomplete provenance, duplicates and unapproved use', () => {
   const entry = {
-    id: 'sample-entry', tradition: 'example', kind: 'verse', language: 'id', text: 'Teks contoh, bukan kitab suci.',
-    citation: 'Contoh 1:1', source: 'Contoh Penerbit, 2026', licence: 'written permission', verifiedBy: 'Reviewer A',
+    id: 'sample-entry', tradition: 'example', kind: 'verse', language: 'en', text: 'Sample text, not scripture.',
+    citation: 'Example 1:1', source: 'Sample publisher, 2026', licence: 'written permission', verifiedBy: 'Reviewer A',
     verifiedAt: '2026-11-03', approvedBy: 'Owner', status: 'approved' as const,
   };
   const corpus = corpusSchema.parse({ schemaVersion: 1, entries: [entry] });
@@ -133,10 +133,10 @@ test('B-003: corpus schema refuses incomplete provenance, duplicates and unappro
 test('B-003: the gate flags scripture citations and prayers but allows attributed literary quotes', () => {
   const corpus = loadCorpus();
   assert.equal(looksReligious('Teks apa pun', 'QS. Ar-Rum: 21'), true);
-  assert.equal(looksReligious('Kasih itu sabar', '1 Korintus 13:4'), true);
+  assert.equal(looksReligious('Sample text', '1 Korintus 13:4'), true);
   assert.equal(looksReligious('Whatever our souls are made of, his and mine are the same.', 'Emily Bronte'), false);
   assert.deepEqual(findUnverifiedReligiousText({ greetings: { prayer: 'Doa apa pun' } }, corpus).map((f) => f.path), ['greetings.prayer']);
-  assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, text: 'Kalimat contoh', author: 'HR. Contoh' } }, corpus).map((f) => f.path), ['quote.text']);
+  assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, text: 'Sample sentence', author: 'HR. Example' } }, corpus).map((f) => f.path), ['quote.text']);
   assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, text: 'A line from a novel.', author: 'A Novelist' } }, corpus), []);
 });
 
@@ -193,7 +193,7 @@ test('B-004: every layout renders the event-local day and time on a UTC server, 
 test('B-005: path builders', () => {
   assert.equal(ownerPreviewPath(42), '/preview/42');
   assert.equal(invitationPath('budi-sari'), '/i/budi-sari');
-  assert.equal(guestPath('budi-sari', 'tamu 1'), '/i/budi-sari/tamu%201');
+  assert.equal(guestPath('budi-sari', 'guest 1'), '/i/budi-sari/guest%201');
 });
 
 test('B-005: the editor links to the owner preview and no longer gates the theme tab on a forbidden key', () => {

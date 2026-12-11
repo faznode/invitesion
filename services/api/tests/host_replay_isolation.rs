@@ -160,7 +160,7 @@ impl Fixture {
             "insert into guests (invitation_id, name, slug, guest_count) values ($1, $2, $3, 2) returning id",
         )
         .bind(invitation)
-        .bind(format!("{name} (fiktif)"))
+        .bind(format!("{name} (fictional)"))
         .bind(format!("{name}-{}", self.tag))
         .fetch_one(&self.pool)
         .await
@@ -170,7 +170,7 @@ impl Fixture {
     async fn wish(&self, invitation: i32, guest: i32, message: &str) -> i32 {
         sqlx::query_scalar(
             "insert into guest_messages (invitation_id, guest_id, name, message, is_hidden) \
-             values ($1, $2, 'Tamu (fiktif)', $3, false) returning id",
+             values ($1, $2, 'Guest (fictional)', $3, false) returning id",
         )
         .bind(invitation)
         .bind(guest)
@@ -260,9 +260,9 @@ async fn a_hosts_key_replays_only_to_its_owner_on_the_same_invitation_and_resour
     let own = f.invitation(owner).await;
     let own_other = f.invitation(owner).await;
     let foreign = f.invitation(other).await;
-    let guest = f.guest(own, "tamu").await;
-    let hide_target = f.wish(own, guest, "Ucapan untuk disembunyikan").await;
-    let reply_target = f.wish(own, guest, "Ucapan untuk dibalas").await;
+    let guest = f.guest(own, "guest").await;
+    let hide_target = f.wish(own, guest, "Wish to hide").await;
+    let reply_target = f.wish(own, guest, "Wish to reply to").await;
     let app = router(AppState {
         pool: f.pool.clone(),
         service_secrets: Arc::new(vec![SECRET.to_vec()]),
@@ -298,7 +298,7 @@ async fn a_hosts_key_replays_only_to_its_owner_on_the_same_invitation_and_resour
             path: reply_path,
             target: Target::Wish,
             resource: reply_target,
-            body: json!({ "reply": "Terima kasih atas doanya." }),
+            body: json!({ "reply": "Thank you for your prayers." }),
             changed: json!({ "reply": "Balasan lain." }),
             not_found: "invitation_or_wish.not_found",
         },
@@ -385,10 +385,10 @@ async fn a_lost_delete_replays_to_its_owner_and_to_no_one_else() {
     let own = f.invitation(owner).await;
     let own_other = f.invitation(owner).await;
     let foreign = f.invitation(other).await;
-    let guest = f.guest(own, "tamu").await;
-    let doomed = f.wish(own, guest, "Ucapan untuk dihapus").await;
-    let foreign_guest = f.guest(foreign, "tamu-lain").await;
-    let foreign_wish = f.wish(foreign, foreign_guest, "Ucapan pelanggan lain").await;
+    let guest = f.guest(own, "guest").await;
+    let doomed = f.wish(own, guest, "Wish to delete").await;
+    let foreign_guest = f.guest(foreign, "other-guest").await;
+    let foreign_wish = f.wish(foreign, foreign_guest, "Another customer wish").await;
     let foreign_before = f.state(Target::Wish, foreign_wish).await;
     let app = router(AppState {
         pool: f.pool.clone(),

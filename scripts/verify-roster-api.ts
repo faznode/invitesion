@@ -314,13 +314,13 @@ async function main() {
     type AddCase = { name: string; fields: Record<string, string>; invites?: string[]; config?: unknown; flags?: Record<string, string>; times?: number; expect: (s: State, notices: string[]) => boolean };
     const added = '/dashboard/invitations/<id>/guests?added=1';
     const addCases: AddCase[] = [
-      { name: 'a full row', fields: { name: 'Budi Hartono', phone: '0812-3456-7890', category: 'Keluarga', guestCount: '3' }, expect: (s, n) => n[0] === added && s.guests[0]?.guestCount === 3 && s.guests[0]?.category === 'Keluarga' },
+      { name: 'a full row', fields: { name: 'Budi Hartono', phone: '0812-3456-7890', category: 'Family', guestCount: '3' }, expect: (s, n) => n[0] === added && s.guests[0]?.guestCount === 3 && s.guests[0]?.category === 'Family' },
       { name: 'only a name (one seat)', fields: { name: 'Sari Wulandari' }, expect: (s) => s.guests[0]?.guestCount === 1 && s.guests[0]?.phone === null },
       { name: '+62 with spaces', fields: { name: 'Dewi Lestari', phone: '+62 813 1111 2222' }, expect: (s) => s.guests.length === 1 },
       { name: 'an invalid number', fields: { name: 'Eko', phone: '12345' }, expect: (s, n) => n[0].endsWith('?error=phone') && s.guests.length === 0 },
       { name: 'no name', fields: { name: '   ', phone: '0812 3456 7890' }, expect: (s, n) => n[0].endsWith('?error=name') && s.guests.length === 0 },
       { name: 'seats above the ceiling', fields: { name: 'Fajar', guestCount: '51' }, expect: (s, n) => n[0].endsWith('?error=seats') && s.guests.length === 0 },
-      { name: 'seats in words', fields: { name: 'Gita', guestCount: 'dua' }, expect: (_s, n) => n[0].endsWith('?error=seats') },
+      { name: 'seats in words', fields: { name: 'Gita', guestCount: 'two' }, expect: (_s, n) => n[0].endsWith('?error=seats') },
       { name: 'a category over 50 characters', fields: { name: 'Hadi', category: 'k'.repeat(51) }, expect: (_s, n) => n[0].endsWith('?error=category') },
       { name: 'one name three times takes the next free slug', fields: { name: 'Indah Permata' }, times: 3, expect: (s) => same(s.guests.map((g) => g.slug), ['indah-permata', 'indah-permata-2', 'indah-permata-3']) },
       { name: 'opaque links off', fields: { name: 'Joko' }, flags: { FLAG_OPAQUE_GUEST_LINKS: 'off' }, expect: (s) => s.guests[0]?.token === null },
@@ -353,8 +353,8 @@ async function main() {
       const pair = await pairOf('operations');
       const result = await parity('operations', pair, async (inv, backend) => {
         const notices = [
-          await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Nina Operasi', phone: '0812 7777 8888', category: 'Kantor', guestCount: '2' }))),
-          await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Oki', phone: 'bukan nomor' }))),
+          await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Nina Operasi', phone: '0812 7777 8888', category: 'Office', guestCount: '2' }))),
+          await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Oki', phone: 'not a number' }))),
         ];
         const [guestId] = await guestIds(inv.id);
         for (const operation of ['sent', 'checkin', 'undo-checkin', 'checkin']) {
@@ -376,7 +376,7 @@ async function main() {
       const pair = await pairOf('invites', INVITE_ONLY);
       const result = await parity('invites', pair, async (inv, backend) => {
         const notices: string[] = [];
-        for (const [name, category] of [['Keluarga Satu', 'Keluarga'], ['Keluarga Dua', 'Keluarga'], ['Tanpa Kategori', '']]) {
+        for (const [name, category] of [['First Family', 'Family'], ['Second Family', 'Family'], ['No Category', '']]) {
           notices.push(await act(backend, () => scoped.addScopedGuest(form({ invitationId: inv.id, name, category }))));
         }
         const [, , loose] = await guestIds(inv.id);
@@ -384,10 +384,10 @@ async function main() {
         tick.set(inviteField('resepsi'), 'on');
         notices.push(await act(backend, () => scoped.setGuestInvitedEvents(tick)));
         const category = (eventId: string, name: string, mode: string) => act(backend, () => scoped.setCategoryInvitation(form({ invitationId: inv.id, eventId, category: name, mode })));
-        notices.push(await category('resepsi', ' Keluarga ', 'add'));
-        notices.push(await category('resepsi', 'Keluarga', 'add'));
-        notices.push(await category('akad', 'Keluarga', 'add'));
-        notices.push(await category('resepsi', 'Keluarga', 'remove'));
+        notices.push(await category('resepsi', ' Family ', 'add'));
+        notices.push(await category('resepsi', 'Family', 'add'));
+        notices.push(await category('akad', 'Family', 'add'));
+        notices.push(await category('resepsi', 'Family', 'remove'));
         notices.push(await category('resepsi', '', 'add'));
         notices.push(await act(backend, () => scoped.setGuestInvitedEvents(form({ invitationId: inv.id, guestId: loose }))));
         return notices;
@@ -404,11 +404,11 @@ async function main() {
       const pair = await pairOf('import');
       const text = [
         '\ufeffnama;nomor;kategori;jumlah',
-        'Budi Hartono;0812-3456-7890;Keluarga;2',
+        'Budi Hartono;0812-3456-7890;Family;2',
         'Sari Wulandari;12345;;',
         'Budi H.;+62 812 3456 7890;;',
-        '"Dewi; Putri";+62 813 1111 2222;Teman;3',
-        'Eko Prasetyo;;Kantor;51',
+        '"Dewi; Putri";+62 813 1111 2222;Friends;3',
+        'Eko Prasetyo;;Office;51',
         'Fajar;;;1',
       ].join('\r\n');
       const result = await parity('import', pair, async (inv, backend) => {
@@ -424,8 +424,8 @@ async function main() {
         notices.push(await act(backend, () => imports.undoGuestImport(form({ invitationId: inv.id, batchId }))));
         notices.push(await act(backend, () => imports.undoGuestImport(form({ invitationId: inv.id, batchId }))));
         notices.push(await act(backend, () => imports.undoGuestImport(form({ invitationId: inv.id, batchId: randomUUID() }))));
-        notices.push(await act(backend, () => imports.commitGuestImport(form({ invitationId: inv.id, text: 'nama;nomor\nTanpa Nomor Sah;123' }))));
-        notices.push(await act(backend, () => imports.commitGuestImport(form({ invitationId: inv.id, text: '"tanpa penutup' }))));
+        notices.push(await act(backend, () => imports.commitGuestImport(form({ invitationId: inv.id, text: 'nama;nomor\nNo Valid Number;123' }))));
+        notices.push(await act(backend, () => imports.commitGuestImport(form({ invitationId: inv.id, text: '"not closed' }))));
         return notices;
       });
       const path = '/dashboard/invitations/<id>/guests';
@@ -517,7 +517,7 @@ async function main() {
         session.headers = new Headers({ 'x-forwarded-for': address });
         const byAddress: string[] = [];
         for (const [i, backend] of writers.entries()) {
-          byAddress.push(await act(backend, () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Alamat ${i + 1}` }))));
+          byAddress.push(await act(backend, () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Address ${i + 1}` }))));
         }
         session.headers = new Headers();
         const okCount = byAddress.filter((n) => n.endsWith('result=ok')).length;
@@ -525,7 +525,7 @@ async function main() {
           okCount === PER_ADDRESS && byAddress.slice(PER_ADDRESS).every((n) => /\?result=busy&r=\d+$/.test(n)), byAddress.join(', '));
         const byLink: string[] = [];
         for (let i = 0; i < PER_LINK - writers.length + 1; i++) {
-          byLink.push(await act(i % 2 ? 'rust' : 'next', () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Tautan ${i + 1}` }))));
+          byLink.push(await act(i % 2 ? 'rust' : 'next', () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: `Link ${i + 1}` }))));
         }
         check(`${PER_LINK} requests per link (refused ones count), then busy, across both writers`,
           byLink.slice(0, -1).every((n) => n.endsWith('result=ok')) && /\?result=busy&r=\d+$/.test(byLink.at(-1) ?? ''), byLink.slice(-2).join(', '));
@@ -538,13 +538,13 @@ async function main() {
     {
       const inv = await invitation(owner.id, 'down');
       const down = { API_BASE_URL: 'http://127.0.0.1:9' };
-      const rustAdd = await withEnv(down, () => act('rust', () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Saat Mati' }))));
+      const rustAdd = await withEnv(down, () => act('rust', () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'While Off' }))));
       const rustImport = await withEnv(down, () => act('rust', () => imports.commitGuestImport(form({ invitationId: inv.id, text: 'nama\nAnis\nBagas' }))));
       await withEnv({ FLAG_SELF_REGISTRATION: 'on' }, () => act('next', () => registration.registrationLinkAction(form({ invitationId: inv.id, action: 'open' }))));
       const token = await linkToken(inv.id);
       const rustForm = await withEnv({ ...down, FLAG_SELF_REGISTRATION: 'on' }, () => act('rust', () => publicForm.submitRegistration(form({ token, key: randomUUID(), name: 'Cahya' }))));
       const before = await state(inv.id);
-      const nextAdd = await withEnv(down, () => act('next', () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Tanpa API' }))));
+      const nextAdd = await withEnv(down, () => act('next', () => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'No API' }))));
       const after = await state(inv.id);
       check('under rust with the API down: "unconfirmed" and nothing written; under next the API is never needed',
         rustAdd.endsWith('?error=unconfirmed') && rustImport.endsWith('/import?error=unconfirmed') && rustForm === '/register/<token>?result=retry'
@@ -558,7 +558,7 @@ async function main() {
         return { notice, seen: plan.seen };
       };
       const replayed = (seen: Seen[]) => seen.length === 2 && !!seen[0].key && seen[0].key === seen[1].key && seen[1].replayed === 'true';
-      const add = await replay(() => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Kirim Ulang' })));
+      const add = await replay(() => scoped.addScopedGuest(form({ invitationId: inv.id, name: 'Resend' })));
       const batch = await replay(() => imports.commitGuestImport(form({ invitationId: inv.id, text: 'nama\nDanu\nElsa\nFikri' })));
       const key = randomUUID();
       const reg = await replay(() => publicForm.submitRegistration(form({ token, key, name: 'Gilang' })));
@@ -567,7 +567,7 @@ async function main() {
       check('a committed write whose answer was lost is sent once more under the same key and replayed: one guest, one batch, one request',
         add.notice.endsWith('?added=1') && replayed(add.seen) && batch.notice.includes('imported=3') && replayed(batch.seen)
           && reg.notice === '/register/<token>?result=ok' && replayed(reg.seen) && reg.seen[0].key === key
-          && s.guests.filter((g) => g.name === 'Kirim Ulang').length === 1 && batches === 1 && same(s.queue.map((q) => q.name), ['Gilang']),
+          && s.guests.filter((g) => g.name === 'Resend').length === 1 && batches === 1 && same(s.queue.map((q) => q.name), ['Gilang']),
         JSON.stringify({ add: add.seen, batch: batch.seen, reg: reg.seen }));
     }
 
@@ -585,10 +585,10 @@ async function main() {
         same(kinds, ['imported', 'refused']) && refused?.kind === 'refused' && refused.summary.refusal === 'nothing_to_import' && refused.summary.duplicate === 5 && raced.guests.length === 5,
         `${JSON.stringify(both.map((o) => o.kind))} ${raced.guests.length}`);
       const names = await invitation(owner.id, 'race-names');
-      const adds = await Promise.all(Array.from({ length: 6 }, (_, i) => roster.addRosterGuest(caller, { invitationId: names.id, row: { name: 'Nama Sama' }, invitedEventIds: [] }, envFor(i % 2 ? 'rust' : 'next'))));
+      const adds = await Promise.all(Array.from({ length: 6 }, (_, i) => roster.addRosterGuest(caller, { invitationId: names.id, row: { name: 'Same Name' }, invitedEventIds: [] }, envFor(i % 2 ? 'rust' : 'next'))));
       const slugs = (await state(names.id)).guests.map((g) => g.slug).sort();
       check('six adds of one name at once across both writers: six rows, each slug claimed once',
-        adds.every((o) => o.kind === 'saved') && same(slugs, ['nama-sama', 'nama-sama-2', 'nama-sama-3', 'nama-sama-4', 'nama-sama-5', 'nama-sama-6']), slugs.join(', '));
+        adds.every((o) => o.kind === 'saved') && same(slugs, ['same-name', 'same-name-2', 'same-name-3', 'same-name-4', 'same-name-5', 'same-name-6']), slugs.join(', '));
     }
 
     // ── 9. Ownership and role come from the database, in both writers, for every owner write ──
@@ -598,8 +598,8 @@ async function main() {
       const ownerCaller = { userId: owner.id, ownerToken: () => tokenFor(owner.clerk) };
       const envFor = (backend: Backend) => ({ ...env, BACKEND_ROSTER: backend, FLAG_INVITE_ONLY_EVENTS: 'on' });
       await roster.importRosterGuests(ownerCaller, { invitationId: victim.id, rows: [{ name: 'Milik Pemilik' }], dryRun: false }, envFor('next'));
-      await roster.addRosterGuest({ userId: other.id, ownerToken: () => tokenFor(other.clerk) }, { invitationId: elsewhere.id, row: { name: 'Tamu Lain' }, invitedEventIds: [] }, envFor('next'));
-      await sql`insert into guest_registrations (invitation_id, name) values (${victim.id}, ${'Menunggu (fiktif)'})`;
+      await roster.addRosterGuest({ userId: other.id, ownerToken: () => tokenFor(other.clerk) }, { invitationId: elsewhere.id, row: { name: 'Other Guest' }, invitedEventIds: [] }, envFor('next'));
+      await sql`insert into guest_registrations (invitation_id, name) values (${victim.id}, ${'Waiting (fictional)'})`;
       const [guestId] = await guestIds(victim.id);
       const [foreignGuest] = await guestIds(elsewhere.id);
       const [registrationId] = await queueIds(victim.id);

@@ -42,7 +42,7 @@ impl Fixture {
 
     async fn workspace(&mut self, owner: i32) -> i32 {
         let id: i32 = sqlx::query_scalar("insert into workspaces (name, owner_user_id) values ($1, $2) returning id")
-            .bind(format!("Ruang {}", self.tag))
+            .bind(format!("Workspace {}", self.tag))
             .bind(owner)
             .fetch_one(&self.pool)
             .await
@@ -54,7 +54,7 @@ impl Fixture {
     async fn invitation(&mut self, owner: i32, label: &str, workspace: Option<i32>) -> i32 {
         let id: i32 = sqlx::query_scalar(
             "insert into invitations (user_id, slug, event_type, status, config, workspace_id, client_label) \
-             values ($1, $2, 'wedding', 'DRAFT', '{}'::jsonb, $3, 'Klien Fiktif') returning id",
+             values ($1, $2, 'wedding', 'DRAFT', '{}'::jsonb, $3, 'Fictional Client') returning id",
         )
         .bind(owner)
         .bind(format!("ws-{label}-{}", self.tag))

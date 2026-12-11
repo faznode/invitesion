@@ -14,7 +14,7 @@
 #   bash scripts/dev/local-stack.sh check
 #
 # Guest pages after `start`: http://127.0.0.1:3100/i/budi-sari/<guest> and /i/dimas-laras-makassar/<guest>, guests:
-# budi-hartono, nama-panjang, hostile-name, rtl-name, emoji-name (fixture: scripts/seed-local-demo.ts).
+# budi-hartono, long-name, hostile-name, rtl-name, emoji-name (fixture: scripts/seed-local-demo.ts).
 set -uo pipefail
 
 WORK=${WORK:-/vercel/share/work}

@@ -55,16 +55,16 @@ async function main() {
   console.log(`storage root: ${UPLOAD_ROOT}${base ? `; server: ${base}` : '; no --base, served checks skipped'}`);
 
   const suffix = `${Date.now()}`;
-  const organisation = 'PT Verifikasi Unggah Contoh (fiktif)';
+  const organisation = 'Sample Upload Verification Company (fictional)';
   const [owner] =
     (await db.select().from(users).where(eq(users.email, 'verify.upload@example.test')).limit(1)).length > 0
       ? await db.select().from(users).where(eq(users.email, 'verify.upload@example.test')).limit(1)
       : await db.insert(users).values({ email: 'verify.upload@example.test', name: 'Upload Check (fixture)' }).returning();
   const startAt = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10) + 'T09:00:00+08:00';
   const initial = detailConfigSchema.parse({
-    corporateProfile: { organizationName: organisation, eventName: 'Rapat Contoh Unggahan', eventCategory: 'seminar' },
+    corporateProfile: { organizationName: organisation, eventName: 'Example Upload Meeting', eventCategory: 'seminar' },
     theme: { paletteId: 'slate' },
-    events: [{ title: 'Rapat Contoh', startAt, venueName: 'Ruang Contoh' }],
+    events: [{ title: 'Sample Meeting', startAt, venueName: 'Example Room' }],
     guestbook: { enabled: false, moderation: false },
   });
   const [invitation] = await db

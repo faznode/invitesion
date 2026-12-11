@@ -458,7 +458,7 @@ async fn another_owner_an_administrator_and_a_missing_token_are_refused() {
     let invitation =
         f.invitation(owner, "tenant", "wedding", None, json!({ "quote": { "enabled": false } }), true).await;
     let app = app(&f.pool, &keys);
-    let body = save(1, json!({ "quote": { "enabled": true, "text": "Bukan milikmu" } }), &["quote"]);
+    let body = save(1, json!({ "quote": { "enabled": true, "text": "Not yours" } }), &["quote"]);
     let other = post(&app, &path(invitation), &body, Some(&token(&keys, &other_sub)), Some("tenant")).await;
     let admin = post(&app, &path(invitation), &body, Some(&token(&keys, &admin_sub)), None).await;
     let anonymous = post(&app, &path(invitation), &body, None, None).await;
@@ -489,7 +489,7 @@ async fn references_and_the_theme_are_judged_on_the_locked_row() {
     // B-036: catalog ids (103 Sage Garden and 107 Sand Minimal free, 102 Rose Gold Romance premium, 106 Orchid Monogram
     // premium on the Premium palette orchid), never `templates` row ids.
     let switcher_config =
-        json!({ "theme": { "templateId": 107, "paletteId": "sand" }, "quote": { "enabled": true, "text": "Tetap" } });
+        json!({ "theme": { "templateId": 107, "paletteId": "sand" }, "quote": { "enabled": true, "text": "Keep" } });
     let switcher =
         f.invitation(owner, "switch", "wedding", Some(premium_template), switcher_config.clone(), true).await;
     let standard_switcher = f.invitation(owner, "switch-std", "wedding", None, switcher_config.clone(), true).await;
@@ -558,7 +558,7 @@ async fn references_and_the_theme_are_judged_on_the_locked_row() {
         None,
     )
     .await;
-    let with_theme = |template: i32, palette: &str| json!({ "theme": { "templateId": template, "paletteId": palette }, "quote": { "enabled": true, "text": "Tetap" } });
+    let with_theme = |template: i32, palette: &str| json!({ "theme": { "templateId": template, "paletteId": palette }, "quote": { "enabled": true, "text": "Keep" } });
     let standard_switch =
         post(&app, &path(standard_switcher), &save(1, with_theme(103, "sage"), &["theme"]), Some(&bearer), None).await;
     let premium_refused =

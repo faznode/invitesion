@@ -104,7 +104,7 @@ test('host override with per-event RSVP: every asked event or one event, and the
   const confirmAll = hostRsvpUpdate({ status: 'CONFIRMED', flagOn: true, listed: events, asked: events, stored, previous });
   assert.deepEqual(confirmAll?.rsvpEventAnswers?.['ev-1'], { status: 'CONFIRMED', attending: 2 }, 'a count the guest gave is kept');
   assert.deepEqual(confirmAll?.rsvpEventAnswers?.['ev-2'], { status: 'CONFIRMED', attending: null }, 'never guessed');
-  assert.equal(confirmAll?.attendingCount, null, 'one unknown "hadir" makes the people unknown');
+  assert.equal(confirmAll?.attendingCount, null, 'one unknown "attending" makes the people unknown');
   const one = hostRsvpUpdate({ status: 'DECLINED', eventId: 'ev-1', flagOn: true, listed: events, asked: events, stored: {}, previous });
   assert.deepEqual(one, { rsvpStatus: 'PENDING', attendingCount: null, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 } } }, 'the other event is still unanswered');
   const cleared = hostRsvpUpdate({ status: 'PENDING', eventId: 'ev-1', flagOn: true, listed: events, asked: events, stored, previous });

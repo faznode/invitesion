@@ -89,7 +89,7 @@ test('answers to deleted events stay stored; a malformed entry costs only itself
   for (const raw of [null, 'x', [1], 42]) assert.deepEqual(readEventAnswers(raw), {});
 });
 
-test('host summary per event: no answer is "belum menjawab", never a decline; maybe adds no seats', () => {
+test('host summary per event: no answer is "unanswered", never a decline; maybe adds no seats', () => {
   const rows = [
     { rsvpEventAnswers: { 'ev-1': { status: 'CONFIRMED', attending: 2 }, 'ev-2': { status: 'MAYBE', attending: null } } },
     { rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 } } },

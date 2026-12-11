@@ -2,7 +2,7 @@
  * Cover-fold gate (s23r, S22-K2): does a guest page's greeting fit the first viewport, with every cover image loaded?
  *
  *   npx tsx tools/template-harness/cover-fold.ts --out <dir> --base http://127.0.0.1:3100 \
- *     --pages review-kartu-corp-wide,review-gapura-corp-wide --guests budi-hartono,nama-panjang,rtl-name \
+ *     --pages review-kartu-corp-wide,review-gapura-corp-wide --guests budi-hartono,long-name,rtl-name \
  *     [--viewports 360x800,412x915,1024x768,1280x800,1366x768,1440x900,1920x1080] [--expect-broken-logo <page>,…]
  *
  * Per page × guest × viewport, in headless Chrome (cache off, reduced motion so entrance animations do not move
@@ -23,7 +23,7 @@ export type FoldRow = {
 
 const GUEST_NAMES: Record<string, string> = {
   'budi-hartono': 'Budi Hartono',
-  'nama-panjang': 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani',
+  'long-name': 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani',
   'rtl-name': 'عبد الله بن أحمد',
 };
 
@@ -136,7 +136,7 @@ async function main() {
   const rows = await measureFold({
     base,
     pages,
-    guests: (arg('guests', 'budi-hartono,nama-panjang,rtl-name') ?? '').split(','),
+    guests: (arg('guests', 'budi-hartono,long-name,rtl-name') ?? '').split(','),
     viewports: (arg('viewports', '360x800,412x915,1024x768,1280x800,1366x768,1440x900,1920x1080') ?? '').split(','),
     expectBrokenLogo: arg('expect-broken-logo')?.split(','),
   });

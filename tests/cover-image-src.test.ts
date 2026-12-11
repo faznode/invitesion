@@ -8,15 +8,15 @@ import { detailConfigSchema, type DetailConfig } from '../lib/invitation/detail-
 import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
 const UPLOAD = '/media/12/0123456789abcdef01234567.jpg';
-const REMOTE = 'https://cdn.contoh.test/cover.jpg';
+const REMOTE = 'https://cdn.sample.test/cover.jpg';
 const HOSTILE = ['javascript:alert(1)', 'data:image/svg+xml,<svg onload=alert(1)>', 'blob:https://x.test/1', 'file:///etc/passwd', 'ftp://x.test/cover.jpg'];
 
 // A past event: no countdown, so two renders of the same config are byte-identical, and Lontar shows its usual
 // arrangement, the photo beside the date band (without a band it frames the photo on its own: E-032, S17-L1).
 const cover = (imageUrl?: string): DetailConfig => ({
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
-  theme: { paletteId: 'ivory', cover: { headline: 'Pernikahan', ...(imageUrl ? { imageUrl } : {}) } },
-  events: [{ title: 'Resepsi', startAt: '2020-03-10T19:00:00+08:00', venueName: 'Gedung Contoh' }],
+  theme: { paletteId: 'ivory', cover: { headline: 'Wedding', ...(imageUrl ? { imageUrl } : {}) } },
+  events: [{ title: 'Resepsi', startAt: '2020-03-10T19:00:00+08:00', venueName: 'Example Building' }],
 });
 const imgSources = (html: string) => [...html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/g)].map((match) => match[1]);
 
@@ -41,7 +41,7 @@ test('E-023: any other stored scheme renders exactly the page without a cover, i
 });
 
 test('E-023: the photo chip follows the drawn photo, not the stored value (legacy lays text over it)', () => {
-  const chip = /class="[^"]*\bw-fit rounded-2xl\b[^"]*"[^>]*>Pernikahan</;
+  const chip = /class="[^"]*\bw-fit rounded-2xl\b[^"]*"[^>]*>Wedding</;
   assert.ok(chip.test(renderGuestPage({ config: cover(UPLOAD), guest: fixtureGuest() })), 'legacy: chip over a photo');
   assert.ok(!chip.test(renderGuestPage({ config: cover('javascript:alert(1)'), guest: fixtureGuest() })), 'legacy: no photo, no chip');
   // Gapura frames the photo above its text since the s17 revision (S16-X1): the frame follows the drawn photo, and no
@@ -54,7 +54,7 @@ test('E-023: the photo chip follows the drawn photo, not the stored value (legac
 test('E-032 (S17-L1): a saved cover is drawn without date, time or venue in every layout; Lontar frames it on its own', () => {
   const bare = (events?: DetailConfig['events']): DetailConfig => ({
     couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
-    theme: { paletteId: 'ivory', cover: { headline: 'Pernikahan', imageUrl: UPLOAD } },
+    theme: { paletteId: 'ivory', cover: { headline: 'Wedding', imageUrl: UPLOAD } },
     ...(events ? { events } : {}),
   });
   for (const [what, config] of [['no events', bare()], ['an event with a title only', bare([{ title: 'Resepsi' }])]] as const) {

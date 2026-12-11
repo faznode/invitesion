@@ -35,6 +35,22 @@ test('E.4 (D-139): the line is gone once the wait ends, also on an address that 
   assert.equal(count(renderGuestPage({ config, guest: fixtureGuest({ rsvpWaiting: { joinedAt: 'soon', events: waitingRow.events } }), status: {} }), 'waiting list'), 0);
 });
 
+test('AR-91: an older waiting link cannot name a different visible event or a removed one', () => {
+  const schedule = normalizeStoredConfig({
+    events: [{ id: 'lunch', title: 'Lunch' }, { id: 'gala', title: 'Gala' }],
+    rsvp: { enabled: true, perEvent: true },
+  }).config;
+  const page = (id: string) => renderGuestPage({
+    config: schedule,
+    guest: fixtureGuest({ rsvpWaiting: { ...waitingRow, events: [{ id, party: 2 }] } }),
+    status: { rsvp: 'waiting', rsvpe: 'lunch' },
+  });
+  assert.ok(page('gala').includes(`Gala ${ANSWER}`));
+  assert.ok(page('lunch').includes(`Lunch ${ANSWER}`));
+  assert.ok(page('removed').includes(`This event ${ANSWER}`));
+  assert.ok(!page('gala').includes(`Lunch ${ANSWER}`));
+});
+
 test('E.4 (D-139): a page without a recognised guest reads no line', () => {
   assert.equal(count(renderGuestPage({ config, guest: null, status: { rsvp: 'waiting' } }), 'waiting list'), 0);
 });

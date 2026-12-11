@@ -124,15 +124,15 @@
   "wish": [
     {
       "name": "a plain message",
-      "message": "Selamat menempuh hidup baru!",
-      "canonical": "\"Selamat menempuh hidup baru!\"",
-      "expect": "75ee0453319371f548b62c471b486ee79e4a051a4d8e36eb3786db36d003140a"
+      "message": "Best wishes to the newlyweds!",
+      "canonical": "\"Best wishes to the newlyweds!\"",
+      "expect": "fc4403633953cdb0892c5c506082fc8b97dfbb41af595780dff39c73d93193c5"
     },
     {
       "name": "untrimmed, with line breaks, quotes and backslashes (hashed as typed)",
-      "message": "  Baris satu\r\nBaris dua\t\"kutip\" \\ /  ",
-      "canonical": "\"  Baris satu\\r\\nBaris dua\\t\\\"kutip\\\" \\\\ /  \"",
-      "expect": "2d6a95dec230c78c8b4cf080eeeab794c73265bb4a0135d19f9f41e4f468aa76"
+      "message": "  Line one\r\nLine two\t\"quote\" \\ /  ",
+      "canonical": "\"  Line one\\r\\nLine two\\t\\\"quote\\\" \\\\ /  \"",
+      "expect": "1f1458963381ec3c56e72aa3e2fc771eac7ae928316e7e7bc86bd8555180017b"
     },
     {
       "name": "non-ASCII is never escaped: NEL, U+2028, an emoji, e-acute",
@@ -142,9 +142,9 @@
     },
     {
       "name": "control characters as lowercase \\u00XX",
-      "message": "Halo\u0000dunia\u001f",
-      "canonical": "\"Halo\\u0000dunia\\u001f\"",
-      "expect": "e1423c6428f7d3b05e0bdfdd3bfb288893a2cb519253e6b1d7f8a160958ffaa5"
+      "message": "Hello\u0000world\u001f",
+      "canonical": "\"Hello\\u0000world\\u001f\"",
+      "expect": "5dec6be7a6b37a1ef5b52900cb7d67aad3d8bf7f7d55e9b5d03633a9099a6c8a"
     },
     {
       "name": "empty",

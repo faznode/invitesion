@@ -9,5 +9,5 @@ const source = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/edit
 test('B.17: the theme card names the theme in use in English', () => {
   assert.match(source, /`In use: \$\{current\.name\}`/);
   assert.match(source, /'No catalog theme is in use yet\.'/, 'the same words as the line beside it');
-  assert.doesNotMatch(source, /Dipakai/);
+  assert.deepEqual(source.match(/`[^`]*: \$\{current\.name\}`/g), ['`In use: ${current.name}`']);
 });

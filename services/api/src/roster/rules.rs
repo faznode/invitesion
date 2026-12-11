@@ -171,7 +171,7 @@ pub fn accepted_keys(row: &RosterRow) -> Vec<String> {
     }
 }
 
-/// `slugBase`: lower case, every run outside `a-z0-9` one dash, no dash at either end, at most 140 characters, `tamu`
+/// `slugBase`: lower case, every run outside `a-z0-9` one dash, no dash at either end, at most 140 characters, `guest`
 /// when nothing is left.
 pub fn slug_base(name: &str) -> String {
     let lower = name.to_lowercase();

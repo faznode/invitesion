@@ -55,6 +55,8 @@ export type GuestPageProps = {
   status: { rsvp?: string; wish?: string; rsvpq?: string; rsvpe?: string; rsvps?: string; rsvpr?: string; rsvpk?: string; wishr?: string; wishk?: string };
   /** The host's own preview (`/preview/[id]`): every event is shown, invite-only ones included (D-037). */
   preview?: boolean;
+  /** Set by a server-resolved draft, never by the guest link or a query parameter. */
+  assetDraft?: Pick<import('@/lib/invitation/asset-bank').AssetDraft, 'watermark'>;
   /**
    * R-03: a key minted for this rendering of the RSVP form and sent back with it, so a double submit writes once
    * (`Idempotency-Key` on the Rust writer). Only the personal guest page mints one; without it the form has no key.
@@ -410,7 +412,7 @@ export function buildGuestView(
     tone, formatDate, formatTime, dateParts, names, events, primaryEvent, renderedAt, primaryStartMs, showCountdown, primaryCalendarEvent, gallery,
     canRespond, canRsvp, rsvpMaybe, rsvpQuestions, rsvpEvents, rsvpDeadlineText, rsvpClosedByDeadline, rsvpShown, guestbookShown, wishesListed, wishesModerated, coverImageSrc, coverText, programme,
     organiser, corporateMark,
-    ceremonyProfile: isFlagOn('OCCASION_PROFILES') && !occasion
+    ceremonyProfile: !occasion && (invitation.eventType !== 'tasyakuran' || isFlagOn('OCCASION_PROFILES'))
       ? profileDetails(invitation.occasionId, invitation.eventType, config, ceremonyProfile)
       : ceremonyProfile,
     share, portraits, profiles,

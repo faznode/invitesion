@@ -1,34 +1,34 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# worklog — <YYYY-MM-DD> — <judul singkat>
-> WHAT: Worksheet sesi kerja. Kalau agent gagal di tengah, agent lain nerusin dari sini.
+# worklog — <YYYY-MM-DD> — <short title>
+> WHAT: Session worksheet. Another engineer can resume here if the session ends early.
 > STATUS: <IN PROGRESS | DONE | HANDED OFF>
 > OWNER: <agent>
-> DEPS: <doc/file yang relevan>
-> GREP: worklog, <keyword sesi ini>
+> DEPS: <related documents and files>
+> GREP: worklog, <session keywords>
 > UPDATED: <YYYY-MM-DD>
 
-## Goal sesi
-<apa yang mau dicapai>
+## Session goal
+<What this session should accomplish>
 
-## Fase / task
-<fase mana dari task breakdown; nomor task>
+## Phase and task
+<Phase and step in the build sequence>
 
-## Rencana
+## Plan
 1.
 2.
 
 ## Progress log
-- [ ] step ...
-- [x] step selesai ...
+- [ ] Open step
+- [x] Completed step
 
-## File diubah
-- `path/...` — <apa yang diubah>
+## Files changed
+- `path/...` — <what changed>
 
-## Test dijalanin
-- <cmd + hasil>
+## Tests run
+- <command and result>
 
-## Blocker / catatan
-- <kalau ada open item / gagal>
+## Blockers and notes
+- <open question, failure or dependency>
 
-## Next action (buat penerus)
-- <langkah berikutnya kalau sesi kepotong>
+## Next action for the next engineer
+- <where to resume if the session ends early>

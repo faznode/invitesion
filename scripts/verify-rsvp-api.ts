@@ -200,7 +200,7 @@ async function main() {
   async function guest(inv: { id: number; slug: string }, name: string, seed: GuestSeed = {}) {
     const slug = `${name}-${tag}`;
     const [row] = await sql`insert into guests (invitation_id, name, slug, link_token, guest_count, invited_event_ids, rsvp_event_answers, rsvp_answers)
-      values (${inv.id}, ${`${name} (fiktif)`}, ${slug}, ${seed.linkToken ?? null}, ${seed.guestCount ?? 4},
+      values (${inv.id}, ${`${name} (fictional)`}, ${slug}, ${seed.linkToken ?? null}, ${seed.guestCount ?? 4},
         ${json(seed.invitedEventIds)}::text::jsonb, ${json(seed.rsvpEventAnswers)}::text::jsonb, ${json(seed.rsvpAnswers)}::text::jsonb) returning id`;
     created.guests.push(row.id);
     return { id: row.id as number, slug: inv.slug, segment: seed.linkToken ?? slug, invitationId: inv.id };
@@ -287,10 +287,10 @@ async function main() {
       registrationForm: {
         enabled: true,
         customQuestions: [
-          { id: 'diet', label: 'Pilihan menu', type: 'select', options: ['Biasa', 'Vegetarian'], required: true },
+          { id: 'diet', label: 'Menu choice', type: 'select', options: ['Biasa', 'Vegetarian'], required: true },
           { id: 'allergy', label: 'Alergi', type: 'text', required: true, conditional: { questionId: 'diet', equals: 'Vegetarian' } },
           { id: 'songs', label: 'Lagu', type: 'multiselect', options: ['A', 'B', 'C'] },
-          { id: 'kids', label: 'Anak', type: 'number' },
+          { id: 'kids', label: 'Child', type: 'number' },
         ],
       },
     };
@@ -299,7 +299,7 @@ async function main() {
     const scenarios: Scenario[] = [
       { name: 'confirmed above the allowance', form: { status: 'CONFIRMED', guestCount: '9' } },
       { name: 'confirmed without a count', form: { status: 'CONFIRMED' } },
-      { name: 'confirmed with an unreadable count', form: { status: 'CONFIRMED', guestCount: 'dua' } },
+      { name: 'confirmed with an unreadable count', form: { status: 'CONFIRMED', guestCount: 'two' } },
       { name: 'confirmed with a zero count', form: { status: 'CONFIRMED', guestCount: '0' } },
       { name: 'confirmed with an allowance of one', seed: { guestCount: 1 }, form: { status: 'CONFIRMED', guestCount: '5' } },
       { name: 'declined', form: { status: 'DECLINED', guestCount: '3' } },
@@ -320,7 +320,7 @@ async function main() {
       { name: 'questions answered (trimmed, conditional, several values)', config: QUESTIONS, form: { status: 'CONFIRMED', 'q:diet': ' Vegetarian ', 'q:allergy': 'Kacang', 'q:songs': ['A', 'C'], 'q:kids': '2' } },
       { name: 'a required question unanswered', config: QUESTIONS, form: { status: 'CONFIRMED' } },
       { name: 'a conditional question the answer makes required', config: QUESTIONS, form: { status: 'CONFIRMED', 'q:diet': 'Vegetarian' } },
-      { name: 'an option the host did not offer', config: QUESTIONS, form: { status: 'CONFIRMED', 'q:diet': 'Lainnya' } },
+      { name: 'an option the host did not offer', config: QUESTIONS, form: { status: 'CONFIRMED', 'q:diet': 'Other' } },
       { name: 'a decline clears stored answers', config: QUESTIONS, seed: { rsvpAnswers: { diet: 'Biasa' } }, form: { status: 'DECLINED' } },
       { name: 'RSVP_QUESTIONS off leaves stored answers', config: QUESTIONS, seed: { rsvpAnswers: { diet: 'Biasa' } }, form: { status: 'CONFIRMED' }, flags: { FLAG_RSVP_QUESTIONS: 'off' } },
       { name: 'past the deadline', config: { rsvp: { deadline: past } }, form: { status: 'CONFIRMED' } },

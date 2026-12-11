@@ -185,13 +185,13 @@ test('B-034: each follow-up row carries the guest\u2019s personal link and the B
     guest({ name: 'Joko Susilo', slug: 'joko-susilo', phone: '021 555 1234' }),
     guest({ name: 'Wati Rahayu', slug: 'wati-rahayu', phone: null, category: ' Friends ' }),
   ];
-  const items = followUpItems(rows, { origin: ORIGIN, slug: 'budi-sari', template: 'Halo {nama}, mohon konfirmasi: {link}' });
+  const items = followUpItems(rows, { origin: ORIGIN, slug: 'budi-sari', template: 'Hello {nama}, please confirm: {link}' });
   assert.equal(items[0].link, `${ORIGIN}/i/budi-sari/${TOKEN}`, 'a tokened guest is reached by the token (B-011)');
   assert.equal(items[1].link, `${ORIGIN}/i/budi-sari/joko-susilo`);
   assert.ok('href' in items[0].whatsApp);
   const url = new URL(items[0].whatsApp.href);
   assert.equal(url.pathname, '/6281211112222');
-  assert.equal(url.searchParams.get('text'), `Halo Rina Kartika, mohon konfirmasi: ${ORIGIN}/i/budi-sari/${TOKEN}`);
+  assert.equal(url.searchParams.get('text'), `Hello Rina Kartika, please confirm: ${ORIGIN}/i/budi-sari/${TOKEN}`);
   assert.deepEqual(items[1].whatsApp, { hint: 'invalid' });
   assert.deepEqual(items[2].whatsApp, { hint: 'missing' });
   assert.equal(items[2].category, 'Friends');
@@ -216,7 +216,7 @@ function props(overrides: Partial<HostInsightsProps> = {}): HostInsightsProps {
   const rows = fixture();
   const totals = analyticsTotals(rows);
   const lists = followUpLists(rows);
-  const context = { origin: ORIGIN, slug: 'budi-sari', template: 'Halo {nama}: {link}' };
+  const context = { origin: ORIGIN, slug: 'budi-sari', template: 'Hello {nama}: {link}' };
   const text = rsvpDigest({ title: 'Budi & Sari', today: '2026-11-07', zone: 'Asia/Jakarta', totals, openedToday: 2 });
   return {
     invitationId: 42,
@@ -243,7 +243,7 @@ test('B-034: the page shows the counts, both lists with one-tap reminders and th
   assert.match(html, /Not answered yet <span[^>]*>\(2\)<\/span>/);
   const reminders = [...html.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)"[^>]*>(?:(?!<\/a>).)*Remind<\/a>/g)].map((m) => m[1]);
   assert.equal(reminders.length, 5, 'one reminder per follow-up guest with a usable number');
-  assert.ok(reminders.every((href) => href.startsWith('https://wa.me/6281234567890?text=Halo%20')));
+  assert.ok(reminders.every((href) => href.startsWith('https://wa.me/6281234567890?text=Hello%20')));
   assert.ok(html.includes('href="/dashboard/invitations/42/analytics?list=unopened"') && html.includes('href="/dashboard/invitations/42/analytics?list=unanswered"'));
   assert.ok(html.includes('Marked as sent 1 Nov, 09:00 WIB') && html.includes('Not marked as sent yet'));
   assert.ok(html.includes('Last opened 2 Nov, 17:00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17:00 WIB)');

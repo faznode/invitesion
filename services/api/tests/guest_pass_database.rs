@@ -213,7 +213,7 @@ async fn a_first_scan_checks_in_once_and_a_replay_answers_already() {
     let mut f = Fixture::new().await;
     let (owner, sub) = f.user("owner", "CUSTOMER").await;
     let invitation = f.invitation(owner, "first", opted_in()).await;
-    let (guest, pass_id) = f.guest(invitation, "Budi Hartono & keluarga").await;
+    let (guest, pass_id) = f.guest(invitation, "Budi Hartono and family").await;
     let app = app(&f.pool, &keys, vec![PASS_SECRET.to_vec()]);
     let pass = pass::sign(PASS_SECRET, &pass_id, far_future()).unwrap();
     let bearer = token(&keys, &sub);
@@ -226,7 +226,7 @@ async fn a_first_scan_checks_in_once_and_a_replay_answers_already() {
 
     assert_eq!(first_status, StatusCode::OK, "{first}");
     assert_eq!(first["results"][0]["outcome"], "checked-in");
-    assert_eq!(first["results"][0]["name"], "Budi Hartono & keluarga");
+    assert_eq!(first["results"][0]["name"], "Budi Hartono and family");
     assert_eq!(first["results"][0]["checkedInAt"].as_str(), stored.as_deref());
     assert_eq!(again_status, StatusCode::OK, "{again}");
     assert_eq!(again["results"][0]["outcome"], "already", "a replayed pass never counts twice");
@@ -307,8 +307,8 @@ async fn the_opt_in_the_owner_and_the_secret_are_required() {
     let closed = f.invitation(owner, "closed", json!({ "checkInSettings": { "enabled": false } })).await;
     let open = f.invitation(owner, "open", opted_in()).await;
     let elsewhere = f.invitation(owner, "elsewhere", opted_in()).await;
-    let (closed_guest, closed_pass) = f.guest(closed, "Tamu Satu").await;
-    let (_, elsewhere_pass) = f.guest(elsewhere, "Tamu Dua").await;
+    let (closed_guest, closed_pass) = f.guest(closed, "Guest One").await;
+    let (_, elsewhere_pass) = f.guest(elsewhere, "Guest Two").await;
     let with_secret = app(&f.pool, &keys, vec![PASS_SECRET.to_vec()]);
     let without_secret = app(&f.pool, &keys, Vec::new());
     let closed_token = pass::sign(PASS_SECRET, &closed_pass, far_future()).unwrap();

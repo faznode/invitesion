@@ -48,7 +48,7 @@
       { "id": "resepsi", "inviteOnly": true },
       { "id": "after-party", "inviteOnly": true },
       { "inviteOnly": true },
-      { "id": "tamu", "inviteOnly": "yes" }
+      { "id": "guest", "inviteOnly": "yes" }
     ],
     "cases": [
       { "guest": { "invitedEventIds": ["resepsi"] }, "enabled": true, "visible": [0, 1, 4] },

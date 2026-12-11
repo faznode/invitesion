@@ -133,7 +133,7 @@ async function main() {
   async function person(name: string, role: 'CUSTOMER' | 'ADMIN' = 'CUSTOMER'): Promise<Person> {
     const clerk = `user_book_${name}_${tag}`;
     const email = `book-${name}-${tag}@example.invalid`;
-    const [row] = await sql`insert into users (email, clerk_user_id, role, name) values (${email}, ${clerk}, ${role}, ${`Uji ${name}`}) returning id`;
+    const [row] = await sql`insert into users (email, clerk_user_id, role, name) values (${email}, ${clerk}, ${role}, ${`Test ${name}`}) returning id`;
     created.users.push(row.id);
     return { id: row.id as number, clerk, email };
   }
@@ -148,7 +148,7 @@ async function main() {
     return { id: row.id as number, slug };
   }
   async function guest(invitationId: number, name: string, phone: string): Promise<{ id: number; slug: string }> {
-    const slug = `tamu-${randomUUID().slice(0, 8)}`;
+    const slug = `guest-${randomUUID().slice(0, 8)}`;
     const [row] = await sql`insert into guests (invitation_id, name, phone, slug) values (${invitationId}, ${name}, ${phone}, ${slug}) returning id`;
     return { id: row.id as number, slug };
   }
@@ -162,7 +162,7 @@ async function main() {
   async function grant(invitationId: number, who: Person, role: 'cohost' | 'usher', revoked = false) {
     const hash = createHash('sha256').update(`${tag}-${who.id}-${role}-${revoked}`).digest('hex');
     await sql`insert into invitation_members (invitation_id, role, label, token_hash, expires_at, user_id, accepted_at, revoked_at)
-      values (${invitationId}, ${role}, ${`Uji ${role}`}, ${hash}, now() + interval '7 days', ${who.id}, now(), ${revoked ? sql`now()` : null})`;
+      values (${invitationId}, ${role}, ${`Test ${role}`}, ${hash}, now() + interval '7 days', ${who.id}, now(), ${revoked ? sql`now()` : null})`;
     return hash;
   }
   const download = async (id: number | string) => (await bookRoute(new Request(`http://app.test/dashboard/invitations/${id}/wishes/book`), { params: Promise.resolve({ id: String(id) }) })) as Response;
@@ -180,30 +180,30 @@ async function main() {
     const admin = await person('admin', 'ADMIN');
 
     const config = {
-      settings: { title: 'Judul-Settings-Rahasia' },
+      settings: { title: 'Private-Settings-Title' },
       couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
       events: [{ id: 'e1', title: 'Akad', startAt: '2026-11-21T09:00:00+07:00' }],
-      gift: { enabled: true, accounts: [{ bank: 'BCA', accountNumber: '9988776655', accountName: 'Rekening-Rahasia' }] },
+      gift: { enabled: true, accounts: [{ bank: 'BCA', accountNumber: '9988776655', accountName: 'Private-Account' }] },
       guestbook: { enabled: true, moderation: true, visibility: 'public' },
     };
     const mine = await invitation(owner, 'mine', config);
     const theirs = await invitation(outsider, 'theirs', { couple: { bride: { nickName: 'Lain' } } });
     const budiGuest = await guest(mine.id, 'Budi Hartono', '0812-5555-0101');
-    await guest(theirs.id, 'Tamu Lain', '0812-9999-0202');
+    await guest(theirs.id, 'Other Guest', '0812-9999-0202');
     await grant(mine.id, cohost, 'cohost');
     await grant(mine.id, usher, 'usher');
     const formerHash = await grant(mine.id, former, 'cohost', true);
     await grant(mine.id, admin, 'cohost');
 
     const T0 = '2026-11-21 05:00:00';
-    await wishRow(mine.id, { name: 'Dewi Lestari', message: 'Ucapan-Terlama VIS-GAMMA', at: '2026-11-20 05:00:00' });
-    await wishRow(mine.id, { name: 'Budi Hartono', message: 'Selamat ya! VIS-ALPHA', at: T0, reply: 'Terima kasih REPLY-ALPHA', guestId: budiGuest.id });
-    await wishRow(mine.id, { name: 'Sari Wulandari', message: 'Bahagia selalu VIS-BETA', at: T0 });
+    await wishRow(mine.id, { name: 'Dewi Lestari', message: 'Oldest-Wish VIS-GAMMA', at: '2026-11-20 05:00:00' });
+    await wishRow(mine.id, { name: 'Budi Hartono', message: 'Best wishes! VIS-ALPHA', at: T0, reply: 'Thank you REPLY-ALPHA', guestId: budiGuest.id });
+    await wishRow(mine.id, { name: 'Sari Wulandari', message: 'Wishing you joy VIS-BETA', at: T0 });
     await wishRow(mine.id, { name: 'Penunggu', message: 'PENDING-SECRET', at: '2026-11-21 06:00:00', state: 'pending' });
     await wishRow(mine.id, { name: 'Tersembunyi', message: 'HIDDEN-SECRET', at: '2026-11-21 07:00:00', state: 'hidden', reply: 'HIDDEN-REPLY' });
     const deleted = await wishRow(mine.id, { name: 'Terhapus', message: 'DELETED-SECRET', at: '2026-11-21 08:00:00' });
     await sql`delete from guest_messages where id = ${deleted}`;
-    await wishRow(theirs.id, { name: 'Orang Lain', message: 'OTHER-INVITATION-SECRET', at: T0 });
+    await wishRow(theirs.id, { name: 'Other Person', message: 'OTHER-INVITATION-SECRET', at: T0 });
 
     // ── 1. The owner's book ──────────────────────────────────────────────────────────────────────────────────────────────
     as(owner);
@@ -219,10 +219,10 @@ async function main() {
     check('it is a real PDF: header, trailer and two pages', Buffer.from(bytes.slice(0, 5)).toString('latin1') === '%PDF-' && /%%EOF\s*$/.test(Buffer.from(bytes.slice(-16)).toString('latin1')) && pages.length === 2, `${pages.length} pages`);
     check('the cover names the couple, the first event\u2019s date and the three visible wishes', inOrder(pages[0], ['BOOK OF WISHES & PRAYERS', 'Sari & Budi', 'Saturday, 21 November 2026', '3 wishes from guests']), pages[0].join(' | '));
     check('the visible wishes, oldest first, a tie broken by id, the reply under its wish',
-      inOrder(all, ['Dewi Lestari', 'Ucapan-Terlama VIS-GAMMA', 'Budi Hartono', 'Selamat ya! VIS-ALPHA', 'Reply from the host', 'Terima kasih REPLY-ALPHA', 'Sari Wulandari', 'Bahagia selalu VIS-BETA']), all.join(' | '));
+      inOrder(all, ['Dewi Lestari', 'Oldest-Wish VIS-GAMMA', 'Budi Hartono', 'Best wishes! VIS-ALPHA', 'Reply from the host', 'Thank you REPLY-ALPHA', 'Sari Wulandari', 'Wishing you joy VIS-BETA']), all.join(' | '));
     const raw = Buffer.from(bytes).toString('latin1');
     const headers = [...response.headers].join(' ');
-    const secrets = ['PENDING-SECRET', 'HIDDEN-SECRET', 'HIDDEN-REPLY', 'DELETED-SECRET', 'OTHER-INVITATION-SECRET', '0812', budiGuest.slug, owner.email, owner.clerk, '9988776655', 'Rekening-Rahasia', 'Judul-Settings-Rahasia', formerHash];
+    const secrets = ['PENDING-SECRET', 'HIDDEN-SECRET', 'HIDDEN-REPLY', 'DELETED-SECRET', 'OTHER-INVITATION-SECRET', '0812', budiGuest.slug, owner.email, owner.clerk, '9988776655', 'Private-Account', 'Private-Settings-Title', formerHash];
     const found = secrets.filter((secret) => all.some((text) => text.includes(secret)) || raw.includes(secret) || headers.includes(secret));
     check('pending, hidden and deleted wishes, phones, emails, links, the account, config values and the other invitation are nowhere in the file or headers', found.length === 0, found.join(', '));
     check('a download writes nothing', (await snapshot([mine.id, theirs.id])) === before);
@@ -235,7 +235,7 @@ async function main() {
       await sql`update invitations set config = ${JSON.stringify({ ...config, guestbook })}::text::jsonb where id = ${mine.id}`;
       response = await download(mine.id);
       const text = pdfText(new Uint8Array(await response.arrayBuffer())).flat();
-      check(`a ${label} guestbook still prints its three visible wishes and nothing else`, response.status === 200 && text.includes('3 wishes from guests') && text.includes('Bahagia selalu VIS-BETA') && !text.some((t) => t.includes('SECRET')), text.slice(0, 6).join(' | '));
+      check(`a ${label} guestbook still prints its three visible wishes and nothing else`, response.status === 200 && text.includes('3 wishes from guests') && text.includes('Wishing you joy VIS-BETA') && !text.some((t) => t.includes('SECRET')), text.slice(0, 6).join(' | '));
     }
     await sql`update invitations set config = ${JSON.stringify(config)}::text::jsonb where id = ${mine.id}`;
 
@@ -249,25 +249,25 @@ async function main() {
 
     const big = await invitation(owner, 'big', { couple: { bride: { nickName: 'Maya' }, groom: { nickName: 'Raka' } } });
     await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at)
-      select ${big.id}, 'Tamu ' || n, 'Ucapan nomor ' || n, false, ${T0}::timestamp from generate_series(1, ${WISHES_BOOK_MAX}) as n order by n`;
-    await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at) values (${big.id}, 'Penunggu Besar', 'PENDING-BIG', true, ${T0}::timestamp)`;
+      select ${big.id}, 'Guest ' || n, 'Wish number ' || n, false, ${T0}::timestamp from generate_series(1, ${WISHES_BOOK_MAX}) as n order by n`;
+    await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at) values (${big.id}, 'Large Pending', 'PENDING-BIG', true, ${T0}::timestamp)`;
     let loaded = await loadWishesBook(big.id);
     check('exactly 5,000 visible wishes (one timestamp for all): all of them, in id order, the pending one not counted',
-      loaded.wishes.length === WISHES_BOOK_MAX && loaded.total === WISHES_BOOK_MAX && loaded.wishes[0].name === 'Tamu 1' && loaded.wishes.at(-1)?.name === 'Tamu 5000', `${loaded.wishes.length} / ${loaded.total}`);
+      loaded.wishes.length === WISHES_BOOK_MAX && loaded.total === WISHES_BOOK_MAX && loaded.wishes[0].name === 'Guest 1' && loaded.wishes.at(-1)?.name === 'Guest 5000', `${loaded.wishes.length} / ${loaded.total}`);
     let started = performance.now();
     response = await download(big.id);
     bytes = new Uint8Array(await response.arrayBuffer());
     text = pdfText(bytes);
-    check('the route prints all 5,000', response.status === 200 && text[0].includes('5,000 wishes from guests') && text.flat().includes('Tamu 5000'), `${text[0].slice(0, 5).join(' | ')} (${Math.round(performance.now() - started)} ms, ${bytes.byteLength} bytes, ${text.length} pages)`);
+    check('the route prints all 5,000', response.status === 200 && text[0].includes('5,000 wishes from guests') && text.flat().includes('Guest 5000'), `${text[0].slice(0, 5).join(' | ')} (${Math.round(performance.now() - started)} ms, ${bytes.byteLength} bytes, ${text.length} pages)`);
     console.log(`      5,000 wishes: ${Math.round(performance.now() - started)} ms, ${bytes.byteLength} bytes, ${text.length} pages`);
-    await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at) values (${big.id}, 'Tamu 5001', 'Ucapan terbaru', false, '2026-11-22 05:00:00'::timestamp)`;
+    await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at) values (${big.id}, 'Guest 5001', 'Latest wish', false, '2026-11-22 05:00:00'::timestamp)`;
     loaded = await loadWishesBook(big.id);
-    check('5,001 visible wishes: the oldest 5,000 and the true total', loaded.wishes.length === WISHES_BOOK_MAX && loaded.total === WISHES_BOOK_MAX + 1 && loaded.wishes.at(-1)?.name === 'Tamu 5000', `${loaded.wishes.length} / ${loaded.total}`);
+    check('5,001 visible wishes: the oldest 5,000 and the true total', loaded.wishes.length === WISHES_BOOK_MAX && loaded.total === WISHES_BOOK_MAX + 1 && loaded.wishes.at(-1)?.name === 'Guest 5000', `${loaded.wishes.length} / ${loaded.total}`);
     started = performance.now();
     response = await download(big.id);
     text = pdfText(new Uint8Array(await response.arrayBuffer()));
     check('the cover says 5,000 of 5,001 and that the newest one is not included',
-      text[0].includes('5,000 of 5,001 wishes') && text[0].some((t) => t.includes('This book holds the earliest 5,000 wishes; 1 later wish is')) && !text.flat().includes('Tamu 5001'), `${text[0].join(' | ')} (${Math.round(performance.now() - started)} ms)`);
+      text[0].includes('5,000 of 5,001 wishes') && text[0].some((t) => t.includes('This book holds the earliest 5,000 wishes; 1 later wish is')) && !text.flat().includes('Guest 5001'), `${text[0].join(' | ')} (${Math.round(performance.now() - started)} ms)`);
 
     // ── 4. The boundary ────────────────────────────────────────────────────────────────────────────────────────────────
     const callers: [string, Person | null, number][] = [

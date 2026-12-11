@@ -63,7 +63,7 @@ async function main() {
   let serial = 0;
 
   const [user] = await sql`insert into users (email, clerk_user_id) values (${`b039-${tag}@example.invalid`}, ${`user_b039_${tag}`}) returning id`;
-  for (const name of ['satu', 'dua']) {
+  for (const name of ['one', 'two']) {
     const [row] = await sql`insert into templates (name, category) values (${`B-039 ${name} ${tag}`}, 'wedding') returning id`;
     templateIds.push(row.id);
   }

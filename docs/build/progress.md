@@ -155,6 +155,8 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Session 64, 2026-12-11, started 21:23 UTC.** Restored tree `78c7afa` as `213b1e0`. In flight: [ ] both contrast checks, music and gallery in `scripts/ci/product-gates.sh`; [ ] E.3 rollback and old storage forms in `lib/occasions/` and the editor; [ ] future asset policy in `lib/invitation/`, no mock products or payment activation; [ ] B.17 in tests, fixtures and their sources; [ ] record validation and open holds.
+
 **Session 63, 2026-12-11, started 20:41 UTC. Nothing in flight at handoff. E.3 (a) and the E.7 home weight are verified.** Job `app` passed 8/8 at 21:02:55 UTC. At 21:05 the fixture host saved an anniversary, and the Couple panel and database held the typed milestone. The Silver Years mock still has independent sample cover wording. See §4 for next work.
 - [x] E.3 (a): `lib/occasions/`, creation and trial paths, wizard and editor. D-158, `108b73d`, `2a0b9cd`. Both modes in the existing category matrix, no new vectors or columns. On `96fb0fe`: `rust` whole 24/24 (62/62 default creation checks, 98/98 profiled checks, 175/175 engine tests) and `database` whole 16/16.
 - [x] E.7 weight: D-159, `e07a0ab`, tree `a9ab549`. Home 1,478.4 KiB decoded and 697.3 KiB transferred; new limits 1,536 and 736 KiB. Filtered `product-gates` through cover fold: all 15 selected steps passed. Real sign-up waits for staging (F.4, OWNER accounts); C and D remain on hold.

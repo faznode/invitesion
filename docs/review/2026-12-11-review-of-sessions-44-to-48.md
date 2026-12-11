@@ -29,7 +29,11 @@ in the TypeScript reply writer (`lib/invitation/rsvp-commit.ts`, line 71), in th
 (`services/api/src/rsvp/http.rs`, lines 163, 479 and 638). No `for update` on an invitation's row was found. The
 guest's row is `for update` in the engine (lines 173 and 494), which is its own row and blocks no insert.
 
-## 3. What was not read
+## 3. Original scope left to review
+
+**Session 64 (2026-12-11), follow-up to §11.** Read `event-seats-field.ts`, `rsvp-standing.ts`, the guests page's standing inputs and `event-seats.tsx`, and the guest notices in `guest-blocks.tsx` beside the standing-line and per-event tests. Emptying the field removes both keys and remembers the rule for re-entry. The host passes all rows of the invitation, not just the filtered guests. Seats and waits are separate, and removed or unlimited events with waits have a separate list. D-139 had one mismatch: a URL for Lunch could name it in the waiting reply when only Gala was stored. Reproduced with the renderer and corrected as AR-91. The title now comes only from events both visible and stored as waiting. A missing title falls back to generic wording. This does not claim independent review of the correction or a line-by-line review of every vector and caller.
+
+### Original list
 Said plainly, so nobody takes this review for more than it is.
 
 - The writers that call the rules: `lib/invitation/rsvp-commit.ts`, `rsvp-writer.ts`, `rsvp-seat-waiting.ts`, `rsvp-decision.ts`, `rsvp-events.ts`, and the engine's `http.rs` (659 lines), `rules.rs` (563), `decision.rs`, `content.rs` and `js.rs`. Of these only the lock statements were looked up.

@@ -391,7 +391,7 @@ async function main() {
     jar.clear();
     await signIn(owner);
     const ownerDrafts = (await draftsOf(owner.id)).length;
-    const keyless = await act('next', () => actions.saveTrial(values(sage.slug, `Kunci ${tag}`, 'Hilang'), 'not-a-key'));
+    const keyless = await act('next', () => actions.saveTrial(values(sage.slug, `Key ${tag}`, 'Hilang'), 'not-a-key'));
     check('a save without a valid draft key is refused: no cookie, nothing written',
       keyless.result?.ok === false && !jar.has('inv_trial') && (await draftsOf(owner.id)).length === ownerDrafts);
     env.FLAG_CREATION_WIZARD = 'off';
@@ -452,7 +452,7 @@ async function main() {
       const answered: string[] = [];
       for (const theme of excludedThemes) {
         jar.clear();
-        const typed = values(theme.slug, `Nama ${backend} ${tag}`, 'Kedua');
+        const typed = values(theme.slug, `Nama ${backend} ${tag}`, 'Second');
         const update = await act(backend, () => actions.updateTrial(typed, randomUUID()));
         const save = await act(backend, () => actions.saveTrial(typed, randomUUID()));
         const noCookie = !jar.has('inv_trial');
@@ -616,11 +616,11 @@ async function main() {
         const config = prepareDraftRequest({ eventType, template: row, title: row.name }).config as Stored;
         const [made] = await sql`
           insert into invitations (user_id, template_id, slug, event_type, status, config)
-          values (${owner.id}, ${row.id}, ${`b11-tersimpan-${theme.category}-${backend}-${tag}`}, ${eventType}, 'DRAFT', ${JSON.stringify(config)}::text::jsonb)
+          values (${owner.id}, ${row.id}, ${`b11-stored-${theme.category}-${backend}-${tag}`}, ${eventType}, 'DRAFT', ${JSON.stringify(config)}::text::jsonb)
           returning id`;
         await sql`insert into invitation_versions (invitation_id, version_no, config, created_by, is_live) values (${made.id}, 1, ${JSON.stringify(config)}::text::jsonb, 'customer', true)`;
         const opened = await loadEditorContent(made.id, owner.id);
-        const nickName = `Keluarga Hartono ${backend} ${tag}`;
+        const nickName = `Hartono Family ${backend} ${tag}`;
         const saved = await saveInvitationContent(caller, { invitationId: made.id, patch: { ceremonyProfile: { nickName } }, expectedVersion: 1 }, { ...env, BACKEND_CONTENT: backend });
         const [after] = await sql`select template_id, event_type, config from invitations where id = ${made.id}`;
         const kept = after.config as Stored;

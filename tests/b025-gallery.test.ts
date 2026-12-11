@@ -22,17 +22,17 @@ const asset = (id: number, type: 'photo' | 'video', url: string, order: number):
 const PHOTO_URLS = ['6a', '6b', '6c', '6d', '6e'].map(upload);
 const photos = PHOTO_URLS.map((url, i) => asset(100 + i, 'photo', url, i));
 /** Eleven characters a YouTube id may hold; no real video. */
-const YT = 'Contoh_0001';
+const YT = 'Sample_0001';
 const VIMEO = '123456789';
 const videos = [
-  asset(200, 'video', ` https://youtu.be/${YT}?si=contoh `, 5),
+  asset(200, 'video', ` https://youtu.be/${YT}?si=sample `, 5),
   asset(201, 'video', `https://vimeo.com/${VIMEO}`, 6),
-  asset(202, 'video', 'https://video.contoh.example/acara/1', 7),
+  asset(202, 'video', 'https://video.sample.example/event/1', 7),
   asset(203, 'video', 'javascript:alert(1)', 8),
 ];
 const base: DetailConfig = {
   couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-  events: [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+  events: [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Sample Street' }],
 };
 const FAMILIES = LAYOUTS.filter((layout) => layout.familyId);
 const LEGACY = LAYOUTS.find((layout) => !layout.familyId)!;
@@ -73,15 +73,15 @@ test('B-025: YouTube and Vimeo links are recognised by host and id shape only', 
     `  https://youtu.be/${YT}  `, `http://youtu.be/${YT}`,
   ]) assert.equal(youtubeVideoId(url), YT, url);
   for (const url of [
-    'https://www.youtube.com/watch?v=short', `https://www.youtube.com/watch?v=${YT}x`, `https://youtube.com.contoh.example/watch?v=${YT}`,
-    `https://contoh.example/watch?v=${YT}`, `https://youtube.com@contoh.example/watch?v=${YT}`, 'javascript:alert(1)', `ftp://youtu.be/${YT}`,
+    'https://www.youtube.com/watch?v=short', `https://www.youtube.com/watch?v=${YT}x`, `https://youtube.com.sample.example/watch?v=${YT}`,
+    `https://sample.example/watch?v=${YT}`, `https://youtube.com@sample.example/watch?v=${YT}`, 'javascript:alert(1)', `ftp://youtu.be/${YT}`,
     `/watch?v=${YT}`, 'https://www.youtube.com/watch?v=<script>alert', 'https://youtu.be/', `https://www.youtube.com/channel/${YT}`, '',
   ]) assert.equal(youtubeVideoId(url), null, url);
   for (const url of [`https://vimeo.com/${VIMEO}`, `https://www.vimeo.com/${VIMEO}`, `https://player.vimeo.com/video/${VIMEO}?h=abc`]) {
     assert.equal(vimeoVideoId(url), VIMEO, url);
   }
   for (const url of [
-    `https://vimeo.com/channels/staffpicks/${VIMEO}`, 'https://vimeo.com/abc', 'https://vimeo.com/1234567890123', `https://vimeo.com.contoh.example/${VIMEO}`,
+    `https://vimeo.com/channels/staffpicks/${VIMEO}`, 'https://vimeo.com/abc', 'https://vimeo.com/1234567890123', `https://vimeo.com.sample.example/${VIMEO}`,
     `https://player.vimeo.com/${VIMEO}`, `javascript://vimeo.com/${VIMEO}`,
   ]) assert.equal(vimeoVideoId(url), null, url);
 });
@@ -93,9 +93,9 @@ test('B-025: a video becomes a privacy-enhanced player, a plain link for other h
   assert.deepEqual(galleryVideo({ id: 2, url: `https://player.vimeo.com/video/${VIMEO}` }), {
     id: 2, kind: 'embed', provider: 'vimeo', embedUrl: `https://player.vimeo.com/video/${VIMEO}?autoplay=1&dnt=1`, watchUrl: `https://vimeo.com/${VIMEO}`,
   });
-  assert.deepEqual(galleryVideo({ id: 3, url: 'https://video.contoh.example/acara/1' }), { id: 3, kind: 'link', watchUrl: 'https://video.contoh.example/acara/1' });
-  assert.deepEqual(galleryVideo({ id: 4, url: 'http://video.contoh.example/a b' }), { id: 4, kind: 'link', watchUrl: 'http://video.contoh.example/a%20b' });
-  for (const url of ['javascript:alert(1)', 'data:text/html,<b>x</b>', '/media/1/video.mp4', 'mailto:panitia@contoh.example', 'not a url']) {
+  assert.deepEqual(galleryVideo({ id: 3, url: 'https://video.sample.example/event/1' }), { id: 3, kind: 'link', watchUrl: 'https://video.sample.example/event/1' });
+  assert.deepEqual(galleryVideo({ id: 4, url: 'http://video.sample.example/a b' }), { id: 4, kind: 'link', watchUrl: 'http://video.sample.example/a%20b' });
+  for (const url of ['javascript:alert(1)', 'data:text/html,<b>x</b>', '/media/1/video.mp4', 'mailto:panitia@sample.example', 'not a url']) {
     assert.equal(galleryVideo({ id: 5, url }), null, url);
   }
 });
@@ -182,7 +182,7 @@ test('B-025: a video is a facade: a link to its own page, no player and nothing 
     assert.ok(!/href="javascript:/i.test(html) && !html.includes('alert(1)'), `${layout.label}: an unsafe link is dropped`);
     assert.match(html, new RegExp(`<a href="https://www\\.youtube\\.com/watch\\?v=${YT}" target="_blank" rel="noopener noreferrer" class="[^"]+">[^]*?Play video 1</span><span class="[^"]+">YouTube loads after you tap</span></a>`), layout.label);
     assert.match(html, new RegExp(`<a href="https://vimeo\\.com/${VIMEO}" target="_blank" rel="noopener noreferrer" class="[^"]+">[^]*?Play video 2</span><span class="[^"]+">Vimeo loads after you tap</span></a>`), layout.label);
-    assert.match(html, /<a href="https:\/\/video\.contoh\.example\/acara\/1" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 [^"]+">Watch video 3<\/a>/, layout.label);
+    assert.match(html, /<a href="https:\/\/video\.sample\.example\/event\/1" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 [^"]+">Watch video 3<\/a>/, layout.label);
     assert.ok(html.indexOf('Play video 1') > html.lastIndexOf('data-lightbox-index'), `${layout.label}: videos follow the photos`);
     assert.match(html, /<div class="grid gap-4 sm:grid-cols-2"><div class="aspect-video w-full /, `${layout.label}: two players side by side from sm`);
     assert.ok(html.indexOf('Watch video 3') > html.indexOf('Play video 2'), `${layout.label}: plain links after the players`);

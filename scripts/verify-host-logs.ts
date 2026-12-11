@@ -153,7 +153,7 @@ async function main() {
   type Person = { id: number; clerk: string };
   async function person(name: string, role: 'CUSTOMER' | 'ADMIN' = 'CUSTOMER'): Promise<Person> {
     const clerk = `user_logs_${name}_${tag}`;
-    const [row] = await sql`insert into users (email, clerk_user_id, role, name) values (${`logs-${name}-${tag}@example.invalid`}, ${clerk}, ${role}, ${`Uji ${name}`}) returning id`;
+    const [row] = await sql`insert into users (email, clerk_user_id, role, name) values (${`logs-${name}-${tag}@example.invalid`}, ${clerk}, ${role}, ${`Test ${name}`}) returning id`;
     created.users.push(row.id);
     return { id: row.id as number, clerk };
   }
@@ -168,14 +168,14 @@ async function main() {
     return { id: row.id as number, slug };
   }
   async function guest(invitationId: number, name: string, phone: string | null = null): Promise<{ id: number; slug: string }> {
-    const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tamu'}-${randomUUID().slice(0, 8)}`;
+    const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guest'}-${randomUUID().slice(0, 8)}`;
     const [row] = await sql`insert into guests (invitation_id, name, phone, slug) values (${invitationId}, ${name}, ${phone}, ${slug}) returning id`;
     return { id: row.id as number, slug };
   }
   async function grant(invitationId: number, who: Person, role: 'cohost' | 'usher') {
     const hash = createHash('sha256').update(`${tag}-${who.id}-${role}`).digest('hex');
     await sql`insert into invitation_members (invitation_id, role, label, token_hash, expires_at, user_id, accepted_at)
-      values (${invitationId}, ${role}, ${`Uji ${role}`}, ${hash}, now() + interval '7 days', ${who.id}, now())`;
+      values (${invitationId}, ${role}, ${`Test ${role}`}, ${hash}, now() + interval '7 days', ${who.id}, now())`;
   }
   /** Everything a log write can change on one invitation, to show that a refusal changed nothing. */
   async function snapshot(invitationId: number): Promise<string> {
@@ -208,8 +208,8 @@ async function main() {
     const theirs = await invitation(outsider, 'theirs', { settings: { title: 'Lain' } });
     const budi = await guest(mine.id, 'Budi Hartono', '0812-7777-0001');
     const sari = await guest(mine.id, 'Sari Wulandari', '0812-7777-0002');
-    const hostile = await guest(mine.id, '=HYPERLINK("https://evil.example","klik")');
-    const stranger = await guest(theirs.id, 'Rahasia Tamu Lain', '0812-9999-0000');
+    const hostile = await guest(mine.id, '=HYPERLINK("https://evil.example","click")');
+    const stranger = await guest(theirs.id, 'Other Guest Secret', '0812-9999-0000');
     await grant(mine.id, cohost, 'cohost');
     await grant(mine.id, usher, 'usher');
     await grant(mine.id, admin, 'cohost');
@@ -292,7 +292,7 @@ async function main() {
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: 'Pemberi', kind: 'envelope', amount: '1.5', note: '' });
     check('an amount that is not whole rupiah is refused', redirectedTo(o, 'error=gift-invalid', 'gifts'), describe(o));
     const k4 = randomUUID();
-    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k4, guestId: '', giverName: '+Pemberi Rahasia', kind: 'present', amount: '', note: '@Catatan-Rahasia-Kado' });
+    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k4, guestId: '', giverName: '+Private Giver', kind: 'present', amount: '', note: '@Private-Gift-Note' });
     check('a gift from a typed giver with a note and no amount is recorded', redirectedTo(o, 'notice=gift-recorded', 'gifts') && (await giftRows(mine.id, k4))[0]?.amount === null, describe(o));
     const k5 = randomUUID();
     const resends = await Promise.all(
@@ -301,7 +301,7 @@ async function main() {
     check('six concurrent resends of one gift record one entry', (await giftRows(mine.id, k5)).length === 1 && resends.filter((r) => r.kind === 'recorded').length === 1 && resends.filter((r) => r.kind === 'replayed').length === 5,
       resends.map((r) => r.kind).join(','));
     const k4Id = (await giftRows(mine.id, k4))[0].id as number;
-    o = await act(actions.updateGiftAction, { invitationId: mine.id, giftId: k4Id, giverName: '+Pemberi Rahasia', kind: 'present', amount: '250.000', note: '@Catatan-Rahasia-Kado' });
+    o = await act(actions.updateGiftAction, { invitationId: mine.id, giftId: k4Id, giverName: '+Private Giver', kind: 'present', amount: '250.000', note: '@Private-Gift-Note' });
     check('a gift entry is corrected', redirectedTo(o, 'notice=gift-saved', 'gifts') && Number((await giftRows(mine.id, k4))[0].amount) === 250_000, describe(o));
 
     // ── 2. The exports ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -311,27 +311,27 @@ async function main() {
     check('the seating export downloads as private CSV', response.status === 200 && response.headers.get('content-type') === 'text/csv; charset=utf-8' && response.headers.get('cache-control') === 'private, no-store' &&
       response.headers.get('content-disposition') === `attachment; filename="${mine.slug}-tables-souvenirs.csv"`, `${response.status} ${response.headers.get('content-disposition')}`);
     check('it lists every guest of this invitation once, with table, seat and souvenir', seatingLines.length === 4 && body.includes('"Budi Hartono","","Mawar Rahasia","Kursi-77Q","Not yet"') && body.includes('"Sari Wulandari","","Mawar Rahasia","A2","Yes"'), body);
-    check('the seating export neutralises a formula name and carries no phone or other invitation', body.includes(`"'=HYPERLINK(""https://evil.example"",""klik"")"`) && !body.includes('0812') && !body.includes('Rahasia Tamu Lain'));
+    check('the seating export neutralises a formula name and carries no phone or other invitation', body.includes(`"'=HYPERLINK(""https://evil.example"",""click"")"`) && !body.includes('0812') && !body.includes('Other Guest Secret'));
     response = (await exportOf(mine.id, 'gifts')) as Response;
     body = await response.text();
-    check('the gift export lists the three entries, neutralised, none attributed yet', response.status === 200 && body.split('\n').length === 4 && body.includes(`"'+Pemberi Rahasia","","No","Present","250000","'@Catatan-Rahasia-Kado"`) && body.includes('"Budi Hartono","","Yes","Envelope","500000"'),
+    check('the gift export lists the three entries, neutralised, none attributed yet', response.status === 200 && body.split('\n').length === 4 && body.includes(`"'+Private Giver","","No","Present","250000","'@Private-Gift-Note"`) && body.includes('"Budi Hartono","","Yes","Envelope","500000"'),
       body);
     response = (await exportOf(mine.id, 'everything')) as Response;
     check('an unknown export kind is refused', response.status === 400);
 
     // ── 2b. I-04: a gift's family side on a wedding ──────────────────────────────────────────────────────────────────
-    const party = await invitation(owner, 'party', { settings: { title: 'Ulang tahun Dewi' } }, 'birthday');
+    const party = await invitation(owner, 'party', { settings: { title: 'Dewi birthday' } }, 'birthday');
     /** The stored side for a request key: null when unattributed, undefined when no such entry exists. */
     const sideOf = async (requestKey: string): Promise<string | null | undefined> => {
       const [row] = await sql`select family_side from gift_logs where request_key = ${requestKey}`;
       return row ? (row.family_side as string | null) : undefined;
     };
     const k6 = randomUUID();
-    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Keluarga Pak RT', kind: 'envelope', amount: '300.000', note: '', side: 'groom' });
+    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Chairperson and Family', kind: 'envelope', amount: '300.000', note: '', side: 'groom' });
     check('I-04: a gift on a wedding is attributed to the groom\u2019s family', redirectedTo(o, 'notice=gift-recorded', 'gifts') && (await sideOf(k6)) === 'groom', describe(o));
-    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Keluarga Pak RT', kind: 'envelope', amount: '300.000', note: '', side: 'bride' });
+    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Chairperson and Family', kind: 'envelope', amount: '300.000', note: '', side: 'bride' });
     check('I-04: the same key with the other family is a reused key; the side stays', redirectedTo(o, 'error=gift-key-reused', 'gifts') && (await sideOf(k6)) === 'groom', describe(o));
-    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Keluarga Pak RT', kind: 'envelope', amount: '300.000', note: '', side: 'groom' });
+    o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: k6, guestId: '', giverName: 'Chairperson and Family', kind: 'envelope', amount: '300.000', note: '', side: 'groom' });
     check('I-04: the identical resend is answered as already recorded', redirectedTo(o, 'notice=gift-replayed', 'gifts') && (await giftRows(mine.id, k6)).length === 1, describe(o));
     o = await act(actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: 'Sepupu', kind: 'envelope', amount: '', note: '', side: 'cousin' });
     check('I-04: a value other than bride or groom is refused', redirectedTo(o, 'error=gift-invalid', 'gifts'), describe(o));
@@ -363,19 +363,19 @@ async function main() {
     const totalsText = weddingGifts ? textOf(GiftsSection(weddingGifts as Parameters<typeof GiftsSection>[0])) : '';
     check('I-04: the rendered totals: each family in the couple\u2019s order, then the unattributed entries with their noted sum',
       totalsText.includes('Family of Sari (bride)0 recordsFamily of Budi (groom)1 record · Rp 300.000Not set3 records · Rp 1.750.000'), totalsText.slice(0, 400));
-    const ordered = await invitation(owner, 'order', { settings: { title: 'Tanpa nama' }, couple: { displayOrder: 'groom-first' } });
+    const ordered = await invitation(owner, 'order', { settings: { title: 'No name' }, couple: { displayOrder: 'groom-first' } });
     const orderedPage = await outcome(() => page(ordered.id));
     const orderedSides = propsOf(orderedPage.kind === 'returned' ? orderedPage.value : null, 'GiftsSection')?.sides as { order: string[]; labels: Record<string, string> } | undefined;
     check('I-04: groom-first puts the groom\u2019s family first; without names the labels fall back to the roles',
       orderedSides?.order.join(',') === 'groom,bride' && orderedSides.labels.groom === 'Family of the groom' && orderedSides.labels.bride === 'Family of the bride', JSON.stringify(orderedSides));
     body = await ((await exportOf(mine.id, 'gifts')) as Response).text();
     check('I-04: the gift export names the family; entries recorded before stay unattributed',
-      body.includes('"Keluarga Pak RT","Family of Budi (groom)","No","Envelope","300000"') && body.includes(`"'+Pemberi Rahasia","","No","Present"`) && body.includes('"Budi Hartono","","Yes","Envelope","500000"'), body);
+      body.includes('"Chairperson and Family","Family of Budi (groom)","No","Envelope","300000"') && body.includes(`"'+Private Giver","","No","Present"`) && body.includes('"Budi Hartono","","Yes","Envelope","500000"'), body);
     check('I-04: the gift export carries no phone and no other invitation\u2019s entry', !body.includes('0812') && !body.includes('Om Hadi'), body);
-    check('I-04: the side never reaches the guest page\u2019s payload', !JSON.stringify((await loadPublicInvitation(mine.slug))?.config ?? {}).includes('Pak RT'));
+    check('I-04: the side never reaches the guest page\u2019s payload', !JSON.stringify((await loadPublicInvitation(mine.slug))?.config ?? {}).includes('Chairperson and Family'));
 
     // ── 3. The boundary at every entry ─────────────────────────────────────────────────────────────────────────────────
-    const theirTable = (await writer.addTable(outsider.id, theirs.id, { name: 'Meja Lain', capacity: null })).kind === 'saved' ? await tableId(theirs.id, 'Meja Lain') : null;
+    const theirTable = (await writer.addTable(outsider.id, theirs.id, { name: 'Other Table', capacity: null })).kind === 'saved' ? await tableId(theirs.id, 'Other Table') : null;
     await writer.recordGift(outsider.id, theirs.id, { requestKey: randomUUID(), guestId: stranger.id, giverName: null, kind: 'envelope', amount: 100_000, note: null, side: null });
     const theirGift = (await giftRows(theirs.id))[0]?.id as number;
     check('control: co-host and usher grants are live (they reach their own surfaces)', (await accessFor(cohost.id, mine.id, 'guests')) !== null && (await accessFor(usher.id, mine.id, 'checkin')) !== null);
@@ -383,14 +383,14 @@ async function main() {
     const mineBefore = await snapshot(mine.id);
     const theirsBefore = await snapshot(theirs.id);
     const everyAction: [string, (data: FormData) => Promise<unknown>, Record<string, string | number>][] = [
-      ['add a table', actions.addTableAction, { invitationId: mine.id, name: 'Meja Penyusup', capacity: '' }],
+      ['add a table', actions.addTableAction, { invitationId: mine.id, name: 'Intruder Table', capacity: '' }],
       ['copy planned tables', actions.importPlanTablesAction, { invitationId: mine.id }],
-      ['rename a table', actions.updateTableAction, { invitationId: mine.id, tableId: mawar, name: 'Diubah', capacity: '' }],
+      ['rename a table', actions.updateTableAction, { invitationId: mine.id, tableId: mawar, name: 'Changed', capacity: '' }],
       ['delete a table', actions.deleteTableAction, { invitationId: mine.id, tableId: mawar }],
       ['seat a guest', actions.assignSeatAction, { invitationId: mine.id, guestId: budi.id, tableId: '', seat: '' }],
       ['mark a souvenir', actions.souvenirAction, { invitationId: mine.id, guestId: budi.id, given: '1' }],
       ['record a gift', actions.recordGiftAction, { invitationId: mine.id, requestKey: randomUUID(), guestId: '', giverName: 'Penyusup', kind: 'envelope', amount: '', note: '' }],
-      ['correct a gift', actions.updateGiftAction, { invitationId: mine.id, giftId: k4Id, giverName: 'Diubah', kind: 'other', amount: '', note: '' }],
+      ['correct a gift', actions.updateGiftAction, { invitationId: mine.id, giftId: k4Id, giverName: 'Changed', kind: 'other', amount: '', note: '' }],
       ['delete a gift', actions.deleteGiftAction, { invitationId: mine.id, giftId: k4Id }],
     ];
     const callers: [string, Person | null, 'signin' | 'refused'][] = [
@@ -464,7 +464,7 @@ async function main() {
 
     // ── 5. Privacy of the guest-facing surfaces ────────────────────────────────────────────────────────────────────────
     // I-04: the attributed giver and the side's stored name join G-045's values.
-    const secrets = ['Mawar Rahasia', 'Melati Rahasia', 'Kursi-77Q', 'Pemberi Rahasia', 'Catatan-Rahasia-Kado', '250000', '1000000', 'seatingPlan', 'Pak RT', 'family_side', 'familySide'];
+    const secrets = ['Mawar Rahasia', 'Melati Rahasia', 'Kursi-77Q', 'Private Giver', 'Private-Gift-Note', '250000', '1000000', 'seatingPlan', 'Chairperson and Family', 'family_side', 'familySide'];
     const leaks = (text: string) => secrets.filter((secret) => text.includes(secret));
     const linkPayload = await loadPublicInvitation(mine.slug);
     const personalPayload = await loadPublicInvitation(mine.slug, budi.slug);

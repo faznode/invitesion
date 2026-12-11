@@ -49,7 +49,7 @@ function expand(value: unknown): unknown {
 }
 
 const pad = (count = 0) => Array.from({ length: count }, (_, i) => ({ name: `Isi ${i + 1}`, phone: null, slug: `isi-${i + 1}` }));
-const padRows = (count = 0) => Array.from({ length: count }, (_, i) => ({ name: `Baris ${i + 1}` }));
+const padRows = (count = 0) => Array.from({ length: count }, (_, i) => ({ name: `Row ${i + 1}` }));
 
 /** A verdict as the vectors write it: the row's stored fields are compared by the row cases, so only status and slug here. */
 function shape(verdict: ReturnType<typeof planImport>['verdicts'][number]) {
@@ -121,12 +121,12 @@ test('rate limits: every guest write path starts from the API\'s `Limits::defaul
 });
 
 test('parser: a byte-order mark and a ; delimiter (Excel with Indonesian settings)', () => {
-  const parsed = parseGuestImport('\ufeffNama;No. WA;Kategori;Jumlah\r\nBudi Santoso;0812-3456-7890;Keluarga;2\r\nSari;;;\r\n');
+  const parsed = parseGuestImport('\ufeffNama;No. WA;Kategori;Jumlah\r\nBudi Santoso;0812-3456-7890;Family;2\r\nSari;;;\r\n');
   assert.ok(parsed.ok);
   assert.equal(parsed.delimiter, ';');
   assert.equal(parsed.header, true);
   assert.deepEqual(parsed.rows, [
-    { line: 2, name: 'Budi Santoso', phone: '0812-3456-7890', category: 'Keluarga', guestCount: '2' },
+    { line: 2, name: 'Budi Santoso', phone: '0812-3456-7890', category: 'Family', guestCount: '2' },
     { line: 3, name: 'Sari', phone: '', category: '', guestCount: '' },
   ]);
 });
@@ -151,37 +151,37 @@ test('parser: a one-column list of names keeps titles whole', () => {
 });
 
 test('parser: RFC 4180 quotes, doubled quotes, a quoted delimiter and a quoted line break', () => {
-  const parsed = parseGuestImport('name,phone,category\n"Santoso, Budi","0812-3456-7890","Kel ""Besar"""\n"Rina\nKartika",,Teman\nJoko,0813,\n');
+  const parsed = parseGuestImport('name,phone,category\n"Santoso, Budi","0812-3456-7890","Family ""Group"""\n"Rina\nKartika",,Friends\nJoko,0813,\n');
   assert.ok(parsed.ok);
   assert.deepEqual(parsed.rows, [
-    { line: 2, name: 'Santoso, Budi', phone: '0812-3456-7890', category: 'Kel "Besar"', guestCount: '' },
-    { line: 3, name: 'Rina\nKartika', phone: '', category: 'Teman', guestCount: '' },
+    { line: 2, name: 'Santoso, Budi', phone: '0812-3456-7890', category: 'Family "Group"', guestCount: '' },
+    { line: 3, name: 'Rina\nKartika', phone: '', category: 'Friends', guestCount: '' },
     { line: 5, name: 'Joko', phone: '0813', category: '', guestCount: '' },
   ]);
   assert.equal(checkRosterRow(parsed.rows[1]).ok && (checkRosterRow(parsed.rows[1]) as { row: { name: string } }).row.name, 'Rina Kartika');
 });
 
 test('parser: CR-only line ends, blank lines skipped, no header means positional columns', () => {
-  const parsed = parseGuestImport('Budi,0812-3456-7890,Kantor,3\r\r\nSari,,,\r');
+  const parsed = parseGuestImport('Budi,0812-3456-7890,Office,3\r\r\nSari,,,\r');
   assert.ok(parsed.ok);
   assert.equal(parsed.header, false);
   assert.deepEqual(parsed.rows.map((row) => [row.line, row.name, row.guestCount]), [[1, 'Budi', '3'], [3, 'Sari', '']]);
 });
 
 test('parser: header aliases in any order, unknown columns ignored', () => {
-  const parsed = parseGuestImport('Grup,Catatan,Nomor HP,Nama Tamu,Pax\nTeman,vegetarian,0813-1111-2222,Rina,2\n');
+  const parsed = parseGuestImport('Grup,Notes,Nomor HP,Nama Tamu,Pax\nFriends,vegetarian,0813-1111-2222,Rina,2\n');
   assert.ok(parsed.ok);
-  assert.deepEqual(parsed.rows[0], { line: 2, name: 'Rina', phone: '0813-1111-2222', category: 'Teman', guestCount: '2' });
+  assert.deepEqual(parsed.rows[0], { line: 2, name: 'Rina', phone: '0813-1111-2222', category: 'Friends', guestCount: '2' });
 });
 
 test('parser: refusals', () => {
   assert.deepEqual(parseGuestImport(''), { ok: false, error: 'empty' });
   assert.deepEqual(parseGuestImport('\n \n'), { ok: false, error: 'empty' });
   assert.deepEqual(parseGuestImport('Nama\n'), { ok: false, error: 'empty' });
-  assert.deepEqual(parseGuestImport('WhatsApp,Kategori\n0812,Teman\n'), { ok: false, error: 'no_name_column' });
+  assert.deepEqual(parseGuestImport('WhatsApp,Kategori\n0812,Friends\n'), { ok: false, error: 'no_name_column' });
   assert.deepEqual(parseGuestImport('"Budi,0812\n'), { ok: false, error: 'unterminated_quote' });
   assert.deepEqual(parseGuestImport('x'.repeat(MAX_IMPORT_TEXT + 1)), { ok: false, error: 'too_large' });
-  const many = ['Nama', ...Array.from({ length: 1001 }, (_, i) => `Tamu ${i}`)].join('\n');
+  const many = ['Nama', ...Array.from({ length: 1001 }, (_, i) => `Guest ${i}`)].join('\n');
   assert.deepEqual(parseGuestImport(many), { ok: false, error: 'too_many_rows', rowCount: 1001 });
 });
 

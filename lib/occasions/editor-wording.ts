@@ -127,7 +127,18 @@ export function editorWordingFor(
 ): EditorWording {
   const profile = occasionId === null ? null : activeProfileFor(occasionId, env);
   const occasion: Occasion | undefined = OCCASIONS.find((entry) => entry.id === occasionId);
-  if (!profile || !occasion) return formEditorWording(eventType);
+  if (!profile || !occasion) {
+    const wording = formEditorWording(eventType);
+    // Rollback changes new drafts, not a milestone already saved on a profile-only form.
+    if (occasion?.status === 'active' && occasion.profile !== eventType) {
+      const stored = profileFormFor(occasion.id, { FLAG_OCCASION_PROFILES: 'on' });
+      if (stored?.eventType === eventType && stored.fields.fact) return { ...wording, form: stored };
+    }
+    return wording;
+  }
+  if (eventType !== occasion.profile && eventType !== profileFormFor(occasion.id, env)?.eventType) {
+    return formEditorWording(eventType);
+  }
   const form = profileFormFor(occasion.id, env);
   if (!form || (OWN_FORM[profile.id] === eventType && !form.fields.fact && profile.id !== 'community')) {
     return formEditorWording(eventType);

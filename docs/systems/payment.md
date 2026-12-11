@@ -64,6 +64,9 @@ The address to register at Mayar: `https://<site>/api/payments/qris/webhook?toke
 9. How a payment is made in the sandbox.
 10. The status words in practice. The adapter treats `paid` and `settled` as paid, and `unpaid`, `paid`, `closed` as a request's states.
 
+## Template asset quotes (ADR-O46, 2026-12-11; configuration only)
+`lib/invitation/asset-quote.ts` prices the selected set from a checked package and the server's activation tier, in whole IDR before coupons and conversion. Repeated placements have one line, showing standalone price, discount and bundle price. There are no actual asset prices or enabled designs. The quote never creates an order or grants access. Before sale, both writers must bind a saved selection to invitation and template version, freeze the server-recomputed items and total on the order, verify payment against it and use that entitlement on every publish, restore, export and later edit. A preview mark is not an entitlement. Existing checkout and providers are unchanged.
+
 ## The price in the other currency: a quote at the market rate (ADR-O27, 2026-12-08, English; wins over the older text below)
 The price list is written once, in rupiah (`LIST_CURRENCY` and the figures in `lib/pricing.ts`; the figures are still mocks). The price in US dollars is not a second list: `priceFor` converts the rupiah price at the rate in hand, to the nearest cent, so the dollar figure follows the market and is never set by hand. The conversion works in both directions (`convert` in `lib/fx/quote.ts`).
 

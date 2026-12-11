@@ -36,22 +36,22 @@ const rowsFor = (url: string): VariantRow[] => {
   ];
 };
 
-const events: DetailConfig['events'] = [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }];
+const events: DetailConfig['events'] = [{ title: 'Reception', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Example Street' }];
 const media: MediaAsset[] = ['6a', '6b', '6c'].map((n, i) => ({
   id: 100 + i, invitationId: 1, type: 'photo', url: upload(n), sortOrder: i, uploadSequence: i + 1, source: 'web', meta: null, createdAt: new Date('2026-10-02T00:00:00Z'),
 }));
 const wedding: DetailConfig = {
   theme: { cover: { imageUrl: upload('5a') } },
   couple: {
-    bride: { fullName: 'Sari Lestari', nickName: 'Sari', parents: 'Bapak Contoh & Ibu Sampel', order: 2, photoUrl: upload('5b') },
-    groom: { fullName: 'Budi Hartono', nickName: 'Budi', parents: 'Bapak Rekaan & Ibu Fiktif', order: 1, photoUrl: upload('5c') },
+    bride: { fullName: 'Sari Lestari', nickName: 'Sari', parents: 'Mr Example & Ms Sample', order: 2, photoUrl: upload('5b') },
+    groom: { fullName: 'Budi Hartono', nickName: 'Budi', parents: 'Mr Sample & Ms Fictional', order: 1, photoUrl: upload('5c') },
   },
   events,
 };
 const corporate: DetailConfig = {
   theme: { cover: { imageUrl: upload('5d') } },
-  corporateProfile: { organizationName: 'PT Contoh Sejahtera', logoUrl: '/media/1/0123456789abcdef0123455e.png' },
-  settings: { title: 'Rapat Kerja Contoh' },
+  corporateProfile: { organizationName: 'Example Enterprises Ltd', logoUrl: '/media/1/0123456789abcdef0123455e.png' },
+  settings: { title: 'Sample Planning Meeting' },
   events,
 };
 const contents = { wedding: [wedding, 'wedding'], corporate: [corporate, 'corporate'] } as const;
@@ -68,18 +68,19 @@ const everyVariant = groupVariants(allUploads.flatMap(rowsFor));
  * byte-identical and each family's difference confined to its gallery block; `tests/b025-gallery.test.ts` pins that block.
  */
 const BEFORE_B019: Record<string, string> = {
+  // 2026-12-11 (B.17): paired all 20 pages before and after translating the fixture. Only those literals changed.
   // 2026-12-09 (B.17): every value below moved once, when the guest page's words became English only (the owner's
   // word; ADR-O25). The markup and the classes these pins guard did not change; only the text nodes and labels did.
-  'legacy/wedding/personal': '4cbd4705152992c0', 'legacy/wedding/link': '7750ce7473f4538f',
-  'legacy/corporate/personal': '5b957f13d6bf44b7', 'legacy/corporate/link': '4177d7b7c9f9b0e5',
-  'gapura/wedding/personal': 'f6bfa9a7f25fe237', 'gapura/wedding/link': 'a7fe33c987309fcc',
-  'gapura/corporate/personal': '9b78df8205238b1e', 'gapura/corporate/link': 'a73f451c460bf216',
-  'kartu/wedding/personal': '236edd2820625b9c', 'kartu/wedding/link': '077f41586d38b7c2',
-  'kartu/corporate/personal': 'd018c305bd589b56', 'kartu/corporate/link': 'e72e66c01838b4ed',
-  'riang/wedding/personal': '3d6bd558074f28a0', 'riang/wedding/link': '20b35ae7162da28f',
-  'riang/corporate/personal': 'da2f538c375e5f74', 'riang/corporate/link': 'c6a3bb87d4bc8819',
-  'lontar/wedding/personal': '2198408503cfd28b', 'lontar/wedding/link': '95b9f13ad8854448',
-  'lontar/corporate/personal': '0f0708268cc411df', 'lontar/corporate/link': '69e9fa0bbeb3a9c2',
+  'legacy/wedding/personal': 'c90ca0c9a9880474', 'legacy/wedding/link': 'f14093ac6d24584c',
+  'legacy/corporate/personal': 'e5efb11d6fc613eb', 'legacy/corporate/link': '5d09342265b64d5b',
+  'gapura/wedding/personal': '19864d7074ce0f14', 'gapura/wedding/link': 'f8b68e0456ccae90',
+  'gapura/corporate/personal': 'ade6133409a0ceb2', 'gapura/corporate/link': 'e0a7c93a92a1699e',
+  'kartu/wedding/personal': '537c76e7b70671a7', 'kartu/wedding/link': 'e5c731acad7de196',
+  'kartu/corporate/personal': '26e5d94ce74032e2', 'kartu/corporate/link': 'ca957e248d2cde8e',
+  'riang/wedding/personal': 'fb0a7a6b3fa07be4', 'riang/wedding/link': '0de8b3f20d3f3312',
+  'riang/corporate/personal': '57dd07ff68b2993c', 'riang/corporate/link': '8ca484d1642d0373',
+  'lontar/wedding/personal': '1898a38e67934763', 'lontar/wedding/link': '8e3bcafbf1cea7bc',
+  'lontar/corporate/personal': 'aba001c175c3b2a8', 'lontar/corporate/link': '7201584d0aebc50c',
 };
 const sha = (html: string) => createHash('sha256').update(html).digest('hex').slice(0, 16);
 const render = (layout: (typeof LAYOUTS)[number], content: keyof typeof contents, audience: 'personal' | 'link', extra: { imageVariants?: typeof everyVariant; saveData?: boolean } = {}) => {

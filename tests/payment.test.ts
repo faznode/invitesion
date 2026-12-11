@@ -80,7 +80,7 @@ function staticMerchantQr(): string {
       { tag: '52', value: '5812' },
       { tag: '53', value: '360' },
       { tag: '58', value: 'ID' },
-      { tag: '59', value: 'Vienne Undangan' },
+      { tag: '59', value: 'Vienne Invitations' },
       { tag: '60', value: 'Bandung' },
     ]) + '6304';
   return body + crc16(body);

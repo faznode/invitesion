@@ -46,7 +46,7 @@ async function main() {
   if (!owner) throw new Error('No user in this database');
   const tag = `s23r-acc-${Date.now().toString(36)}`;
   const inv: Record<string, { id: number; slug: string }> = {};
-  const events = [{ id: 'ev-acc-1', title: 'Acara', startAt: '2027-03-01T10:00:00+07:00' }];
+  const events = [{ id: 'ev-acc-1', title: 'Event', startAt: '2027-03-01T10:00:00+07:00' }];
   for (const [name, type, status] of [['P', 'aqiqah', 'PUBLISHED'], ['Q', 'aqiqah', 'DRAFT'], ['R', 'birthday', 'PUBLISHED'], ['S', 'aqiqah', 'PUBLISHED'], ['T', 'aqiqah', 'PUBLISHED'], ['U', 'aqiqah', 'PUBLISHED']] as const) {
     const slug = `${tag}-${name.toLowerCase()}`;
     const [row] = await sql<{ id: number }[]>`INSERT INTO invitations (user_id, slug, event_type, status, config) VALUES (${owner.id}, ${slug}, ${type}, ${status}, '{}'::jsonb) RETURNING id`;
@@ -63,57 +63,57 @@ async function main() {
   await storage.put(paths.R.slice(7), bytes.R, 'image/jpeg');
   await storage.put(paths.T.slice(7), bytes.T, 'image/jpeg');
   await storage.put(paths.Q.slice(7), bytes.P, 'image/jpeg');
-  const honouree = (photoUrl: string, showPhoto = true) => JSON.stringify({ ceremonyProfile: { honoureeName: 'Ananda Contoh', photoUrl, showPhoto }, events });
+  const honouree = (photoUrl: string, showPhoto = true) => JSON.stringify({ ceremonyProfile: { honoureeName: 'Ananda Sample', photoUrl, showPhoto }, events });
   const setConfig = (id: number, text: string) => sql`UPDATE invitations SET config = ${text}::text::jsonb WHERE id = ${id}`;
   await setConfig(inv.P.id, honouree(paths.P));
   await setConfig(inv.Q.id, honouree(paths.Q));
-  await setConfig(inv.R.id, JSON.stringify({ birthdayPerson: { fullName: 'Rara Contoh', photoUrl: paths.R, showPhoto: true }, events }));
+  await setConfig(inv.R.id, JSON.stringify({ birthdayPerson: { fullName: 'Rara Sample', photoUrl: paths.R, showPhoto: true }, events }));
   await setConfig(inv.S.id, honouree(paths.P));
   await setConfig(inv.T.id, honouree(paths.T));
-  await setConfig(inv.U.id, honouree('https://cdn.contoh.test/anak.jpg'));
+  await setConfig(inv.U.id, honouree('https://cdn.sample.test/child.jpg'));
   const addGuest = async (invitationId: number, slug: string, linkToken: string | null = null) =>
-    (await sql<{ id: number }[]>`INSERT INTO guests (invitation_id, name, slug, link_token) VALUES (${invitationId}, 'Tamu Contoh', ${slug}, ${linkToken}) RETURNING id`)[0].id;
+    (await sql<{ id: number }[]>`INSERT INTO guests (invitation_id, name, slug, link_token) VALUES (${invitationId}, 'Sample Guest', ${slug}, ${linkToken}) RETURNING id`)[0].id;
   const token = `tk${hex()}`;
   const guests = {
-    plain: await addGuest(inv.P.id, 'tamu-satu'),
-    tokened: await addGuest(inv.P.id, 'tamu-dua', token),
-    doomed: await addGuest(inv.P.id, 'tamu-tiga'),
-    rotating: await addGuest(inv.P.id, 'tamu-empat', `tk${hex()}`),
+    plain: await addGuest(inv.P.id, 'guest-one'),
+    tokened: await addGuest(inv.P.id, 'guest-two', token),
+    doomed: await addGuest(inv.P.id, 'guest-three'),
+    rotating: await addGuest(inv.P.id, 'guest-four', `tk${hex()}`),
   };
   const rotatingToken = (await sql<{ t: string }[]>`SELECT link_token AS t FROM guests WHERE id = ${guests.rotating}`)[0].t;
-  for (const name of ['Q', 'R', 'S', 'T', 'U'] as const) await addGuest(inv[name].id, 'tamu-satu');
+  for (const name of ['Q', 'R', 'S', 'T', 'U'] as const) await addGuest(inv[name].id, 'guest-one');
   const photo = (name: keyof typeof inv, segment: string, slot = 'honouree') => `/i/${inv[name].slug}/${segment}/photo/${slot}`;
   const privateNoStore = (res: Response) => res.headers.get('cache-control') === 'private, no-store';
   const body = async (res: Response) => Buffer.from(await res.arrayBuffer());
 
   try {
     // Personal link: served, private, the exact bytes.
-    let res = await get(photo('P', 'tamu-satu'));
+    let res = await get(photo('P', 'guest-one'));
     check('P slug link: 200 with the stored bytes', res.status === 200 && sha(await body(res)) === sha(bytes.P), String(res.status));
     check('P slug link: private, no-store, noindex, nosniff', privateNoStore(res) && res.headers.get('x-robots-tag') === 'noindex' && res.headers.get('x-content-type-options') === 'nosniff');
     res = await get(photo('P', token));
     check('B-011: token link served', res.status === 200, String(res.status));
     await body(res);
-    res = await get(photo('P', 'tamu-dua'));
+    res = await get(photo('P', 'guest-two'));
     check('B-011: a tokened guest is not reachable by slug', res.status === 404 && privateNoStore(res), String(res.status));
-    res = await get(photo('P', 'tidak-ada'));
+    res = await get(photo('P', 'not-found'));
     check('unknown guest: private 404', res.status === 404 && privateNoStore(res));
-    res = await get(photo('P', 'tamu-satu', 'celebrant'));
+    res = await get(photo('P', 'guest-one', 'celebrant'));
     check('wrong slot for aqiqah: 404', res.status === 404);
-    res = await get(photo('P', 'tamu-satu', 'bride'));
+    res = await get(photo('P', 'guest-one', 'bride'));
     check('unknown slot: 404', res.status === 404);
 
     // Host switch, deletion, rotation take effect on the next request.
     await setConfig(inv.P.id, honouree(paths.P, false));
-    res = await get(photo('P', 'tamu-satu'));
+    res = await get(photo('P', 'guest-one'));
     check('host switched off: 404 at once', res.status === 404);
     await setConfig(inv.P.id, honouree(paths.P));
-    res = await get(photo('P', 'tamu-tiga'));
+    res = await get(photo('P', 'guest-three'));
     check('guest before deletion: 200', res.status === 200);
     await body(res);
     await sql`DELETE FROM analytics_events WHERE guest_id = ${guests.doomed}`;
     await sql`DELETE FROM guests WHERE id = ${guests.doomed}`;
-    res = await get(photo('P', 'tamu-tiga'));
+    res = await get(photo('P', 'guest-three'));
     check('guest deleted: 404 at once', res.status === 404);
     const newToken = `tk${hex()}`;
     await sql`UPDATE guests SET link_token = ${newToken} WHERE id = ${guests.rotating}`;
@@ -123,14 +123,14 @@ async function main() {
     await body(res);
 
     // Other invitations.
-    check('draft invitation: 404', (await get(photo('Q', 'tamu-satu'))).status === 404);
-    res = await get(photo('R', 'tamu-satu', 'celebrant'));
+    check('draft invitation: 404', (await get(photo('Q', 'guest-one'))).status === 404);
+    res = await get(photo('R', 'guest-one', 'celebrant'));
     check('birthday celebrant: 200 with its bytes', res.status === 200 && sha(await body(res)) === sha(bytes.R));
-    check('birthday honouree slot: 404', (await get(photo('R', 'tamu-satu'))).status === 404);
-    check('cross-invitation upload (S names P\u2019s photo): 404', (await get(photo('S', 'tamu-satu'))).status === 404);
-    res = await get(photo('T', 'tamu-satu'));
+    check('birthday honouree slot: 404', (await get(photo('R', 'guest-one'))).status === 404);
+    check('cross-invitation upload (S names P\u2019s photo): 404', (await get(photo('S', 'guest-one'))).status === 404);
+    res = await get(photo('T', 'guest-one'));
     check('pre-D-040 public upload of its own: 200 through the route', res.status === 200 && sha(await body(res)) === sha(bytes.T));
-    check('external URL: 404, never proxied', (await get(photo('U', 'tamu-satu'))).status === 404);
+    check('external URL: 404, never proxied', (await get(photo('U', 'guest-one'))).status === 404);
 
     // /media.
     res = await get(paths.P);
@@ -145,23 +145,23 @@ async function main() {
 
     // Pages: HTML and RSC.
     const storageMarks = [paths.P.split('/').pop()!.split('.')[0], '/media/protected'];
-    const routeP = photo('P', 'tamu-satu');
-    res = await get(`/i/${inv.P.slug}/tamu-satu`);
+    const routeP = photo('P', 'guest-one');
+    res = await get(`/i/${inv.P.slug}/guest-one`);
     const personal = await res.text();
     check('personal page HTML: the photo route', res.status === 200 && personal.includes(`src="${routeP}"`), String(res.status));
     check('personal page HTML: no storage path', storageMarks.every((m) => !personal.includes(m)));
-    const rsc = await getRsc(`/i/${inv.P.slug}/tamu-satu`);
+    const rsc = await getRsc(`/i/${inv.P.slug}/guest-one`);
     check('personal page RSC: a Flight payload with the route and no storage path', rsc.flight && storageMarks.every((m) => !rsc.text.includes(m)) && rsc.text.includes(routeP), `${rsc.res.status} ${rsc.res.headers.get('content-type')} ${rsc.text.length}`);
     res = await get(`/i/${inv.P.slug}`);
     const publicHtml = await res.text();
     check('public page HTML: no photo, no route, no storage path', res.status === 200 && !publicHtml.includes('/photo/') && storageMarks.every((m) => !publicHtml.includes(m)), String(res.status));
     const publicRsc = await getRsc(`/i/${inv.P.slug}`);
     check('public page RSC: a Flight payload with no photo, no route, no storage path', publicRsc.flight && !publicRsc.text.includes('/photo/') && storageMarks.every((m) => !publicRsc.text.includes(m)), `${publicRsc.res.status} ${publicRsc.text.length}`);
-    res = await get(`/i/${inv.S.slug}/tamu-satu`);
+    res = await get(`/i/${inv.S.slug}/guest-one`);
     const cross = await res.text();
     check('cross-invitation personal page: no photo at all', res.status === 200 && !cross.includes('/photo/') && storageMarks.every((m) => !cross.includes(m)));
-    res = await get(`/i/${inv.U.slug}/tamu-satu`);
-    check('external URL personal page: the URL as typed (no proxy)', (await res.text()).includes('src="https://cdn.contoh.test/anak.jpg"'));
+    res = await get(`/i/${inv.U.slug}/guest-one`);
+    check('external URL personal page: the URL as typed (no proxy)', (await res.text()).includes('src="https://cdn.sample.test/child.jpg"'));
   } finally {
     const ids = Object.values(inv).map((i) => i.id);
     // Page views record their VIEW event after the response (best-effort tracking), so one may land after a first delete.

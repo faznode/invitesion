@@ -13,7 +13,7 @@
  *
  * Guest pages: /i/review-<layout>-<variant>/<guest>. Layouts: legacy | gapura | kartu | riang | lontar. Variants: full | photo
  * (only with --cover-url) | sparse | birthday | corporate (B-029 programme stress) | expired | dark (legacy: full, photo,
- * corporate). Guests: budi-hartono, nama-panjang, hostile-name,
+ * corporate). Guests: budi-hartono, long-name, hostile-name,
  * rtl-name, emoji-name; the opaque-link guest is printed per invitation (reachable by its token only, B-011).
  * `--palettes` adds /i/review-<layout>-p-<paletteId>/budi-hartono for every palette (rendered contrast sweep).
  *
@@ -99,15 +99,15 @@ export type ReviewInvitation = {
 type LogoKind = 'square' | 'wide' | 'tall' | 'broken';
 
 /** `--gallery` (B-025): fictional videos only, one per kind the page offers; `gallery-gate.ts` answers the players itself. */
-export const GALLERY_FIXTURE_VIDEOS = ['https://youtu.be/Contoh_0001', 'https://vimeo.com/123456789', 'https://video.contoh.example/acara/1'] as const;
+export const GALLERY_FIXTURE_VIDEOS = ['https://youtu.be/Sample_0001', 'https://vimeo.com/123456789', 'https://video.sample.example/event/1'] as const;
 type PortraitKind = 'couple' | 'kid' | 'kid-off' | 'birthday' | 'tasyakuran';
 
 const STRESS_GUESTS: GuestSeed[] = [
   { name: 'Budi Hartono', slug: 'budi-hartono', guestCount: 2 },
-  { name: 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani', slug: 'nama-panjang', guestCount: 2 },
+  { name: 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani', slug: 'long-name', guestCount: 2 },
   { name: '<img src=x onerror=alert(1)>"\'><script>alert(2)</script>', slug: 'hostile-name', guestCount: 1 },
   { name: 'عبد الله بن أحمد', slug: 'rtl-name', guestCount: 1 },
-  { name: 'Sari 💐 & Keluarga 👨‍👩‍👧', slug: 'emoji-name', guestCount: 3 },
+  { name: 'Sari 💐 & Family 👨‍👩‍👧', slug: 'emoji-name', guestCount: 3 },
 ];
 
 /** A stable 128-bit URL-safe token per invitation; link tokens are unique across all guests, so it cannot be shared. */
@@ -120,45 +120,45 @@ function witaAt(days: number, time: string): string {
 }
 
 const COUPLE: DetailConfig['couple'] = {
-  bride: { fullName: 'Laras Ayuningtyas', nickName: 'Laras', parents: 'Putri dari Bapak Fiktif & Ibu Contoh' },
-  groom: { fullName: 'Dimas Prasetyo', nickName: 'Dimas', parents: 'Putra dari Bapak Rekaan & Ibu Sampel' },
+  bride: { fullName: 'Laras Ayuningtyas', nickName: 'Laras', parents: 'Daughter of Mr Fictional & Ms Example' },
+  groom: { fullName: 'Dimas Prasetyo', nickName: 'Dimas', parents: 'Son of Mr Example & Ms Sample' },
   displayOrder: 'bride-first',
 };
 
 function weddingFull(paletteId: string, familyId?: FamilyId, imageUrl?: string): DetailConfig {
   return {
     couple: COUPLE,
-    settings: { openingCopy: 'Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan berbagi kebahagiaan di hari pernikahan kami.' },
-    theme: { paletteId, familyId, cover: { headline: 'Pernikahan', imageUrl } },
-    quote: { enabled: true, text: 'Rumah bukan soal tempat, melainkan soal siapa yang menunggu kita pulang.', author: 'Penulis Contoh (fiktif)' },
+    settings: { openingCopy: 'We would love for you to be with us as we celebrate our wedding day with the people who have shaped our lives.' },
+    theme: { paletteId, familyId, cover: { headline: 'Wedding', imageUrl } },
+    quote: { enabled: true, text: 'Home is not a place but the person waiting for us when we return.', author: 'Example author (fictional)' },
     events: [
       {
         title: 'Akad Nikah',
         startAt: witaAt(60, '09:00'),
         endAt: witaAt(60, '10:30'),
-        venueName: 'Aula Contoh Makassar',
+        venueName: 'Makassar Example Hall',
         address: 'Jl. Fiktif No. 1, Kecamatan Sampel, Makassar',
         mapUrl: 'https://maps.google.com/?q=-5.14,119.42',
-        note: 'Mohon hadir 15 menit sebelum acara dimulai.',
+        note: 'Please arrive 15 minutes before we begin.',
       },
-      { title: 'Resepsi', startAt: witaAt(60, '19:00'), endAt: witaAt(60, '21:00'), venueName: 'Gedung Sampel', address: 'Jl. Rekaan No. 2, Makassar' },
+      { title: 'Resepsi', startAt: witaAt(60, '19:00'), endAt: witaAt(60, '21:00'), venueName: 'Gedung Sampel', address: 'Jl. Sample No. 2, Makassar' },
     ],
     story: {
       enabled: true,
       items: [
-        { date: '2021', title: 'Pertama bertemu', body: 'Teks cerita fiktif untuk menguji tata letak: dua orang bertemu di sebuah perpustakaan kota.' },
-        { date: '2025', title: 'Lamaran', body: 'Teks cerita fiktif kedua, sedikit lebih panjang agar baris kedua dan ketiga ikut teruji di layar sempit.' },
+        { date: '2021', title: 'Our first meeting', body: 'A fictional story to test the layout: two people met at a library in the middle of the city.' },
+        { date: '2025', title: 'Lamaran', body: 'Our second fictional story is a little longer so the second and third lines are tested on narrow screens too.' },
       ],
     },
-    streaming: { enabled: true, platform: 'other', url: 'https://example.test/siaran' },
+    streaming: { enabled: true, platform: 'other', url: 'https://example.test/stream' },
     gift: {
       enabled: true,
       accounts: [
-        { kind: 'bank', label: 'Bank Contoh', holder: 'Laras Ayuningtyas', number: '0000 0000 0000 0000' },
-        { kind: 'ewallet', label: 'Dompet Digital Contoh', holder: 'Dimas Prasetyo', number: '0800-0000-0000', note: 'Konfirmasi tidak diperlukan.' },
+        { kind: 'bank', label: 'Example Bank', holder: 'Laras Ayuningtyas', number: '0000 0000 0000 0000' },
+        { kind: 'ewallet', label: 'Example Digital Wallet', holder: 'Dimas Prasetyo', number: '0800-0000-0000', note: 'No confirmation needed.' },
       ],
     },
-    guestbook: { enabled: true, moderation: false, heading: 'Ucapan & Doa', prompt: 'Tuliskan pesan terbaikmu untuk kedua mempelai.' },
+    guestbook: { enabled: true, moderation: false, heading: 'Wishes & Prayers', prompt: 'Leave a message for the newlyweds.' },
   };
 }
 
@@ -169,20 +169,20 @@ function weddingSparse(familyId?: FamilyId): DetailConfig {
 function birthday(familyId?: FamilyId): DetailConfig {
   return {
     birthdayPerson: { fullName: 'Kirana Putri Maharani', nickName: 'Kirana', age: 7 },
-    settings: { openingCopy: 'Ayo datang dan rayakan ulang tahun ketujuh Kirana bersama kami. Akan ada permainan, kue, dan banyak tawa.' },
-    theme: { paletteId: 'confetti', familyId, cover: { headline: 'Ulang Tahun ke-7' } },
+    settings: { openingCopy: 'Come celebrate Kirana turning seven with us. We have games, cake and plenty of laughs in store for you.' },
+    theme: { paletteId: 'confetti', familyId, cover: { headline: 'Seventh birthday' } },
     events: [
       {
-        title: 'Pesta Ulang Tahun',
+        title: 'Birthday party',
         startAt: witaAt(30, '15:00'),
         endAt: witaAt(30, '17:30'),
-        venueName: 'Taman Bermain Contoh',
+        venueName: 'Sample Playground',
         address: 'Jl. Fiktif No. 7, Makassar',
-        note: 'Dresscode: warna cerah.',
+        note: 'Wear bright colours.',
       },
     ],
-    gift: { enabled: true, accounts: [{ kind: 'address', label: 'Alamat kirim kado', holder: 'Keluarga Contoh', note: 'Jl. Fiktif No. 7, Makassar' }] },
-    guestbook: { enabled: true, moderation: false, heading: 'Ucapan untuk Kirana' },
+    gift: { enabled: true, accounts: [{ kind: 'address', label: 'Gift delivery address', holder: 'Example family', note: 'Jl. Fiktif No. 7, Makassar' }] },
+    guestbook: { enabled: true, moderation: false, heading: 'Wishes for Kirana' },
   };
 }
 
@@ -191,35 +191,35 @@ function corporate(familyId?: FamilyId, logoUrl?: string): DetailConfig {
   const agenda = Array.from({ length: 30 }, (_, index) => {
     const minutes = 8 * 60 + index * 15;
     const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}.${String(minutes % 60).padStart(2, '0')} WITA`;
-    const title = index === 4 ? 'Diskusi Panel: Transformasi Digital Layanan Publik dan Kolaborasi Lintas Sektor di Kawasan Timur Indonesia' : `Sesi ${index + 1}: Materi Contoh`;
+    const title = index === 4 ? 'Panel Discussion: Digital Transformation of Public Services and Cross-Sector Collaboration in Eastern Indonesia' : `Session ${index + 1}: Sample material`;
     return { time, title, speaker: index % 3 === 0 ? 'Narasumber Fiktif, M.Sc.' : undefined };
   });
   return {
     corporateProfile: {
-      organizationName: 'PT Contoh Nusantara Sejahtera Abadi Makmur Sentosa (Persero) Tbk',
-      eventName: 'Konferensi Mitra Tahunan 2026',
+      organizationName: 'Example Company for Sustainable Regional Development and Prosperity Ltd',
+      eventName: 'Annual Partner Conference 2026',
       eventCategory: 'conference',
       ...(logoUrl ? { logoUrl } : {}),
-      description: 'Pertemuan tahunan mitra, pemasok, dan karyawan untuk meninjau capaian dan rencana tahun depan.\nSeluruh nama dan data dalam undangan ini fiktif.',
+      description: 'Annual meeting for partners, suppliers and employees to review progress and plans for the year ahead.\nAll names and data in this invitation are fictional.',
       agenda,
       speakers: [
-        { name: 'Rina Wulandari', role: 'Direktur Utama', org: 'PT Contoh Nusantara' },
-        { name: 'Dr. Ir. Bambang Sampel Rekaan Prasetyo Wibowo, M.Eng., IPU', role: 'Kepala Divisi Riset dan Pengembangan Teknologi Terapan', org: 'Lembaga Fiktif Nasional' },
-        { name: 'عبد الله بن أحمد', role: 'Pembicara tamu', org: 'Institut Contoh' },
+        { name: 'Rina Wulandari', role: 'Managing Director', org: 'Example Nusantara Ltd' },
+        { name: 'Dr. Ir. Bambang Sampel Sample Prasetyo Wibowo, M.Eng., IPU', role: 'Kepala Divisi Riset dan Pengembangan Teknologi Terapan', org: 'Lembaga Fiktif Nasional' },
+        { name: 'عبد الله بن أحمد', role: 'Guest speaker', org: 'Sample Institute' },
       ],
       dressCode: 'Batik formal',
-      contactName: 'Panitia Acara (fiktif)',
+      contactName: 'Event committee (fictional)',
       contactPhone: '+62 800-0000-0000',
       contactEmail: 'panitia@example.test',
     },
-    theme: { paletteId: 'slate', familyId, cover: { headline: 'Undangan Resmi' } },
+    theme: { paletteId: 'slate', familyId, cover: { headline: 'Formal Invitation' } },
     events: [
       {
-        title: 'Konferensi Mitra Tahunan',
+        title: 'Annual Partner Conference',
         startAt: witaAt(40, '08:00'),
         endAt: witaAt(40, '16:00'),
-        venueName: 'Balai Sidang Contoh',
-        address: 'Jl. Fiktif No. 9, Makassar',
+        venueName: 'Example Conference Hall',
+        address: '9 Fictional Street, Makassar',
         mapUrl: 'https://maps.google.com/?q=-5.14,119.42',
       },
     ],
@@ -237,19 +237,19 @@ function corporateMarkVariant(
   return {
     corporateProfile: {
       organizationName,
-      eventName: 'Peluncuran Layanan Contoh 2026',
+      eventName: 'Example Service Launch 2026',
       eventCategory,
-      description: 'Acara fiktif untuk menguji logo, kategori, dan sampul undangan korporat.',
+      description: 'Fictional event to test the logo, category and corporate invitation cover.',
       agenda: [
         { time: '09.00 WITA', title: 'Registrasi' },
         { time: '09.30 WITA', title: 'Sambutan', speaker: 'Narasumber Fiktif' },
         { time: '10.00 WITA', title: 'Peluncuran' },
       ],
-      contactName: 'Panitia Acara (fiktif)',
+      contactName: 'Event committee (fictional)',
       contactEmail: 'panitia@example.test',
     },
-    theme: { paletteId: 'slate', familyId, cover: { headline: 'Undangan Resmi', imageUrl } },
-    events: [{ title: 'Peluncuran Layanan', startAt: witaAt(40, '09:00'), endAt: witaAt(40, '12:00'), venueName: 'Balai Sidang Contoh', address: 'Jl. Fiktif No. 9, Makassar' }],
+    theme: { paletteId: 'slate', familyId, cover: { headline: 'Formal Invitation', imageUrl } },
+    events: [{ title: 'Service Launch', startAt: witaAt(40, '09:00'), endAt: witaAt(40, '12:00'), venueName: 'Example Conference Hall', address: '9 Fictional Street, Makassar' }],
     guestbook: { enabled: false, moderation: false },
   };
 }
@@ -261,59 +261,59 @@ function corporateMarkVariant(
 function corporateProgramme(familyId?: FamilyId): DetailConfig {
   const day = (n: 1 | 2, rows: [time: string, title: string, speaker?: string][]) =>
     rows.map(([time, title, speaker]) => ({ time: `Hari ${n}, ${time} WITA`, title, ...(speaker ? { speaker } : {}) }));
-  const venue = { venueName: 'Balai Sidang Contoh', address: 'Jl. Fiktif No. 9, Makassar', mapUrl: 'https://maps.google.com/?q=-5.14,119.42' };
+  const venue = { venueName: 'Example Conference Hall', address: '9 Fictional Street, Makassar', mapUrl: 'https://maps.google.com/?q=-5.14,119.42' };
   return {
     corporateProfile: {
-      organizationName: 'PT Contoh Sinar Terang',
-      eventName: 'Rapat Kerja dan Konferensi Mitra 2026',
+      organizationName: 'Example Bright Light Ltd',
+      eventName: 'Work Meeting and Partner Conference 2026',
       eventCategory: 'conference',
-      description: 'Dua hari rapat kerja dan konferensi mitra untuk meninjau capaian, menyepakati rencana, dan memperkuat kerja sama.\nSeluruh nama dan data dalam undangan ini fiktif.',
+      description: 'Two days of meetings with partners to review achievements, agree on plans and strengthen our working relationships.\nAll names and data in this invitation are fictional.',
       agenda: [
         ...day(1, [
           ['08.00', 'Registrasi dan sarapan'],
-          ['08.45', 'Pembukaan', 'Pembawa Acara Fiktif'],
-          ['09.00', 'Sambutan Direktur Utama', 'Sekar Ayu Pertiwi'],
-          ['09.30', 'Paparan kinerja tahun berjalan', 'Bagus Wicaksono'],
+          ['08.45', 'Welcome', 'Fictional host'],
+          ['09.00', 'Sambutan Managing Director', 'Sekar Ayu Pertiwi'],
+          ['09.30', 'Performance this year', 'Bagus Wicaksono'],
           ['10.30', 'Rehat kopi'],
-          ['10.45', 'Diskusi panel: rantai pasok yang tangguh', 'Nadia Rahmawati'],
+          ['10.45', 'Panel discussion: resilient supply chains', 'Nadia Rahmawati'],
           ['12.00', 'Makan siang'],
-          ['13.00', 'Lokakarya kelompok A: layanan pelanggan', 'Fajar Nugroho'],
-          ['13.00', 'Lokakarya kelompok B: operasional gudang', 'Intan Permatasari'],
+          ['13.00', 'Group A workshop: customer service', 'Fajar Nugroho'],
+          ['13.00', 'Group B workshop: warehouse operations', 'Intan Permatasari'],
           ['15.00', 'Rehat kopi'],
-          ['15.15', 'Laporan lokakarya'],
-          ['16.30', 'Penutupan hari pertama'],
+          ['15.15', 'Workshop reports'],
+          ['16.30', 'Closing remarks for day one'],
         ]),
         ...day(2, [
           ['08.30', 'Registrasi'],
-          ['09.00', 'Pidato utama: pasar Indonesia timur', 'Galih Saputra'],
-          ['10.00', 'Sesi mitra: kisah kolaborasi', 'Wulan Anindita'],
+          ['09.00', 'Keynote: eastern Indonesian markets', 'Galih Saputra'],
+          ['10.00', 'Partner session: stories of collaboration', 'Wulan Anindita'],
           ['10.45', 'Rehat kopi'],
           ['11.00', 'Diskusi panel: transformasi digital', 'Nadia Rahmawati'],
           ['12.00', 'Makan siang'],
           ['13.00', 'Penandatanganan nota kesepahaman'],
-          ['14.00', 'Rencana kerja tahun depan', 'Bagus Wicaksono'],
+          ['14.00', 'Plans for next year', 'Bagus Wicaksono'],
           ['15.00', 'Penghargaan mitra terbaik'],
           ['15.45', 'Penutupan', 'Sekar Ayu Pertiwi'],
         ]),
       ],
       speakers: [
-        { name: 'Sekar Ayu Pertiwi', role: 'Direktur Utama', org: 'PT Contoh Sinar Terang' },
-        { name: 'Bagus Wicaksono', role: 'Direktur Keuangan', org: 'PT Contoh Sinar Terang' },
-        { name: 'Nadia Rahmawati', role: 'Moderator', org: 'Asosiasi Contoh Logistik' },
-        { name: 'Fajar Nugroho', role: 'Kepala Layanan Pelanggan', org: 'PT Contoh Sinar Terang' },
-        { name: 'Intan Permatasari', role: 'Kepala Operasional', org: 'PT Contoh Sinar Terang' },
+        { name: 'Sekar Ayu Pertiwi', role: 'Managing Director', org: 'Example Bright Light Ltd' },
+        { name: 'Bagus Wicaksono', role: 'Finance Director', org: 'Example Bright Light Ltd' },
+        { name: 'Nadia Rahmawati', role: 'Moderator', org: 'Sample Logistics Association' },
+        { name: 'Fajar Nugroho', role: 'Head of Customer Service', org: 'Example Bright Light Ltd' },
+        { name: 'Intan Permatasari', role: 'Head of Operations', org: 'Example Bright Light Ltd' },
         { name: 'Galih Saputra', role: 'Peneliti Ekonomi', org: 'Lembaga Fiktif Nasional' },
-        { name: 'Wulan Anindita', role: 'Pemilik Usaha', org: 'CV Mitra Contoh' },
+        { name: 'Wulan Anindita', role: 'Business Owner', org: 'Example Partners Ltd' },
       ],
       dressCode: 'Hari 1: batik formal. Hari 2: kemeja berkerah.',
-      contactName: 'Panitia Acara (fiktif)',
+      contactName: 'Event committee (fictional)',
       contactPhone: '+62 800-0000-0000',
       contactEmail: 'panitia@example.test',
     },
-    theme: { paletteId: 'slate', familyId, cover: { headline: 'Undangan Resmi' } },
+    theme: { paletteId: 'slate', familyId, cover: { headline: 'Formal Invitation' } },
     events: [
-      { title: 'Hari 1: Rapat Kerja', startAt: witaAt(40, '08:00'), endAt: witaAt(40, '17:00'), ...venue },
-      { title: 'Hari 2: Konferensi Mitra', startAt: witaAt(41, '08:30'), endAt: witaAt(41, '16:00'), ...venue },
+      { title: 'Day 1: Planning meeting', startAt: witaAt(40, '08:00'), endAt: witaAt(40, '17:00'), ...venue },
+      { title: 'Day 2: Partner conference', startAt: witaAt(41, '08:30'), endAt: witaAt(41, '16:00'), ...venue },
     ],
     guestbook: { enabled: false, moderation: false },
   };
@@ -332,13 +332,13 @@ function aqiqahFull(familyId?: FamilyId): DetailConfig {
       birthLength: '49 cm',
       fatherName: 'Dimas Prasetyo',
       motherName: 'Laras Ayuningtyas',
-      nameMeaning: 'Arka berarti matahari, Pratama berarti yang pertama, dan Wicaksono berarti bijaksana (arti fiktif untuk pengujian).',
-      prayer: 'Semoga tumbuh sehat, ceria, dan menjadi kebanggaan keluarga.',
+      nameMeaning: 'Arka means sun, Pratama means first and Wicaksono means wise (fictional meanings for this layout test).',
+      prayer: 'May you grow up healthy, happy and surrounded by love.',
     },
-    settings: { openingCopy: 'Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada syukuran kelahiran putra kedua kami.' },
+    settings: { openingCopy: 'We would love for you to join us as we welcome our second son and give thanks for his arrival.' },
     theme: { paletteId: 'mint', familyId, cover: { headline: 'Aqiqah' } },
-    events: [{ title: 'Syukuran Aqiqah', startAt: witaAt(35, '10:00'), endAt: witaAt(35, '13:00'), venueName: 'Rumah Keluarga Contoh', address: 'Jl. Fiktif No. 3, Makassar' }],
-    guestbook: { enabled: true, moderation: false, heading: 'Ucapan untuk Arka' },
+    events: [{ title: 'Syukuran Aqiqah', startAt: witaAt(35, '10:00'), endAt: witaAt(35, '13:00'), venueName: 'Example family home', address: 'Jl. Fiktif No. 3, Makassar' }],
+    guestbook: { enabled: true, moderation: false, heading: 'Wishes for Arka' },
   };
 }
 
@@ -349,15 +349,15 @@ function khitananStress(familyId?: FamilyId): DetailConfig {
       honoureeName: 'Raka Aditya Nugraha Saputra Wijayakusuma',
       nickName: 'Raka',
       age: 10,
-      school: 'Sekolah Dasar Negeri Contoh Nomor 1 Kecamatan Sampel Kabupaten Rekaan',
+      school: 'Number One Public Elementary School, Sample District, Example County',
       circumcisionDate: '2026-12-20',
       fatherName: 'سامي',
       motherName: 'ليلى',
-      prayer: 'Semoga lekas pulih dan segera kembali bermain bersama teman-teman.',
-      recoveryNote: 'Raka belum bisa menerima tamu pada hari pertama. Terima kasih atas pengertiannya.',
+      prayer: 'Get well soon so you can go out and play with your friends again.',
+      recoveryNote: 'Raka cannot have visitors on the first day. Thank you for understanding.',
     },
     theme: { paletteId: 'ocean', familyId, cover: { headline: 'Khitanan' } },
-    events: [{ title: 'Syukuran Khitanan', startAt: witaAt(50, '10:00'), venueName: 'Rumah Keluarga Contoh', address: 'Jl. Fiktif No. 5, Makassar' }],
+    events: [{ title: 'Syukuran Khitanan', startAt: witaAt(50, '10:00'), venueName: 'Example family home', address: 'Jl. Fiktif No. 5, Makassar' }],
     guestbook: { enabled: false, moderation: false },
   };
 }
@@ -366,21 +366,21 @@ function khitananStress(familyId?: FamilyId): DetailConfig {
 function tasyakuranFull(familyId?: FamilyId): DetailConfig {
   return {
     ceremonyProfile: {
-      honoureeName: 'Keluarga Hartono',
+      honoureeName: 'Hartono family',
       thanksgivingCategory: 'housewarming',
-      thanksgivingTitle: 'Syukuran Rumah Baru',
-      achievement: 'Jl. Contoh Raya No. 12, Kelurahan Sampel, Makassar',
-      ceremonyNote: 'Terima kasih atas dukungan selama kami pindah. Kami ingin berbagi kebahagiaan di rumah baru bersama Bapak/Ibu/Saudara/i.',
+      thanksgivingTitle: 'Housewarming',
+      achievement: '12 Example Street, Sample District, Makassar',
+      ceremonyNote: 'Thank you for all your help with our move. We look forward to spending an evening together with you in our new home.',
     },
     theme: { paletteId: 'sand', familyId, cover: { headline: 'Tasyakuran' } },
-    events: [{ title: 'Syukuran Rumah Baru', startAt: witaAt(25, '16:00'), endAt: witaAt(25, '19:00'), venueName: 'Rumah Baru Keluarga Hartono', address: 'Jl. Contoh Raya No. 12, Makassar' }],
-    guestbook: { enabled: true, moderation: false, heading: 'Ucapan untuk Keluarga Hartono' },
+    events: [{ title: 'Housewarming', startAt: witaAt(25, '16:00'), endAt: witaAt(25, '19:00'), venueName: 'New home of the Hartono family', address: '12 Example Street, Makassar' }],
+    guestbook: { enabled: true, moderation: false, heading: 'Wishes for the Hartono family' },
   };
 }
 
 /** `--ceremony`: the full wedding with the hashtag switched on and an http(s) filter link. */
 function weddingShare(paletteId: string, familyId?: FamilyId): DetailConfig {
-  return { ...weddingFull(paletteId, familyId), instagramStory: { enabled: true, hashtag: '#LarasDimas2026 #SampaiTuaBersama', filterUrl: 'https://example.test/filter-contoh' } };
+  return { ...weddingFull(paletteId, familyId), instagramStory: { enabled: true, hashtag: '#LarasDimas2026 #GrowingOldTogether', filterUrl: 'https://example.test/sample-filter' } };
 }
 
 /**
@@ -389,23 +389,23 @@ function weddingShare(paletteId: string, familyId?: FamilyId): DetailConfig {
  * never apply, a long label, an RTL label and an RTL option. Fictional and neutral; nothing here is religious text.
  */
 export const REVIEW_QUESTIONS: NonNullable<NonNullable<DetailConfig['registrationForm']>['customQuestions']> = [
-  { id: 'menu', label: 'Pilihan menu', type: 'select', required: true, options: ['Nasi liwet', 'Vegetarian', 'Tanpa preferensi'] },
-  { id: 'alergi', label: 'Bahan yang perlu kami hindari', type: 'text', required: false, conditional: { questionId: 'menu', equals: 'Vegetarian' } },
-  { id: 'transport', label: 'Cara datang', type: 'radio', required: true, options: ['Kendaraan pribadi', 'Bus rombongan', 'Transportasi umum'] },
-  { id: 'bus-titik', label: 'Titik jemput bus', type: 'select', required: true, options: ['Stasiun Contoh', 'Terminal Sampel'], conditional: { questionId: 'transport', equals: 'Bus rombongan' } },
-  { id: 'bus-kursi', label: 'Jumlah kursi bus dari stasiun', type: 'number', required: false, conditional: { questionId: 'bus-titik', in: ['Stasiun Contoh'] } },
-  { id: 'sesi', label: 'Sesi yang akan dihadiri', type: 'checkbox', required: true, options: ['Akad Nikah', 'Resepsi'] },
-  { id: 'lagu', label: 'Lagu permintaan', type: 'multiselect', required: false, options: ['Keroncong', 'Pop', 'Jazz', 'أغنية تراثية من الشمال'] },
+  { id: 'menu', label: 'Menu choice', type: 'select', required: true, options: ['Nasi liwet', 'Vegetarian', 'No preference'] },
+  { id: 'alergi', label: 'Ingredients we should avoid', type: 'text', required: false, conditional: { questionId: 'menu', equals: 'Vegetarian' } },
+  { id: 'transport', label: 'How will you get here?', type: 'radio', required: true, options: ['Private car', 'Chartered bus', 'Public transport'] },
+  { id: 'bus-titik', label: 'Bus pickup point', type: 'select', required: true, options: ['Sample station', 'Example terminal'], conditional: { questionId: 'transport', equals: 'Chartered bus' } },
+  { id: 'bus-kursi', label: 'Number of bus seats from the station', type: 'number', required: false, conditional: { questionId: 'bus-titik', in: ['Sample station'] } },
+  { id: 'sessions', label: 'Sessions you plan to attend', type: 'checkbox', required: true, options: ['Akad Nikah', 'Resepsi'] },
+  { id: 'lagu', label: 'Song request', type: 'multiselect', required: false, options: ['Keroncong', 'Pop', 'Jazz', 'أغنية تراثية من الشمال'] },
   {
-    id: 'kenangan',
-    label: 'Ceritakan satu kenangan singkat bersama mempelai yang boleh kami bacakan saat resepsi; beberapa kalimat sudah cukup, dan boleh dikosongkan bila tidak ada',
+    id: 'memory',
+    label: 'Share a short memory of the couple that we can read at the reception. A few sentences are enough, and you are welcome to leave this field blank.',
     type: 'textarea',
     required: false,
   },
-  { id: 'anak', label: 'Jumlah anak di bawah lima tahun', type: 'number', required: false },
+  { id: 'children', label: 'Number of children under five', type: 'number', required: false },
   { id: 'asal', label: 'من أين ستأتي؟', type: 'text', required: false },
-  { id: 'siklus-a', label: 'Uji siklus A (tidak pernah berlaku)', type: 'text', required: false, conditional: { questionId: 'siklus-b', equals: 'ya' } },
-  { id: 'siklus-b', label: 'Uji siklus B (tidak pernah berlaku)', type: 'text', required: true, conditional: { questionId: 'siklus-a', equals: 'ya' } },
+  { id: 'siklus-a', label: 'Cycle test A (never applies)', type: 'text', required: false, conditional: { questionId: 'siklus-b', equals: 'ya' } },
+  { id: 'siklus-b', label: 'Cycle test B (never applies)', type: 'text', required: true, conditional: { questionId: 'siklus-a', equals: 'ya' } },
 ];
 
 /** `--questions`: the full wedding with the registration form, its questions and an RSVP deadline. */
@@ -501,10 +501,10 @@ function weddingProfiles(paletteId: string, familyId?: FamilyId): DetailConfig {
       bride: {
         nickName: 'Anindya',
         fullName: 'Putri Anindya Maharani Kusumawardhani Wicaksono Hadiningrat',
-        parents: 'Bapak Fiktif Hadiwijaya <b>Sampel</b> & Ibu Contoh Sekar Kinasih',
+        parents: 'Mr Example Hadiwijaya <b>Sample</b> & Ms Fictional Sekar Kinasih',
         order: 1,
       },
-      groom: { nickName: 'Sami', fullName: 'سامي الأحمد', parents: 'Keluarga 💐 Rekaan 👨‍👩‍👧', order: 3 },
+      groom: { nickName: 'Sami', fullName: 'سامي الأحمد', parents: 'Family 💐 Sample 👨‍👩‍👧', order: 3 },
       displayOrder: 'groom-first',
     },
   };
@@ -528,7 +528,7 @@ export function familyReviewInvitations(options: ReviewOptions = {}): ReviewInvi
   const withQuestions = options.questions ?? false;
   const withPortraits = options.portraits ?? false;
   const withProgramme = options.programme ?? false;
-  const withToken = (slug: string): GuestSeed[] => [...STRESS_GUESTS, { name: 'Tamu Bertoken', slug: 'tamu-bertoken', guestCount: 2, linkToken: reviewToken(slug) }];
+  const withToken = (slug: string): GuestSeed[] => [...STRESS_GUESTS, { name: 'Token Guest', slug: 'token-guest', guestCount: 2, linkToken: reviewToken(slug) }];
   const make = (
     slug: string,
     config: DetailConfig,
@@ -549,10 +549,10 @@ export function familyReviewInvitations(options: ReviewOptions = {}): ReviewInvi
   const markVariants = (layout: string, familyId?: FamilyId): ReviewInvitation[] =>
     withMarkVariants
       ? [
-          make(`review-${layout}-corp-wide`, corporateMarkVariant(familyId, 'PT Contoh Sinar Terang', 'product_launch', coverImageUrl), { ...corporateOptions, logo: 'wide' }),
+          make(`review-${layout}-corp-wide`, corporateMarkVariant(familyId, 'Example Bright Light Ltd', 'product_launch', coverImageUrl), { ...corporateOptions, logo: 'wide' }),
           make(`review-${layout}-corp-rtl`, corporateMarkVariant(familyId, 'مؤسسة المثال للتنمية المستدامة', 'seminar'), { ...corporateOptions, logo: 'tall' }),
-          make(`review-${layout}-corp-nologo`, corporateMarkVariant(familyId, 'Yayasan Contoh Lestari', 'gala_award'), corporateOptions),
-          make(`review-${layout}-corp-broken`, corporateMarkVariant(familyId, 'CV Contoh Tautan Putus', 'seminar'), { ...corporateOptions, logo: 'broken' }),
+          make(`review-${layout}-corp-nologo`, corporateMarkVariant(familyId, 'Example Sustainability Foundation', 'gala_award'), corporateOptions),
+          make(`review-${layout}-corp-broken`, corporateMarkVariant(familyId, 'Example Broken Link Ltd', 'seminar'), { ...corporateOptions, logo: 'broken' }),
         ]
       : [];
   const programmeVariant = (layout: string, familyId?: FamilyId): ReviewInvitation[] =>
@@ -561,7 +561,7 @@ export function familyReviewInvitations(options: ReviewOptions = {}): ReviewInvi
   const musicVariants = (layout: string, familyId?: FamilyId): ReviewInvitation[] => {
     if (!options.musicUrl) return [];
     const full = weddingFull(familyId ? fullPalette[familyId] : 'ivory', familyId);
-    const music = { enabled: true, assetUrl: options.musicUrl, title: 'Nada uji (fiktif)' };
+    const music = { enabled: true, assetUrl: options.musicUrl, title: 'Test tone (fictional)' };
     return [
       make(`review-${layout}-music`, { ...full, music }),
       make(`review-${layout}-music-manual`, { ...full, music: { ...music, autoplay: false } }),
@@ -759,8 +759,8 @@ async function seed(row: ReviewInvitation, ownerId: number) {
     const [first] = await db.select().from(guests).where(eq(guests.invitationId, invitation.id)).limit(1);
     if (!message && first) {
       await db.insert(guestMessages).values([
-        { invitationId: invitation.id, guestId: first.id, name: first.name, message: 'Selamat berbahagia, semoga langgeng sampai kakek nenek.' },
-        { invitationId: invitation.id, guestId: first.id, name: first.name, message: '<b>bold?</b> <script>alert("wish")</script> — uji markup di ucapan' },
+        { invitationId: invitation.id, guestId: first.id, name: first.name, message: 'Wishing you both a lifetime of happiness together.' },
+        { invitationId: invitation.id, guestId: first.id, name: first.name, message: '<b>bold?</b> <script>alert("wish")</script> — markup in a guest wish' },
       ]);
     }
   }

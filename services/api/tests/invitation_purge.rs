@@ -282,7 +282,7 @@ async fn the_purge_and_the_sweep_on_a_real_database() {
     let owner = f.user("owner").await;
     let doomed = f.invitation(owner, "doomed", None).await;
     // G-052 (D-067): a client's name on the invitation is cleared with its content.
-    sqlx::query("update invitations set client_label = 'Klien Fiktif' where id = $1")
+    sqlx::query("update invitations set client_label = 'Fictional Client' where id = $1")
         .bind(doomed)
         .execute(&f.pool)
         .await
@@ -339,7 +339,7 @@ async fn the_purge_and_the_sweep_on_a_real_database() {
     let sari = guest("Sari Wulandari", "sari", doomed).await;
     let other_guest = guest("Rina Kartika", "rina", sharing).await;
     let table: i32 =
-        sqlx::query_scalar("insert into seating_tables (invitation_id, name) values ($1, 'Meja 1') returning id")
+        sqlx::query_scalar("insert into seating_tables (invitation_id, name) values ($1, 'Table 1') returning id")
             .bind(doomed)
             .fetch_one(&f.pool)
             .await
@@ -355,7 +355,7 @@ async fn the_purge_and_the_sweep_on_a_real_database() {
     let (d, b, s, t, v, o) = (json!(doomed), json!(budi), json!(sari), json!(table), json!(version), json!(owner));
     let tag = json!(f.tag);
     f.exec(
-        "insert into guest_messages (invitation_id, guest_id, name, message) values ($1, $2, 'Budi', 'Selamat!')",
+        "insert into guest_messages (invitation_id, guest_id, name, message) values ($1, $2, 'Budi', 'Congratulations!')",
         &[d.clone(), b.clone()],
     )
     .await;
@@ -436,18 +436,18 @@ async fn the_purge_and_the_sweep_on_a_real_database() {
             .await
             .unwrap();
     f.exec(
-        "insert into messages (conversation_id, sender_type, content) values ($1, 'customer', 'Halo')",
+        "insert into messages (conversation_id, sender_type, content) values ($1, 'customer', 'Hello')",
         &[json!(conversation)],
     )
     .await;
     f.exec(
-        "insert into customer_session_summary (user_id, invitation_id, summary) values ($1, $2, 'ringkasan')",
+        "insert into customer_session_summary (user_id, invitation_id, summary) values ($1, $2, 'summary')",
         &[o, d],
     )
     .await;
     // G-052 (D-067): a workspace's credit entry for this invitation is a ledger row, kept like the orders.
     let workspace: i32 = sqlx::query_scalar(
-        "insert into workspaces (name, owner_user_id, credit_balance) values ('Ruang B-031', $1, 1) returning id",
+        "insert into workspaces (name, owner_user_id, credit_balance) values ('Workspace B-031', $1, 1) returning id",
     )
     .bind(owner)
     .fetch_one(&f.pool)

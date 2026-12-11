@@ -185,12 +185,12 @@ async function main() {
   }
   async function guest(invitationId: number, name: string) {
     const [row] = await sql`insert into guests (invitation_id, name, slug, guest_count)
-      values (${invitationId}, ${`${name} (fiktif)`}, ${`${name}-${tag}`}, 2) returning id`;
+      values (${invitationId}, ${`${name} (fictional)`}, ${`${name}-${tag}`}, 2) returning id`;
     return row.id as number;
   }
   async function wish(invitationId: number, guestId: number, message: string) {
     const [row] = await sql`insert into guest_messages (invitation_id, guest_id, name, message, is_hidden)
-      values (${invitationId}, ${guestId}, 'Tamu (fiktif)', ${message}, false) returning id`;
+      values (${invitationId}, ${guestId}, 'Guest (fictional)', ${message}, false) returning id`;
     return row.id as number;
   }
   const guestRow = async (id: number) =>
@@ -208,9 +208,9 @@ async function main() {
     const ownInvitation = await invitation(owner.id);
     const ownOtherInvitation = await invitation(owner.id);
     const foreignInvitation = await invitation(other.id);
-    const ownGuest = await guest(ownInvitation, 'tamu');
-    const foreignGuest = await guest(foreignInvitation, 'tamu-lain');
-    const foreignWish = await wish(foreignInvitation, foreignGuest, 'Ucapan pelanggan lain');
+    const ownGuest = await guest(ownInvitation, 'guest');
+    const foreignGuest = await guest(foreignInvitation, 'other-guest');
+    const foreignWish = await wish(foreignInvitation, foreignGuest, 'Another customer wish');
     const ownerToken = await tokenFor(owner.clerk);
     const otherToken = await tokenFor(other.clerk);
 
@@ -231,8 +231,8 @@ async function main() {
       notFound: string;
       snapshot: () => Promise<unknown>;
     };
-    const wishForModeration = await wish(ownInvitation, ownGuest, 'Ucapan untuk disembunyikan');
-    const wishForReply = await wish(ownInvitation, ownGuest, 'Ucapan untuk dibalas');
+    const wishForModeration = await wish(ownInvitation, ownGuest, 'Wish to hide');
+    const wishForReply = await wish(ownInvitation, ownGuest, 'Wish to reply to');
     const operations: Operation[] = [
       {
         name: 'RSVP override',
@@ -259,7 +259,7 @@ async function main() {
         label: 'reply',
         path: replyPath,
         resource: wishForReply,
-        body: { reply: 'Terima kasih atas doanya.' },
+        body: { reply: 'Thank you for your prayers.' },
         changedBody: { reply: 'Balasan lain.' },
         notFound: 'invitation_or_wish.not_found',
         snapshot: () => wishRow(wishForReply),
@@ -291,7 +291,7 @@ async function main() {
     }
 
     // A delete whose answer is lost: the API commits, the connection is cut before the answer arrives.
-    const doomed = await wish(ownInvitation, ownGuest, 'Ucapan untuk dihapus');
+    const doomed = await wish(ownInvitation, ownGuest, 'Wish to delete');
     const deleteKey = keyOf('delete');
     const lost = dropAnswer();
     const lostBase = await listen(lost.handler);

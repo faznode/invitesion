@@ -35,10 +35,10 @@ export type Png = { width: number; height: number; channels: number; data: Uint8
 
 export const STRESS_NAMES: Record<string, string> = {
   'budi-hartono': 'Budi Hartono',
-  'nama-panjang': 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani',
+  'long-name': 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani',
   'hostile-name': '<img src=x onerror=alert(1)>"\'><script>alert(2)</script>',
   'rtl-name': 'عبد الله بن أحمد',
-  'emoji-name': 'Sari 💐 & Keluarga 👨‍👩‍👧',
+  'emoji-name': 'Sari 💐 & Family 👨‍👩‍👧',
 };
 
 const INK_MIN = 0.04;

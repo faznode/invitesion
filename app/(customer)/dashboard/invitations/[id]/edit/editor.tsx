@@ -12,6 +12,8 @@ import { DEFAULT_WHATSAPP_MESSAGE } from '@/lib/invitation/whatsapp';
 import type { CorpusOption } from '@/lib/invitation/religious-text';
 import type { ThemeSwitchOption } from '@/lib/invitation/theme-switch';
 import type { EditorWording } from '@/lib/occasions/editor-wording';
+import type { DetailConfig } from '@/lib/invitation/detail-config';
+import { familyNameChange, legacyCoupleHeadline } from '@/lib/occasions/legacy-profile';
 import type { Tier } from '@/lib/pricing';
 import type { PaletteOption } from './editor-appearance';
 import { DateTimeInput } from './editor-datetime';
@@ -207,6 +209,7 @@ function ProfileFields({ form, section, patch, invitationId, eventType }: {
   const group = section('corporateProfile');
   const update = (key: string, changes: Record<string, unknown>) => patch(key, { ...section(key), ...changes });
   const legacy = eventType !== form.eventType;
+  const previousName = eventType === 'corporate' ? group.eventName : ceremony.nickName || ceremony.honoureeName;
   // Older drafts keep the name the stored form uses for publishing, calendars and existing links.
   const updateLegacyName = (name: string) => {
     if (!legacy) return;
@@ -215,14 +218,13 @@ function ProfileFields({ form, section, patch, invitationId, eventType }: {
   };
   if (form.id === 'couple') {
     const couple = section('couple');
-    const setPartner = (side: 'bride' | 'groom', changes: Record<string, string>) => {
-      const next = { ...couple, [side]: { ...couple[side], ...changes } };
+    const setCouple = (next: NonNullable<DetailConfig['couple']>) => {
       patch('couple', next);
-      if ('fullName' in changes || 'nickName' in changes) {
-        const names = [next.bride, next.groom].map((person) => person?.nickName || person?.fullName).filter(Boolean);
-        updateLegacyName(names.join(' & '));
-      }
+      const headline = legacyCoupleHeadline(couple, next, previousName);
+      if (headline !== undefined) updateLegacyName(headline);
     };
+    const setPartner = (side: 'bride' | 'groom', changes: Record<string, string>) =>
+      setCouple({ ...couple, [side]: { ...couple[side], ...changes } });
     return <div className="grid gap-4 md:grid-cols-2">
       {(['bride', 'groom'] as const).map((side, index) => {
         const person = couple[side] ?? {};
@@ -234,7 +236,7 @@ function ProfileFields({ form, section, patch, invitationId, eventType }: {
         </Card>;
       })}
       <Card title={form.title}>
-        <Select label="Whose name comes first" value={couple.displayOrder ?? 'bride-first'} options={[['bride-first','First partner'],['groom-first','Second partner']]} onChange={(displayOrder) => update('couple', { displayOrder: displayOrder || 'bride-first' })} />
+        <Select label="Whose name comes first" value={couple.displayOrder ?? 'bride-first'} options={[['bride-first','First partner'],['groom-first','Second partner']]} onChange={(displayOrder) => setCouple({ ...couple, displayOrder: displayOrder === 'groom-first' ? 'groom-first' : 'bride-first' })} />
         <Input label={form.fields.fact} value={ceremony.ceremonyNote} onChange={(ceremonyNote: string) => update('ceremonyProfile', { ceremonyNote })} />
         {legacy && <Input label="Display name on this invitation" value={ceremony.nickName || ceremony.honoureeName} onChange={updateLegacyName} />}
       </Card>
@@ -242,15 +244,15 @@ function ProfileFields({ form, section, patch, invitationId, eventType }: {
   }
   if (form.id === 'celebrant') {
     const person = section('birthdayPerson');
-    const previous = eventType === 'corporate' ? group.eventName : ceremony.honoureeName;
+    const shownName = person.fullName ?? (legacy ? previousName : '');
     return <Card title={form.title}>
-      <Input label={form.fields.first} value={person.fullName ?? (legacy ? previous : '')} onChange={(fullName: string) => {
+      <Input label={form.fields.first} value={shownName} onChange={(fullName: string) => {
         update('birthdayPerson', { fullName });
         updateLegacyName(person.nickName || fullName);
       }} />
       <Input label="Short name" value={person.nickName} onChange={(nickName: string) => {
-        update('birthdayPerson', { nickName });
-        updateLegacyName(nickName || person.fullName || '');
+        update('birthdayPerson', { nickName, ...(legacy && { fullName: shownName }) });
+        updateLegacyName(nickName || shownName || '');
       }} />
       <Input label="Parents or hosts" value={person.parents} onChange={(parents: string) => update('birthdayPerson', { parents })} />
       {form.category === 'graduation'
@@ -263,12 +265,13 @@ function ProfileFields({ form, section, patch, invitationId, eventType }: {
     </Card>;
   }
   if (form.id === 'family-arrival') return <Card title={form.title}>
-    <Input label={form.fields.first} value={ceremony.ceremonyNote ?? ceremony.honoureeName} onChange={(parents: string) => update('ceremonyProfile', { ceremonyNote: parents, honoureeName: parents.slice(0, 160), nickName: '' })} />
+    <Input label={form.fields.first} value={previousName} onChange={(parents: string) => update('ceremonyProfile', familyNameChange(ceremony, parents))} />
+    {ceremony.ceremonyNote !== undefined && ceremony.ceremonyNote !== previousName && <Area label="Family message" value={ceremony.ceremonyNote} onChange={(ceremonyNote: string) => update('ceremonyProfile', { ceremonyNote })} />}
     <Area label={form.fields.second} value={ceremony.thanksgivingTitle} onChange={(thanksgivingTitle: string) => update('ceremonyProfile', { thanksgivingTitle })} />
     <ImageUpload label="Family photo" invitationId={invitationId} value={ceremony.photoUrl} onChange={(photoUrl: string) => update('ceremonyProfile', { photoUrl })} />
   </Card>;
   return <Card title={form.title}>
-    <Input label={form.fields.first} value={group.eventName ?? (legacy ? ceremony.honoureeName : '')} onChange={(eventName: string) => {
+    <Input label={form.fields.first} value={group.eventName ?? (legacy ? previousName : '')} onChange={(eventName: string) => {
       update('corporateProfile', { eventName });
       updateLegacyName(eventName);
     }} />

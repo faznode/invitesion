@@ -41,7 +41,7 @@ const CELEBRATORY = /\b(syukur\w*|tasyakuran|thanksgiving|rayakan|merayakan|pera
 const strings = (value: unknown): string[] =>
   typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
 
-const trial = { input: { ...EMPTY_TRIAL_INPUT, first: 'Alm. Bapak Contoh', date: '2026-12-03', time: '19:30' }, key: KEY };
+const trial = { input: { ...EMPTY_TRIAL_INPUT, first: 'The late Mr Example', date: '2026-12-03', time: '19:30' }, key: KEY };
 
 function createdFrom(slug: string, env: Record<string, string | undefined> = {}) {
   const template = invitationTemplates.find((candidate) => candidate.slug === slug)!;
@@ -53,14 +53,14 @@ function memorialPage(overrides: Partial<DetailConfig> = {}): DetailConfig {
   const { config } = createdFrom('doa-khusyuk');
   return detailConfigSchema.parse({
     ...config,
-    events: [{ id: 'ev-memorial01', title: 'Tahlilan & Doa Bersama', startAt: AHEAD, venueName: 'Kediaman Keluarga', address: 'Jalan Contoh 14' }],
-    music: { enabled: false, assetUrl: 'https://audio.example.com/contoh.mp3' },
-    gift: { ...config.gift, enabled: false, accounts: [{ kind: 'bank', label: 'Bank Contoh', number: '1234567890', holder: 'Keluarga Contoh' }] },
+    events: [{ id: 'ev-memorial01', title: 'Memorial gathering', startAt: AHEAD, venueName: 'Family home', address: '1 Sample Street4' }],
+    music: { enabled: false, assetUrl: 'https://audio.example.com/sample.mp3' },
+    gift: { ...config.gift, enabled: false, accounts: [{ kind: 'bank', label: 'Example Bank', number: '1234567890', holder: 'Family Sample' }] },
     ...overrides,
   });
 }
 
-const memorialInvitation = fixtureInvitation({ eventType: 'tasyakuran', slug: 'tahlil-contoh' });
+const memorialInvitation = fixtureInvitation({ eventType: 'tasyakuran', slug: 'sample-memorial' });
 
 test('B-032: the registry has memorial templates, all tahlilan on the tasyakuran event type', () => {
   assert.ok(memorialTemplates.length >= 1);
@@ -103,7 +103,7 @@ test('B-032: creation keeps the memorial defaults and starts it on a calm family
   assert.equal(config.theme?.familyId, 'gapura', 'never the bunting of Riang');
   assert.equal(config.theme?.familyId, defaultFamilyFor('tasyakuran', 'memorial'));
   assert.equal(config.events?.[0]?.title, MEMORIAL_COPY.firstEventTitle);
-  assert.equal(config.ceremonyProfile?.nickName, 'Alm. Bapak Contoh');
+  assert.equal(config.ceremonyProfile?.nickName, 'The late Mr Example');
   assert.equal(createdFrom('doa-khusyuk', { FLAG_DEFAULT_FAMILY: 'off' }).config.theme?.familyId, undefined, 'flag off: legacy, as before');
 });
 
@@ -153,7 +153,7 @@ test('B-032: on every layout a memorial page has no countdown, music or gift, ke
     assert.doesNotMatch(page, /role="timer"/, `${label}: no countdown`);
     assert.match(page, /Save to Google Calendar/, `${label}: the calendar links stay`);
     assert.doesNotMatch(page, /<audio/, `${label}: no music`);
-    assert.doesNotMatch(page, /1234567890|Bank Contoh/, `${label}: no gift details`);
+    assert.doesNotMatch(page, /1234567890|Example Bank/, `${label}: no gift details`);
     assert.doesNotMatch(page, /Tasyakuran|syukur/i, `${label}: no thanksgiving label`);
     const counting = renderGuestPage({ config: withFamily({ ...config, settings: { ...config.settings, countdown: true } }, familyId), invitation: memorialInvitation, guest: fixtureGuest() });
     assert.match(counting, /role="timer"/, `${label}: the host can switch the countdown on`);
@@ -162,7 +162,7 @@ test('B-032: on every layout a memorial page has no countdown, music or gift, ke
 
 test('B-032: the countdown switch decides the countdown only; an absent switch counts down as before', () => {
   const invitation = fixtureInvitation();
-  const base: DetailConfig = { events: [{ id: 'ev-acara01', title: 'Resepsi', startAt: AHEAD, venueName: 'Aula Contoh' }] };
+  const base: DetailConfig = { events: [{ id: 'ev-event01', title: 'Resepsi', startAt: AHEAD, venueName: 'Example Hall' }] };
   const view = (config: DetailConfig) => buildGuestView({ invitation, config, guest: null, media: [], messages: [], readOnly: false, status: {} });
   assert.equal(view(base).showCountdown, true);
   assert.ok(view(base).primaryCalendarEvent);
@@ -174,35 +174,35 @@ test('B-032: the countdown switch decides the countdown only; an absent switch c
 
 test('B-032: the memorial profile names who is remembered and the family, never the thanksgiving fields', () => {
   const input = {
-    honoureeName: 'Soedirman Contoh',
-    nickName: 'Alm. Bapak Contoh',
-    parents: 'Keluarga besar Bapak Contoh',
-    ceremonyNote: 'Pesan contoh dari keluarga.',
+    honoureeName: 'Soedirman Sample',
+    nickName: 'The late Mr Example',
+    parents: 'Extended family of Mr Example',
+    ceremonyNote: 'Example family message.',
     thanksgivingCategory: 'promotion' as const,
-    thanksgivingTitle: 'Judul contoh',
-    achievement: 'Jabatan contoh',
+    thanksgivingTitle: 'Sample title',
+    achievement: 'Sample position',
   };
   assert.deepEqual(ceremonyProfileOf('tasyakuran', input, null, 'memorial'), {
     heading: MEMORIAL_COPY.profileHeading,
     rows: [
-      { label: 'Full name', value: 'Soedirman Contoh' },
-      { label: 'Family', value: 'Keluarga besar Bapak Contoh' },
+      { label: 'Full name', value: 'Soedirman Sample' },
+      { label: 'Family', value: 'Extended family of Mr Example' },
     ],
-    texts: [{ label: 'A message from the family', text: 'Pesan contoh dari keluarga.' }],
+    texts: [{ label: 'A message from the family', text: 'Example family message.' }],
   });
   assert.equal(ceremonyProfileOf('tasyakuran', input)?.heading, 'About the Thanksgiving', 'a stored celebration keeps its heading');
   const page = renderGuestPage({ config: memorialPage({ ceremonyProfile: input }), invitation: memorialInvitation, guest: fixtureGuest() });
   assert.match(page, /In Loving Memory/);
-  assert.doesNotMatch(page, /Type of thanksgiving|A message of thanks|Jabatan contoh/);
+  assert.doesNotMatch(page, /Type of thanksgiving|A message of thanks|Sample position/);
 });
 
 test('B-032: stored invitations without an occasion read exactly as before; the cover gate never says thanksgiving for a memorial', () => {
   // A memorial created before B-032 kept its event type's behaviour: it is customer content and is not rewritten.
-  const legacyMemorial: DetailConfig = { events: [{ id: 'ev-lama0001', title: 'Tahlil', startAt: AHEAD }], settings: { openingCopy: 'Teks lama keluarga.' } };
+  const legacyMemorial: DetailConfig = { events: [{ id: 'ev-lama0001', title: 'Tahlil', startAt: AHEAD }], settings: { openingCopy: 'Previous family message.' } };
   const stored = buildGuestView({ invitation: memorialInvitation, config: legacyMemorial, guest: null, media: [], messages: [], readOnly: false, status: {} });
   assert.equal(stored.occasion, undefined);
   assert.equal(stored.showCountdown, true);
-  const music = { enabled: true, assetUrl: 'https://audio.example.com/contoh.mp3' };
+  const music = { enabled: true, assetUrl: 'https://audio.example.com/sample.mp3' };
   const celebrationGate = renderGuestPage({ config: { music }, invitation: memorialInvitation, guest: fixtureGuest() });
   assert.match(celebrationGate, /Thanksgiving Invitation/, 'a celebration keeps its kicker');
   const memorialGate = renderGuestPage({ config: { music, settings: { occasion: 'memorial' } }, invitation: memorialInvitation, guest: fixtureGuest() });
@@ -224,61 +224,61 @@ test('B-032: the editor speaks of a memorial in its own words and offers the cou
 // ── I-11: verified religious text, the owner-approved corpus only ──────────────────────────────────────────────────
 
 const ENTRY: ReligiousTextEntry = {
-  id: 'contoh-teks-satu',
-  tradition: 'contoh',
+  id: 'sample-text-one',
+  tradition: 'sample',
   kind: 'verse',
   language: 'id',
-  text: 'Teks contoh yang sudah disetujui.',
-  citation: 'Kitab Contoh 1:1',
-  source: 'Penerbit Contoh, 2026, edisi 1',
-  translationEdition: 'Terjemahan Contoh rev. 2',
-  licence: 'Izin tertulis contoh',
-  verifiedBy: 'Pemeriksa Contoh',
+  text: 'Approved sample text.',
+  citation: 'Example Book 1:1',
+  source: 'Example Publisher, 2026, edition 1',
+  translationEdition: 'Example Translation rev. 2',
+  licence: 'Sample written permission',
+  verifiedBy: 'Sample Reviewer',
   verifiedAt: '2026-11-01',
-  approvedBy: 'Pemilik Contoh',
+  approvedBy: 'Sample Owner',
   status: 'approved',
 };
-const PENDING: ReligiousTextEntry = { ...ENTRY, id: 'contoh-teks-dua', text: 'Teks contoh yang menunggu.', status: 'pending', approvedBy: undefined };
+const PENDING: ReligiousTextEntry = { ...ENTRY, id: 'sample-text-two', text: 'Pending sample text.', status: 'pending', approvedBy: undefined };
 const SYNTHETIC = loadCorpus({ schemaVersion: 1, entries: [ENTRY, PENDING] });
 
 test('I-11: only an approved entry resolves, with its provenance; the shipped corpus resolves nothing', () => {
-  const block = verifiedBlockFor('contoh-teks-satu', SYNTHETIC);
+  const block = verifiedBlockFor('sample-text-one', SYNTHETIC);
   assert.deepEqual(block, {
-    id: 'contoh-teks-satu',
-    text: 'Teks contoh yang sudah disetujui.',
-    citation: 'Kitab Contoh 1:1',
+    id: 'sample-text-one',
+    text: 'Approved sample text.',
+    citation: 'Example Book 1:1',
     language: 'id',
-    source: 'Penerbit Contoh, 2026, edisi 1',
-    translationEdition: 'Terjemahan Contoh rev. 2',
-    verifiedBy: 'Pemeriksa Contoh',
+    source: 'Example Publisher, 2026, edition 1',
+    translationEdition: 'Example Translation rev. 2',
+    verifiedBy: 'Sample Reviewer',
     verifiedAt: '2026-11-01',
   });
-  assert.equal(provenanceLine(block!), 'Source: Penerbit Contoh, 2026, edisi 1, Terjemahan Contoh rev. 2. Checked by Pemeriksa Contoh (2026-11-01).');
-  for (const id of ['contoh-teks-dua', 'tidak-ada', '', undefined, null]) assert.equal(verifiedBlockFor(id, SYNTHETIC), null, String(id));
-  assert.deepEqual(approvedCorpusOptions(SYNTHETIC), [{ id: 'contoh-teks-satu', label: 'Kitab Contoh 1:1 (id)' }]);
+  assert.equal(provenanceLine(block!), 'Source: Example Publisher, 2026, edition 1, Example Translation rev. 2. Checked by Sample Reviewer (2026-11-01).');
+  for (const id of ['sample-text-two', 'not-found', '', undefined, null]) assert.equal(verifiedBlockFor(id, SYNTHETIC), null, String(id));
+  assert.deepEqual(approvedCorpusOptions(SYNTHETIC), [{ id: 'sample-text-one', label: 'Example Book 1:1 (id)' }]);
   assert.deepEqual(loadCorpus().entries, [], 'the shipped corpus is empty by design (ADR-O04)');
   assert.deepEqual(approvedCorpusOptions(), []);
-  assert.equal(verifiedBlockFor('contoh-teks-satu'), null);
+  assert.equal(verifiedBlockFor('sample-text-one'), null);
 });
 
 test('I-11: a reference counts as verified only while it names an approved entry; the schema takes ids or none', () => {
-  assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, corpusId: 'contoh-teks-satu' } }, SYNTHETIC), []);
-  assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, corpusId: 'contoh-teks-dua' } }, SYNTHETIC), [{ path: 'quote.corpusId', text: 'contoh-teks-dua' }]);
-  assert.equal(detailConfigSchema.safeParse({ quote: { enabled: true, corpusId: 'contoh-teks-satu' } }).success, true);
+  assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, corpusId: 'sample-text-one' } }, SYNTHETIC), []);
+  assert.deepEqual(findUnverifiedReligiousText({ quote: { enabled: true, corpusId: 'sample-text-two' } }, SYNTHETIC), [{ path: 'quote.corpusId', text: 'sample-text-two' }]);
+  assert.equal(detailConfigSchema.safeParse({ quote: { enabled: true, corpusId: 'sample-text-one' } }).success, true);
   assert.equal(detailConfigSchema.safeParse({ quote: { enabled: true, corpusId: '' } }).success, true, "'' clears a reference");
-  assert.equal(detailConfigSchema.safeParse({ quote: { enabled: true, corpusId: 'Bukan Id' } }).success, false);
+  assert.equal(detailConfigSchema.safeParse({ quote: { enabled: true, corpusId: 'Not An Id' } }).success, false);
 });
 
 test('I-11: on the families a reference shows the approved entry with its provenance, and nothing when it is not approved', () => {
-  const quoted = (corpusId: string): DetailConfig => ({ quote: { enabled: true, corpusId, text: 'Kata-kata tuan rumah', author: 'Tuan rumah' } });
+  const quoted = (corpusId: string): DetailConfig => ({ quote: { enabled: true, corpusId, text: 'Words from the host', author: 'Host' } });
   const families = LAYOUTS.filter((layout) => layout.familyId);
   // The empty, shipped corpus: a reference renders nothing, never the host's text in its place.
   for (const { label, familyId } of families) {
-    const page = renderGuestPage({ config: withFamily(quoted('contoh-teks-satu'), familyId), guest: fixtureGuest() });
-    assert.doesNotMatch(page, /Kata-kata tuan rumah|Kitab Contoh/, label);
-    const own = renderGuestPage({ config: withFamily({ quote: { enabled: true, text: 'Kata-kata tuan rumah', author: 'Tuan rumah' } }, familyId), guest: fixtureGuest() });
-    assert.match(own, /Kata-kata tuan rumah/, `${label}: without a reference the host's own words show`);
-    assert.doesNotMatch(own, /Sumber:/, `${label}: no provenance line for the host's words`);
+    const page = renderGuestPage({ config: withFamily(quoted('sample-text-one'), familyId), guest: fixtureGuest() });
+    assert.doesNotMatch(page, /Words from the host|Example Book/, label);
+    const own = renderGuestPage({ config: withFamily({ quote: { enabled: true, text: 'Words from the host', author: 'Host' } }, familyId), guest: fixtureGuest() });
+    assert.match(own, /Words from the host/, `${label}: without a reference the host's own words show`);
+    assert.doesNotMatch(own, /Source:/, `${label}: no provenance line for the host's words`);
   }
   // The corpus as the product loads it (no corpus file ships since 2026-12-04, ADR-O17), extended inside this process
   // only and restored afterwards.
@@ -286,13 +286,13 @@ test('I-11: on the families a reference shows the approved entry with its proven
   shipped.entries.push(ENTRY, PENDING);
   try {
     for (const { label, familyId } of families) {
-      const page = renderGuestPage({ config: withFamily(quoted('contoh-teks-satu'), familyId), guest: fixtureGuest() });
-      assert.match(page, /Teks contoh yang sudah disetujui\./, `${label}: the entry's own text`);
-      assert.match(page, /Kitab Contoh 1:1/, `${label}: its citation`);
-      assert.match(page, /Source: Penerbit Contoh, 2026, edisi 1, Terjemahan Contoh rev\. 2\. Checked by Pemeriksa Contoh \(2026-11-01\)\./, `${label}: its provenance`);
-      assert.doesNotMatch(page, /Kata-kata tuan rumah/, `${label}: the entry replaces the typed quote`);
-      const pending = renderGuestPage({ config: withFamily(quoted('contoh-teks-dua'), familyId), guest: fixtureGuest() });
-      assert.doesNotMatch(pending, /Teks contoh yang menunggu|Kata-kata tuan rumah/, `${label}: a pending entry shows nothing`);
+      const page = renderGuestPage({ config: withFamily(quoted('sample-text-one'), familyId), guest: fixtureGuest() });
+      assert.match(page, /Approved sample text\./, `${label}: the entry's own text`);
+      assert.match(page, /Example Book 1:1/, `${label}: its citation`);
+      assert.match(page, /Source: Example Publisher, 2026, edition 1, Example Translation rev\. 2\. Checked by Sample Reviewer \(2026-11-01\)\./, `${label}: its provenance`);
+      assert.doesNotMatch(page, /Words from the host/, `${label}: the entry replaces the typed quote`);
+      const pending = renderGuestPage({ config: withFamily(quoted('sample-text-two'), familyId), guest: fixtureGuest() });
+      assert.doesNotMatch(pending, /Pending sample text|Words from the host/, `${label}: a pending entry shows nothing`);
     }
   } finally {
     shipped.entries.splice(0);
@@ -304,9 +304,9 @@ test('I-11 / D-041: the frozen legacy layout keeps showing the typed quote, neve
   const shipped = SHIPPED_CORPUS;
   shipped.entries.push(ENTRY);
   try {
-    const page = renderGuestPage({ config: withFamily({ quote: { enabled: true, corpusId: 'contoh-teks-satu', text: 'Kata-kata tuan rumah', author: 'Tuan rumah' } }), guest: fixtureGuest() });
-    assert.match(page, /Kata-kata tuan rumah/, 'legacy renders the stored quote as before');
-    assert.doesNotMatch(page, /Teks contoh yang sudah disetujui|Kitab Contoh|Sumber:/, 'legacy never renders a corpus entry or its provenance');
+    const page = renderGuestPage({ config: withFamily({ quote: { enabled: true, corpusId: 'sample-text-one', text: 'Words from the host', author: 'Host' } }), guest: fixtureGuest() });
+    assert.match(page, /Words from the host/, 'legacy renders the stored quote as before');
+    assert.doesNotMatch(page, /Approved sample text|Example Book|Source:/, 'legacy never renders a corpus entry or its provenance');
   } finally {
     shipped.entries.splice(0);
   }

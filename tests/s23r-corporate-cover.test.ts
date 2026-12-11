@@ -6,12 +6,12 @@ import { test } from 'node:test';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
-const LOGO = 'https://cdn.contoh.test/logo-lebar.png';
+const LOGO = 'https://cdn.sample.test/wide-logo.png';
 const corporate = fixtureInvitation({ eventType: 'corporate' });
-const events = [{ id: 'ev-1', title: 'Peluncuran', startAt: '2027-02-10T09:00:00+07:00', venueName: 'Balai Contoh' }];
+const events = [{ id: 'ev-1', title: 'Peluncuran', startAt: '2027-02-10T09:00:00+07:00', venueName: 'Example Hall' }];
 const corp = (extra: Partial<NonNullable<DetailConfig['corporateProfile']>> = {}): DetailConfig => ({
-  corporateProfile: { organizationName: 'PT Contoh Sinar', eventName: 'Peluncuran Layanan Contoh 2026', logoUrl: LOGO, eventCategory: 'product_launch', ...extra },
-  theme: { cover: { headline: 'Undangan Resmi', imageUrl: 'https://cdn.contoh.test/cover.jpg' } },
+  corporateProfile: { organizationName: 'PT Sample Sinar', eventName: 'Sample Service Launch 2026', logoUrl: LOGO, eventCategory: 'product_launch', ...extra },
+  theme: { cover: { headline: 'Formal Invitation', imageUrl: 'https://cdn.sample.test/cover.jpg' } },
   events,
 });
 const h1Class = (page: string) => /<h1 class="([^"]*)"/.exec(page)?.[1] ?? '';
@@ -21,7 +21,7 @@ test('S22-K2: every family sets category and cover headline on one eyebrow line,
   for (const { label, familyId } of FAMILIES) {
     const page = renderGuestPage({ config: withFamily(corp(), familyId), invitation: corporate, guest: fixtureGuest() });
     const eyebrow = /<p class="flex flex-wrap gap-x-4 gap-y-1[^"]*">(.*?)<\/p>/.exec(page)?.[1] ?? '';
-    assert.match(eyebrow, /<span class="[^"]*">Product launch<\/span><span class="[^"]*">Undangan Resmi<\/span>/i, `${label}: ${eyebrow}`);
+    assert.match(eyebrow, /<span class="[^"]*">Product launch<\/span><span class="[^"]*">Formal Invitation<\/span>/i, `${label}: ${eyebrow}`);
     assert.ok(!/[·•|]/.test(eyebrow), `${label}: no separator glyph`);
     assert.ok(page.indexOf(LOGO) < page.indexOf(eyebrow) && page.indexOf(eyebrow) < page.indexOf('<h1'), `${label}: logo, eyebrow, headline in order`);
     assert.ok(!/>Product launch<\/p>/i.test(page), `${label}: the category has no row of its own`);
@@ -38,7 +38,7 @@ test('S22-K2: an event title is set a step smaller than people\u2019s names in e
   for (const { label, familyId } of FAMILIES) {
     const [eventSize, peopleSize] = expected[familyId!];
     const event = h1Class(renderGuestPage({ config: withFamily(corp(), familyId), invitation: corporate }));
-    const plainCorporate = h1Class(renderGuestPage({ config: withFamily({ corporateProfile: { eventName: 'Rapat Tahunan Contoh' }, events }, familyId), invitation: corporate }));
+    const plainCorporate = h1Class(renderGuestPage({ config: withFamily({ corporateProfile: { eventName: 'Sample Annual Meeting' }, events }, familyId), invitation: corporate }));
     const wedding = h1Class(renderGuestPage({ config: withFamily({ couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } }, events }, familyId) }));
     assert.ok(event.includes(eventSize), `${label} corporate: ${event}`);
     assert.ok(plainCorporate.includes(eventSize), `${label} corporate without a mark: ${plainCorporate}`);

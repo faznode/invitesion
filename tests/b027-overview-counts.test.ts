@@ -1,5 +1,5 @@
-// E-033 (s18): the host's dashboards read one RSVP summary instead of counting "hadir" rows on their own, so the
-// overview shows every answer, "maybe" apart (B-027), and the people the "hadir" answers bring.
+// E-033 (s18): the host's dashboards read one RSVP summary instead of counting "attending" rows on their own, so the
+// overview shows every answer, "maybe" apart (B-027), and the people the "attending" answers bring.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { rsvpSummary } from '../lib/invitation/rsvp-rules';
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const row = (rsvpStatus: string, attendingCount: number | null = null) => ({ rsvpStatus, attendingCount });
 
-test('E-033: the summary counts every answer, "maybe" apart, and the people "hadir" answers bring', () => {
+test('E-033: the summary counts every answer, "maybe" apart, and the people "attending" answers bring', () => {
   const summary = rsvpSummary([
     row('CONFIRMED', 3),
     row('CONFIRMED', 1),
@@ -23,7 +23,7 @@ test('E-033: the summary counts every answer, "maybe" apart, and the people "had
   assert.deepEqual(summary.counts, { PENDING: 2, CONFIRMED: 3, DECLINED: 1, MAYBE: 1 });
   assert.equal(summary.total, 8, 'every guest row, including a status no rule knows');
   assert.equal(summary.seats, 4, 'only CONFIRMED rows add people');
-  assert.equal(summary.seatsUnknown, 1, 'a "hadir" without a count (before B-007) is reported, not guessed');
+  assert.equal(summary.seatsUnknown, 1, 'a "attending" without a count (before B-007) is reported, not guessed');
 });
 
 test('E-033: "maybe", a decline and an empty list add no people', () => {

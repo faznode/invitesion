@@ -46,7 +46,7 @@ const cases: { name: string; input: CreationInput }[] = [
   { name: 'a Premium catalog theme on a Premium row with its Premium palette is written', input: base({ templateCatalogId: 106, templateTier: 'premium', config: { theme: orchid, ...names } }) },
   { name: 'a bridal-shower template creates a wedding', input: base({ templateCategory: 'bridal-shower' }) },
   { name: 'a catalog category maps to its core event type (graduation → tasyakuran)', input: base({ eventType: 'tasyakuran', templateCategory: 'graduation', config: { theme: sage } }) },
-  { name: 'a row seeded with a core category an active category resolves to (tasyakuran) creates that type', input: base({ eventType: 'tasyakuran', templateCategory: 'tasyakuran', templateCatalogId: null, config: { ceremonyProfile: { nickName: 'Keluarga Hartono' } } }) },
+  { name: 'a row seeded with a core category an active category resolves to (tasyakuran) creates that type', input: base({ eventType: 'tasyakuran', templateCategory: 'tasyakuran', templateCatalogId: null, config: { ceremonyProfile: { nickName: 'Hartono Family' } } }) },
   { name: "an event type that is not the template's is refused", input: base({ eventType: 'birthday' }) },
   { name: 'an unknown category refuses every event type', input: base({ templateCategory: 'mystery' }) },
   { name: "a config naming another catalog theme than the row's is refused", input: base({ config: { theme: { templateId: 101, paletteId: 'ivory' } } }) },
@@ -71,7 +71,7 @@ const cases: { name: string; input: CreationInput }[] = [
 // alone, whatever else the request holds. The rule keys on the category, never on the form several categories share:
 // every active category still creates, the five on the tasyakuran form included. These cases name no catalog theme of
 // an excluded category, so they do not hold up a mock template (ADR-O23).
-const host = { ceremonyProfile: { nickName: 'Keluarga Hartono' } };
+const host = { ceremonyProfile: { nickName: 'Hartono Family' } };
 const withoutTemplate = (eventType: string, config: unknown) => base({ eventType, templateCategory: null, templateCatalogId: null, config });
 const seededRow = (category: string) => base({ eventType: category, templateCategory: category, templateCatalogId: null, config: host });
 const activeOn = (form: string) => Object.entries(templateEventTypes).filter(([category, resolved]) => resolved === form && !isExcludedCategory(category));

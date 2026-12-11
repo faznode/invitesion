@@ -277,7 +277,7 @@ export async function runGalleryGate(options: { base: string; pages: string[]; l
     cdp.on('Fetch.requestPaused', (params) => {
       providerRequests.push(String(params.request?.url ?? ''));
       void cdp
-        .send('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html' }], body: Buffer.from('<!doctype html><title>pemutar uji</title>').toString('base64') })
+        .send('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html' }], body: Buffer.from('<!doctype html><title>Test player</title>').toString('base64') })
         .catch(() => undefined);
     });
     await cdp.send('Fetch.enable', { patterns: PROVIDER_PATTERNS.map((urlPattern) => ({ urlPattern })) });

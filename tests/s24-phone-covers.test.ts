@@ -7,13 +7,13 @@ import { test } from 'node:test';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { fixtureGuest, fixtureInvitation, renderGuestPage, withFamily } from './support/render-guest-page';
 
-const COVER = 'https://cdn.contoh.test/cover.jpg';
+const COVER = 'https://cdn.sample.test/cover.jpg';
 const corporate = fixtureInvitation({ eventType: 'corporate' });
-const events = [{ id: 'ev-1', title: 'Peluncuran', startAt: '2027-02-10T09:00:00+07:00', venueName: 'Balai Contoh' }];
+const events = [{ id: 'ev-1', title: 'Peluncuran', startAt: '2027-02-10T09:00:00+07:00', venueName: 'Example Hall' }];
 // `null` means "no cover"; `undefined` would fall back to the default and put the cover back.
 const corp = (cover: string | null = COVER): DetailConfig => ({
-  corporateProfile: { organizationName: 'PT Contoh Sinar', eventName: 'Peluncuran Layanan Contoh 2026', logoUrl: 'https://cdn.contoh.test/logo.png', eventCategory: 'product_launch' },
-  theme: { cover: { headline: 'Undangan Resmi', imageUrl: cover ?? undefined } },
+  corporateProfile: { organizationName: 'PT Sample Sinar', eventName: 'Sample Service Launch 2026', logoUrl: 'https://cdn.sample.test/logo.png', eventCategory: 'product_launch' },
+  theme: { cover: { headline: 'Formal Invitation', imageUrl: cover ?? undefined } },
   events,
 });
 const wedding: DetailConfig = {

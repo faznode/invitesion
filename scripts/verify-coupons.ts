@@ -51,7 +51,7 @@ async function main() {
       { tag: '52', value: '5812' },
       { tag: '53', value: '360' },
       { tag: '58', value: 'ID' },
-      { tag: '59', value: 'Vienne Undangan' },
+      { tag: '59', value: 'Vienne Invitations' },
       { tag: '60', value: 'Bandung' },
     ]) + '6304';
   env.QRIS_ACQUIRER = 'manual';
@@ -102,7 +102,7 @@ async function main() {
       templateId,
       price,
       tier,
-      description: 'Aktivasi undangan (G-053 check)',
+      description: 'Invitation activation (G-053 check)',
       customerEmail: `g053-${tag}@example.invalid`.toLowerCase(),
       successUrl: 'https://app.invitesion.test/checkout?paid=1',
       cancelUrl: 'https://app.invitesion.test/checkout?cancelled=1',
@@ -161,7 +161,7 @@ async function main() {
       tapErrors.length === 0 && tapOrders.size === 1 && c2lines === 1 && taps.filter((t) => t.kind === 'charge' && t.resumed).length === 4,
       `${tapOrders.size} orders, ${c2lines} lines, refused ${JSON.stringify(tapErrors)}`,
     );
-    const minus = await coupon({ code: code('MINUS'), kind: 'fixed', percentOff: null, amountOff: 5_000, currency: 'IDR', stackable: true, partner: 'Mitra Uji G053' });
+    const minus = await coupon({ code: code('MINUS'), kind: 'fixed', percentOff: null, amountOff: 5_000, currency: 'IDR', stackable: true, partner: 'Test Partner G053' });
     const beforeConflict = await count();
     check('another code under the same key is a conflict and writes nothing', (await refusal(() => checkout(c2, i2, [code('MINUS')], key))) === 'CheckoutConflictError' && (await count()) === beforeConflict);
 
@@ -294,7 +294,7 @@ async function main() {
     const minusListing = (await admin.listCouponsWithUsage()).find((row) => row.id === minus);
     check(
       '…and a coupon paid through the writers as paid, with its partner and what the paid orders charged (144 000 each)',
-      (minusListing?.paid ?? 0) === writers.length && minusListing?.partner === 'Mitra Uji G053' && minusListing?.paidIdr === 144_000 * writers.length && minusListing?.paidUsd === 0,
+      (minusListing?.paid ?? 0) === writers.length && minusListing?.partner === 'Test Partner G053' && minusListing?.paidIdr === 144_000 * writers.length && minusListing?.paidUsd === 0,
       JSON.stringify({ live: minusListing?.live, paid: minusListing?.paid, partner: minusListing?.partner, paidIdr: minusListing?.paidIdr }),
     );
   } finally {

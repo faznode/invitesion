@@ -25,9 +25,9 @@ export type FixtureName = keyof typeof FIXTURES;
 export const SAMPLE = {
   couple: { first: 'Sari', second: 'Budi' },
   events: [
-    { title: 'Akad', startAt: '2026-12-20T08:00:00+07:00', venue: 'Gedung Sampel, Jakarta' },
-    { title: 'Resepsi', startAt: '2026-12-27T19:00:00+08:00', venue: 'Balai Contoh, Makassar' },
-    { title: 'Ngunduh Mantu', startAt: '2027-01-03T10:30:00+09:00', venue: 'Aula Fiktif, Jayapura' },
+    { title: 'Ceremony', startAt: '2026-12-20T08:00:00+07:00', venue: 'Sample Building, Jakarta' },
+    { title: 'Reception', startAt: '2026-12-27T19:00:00+08:00', venue: 'Example Hall, Makassar' },
+    { title: 'Family welcome', startAt: '2027-01-03T10:30:00+09:00', venue: 'Fictional Hall, Jayapura' },
   ],
 };
 

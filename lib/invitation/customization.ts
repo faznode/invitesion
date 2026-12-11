@@ -7,7 +7,8 @@ import { TEMPLATE_OWNED_KEYS } from './template-defaults';
  *
  * The owner's rule: a design is fully customizable in its content, every text and every image a guest sees; the design
  * itself stays as made, its own image assets and its supporting elements (layout, typography, colours). The designs in
- * the catalog today are mocks, so nothing here describes one of them: this is what a real design meets when it arrives.
+ * the catalog today are mocks. ADR-O46 permits only explicit choices from a future package's asset bank; those are
+ * references checked in asset-bank.ts, not permission to write arbitrary fonts, layout, scripts or image URLs.
  *
  * It is not a second register. Content is what the render map says a guest page shows (`content-contract.ts`); the fixed
  * design is the design lock's paths (`design-lock.ts`) and the keys a design keeps for itself (`template-defaults.ts`).

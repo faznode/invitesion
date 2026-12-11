@@ -48,16 +48,16 @@ function withFlag<T>(value: string | undefined, render: () => T): T {
 const SAMPLE_ARGS: Record<string, unknown[]> = {
   'retryIn': [5],
   'rsvp.deadlinePassed': ['Senin, 1 Desember 2026'],
-  'rsvp.condition': ['Datang bersama?', ['Ya', 'Mungkin']],
+  'rsvp.condition': ['Coming together?', ['Yes', 'Maybe']],
   'gallery.swipe': [5],
   'people.photoOf': ['Laras'],
-  'people.parentsLine': ['putri', 'Bapak Contoh & Ibu Fiktif', 2],
+  'people.parentsLine': ['daughter', 'Mr Example & Ms Sample', 2],
   'profile.childNumber': [2],
   'profile.bornAt': ['Makassar', '08.15'],
   'profile.atTime': ['08.15'],
   'profile.years': [7],
-  'corporate.logoOf': ['PT Contoh'],
-  'provenance': ['Sumber Contoh', 'Pemeriksa', '2026-11-01'],
+  'corporate.logoOf': ['PT Sample'],
+  'provenance': ['Example source', 'Pemeriksa', '2026-11-01'],
   'pass.qrAlt': ['Budi Hartono'],
 };
 function leaves(copy: unknown, path = ''): [string, string][] {
@@ -101,10 +101,10 @@ test('G-018: no Indonesian is left in the English set', () => {
   const indonesian = leaves(GUEST_COPY.en).filter(([path, text]) => INDONESIAN_WORDS.test(text) && !(path === 'people.parentsLine' || path.startsWith('rsvp.condition') || path === 'rsvp.deadlinePassed' || path === 'provenance'));
   assert.deepEqual(indonesian, []);
   // Functions that wrap host words keep them verbatim and translate only their own frame.
-  assert.equal(GUEST_COPY.en.people.parentsLine('putri', 'Bapak Contoh & Ibu Fiktif', 2), 'Second daughter of Bapak Contoh & Ibu Fiktif');
-  assert.equal(GUEST_COPY.en.people.parentsLine('putra', 'Bapak Contoh & Ibu Fiktif', 12), '12th son of Bapak Contoh & Ibu Fiktif');
-  assert.equal(GUEST_COPY.en.people.parentsLine('putra', 'Son of Mr Example', 1), 'Son of Mr Example');
-  assert.equal(GUEST_COPY.en.rsvp.condition('Datang bersama?', ['Ya']), 'Answer if your answer to “Datang bersama?” is “Ya”.');
+  assert.equal(GUEST_COPY.en.people.parentsLine('daughter', 'Mr Example & Ms Sample', 2), 'Second daughter of Mr Example & Ms Sample');
+  assert.equal(GUEST_COPY.en.people.parentsLine('son', 'Mr Example & Ms Sample', 12), '12th son of Mr Example & Ms Sample');
+  assert.equal(GUEST_COPY.en.people.parentsLine('son', 'Son of Mr Example', 1), 'Son of Mr Example');
+  assert.equal(GUEST_COPY.en.rsvp.condition('Coming together?', ['Yes']), 'Answer if your answer to “Coming together?” is “Yes”.');
   assert.equal(GUEST_COPY.en.retryIn(1), 'Please try again in 1 minute.');
 });
 
@@ -166,12 +166,12 @@ const row = (slug: string) => {
 const KEY = '0f0e0d0c-0b0a-4908-8706-050403020100';
 function memorialConfig(): DetailConfig {
   const template = invitationTemplates.find((candidate) => candidate.slug === 'doa-khusyuk')!;
-  const trial = { input: { ...EMPTY_TRIAL_INPUT, first: 'Alm. Bapak Contoh', date: '2026-12-03', time: '19:30' }, key: KEY };
+  const trial = { input: { ...EMPTY_TRIAL_INPUT, first: 'The late Mr Example', date: '2026-12-03', time: '19:30' }, key: KEY };
   const { config } = initialDraftConfig(catalogDefaultConfig(template), templateEventTypes[template.category], trial, {});
   // The family's own words, so the remembrance section (full name, family, message) renders.
   return {
     ...config,
-    ceremonyProfile: { ...config.ceremonyProfile, honoureeName: 'Alm. Bapak Contoh Fiktif bin Rekaan', parents: 'Keluarga Besar Contoh', ceremonyNote: 'Mohon doa untuk almarhum.' },
+    ceremonyProfile: { ...config.ceremonyProfile, honoureeName: 'The late Mr Example Sample', parents: 'Example Extended Family', ceremonyNote: 'Please remember him in your prayers.' },
   };
 }
 
@@ -233,14 +233,14 @@ test('G-018: every family renders its own words, dates and labels in English, we
 test('G-018: dates read in English while the event keeps its own day and zone label', () => {
   const config: DetailConfig = {
     couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-    events: [{ id: 'ev-g018a', title: 'Akad Nikah', startAt: '2026-12-28T00:30:00+08:00', endAt: '2026-12-28T01:30:00+08:00', venueName: 'Gedung Contoh' }],
+    events: [{ id: 'ev-g018a', title: 'Akad Nikah', startAt: '2026-12-28T00:30:00+08:00', endAt: '2026-12-28T01:30:00+08:00', venueName: 'Example Building' }],
     settings: { language: 'en' },
   };
   for (const familyId of FAMILY_IDS) {
     const html = renderGuestPage({ config: withFamily(config, familyId) });
     assert.ok(html.includes('Monday, 28 December 2026'), `${familyId}: the event's own day in English`);
     assert.ok(html.includes('00:30 WITA'), `${familyId}: the event's zone label`);
-    assert.ok(has(html, 'Akad Nikah') && has(html, 'Gedung Contoh'), `${familyId}: host words untouched`);
+    assert.ok(has(html, 'Akad Nikah') && has(html, 'Example Building'), `${familyId}: host words untouched`);
     assert.doesNotMatch(html, /Desember|Senin|WIB/, `${familyId}: no Indonesian date and no server-zone label`);
   }
 });
@@ -252,7 +252,7 @@ test('G-018: a memorial stays sober in English and never borrows a celebration w
     const config = withFamily(memorial, familyId);
     const html = renderGuestPage({ config, invitation: fixtureInvitation({ eventType: 'tasyakuran' }), guest: fixtureGuest() });
     assert.ok(has(html, GUEST_COPY.en.memorial.heading), `${familyId}: "${GUEST_COPY.en.memorial.heading}"`);
-    assert.ok(has(html, 'Alm. Bapak Contoh'), `${familyId}: the name as the family wrote it`);
+    assert.ok(has(html, 'The late Mr Example'), `${familyId}: the name as the family wrote it`);
     const hostText = strings(config).join('\n');
     const words = (html.replace(/<[^>]+>/g, ' ').match(/\b(thanksgiving|celebrat\w*|party|happy|joy\w*)\b/gi) ?? []).filter((word) => !hostText.toLowerCase().includes(word.toLowerCase()));
     assert.deepEqual(words, [], `${familyId}: sober`);
@@ -260,7 +260,7 @@ test('G-018: a memorial stays sober in English and never borrows a celebration w
 });
 
 test('G-018: long names and host words are printed as written in English', () => {
-  const longName = 'Raden Ayu Siti Nurhaliza Kusumawardhani Prameswari Hadiningrat binti Contoh';
+  const longName = 'Raden Ayu Siti Nurhaliza Kusumawardhani Prameswari Hadiningrat binti Sample';
   const stored = row('review-gapura-full').config;
   for (const familyId of FAMILY_IDS) {
     const config = withLanguage(withFamily(stored, familyId), 'en');
@@ -273,7 +273,7 @@ test('G-018: long names and host words are printed as written in English', () =>
 });
 
 test('G-018: the gift card names the account holder in the page’s words, whatever language is stored', () => {
-  const config: DetailConfig = { gift: { enabled: true, accounts: [{ label: 'Bank Contoh', kind: 'bank', number: '1234567890', holder: 'Laras Ayuningtyas' }] } };
+  const config: DetailConfig = { gift: { enabled: true, accounts: [{ label: 'Example Bank', kind: 'bank', number: '1234567890', holder: 'Laras Ayuningtyas' }] } };
   for (const familyId of FAMILY_IDS) {
     for (const language of [undefined, 'id', 'en']) {
       const page = renderGuestPage({ config: withLanguage(withFamily(config, familyId), language), guest: fixtureGuest() });

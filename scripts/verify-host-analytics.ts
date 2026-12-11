@@ -41,7 +41,7 @@ async function main() {
 
   const suffix = `${Date.now()}`;
   const ORIGIN = 'https://invitesion.example';
-  const TEMPLATE = 'Halo {nama}, mohon konfirmasi kehadiran: {link}';
+  const TEMPLATE = 'Hello {nama}, please confirm attendance: {link}';
   const TOKEN = `b034${suffix}`.padEnd(22, 'x').slice(0, 22);
   const createdUsers: number[] = [];
   const createdInvitations: number[] = [];
@@ -71,16 +71,16 @@ async function main() {
     createdInvitations.push(mine.id, theirs.id);
 
     const people = [
-      { name: 'Budi Hartono', category: 'Keluarga', phone: '0812-1111-0001' },
-      { name: 'Sari Wulandari', category: ' Keluarga ', phone: '+62 812 1111 0002' },
-      { name: 'Dewi Lestari', category: 'Kantor', phone: '0812 1111 0003' },
-      { name: 'Agus Salim', category: 'Kantor', phone: '021 555 1234' },
-      { name: 'Rina Kartika', category: 'Kantor', phone: '0812-1111-0005', sentAt: new Date('2026-11-01T02:00:00Z'), linkToken: TOKEN },
-      { name: 'Joko Susilo', category: 'Teman', phone: '0812-1111-0006', sentAt: new Date('2026-11-01T02:00:00Z') },
-      { name: 'Wati Rahayu', category: 'Teman', phone: '0812-1111-0007', sentAt: new Date('2026-11-03T02:00:00Z') },
-      { name: '=HYPERLINK("https://evil.example","klik")', category: '', phone: null, sentAt: new Date('2026-11-01T02:00:00Z') },
+      { name: 'Budi Hartono', category: 'Family', phone: '0812-1111-0001' },
+      { name: 'Sari Wulandari', category: ' Family ', phone: '+62 812 1111 0002' },
+      { name: 'Dewi Lestari', category: 'Office', phone: '0812 1111 0003' },
+      { name: 'Agus Salim', category: 'Office', phone: '021 555 1234' },
+      { name: 'Rina Kartika', category: 'Office', phone: '0812-1111-0005', sentAt: new Date('2026-11-01T02:00:00Z'), linkToken: TOKEN },
+      { name: 'Joko Susilo', category: 'Friends', phone: '0812-1111-0006', sentAt: new Date('2026-11-01T02:00:00Z') },
+      { name: 'Wati Rahayu', category: 'Friends', phone: '0812-1111-0007', sentAt: new Date('2026-11-03T02:00:00Z') },
+      { name: '=HYPERLINK("https://evil.example","click")', category: '', phone: null, sentAt: new Date('2026-11-01T02:00:00Z') },
       { name: 'Bayu Nugroho', category: null, phone: '0812-1111-0009' },
-      { name: 'Citra Ayu', category: 'Teman', phone: '0812-1111-0010' },
+      { name: 'Citra Ayu', category: 'Friends', phone: '0812-1111-0010' },
     ];
     const rows = await db
       .insert(guests)
@@ -89,7 +89,7 @@ async function main() {
     const id = Object.fromEntries(rows.map((r, i) => [['budi', 'sari', 'dewi', 'agus', 'rina', 'joko', 'wati', 'hostile', 'bayu', 'citra'][i], r.id])) as Record<string, number>;
     const [stranger] = await db
       .insert(guests)
-      .values({ invitationId: theirs.id, slug: `b034-stranger-${suffix}`, name: 'Rahasia Tamu Lain', phone: '0812-9999-0000' })
+      .values({ invitationId: theirs.id, slug: `b034-stranger-${suffix}`, name: 'Other Guest Secret', phone: '0812-9999-0000' })
       .returning({ id: guests.id });
 
     // Per link in time order, as real opens arrive: the B-017a lookup treats any later row as inside the window.
@@ -200,7 +200,7 @@ async function main() {
     const sqlGroups = (await db.execute(sql`
       select nullif(btrim(category), '') as grp, count(*)::int as n from guests where invitation_id = ${mine.id} group by 1`)) as unknown as { grp: string | null; n: number }[];
     const groupsMatch = sqlGroups.length === data.groups.length && sqlGroups.every((s) => data.groups.find((g) => g.group === s.grp)?.guests === s.n);
-    check('groups equal the trimmed categories, blank ones together', groupsMatch && same(data.groups.map((g) => g.group), ['Kantor', 'Keluarga', 'Teman', null]),
+    check('groups equal the trimmed categories, blank ones together', groupsMatch && same(data.groups.map((g) => g.group), ['Family', 'Friends', 'Office', null]),
       data.groups.map((g) => `${g.group}:${g.guests}`).join(', '));
 
     check('another host gets nothing for this invitation', (await loadHostAnalytics(db, { userId: hostB.id, invitationId: mine.id }, { now })) === null);
@@ -219,7 +219,7 @@ async function main() {
     check('the unanswered export lists both guests with their personal links', csvLines.length === 3 && csvLines[1].includes(`/i/${mine.slug}/${TOKEN}`) && csvLines[2].includes(`/i/${mine.slug}/b034-5-${suffix}`),
       `${csvLines.length - 1} rows`);
     const hostileCsv = followUpCsv(data.lists.unopened, items.unopened);
-    check('the unopened export neutralises a formula name', hostileCsv.includes(`"'=HYPERLINK(""https://evil.example"",""klik"")"`));
+    check('the unopened export neutralises a formula name', hostileCsv.includes(`"'=HYPERLINK(""https://evil.example"",""click"")"`));
 
     const text = rsvpDigest({ title: data.invitation.title, today: data.today, zone: data.zone, totals, openedToday: data.openedToday });
     const html = renderToStaticMarkup(
@@ -238,7 +238,7 @@ async function main() {
     );
     const rina = guestWhatsApp({ phone: '0812-1111-0005', name: 'Rina Kartika', link: `${ORIGIN}/i/${mine.slug}/${TOKEN}`, template: TEMPLATE });
     check('the page renders Rina\u2019s reminder exactly as the B-018 builder makes it', 'href' in rina && html.includes(`href="${rina.href.replace(/&/g, '&amp;')}"`));
-    check('the page renders no guest of another invitation', !html.includes('Rahasia Tamu Lain') && !csv.includes('Rahasia') && !hostileCsv.includes('Rahasia'));
+    check('the page renders no guest of another invitation', !html.includes('Other Guest Secret') && !csv.includes('Other Guest Secret') && !hostileCsv.includes('Other Guest Secret'));
     check('the digest is counts only', text.includes('Guests: 10') && text.includes('Attending: 2 guests · 3 people') && !rows.some((r) => text.includes(r.name)), text.split('\n')[1]);
 
     // Negative control: a duplicate VIEW written around the writer must be caught by the consistency check.

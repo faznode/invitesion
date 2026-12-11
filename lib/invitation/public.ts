@@ -4,7 +4,9 @@ import { cache } from 'react';
 import { and, asc, count, desc, eq, isNull, ne, or } from 'drizzle-orm';
 import { GUEST_PHOTO_TYPE } from './post-event';
 import { db } from '@/lib/db/drizzle';
-import { guestMessages, guests, invitations, mediaAssets } from '@/lib/db/schema';
+import { guestMessages, guests, invitations, mediaAssets, templates } from '@/lib/db/schema';
+import { isFlagOn } from '@/lib/flags';
+import { occasionOfInvitation } from '@/lib/occasions/profiles';
 import { loadImageVariants } from '@/lib/media/variant-jobs';
 import { activePeriodOver } from './active-period';
 import { normalizeStoredConfig } from './content-read';
@@ -83,7 +85,9 @@ export const loadPublicInvitation = cache(async (slug: string, guestSlug?: strin
   const listed = rules.enabled && rules.visibility === 'public';
 
   // B-019: the WebP variants of the invitation's uploads (none while `IMAGE_VARIANTS` is off).
-  const [media, messages, messageCount, imageVariants] = await Promise.all([
+  const needsCategory = isFlagOn('OCCASION_PROFILES') && invitation.eventType === 'tasyakuran' &&
+    !occasionOfInvitation({ occasionId: invitation.occasionId, templateCategory: null });
+  const [media, messages, messageCount, imageVariants, legacy] = await Promise.all([
     // I-21 (D-070): guest photos are never page media (no gallery, no payload); they reach a page only through its memory.
     db
       .select()
@@ -93,12 +97,16 @@ export const loadPublicInvitation = cache(async (slug: string, guestSlug?: strin
     listed ? visibleWishes(invitation.id) : Promise.resolve([]),
     listed ? visibleWishCount(invitation.id) : Promise.resolve([{ value: 0 }]),
     loadImageVariants(invitation.id),
+    needsCategory && invitation.templateId !== null
+      ? db.select({ category: templates.category }).from(templates).where(eq(templates.id, invitation.templateId)).limit(1)
+      : [],
   ]);
 
   const totalMessages = Number(messageCount[0]?.value ?? 0);
+  const fallback = legacy[0] && occasionOfInvitation({ occasionId: invitation.occasionId, templateCategory: legacy[0].category });
 
   return {
-    invitation,
+    invitation: fallback?.status === 'active' ? { ...invitation, occasionId: fallback.id } : invitation,
     config,
     guest,
     media,

@@ -54,7 +54,17 @@ export function PublicInvitationRenderer(props: GuestPageProps) {
   // B-019: image variants serve the design families; the legacy layout is frozen (D-041) and keeps its originals.
   const view = buildGuestView(family ? props : { ...props, imageVariants: undefined }, language);
   const Layout = family ? FAMILY_LAYOUTS[family.id] : LegacyLayout;
-  const page = <Layout props={props} view={view} />;
+  const layout = <Layout props={props} view={view} />;
+  const page = props.preview && props.assetDraft?.watermark ? (
+    <>
+      {layout}
+      <span aria-hidden="true" data-premium-preview="" className="pointer-events-none fixed inset-0 z-50 flex select-none items-center justify-center overflow-hidden">
+        <span className="-rotate-12 whitespace-nowrap font-sans text-2xl font-light tracking-widest opacity-[0.09] sm:text-4xl" style={{ color: 'CanvasText', WebkitTextStroke: '1px Canvas' }}>
+          Invitesion · Preview
+        </span>
+      </span>
+    </>
+  ) : layout;
   // B-009 (D-045): only an invitation with playable music gets the island; every other page renders exactly as before.
   if (!view.music) return page;
   return (

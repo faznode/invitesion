@@ -110,7 +110,7 @@ const expiries = [
   { name: 'two days after the last end', events: [{ startAt: '2027-02-14T10:00:00+07:00', endAt: '2027-02-14T13:00:00+07:00' }, { startAt: '2027-02-15T19:00:00+07:00' }], issuedAt: 1_794_052_800 },
   { name: 'an end before its start still counts its start', events: [{ startAt: '2027-02-14T10:00:00+07:00', endAt: '2027-02-13T10:00:00+07:00' }], issuedAt: 1_794_052_800 },
   { name: 'no dated event: 30 days from the next UTC midnight', events: [{ startAt: '' }, {}], issuedAt: 1_794_052_800 },
-  { name: 'unparseable dates are skipped', events: [{ startAt: 'besok sore' }, { startAt: '2027-01-01T08:00:00Z' }], issuedAt: 1_794_052_800 },
+  { name: 'unparseable dates are skipped', events: [{ startAt: 'tomorrow afternoon' }, { startAt: '2027-01-01T08:00:00Z' }], issuedAt: 1_794_052_800 },
 ].map((input) => ({ ...input, expect: passExpiresAt(input.events, input.issuedAt) }));
 
 // A batch's idempotency record is shared by both writers (D-056): `sent` is what the API receives, `canonical` its

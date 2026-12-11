@@ -35,7 +35,7 @@ export UPLOAD_ROOT=${UPLOAD_ROOT:-$PWD/storage/uploads}
 export STORAGE_LOCAL_DISK_IN_PRODUCTION=1
 LAYOUTS=(legacy gapura kartu riang lontar)
 FAMILIES=(gapura kartu riang lontar)
-STRESS_GUESTS=(nama-panjang hostile-name rtl-name emoji-name)
+STRESS_GUESTS=(long-name hostile-name rtl-name emoji-name)
 export CHROME_PATH=${CHROME_PATH:-$(command -v google-chrome || command -v chromium || true)}
 [ -n "$CHROME_PATH" ] || { echo "Chrome not found: set CHROME_PATH" >&2; exit 2; }
 [ -n "${LH_BIN:-}" ] || { echo "Lighthouse not found: set LH_BIN" >&2; exit 2; }

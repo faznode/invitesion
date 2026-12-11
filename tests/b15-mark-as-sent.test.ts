@@ -45,7 +45,7 @@ test('the Sent counter is on a page a host reaches: the all-guests page until it
   assert.ok(hasSentCounter(allGuests) || hasSentCounter(roster), 'the counter is on neither page: the step lost it');
   if (hasSentCounter(allGuests)) {
     // The state before the chooser: that page lists guests itself, with its own counter and its own button.
-    assert.match(allGuests, /<Metric label=\{en \? 'Sent' : 'Terkirim'\} value=\{rows\.filter\(\(x\) => x\.sentAt\)\.length\}\/>/);
+    assert.match(allGuests, /<Metric label="Sent" value=\{rows\.filter\(\(x\) => x\.sentAt\)\.length\}\/>/);
     assert.match(allGuests, /<form action=\{markGuestSent\}>/);
   } else {
     assert.match(roster, /\['Sent',rows\.filter\(x=>x\.sentAt\)\.length\]/, 'the roster carries the counter the chooser no longer shows');

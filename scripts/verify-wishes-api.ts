@@ -201,7 +201,7 @@ async function main() {
   async function guest(inv: { id: number; slug: string }, name: string, seed: GuestSeed = {}) {
     const slug = `${name}-${tag}`;
     const [row] = await sql`insert into guests (invitation_id, name, slug, link_token)
-      values (${inv.id}, ${`${name} (fiktif)`}, ${slug}, ${seed.linkToken ?? null}) returning id`;
+      values (${inv.id}, ${`${name} (fictional)`}, ${slug}, ${seed.linkToken ?? null}) returning id`;
     created.guests.push(row.id);
     return { id: row.id as number, slug: inv.slug, segment: seed.linkToken ?? slug, invitationId: inv.id };
   }
@@ -217,7 +217,7 @@ async function main() {
   const keysOf = async (guestId: number) => (await sql`select key from api_idempotency_keys where scope = ${`wish:guest:${guestId}`}`).map((r) => r.key as string);
   async function storedWish(target: Target, message: string, state: 'VISIBLE' | 'PENDING' | 'HIDDEN', hostReply: string | null = null) {
     const [row] = await sql`insert into guest_messages (invitation_id, guest_id, name, message, is_hidden, reviewed_at, host_reply, replied_at)
-      values (${target.invitationId}, ${target.id}, ${'Tamu (fiktif)'}, ${message}, ${state !== 'VISIBLE'},
+      values (${target.invitationId}, ${target.id}, ${'Guest (fictional)'}, ${message}, ${state !== 'VISIBLE'},
         ${state === 'HIDDEN' ? new Date().toISOString() : null}::timestamp, ${hostReply}, ${hostReply ? new Date().toISOString() : null}::timestamp) returning id`;
     created.wishes.push(row.id);
     return row.id as number;
@@ -287,30 +287,30 @@ async function main() {
     const past = new Date(Date.now() - 3_600_000);
     type Scenario = { name: string; config?: unknown; invitation?: InvitationSeed; seed?: GuestSeed; target?: (g: Target) => Pick<Target, 'slug' | 'segment'>; message: string; expect: string; rows: number };
     const scenarios: Scenario[] = [
-      { name: 'an open guestbook stores the trimmed message', config: { guestbook: { enabled: true } }, message: '  Selamat menempuh hidup baru!  ', expect: 'saved', rows: 1 },
+      { name: 'an open guestbook stores the trimmed message', config: { guestbook: { enabled: true } }, message: '  Best wishes to the newlyweds!  ', expect: 'saved', rows: 1 },
       { name: 'an absent section is an open guestbook', message: 'Barakallah', expect: 'saved', rows: 1 },
       { name: 'moderation stores the wish pending', config: { guestbook: { moderation: true } }, message: 'Semoga sakinah', expect: 'pending', rows: 1 },
-      { name: 'hosts only stores it visible to the host', config: { guestbook: { visibility: 'host' } }, message: 'Untuk tuan rumah', expect: 'saved', rows: 1 },
-      { name: 'moderated and hosts only', config: { guestbook: { moderation: true, visibility: 'host' } }, message: 'Halo', expect: 'pending', rows: 1 },
-      { name: 'switched off', config: { guestbook: { enabled: false } }, message: 'Halo', expect: 'closed', rows: 0 },
+      { name: 'hosts only stores it visible to the host', config: { guestbook: { visibility: 'host' } }, message: 'For the host', expect: 'saved', rows: 1 },
+      { name: 'moderated and hosts only', config: { guestbook: { moderation: true, visibility: 'host' } }, message: 'Hello', expect: 'pending', rows: 1 },
+      { name: 'switched off', config: { guestbook: { enabled: false } }, message: 'Hello', expect: 'closed', rows: 0 },
       { name: 'switched off refuses before judging the message', config: { guestbook: { enabled: false } }, message: '', expect: 'closed', rows: 0 },
-      { name: 'a broken section reopens the guestbook (lenient read)', config: { guestbook: { enabled: false, visibility: 'everyone' } }, message: 'Tetap tersimpan', expect: 'saved', rows: 1 },
+      { name: 'a broken section reopens the guestbook (lenient read)', config: { guestbook: { enabled: false, visibility: 'everyone' } }, message: 'Still stored', expect: 'saved', rows: 1 },
       { name: 'empty', message: '', expect: 'invalid', rows: 0 },
       { name: 'JavaScript whitespace only', message: '\u00a0\ufeff\u3000\u2028', expect: 'invalid', rows: 0 },
       { name: 'NEL alone is a message', message: '\u0085', expect: 'saved', rows: 1 },
-      { name: 'line breaks inside are kept', message: 'Baris satu\r\nBaris dua\n', expect: 'saved', rows: 1 },
+      { name: 'line breaks inside are kept', message: 'Line one\r\nLine two\n', expect: 'saved', rows: 1 },
       { name: '1,000 units pass', message: 'a'.repeat(1000), expect: 'saved', rows: 1 },
       { name: '1,001 units fail', message: 'a'.repeat(1001), expect: 'invalid', rows: 0 },
       { name: '500 emoji pass', message: '\u{1F389}'.repeat(500), expect: 'saved', rows: 1 },
       { name: '501 emoji fail', message: '\u{1F389}'.repeat(501), expect: 'invalid', rows: 0 },
-      { name: 'a NUL character is refused', message: 'Halo\u0000dunia', expect: 'invalid', rows: 0 },
-      { name: 'a draft is not public', invitation: { status: 'DRAFT' }, message: 'Halo', expect: 'closed', rows: 0 },
-      { name: 'expired by status', invitation: { status: 'EXPIRED' }, message: 'Halo', expect: 'closed', rows: 0 },
+      { name: 'a NUL character is refused', message: 'Hello\u0000dunia', expect: 'invalid', rows: 0 },
+      { name: 'a draft is not public', invitation: { status: 'DRAFT' }, message: 'Hello', expect: 'closed', rows: 0 },
+      { name: 'expired by status', invitation: { status: 'EXPIRED' }, message: 'Hello', expect: 'closed', rows: 0 },
       // Step B.13 (contracts.md §11, acceptance case 2): one second past `expires_at`, refused through both writers.
-      { name: 'expired by date', invitation: { expiresAt: new Date(Date.now() - 1_000) }, message: 'Halo', expect: 'closed', rows: 0 },
-      { name: 'an unknown link', target: (g) => ({ slug: g.slug, segment: `tidak-ada-${tag}` }), message: 'Halo', expect: 'closed', rows: 0 },
-      { name: 'a tokened guest is refused by slug (B-011)', seed: { linkToken: 'placeholder' }, target: (g) => ({ slug: g.slug, segment: `tamu-${tag}` }), message: 'Halo', expect: 'closed', rows: 0 },
-      { name: 'a token with - and _ writes', seed: { linkToken: 'placeholder' }, message: 'Lewat token', expect: 'saved', rows: 1 },
+      { name: 'expired by date', invitation: { expiresAt: new Date(Date.now() - 1_000) }, message: 'Hello', expect: 'closed', rows: 0 },
+      { name: 'an unknown link', target: (g) => ({ slug: g.slug, segment: `not-found-${tag}` }), message: 'Hello', expect: 'closed', rows: 0 },
+      { name: 'a tokened guest is refused by slug (B-011)', seed: { linkToken: 'placeholder' }, target: (g) => ({ slug: g.slug, segment: `guest-${tag}` }), message: 'Hello', expect: 'closed', rows: 0 },
+      { name: 'a token with - and _ writes', seed: { linkToken: 'placeholder' }, message: 'By token', expect: 'saved', rows: 1 },
     ];
     const parityFailures: string[] = [];
     for (const s of scenarios) {
@@ -318,7 +318,7 @@ async function main() {
       for (const backend of ['next', 'rust'] as const) {
         const inv = await invitation(owner.id, s.config ?? {}, s.invitation);
         const seed = s.seed?.linkToken ? { linkToken: `tok_${backend}-${randomUUID().slice(0, 8)}_x` } : s.seed;
-        const g = await guest(inv, 'tamu', seed);
+        const g = await guest(inv, 'guest', seed);
         const url = await guestAction(s.target ? s.target(g) : g, s.message, backend);
         results[backend] = { notice: notice(url), wishes: await wishRows(g.id), events: await events(g.id) };
       }
@@ -336,8 +336,8 @@ async function main() {
     for (const segment of segments) {
       for (const backend of ['next', 'rust'] as const) {
         try {
-          encodingResults.push(notice(await guestAction({ slug: encodingInv.slug, segment }, 'Halo', backend)).wish ?? '(none)');
-          encodingResults.push(notice(await guestAction({ slug: segment || '.', segment: encodingGuest.segment }, 'Halo', backend)).wish ?? '(none)');
+          encodingResults.push(notice(await guestAction({ slug: encodingInv.slug, segment }, 'Hello', backend)).wish ?? '(none)');
+          encodingResults.push(notice(await guestAction({ slug: segment || '.', segment: encodingGuest.segment }, 'Hello', backend)).wish ?? '(none)');
         } catch (error) {
           encodingResults.push(`threw ${(error as Error).message}`);
         }
@@ -350,27 +350,27 @@ async function main() {
     const oneInv = await invitation(owner.id, {});
     const downGuest = await guest(oneInv, 'down');
     const formKey = `form-${tag}-down`;
-    const down = await withEnv({ API_BASE_URL: 'http://127.0.0.1:9' }, () => guestAction(downGuest, 'Halo', 'rust', { key: formKey }));
+    const down = await withEnv({ API_BASE_URL: 'http://127.0.0.1:9' }, () => guestAction(downGuest, 'Hello', 'rust', { key: formKey }));
     check('under `rust` with the API down: "unconfirmed" with the form\u2019s key, and nothing written by any writer',
       notice(down).wish === 'retry' && notice(down).wishk === formKey && (await wishRows(downGuest.id)).length === 0, down);
     const busy = unavailable();
     const busyUrl = await listen(busy.handler);
     const busyGuest = await guest(oneInv, 'busy');
-    const busyAnswer = await withEnv({ API_BASE_URL: busyUrl }, () => quietly(() => guestAction(busyGuest, 'Halo', 'rust')));
+    const busyAnswer = await withEnv({ API_BASE_URL: busyUrl }, () => quietly(() => guestAction(busyGuest, 'Hello', 'rust')));
     check('an API answering 503 is asked exactly twice, under one key, with the same signed path and bytes; nothing is written',
       busy.seen.length === 2 && busy.seen[0].key === busy.seen[1].key && busy.seen[0].path === busy.seen[1].path && busy.seen[0].body === busy.seen[1].body &&
         notice(busyAnswer).wish === 'retry' && (await wishRows(busyGuest.id)).length === 0, JSON.stringify(busy.seen.map((s) => s.path)));
     const recorder = unavailable();
     const recorderUrl = await listen(recorder.handler);
     const nextGuest = await guest(oneInv, 'next');
-    const nextAnswer = await withEnv({ API_BASE_URL: recorderUrl }, () => guestAction(nextGuest, 'Halo', 'next'));
+    const nextAnswer = await withEnv({ API_BASE_URL: recorderUrl }, () => guestAction(nextGuest, 'Hello', 'next'));
     check('under `next` the API is never called', recorder.seen.length === 0 && notice(nextAnswer).wish === 'saved' && (await wishRows(nextGuest.id)).length === 1);
 
     // ── 4. Transport ambiguity: a committed wish whose answer is lost is replayed, never stored twice ──
     const lost = proxy(['forward-drop', 'forward']);
     const lostUrl = await listen(lost.handler);
     const lostGuest = await guest(oneInv, 'lost');
-    const lostAnswer = await withEnv({ API_BASE_URL: lostUrl }, () => guestAction(lostGuest, 'Bahagia selalu', 'rust'));
+    const lostAnswer = await withEnv({ API_BASE_URL: lostUrl }, () => guestAction(lostGuest, 'Wishing you joy', 'rust'));
     check('the API commits and the answer is lost: the retry replays (`Idempotent-Replayed: true`) and one wish is stored',
       notice(lostAnswer).wish === 'saved' && lost.seen.length === 2 && lost.seen[1].replayed === 'true' && (await wishRows(lostGuest.id)).length === 1, JSON.stringify(lost.seen.map((s) => s.replayed)));
     const both = proxy(['forward-drop', 'forward-drop']);
@@ -381,7 +381,7 @@ async function main() {
     const resent = await guestAction(bothGuest, 'Doa terbaik', 'rust', { key: carried });
     check('both answers lost: "unconfirmed" with the key; re-sending the same wish under the carried key replays (still one wish)',
       notice(bothAnswer).wish === 'retry' && typeof carried === 'string' && notice(resent).wish === 'saved' && (await wishRows(bothGuest.id)).length === 1, `${bothAnswer} → ${resent}`);
-    const changed = await guestAction(bothGuest, 'Doa yang lain', 'rust', { key: carried });
+    const changed = await guestAction(bothGuest, 'Another prayer', 'rust', { key: carried });
     check('the carried key with a changed message stores it once, as a new wish', notice(changed).wish === 'saved' && (await wishRows(bothGuest.id)).length === 2);
 
     // ── 5. One rendered form stores one wish however often it is sent ──
@@ -392,7 +392,7 @@ async function main() {
       twins.every((url) => notice(url).wish === 'saved') && (await wishRows(twinGuest.id)).length === 1 && (await events(twinGuest.id)).length === 1 && (await keysOf(twinGuest.id)).length === 1,
       twins.map((url) => notice(url).wish).join(','));
     const badKeyGuest = await guest(oneInv, 'badkey');
-    const badKey = await guestAction(badKeyGuest, 'Halo', 'rust', { key: 'not a key!' });
+    const badKey = await guestAction(badKeyGuest, 'Hello', 'rust', { key: 'not a key!' });
     const minted = await keysOf(badKeyGuest.id);
     check('an invalid form key is ignored and the writer mints one', notice(badKey).wish === 'saved' && minted.length === 1 && /^[0-9a-f-]{36}$/.test(minted[0]), minted.join(','));
 
@@ -400,7 +400,7 @@ async function main() {
     const limitInv = await invitation(owner.id, {});
     const linkGuest = await guest(limitInv, 'link');
     const linkAnswers: string[] = [];
-    for (let n = 0; n <= LIMIT_LINK; n++) linkAnswers.push(await guestAction(linkGuest, `Ucapan ${n}`, 'rust'));
+    for (let n = 0; n <= LIMIT_LINK; n++) linkAnswers.push(await guestAction(linkGuest, `Wish ${n}`, 'rust'));
     const refused = notice(linkAnswers[LIMIT_LINK]);
     check(`per link: ${LIMIT_LINK} pass and the next is "busy" with a retry time inside the window, writing nothing`,
       linkAnswers.slice(0, LIMIT_LINK).every((url) => notice(url).wish === 'saved') && refused.wish === 'busy' && Number(refused.wishr) >= 1 && Number(refused.wishr) <= 600 &&
@@ -410,8 +410,8 @@ async function main() {
     addressKeys.add(ipv4);
     const addressGuests = [await guest(limitInv, 'ip-a'), await guest(limitInv, 'ip-b'), await guest(limitInv, 'ip-c')];
     const addressAnswers: string[] = [];
-    for (let n = 0; n < LIMIT_IP; n++) addressAnswers.push(await guestAction(addressGuests[n % 3], `Dari satu jaringan ${n}`, 'rust', { xff: ipv4 }));
-    const overAddress = await guestAction(addressGuests[0], 'Satu lagi', 'rust', { xff: ipv4 });
+    for (let n = 0; n < LIMIT_IP; n++) addressAnswers.push(await guestAction(addressGuests[n % 3], `From one network ${n}`, 'rust', { xff: ipv4 }));
+    const overAddress = await guestAction(addressGuests[0], 'One more', 'rust', { xff: ipv4 });
     const forged = await guestAction(addressGuests[1], 'Menyamar', 'rust', { xff: `203.0.113.250, ${ipv4}` });
     const stored3 = (await Promise.all(addressGuests.map((g) => wishRows(g.id)))).reduce((n, rows) => n + rows.length, 0);
     check(`per address: ${LIMIT_IP} wishes over 3 links pass, the next is "busy", and a client-supplied left entry does not escape the trusted proxy's address`,
@@ -443,7 +443,7 @@ async function main() {
     const written = async (guestId: number) => ({ wishes: (await wishRows(guestId)).length, events: (await events(guestId)).length });
     const nextLinkGuest = await guest(limitInv, 'next-link');
     const nextLinkAnswers: string[] = [];
-    for (let n = 0; n <= LIMIT_LINK; n++) nextLinkAnswers.push(await guestAction(nextLinkGuest, `Ucapan lewat Next ${n}`, 'next'));
+    for (let n = 0; n <= LIMIT_LINK; n++) nextLinkAnswers.push(await guestAction(nextLinkGuest, `Wish via Next ${n}`, 'next'));
     const nextRefused = notice(nextLinkAnswers[LIMIT_LINK]);
     check(`W1.1 next per link: ${LIMIT_LINK} pass and the next is "busy" with the retry time to the window's end, writing nothing, as through Rust`,
       nextLinkAnswers.slice(0, LIMIT_LINK).every((url) => notice(url).wish === 'saved') && same(Object.keys(nextRefused), Object.keys(refused)) && nextRefused.wish === 'busy' &&
@@ -455,8 +455,8 @@ async function main() {
     for (const [first, second] of [['next', 'rust'], ['rust', 'next']] as const) {
       const g = await guest(limitInv, `flip-link-${first}`);
       const answers: string[] = [];
-      for (let i = 0; i < 3; i++) answers.push(await guestAction(g, `Pertama ${i}`, first));
-      for (let i = 0; i <= LIMIT_LINK - 3; i++) answers.push(await guestAction(g, `Kedua ${i}`, second));
+      for (let i = 0; i < 3; i++) answers.push(await guestAction(g, `First ${i}`, first));
+      for (let i = 0; i <= LIMIT_LINK - 3; i++) answers.push(await guestAction(g, `Second ${i}`, second));
       const last = notice(answers[LIMIT_LINK]);
       const ok = answers.slice(0, LIMIT_LINK).every((url) => notice(url).wish === 'saved') && last.wish === 'busy' && retryFits(last.wishr) &&
         same(await written(g.id), { wishes: LIMIT_LINK, events: LIMIT_LINK }) && (await hitsOf(`wish:link:${g.id}`)) === LIMIT_LINK + 1;
@@ -488,11 +488,11 @@ async function main() {
     for (const raw of [nextAddress, neighbour, ...flipAddresses, `${v6Prefix}::1`, `${v6Other}::1`]) addressKeys.add(addressKey(raw) as string);
     const nextFilled = await fillVia('next', 'nip4', nextAddress, LIMIT_IP);
     const nextFresh = await guest(limitInv, 'nip4-fresh');
-    const nextFull = notice(await guestAction(nextFresh, 'Penuh', 'next', { xff: nextAddress }));
+    const nextFull = notice(await guestAction(nextFresh, 'Full', 'next', { xff: nextAddress }));
     const nextForged = notice(await guestAction(nextFresh, 'Menyamar', 'next', { xff: `203.0.113.250, ${nextAddress}` }));
     const nextNeighbour = notice(await guestAction(nextFresh, 'Tetangga', 'next', { xff: neighbour }));
-    const nextUntrusted = notice(await withEnv({ TRUSTED_PROXY_HOPS: '0' }, () => guestAction(nextFresh, 'Tanpa proksi', 'next', { xff: nextAddress })));
-    const nextKeyless = notice(await withEnv({ INTERNAL_API_SECRET: undefined }, () => guestAction(nextFresh, 'Tanpa kunci', 'next', { xff: nextAddress })));
+    const nextUntrusted = notice(await withEnv({ TRUSTED_PROXY_HOPS: '0' }, () => guestAction(nextFresh, 'Without proxy', 'next', { xff: nextAddress })));
+    const nextKeyless = notice(await withEnv({ INTERNAL_API_SECRET: undefined }, () => guestAction(nextFresh, 'Without key', 'next', { xff: nextAddress })));
     check(`W1.1 next per address: ${LIMIT_IP} wishes from one address pass, the next is "busy"; a client-supplied left entry does not escape it; another address writes`,
       nextFilled && nextFull.wish === 'busy' && retryFits(nextFull.wishr) && nextForged.wish === 'busy' && nextNeighbour.wish === 'saved' &&
         (await hitsOf(ipBucket(nextAddress))) === LIMIT_IP + 2,
@@ -513,7 +513,7 @@ async function main() {
       const address = flipAddresses[index];
       const firstOk = await fillVia(first, `flip-ip-${first}-a`, address, 5);
       const secondOk = await fillVia(second, `flip-ip-${first}-b`, address, LIMIT_IP - 5);
-      const over = notice(await guestAction(await guest(limitInv, `flip-ip-${first}-c`), 'Lebih', second, { xff: address }));
+      const over = notice(await guestAction(await guest(limitInv, `flip-ip-${first}-c`), 'More', second, { xff: address }));
       const ok = firstOk && secondOk && over.wish === 'busy' && (await hitsOf(ipBucket(address))) === LIMIT_IP + 1;
       addressFlips.push(`${first} then ${second}: ${ok ? 'ok' : 'FAIL'} (hits ${await hitsOf(ipBucket(address))}, last ${over.wish})`);
     }
@@ -537,7 +537,7 @@ async function main() {
       for (const writer of ['next', 'rust'] as const) {
         const target = targets[writer];
         const notices: string[] = [];
-        for (let i = 0; i <= LIMIT_LINK; i++) notices.push(notice(await guestAction(target, `Tertutup ${i}`, writer)).wish);
+        for (let i = 0; i <= LIMIT_LINK; i++) notices.push(notice(await guestAction(target, `Closed ${i}`, writer)).wish);
         const counted = await hitsOf(`wish:link:${target.id}`);
         const expected = closure.level === 'link'
           ? notices.every((n) => n === 'closed') && counted === 0
@@ -553,7 +553,7 @@ async function main() {
     const fullBefore = await hitsOf(ipBucket(nextAddress));
     const offAnswers = await withEnv({ FLAG_GUEST_WRITE_LIMITS: 'off' }, async () => {
       const urls: string[] = [];
-      for (let i = 0; i < LIMIT_LINK + 2; i++) urls.push(await guestAction(offGuest, `Tanpa batas ${i}`, 'next', { xff: nextAddress }));
+      for (let i = 0; i < LIMIT_LINK + 2; i++) urls.push(await guestAction(offGuest, `Unlimited ${i}`, 'next', { xff: nextAddress }));
       return urls;
     });
     check('W1.1 FLAG_GUEST_WRITE_LIMITS=off: the default writer calls no limiter, exactly as before (every wish saved from a full address, no bucket touched)',
@@ -565,7 +565,7 @@ async function main() {
     const fallbackGuest = await guest(limitInv, 'w11-fallback');
     const fallbackAnswers = await withEnv({ RATE_LIMIT_WISH_LINK: 'lima/600' }, async () => {
       const urls: string[] = [];
-      for (let i = 0; i <= fallbackMax; i++) urls.push(await guestAction(fallbackGuest, `Cadangan ${i}`, 'next'));
+      for (let i = 0; i <= fallbackMax; i++) urls.push(await guestAction(fallbackGuest, `Spare ${i}`, 'next'));
       return urls;
     });
     check(`W1.1 an invalid RATE_LIMIT_WISH_LINK falls back to the default (${fallbackMax} per link), as the API's Limit::parse does`,
@@ -591,10 +591,10 @@ async function main() {
 
     const seqGuest = await guest(moderatedInv, 'w12-sequential');
     const seqKey = randomUUID();
-    const seqFirst = notice(await guestAction(seqGuest, 'Menunggu tuan rumah', 'next', { key: seqKey })).wish;
+    const seqFirst = notice(await guestAction(seqGuest, 'Waiting for the host', 'next', { key: seqKey })).wish;
     const seqHits = await hitsOf(`wish:link:${seqGuest.id}`);
     const seqAgain: string[] = [];
-    for (let i = 0; i < 3; i++) seqAgain.push(notice(await guestAction(seqGuest, 'Menunggu tuan rumah', 'next', { key: seqKey })).wish);
+    for (let i = 0; i < 3; i++) seqAgain.push(notice(await guestAction(seqGuest, 'Waiting for the host', 'next', { key: seqKey })).wish);
     check('W1.2 next: three sequential re-sends of one moderated wish replay "pending", store nothing more and take no limiter hit',
       seqFirst === 'pending' && seqAgain.every((n) => n === 'pending') && same(await written(seqGuest.id), { wishes: 1, events: 1 }) && seqHits === 1 &&
         (await hitsOf(`wish:link:${seqGuest.id}`)) === 1,
@@ -640,14 +640,14 @@ async function main() {
       await sql.unsafe(`create trigger w12_fail_${Number(g.id)} before insert on analytics_events for each row when (new.guest_id = ${Number(g.id)}) execute function w12_fail_analytics()`);
       let failed = '';
       try {
-        failed = notice(await quietly(() => guestAction(g, 'Gagal di tengah', writer, { key }))).wish ?? '(no notice)';
+        failed = notice(await quietly(() => guestAction(g, 'Failed midway', writer, { key }))).wish ?? '(no notice)';
       } catch {
         failed = 'error';
       } finally {
         await sql.unsafe(`drop trigger if exists w12_fail_${Number(g.id)} on analytics_events`);
       }
       const untouched = same(await written(g.id), { wishes: 0, events: 0 }) && (await keysOf(g.id)).length === 0;
-      const retried = notice(await guestAction(g, 'Gagal di tengah', writer, { key })).wish;
+      const retried = notice(await guestAction(g, 'Failed midway', writer, { key })).wish;
       const once = retried === 'saved' && same(await written(g.id), { wishes: 1, events: 1 }) && same(await keysOf(g.id), [key]);
       faultRuns.push(`${writer}: ${untouched && once ? 'ok' : 'FAIL'} (failure answered ${failed}, nothing kept ${untouched}, retry ${retried})`);
     }
@@ -658,8 +658,8 @@ async function main() {
     const changedGuest = await guest(keyInv, 'w12-changed');
     const changedKey = randomUUID();
     const changedNotices = [
-      notice(await guestAction(changedGuest, 'Pesan pertama', 'next', { key: changedKey })).wish,
-      notice(await guestAction(changedGuest, 'Pesan kedua', 'next', { key: changedKey })).wish,
+      notice(await guestAction(changedGuest, 'First message', 'next', { key: changedKey })).wish,
+      notice(await guestAction(changedGuest, 'Second message', 'next', { key: changedKey })).wish,
     ];
     const changedKeys = await keysOf(changedGuest.id);
     check('W1.2 next: a changed message under a reused key is stored once as a new wish (D-044 (5)), under a fresh key',
@@ -670,9 +670,9 @@ async function main() {
     const scopeB = await guest(keyInv, 'w12-scope-b');
     const sharedKey = randomUUID();
     const scopeNotices = [
-      notice(await guestAction(scopeA, 'Kunci bersama', 'next', { key: sharedKey })).wish,
-      notice(await guestAction(scopeB, 'Kunci bersama', 'next', { key: sharedKey })).wish,
-      notice(await guestAction(scopeB, 'Pesan lain', 'rust', { key: sharedKey })).wish,
+      notice(await guestAction(scopeA, 'Shared key', 'next', { key: sharedKey })).wish,
+      notice(await guestAction(scopeB, 'Shared key', 'next', { key: sharedKey })).wish,
+      notice(await guestAction(scopeB, 'Other message', 'rust', { key: sharedKey })).wish,
     ];
     check('W1.2 keys stay guest-scoped: another guest\u2019s identical wish under the same key is stored for that guest, never replayed (E-062); a changed message under it goes through Rust as new',
       scopeNotices.every((n) => n === 'saved') && same(await written(scopeA.id), { wishes: 1, events: 1 }) && same(await written(scopeB.id), { wishes: 2, events: 2 }) &&
@@ -686,7 +686,7 @@ async function main() {
     const hostGuest = await guest(hostInv, 'host');
     const foreignInv = await invitation(other.id, {});
     const foreignGuest = await guest(foreignInv, 'foreign');
-    const foreignWish = await storedWish(foreignGuest, 'Milik orang lain', 'VISIBLE');
+    const foreignWish = await storedWish(foreignGuest, 'Someone else', 'VISIBLE');
     type HostCase = { name: string; start: 'VISIBLE' | 'PENDING' | 'HIDDEN'; startReply?: string; kind: 'moderate' | 'reply'; value: string; wish?: 'foreign' | 'missing'; expect: string };
     const hostCases: HostCase[] = [
       { name: 'approve a pending wish', start: 'PENDING', kind: 'moderate', value: 'show', expect: 'done=show' },
@@ -694,18 +694,18 @@ async function main() {
       { name: 'restore a hidden wish', start: 'HIDDEN', kind: 'moderate', value: 'show', expect: 'done=show' },
       { name: 'hide a pending wish (reviewed)', start: 'PENDING', kind: 'moderate', value: 'hide', expect: 'done=hide' },
       { name: 'delete', start: 'VISIBLE', kind: 'moderate', value: 'delete', expect: 'done=delete' },
-      { name: 'reply (trimmed)', start: 'VISIBLE', kind: 'reply', value: '  Terima kasih, doanya kami aminkan.  ', expect: 'done=reply' },
+      { name: 'reply (trimmed)', start: 'VISIBLE', kind: 'reply', value: '  Thank you for your kind wishes.  ', expect: 'done=reply' },
       { name: 'clear a reply with a blank one', start: 'VISIBLE', startReply: 'Lama', kind: 'reply', value: ' \n ', expect: 'done=unreply' },
-      { name: 'a reply of 1,001 units', start: 'VISIBLE', startReply: 'Tetap', kind: 'reply', value: 'r'.repeat(1001), expect: 'error=invalid' },
+      { name: 'a reply of 1,001 units', start: 'VISIBLE', startReply: 'Keep', kind: 'reply', value: 'r'.repeat(1001), expect: 'error=invalid' },
       { name: 'an unknown action', start: 'VISIBLE', kind: 'moderate', value: 'approve', expect: 'error=invalid' },
       { name: 'another customer\u2019s wish under this invitation', start: 'VISIBLE', kind: 'moderate', value: 'hide', wish: 'foreign', expect: 'error=notfound' },
-      { name: 'a wish that does not exist', start: 'VISIBLE', kind: 'reply', value: 'Halo', wish: 'missing', expect: 'error=notfound' },
+      { name: 'a wish that does not exist', start: 'VISIBLE', kind: 'reply', value: 'Hello', wish: 'missing', expect: 'error=notfound' },
     ];
     const hostFailures: string[] = [];
     for (const c of hostCases) {
       const results: Record<string, unknown> = {};
       for (const backend of ['next', 'rust'] as const) {
-        const own = await storedWish(hostGuest, `Ucapan ${c.name} ${backend}`, c.start, c.startReply ?? null);
+        const own = await storedWish(hostGuest, `Wish ${c.name} ${backend}`, c.start, c.startReply ?? null);
         const target = c.wish === 'foreign' ? foreignWish : c.wish === 'missing' ? 2_000_000_000 : own;
         const url = await hostAction(c.kind, hostInv.id, target, c.value, backend);
         const row = await wishRow(target === foreignWish ? foreignWish : own);
@@ -715,10 +715,10 @@ async function main() {
       if (!ok) hostFailures.push(`${c.name}: ${JSON.stringify(results)}`);
     }
     check(`${hostCases.length - hostFailures.length} / ${hostCases.length} dashboard operations give the same answer and the same row through both writers`, hostFailures.length === 0, hostFailures.join(' | ').slice(0, 1500));
-    check('a foreign wish is untouched by every refusal', same(await wishRow(foreignWish), { name: 'Tamu (fiktif)', message: 'Milik orang lain', is_hidden: false, reviewed: false, host_reply: null, replied: false }));
+    check('a foreign wish is untouched by every refusal', same(await wishRow(foreignWish), { name: 'Guest (fictional)', message: 'Someone else', is_hidden: false, reviewed: false, host_reply: null, replied: false }));
 
     // ── 8. Owner tokens, ownership and role through the API ──
-    const target = await storedWish(hostGuest, 'Untuk uji token', 'PENDING');
+    const target = await storedWish(hostGuest, 'For the token test', 'PENDING');
     const direct = async (token: string) => {
       try {
         return (await moderateWishThroughApi({ invitationId: hostInv.id, wishId: target, action: 'show', ownerToken: token })).kind;
@@ -760,38 +760,38 @@ async function main() {
       `${tokenless}; ${hostDown}; ${hostNextDown}`);
     const deleteLost = proxy(['forward-drop', 'forward']);
     const deleteLostUrl = await listen(deleteLost.handler);
-    const doomed = await storedWish(hostGuest, 'Akan dihapus', 'VISIBLE');
+    const doomed = await storedWish(hostGuest, 'To be deleted', 'VISIBLE');
     const deleted = await withEnv({ API_BASE_URL: deleteLostUrl }, () => hostAction('moderate', hostInv.id, doomed, 'delete', 'rust'));
     check('a delete whose answer is lost is retried under its key and replayed, not answered "not found"',
       deleted.endsWith('done=delete') && deleteLost.seen.length === 2 && deleteLost.seen[1].replayed === 'true' && (await wishRow(doomed)) === null, `${deleted} ${JSON.stringify(deleteLost.seen.map((s) => s.status))}`);
 
     // ── 9. What the guest page lists and renders: visible wishes and their replies only ──
-    const pageInv = await invitation(owner.id, { guestbook: { moderation: true, heading: 'Ucapan & Doa' } });
+    const pageInv = await invitation(owner.id, { guestbook: { moderation: true, heading: 'Wishes & Prayers' } });
     const pageGuest = await guest(pageInv, 'pembaca');
-    await storedWish(pageGuest, 'Ucapan yang tampil', 'VISIBLE', 'Balasan yang tampil');
-    await storedWish(pageGuest, 'Ucapan yang menunggu', 'PENDING', 'Balasan untuk yang menunggu');
-    await storedWish(pageGuest, 'Ucapan yang disembunyikan', 'HIDDEN');
+    await storedWish(pageGuest, 'Visible wish', 'VISIBLE', 'Visible reply');
+    await storedWish(pageGuest, 'Waiting wish', 'PENDING', 'Waiting reply');
+    await storedWish(pageGuest, 'Hidden wish', 'HIDDEN');
     const data = await loadPublicInvitation(pageInv.slug, pageGuest.segment);
     const listed = (data?.messages ?? []).map((m) => [m.message, m.hostReply]);
     check('the loader lists the visible wish with its reply, and counts only visible wishes',
-      same(listed, [['Ucapan yang tampil', 'Balasan yang tampil']]) && data?.totalMessages === 1, JSON.stringify(listed));
+      same(listed, [['Visible wish', 'Visible reply']]) && data?.totalMessages === 1, JSON.stringify(listed));
     const render = (loaded: NonNullable<typeof data>) => {
       const props = { ...loaded, status: { wish: 'pending' }, readOnly: false, wishKey: `form-${tag}-render` };
       return renderToStaticMarkup(createElement(GuestbookBlock, { props, view: buildGuestView(props), formClassName: '', messageClassName: '' }));
     };
     const html = data ? render(data) : '';
     check('the rendered guestbook shows the visible wish and the host\u2019s reply, never a pending or hidden wish, and tells the guest about moderation',
-      html.includes('Ucapan yang tampil') && html.includes('Host&#x27;s reply') && html.includes('Balasan yang tampil') &&
-        !html.includes('Ucapan yang menunggu') && !html.includes('Balasan untuk yang menunggu') && !html.includes('disembunyikan') &&
+      html.includes('Visible wish') && html.includes('Host&#x27;s reply') && html.includes('Visible reply') &&
+        !html.includes('Waiting wish') && !html.includes('Waiting reply') && !html.includes('Hidden wish') &&
         html.includes('Your wish will appear once the host approves it.') && html.includes(`value="form-${tag}-render"`),
       html.length ? 'rendered' : 'no data');
     const privateInv = await invitation(owner.id, { guestbook: { visibility: 'host' } });
     const privateGuest = await guest(privateInv, 'rahasia');
-    await storedWish(privateGuest, 'Hanya untuk tuan rumah', 'VISIBLE', 'Balasan pribadi');
+    await storedWish(privateGuest, 'Only for the host', 'VISIBLE', 'Private reply');
     const privateData = await loadPublicInvitation(privateInv.slug, privateGuest.segment);
     const privateHtml = privateData ? render(privateData) : '';
     check('a hosts-only guestbook lists and renders no wish, and says who reads them',
-      privateData?.messages.length === 0 && privateData?.totalMessages === 0 && !privateHtml.includes('Hanya untuk tuan rumah') && !privateHtml.includes('No wishes yet') &&
+      privateData?.messages.length === 0 && privateData?.totalMessages === 0 && !privateHtml.includes('Only for the host') && !privateHtml.includes('No wishes yet') &&
         privateHtml.includes('Only the host reads your wish.') && privateHtml.includes('Your wish has been passed on to the host.'));
 
     // ── 10. B-017: the guest page's wish queries use the additive index ──
@@ -802,7 +802,7 @@ async function main() {
     for (const row of bulk) created.invitations.push(row.id);
     const ids = `{${bulk.map((row) => row.id).join(',')}}`;
     await sql`insert into guest_messages (invitation_id, name, message, is_hidden, created_at)
-      select (${ids}::int[])[1 + g % 40], 'Tamu (fiktif)', 'Ucapan ' || g, g % 7 = 0, now() - make_interval(secs => g)
+      select (${ids}::int[])[1 + g % 40], 'Guest (fictional)', 'Wish ' || g, g % 7 = 0, now() - make_interval(secs => g)
       from generate_series(1, 6000) g`;
     await sql`analyze guest_messages`;
     const plans: string[] = [];
