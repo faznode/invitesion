@@ -3600,6 +3600,67 @@
       }
     },
     {
+      "name": "schedule: a ten-digit fraction is read as V8 reads it: an end at 500 ms is not after a start at 999 ms",
+      "input": {
+        "invitationId": 7,
+        "eventType": "wedding",
+        "storedConfig": {},
+        "config": {
+          "events": [
+            {
+              "title": "Call",
+              "startAt": "2026-06-01T10:00:00.0999999999+07:00",
+              "endAt": "2026-06-01T10:00:00.5+07:00"
+            }
+          ]
+        },
+        "touchedSections": [
+          "events"
+        ],
+        "baseVersion": 3,
+        "currentVersion": 3
+      },
+      "tier": "standard",
+      "needsTier": false,
+      "expect": {
+        "kind": "schedule",
+        "issues": [
+          {
+            "path": "events.0.endAt",
+            "reason": "end-not-after-start"
+          }
+        ]
+      }
+    },
+    {
+      "name": "schedule: a ten-digit fraction is read as V8 reads it: an end at 123 ms is after a start at 100 ms",
+      "input": {
+        "invitationId": 7,
+        "eventType": "wedding",
+        "storedConfig": {},
+        "config": {
+          "events": [
+            {
+              "title": "Call",
+              "startAt": "2026-06-01T10:00:00.1+07:00",
+              "endAt": "2026-06-01T10:00:00.0123456789+07:00"
+            }
+          ]
+        },
+        "touchedSections": [
+          "events"
+        ],
+        "baseVersion": 3,
+        "currentVersion": 3
+      },
+      "tier": "standard",
+      "needsTier": false,
+      "expect": {
+        "kind": "write",
+        "nextVersion": 4
+      }
+    },
+    {
       "name": "schedule: an event without an end is saved",
       "input": {
         "invitationId": 7,
