@@ -69,5 +69,7 @@ that `1e4c215` lacks.
 
 ## Next action (for whoever continues)
 1. `git reflog -5` first: when the newest entry is the platform's reset, move the branch back to the commit before it.
-2. FX-02's step 4: open `/dashboard/invitations/2/edit` in a browser, press "Birthday person", read the card.
+2. FX-02's step 4: open `/dashboard/invitations/2/edit` in a browser by hand, press "Birthday person", read the screen. A probe
+   with the runner (6 s and 15 s before the press) still showed the section chooser, so the wait is not the cause. If
+   a host's press opens no section either, that is a defect of the editor and comes before the flow.
 3. What is left of E.5, then E.6 (`docs/build/progress.md` §4, first item).
