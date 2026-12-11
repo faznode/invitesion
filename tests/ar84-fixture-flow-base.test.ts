@@ -33,6 +33,7 @@ test('AR-84: no code path of the runner falls back to an IP address for the prev
   assert.doesNotMatch(runner, /['"`]http:\/\/127\.0\.0\.1:3000/, 'the preview is never named by IP address');
 });
 
-test('AR-84: the plan still holds the five flows the steps name as their proof', () => {
-  assert.deepEqual(plan.flows.map((flow) => flow.id), ['FX-01', 'FX-02', 'FX-03', 'FX-04', 'FX-05']);
+// FX-06 joined in the fifty-fifth session (step E.7, D-149): the wizard before sign-in, with FLAG_CREATION_WIZARD on.
+test('AR-84: the plan still holds the six flows the steps name as their proof', () => {
+  assert.deepEqual(plan.flows.map((flow) => flow.id), ['FX-01', 'FX-02', 'FX-03', 'FX-04', 'FX-05', 'FX-06']);
 });
