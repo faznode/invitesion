@@ -1,6 +1,6 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-11 — session 62: job `rust` passes whole, the content route keeps ids that are a host's own words, and five test files speak English
-> WHAT: Worksheet of the sixty-second session. The four things the sixty-first session owed: job `rust` whole on the engine change of commit `1ffdafe` (PASS, twice); one call of the content route with an event and a question named `__proto__` and `constructor`, through both writers, now a check of the end-to-end script; two slices of step B.17 (five test files); and Phase E, where nothing is buildable without the owner and one recorded open proof is corrected.
+> WHAT: Worksheet of the sixty-second session. The four things the sixty-first session owed: job `rust` whole on the engine change of commit `1ffdafe` (PASS, twice); one call of the content route with an event and a question named `__proto__` and `constructor`, through both writers, now a check of the end-to-end script; three slices of step B.17 (five test files and two documents); and Phase E, where nothing is buildable without the owner and one recorded open proof is corrected.
 > STATUS: DONE (handed off; what is left is in "Not done" below and in `docs/build/progress.md` §4)
 > OWNER: Operator (the engineer session)
 > DEPS: docs/build/progress.md, docs/build/audit-register.md (AR-89, AR-90), docs/build/phases.md (B.17, E.7), docs/build/engineer-handoff-prompt.md (§1, §8), docs/build/verification-register.md (§2)
@@ -54,6 +54,7 @@ with a title and a description that are easy to understand.
   and three guest groups; the three English group names were chosen to sort in the order the test already expects).
   The two files: 18 of 18. Remainder 4,894 lines in 194 files.
 - [x] **Job `app` whole on tree `5ac79e0` (commit `b730a1c`), the preview's server stopped:** PASS, 8 of 8 steps, 327 s, 18:12:44 to 18:18:11 UTC: the type check, the unit suite on the real clock and on the skewed one (1502 of 1502 each), both manifest checks, the production build with the proxy, free of warnings, the refused start without object storage, and the leak sweep (the five counted classes 0).
+- [x] **B.17, a slice of documents (commit `b73a190`, tree `56964b7`), after job `app`.** `AGENT_WORKFLOW.md` and `docs/review/review-personas.md` are in English, line by line, with no rule and no check changed: the same seven steps, four review points and three principles on the first page, the same six personas and review output on the second. One thing is flagged and not changed: the personas page names Midtrans, Prisma and Redis in its examples, none of them in the stack today: the translation keeps them as written and says so in a note; bringing them up to date is Guardian's. The three test files that read the checker and the records: 16 of 16. Remainder 4,870 lines in 192 files.
 - [x] **Phase E: nothing was built, and one recorded open proof is corrected.** What the record says is left of
   Phase E without the owner is step E.7's "the home page's weight (job `product-gates`)". Read in
   `scripts/ci/product-gates.sh`: every step that requests a page builds its address under `/i/…` (the functions
@@ -91,7 +92,7 @@ Listed and not translated in this session:
   (`newQuestionId` in `lib/invitation/question-authoring.ts`) and has no field for one, so such an id arrives only
   through a hand-made save. The reading therefore starts with that save through the signed-in preview (the route
   takes it: this session's scenario), and only then opens the guest page.
-- **B.17's remainder: 4,894 lines in 194 files** (documents are most of it).
+- **B.17's remainder: 4,870 lines in 192 files** (documents are most of it). `docs/INDEX.md` was listed (23 flagged lines) and not translated: several of its lines are long, and each has to be read whole first.
 - **Phase E:** no step was built. E.3 (a) is on hold on the owner's word (ADR-O45). Of E.7: what a real sign-up
   proves needs staging (F.4), the flag's launch value is the owner's (C4, F.5), and the home page's weight needs a
   budget before any job can judge it (above). Job `product-gates` was not run.
@@ -105,7 +106,7 @@ Listed and not translated in this session:
 ## Next
 1. `git reflog | head` first: if `develop` was moved back again, `git reset --hard` to this session's last commit and
    compare the tree with the id in the session's last message.
-2. B.17: the five listed test files, one at a time, each with its expectations worked out again; then scripts that
+2. B.17: `docs/INDEX.md`, then the five listed test files, one at a time, each with its expectations worked out again; then scripts that
    no job step reads; documents last.
 3. (Done in this session: the rendered browser on a question named `constructor`.)
 4. The review's §5, what is listed after its first item.
