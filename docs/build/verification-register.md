@@ -1235,3 +1235,17 @@ The folder is intact and nothing in the repository deletes it. **Checked again o
 | `cargo test --lib rsvp::js::` on the engine as it was, with the new test of twenty measured literals | the engine's sources of `4b06d70` with the new test | 5 of 6: 3 of 20 rows differ from V8 (17:48:19 to 17:48:24 UTC) |
 | `cargo test --lib`; `cargo test --test rsvp_vectors --test rsvp_capacity_vectors`; `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings` | `b703ebd` (commit `1ffdafe`) | 51 of 51; 4 of 4 and 13 of 13; exit 0; exit 0 (17:48:42 to 17:50:27 UTC) |
 | Not run | | job `rust` whole on `1ffdafe` (owed: an engine file changed), job `product-gates`, the fixture flows, a browser reading, the content route with such an id |
+
+### Sixty-second session (2026-12-11): job `rust` whole on the engine change of `1ffdafe`, the content route with ids that are a host's own words (commit `ed488b8`, tree `ec553c9`), and two slices of B.17
+
+| Command or check | Tree | Result |
+|---|---|---|
+| `git reset --hard c37f277` on the clean working files, after the platform's reset to `d11ed3e` | the platform's commit (`d11ed3e`) | tree `06ca2716545c38b9f53f8c63995d793c5ab7e7ee`, the id in the sixty-first session's last message; `bash scripts/dev/commit-identity.sh --check`: 4 commits, 0 that GitHub would not mark Verified |
+| `CI_COPY=$WORK/ci-rust CI_DB=invitesion_ci_rust bash scripts/ci/local.sh rust`, the preview's server stopped | `06ca271` (commit `c37f277`; the engine, the migrations and the end-to-end scripts are those of `1ffdafe`) | PASS, 23 of 23 steps, 193 s, 18:05:28 to 18:08:41 UTC; the engine's suite 174 of 174; RSVP 47 of 47, content 121 of 121, creation 62 of 62 |
+| The same job with `CI_ONLY='migrate\|toolchain\|api binary\|content end to end'`, the new scenario in the working files | `06ca271` and the scenario | the content check 123 of 123, the new check PASS for both writers; the job says PARTIAL of such a run |
+| The same, with the scenario's expected id made wrong (control) | the same | the new check FAILS for both writers by name; job FAIL (1); the file put back, the same SHA-256 before and after |
+| `bash scripts/ci/local.sh rust`, whole, on the changed script | `ec553c9` (commit `ed488b8`) | PASS, 23 of 23 steps, 151 s, 18:09:50 to 18:12:21 UTC; the engine's suite 174 of 174; content 123 of 123 |
+| `tsx --test` on the three RSVP question test files | `a3311df` (commit `45b3e5e`) | 29 of 29 |
+| `tsx --test tests/e036-answer-summary.test.ts tests/b034-host-analytics.test.ts` | `5ac79e0` (commit `b730a1c`) | 18 of 18 |
+| `node scripts/check-english-only.mjs --write` | `5ac79e0` | OK; the remainder is 4,894 lines in 194 files |
+| `bash scripts/ci/local.sh app`, whole, the preview's server stopped | `5ac79e0` (commit `b730a1c`) | PASS, 8 of 8 steps, 327 s, 18:12:44 to 18:18:11 UTC: the type check, the unit suite on the real clock and on the skewed one (1502 of 1502 each), both manifest checks, the production build with the proxy, free of warnings, the refused start without object storage, and the leak sweep (the five counted classes 0). |
