@@ -218,3 +218,49 @@ test('the call sites keep one writer per call and the action maps every outcome 
   const host = readFileSync(join(process.cwd(), 'app/(customer)/dashboard/invitations/[id]/guests/actions.ts'), 'utf8');
   assert.match(host, /if \(outcome\.kind === 'signin'\) redirect\('\/sign-in'\);/);
 });
+
+// Step E.4, slice 5, item 5 (D-141): the engine's seating pass after a content save.
+const pass = (env: Record<string, string | undefined> = ENV) =>
+  writer().seatWaitingListThroughApi({ invitationId: 7, flags: { perEvent: true, inviteOnlyEvents: false } }, env);
+
+test('E.4 item 5 (D-141): the pass after a content save is one signed call with the two flags, without an owner token or a key, and answers the seated guest ids', async () => {
+  const sent = scriptApi({ status: 200, body: { seated: [12, 15] } });
+  assert.deepEqual(await pass(), [12, 15]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, 'http://api.test/v1/invitations/7/waiting-list/seat');
+  assert.deepEqual(JSON.parse(sent[0].body), { flags: { perEvent: true, inviteOnlyEvents: false } });
+  assert.equal(sent[0].headers.authorization, undefined, 'the service signature is the whole guard: the pass is no host edit');
+  assert.equal(sent[0].headers['idempotency-key'], undefined, 'a second pass writes nothing, so the pass needs no key');
+  const { SIGNATURE_HEADER } = require('../lib/api/signature') as typeof import('../lib/api/signature');
+  const [, t] = /^t=(\d+),/.exec(sent[0].headers[SIGNATURE_HEADER]) ?? [];
+  assert.equal(sent[0].headers[SIGNATURE_HEADER], signServiceRequest(SECRET, Number(t), 'POST', '/v1/invitations/7/waiting-list/seat', sent[0].body));
+});
+
+test('E.4 item 5 (D-141): an unknown outcome of the pass is sent once more; a pass that fails answers nobody, logs status and code alone, and never throws', async () => {
+  for (const first of ['drop', problem(503, 'database.unavailable'), problem(500, 'internal')] as Scripted[]) {
+    const sent = scriptApi(first, { status: 200, body: { seated: [3] } });
+    assert.deepEqual(await pass(), [3], JSON.stringify(first));
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1].body, sent[0].body);
+  }
+  const failing: Array<[Scripted[], RegExp]> = [
+    [['drop', 'drop'], /failed through the API: 0 /],
+    [[problem(503, 'database.unavailable'), problem(504, 'request.timeout')], /failed through the API: 504 request\.timeout$/],
+    [[problem(401, 'signature.invalid')], /failed through the API: 401 signature\.invalid$/],
+    [[problem(400, 'request.invalid_body')], /failed through the API: 400 request\.invalid_body$/],
+  ];
+  for (const [replies, line] of failing) {
+    const sent = scriptApi(...replies);
+    const { value, logged } = await quietly(() => pass());
+    assert.deepEqual(value, [], 'the save is already stored: nothing is thrown at it');
+    assert.equal(sent.length, replies.length, 'a refusal is not sent again; an unknown outcome once');
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], line);
+  }
+  // An environment without the API's address: a deployment error is logged by its class and still fails no save.
+  const sent = scriptApi();
+  const { value, logged } = await quietly(() => pass({}));
+  assert.deepEqual(value, []);
+  assert.equal(sent.length, 0);
+  assert.equal(logged.length, 1);
+});

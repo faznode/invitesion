@@ -166,3 +166,32 @@ export async function writeHostRsvpThroughApi(
     throw error;
   }
 }
+
+/**
+ * Step E.4, slice 5 (D-139, D-141): the engine's seating pass after a content save, the Rust writer's half of
+ * `seatWaitingAfterSave`. It answers the guest ids the pass seated, oldest first.
+ *
+ * The save is already stored when this runs, so nothing here fails it, a 400 or 401 included: every failure is logged
+ * by status and code alone and answers an empty list. The pass carries no `Idempotency-Key` because it needs none: a
+ * second pass seats nobody and writes nothing, so an unknown outcome is simply sent once more. What still fails is
+ * seated by the next save or the next host's override, and by the next reply while an event stores a limit.
+ */
+export async function seatWaitingListThroughApi(
+  input: { invitationId: number; flags: { perEvent: boolean; inviteOnlyEvents: boolean } },
+  env: Record<string, string | undefined> = process.env,
+): Promise<number[]> {
+  try {
+    const config = apiConfigFromEnv(env);
+    const post = () => apiPostTo(config, '/v1/invitations/{invitation}/waiting-list/seat', { invitation: input.invitationId }, { flags: input.flags });
+    try {
+      return (await post()).seated;
+    } catch (error) {
+      if (error instanceof ApiProblem && isAmbiguous(error)) return (await post()).seated;
+      throw error;
+    }
+  } catch (error) {
+    const what = error instanceof ApiProblem ? `${error.status} ${error.code}` : error instanceof Error ? error.name : 'unknown error';
+    console.error(`[rsvp] the waiting-list pass after a content save failed through the API: ${what}`);
+    return [];
+  }
+}

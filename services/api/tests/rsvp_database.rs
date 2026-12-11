@@ -604,3 +604,122 @@ async fn host_overrides_are_owner_scoped_and_never_lose_a_concurrent_event_answe
     assert!(events.iter().all(|meta| meta["source"] == "dashboard" && meta.get("guestCount").is_none()));
     assert_eq!(leftover, 0);
 }
+
+async fn standing(pool: &PgPool, guest: i32) -> Value {
+    sqlx::query_scalar(
+        "select json_build_object('status', rsvp_status, 'attending', attending_count, 'waits', rsvp_waiting is not null) \
+         from guests where id = $1",
+    )
+    .bind(guest)
+    .fetch_one(pool)
+    .await
+    .expect("guest standing")
+}
+
+/// Step E.4, slice 5, item 5 (D-141; closes AR-80): the pass after a content save, the engine's half of
+/// `seatWaitingListOf`. Three seats, two held; a party of three and a single guest wait, in that order. The pass seats
+/// the party that fits and leaves the other whole; a second pass writes nothing; once the last limit is lifted the pass
+/// alone seats the party left, with no reply and no override in between. The service signature is its whole guard, and
+/// an unknown or deleted invitation answers an empty list with nothing written.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_pass_after_a_content_save_seats_who_fits_and_a_second_pass_writes_nothing() {
+    let mut f = Fixture::new(&[]).await;
+    let (owner, _) = f.user("pass", "CUSTOMER").await;
+    let limited = json!({ "events": [{ "id": "gala", "title": "Gala", "capacity": 3, "whenFull": "queue" }] });
+    let open = json!({ "events": [{ "id": "gala", "title": "Gala" }] });
+    let (inv, _) = f.invitation(owner, "pass", "PUBLISHED", limited.clone()).await;
+    let (gone, _) = f.invitation(owner, "pass-gone", "PUBLISHED", open.clone()).await;
+    let seated = f.guest(inv, &format!("seated-{}", f.tag), None).await;
+    let three = f.guest(inv, &format!("three-{}", f.tag), None).await;
+    let single = f.guest(inv, &format!("single-{}", f.tag), None).await;
+    let orphan = f.guest(gone, &format!("orphan-{}", f.tag), None).await;
+    sqlx::query("update guests set rsvp_status = 'CONFIRMED', attending_count = 2 where id = $1")
+        .bind(seated)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    for (guest, party, joined) in [
+        (three, 3, "2026-12-10T08:00:00.000Z"),
+        (single, 1, "2026-12-10T08:05:00.000Z"),
+        (orphan, 1, "2026-12-10T08:10:00.000Z"),
+    ] {
+        sqlx::query("update guests set rsvp_waiting = $2 where id = $1")
+            .bind(guest)
+            .bind(json!({ "joinedAt": joined, "events": [{ "id": "gala", "party": party }] }))
+            .execute(&f.pool)
+            .await
+            .unwrap();
+    }
+    // A deleted invitation keeps its rows until the purge (`invitations_deletion_window_check` wants both instants).
+    sqlx::query("update invitations set deleted_at = now(), purge_after = now() + interval '30 days' where id = $1")
+        .bind(gone)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+
+    let app = router(state(&f.pool, ROOMY, None));
+    let path = format!("/v1/invitations/{inv}/waiting-list/seat");
+    let body = r#"{"flags":{"perEvent":false,"inviteOnlyEvents":false}}"#;
+
+    let unsigned = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri(&path)
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(body))
+                .unwrap(),
+        )
+        .await
+        .unwrap()
+        .status();
+    let bad_path = post(&app, "/v1/invitations/x/waiting-list/seat", body, None, None).await;
+    let no_flags = post(&app, &path, "{}", None, None).await;
+    let unknown_field =
+        post(&app, &path, r#"{"flags":{"perEvent":false,"inviteOnlyEvents":false},"guest":1}"#, None, None).await;
+    let untouched = (standing(&f.pool, three).await, standing(&f.pool, single).await);
+
+    let raised = post(&app, &path, body, None, None).await;
+    let after_raise = (standing(&f.pool, three).await, standing(&f.pool, single).await);
+    let second = post(&app, &path, body, None, None).await;
+    let after_second = (standing(&f.pool, three).await, standing(&f.pool, single).await);
+    let single_events = f.rsvp_events(single).await;
+
+    sqlx::query("update invitations set config = $2 where id = $1")
+        .bind(inv)
+        .bind(open)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    let lifted = post(&app, &path, body, None, None).await;
+    let after_lift = (standing(&f.pool, three).await, standing(&f.pool, single).await);
+    let three_events = f.rsvp_events(three).await;
+
+    let deleted = post(&app, &format!("/v1/invitations/{gone}/waiting-list/seat"), body, None, None).await;
+    let orphan_standing = standing(&f.pool, orphan).await;
+    let nobody_there = post(&app, &format!("/v1/invitations/{}/waiting-list/seat", i32::MAX), body, None, None).await;
+    let leftover = f.remove().await;
+
+    let waits = |attending: Value| json!({ "status": "PENDING", "attending": attending, "waits": true });
+    let confirmed = |attending: i64| json!({ "status": "CONFIRMED", "attending": attending, "waits": false });
+    assert_eq!(unsigned, StatusCode::UNAUTHORIZED, "the service signature is required");
+    assert_eq!(
+        (bad_path.status, no_flags.status, unknown_field.status),
+        (StatusCode::BAD_REQUEST, StatusCode::BAD_REQUEST, StatusCode::BAD_REQUEST)
+    );
+    assert_eq!(untouched, (waits(Value::Null), waits(Value::Null)), "a refused request writes nothing");
+    assert_eq!((raised.status, raised.body.clone()), (StatusCode::OK, json!({ "seated": [single] })));
+    assert_eq!(after_raise, (waits(Value::Null), confirmed(1)), "the party of three does not fit one free seat");
+    assert_eq!((second.status, second.body.clone()), (StatusCode::OK, json!({ "seated": [] })));
+    assert_eq!(after_second, after_raise, "a second pass writes nothing");
+    assert_eq!(single_events.len(), 1, "one analytics row for the one seating");
+    assert_eq!(single_events[0]["source"], "waiting-list");
+    assert_eq!((lifted.status, lifted.body.clone()), (StatusCode::OK, json!({ "seated": [three] })));
+    assert_eq!(after_lift, (confirmed(3), confirmed(1)), "the last limit lifted seats the party left, whole");
+    assert_eq!(three_events.len(), 1);
+    assert_eq!((deleted.status, deleted.body.clone()), (StatusCode::OK, json!({ "seated": [] })));
+    assert_eq!(orphan_standing, waits(Value::Null), "a deleted invitation's waiting party is left as it is");
+    assert_eq!((nobody_there.status, nobody_there.body.clone()), (StatusCode::OK, json!({ "seated": [] })));
+    assert_eq!(leftover, 0);
+}

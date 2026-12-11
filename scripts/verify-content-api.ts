@@ -385,6 +385,117 @@ async function main() {
           && editVersion === 5 + capacityEdits.length && editOutcomes.every((line) => line.endsWith('[CONFIRMED 3 seated, CONFIRMED 1 seated]')),
         editOutcomes.join('; '));
 
+      // Step E.4, slice 5, item 5 (D-141; closes AR-80): the same pass through the engine. Under `BACKEND_RSVP=rust` the
+      // facade sends the pass to the API whichever writer stored the content. One event with two seats, both held; a
+      // party of three and a single guest wait, in that order. None of these answers is recorded for the comparison of
+      // the two content writers: the control below runs for the TypeScript content writer alone.
+      const gala = { id: 'gala', title: 'Gala', startAt: partyStart, endAt: '2026-06-01T12:00:00+07:00' };
+      const galaWith = (capacity: number) => [{ ...gala, capacity, whenFull: 'queue' }];
+      const passInvitation = await invitation(owner.id, `pass-${backend}`);
+      let passVersion = 1;
+      const saveThroughEngine = async (events: Array<Record<string, unknown>>, apiBase?: string): Promise<Answer> => {
+        env.BACKEND_RSVP = 'rust';
+        try {
+          const answer = await call(backend, 'PATCH', passInvitation, { events, expectedVersion: passVersion }, apiBase);
+          if (answer.status === 200) passVersion = answer.body.version;
+          return answer;
+        } finally {
+          delete env.BACKEND_RSVP;
+        }
+      };
+      const galaLimited = await saveThroughEngine(galaWith(2));
+      await sql`insert into guests (invitation_id, name, slug, rsvp_status, attending_count)
+        values (${passInvitation}, 'Seated party (fictional)', ${`pass-seated-${backend}-${tag}`}, 'CONFIRMED', 2)`;
+      const passIds: number[] = [];
+      for (const [i, [party, joinedAt]] of ([[3, '2026-12-10T08:00:00.000Z'], [1, '2026-12-10T08:05:00.000Z']] as Array<[number, string]>).entries()) {
+        const [row] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, rsvp_waiting)
+          values (${passInvitation}, ${`Pass party ${i + 1} (fictional)`}, ${`pass-party-${i}-${backend}-${tag}`}, 'PENDING', ${JSON.stringify({ joinedAt, events: [{ id: 'gala', party }] })}::text::jsonb) returning id`;
+        passIds.push(row.id);
+      }
+      const passRows = async () => (await sql`select to_jsonb(g) as stored from guests g where g.id = any(${passIds}::int[]) order by g.id`).map((row) => row.stored);
+      const standingOf = (rows: Array<Record<string, unknown>>) => rows.map((row) => `${row.rsvp_status} ${row.attending_count} ${row.rsvp_waiting === null ? 'seated' : 'waits'}`).join(', ');
+      const seatedByList = async () => (await sql`select guest_id from analytics_events where invitation_id = ${passInvitation} and meta->>'source' = 'waiting-list' order by id`).map((row) => row.guest_id as number);
+      const waitingBefore = await passRows();
+
+      // The control, for the TypeScript content writer (a save through the engine needs the API itself): with the API
+      // unreachable the save is stored and answers 200, and nobody is seated. So the TypeScript pass did not run beside
+      // the engine's, and a pass that fails does not fail the save. The next save seats the same parties.
+      if (backend === 'next') {
+        const unreachable = await saveThroughEngine(galaWith(3), 'http://127.0.0.1:9');
+        check('next: E.4 item 5 (D-141) with BACKEND_RSVP=rust and the API unreachable the save is stored, nobody is seated and no guest row changes: one seating writer per save, and a failed pass never fails the save',
+          unreachable.status === 200 && same(await passRows(), waitingBefore) && (await seatedByList()).length === 0,
+          `${unreachable.status} v${unreachable.body?.version} [${standingOf(await passRows())}]`);
+      }
+
+      // A raised limit (two seats to three): the party of three does not fit the one free seat and keeps its row whole;
+      // the single guest behind it is seated (D-139, point 5).
+      const raisedThroughEngine = await saveThroughEngine(galaWith(3));
+      const afterRaise = await passRows();
+      const seatedAfterRaise = await seatedByList();
+      // A second pass, called as the facade calls it: it seats nobody and writes nothing.
+      const { seatWaitingListThroughApi } = await import('../lib/invitation/rsvp-writer');
+      const secondPass = await seatWaitingListThroughApi({ invitationId: passInvitation, flags: { perEvent: false, inviteOnlyEvents: false } });
+      const afterSecondPass = await passRows();
+      const seatedAfterSecondPass = await seatedByList();
+      // The last limit lifted, with no reply and no override in between (AR-80): no reply seats the list once no event
+      // stores a limit, so this pass is what seats the party of three, whole.
+      const liftedThroughEngine = await saveThroughEngine([gala]);
+      const afterLift = await passRows();
+      const seatedAfterLift = await seatedByList();
+      check(`${backend}: E.4 item 5 (D-141) under BACKEND_RSVP=rust the engine's pass after the save seats the party that fits a raised limit and leaves the party that does not; a second pass writes nothing; lifting the last limit seats the party left, whole (AR-80)`,
+        galaLimited.status === 200 && same(waitingBefore.map((row) => row.rsvp_status), ['PENDING', 'PENDING'])
+          && raisedThroughEngine.status === 200 && same(afterRaise[0], waitingBefore[0])
+          && afterRaise[1].rsvp_status === 'CONFIRMED' && afterRaise[1].attending_count === 1 && afterRaise[1].rsvp_waiting === null
+          && same(seatedAfterRaise, [passIds[1]])
+          && same(secondPass, []) && same(afterSecondPass, afterRaise) && same(seatedAfterSecondPass, seatedAfterRaise)
+          && liftedThroughEngine.status === 200
+          && afterLift[0].rsvp_status === 'CONFIRMED' && afterLift[0].attending_count === 3 && afterLift[0].rsvp_waiting === null
+          && same(afterLift[1], afterRaise[1]) && same(seatedAfterLift, [passIds[1], passIds[0]]),
+        `limited ${galaLimited.status}; raised ${raisedThroughEngine.status} [${standingOf(afterRaise)}] seated ${JSON.stringify(seatedAfterRaise)}; second pass ${JSON.stringify(secondPass)} [${standingOf(afterSecondPass)}]; lifted ${liftedThroughEngine.status} [${standingOf(afterLift)}] seated ${JSON.stringify(seatedAfterLift)} of parties ${JSON.stringify(passIds)}`);
+
+      // D-142 (the owner's condition on D-141, point 2): the pass takes no guest, no status and no seat count from its
+      // caller, and applies the stored rule alone. A party waits again for the event, which stores no limit now, so
+      // any pass the engine accepted would seat it. Each signed body that names one thing more is refused with 400 and
+      // seats nobody; an unsigned call answers 401; then the body the facade sends seats the party, with the size its
+      // own row asked for. Sent to the engine directly: none of it is an answer of a content writer.
+      const [late] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, rsvp_waiting)
+        values (${passInvitation}, 'Late party (fictional)', ${`pass-late-${backend}-${tag}`}, 'PENDING', ${JSON.stringify({ joinedAt: '2026-12-10T09:00:00.000Z', events: [{ id: 'gala', party: 2 }] })}::text::jsonb) returning id`;
+      const lateRow = async () => (await sql`select to_jsonb(g) as stored from guests g where g.id = ${late.id}`)[0].stored;
+      const lateBefore = await lateRow();
+      const { SIGNATURE_HEADER, signServiceRequest } = await import('../lib/api/signature');
+      const passPath = `/v1/invitations/${passInvitation}/waiting-list/seat`;
+      const sendPass = async (body: unknown, signed = true) => {
+        const text = JSON.stringify(body);
+        const headers: Record<string, string> = { 'content-type': 'application/json' };
+        if (signed) headers[SIGNATURE_HEADER] = signServiceRequest(SECRET, Math.floor(Date.now() / 1000), 'POST', passPath, text);
+        const answer = await fetch(`${API}${passPath}`, { method: 'POST', headers, body: text });
+        return { status: answer.status, body: await answer.json().catch(() => null) };
+      };
+      const passFlags = { perEvent: false, inviteOnlyEvents: false };
+      const chosenByCaller: Array<[string, unknown]> = [
+        ['a guest id', { flags: passFlags, guestId: late.id }],
+        ['a status', { flags: passFlags, status: 'CONFIRMED' }],
+        ['a seat count', { flags: passFlags, attendingCount: 2 }],
+        ['seats', { flags: passFlags, seats: 2 }],
+        ['an event', { flags: passFlags, eventId: 'gala' }],
+        ['a guest inside the flags', { flags: { ...passFlags, guestId: late.id } }],
+        ['no flags', {}],
+      ];
+      const refusals: string[] = [];
+      for (const [what, body] of chosenByCaller) {
+        const answer = await sendPass(body);
+        refusals.push(`${what}: ${answer.status}${same(await lateRow(), lateBefore) ? '' : ' ROW CHANGED'}`);
+      }
+      const unsignedPass = await sendPass({ flags: passFlags }, false);
+      const untouched = same(await lateRow(), lateBefore);
+      const acceptedPass = await sendPass({ flags: passFlags });
+      const lateAfter = await lateRow();
+      check(`${backend}: E.4 (D-142) the pass takes nothing of a guest from its caller: a signed body naming a guest, a status, a seat count or an event is refused with 400 and seats nobody, an unsigned call answers 401, and the two flags alone seat the waiting party from the stored schedule`,
+        refusals.every((line) => line.endsWith(': 400')) && unsignedPass.status === 401 && untouched
+          && acceptedPass.status === 200 && same(acceptedPass.body, { seated: [late.id] })
+          && lateAfter.rsvp_status === 'CONFIRMED' && lateAfter.attending_count === 2 && lateAfter.rsvp_waiting === null,
+        `${refusals.join('; ')}; unsigned ${unsignedPass.status}; the two flags ${acceptedPass.status} ${JSON.stringify(acceptedPass.body)} [${lateAfter.rsvp_status} ${lateAfter.attending_count} ${lateAfter.rsvp_waiting === null ? 'seated' : 'waits'}]`);
+
       // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
       // order, its font pairing or the palette is refused with 422 DESIGN_LOCKED naming the paths, before either writer
       // and before the writers' own theme rules, and writes nothing. `call` serialises the body as `sendDetailSave` does,

@@ -261,4 +261,15 @@ test('E.4 (D-139): every writer that can free a seat seats the list in its own t
   for (const writer of ['lib/invitation/content-next.ts', 'lib/invitation/content-api.ts']) assert.doesNotMatch(read(writer), /seatWaiting|rsvp-commit|rsvp-promotion|rsvp-seat-waiting/, writer);
   const facade = read('lib/invitation/content.ts');
   assert.ok(facade.indexOf("if (outcome.kind !== 'saved') return outcome;") < facade.indexOf('await seatWaitingAfterSave('), 'the pass runs only after a save that committed');
+  // Item 5 (D-141): the pass goes to the one writer `BACKEND_RSVP` selects, whichever writer stored the content: the
+  // engine's pass or the TypeScript pass, never both and never neither.
+  const afterSave = facade.slice(facade.indexOf("if (outcome.kind !== 'saved') return outcome;"), facade.indexOf("return { kind: 'saved', version: outcome.version, config: request.config };"));
+  assert.match(afterSave, /if \(backendFor\('RSVP', env\) === 'rust'\) await seatWaitingListThroughApi\(\{ invitationId: request\.invitationId, flags \}, env\);\s*else await seatWaitingAfterSave\(db, \{ invitationId: request\.invitationId, flags \}\);/);
+  assert.equal(afterSave.match(/await seatWaiting/g)?.length, 2, 'two passes are named, one per writer, and one runs');
+  // The engine's pass: beside the override, under the reply writers' lock, through the one function that stores a seating.
+  const engine = read('services/api/src/rsvp/http.rs');
+  const enginePass = engine.slice(engine.indexOf('pub async fn seat_waiting_pass('));
+  assert.ok(enginePass.indexOf('for no key update') > 0 && enginePass.indexOf('for no key update') < enginePass.indexOf('seat_waiting_in('), "the engine's pass takes the invitation's lock before it seats anybody");
+  assert.doesNotMatch(enginePass, /update guests|insert into/, "the engine's pass has no statement of its own on a guest's row");
+  assert.match(read('services/api/src/app.rs'), /\.route\("\/v1\/invitations\/\{invitation\}\/waiting-list\/seat", post\(rsvp::http::seat_waiting_pass\)\)/);
 });

@@ -345,6 +345,7 @@ pub async fn guest_rsvp(
 /// holds the invitation's lock, on the rows as that transaction left them (`seatWaitingInTransaction`). Both writers
 /// call it after their own statement, so a freed seat and the party that takes it commit together. The read returns no
 /// row while nobody waits; each seated party gets the analytics row a reply gets, with the source `waiting-list`.
+/// Answers the guest ids it seated, oldest first: the pass after a content save reports them (`seat_waiting_pass`).
 async fn seat_waiting_in(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     invitation_id: i32,
@@ -352,7 +353,7 @@ async fn seat_waiting_in(
     per_event: bool,
     invite_only_events: bool,
     now: PrimitiveDateTime,
-) -> Result<(), ApiError> {
+) -> Result<Vec<i32>, ApiError> {
     let stored = sqlx::query!(
         "select id, rsvp_status, attending_count, rsvp_event_answers, invited_event_ids, rsvp_waiting from guests \
          where invitation_id = $1 \
@@ -373,8 +374,10 @@ async fn seat_waiting_in(
             rsvp_waiting: row.rsvp_waiting,
         })
         .collect();
+    let mut seated_ids = Vec::new();
     for seated in seat_waiting_list(config, &rows, per_event, invite_only_events) {
         let guest_id = i32::try_from(seated.guest_id).map_err(|_| ApiError::Internal)?;
+        seated_ids.push(guest_id);
         let attending = seated.attending_count.map(|count| count as i32);
         let event_answers = seated.event_answers.to_json();
         let waiting_list = seated.rsvp_waiting.as_ref().map(serde_json::to_value).transpose().map_err(db_json)?;
@@ -411,7 +414,7 @@ async fn seat_waiting_in(
         .await
         .map_err(db("waiting_event"))?;
     }
-    Ok(())
+    Ok(seated_ids)
 }
 
 fn db_json(error: serde_json::Error) -> ApiError {
@@ -567,4 +570,90 @@ pub async fn host_rsvp_override(
         .await?;
     tx.commit().await.map_err(db("override_commit"))?;
     Ok(Json(saved).into_response())
+}
+
+/// The pass after a content save (step E.4, slice 5; D-139, D-141): the flags a reply and an override carry.
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WaitingListPassRequest {
+    pub flags: HostRsvpFlags,
+}
+
+/// The parties the pass seated, oldest first, as the ids of their guest rows. Empty when nobody waits or nobody fits.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct WaitingListSeated {
+    pub seated: Vec<i32>,
+}
+
+/// Step E.4, slice 5 (D-139, D-141; closes AR-80): the engine's half of `seatWaitingListOf`. A content save that raised
+/// or lifted a seat limit frees seats without a reply, and once no event stores a limit no reply seats the list either,
+/// so Next.js calls this after the save has committed. It is a consequence of that save and not a host's edit of the
+/// guest list: the caller chooses no row and no value, so the service signature is its whole guard (an editor without
+/// the guest list may save a schedule, and the pass still runs, as it does in the TypeScript writer). The usual save
+/// finds nobody waiting and costs one read; otherwise the invitation's lock is taken first, as every reply takes it.
+#[utoipa::path(
+    post,
+    path = "/v1/invitations/{invitation}/waiting-list/seat",
+    tag = "rsvp",
+    security(("serviceSignature" = [])),
+    params(("invitation" = i32, Path, minimum = 1, description = "The invitation whose content was just saved")),
+    request_body = WaitingListPassRequest,
+    responses(
+        (status = 200, description = "The parties seated by this pass; an empty list when nobody waits, nobody fits, or the invitation is unknown or deleted. A second pass seats nobody and writes nothing", body = WaitingListSeated),
+        (status = 400, description = "Malformed path or body", body = Problem, content_type = "application/problem+json"),
+        (status = 401, description = "Missing or invalid service signature", body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub async fn seat_waiting_pass(
+    State(state): State<AppState>,
+    path: Result<Path<i32>, PathRejection>,
+    body: Result<Json<WaitingListPassRequest>, JsonRejection>,
+) -> Result<Response, ApiError> {
+    let Path(invitation_id) =
+        path.map_err(|rejection| ApiError::BadRequest("request.invalid_path", rejection.body_text()))?;
+    if invitation_id <= 0 {
+        return Err(ApiError::BadRequest("request.invalid_id", "ids are positive integers".into()));
+    }
+    let Json(request) =
+        body.map_err(|rejection| ApiError::BadRequest("request.invalid_body", rejection.body_text()))?;
+    let nobody = || Json(WaitingListSeated { seated: Vec::new() }).into_response();
+
+    let someone_waits = sqlx::query_scalar!(
+        "select exists (select 1 from guests where invitation_id = $1 and rsvp_waiting is not null)",
+        invitation_id
+    )
+    .fetch_one(&state.pool)
+    .await
+    .map_err(db("pass_waiting"))?
+    .unwrap_or(false);
+    if !someone_waits {
+        return Ok(nobody());
+    }
+
+    let now = utc_now();
+    let mut tx = state.pool.begin().await.map_err(db("pass_begin"))?;
+    // The reply writers' first lock: the pass reads the schedule the save stored, and no reply decides beside it.
+    let Some(stored) = sqlx::query_scalar!(
+        "select config from invitations where id = $1 and deleted_at is null for no key update",
+        invitation_id
+    )
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(db("pass_lock"))?
+    else {
+        return Ok(nobody());
+    };
+    let config = read_rsvp_config(&stored.unwrap_or(Value::Null));
+    let seated = seat_waiting_in(
+        &mut tx,
+        invitation_id,
+        &config,
+        request.flags.per_event,
+        request.flags.invite_only_events,
+        now,
+    )
+    .await?;
+    tx.commit().await.map_err(db("pass_commit"))?;
+    Ok(Json(WaitingListSeated { seated }).into_response())
 }

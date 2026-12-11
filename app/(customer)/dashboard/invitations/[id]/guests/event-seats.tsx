@@ -25,8 +25,11 @@ function WaitingList({ parties }: { parties: WaitingParty[] }) {
  * nobody waits for.
  *
  * D-138: a party that waits for an event without a limit, or for one the schedule no longer has, is listed too
- * (`unlisted`), because a capacity edit never changes who waits. Free seats beside a waiting list are named: nobody
- * moves up by itself.
+ * (`unlisted`). Free seats beside a waiting list are named.
+ *
+ * D-139, D-141: the list is seated by itself, oldest first and only whole parties, after a decline, a host's answer and
+ * a content save. So free seats beside a list mean that no waiting party fits them yet, and a party still listed
+ * without a limit is one that the pass after a save could not seat. The texts say that; the panel still seats nobody.
  */
 export function SeatsPanel({ standings, unlisted }: { standings: EventStanding[]; unlisted: UnlistedWaiting[] }) {
   if (standings.length === 0 && unlisted.length === 0) return null;
@@ -36,7 +39,7 @@ export function SeatsPanel({ standings, unlisted }: { standings: EventStanding[]
       <h2 id="event-seats-heading" className="font-bold text-slate-900">Seats and waiting lists</h2>
       <p className="mt-1 text-sm leading-relaxed text-slate-600">
         {anyWaiting
-          ? 'To seat a waiting party, record its answer for the event in the guest list below. An answer you record is not held to the limit, and it ends the wait.'
+          ? 'Seats that become free go to the waiting list by themselves, in the order it was joined, and a party is seated together once it fits. To seat a party sooner, record its answer for the event in the guest list below: an answer you record is not held to the limit, and it ends the wait.'
           : 'Seats are counted from the replies that say yes. An answer you record yourself is not held to the limit.'}
       </p>
       {standings.length > 0 && (
@@ -56,7 +59,7 @@ export function SeatsPanel({ standings, unlisted }: { standings: EventStanding[]
                   <WaitingList parties={standing.waiting} />
                   {standing.seatsLeft > 0 && (
                     <p data-seats-free-while-waiting className="mt-3 rounded-md bg-amber-50 p-2 text-sm leading-relaxed text-amber-900">
-                      {seatsWord(standing.seatsLeft)} free and {partiesWord(standing.waiting.length)}. Nobody moves up by itself: record a party&apos;s answer below to seat it.
+                      {seatsWord(standing.seatsLeft)} free and {partiesWord(standing.waiting.length)}. A party is seated together, once all of it fits. To seat a party now, record its answer below.
                     </p>
                   )}
                 </>
@@ -73,8 +76,8 @@ export function SeatsPanel({ standings, unlisted }: { standings: EventStanding[]
         <div data-waiting-without-limit className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
           <h3 className="font-semibold text-amber-950">Still waiting, with no seat limit to wait for</h3>
           <p className="mt-1 text-sm leading-relaxed text-amber-900">
-            These parties joined a waiting list while their event was full. The event has no seat limit now, or it is no longer on the schedule, so nothing will seat
-            them by itself. Record each party&apos;s answer in the guest list below.
+            These parties joined a waiting list while their event was full. The event has no seat limit now, or it is no longer on the schedule. Saving the
+            invitation seats every party that can still be seated; for a party that stays here, record its answer in the guest list below.
           </p>
           <ul className="mt-3 grid gap-4 md:grid-cols-2">
             {unlisted.map((event) => (
