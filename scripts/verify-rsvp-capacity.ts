@@ -140,6 +140,93 @@ async function main() {
     const open = await invitationWith('open', { events: [event({ id: 'gala' })] }, 3);
     const fifth = await Promise.all(open.guestIds.map((guestId) => reply(open.id, guestId, attending(4))));
     check('no capacity: every reply is stored', tally(fifth).saved === 3 && (await seated(open.id)) === 12);
+
+    // (6) D-139 (the owner's answer to Q-O28): the waiting list is seated by itself. 3 seats: two parties hold them
+    // (2 + 1), then a party of three and two single parties join the list, 15 ms apart so the order is not a tie.
+    const { seatWaitingListOf } = await import('../lib/invitation/rsvp-seat-waiting');
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 15));
+    const rowOf = async (guestId: number) => (await db.select().from(guests).where(eq(guests.id, guestId)))[0];
+    const whole = async (guestId: number) => JSON.stringify((await db.execute(sql`select to_jsonb(g) as row from guests g where id = ${guestId}`))[0].row);
+    const declines = { status: 'DECLINED', attendingCount: 0 };
+    const limited = (capacity?: number) => ({ events: [event({ id: 'gala', ...(capacity !== undefined && { capacity, whenFull: 'queue' }) })] });
+    const promo = await invitationWith('promo', limited(3), 5);
+    const [pair, solo, trio, fourth1, fifth1] = promo.guestIds;
+    await reply(promo.id, pair, attending(2));
+    await reply(promo.id, solo, attending(1));
+    const joined = [];
+    for (const [guestId, people] of [[trio, 3], [fourth1, 1], [fifth1, 1]] as const) {
+      joined.push(await reply(promo.id, guestId, attending(people)));
+      await pause();
+    }
+    check('promotion: three parties join the list of a full event', joined.every((outcome) => outcome.kind === 'waiting') && (await seated(promo.id)) === 3, JSON.stringify(tally(joined)));
+    const trioBefore = await whole(trio);
+
+    // One seat frees. The party of three does not fit; the single party that joined after it does.
+    const freed = await reply(promo.id, solo, declines);
+    const fourthRow = await rowOf(fourth1);
+    check(
+      'promotion: a decline seats the next party that fits, with its size, and ends its wait',
+      freed.kind === 'saved' && fourthRow.rsvpStatus === 'CONFIRMED' && fourthRow.attendingCount === 1 && fourthRow.rsvpWaiting === null && (await seated(promo.id)) === 3,
+      `${fourthRow.rsvpStatus} ${fourthRow.attendingCount}, ${await seated(promo.id)} seats`,
+    );
+    check('promotion: the party of three that did not fit keeps its place: no column of its row changed', (await whole(trio)) === trioBefore);
+    check('promotion: the party that joined last still waits', readWaiting((await rowOf(fifth1)).rsvpWaiting) !== null && (await rowOf(fifth1)).rsvpStatus === 'PENDING');
+    const seatedEvents = await db.select({ meta: analyticsEvents.meta }).from(analyticsEvents).where(eq(analyticsEvents.guestId, fourth1));
+    const lastMeta = seatedEvents[seatedEvents.length - 1]?.meta as { source?: string; status?: string; guestCount?: number; seated?: string[] } | undefined;
+    check(
+      'promotion: the seated party gets an analytics row with the source waiting-list',
+      seatedEvents.length === 2 && seatedEvents.filter((row) => (row.meta as { source?: string }).source === 'waiting-list').length === 1 && lastMeta !== undefined,
+      JSON.stringify(seatedEvents.map((row) => row.meta)),
+    );
+
+    // Two seats free. A party is never split: the three take neither seat, the last single party takes one.
+    await reply(promo.id, pair, declines);
+    check('promotion: two free seats seat nobody of the party of three, and the single party behind it', (await rowOf(fifth1)).rsvpStatus === 'CONFIRMED' && (await whole(trio)) === trioBefore && (await seated(promo.id)) === 2);
+
+    // The host raises the limit to 5. The save itself writes no guest; the pass after it seats the three whole.
+    await db.update(invitations).set({ config: { settings: { title: 'E4 promo' }, ...limited(5) } }).where(eq(invitations.id, promo.id));
+    check('promotion: a raised limit alone moves nobody (no content writer writes a guest)', (await whole(trio)) === trioBefore);
+    const pass = await seatWaitingListOf(db, { invitationId: promo.id, flags: flagsOff });
+    const trioRow = await rowOf(trio);
+    check(
+      'promotion: the pass after a raised limit seats the party of three whole',
+      pass.length === 1 && pass[0].guestId === trio && trioRow.rsvpStatus === 'CONFIRMED' && trioRow.attendingCount === 3 && trioRow.rsvpWaiting === null && (await seated(promo.id)) === 5,
+      `${pass.length} seated, ${await seated(promo.id)} seats`,
+    );
+    check('promotion: a second pass seats nobody and writes nothing', (await seatWaitingListOf(db, { invitationId: promo.id, flags: flagsOff })).length === 0 && (await seated(promo.id)) === 5);
+
+    // A lifted limit seats the whole list, each party with its size.
+    const lift = await invitationWith('lift', limited(1), 3);
+    await reply(lift.id, lift.guestIds[0], attending(1));
+    await reply(lift.id, lift.guestIds[1], attending(4));
+    await pause();
+    await reply(lift.id, lift.guestIds[2], attending(2));
+    await db.update(invitations).set({ config: { settings: { title: 'E4 lift' }, ...limited() } }).where(eq(invitations.id, lift.id));
+    const lifted = await seatWaitingListOf(db, { invitationId: lift.id, flags: flagsOff });
+    const liftRows = await db.select().from(guests).where(eq(guests.invitationId, lift.id));
+    check(
+      'promotion: the pass after a lifted limit seats the whole list, oldest first',
+      lifted.length === 2 && lifted[0].guestId === lift.guestIds[1] && liftRows.every((row) => row.rsvpStatus === 'CONFIRMED' && row.rsvpWaiting === null) && (await seated(lift.id)) === 7,
+      `${lifted.length} seated, ${await seated(lift.id)} seats`,
+    );
+
+    // The same transaction: one seat, one party waiting, and at one moment the seated guest declines while a third
+    // guest asks for the seat. Whichever commits first, the freed seat is the waiting party's and the event is never
+    // over its limit: the decline and the seating are one commit, so the later reply finds the event full.
+    let raceOk = true;
+    let raceDetail = '';
+    for (let round = 0; round < 8 && raceOk; round++) {
+      const race = await invitationWith(`race${round}`, limited(1), 3);
+      const [holder, waiter, late] = race.guestIds;
+      await reply(race.id, holder, attending(1));
+      await reply(race.id, waiter, attending(1));
+      await pause();
+      const outcomes = await Promise.all([reply(race.id, holder, declines), reply(race.id, late, attending(1))]);
+      const [waiterRow, lateRow] = [await rowOf(waiter), await rowOf(late)];
+      raceOk = outcomes[0].kind === 'saved' && outcomes[1].kind === 'waiting' && waiterRow.rsvpStatus === 'CONFIRMED' && waiterRow.rsvpWaiting === null && readWaiting(lateRow.rsvpWaiting) !== null && (await seated(race.id)) === 1;
+      if (!raceOk) raceDetail = `round ${round}: ${JSON.stringify(tally(outcomes))}, waiter ${waiterRow.rsvpStatus}, late ${lateRow.rsvpStatus}, ${await seated(race.id)} seats`;
+    }
+    check('promotion: a decline and a new reply at one moment, 8 rounds: the freed seat is always the waiting party\u2019s', raceOk, raceDetail);
   } finally {
     if (createdInvitations.length) {
       await db.delete(analyticsEvents).where(inArray(analyticsEvents.invitationId, createdInvitations));

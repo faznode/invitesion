@@ -19,10 +19,11 @@ use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use utoipa::ToSchema;
 
-use super::content::read_rsvp_config;
+use super::content::{RsvpConfig, read_rsvp_config};
 use super::decision::{
     GuestDecision, GuestState, HostGuestState, RsvpFlags, RsvpSubmission, decide_guest_rsvp, decide_host_rsvp,
 };
+use super::promotion::{PromotionRow, seat_waiting_list};
 use super::rules::per_event_rsvp_events;
 use super::seats::{SeatMode, SeatRow, SeatsDecision, SeatsQuestion, decide_seats};
 use super::waiting::{ReplyWrite, queued_reply, waiting_after_host_answer};
@@ -324,8 +325,93 @@ pub async fn guest_rsvp(
     .execute(&mut *tx)
     .await
     .map_err(db("rsvp_event"))?;
+    // D-139: the seats this reply freed go to the waiting list, oldest first, in this same transaction.
+    if events.iter().any(|event| event.id.is_some() && event.capacity.is_some()) {
+        seat_waiting_in(
+            &mut tx,
+            invitation_id,
+            &config,
+            request.flags.per_event,
+            request.flags.invite_only_events,
+            now,
+        )
+        .await?;
+    }
     tx.commit().await.map_err(db("rsvp_commit"))?;
     Ok(Json(saved).into_response())
+}
+
+/// Step E.4, slice 5 (D-139; the owner's answer to Q-O28): seats the waiting list inside a transaction that already
+/// holds the invitation's lock, on the rows as that transaction left them (`seatWaitingInTransaction`). Both writers
+/// call it after their own statement, so a freed seat and the party that takes it commit together. The read returns no
+/// row while nobody waits; each seated party gets the analytics row a reply gets, with the source `waiting-list`.
+async fn seat_waiting_in(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    invitation_id: i32,
+    config: &RsvpConfig,
+    per_event: bool,
+    invite_only_events: bool,
+    now: PrimitiveDateTime,
+) -> Result<(), ApiError> {
+    let stored = sqlx::query!(
+        "select id, rsvp_status, attending_count, rsvp_event_answers, invited_event_ids, rsvp_waiting from guests \
+         where invitation_id = $1 \
+         and exists (select 1 from guests where invitation_id = $1 and rsvp_waiting is not null)",
+        invitation_id
+    )
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(db("waiting_rows"))?;
+    let rows: Vec<PromotionRow> = stored
+        .into_iter()
+        .map(|row| PromotionRow {
+            id: i64::from(row.id),
+            rsvp_status: row.rsvp_status,
+            attending_count: row.attending_count.map(i64::from),
+            rsvp_event_answers: row.rsvp_event_answers,
+            invited_event_ids: row.invited_event_ids,
+            rsvp_waiting: row.rsvp_waiting,
+        })
+        .collect();
+    for seated in seat_waiting_list(config, &rows, per_event, invite_only_events) {
+        let guest_id = i32::try_from(seated.guest_id).map_err(|_| ApiError::Internal)?;
+        let attending = seated.attending_count.map(|count| count as i32);
+        let event_answers = seated.event_answers.to_json();
+        let waiting_list = seated.rsvp_waiting.as_ref().map(serde_json::to_value).transpose().map_err(db_json)?;
+        sqlx::query!(
+            "update guests set rsvp_status = $1, attending_count = $2, \
+         rsvp_event_answers = case when $3 then $4 else rsvp_event_answers end, \
+         rsvp_waiting = $5 \
+         where id = $6 and invitation_id = $7",
+            seated.rsvp_status.as_str(),
+            attending,
+            event_answers.is_some(),
+            event_answers.flatten() as Option<Value>,
+            waiting_list as Option<Value>,
+            guest_id,
+            invitation_id
+        )
+        .execute(&mut **tx)
+        .await
+        .map_err(db("waiting_seat"))?;
+        let meta = json!({
+            "status": seated.rsvp_status.as_str(),
+            "guestCount": attending,
+            "source": "waiting-list",
+            "seated": seated.event_ids,
+        });
+        sqlx::query!(
+            "insert into analytics_events (invitation_id, guest_id, event_type, meta, created_at) values ($1, $2, 'RSVP', $3, $4)",
+            invitation_id,
+            guest_id,
+            meta,
+            now
+        )
+        .execute(&mut **tx)
+        .await
+        .map_err(db("waiting_event"))?;
+    }
+    Ok(())
 }
 
 fn db_json(error: serde_json::Error) -> ApiError {
@@ -476,6 +562,9 @@ pub async fn host_rsvp_override(
     .execute(&mut *tx)
     .await
     .map_err(db("override_event"))?;
+    // D-139: the seats the host's answer freed go to the waiting list, oldest first, in this same transaction.
+    seat_waiting_in(&mut tx, invitation_id, &config, request.flags.per_event, request.flags.invite_only_events, now)
+        .await?;
     tx.commit().await.map_err(db("override_commit"))?;
     Ok(Json(saved).into_response())
 }

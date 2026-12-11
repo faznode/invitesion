@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { normalizeStoredConfig } from '../../lib/invitation/content-read';
 import { decideHostRsvp } from '../../lib/invitation/rsvp-decision';
 import type { AskedEvent } from '../../lib/invitation/rsvp-events';
+import { seatWaitingList, type PromotionRow } from '../../lib/invitation/rsvp-promotion';
 import { queuedReply, readWaiting, waitingAfterHostAnswer, type ReplyWrite } from '../../lib/invitation/rsvp-waiting';
 
 const FILE = join(process.cwd(), 'contracts/vectors/rsvp-capacity.json');
@@ -218,6 +219,77 @@ const hostSeatsCases: HostSeatsCase[] = [
   },
 ];
 
+/**
+ * Step E.4, slice 5 (D-139; the owner's answer to Q-O28): the waiting list is seated by itself. Each case is the whole
+ * pass (`seatWaitingList`, the engine's port of it) over a stored config and every guest's row of the invitation.
+ */
+type PromotionCase = { name: string; config: Record<string, unknown>; rows: PromotionRow[]; flags: { perEvent: boolean; inviteOnlyEvents: boolean } };
+const T1 = '2026-12-10T08:00:00.000Z';
+const T2 = '2026-12-10T08:05:00.000Z';
+const T3 = '2026-12-10T08:10:00.000Z';
+const gala = (capacity?: number) => ({ id: 'gala', title: 'Gala', ...(capacity !== undefined && { capacity, whenFull: 'queue' }) });
+const tour = (capacity?: number) => ({ id: 'tour', title: 'Tour', ...(capacity !== undefined && { capacity, whenFull: 'queue' }) });
+const single = (...events: unknown[]) => ({ rsvp: { enabled: true }, events });
+const eventByEvent = (...events: unknown[]) => ({ rsvp: { perEvent: true }, events });
+const holds = (id: number, people: number): PromotionRow => ({ id, invitedEventIds: null, rsvpEventAnswers: null, rsvpStatus: 'CONFIRMED', attendingCount: people, rsvpWaiting: null });
+const declined = (id: number): PromotionRow => ({ id, invitedEventIds: null, rsvpEventAnswers: null, rsvpStatus: 'DECLINED', attendingCount: 0, rsvpWaiting: null });
+const waits = (id: number, party: number, joinedAt: string, eventId = 'gala'): PromotionRow => ({ id, ...unanswered, rsvpWaiting: { joinedAt, events: [{ id: eventId, party }] } });
+const answered = (id: number, answers: Record<string, { status: string; attending: number | null }>, overall: number, waiting: unknown = null): PromotionRow => ({
+  id,
+  invitedEventIds: null,
+  rsvpEventAnswers: answers,
+  rsvpStatus: 'CONFIRMED',
+  attendingCount: overall,
+  rsvpWaiting: waiting,
+});
+const no = { status: 'DECLINED', attending: 0 };
+
+const promotionCases: PromotionCase[] = [
+  { name: 'a decline frees a seat and the oldest party takes it', config: single(gala(2)), rows: [holds(1, 1), declined(2), waits(3, 1, T1), waits(4, 1, T2)], flags: flagsOff },
+  { name: 'oldest first is the time joined, not the order of the rows', config: single(gala(2)), rows: [holds(1, 1), waits(3, 1, T2), waits(4, 1, T1)], flags: flagsOff },
+  { name: 'the same time joined: the lower guest id first', config: single(gala(2)), rows: [holds(1, 1), waits(9, 1, T1), waits(4, 1, T1)], flags: flagsOff },
+  { name: 'a party that does not fit keeps its place, and the smaller party behind it is seated', config: single(gala(3)), rows: [holds(1, 2), waits(2, 3, T1), waits(3, 1, T2)], flags: flagsOff },
+  { name: 'a party is never split: two free seats seat nobody of a party of three', config: single(gala(4)), rows: [holds(1, 2), waits(2, 3, T1)], flags: flagsOff },
+  { name: 'two free seats seat two single parties in order, and the third still waits', config: single(gala(3)), rows: [holds(1, 1), waits(2, 1, T1), waits(3, 1, T2), waits(4, 1, T3)], flags: flagsOff },
+  { name: 'a seated party holds its seats for the parties asked after it', config: single(gala(3)), rows: [waits(1, 2, T1), waits(2, 2, T2), waits(3, 1, T3)], flags: flagsOff },
+  { name: 'a raised limit seats every whole party that fits', config: single(gala(10)), rows: [holds(1, 2), waits(2, 2, T1), waits(3, 3, T2), waits(4, 4, T3)], flags: flagsOff },
+  { name: 'a lifted limit seats the whole list', config: single(gala()), rows: [holds(1, 2), waits(2, 4, T1), waits(3, 2, T2)], flags: flagsOff },
+  { name: 'a full event seats nobody', config: single(gala(2)), rows: [holds(1, 2), waits(2, 1, T1)], flags: flagsOff },
+  { name: 'answers over the limit seat nobody', config: single(gala(2)), rows: [holds(1, 3), waits(2, 1, T1)], flags: flagsOff },
+  { name: 'nobody waits: nothing changes', config: single(gala(5)), rows: [holds(1, 2), declined(2)], flags: flagsOff },
+  { name: 'a damaged list is no list', config: single(gala(5)), rows: [{ id: 2, ...unanswered, rsvpWaiting: { joinedAt: 'soon', events: three } }], flags: flagsOff },
+  { name: 'one answer: the party must fit at every limited event, and the tour is full', config: single(gala(3), tour(1)), rows: [holds(1, 1), waits(2, 1, T1, 'tour')], flags: flagsOff },
+  { name: 'one answer: the party fits at every limited event', config: single(gala(3), tour(2)), rows: [holds(1, 1), waits(2, 1, T1, 'tour')], flags: flagsOff },
+  {
+    name: 'one answer: a party that waits for two events is seated with the larger size it asked for',
+    config: single(gala(10), tour(10)),
+    rows: [{ id: 2, ...unanswered, rsvpWaiting: { joinedAt: T1, events: [{ id: 'gala', party: 2 }, { id: 'tour', party: 4 }] } }],
+    flags: flagsOff,
+  },
+  { name: 'one answer: the event waited for left the schedule, and the party is seated at what remains', config: single(tour()), rows: [waits(2, 3, T1)], flags: flagsOff },
+  { name: 'one answer, the per-event flag on: seated, and answers per event are cleared', config: single(gala(3)), rows: [holds(1, 1), waits(2, 2, T1)], flags: flagsOn },
+  {
+    name: 'per event: a declined seat goes to the party waiting for that event, which keeps its other answer',
+    config: eventByEvent(gala(2), tour()),
+    rows: [answered(1, { gala: no, tour: attending(2) }, 2), answered(2, { tour: attending(1) }, 1, { joinedAt: T1, events: [{ id: 'gala', party: 2 }] })],
+    flags: flagsOn,
+  },
+  {
+    name: 'per event: seated at the event with room and still waiting for the full one, with the time joined unchanged',
+    config: eventByEvent(gala(2), tour(1)),
+    rows: [answered(1, { gala: no, tour: attending(1) }, 1), { id: 2, ...unanswered, rsvpWaiting: { joinedAt: T1, events: [{ id: 'gala', party: 2 }, { id: 'tour', party: 1 }] } }],
+    flags: flagsOn,
+  },
+  {
+    name: 'per event: a party that does not fit at the event keeps its place there, and the next party is seated',
+    config: eventByEvent(gala(3), tour()),
+    rows: [answered(1, { gala: attending(2), tour: attending(2) }, 2), waits(2, 2, T1), waits(3, 1, T2)],
+    flags: flagsOn,
+  },
+  { name: 'per event: an event that left the schedule seats nobody', config: eventByEvent(tour(), { id: 'dinner', title: 'Dinner' }), rows: [waits(2, 2, T1)], flags: flagsOn },
+  { name: 'per event: a lifted limit seats the list at that event', config: eventByEvent(gala(), tour()), rows: [waits(2, 3, T1), waits(3, 2, T2)], flags: flagsOn },
+];
+
 const askedEvents = (ids: string[]) => ids.map((id) => ({ id, title: id })) as AskedEvent[];
 
 const waitingRead = reads.map((entry) => ({ ...entry, expected: readWaiting(entry.value) }));
@@ -250,7 +322,10 @@ const at = current.indexOf(MARKER);
 const head = at >= 0 ? current.slice(0, at) : current.replace(/\n\}\n?$/, '');
 const hostSeatsDescription =
   'Step E.4, slice 4 (D-137): the host seats a waiting party (hostSeats). Each case is a stored config, a guest\u2019s row with its rsvpWaiting column, the status the host sets, the event it is set for (absent = the whole invitation) and the two flags the override is sent; expected is the row the override stores (rsvpStatus, attendingCount, and rsvpEventAnswers: absent leaves that column, null clears it). An "attending" answer carries the seats the party asked for into the count. Run through decideHostRsvp by tests/e4-rsvp-waiting.test.ts and through the engine\u2019s decide_host_rsvp by services/api/tests/rsvp_capacity_vectors.rs.';
-const next = `${head}${MARKER}: ${JSON.stringify(description)},\n  "waitingRead": ${rows(waitingRead)},\n  "queued": ${rows(queued)},\n  "hostAnswer": ${rows(hostAnswer)},\n  "hostSeatsDescription": ${JSON.stringify(hostSeatsDescription)},\n  "hostSeats": ${rows(hostSeats)}\n}\n`;
+const promotion = promotionCases.map((entry) => ({ ...entry, expected: seatWaitingList({ config: normalizeStoredConfig(entry.config).config, rows: entry.rows, flags: entry.flags }) }));
+const promotionDescription =
+  'Step E.4, slice 5 (D-139; the owner\u2019s answer to Q-O28): the waiting list is seated by itself (promotion). Each case is a stored config, every guest\u2019s row of the invitation (id, the four seat columns and rsvpWaiting) and the two flags; expected is the list of seated parties in the order they were seated: guestId, the events it no longer waits for (eventIds), and the columns its row stores (rsvpStatus, attendingCount, rsvpWaiting, and rsvpEventAnswers: absent leaves that column, null clears it). The parties are asked oldest first (the time joined, then the guest id); a party is seated only whole, one that does not fit keeps its row untouched, and the parties behind it are still asked. Run through seatWaitingList by tests/e4-rsvp-waiting.test.ts; the engine\u2019s port runs the same list.';
+const next = `${head}${MARKER}: ${JSON.stringify(description)},\n  "waitingRead": ${rows(waitingRead)},\n  "queued": ${rows(queued)},\n  "hostAnswer": ${rows(hostAnswer)},\n  "hostSeatsDescription": ${JSON.stringify(hostSeatsDescription)},\n  "hostSeats": ${rows(hostSeats)},\n  "promotionDescription": ${JSON.stringify(promotionDescription)},\n  "promotion": ${rows(promotion)}\n}\n`;
 JSON.parse(next);
 
 if (process.argv.includes('--check')) {
@@ -258,8 +333,8 @@ if (process.argv.includes('--check')) {
     console.error('rsvp-waiting-vectors: the committed lists differ from the rule; run `npx tsx scripts/api/rsvp-waiting-vectors.ts`');
     process.exit(1);
   }
-  console.log(`rsvp-waiting-vectors: current (${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers, ${hostSeats.length} seated parties)`);
+  console.log(`rsvp-waiting-vectors: current (${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers, ${hostSeats.length} seated parties, ${promotion.length} passes over a waiting list)`);
 } else {
   writeFileSync(FILE, next);
-  console.log(`rsvp-waiting-vectors: wrote ${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers, ${hostSeats.length} seated parties`);
+  console.log(`rsvp-waiting-vectors: wrote ${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers, ${hostSeats.length} seated parties, ${promotion.length} passes over a waiting list`);
 }

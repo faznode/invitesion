@@ -84,7 +84,7 @@ export function EventSeatsField({ event, offered, onChange }: { event: EventFiel
       </p>
       {limited && (
         <p className="mt-2 text-xs leading-relaxed text-slate-600">
-          Changing the number changes only what new replies meet: guests already on the waiting list stay on it until you seat them from the Guests page. Seat or answer them before you clear the number, because the Guests page lists who waits only for an event with a limit.
+          Changing the number changes only what new replies meet: guests already on the waiting list stay on it until you seat them from the Guests page. That holds when you clear the number too: the Guests page keeps listing them, and nobody is seated by itself.
         </p>
       )}
       {invalid && (

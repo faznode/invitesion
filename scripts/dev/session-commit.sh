@@ -49,7 +49,9 @@ git diff --cached --name-status develop
 restore_head() { git symbolic-ref HEAD "refs/heads/$sandbox_branch"; }
 trap restore_head EXIT
 git symbolic-ref HEAD refs/heads/develop
-git commit -q --author='Whyme <nodexone@users.noreply.github.com>' -F "$message_file"
+# The committer is the sandbox's signer, so GitHub verifies the signature (D-140; scripts/dev/commit-identity.sh).
+GIT_COMMITTER_NAME='v0' GIT_COMMITTER_EMAIL='v0@vercel.com' \
+  git commit -q --author='Whyme <nodexone@users.noreply.github.com>' -F "$message_file"
 restore_head
 trap - EXIT
 unset GIT_INDEX_FILE

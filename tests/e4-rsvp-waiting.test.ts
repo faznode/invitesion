@@ -12,6 +12,7 @@ import { seatsTaken } from '../lib/invitation/rsvp-capacity';
 import { decideHostRsvp } from '../lib/invitation/rsvp-decision';
 import { seatsHeldAt } from '../lib/invitation/rsvp-event-seats';
 import type { AskedEvent } from '../lib/invitation/rsvp-events';
+import { seatWaitingList, type PromotionRow } from '../lib/invitation/rsvp-promotion';
 import { isWaiting, queuedReply, readWaiting, waitingAfterHostAnswer, waitingListOf, type ReplyWrite } from '../lib/invitation/rsvp-waiting';
 
 const JOINED = '2026-12-10T08:00:00.000Z';
@@ -173,10 +174,14 @@ test('E.4 (D-137): only the reply writers and the host\'s override set a waiting
   assert.deepEqual(setters, [
     'app/(customer)/dashboard/invitations/[id]/guests/actions.ts', // the host's override
     'lib/invitation/rsvp-commit.ts', // the guest's reply
+    'lib/invitation/rsvp-promotion.ts', // the rule that says which party is seated, and with which row (D-139)
+    'lib/invitation/rsvp-seat-waiting.ts', // the statement that seats a party from the list (D-139)
     'lib/invitation/rsvp-waiting.ts', // the rule that builds the row both of them store
   ]);
   const engine = under('services/api/src', /\.rs$/);
-  assert.deepEqual(engine.filter((file) => /rsvp_waiting\s*=/.test(readFileSync(file, 'utf8'))), ['services/api/src/rsvp/http.rs']);
+  // `promotion.rs` (D-139) assigns the field on its working copy of a row, in memory; the statements are all in `http.rs`.
+  assert.deepEqual(engine.filter((file) => /rsvp_waiting\s*=/.test(readFileSync(file, 'utf8'))), ['services/api/src/rsvp/http.rs', 'services/api/src/rsvp/promotion.rs']);
+  assert.doesNotMatch(readFileSync('services/api/src/rsvp/promotion.rs', 'utf8'), /sqlx|query!|\.await/, 'the engine\'s seating rule is pure');
 
   // The TypeScript content writer: three statements, on the invitation and its versions.
   const contentWriter = readFileSync('lib/invitation/content-next.ts', 'utf8');
@@ -191,4 +196,69 @@ test('E.4 (D-137): only the reply writers and the host\'s override set a waiting
 test('E.4 (D-135): the committed lists are the ones the rule writes', () => {
   const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/api/rsvp-waiting-vectors.ts', '--check'], { cwd: process.cwd(), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test('E.4 (AR-79): both overrides read the schedule under the invitation\'s lock, before the guest\'s row', () => {
+  // The engine's override always did. The TypeScript one decided from the schedule its page had loaded before the lock,
+  // so a schedule saved in between could make the two writers ask different events of the same guest.
+  const action = readFileSync(join('app', '(customer)', 'dashboard', 'invitations', '[id]', 'guests', 'actions.ts'), 'utf8');
+  const lock = action.indexOf('await tx.execute(sql`select config from invitations where id = ${invitationId} and deleted_at is null for no key update`)');
+  const schedule = action.indexOf('const config = normalizeStoredConfig(stored ?? {}).config;');
+  const guestLock = action.indexOf(".for('update');\n      const seated = locked ? decideHostRsvp({ config, guest: locked, status, eventId, flags }) : null;");
+  assert.ok(lock > 0 && schedule > lock && guestLock > schedule, 'the invitation\'s lock, the schedule read from it, then the guest\'s row and the decision');
+  assert.doesNotMatch(action, /select id from invitations where id = \$\{invitationId\}/, 'no lock that throws the schedule away');
+  assert.match(action, /if \(!lockedInvitation\) return false;/, 'a removed invitation takes no answer');
+  const engine = readFileSync(join('services', 'api', 'src', 'rsvp', 'http.rs'), 'utf8');
+  const override = engine.slice(engine.indexOf('override_lock') - 400, engine.indexOf('override_lock'));
+  assert.match(override, /"select config from invitations where id = \$1 and deleted_at is null for no key update"/);
+});
+
+// Step E.4, slice 5 (D-139; the owner's answer to Q-O28): seats that free up go to the waiting list by themselves.
+type PromotionVector = { name: string; config: Record<string, unknown>; rows: PromotionRow[]; flags: { perEvent: boolean; inviteOnlyEvents: boolean }; expected: unknown };
+
+test('E.4 (D-139): the waiting list is seated oldest first and only whole parties, as the shared vectors say', () => {
+  const list = (shared as unknown as { promotion: PromotionVector[] }).promotion;
+  assert.ok(list.length >= 23);
+  for (const entry of list) assert.deepEqual(plain(seatWaitingList({ config: normalizeStoredConfig(entry.config).config, rows: entry.rows, flags: entry.flags })), entry.expected, entry.name);
+});
+
+test('E.4 (D-139): the owner\u2019s four sentences, typed out', () => {
+  const flags = { perEvent: false, inviteOnlyEvents: false };
+  const config = (capacity?: number) => normalizeStoredConfig({ rsvp: { enabled: true }, events: [{ id: 'gala', title: 'Gala', ...(capacity !== undefined && { capacity, whenFull: 'queue' }) }] }).config;
+  const row = (id: number, rsvpStatus: string, attendingCount: number | null, rsvpWaiting: unknown = null): PromotionRow => ({ id, rsvpStatus, attendingCount, rsvpEventAnswers: null, invitedEventIds: null, rsvpWaiting });
+  const waits = (id: number, party: number, minute: string) => row(id, 'PENDING', null, { joinedAt: `2026-12-10T08:${minute}:00.000Z`, events: [{ id: 'gala', party }] });
+
+  // Oldest first: one free seat, two single parties; the one that joined first is seated, whatever the row order.
+  const oldest = seatWaitingList({ config: config(2), rows: [row(1, 'CONFIRMED', 1), waits(7, 1, '20'), waits(8, 1, '10')], flags });
+  assert.deepEqual(oldest, [{ guestId: 8, eventIds: ['gala'], rsvpStatus: 'CONFIRMED', attendingCount: 1, rsvpWaiting: null }]);
+
+  // A party that does not fit keeps its place (its row is not in the result, so nothing of it is written) and is never
+  // split: the party of three takes none of the two free seats, and the single party behind it takes one.
+  const kept = seatWaitingList({ config: config(4), rows: [row(1, 'CONFIRMED', 2), waits(2, 3, '00'), waits(3, 1, '05')], flags });
+  assert.deepEqual(kept.map((seated) => [seated.guestId, seated.attendingCount]), [[3, 1]]);
+
+  // Raising the limit seats it whole; lifting the limit seats everybody.
+  const raised = seatWaitingList({ config: config(5), rows: [row(1, 'CONFIRMED', 2), waits(2, 3, '00')], flags });
+  assert.deepEqual(raised.map((seated) => [seated.guestId, seated.attendingCount, seated.rsvpWaiting]), [[2, 3, null]]);
+  const lifted = seatWaitingList({ config: config(), rows: [row(1, 'CONFIRMED', 2), waits(2, 30, '00'), waits(3, 4, '05')], flags });
+  assert.deepEqual(lifted.map((seated) => seated.guestId), [2, 3]);
+
+  // The seats never exceed the limit after a pass, whatever waits.
+  const seats = (rows: PromotionRow[], seatedNow: ReturnType<typeof seatWaitingList>) =>
+    seatsTaken(rows.map((entry) => seatedNow.find((seated) => seated.guestId === entry.id) ?? entry));
+  const crowd = [row(1, 'CONFIRMED', 2), waits(2, 2, '00'), waits(3, 2, '01'), waits(4, 1, '02'), waits(5, 1, '03')];
+  assert.equal(seats(crowd, seatWaitingList({ config: config(5), rows: crowd, flags })), 5);
+});
+
+test('E.4 (D-139): every writer that can free a seat seats the list in its own transaction, and no content writer does', () => {
+  const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
+  const commit = read('lib/invitation/rsvp-commit.ts');
+  const reply = commit.slice(commit.indexOf('export async function commitGuestRsvp'));
+  assert.ok(reply.indexOf('.update(guests)') < reply.indexOf('seatWaitingInTransaction(tx'), 'the reply writer seats the list after its own statement, in the same transaction');
+  const override = read('app/(customer)/dashboard/invitations/[id]/guests/actions.ts');
+  assert.ok(override.indexOf('tx.update(guests).set(answer)') < override.indexOf('seatWaitingInTransaction(tx'), 'the override seats the list after its own statement');
+  // The pass after a save belongs to the facade, after the writer returned: neither content writer names it or a guest.
+  for (const writer of ['lib/invitation/content-next.ts', 'lib/invitation/content-api.ts']) assert.doesNotMatch(read(writer), /seatWaiting|rsvp-commit|rsvp-promotion|rsvp-seat-waiting/, writer);
+  const facade = read('lib/invitation/content.ts');
+  assert.ok(facade.indexOf("if (outcome.kind !== 'saved') return outcome;") < facade.indexOf('await seatWaitingAfterSave('), 'the pass runs only after a save that committed');
 });

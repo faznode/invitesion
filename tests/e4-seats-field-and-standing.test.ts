@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { eventItemSchema } from '@/lib/invitation/detail-config';
 import { eventWithFullRule, eventWithSeats, ruleShown, ruleToRemember, seatsCannotBeSaved } from '@/lib/invitation/event-seats-field';
 import { CAPACITY_MAX } from '@/lib/invitation/rsvp-capacity';
-import { eventStandings, replyStanding } from '@/lib/invitation/rsvp-standing';
+import { eventStandings, replyStanding, waitingWithoutStanding } from '@/lib/invitation/rsvp-standing';
 import { eventSeatsOffered, SEAT_LIMIT_PROFILES } from '@/lib/occasions/profiles';
 import { OCCASIONS } from '@/lib/occasions/registry';
 
@@ -150,6 +150,51 @@ test('an event stands at the seats the reply writers count, and lists who waits 
   assert.deepEqual({ title: tour.title, whenFull: tour.whenFull, taken: tour.seatsTaken, left: tour.seatsLeft, over: tour.seatsOver, waiting: tour.waiting },
     { title: 'Event', whenFull: 'refuse', taken: 5, left: 0, over: 3, waiting: [] });
   assert.deepEqual(eventStandings([{ id: 'dinner', title: 'Dinner' }], rows, { perEvent: false, inviteOnly: false }), []);
+});
+
+test('a party that waits for an event without a limit, or for a removed one, is still listed for the host (D-138)', () => {
+  const twoEvents = (first: string, second: string, joinedAt: string) => ({ rsvpWaiting: { joinedAt, events: [{ id: first, party: 2 }, { id: second, party: 4 }] } });
+  const rows = [
+    guest(1, 'Budi', 'CONFIRMED', 3),
+    guest(2, 'Agus', 'PENDING', null, waitingFor('dinner', 2, '2026-12-01T10:05:00+07:00')),
+    guest(3, 'Rina', 'PENDING', null, waitingFor('dinner', 1, '2026-12-01T09:00:00+07:00')),
+    guest(4, 'Tono', 'PENDING', null, waitingFor('talk', 3, '2026-12-01T08:00:00+07:00')),
+    guest(5, 'Dewi', 'PENDING', null, twoEvents('talk', 'zz-gone', '2026-12-01T11:00:00+07:00')),
+    guest(6, 'Sari', 'PENDING', null, waitingFor('aa-gone', 5, '2026-12-01T12:00:00+07:00')),
+    guest(7, 'Wati', 'PENDING', null, { rsvpWaiting: { joinedAt: 'soon', events: [{ id: 'dinner', party: 2 }] } }),
+  ];
+  // `talk` keeps its limit, `dinner` lost it, `tour` never had one and nobody waits for it; two events left the schedule.
+  const events = [{ id: 'tour', title: 'Tour' }, { id: 'talk', title: 'Talk', capacity: 5, whenFull: 'queue' }, { id: 'dinner', title: ' Dinner ' }];
+  const unlisted = waitingWithoutStanding(events, rows);
+  assert.deepEqual(
+    unlisted.map((event) => [event.eventId, event.title, event.waiting.map((w) => [w.guestId, w.name, w.party])]),
+    [
+      ['dinner', 'Dinner', [[3, 'Rina', 1], [2, 'Agus', 2]]],
+      ['aa-gone', null, [[6, 'Sari', 5]]],
+      ['zz-gone', null, [[5, 'Dewi', 4]]],
+    ],
+    'the schedule\'s events first, in its order; then the removed ones by id; a damaged list is nobody\'s wait',
+  );
+  // Every waiting entry is listed exactly once across the standings and the unlisted events: none is out of sight.
+  const standings = eventStandings(events, rows, { perEvent: false, inviteOnly: false });
+  const listed = [...standings.flatMap((s) => s.waiting.map((w) => `${s.id}:${w.guestId}`)), ...unlisted.flatMap((e) => e.waiting.map((w) => `${e.eventId}:${w.guestId}`))].sort();
+  assert.deepEqual(listed, ['aa-gone:6', 'dinner:2', 'dinner:3', 'talk:4', 'talk:5', 'zz-gone:5']);
+  assert.deepEqual(waitingWithoutStanding([{ id: 'talk', capacity: 5 }], rows.slice(0, 1)), [], 'nobody waits: nothing to list');
+  assert.deepEqual(waitingWithoutStanding([], []), []);
+});
+
+test('the guests page draws the unlisted waiting parties, and free seats beside a waiting list are named (D-138)', () => {
+  const page = readFileSync('app/(customer)/dashboard/invitations/[id]/guests/page.tsx', 'utf8');
+  assert.match(page, /const unlistedWaiting=waitingWithoutStanding\(eventsWithIds\(config\.events\),rows\);/);
+  assert.match(page, /<SeatsPanel standings=\{standings\} unlisted=\{unlistedWaiting\}\/>/);
+  const panel = readFileSync('app/(customer)/dashboard/invitations/[id]/guests/event-seats.tsx', 'utf8');
+  assert.match(panel, /if \(standings\.length === 0 && unlisted\.length === 0\) return null;/, 'a panel with only unlisted parties is still drawn');
+  assert.match(panel, /data-waiting-without-limit/);
+  assert.match(panel, /standing\.seatsLeft > 0 && \(\s*<p data-seats-free-while-waiting/, 'free seats are named only beside a waiting list');
+  // The panel shows; it never seats. No form, no action and no writer is in it.
+  assert.doesNotMatch(panel, /<form|action=|use server|@\/lib\/db/);
+  const standing = readFileSync('lib/invitation/rsvp-standing.ts', 'utf8');
+  assert.doesNotMatch(standing, /@\/lib\/db|drizzle|\.update\(|\.insert\(/, 'the standing reads rows it is given and writes nothing');
 });
 
 test('with an answer per event, each event counts its own answers', () => {
