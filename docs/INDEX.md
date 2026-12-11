@@ -58,6 +58,7 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
+- `docs/review/2026-12-11-review-of-sessions-44-to-48.md` — Review of sessions 44 to 48 by the fifty-fifth session (English): the capacity rule, the waiting list's column, the seat count and the seating pass read line by line, TypeScript beside the engine; what was not read; AR-86
 - `docs/worklog/_TEMPLATE.md` — template worksheet sesi
 - `docs/worklog/2026-12-07-session-16-progress-ledger-b7-b3-a10-records.md` — Session 16 of 2026-12-07 (English): the third implementation session. The live progress ledger `docs/build/progress.md` (written when a task starts and when it ends, so a next session starts from a page and not from a transcript); steps B.7, B.3 and A.10, whose code session 15 left without a record, verified on the merged tree and recorded.
 - `docs/worklog/2026-12-07-session-17-b5-robots-sitemap.md` — Session 17 of 2026-12-07 (English): the fourth implementation session. Step B.5, first part: `/robots.txt` and `/sitemap.xml` generated from the registries the pages are built from (`app/public-pages.ts`); in its later turns the catalog cards' server-rendered links (B.5 DONE), step B.14 (the first-run path and the readiness strip) and steps A.14 and A.15.
@@ -117,3 +118,4 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 - `docs/worklog/2026-07-27-storage-drivers-tests-and-ui-unification.md` — driver storage lokal+S3 (SigV4 diuji vektor AWS), 30 test pertama, rate limit sign-in, palet `brand-*`, dark mode di-scope
 - `docs/worklog/2026-07-27-payment-qris-stripe.md` — Midtrans dibatalkan; QRIS + Stripe, settlement idempotent 2 lapis, gate bayar di domain, CSP nonce
 - `docs/worklog/2026-07-27-clerk-auth-migration.md` — auth pindah ke Clerk; identitas tetap lokal via `clerk_user_id`, role tetap di database, JIT provisioning
+- `docs/worklog/2026-12-11-session-55-the-occasion-before-the-design-and-job-app-on-the-whole-tree.md` — Session 55 of 2026-12-11 (English): job `app` passes whole (E.6's condition, D-152); step E.7's fourth slice, the occasion before the design, the wizard reached before sign-in, the test that a trial writes no row and fixture flow FX-06 (D-149); AR-85; the 16 audience pages' own copy (D-150); the world pieces declare their occasion and B.2 is done (D-151); the review of sessions 44 to 48 and AR-86
