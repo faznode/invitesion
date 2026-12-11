@@ -56,11 +56,11 @@ async function main() {
   const P3 = `/media/${ids.B}/${hex()}.png`;
   const PD = `/media/${ids.D}/${hex()}.jpg`;
   const PF = `/media/${ids.F}/${hex()}.jpg`;
-  const EXTERNAL = 'https://cdn.contoh.test/anak.jpg';
+  const EXTERNAL = 'https://cdn.sample.test/child.jpg';
   for (const path of [P1, P2, P3, PD]) await storage.put(path.slice(7), randomBytes(2048), 'image/jpeg');
   const configs: Record<string, unknown> = {
-    A: { ceremonyProfile: { honoureeName: 'Ananda Contoh', photoUrl: P1, showPhoto: true } },
-    B: { birthdayPerson: { fullName: 'Rara Contoh', photoUrl: P3, showPhoto: true }, theme: { cover: { imageUrl: P3 } } },
+    A: { ceremonyProfile: { honoureeName: 'Ananda Sample', photoUrl: P1, showPhoto: true } },
+    B: { birthdayPerson: { fullName: 'Rara Sample', photoUrl: P3, showPhoto: true }, theme: { cover: { imageUrl: P3 } } },
     C: { ceremonyProfile: { photoUrl: P1, showPhoto: true } },
     D: { ceremonyProfile: { photoUrl: PD } },
     E: { ceremonyProfile: { photoUrl: EXTERNAL, showPhoto: true } },
@@ -112,7 +112,7 @@ async function main() {
     check('apply: B photo protected, its cover still the public path', (await field('invitations', ids.B, '{birthdayPerson,photoUrl}')) === prot(P3) && (await field('invitations', ids.B, '{theme,cover,imageUrl}')) === P3);
     check('apply: C, D, E untouched', (await field('invitations', ids.C, '{ceremonyProfile,photoUrl}')) === P1 && (await field('invitations', ids.D, '{ceremonyProfile,photoUrl}')) === PD && (await field('invitations', ids.E, '{ceremonyProfile,photoUrl}')) === EXTERNAL);
     check('apply without --delete-public keeps every public object', (await digestOf(P1.slice(7))) === sources.P1 && (await digestOf(P2.slice(7))) === sources.P2);
-    check('apply: other config keys preserved', (await sql<{ n: string }[]>`SELECT config #>> '{ceremonyProfile,honoureeName}' AS n FROM invitations WHERE id = ${ids.A}`)[0]?.n === 'Ananda Contoh');
+    check('apply: other config keys preserved', (await sql<{ n: string }[]>`SELECT config #>> '{ceremonyProfile,honoureeName}' AS n FROM invitations WHERE id = ${ids.A}`)[0]?.n === 'Ananda Sample');
 
     // 3. Repeat.
     const mid = await snapshot();

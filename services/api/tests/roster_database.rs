@@ -231,7 +231,7 @@ async fn adding_a_guest_judges_stores_replays_and_refuses_another_owner() {
     let app = app(&f.pool, ROOMY, &keys);
     let (bearer, other, admin) = (token(&keys, &owner_sub), token(&keys, &other_sub), token(&keys, &admin_sub));
     let path = format!("/v1/invitations/{invitation}/guests");
-    let budi = json!({ "guest": { "name": "  Budi   Santoso ", "phone": "0812-3456-7890", "category": " Keluarga ", "guestCount": "2" },
+    let budi = json!({ "guest": { "name": "  Budi   Santoso ", "phone": "0812-3456-7890", "category": " Family ", "guestCount": "2" },
         "invitedEventIds": ["ev-akad", "ev-resepsi", "ev-hilang"], "flags": flags(false, true) });
 
     let first = post(&app, &path, &budi, Some(&bearer), Some("add-1")).await;
@@ -295,7 +295,7 @@ async fn adding_a_guest_judges_stores_replays_and_refuses_another_owner() {
     assert_eq!(rows.len(), 2, "one row per accepted add, none for the replay or the refusals: {rows:?}");
     assert_eq!(
         rows[0],
-        json!({ "name": "Budi Santoso", "phone": "0812-3456-7890", "category": "Keluarga", "seats": 2, "slug": "budi-santoso",
+        json!({ "name": "Budi Santoso", "phone": "0812-3456-7890", "category": "Family", "seats": 2, "slug": "budi-santoso",
             "token": null, "invited": ["ev-akad"], "batch": null, "sent": false, "checkedIn": false })
     );
     let minted = rows[1]["token"].as_str().expect("opaque links mint a token");
@@ -323,7 +323,7 @@ async fn imports_preview_then_write_atomically_and_serialise_per_invitation() {
     let (bearer, other) = (token(&keys, &owner_sub), token(&keys, &other_sub));
     let path = format!("/v1/invitations/{invitation}/guest-imports");
     let mixed = json!([
-        { "name": "Rina Kartika", "phone": "0813-1111-2222", "category": "Teman", "guestCount": "2" },
+        { "name": "Rina Kartika", "phone": "0813-1111-2222", "category": "Friends", "guestCount": "2" },
         { "name": "Rina  Kartika", "phone": "+62 813 1111 2222" },
         { "name": "Joko", "phone": "021-5551234" },
         { "name": "Sari" }
@@ -347,7 +347,7 @@ async fn imports_preview_then_write_atomically_and_serialise_per_invitation() {
     // 60 guests and the second finds every row a duplicate and writes nothing.
     let race = f.invitation(owner, "race", "PUBLISHED", json!({})).await;
     let race_path = format!("/v1/invitations/{race}/guest-imports");
-    let body = json!({ "rows": file(60, "Tamu"), "flags": flags(false, false) });
+    let body = json!({ "rows": file(60, "Guest"), "flags": flags(false, false) });
     let (a, b) = tokio::join!(
         post(&app, &race_path, &body, Some(&bearer), None),
         post(&app, &race_path, &body, Some(&bearer), None)
@@ -371,7 +371,7 @@ async fn imports_preview_then_write_atomically_and_serialise_per_invitation() {
     .await;
     let full_count = f.scalar("select count(*) from guests where invitation_id = $1", full).await;
     let oversized =
-        post(&app, &path, &json!({ "rows": file(1001, "Baris"), "flags": flags(false, false) }), Some(&bearer), None)
+        post(&app, &path, &json!({ "rows": file(1001, "Row"), "flags": flags(false, false) }), Some(&bearer), None)
             .await;
     f.remove().await;
 
@@ -435,7 +435,7 @@ async fn undo_deletes_untouched_guests_keeps_touched_ones_and_replays() {
     let written = post(
         &app,
         &format!("/v1/invitations/{invitation}/guest-imports"),
-        &json!({ "rows": file(3, "Tamu"), "flags": flags(false, false) }),
+        &json!({ "rows": file(3, "Guest"), "flags": flags(false, false) }),
         Some(&bearer),
         None,
     )
@@ -499,10 +499,10 @@ async fn operations_and_invite_only_events_write_what_the_typescript_writer_writ
     let app = app(&f.pool, ROOMY, &keys);
     let (bearer, other) = (token(&keys, &owner_sub), token(&keys, &other_sub));
     let guest: i32 = sqlx::query_scalar(
-        "insert into guests (invitation_id, name, slug, category, invited_event_ids) values ($1, 'Ani', 'ani', 'Kantor', '[\"ev-lama\"]') returning id",
+        "insert into guests (invitation_id, name, slug, category, invited_event_ids) values ($1, 'Ani', 'ani', 'Office', '[\"ev-lama\"]') returning id",
     )
     .bind(invitation).fetch_one(&f.pool).await.unwrap();
-    sqlx::query("insert into guests (invitation_id, name, slug, category) values ($1, 'Bayu', 'bayu', 'Kantor'), ($1, 'Citra', 'citra', null)")
+    sqlx::query("insert into guests (invitation_id, name, slug, category) values ($1, 'Bayu', 'bayu', 'Office'), ($1, 'Citra', 'citra', null)")
         .bind(invitation).execute(&f.pool).await.unwrap();
     let operation = format!("/v1/invitations/{invitation}/guests/{guest}/operation");
     let invited = format!("/v1/invitations/{invitation}/guests/{guest}/invited-events");
@@ -528,7 +528,7 @@ async fn operations_and_invite_only_events_write_what_the_typescript_writer_writ
     let add_kantor = post(
         &app,
         &category,
-        &json!({ "eventId": "ev-akad", "category": " Kantor ", "mode": "ADD", "flags": flags(false, true) }),
+        &json!({ "eventId": "ev-akad", "category": " Office ", "mode": "ADD", "flags": flags(false, true) }),
         Some(&bearer),
         None,
     )
@@ -544,7 +544,7 @@ async fn operations_and_invite_only_events_write_what_the_typescript_writer_writ
     let open_event = post(
         &app,
         &category,
-        &json!({ "eventId": "ev-resepsi", "category": "Kantor", "mode": "ADD", "flags": flags(false, true) }),
+        &json!({ "eventId": "ev-resepsi", "category": "Office", "mode": "ADD", "flags": flags(false, true) }),
         Some(&bearer),
         None,
     )
@@ -552,7 +552,7 @@ async fn operations_and_invite_only_events_write_what_the_typescript_writer_writ
     let remove_kantor = post(
         &app,
         &category,
-        &json!({ "eventId": "ev-akad", "category": "Kantor", "mode": "REMOVE", "flags": flags(false, true) }),
+        &json!({ "eventId": "ev-akad", "category": "Office", "mode": "REMOVE", "flags": flags(false, true) }),
         Some(&bearer),
         None,
     )

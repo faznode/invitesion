@@ -9,7 +9,7 @@ import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { formatEventDate, formatEventTime } from '@/lib/invitation/event-time';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
-import { templateEventTypes } from '@/lib/invitation/template-event-types';
+import { creationEventType } from '@/lib/occasions/profile-form';
 import { trialFieldsFor } from '@/lib/invitation/trial';
 import { readTrialState } from '../trial-session';
 import { ConfirmSave } from './confirm-save';
@@ -40,8 +40,8 @@ export default async function SaveTrialPage() {
   const state = await readTrialState();
   // B.11 (ADR-O22): content kept for a template of an excluded category is not a draft waiting to be saved.
   const template = state ? creatableTemplateBySlug(state.slug) : undefined;
-  const eventType = template ? templateEventTypes[template.category] : null;
-  const fields = eventType && template ? trialFieldsFor(eventType, occasionOfCategory(template.category)) : null;
+  const eventType = template ? creationEventType(template.category)! : null;
+  const fields = eventType && template ? trialFieldsFor(eventType, occasionOfCategory(template.category), template.category) : null;
   const startAt = state?.date ? `${state.date}T${state.time}:00${ZONE_OFFSETS[state.zone]}` : null;
 
   return (
@@ -72,6 +72,12 @@ export default async function SaveTrialPage() {
                   <dd className="break-words text-base text-foreground">{state.second}</dd>
                 </div>
               ) : null}
+              {fields.fact && state.fact && (
+                <div className="flex flex-col gap-1 px-5 py-4">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{fields.fact}</dt>
+                  <dd className="break-words text-base text-foreground">{state.fact}</dd>
+                </div>
+              )}
               <div className="flex flex-col gap-1 px-5 py-4">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Event date</dt>
                 <dd className="text-base text-foreground">

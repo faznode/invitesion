@@ -37,7 +37,7 @@ test('a picker works in the zone its stored value was saved in; without one, in 
   assert.equal(pickerZoneFor('2026-08-01T10:00:00+02:00', 'WITA'), 'Asia/Makassar');
   assert.equal(pickerZoneFor(undefined, 'Asia/Jayapura'), 'Asia/Jayapura');
   assert.equal(pickerZoneFor('', undefined), 'Asia/Jakarta');
-  assert.equal(pickerZoneFor('besok pagi', 'Not/AZone'), 'Asia/Jakarta');
+  assert.equal(pickerZoneFor('tomorrow morning', 'Not/AZone'), 'Asia/Jakarta');
 
   assert.equal(pickerZoneLabel('Asia/Jakarta'), 'WIB');
   assert.equal(pickerZoneLabel('Asia/Makassar'), 'WITA');
@@ -81,19 +81,19 @@ test('the field is a labelled datetime-local picker that shows the stored time a
 
 test('an empty field carries a hint, or a problem where the save refuses it; an unreadable stored value says so itself', () => {
   // A field not filled in yet: a hint the input points at, and nothing marked invalid.
-  const hint = render({ note: 'Belum ada waktu.' });
+  const hint = render({ note: 'No time set.' });
   const hintId = hint.match(/aria-describedby="([^"]+)"/)?.[1];
   assert.ok(hintId, 'the input points at its note');
-  assert.match(hint, new RegExp(`<p id="${hintId}"[^>]*>Belum ada waktu\\.</p>`));
+  assert.match(hint, new RegExp(`<p id="${hintId}"[^>]*>No time set\\.</p>`));
   assert.doesNotMatch(hint, / aria-invalid=/);
 
   // A field whose emptiness the save refuses: the same note is a problem.
-  const refused = render({ note: 'Belum bisa dikosongkan.', invalid: true });
-  assert.match(refused, />Belum bisa dikosongkan\.<\/p>/);
+  const refused = render({ note: 'Cannot clear yet.', invalid: true });
+  assert.match(refused, />Cannot clear yet\.<\/p>/);
   assert.match(refused, /aria-invalid="true"/);
   // `invalid` describes the empty state only: with no note there is nothing to refuse, and a filled field is fine.
   assert.doesNotMatch(render({ invalid: true }), / aria-invalid=| aria-describedby=/);
-  assert.doesNotMatch(render({ value: '2026-08-01T10:00:00+07:00', note: 'Belum bisa dikosongkan.', invalid: true }), / aria-invalid=|Belum bisa/);
+  assert.doesNotMatch(render({ value: '2026-08-01T10:00:00+07:00', note: 'Cannot clear yet.', invalid: true }), / aria-invalid=|Cannot clear/);
 
   const unreadable = render({ value: '1 Agustus 2026 pukul 10' });
   assert.match(unreadable, /value=""/);
@@ -110,7 +110,7 @@ test('why an emptied RSVP deadline is refused rather than left out: the save mer
 });
 
 test('an emptied start is removed for real: an event may have none, and a save replaces the events array whole', () => {
-  assert.equal(detailConfigSchema.partial().safeParse({ events: [{ id: 'e1', title: 'Event baru' }] }).success, true, 'the start is optional');
+  assert.equal(detailConfigSchema.partial().safeParse({ events: [{ id: 'e1', title: 'New event' }] }).success, true, 'the start is optional');
   const stored = { events: [{ id: 'e1', title: 'Akad', startAt: '2026-08-01T10:00:00+07:00' }] };
   const emptied = mergeDetailConfig(stored, { events: [{ id: 'e1', title: 'Akad' }] }) as { events: { startAt?: string }[] };
   assert.equal(emptied.events[0].startAt, undefined, 'nothing of the old start is kept');

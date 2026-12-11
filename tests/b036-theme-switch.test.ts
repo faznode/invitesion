@@ -115,7 +115,7 @@ test('the editor offers the switch and sends the catalog id with its palette, ke
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /<ThemeSwitch options=\{themes\.options\} tier=\{themes\.tier\}/);
   assert.match(editor, /onPick=\{\(o\)=>patch\('theme',\{\.\.\.v,templateId:o\.id,paletteId:o\.paletteId\}\)\}/);
-  assert.ok(!editor.includes('Fitur ganti tema menyusul'), 'the old "coming soon" note is gone');
+  assert.doesNotMatch(editor, /theme switching (?:is )?coming soon/i, 'the old coming soon note is gone');
   const page = source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx');
   assert.match(page, /loadThemeTier\(id, user\.id\)/);
   assert.match(page, /themeSwitchOptions\(invitation\.eventType,/);

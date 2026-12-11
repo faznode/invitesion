@@ -74,11 +74,11 @@ test('B-027: an open deadline is announced in the event wall clock; a passed one
 
     const expired = renderGuestPage({ config: withFamily(withRsvp({ enabled: true, deadline: PAST }), familyId), guest: fixtureGuest(), readOnly: true });
     assert.ok(expired.includes('RSVP for this invitation is closed.'), `${label}: read-only explanation`);
-    assert.equal(expired.includes('Batas waktu konfirmasi'), false, `${label}: read-only wins over the deadline`);
+    assert.equal(expired.includes('The reply deadline has passed'), false, `${label}: read-only wins over the deadline`);
 
     const anonymous = renderGuestPage({ config: withFamily(withRsvp({ enabled: true, deadline: FUTURE }), familyId), guest: null });
     assert.ok(anonymous.includes('personal invitation link'), `${label}: explains where to respond`);
-    assert.equal(anonymous.includes('Mohon konfirmasi sebelum'), false, `${label}: no form, no deadline line`);
+    assert.equal(anonymous.includes('Please reply by'), false, `${label}: no form, no deadline line`);
   }
 });
 

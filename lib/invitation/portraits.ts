@@ -23,8 +23,8 @@ const ORDINALS = ['pertama', 'kedua', 'ketiga', 'keempat', 'kelima', 'keenam', '
 const clean = (value?: string) => value?.trim() || undefined;
 
 /**
- * The relation a host may already have typed in the parents field ("Putri dari …", "Putra sulung Bapak …"): the word,
- * then an optional rank, before "dari" or a parent's title. s20 acceptance found "Putri kedua dari Putri dari …".
+ * Recognize a relation already present in older host content, including an optional rank and a parent title.
+ * Otherwise the renderer might print the same relationship twice.
  */
 const TYPED_RELATION = new RegExp(
   `^(putra|putri|anak)(\\s+(?:${ORDINALS.join('|')}|sulung|bungsu|tunggal|ke-?\\s?\\d+))?(?=\\s+(?:dari|bapak|ibu|bpk|keluarga|alm|almh|almarhum|almarhumah)\\b)`,
@@ -32,11 +32,11 @@ const TYPED_RELATION = new RegExp(
 );
 
 /**
- * "Putri kedua dari …": the parents line the couple section shows under a name, when the host gave the parents. The
- * editor asks for the parents' names only ("Bapak Budi & Ibu Ani"); when the host typed the relation anyway, their words
+ * The couple section shows a parents line under a name when provided. The editor asks for names only;
+ * when the host typed the relation anyway, their words
  * are kept, with the order the host set added after the relation word only if they wrote no rank of their own.
  */
-export function parentsLine(child: 'putra' | 'putri', parents?: string, order?: number, people: PeopleCopy = GUEST_COPY.en.people): string | undefined {
+export function parentsLine(child: 'son' | 'daughter', parents?: string, order?: number, people: PeopleCopy = GUEST_COPY.en.people): string | undefined {
   const names = clean(parents);
   if (!names) return undefined;
   const rank = order && order >= 1 ? (ORDINALS[order - 1] ?? `ke-${order}`) : undefined;
@@ -48,7 +48,7 @@ export function parentsLine(child: 'putra' | 'putri', parents?: string, order?: 
 
 type PeopleCopy = GuestCopy['people'];
 
-function sidePortrait(key: string, side: Side | undefined, child: 'putra' | 'putri', fallbackAlt: string, people: PeopleCopy): Portrait | null {
+function sidePortrait(key: string, side: Side | undefined, child: 'son' | 'daughter', fallbackAlt: string, people: PeopleCopy): Portrait | null {
   const src = safeImageSrc(side?.photoUrl);
   if (!src) return null;
   const name = clean(side?.fullName) ?? clean(side?.nickName);
@@ -68,8 +68,8 @@ export function couplePortraits(
   input: { bride?: Side; groom?: Side; displayOrder?: 'bride-first' | 'groom-first' },
   copy: PeopleCopy = GUEST_COPY.en.people,
 ): Portraits {
-  const bride = sidePortrait('bride', input.bride, 'putri', copy.brideAlt, copy);
-  const groom = sidePortrait('groom', input.groom, 'putra', copy.groomAlt, copy);
+  const bride = sidePortrait('bride', input.bride, 'daughter', copy.brideAlt, copy);
+  const groom = sidePortrait('groom', input.groom, 'son', copy.groomAlt, copy);
   const people = (input.displayOrder === 'groom-first' ? [groom, bride] : [bride, groom]).filter((p): p is Portrait => p !== null);
   return people.length ? { heading: copy.couple, people } : null;
 }
@@ -78,7 +78,7 @@ export function couplePortraits(
 export type Profile = { key: string; src?: string; alt?: string; name?: string; caption?: string };
 export type Profiles = { heading: string; people: Profile[] } | null;
 
-function sideProfile(key: string, side: Side | undefined, child: 'putra' | 'putri', fallbackAlt: string, people: PeopleCopy) {
+function sideProfile(key: string, side: Side | undefined, child: 'son' | 'daughter', fallbackAlt: string, people: PeopleCopy) {
   const src = safeImageSrc(side?.photoUrl);
   const fullName = clean(side?.fullName);
   const nickName = clean(side?.nickName);
@@ -104,8 +104,8 @@ export function coupleProfiles(
   input: { bride?: Side; groom?: Side; displayOrder?: 'bride-first' | 'groom-first' },
   copy: PeopleCopy = GUEST_COPY.en.people,
 ): Profiles {
-  const bride = sideProfile('bride', input.bride, 'putri', copy.brideAlt, copy);
-  const groom = sideProfile('groom', input.groom, 'putra', copy.groomAlt, copy);
+  const bride = sideProfile('bride', input.bride, 'daughter', copy.brideAlt, copy);
+  const groom = sideProfile('groom', input.groom, 'son', copy.groomAlt, copy);
   const sides = (input.displayOrder === 'groom-first' ? [groom, bride] : [bride, groom]).filter((side) => side !== null);
   return sides.some((side) => side.adds) ? { heading: copy.couple, people: sides.map((side) => side.profile) } : null;
 }

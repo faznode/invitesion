@@ -66,7 +66,7 @@ This is the **personal-link** family every Indonesian platform uses (`03-market-
 
 ## 4. Guest: open, answer, take part
 1. Tap the personal link in WhatsApp. The preview card shows the names and the date.
-2. The cover greets the guest by name; "Buka Undangan" opens it and starts the music, with a visible pause control.
+2. The cover greets the guest by name. “Open invitation” opens it and starts the music, with a visible pause control.
 3. Read: the people, the events in their own time zone with a countdown and add-to-calendar, the story and gallery, the map after a tap.
 4. Answer: attending, not attending or maybe, the party size within the host's allowance, any custom questions, an answer per event. Events the guest is not invited to are not shown to that guest.
 5. Leave a wish (moderated if the host chose so).

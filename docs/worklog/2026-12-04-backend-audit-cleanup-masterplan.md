@@ -1,16 +1,16 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-04 — backend audit of `develop`, repository cleanup, masterplan as an executable launch sequence
 > WHAT: Worksheet of the backend audit pass: the reproduced baseline, what was run and with which result, the defect and build-gap register, the cleanup that was authorized (religious-text corpus folder and unused UI primitives archived), and the documents brought to the code and to the owner's decisions.
-> STATUS: DONE for the audit, the cleanup and the records; overall PARTIAL (see "Blocker / catatan": each open item names what closes it)
+> STATUS: DONE for the audit, the cleanup and the records; overall PARTIAL (see "Blockers and notes": each open item names what closes it)
 > OWNER: Operator (v0 agent)
 > DEPS: invitation-research/_handoff/backend-audit-20261204.md, invitation-research/09-masterplan/00-README.md, invitation-research/09-masterplan/06-backlog.md, invitation-research/09-masterplan/10-data-privacy-security-payments.md, docs/systems/payment.md
 > GREP: worklog, backend audit, baseline, register, BA-001, launch build sequence, L1, Mayar, QRIS, religious text, corpus, archive, design lock, hidden categories, pnpm, ERR_PNPM_IGNORED_BUILDS, verify-workspaces
 > UPDATED: 2026-12-04
 
-## Goal sesi
+## Session goal
 Owner brief "Backend Audit, Repository Cleanup & Build Masterplan": audit the real `develop` branch, list defects and missing work, clean up the repository, and turn the existing masterplan into a step-by-step guide from a fresh checkout to production launch. Audit and authorized cleanup and documentation only; larger features go into the plan.
 
-## Fase / task
+## Phase and task
 1. Baseline: clone, install from the lockfile, run the documented dev server, record commit and tree.
 2. Audit against the research and the owner's current decisions; register.
 3. Mayar QRIS made executable in the plan, from the official documentation.
@@ -38,7 +38,7 @@ Owner brief "Backend Audit, Repository Cleanup & Build Masterplan": audit the re
 - **P1:** no package manager is pinned and no build-script policy is recorded: the install exits 0 with a warning on pnpm 10.34.3 (a standalone clone) and exits 1 with `ERR_PNPM_IGNORED_BUILDS` on pnpm 12.3.4 (BA-004). · The editor's theme switcher offers hidden-category themes: a `baby-shower` invitation gets 19 options, 8 of them from `syukuran`, `holiday-gathering` and `tahlilan` (BA-006). · The design lock is checked in the PATCH route, not in the shared write path (BA-007). · Non-IDR checkout goes to the deferred Stripe rail (BA-011). · The jobs runner that issues receipts is scheduled nowhere (BA-012). · Production does not fail closed without object storage (BA-013). · No sweep expires stale pending orders (BA-014). · No robots file or sitemap (W2.2).
 - **Holds:** roles from the database and administrator checks in every admin action; fixture mode impossible in production; the single discovery rule on every public surface; `/rsvp` as a feature outside the Occasions list; restore keeps the stored design; publish refused without a paid order; settlement with amount and rail equality and two idempotency layers; 32 migrations with a consistent journal, applying from empty with no drift.
 
-## File diubah
+## Files changed
 - `lib/invitation/religious-text.ts` — no corpus file import; an empty in-module corpus (`SHIPPED_CORPUS`); header states the omit rule.
 - `tests/b032-memorial.test.ts`, `tests/p0-trust-fixes.test.ts` — off the corpus file; a pin against a returning corpus file or folder.
 - `tools/template-harness/gates.ts`, `templates/_harness-samples/*/GENERATION-REPORT.md` — the gate message no longer names the removed file (one proof line per report follows it).
@@ -54,7 +54,7 @@ Owner brief "Backend Audit, Repository Cleanup & Build Masterplan": audit the re
 - `invitation-research/_tools/safety/check-references.py` — nine retired paths registered as intentionally absent.
 - `README.md`, `AGENTS.md`, `docs/systems/payment.md`, `docs/systems/template-catalog.md`, `docs/INDEX.md`, `.agents/skills/invitesion-template-harness/SKILL.md`.
 
-## Test dijalanin
+## Tests run
 Baseline, on the untouched tree `0f3ae0f`:
 - `CI=true pnpm install --frozen-lockfile` — in the nested checkout (pnpm 12.3.4, inherited from the workspace scaffold): 322 packages linked, then exit 1 (`ERR_PNPM_IGNORED_BUILDS`). In a standalone copy (pnpm 10.34.3): exit 0 with a warning.
 - `bash invitation-research/_tools/safety/commit-guard.sh` — FAIL: `.gitignore` lost the rule for `invitation-research/_private` (BA-016).
@@ -80,7 +80,7 @@ After the changes of this pass:
 
 Not run: the `rust` job (no toolchain in this sandbox), the `product-gates` job (no browser bootstrap in this pass), anything with real Clerk, Mayar, Stripe or S3 credentials.
 
-## Blocker / catatan
+## Blockers and notes
 - **PARTIAL — unit suite red (BA-001, BA-002).** Closes with step L1.1; no decision needed.
 - **PARTIAL — package manager not pinned (BA-004).** Closes when the owner answers Q-O12 (pnpm version, allowed build scripts).
 - **Corrections made during the pass.** (1) Removing `content/` broke `tests/w15-create-cta.test.ts`, which scanned that directory; found by the full suite, fixed by dropping the directory from its list. (2) The install finding was first written as "the documented install exits 1"; a standalone install showed that this holds only on pnpm 12, so BA-004 was reworded and lowered to P1.
@@ -92,7 +92,7 @@ Not run: the `rust` job (no toolchain in this sandbox), the `product-gates` job 
 - **Durability.** Earlier sessions lost unpushed commits to sandbox resets. This pass ends with a git bundle and a patch for the owner, besides the local commits.
 - No credential was created, requested or committed. All data was fictional.
 
-## Next action (buat penerus)
+## Next action for the next engineer
 - **L1.1** (`invitation-research/09-masterplan/06-backlog.md`, "Launch build sequence"): make `app/(admin)/admin/[entry]/(console)/[...missing]/page.tsx` assert the administrator before `notFound()`, and update the name match in `tests/w16-admin-overview-links.test.ts`. Exit: `pnpm test` with 0 failures.
 - Then L1.2 to L1.4, L2, and L4 as soon as the owner provides a Mayar sandbox account.
 - Owner: push the branch or apply the patch; answer Q-O12 to Q-O15 in `invitation-research/_open-questions.md` §C.

@@ -7,17 +7,17 @@
 > GREP: worklog, dashboards, design lock, DESIGN_LOCKED, admin console, activity menu, customer shell, fixture preview
 > UPDATED: 2026-12-02
 
-## Goal sesi
+## Session goal
 Owner brief "Invitesion — Customer & Admin Dashboard Rebuild": rebuild both dashboards on `invitesion-design`, keep the template's
 layout, typography, colours and styling locked (editor and save handler), give every admin menu a working destination, keep Admin and
 Customer permissions separate, commit verified work locally and report remaining gaps as PARTIAL.
 
-## Fase / task
+## Phase and task
 Workspace started as a blank v0 scaffold: cloned `invitesion-design` at `335146c` (the owner's merge of the public-site refinement),
 moved its `.git` into the project, set the 11 untracked scaffold files aside in `/tmp/scaffold-leftovers`, installed from the lockfile
 (`pnpm install --frozen-lockfile --config.confirmModulesPurge=false`) and restarted the dev server on the repo's own script (fixture mode).
 
-## Rencana
+## Plan
 1. Design lock: one rule module, enforced by the detail save before it writes; the editor shows the design read-only.
 2. Console and workspace navigation: a menu entry for every console route, sections lit on detail pages, a livelier active state.
 3. Verify in the running app as host and as admin; commit each verified slice.
@@ -41,7 +41,7 @@ moved its `.git` into the project, set the 11 untracked scaffold files aside in 
 - [x] Host menu destinations answer 200; `/dashboard/invitations/1/checkin` answers 404 because `FLAG_GUEST_PASS` is off in fixture mode.
 - [x] Admin menu destinations (Overview, Invitations, Customers, Orders, Coupons, Themes, Activity, Security, Account) all answer 200.
 
-## File diubah
+## Files changed
 - `lib/invitation/design-lock.ts` — new: the lock rule.
 - `app/api/invitations/[id]/detail/route.ts` — the lock check before the write.
 - `app/(customer)/dashboard/invitations/[id]/edit/editor-design-lock.tsx` — new: the read-only design note.
@@ -51,7 +51,7 @@ moved its `.git` into the project, set the 11 untracked scaffold files aside in 
 - `tests/design-lock.test.ts` — new (4 tests); `tests/f02-default-family.test.ts` — editor assertion moved to the locked contract.
 - `docs/systems/payment.md` — design lock section; `docs/INDEX.md` — this worklog.
 
-## Test dijalanin
+## Tests run
 - `pnpm typecheck` → exit 0.
 - `tsx --test` on the 16 files that read the editor or the detail route → 165 / 167; the 2 failures (F-02 caller list, G-018 not-found
   locale) fail identically on a stash without this session's changes (pre-existing, also in the design-pass-2 baseline).
@@ -63,14 +63,14 @@ moved its `.git` into the project, set the 11 untracked scaffold files aside in 
   `POSTGRES_URL is not set` (the build does not read the dev-only fixture env). Running it beside `next dev` also took the dev server
   down; it was restarted. Needs a production-like `POSTGRES_URL` to finish.
 
-## Blocker / catatan
+## Blockers and notes
 - Version restore (`/api/invitations/[id]/versions/[versionNo]/restore`) can still bring back a pre-lock palette or font; decide whether
   a restore keeps the current design fields.
 - `G-041` pickers (`LayoutChoices`, `PaletteChoice`) stay exported for their tests but are no longer rendered.
-- The admin Activity page is empty in fixture mode ("Belum ada aktivitas"); the fixture seed writes no activity rows.
+- The admin Activity page is empty in fixture mode ("No activity yet"); the fixture seed writes no activity rows.
 - Host overview shows the newest invitation (a draft with zero guests) and a large empty "Need help?" panel.
 
-## Next action (buat penerus)
+## Next action for the next engineer
 1. Run full `pnpm test` and `pnpm build`; fix anything new.
 2. Seed believable activity rows and pick a published invitation for the host overview in fixture mode.
 3. Rebuild the customer overview, invitations list, guests/RSVP and check-in screens on a lively palette with searchable tables.

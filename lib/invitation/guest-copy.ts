@@ -242,10 +242,10 @@ const EN = {
     childAlt: 'Photo of the child',
     photoAlt: 'Photo',
     /** "Second daughter of Mr Budi & Mrs Ani". */
-    parentsLine: (child: 'putra' | 'putri', names: string, order?: number) => {
+    parentsLine: (child: 'son' | 'daughter', names: string, order?: number) => {
       // A relation the host already typed in English ("Daughter of …") is the host's words.
       if (/^(?:son|daughter|child)\b/i.test(names)) return names;
-      const word = child === 'putri' ? 'daughter' : 'son';
+      const word = child === 'daughter' ? 'daughter' : 'son';
       const rank = order && order >= 1 ? (EN_ORDINALS[order - 1] ?? englishOrdinal(order)) : undefined;
       return rank ? `${rank} ${word} of ${names}` : `${word === 'daughter' ? 'Daughter' : 'Son'} of ${names}`;
     },

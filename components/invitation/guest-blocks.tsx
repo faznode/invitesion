@@ -854,12 +854,14 @@ export function RsvpBlock({
   // D-036: with an answer per event there is one submit button; the action derives the overall answer from the events.
   const perEvent = rsvpEvents.length > 0;
   const refusedEvent = status.rsvp === 'events' ? rsvpEvents.find((event) => event.id === status.rsvpe) : undefined;
-  // E.4: the event a `full` or `waiting` notice is about, named when the guest answers per event; else "this event".
-  const capacityEvent = status.rsvp === 'full' || status.rsvp === 'waiting' ? rsvpEvents.find((event) => event.id === status.rsvpe) : undefined;
+  // E.4: name a full event only if the guest can see it.
+  const capacityEvent = status.rsvp === 'full' ? rsvpEvents.find((event) => event.id === status.rsvpe) : undefined;
   // D-139: the stored row says whether the party waits, not the address: the line stands on every visit, also one
   // opened without the query, and is gone once the wait ends, even on an address that still says `rsvp=waiting`.
   const waitingNow = guest ? readWaiting(guest.rsvpWaiting) : null;
-  const waitingEvent = waitingNow ? rsvpEvents.find((event) => waitingNow.events.some((entry) => entry.id === event.id)) : undefined;
+  const waitingEvents = waitingNow ? rsvpEvents.filter((event) => waitingNow.events.some((entry) => entry.id === event.id)) : [];
+  // An earlier redirect can still name a different event after the guest changes their answer.
+  const waitingEvent = waitingEvents.find((event) => event.id === status.rsvpe) ?? waitingEvents[0];
   // B-013: whole minutes until the limit's window ends, when the refusal said (`rsvpr`, seconds).
   const retrySeconds = status.rsvp === 'busy' && /^\d{1,5}$/.test(status.rsvpr ?? '') ? Number(status.rsvpr) : 0;
   const retryMinutes = retrySeconds > 0 ? Math.ceil(retrySeconds / 60) : 0;
@@ -872,7 +874,7 @@ export function RsvpBlock({
       {status.rsvp === 'invalid' && <Notice kind="error">{t.invalid}</Notice>}
       {status.rsvp === 'closed' && <Notice kind="error">{t.refusedClosed}</Notice>}
       {status.rsvp === 'full' && <Notice kind="error">{t.full(/^\d{1,6}$/.test(status.rsvps ?? '') ? Number(status.rsvps) : 0, capacityEvent?.title)}</Notice>}
-      {waitingNow && <Notice kind="success">{status.rsvp === 'waiting' ? t.waiting((capacityEvent ?? waitingEvent)?.title) : t.stillWaiting(waitingEvent?.title)}</Notice>}
+      {waitingNow && <Notice kind="success">{status.rsvp === 'waiting' ? t.waiting(waitingEvent?.title) : t.stillWaiting(waitingEvent?.title)}</Notice>}
       {status.rsvp === 'busy' && (
         <Notice kind="error">
           {t.busy}{' '}

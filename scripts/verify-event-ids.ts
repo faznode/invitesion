@@ -22,8 +22,8 @@ type Row = { id: number; slug: string; raw: string | null };
 type Snapshot = { rows: Array<Row & { read: unknown }>; versions: string; guests: string; crafted: Record<string, number> };
 
 const PREFIX = 'evid-check-';
-const akad = { title: 'Akad Contoh', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Masjid Contoh' };
-const resepsi = { title: 'Resepsi Contoh', startAt: '2026-08-01T11:00:00+07:00', venueName: 'Gedung Contoh' };
+const akad = { title: 'Sample ceremony', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Example Mosque' };
+const resepsi = { title: 'Example reception', startAt: '2026-08-01T11:00:00+07:00', venueName: 'Example Building' };
 const CRAFTED: Record<string, unknown> = {
   legacy: { events: [akad, resepsi] },
   partial: { events: [{ ...akad, id: 'ev-k2m4p6r8t0' }, resepsi] },
@@ -32,7 +32,7 @@ const CRAFTED: Record<string, unknown> = {
   collision: { events: [{ ...akad, id: 'ev-2' }, resepsi] },
   nonobject: { events: [akad, 'x'] },
   nullconfig: null,
-  noevents: { settings: { title: 'Tanpa acara' } },
+  noevents: { settings: { title: 'No event' } },
   keyed: { events: [{ ...akad, id: 'ev-1' }, { ...resepsi, id: 'ev-k' }] },
 };
 const REWRITTEN = new Set(['legacy', 'partial']);

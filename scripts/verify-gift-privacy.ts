@@ -39,7 +39,7 @@ const WITHHELD = 'Account details and the QRIS code appear only on the personal 
 const NUMBER = '7351 0482 9916';
 const EWALLET = '0812-5550-1234';
 const HOLDER = 'Sari Pemilik Fiktif';
-const NOTE = 'Catatan hadiah fiktif';
+const NOTE = 'Fictional gift note';
 const LEGACY_NUMBER = '4410 2270 3385';
 const digits = (value: string) => value.replace(/\D/g, '');
 
@@ -83,11 +83,11 @@ async function main() {
   };
   for (const name of ['P', 'O', 'D', 'G'] as const) await storage.put(paths[name].slice('/media/'.length), bytes[name], 'image/png');
 
-  const events = [{ id: 'ev-gift-1', title: 'Resepsi', startAt: '2027-03-06T19:00:00+07:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }];
+  const events = [{ id: 'ev-gift-1', title: 'Resepsi', startAt: '2027-03-06T19:00:00+07:00', venueName: 'Example Hall', address: '1 Sample Street' }];
   const couple = { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } };
   const accounts = [
-    { kind: 'bank', label: 'Bank Contoh', number: NUMBER, holder: HOLDER, note: NOTE },
-    { kind: 'ewallet', label: 'Dompet Contoh', number: EWALLET },
+    { kind: 'bank', label: 'Example Bank', number: NUMBER, holder: HOLDER, note: NOTE },
+    { kind: 'ewallet', label: 'Example Wallet', number: EWALLET },
   ];
   type Gift = { enabled: boolean; accounts?: unknown[]; personalOnly?: boolean; qrisImageUrl?: string };
   const config = (gift: Gift, familyId?: string) => JSON.stringify({ couple, events, gift, ...(familyId ? { theme: { familyId } } : {}) });
@@ -106,16 +106,16 @@ async function main() {
   for (const name of Object.keys(configs) as (keyof typeof configs)[]) await setConfig(inv[name].id, configs[name]);
 
   const addGuest = async (invitationId: number, slug: string, linkToken: string | null = null) =>
-    (await sql<{ id: number }[]>`INSERT INTO guests (invitation_id, name, slug, link_token) VALUES (${invitationId}, 'Tamu Contoh', ${slug}, ${linkToken}) RETURNING id`)[0].id;
+    (await sql<{ id: number }[]>`INSERT INTO guests (invitation_id, name, slug, link_token) VALUES (${invitationId}, 'Sample Guest', ${slug}, ${linkToken}) RETURNING id`)[0].id;
   const token = `tk${hex()}`;
   const guests = {
-    plain: await addGuest(inv.P.id, 'tamu-satu'),
-    tokened: await addGuest(inv.P.id, 'tamu-dua', token),
-    doomed: await addGuest(inv.P.id, 'tamu-tiga'),
-    rotating: await addGuest(inv.P.id, 'tamu-empat', `tk${hex()}`),
+    plain: await addGuest(inv.P.id, 'guest-one'),
+    tokened: await addGuest(inv.P.id, 'guest-two', token),
+    doomed: await addGuest(inv.P.id, 'guest-three'),
+    rotating: await addGuest(inv.P.id, 'guest-four', `tk${hex()}`),
   };
   const rotatingToken = (await sql<{ t: string }[]>`SELECT link_token AS t FROM guests WHERE id = ${guests.rotating}`)[0].t;
-  for (const name of ['O', 'L', 'X', 'D', 'G'] as const) await addGuest(inv[name].id, 'tamu-satu');
+  for (const name of ['O', 'L', 'X', 'D', 'G'] as const) await addGuest(inv[name].id, 'guest-one');
 
   const page = (name: keyof typeof inv, segment?: string) => `/i/${inv[name].slug}${segment ? `/${segment}` : ''}`;
   const linkQris = (name: keyof typeof inv) => `/i/${inv[name].slug}/gift-qris.img`;
@@ -162,29 +162,29 @@ async function main() {
     await body(res);
 
     // 2. Query parameters never change the audience.
-    for (const query of [`guest=tamu-satu`, `to=tamu-satu`, `guestSlug=tamu-satu`, `token=${token}`, `preview=1`, `ownerPreview=true&owner=1`, `rsvp=saved&rsvpk=x`]) {
+    for (const query of [`guest=guest-one`, `to=guest-one`, `guestSlug=guest-one`, `token=${token}`, `preview=1`, `ownerPreview=true&owner=1`, `rsvp=saved&rsvpk=x`]) {
       res = await get(`${page('P')}?${query}`);
       html = await res.text();
       check(`P invitation link ?${query.split('=')[0]}: nothing restricted`, res.status === 200 && clean(html) && html.includes(WITHHELD), `${res.status} ${leaks(html).join(',')}`);
     }
-    rsc = await getRsc(`${page('P')}?guest=tamu-satu&preview=1`);
+    rsc = await getRsc(`${page('P')}?guest=guest-one&preview=1`);
     check('P invitation link RSC with impersonating query: nothing restricted', rsc.flight && clean(rsc.text), `${rsc.res.status} ${rsc.text.length}`);
-    res = await get(`${linkQris('P')}?guest=tamu-satu&preview=1`);
+    res = await get(`${linkQris('P')}?guest=guest-one&preview=1`);
     check('P QRIS through the invitation link with impersonating query: 404', res.status === 404, String(res.status));
     await body(res);
-    res = await get(`${guestQris('P', 'tidak-ada')}?guest=tamu-satu`);
+    res = await get(`${guestQris('P', 'not-found')}?guest=guest-one`);
     check('QRIS for an unknown guest with impersonating query: 404', res.status === 404, String(res.status));
     await body(res);
 
     // 3. Personal links: the details, the copy rows and the QRIS through the guest's own route; never the storage path.
-    res = await get(page('P', 'tamu-satu'));
+    res = await get(page('P', 'guest-one'));
     html = await res.text();
     check('P personal link HTML: accounts, holder and note', res.status === 200 && [NUMBER, EWALLET, HOLDER, NOTE].every((m) => html.includes(m)), String(res.status));
-    check('P personal link HTML: the QRIS through its own route', html.includes(`src="${guestQris('P', 'tamu-satu')}"`));
+    check('P personal link HTML: the QRIS through its own route', html.includes(`src="${guestQris('P', 'guest-one')}"`));
     check('P personal link HTML: one copy row per number, no notice, no storage path', html.includes('id="gift-number-0"') && html.includes('id="gift-number-1"') && !html.includes(WITHHELD) && !html.includes('/media/protected'));
-    rsc = await getRsc(page('P', 'tamu-satu'));
-    check('P personal link RSC: the details and the route, no storage path', rsc.flight && rsc.text.includes(NUMBER) && rsc.text.includes(guestQris('P', 'tamu-satu')) && !rsc.text.includes('/media/protected'), `${rsc.res.status} ${rsc.text.length}`);
-    res = await get(guestQris('P', 'tamu-satu'));
+    rsc = await getRsc(page('P', 'guest-one'));
+    check('P personal link RSC: the details and the route, no storage path', rsc.flight && rsc.text.includes(NUMBER) && rsc.text.includes(guestQris('P', 'guest-one')) && !rsc.text.includes('/media/protected'), `${rsc.res.status} ${rsc.text.length}`);
+    res = await get(guestQris('P', 'guest-one'));
     check('P QRIS through the personal link: 200 with the stored bytes', res.status === 200 && sha(await body(res)) === sha(bytes.P), String(res.status));
     const qrisHeaders = ['content-type', 'cache-control', 'x-content-type-options', 'x-robots-tag', 'referrer-policy', 'content-security-policy'].map(
       (name) => `${name}=${res.headers.get(name)}`,
@@ -197,19 +197,19 @@ async function main() {
     );
     res = await get(page('P', token));
     html = await res.text();
-    check('B-011: the opaque-token link shows the details and its own QRIS route', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${guestQris('P', token)}"`) && !html.includes('tamu-dua/gift'), String(res.status));
+    check('B-011: the opaque-token link shows the details and its own QRIS route', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${guestQris('P', token)}"`) && !html.includes('guest-two/gift'), String(res.status));
     res = await get(guestQris('P', token));
     check('B-011: QRIS through the token link: 200', res.status === 200 && sha(await body(res)) === sha(bytes.P), String(res.status));
-    res = await get(page('P', 'tamu-dua'));
+    res = await get(page('P', 'guest-two'));
     check('B-011: a tokened guest is not reachable by slug (page 404)', res.status === 404, String(res.status));
     await body(res);
-    res = await get(guestQris('P', 'tamu-dua'));
+    res = await get(guestQris('P', 'guest-two'));
     check('B-011: nor their QRIS (private 404)', res.status === 404 && privateNoStore(res), String(res.status));
     await body(res);
-    res = await get(page('P', 'tidak-ada'));
+    res = await get(page('P', 'not-found'));
     check('unknown guest: page 404', res.status === 404, String(res.status));
     await body(res);
-    res = await get(guestQris('P', 'tidak-ada'));
+    res = await get(guestQris('P', 'not-found'));
     check('unknown guest: QRIS private 404', res.status === 404 && privateNoStore(res), String(res.status));
     await body(res);
 
@@ -219,10 +219,10 @@ async function main() {
     check('G legacy layout, invitation link: nothing restricted, the notice', res.status === 200 && clean(html) && html.includes(WITHHELD), `${res.status} ${leaks(html).join(',')}`);
     rsc = await getRsc(page('G'));
     check('G legacy layout, invitation link RSC: nothing restricted', rsc.flight && clean(rsc.text), `${rsc.res.status} ${rsc.text.length}`);
-    res = await get(page('G', 'tamu-satu'));
+    res = await get(page('G', 'guest-one'));
     html = await res.text();
-    check('G legacy layout, personal link: the details and the QRIS route, no copy row (D-041)', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${guestQris('G', 'tamu-satu')}"`) && !html.includes('gift-number-'), String(res.status));
-    res = await get(guestQris('G', 'tamu-satu'));
+    check('G legacy layout, personal link: the details and the QRIS route, no copy row (D-041)', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${guestQris('G', 'guest-one')}"`) && !html.includes('gift-number-'), String(res.status));
+    res = await get(guestQris('G', 'guest-one'));
     check('G QRIS through the personal link: 200 with its bytes', res.status === 200 && sha(await body(res)) === sha(bytes.G), String(res.status));
 
     // 5. O: setting off, so the invitation link keeps today's visibility and its own QRIS route.
@@ -231,7 +231,7 @@ async function main() {
     check('O setting off, invitation link: the details and the link QRIS route', res.status === 200 && html.includes(NUMBER) && html.includes(`src="${linkQris('O')}"`) && !html.includes(WITHHELD) && !html.includes('/media/protected'), String(res.status));
     res = await get(linkQris('O'));
     check('O QRIS through the invitation link: 200 with its bytes', res.status === 200 && sha(await body(res)) === sha(bytes.O) && privateNoStore(res), String(res.status));
-    res = await get(guestQris('O', 'tamu-satu'));
+    res = await get(guestQris('O', 'guest-one'));
     check('O QRIS through a personal link: 200', res.status === 200 && sha(await body(res)) === sha(bytes.O), String(res.status));
 
     // 6. L: stored before B-026 (no setting), legacy markup: today's visibility, no notice, no copy row.
@@ -243,10 +243,10 @@ async function main() {
     await body(res);
 
     // 7. X names P's upload: nothing renders or is delivered, through either route.
-    res = await get(page('X', 'tamu-satu'));
+    res = await get(page('X', 'guest-one'));
     html = await res.text();
     check('X cross-invitation QRIS: the personal page shows no QRIS and no storage path', res.status === 200 && !html.includes('/gift/qris') && !html.includes('/media/protected') && !html.includes(file.P), String(res.status));
-    for (const path of [linkQris('X'), guestQris('X', 'tamu-satu')]) {
+    for (const path of [linkQris('X'), guestQris('X', 'guest-one')]) {
       res = await get(path);
       check(`X cross-invitation QRIS ${path.endsWith('.img') ? 'link' : 'personal'} route: 404`, res.status === 404, String(res.status));
       await body(res);
@@ -255,9 +255,9 @@ async function main() {
     // 8. D is a draft: nothing is public.
     for (const [label, path] of [
       ['invitation link', page('D')],
-      ['personal link', page('D', 'tamu-satu')],
+      ['personal link', page('D', 'guest-one')],
       ['link QRIS', linkQris('D')],
-      ['personal QRIS', guestQris('D', 'tamu-satu')],
+      ['personal QRIS', guestQris('D', 'guest-one')],
     ] as const) {
       res = await get(path);
       check(`D draft ${label}: 404`, res.status === 404, String(res.status));
@@ -267,14 +267,14 @@ async function main() {
     // 9. The host's switches, a deleted guest and a rotated link take effect on the next request.
     const pGift = JSON.parse(configs.P).gift as Gift;
     await setConfig(inv.P.id, config({ ...pGift, enabled: false }, 'kartu'));
-    res = await get(guestQris('P', 'tamu-satu'));
+    res = await get(guestQris('P', 'guest-one'));
     check('host switched the gift section off: personal QRIS 404 at once', res.status === 404, String(res.status));
     await body(res);
-    res = await get(page('P', 'tamu-satu'));
+    res = await get(page('P', 'guest-one'));
     html = await res.text();
     check('host switched the gift section off: the personal page shows nothing', res.status === 200 && clean(html), leakContext(html));
     await setConfig(inv.P.id, config({ ...pGift, qrisImageUrl: '' }, 'kartu'));
-    res = await get(guestQris('P', 'tamu-satu'));
+    res = await get(guestQris('P', 'guest-one'));
     check('host removed the QRIS: personal QRIS 404 at once', res.status === 404, String(res.status));
     await body(res);
     await setConfig(inv.P.id, configs.P);
@@ -286,12 +286,12 @@ async function main() {
     res = await get(page('O'));
     html = await res.text();
     check('host turned the setting on: the invitation link loses the details at once', res.status === 200 && clean(html) && html.includes(WITHHELD), leaks(html).join(','));
-    res = await get(guestQris('P', 'tamu-tiga'));
+    res = await get(guestQris('P', 'guest-three'));
     check('guest before deletion: QRIS 200', res.status === 200, String(res.status));
     await body(res);
     await sql`DELETE FROM analytics_events WHERE guest_id = ${guests.doomed}`;
     await sql`DELETE FROM guests WHERE id = ${guests.doomed}`;
-    res = await get(guestQris('P', 'tamu-tiga'));
+    res = await get(guestQris('P', 'guest-three'));
     check('guest deleted: QRIS 404 at once', res.status === 404, String(res.status));
     await body(res);
     const newToken = `tk${hex()}`;

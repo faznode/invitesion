@@ -3,6 +3,8 @@ import { OCCASIONS } from '../occasions/registry';
 import type { Tier } from '../pricing';
 import { occasionOfCategory, type Occasion } from './occasion';
 import { resolveEventType } from './template-event-types';
+import { activeProfileFor } from '../occasions/profiles';
+import { creationEventType } from '../occasions/profile-form';
 import { invitationTemplates, type InvitationTemplate } from './templates';
 import { catalogThemeTier } from './theme-entitlement';
 
@@ -53,7 +55,7 @@ export type WizardThemeOption = ThemeSwitchOption & { otherOccasion: string | nu
  * not an active occasion narrows nothing, as in `themeSwitchOptions`.
  */
 export function wizardThemeOptions(eventType: string, occasion: Occasion | undefined, category: string): WizardThemeOption[] {
-  const listed = themeSwitchOptions(eventType, undefined, occasion);
+  const listed = themeSwitchOptions(eventType, undefined, occasion, activeProfileFor(category) ? category : null);
   const own = OCCASIONS.find((entry) => entry.id === category && entry.status === 'active');
   if (!own) return listed.map((option) => ({ ...option, otherOccasion: null }));
   const inGroup = listed.flatMap((option): WizardThemeOption[] => {
@@ -105,7 +107,9 @@ export function themeSwitchOptions(eventType: string, currentTemplateId?: number
   // B-032 (G-060): a memorial is offered memorial themes only; without an occasion the list is the event type's, as before.
   const listed = invitationTemplates.filter(
     (template) =>
-      isDiscoverableTemplate(template) && resolveEventType(template.category) === eventType &&
+      isDiscoverableTemplate(template) &&
+      (resolveEventType(template.category) === eventType ||
+        (own && creationEventType(own.id, { FLAG_OCCASION_PROFILES: 'on' }) === eventType)) &&
       (!occasion || occasionOfCategory(template.category) === occasion) &&
       (!own || template.category === own.id),
   );

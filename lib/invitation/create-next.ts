@@ -48,7 +48,7 @@ async function priorCreation(tx: Tx, userId: number, key: string | null) {
   return row ?? null;
 }
 
-export async function createDraftNext(input: DraftCreateRequest & { userId: number }): Promise<DraftCreateOutcome> {
+export async function createDraftNext(input: DraftCreateRequest & { userId: number }, env: Record<string, string | undefined> = process.env): Promise<DraftCreateOutcome> {
   if (!isSlugBase(input.slugBase)) throw new Error('[creation] slug base out of contract');
   if (input.creationKey !== null && !isCreationKey(input.creationKey)) throw new Error('[creation] creation key out of contract');
 
@@ -70,7 +70,7 @@ export async function createDraftNext(input: DraftCreateRequest & { userId: numb
       templateCatalogId = catalogIdOfDefaults(template.defaultConfig);
       templateTier = template.isPremium ? 'premium' : 'standard';
     }
-    const decision = creationDecision({ eventType: input.eventType, templateCategory, templateCatalogId, templateTier, config: input.config });
+    const decision = creationDecision({ eventType: input.eventType, templateCategory, templateCatalogId, templateTier, config: input.config }, env);
     if (decision.kind !== 'write') return decision;
 
     for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt += 1) {

@@ -140,6 +140,8 @@ pub async fn create_draft(
         }
     };
     let decision = creation_decision(&CreationInput {
+        profiles_enabled: std::env::var("FLAG_OCCASION_PROFILES")
+            .is_ok_and(|value| matches!(value.trim().to_ascii_lowercase().as_str(), "on" | "1" | "true")),
         event_type: &request.event_type,
         template_category: category.as_deref(),
         template_catalog_id: catalog_id,

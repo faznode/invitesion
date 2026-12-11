@@ -67,7 +67,7 @@ test('B-027: a stored "maybe" reads back as "maybe", also after the flag is swit
     assert.ok(page.includes('Your last reply: maybe.'), flag);
   }
   const unknown = renderGuestPage({ config, guest: fixtureGuest({ rsvpStatus: 'SOMETHING' }) });
-  assert.ok(!unknown.includes('Jawaban terakhirmu'), 'an unknown stored value is not described as a decline');
+  assert.ok(!unknown.includes('Your last reply'), 'an unknown stored value is not described as a decline');
 });
 
 test('B-027: the action checks the flag before any write; the dashboard counts and sets "maybe"', () => {
@@ -89,7 +89,7 @@ test('B-027: the action checks the flag before any write; the dashboard counts a
   const page = source('app/(customer)/dashboard/invitations/[id]/guests/page.tsx');
   assert.match(page, /\['Maybe',rsvp\.MAYBE\]/);
   assert.match(page, /value="MAYBE" label="Maybe"/);
-  // D-037: the dashboard's statuses go through `decideHostRsvp` (R-03, shared with the Rust writer); "mungkin" is one of them.
+  // D-037: the dashboard's statuses go through `decideHostRsvp` (R-03, shared with the Rust writer); "maybe" is one of them.
   assert.match(source('app/(customer)/dashboard/invitations/[id]/guests/actions.ts'), /isHostRsvpStatus\(status\)/);
   assert.match(source('lib/invitation/rsvp-decision.ts'), /\['PENDING', 'CONFIRMED', 'DECLINED', 'MAYBE'\]/);
 });

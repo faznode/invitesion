@@ -205,7 +205,7 @@ async function main() {
 
   async function person(name: string, role: 'CUSTOMER' | 'ADMIN' = 'CUSTOMER'): Promise<Person> {
     const clerk = `user_ws_${name}_${tag}`;
-    const [row] = await sql`insert into users (email, clerk_user_id, role, name) values (${`ws-${name}-${tag}@example.invalid`}, ${clerk}, ${role}, ${`Ruang ${name}`}) returning id`;
+    const [row] = await sql`insert into users (email, clerk_user_id, role, name) values (${`ws-${name}-${tag}@example.invalid`}, ${clerk}, ${role}, ${`Workspace ${name}`}) returning id`;
     created.users.push(row.id);
     return { id: row.id as number, clerk, name };
   }
@@ -221,7 +221,7 @@ async function main() {
     return row.id as number;
   }
   async function wish(invitationId: number, name: string): Promise<number> {
-    const [row] = await sql`insert into guest_messages (invitation_id, name, message) values (${invitationId}, ${name}, 'Selamat menempuh hidup baru') returning id`;
+    const [row] = await sql`insert into guest_messages (invitation_id, name, message) values (${invitationId}, ${name}, 'Best wishes to the newlyweds') returning id`;
     return row.id as number;
   }
   async function workspaceOf(owner: Person): Promise<number> {
@@ -326,7 +326,7 @@ async function main() {
   };
   /** A staff link minted and accepted through the product's own functions; the row's id. */
   async function joinStaff(owner: Person, who: Person, role: 'manager' | 'desk'): Promise<number> {
-    const link = await workspaceDb.createStaffLink(owner.id, { role, label: `Untuk ${who.name}` });
+    const link = await workspaceDb.createStaffLink(owner.id, { role, label: `For ${who.name}` });
     if (link.kind !== 'created') throw new Error(`no staff link for ${who.name}: ${link.kind}`);
     const accepted = await workspaceDb.acceptStaffLink(who.id, link.token);
     if (accepted.kind !== 'joined') throw new Error(`${who.name} did not join: ${accepted.kind}`);
@@ -374,14 +374,14 @@ async function main() {
         describeAll(refused));
 
       const made = await act(owner, 'next', () => workspaceActions.createWorkspaceAction(form({ name: '  Studio   Melati \u0007 ' })));
-      const again = await act(owner, 'next', () => workspaceActions.createWorkspaceAction(form({ name: 'Studio Kedua' })));
+      const again = await act(owner, 'next', () => workspaceActions.createWorkspaceAction(form({ name: 'Studio Second' })));
       const rows = await sql`select name, credit_balance, disabled_at from workspaces where owner_user_id = ${owner.id}`;
       check('the owner creates one workspace (name normalised, balance 0); a second create answers "exists" and changes nothing',
         k(made) === `${PAGE}?created=1` && k(again) === `${PAGE}?error=exists` && rows.length === 1 && rows[0].name === 'Studio Melati'
           && rows[0].credit_balance === 0 && rows[0].disabled_at === null,
         JSON.stringify({ made: describe(made), again: describe(again), rows }));
 
-      const racing = await Promise.all(['Rival Satu', 'Rival Dua', 'Rival Tiga'].map((name) => workspaceDb.createWorkspace(rival.id, name)));
+      const racing = await Promise.all(['Rival One', 'Rival Two', 'Rival Three'].map((name) => workspaceDb.createWorkspace(rival.id, name)));
       const [{ n: rivalRows }] = await sql`select count(*)::int as n from workspaces where owner_user_id = ${rival.id}`;
       check('three creates at once for one account: exactly one workspace, the others answered "exists"',
         racing.filter((r) => r.kind === 'created').length === 1 && racing.filter((r) => r.kind === 'exists').length === 2 && rivalRows === 1, JSON.stringify(racing.map((r) => r.kind)));
@@ -410,8 +410,8 @@ async function main() {
         cohostRole: await act(owner, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'cohost', label: 'X' }))),
         emptyLabel: await act(owner, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'desk', label: ' \u0001 ' }))),
         longLabel: await act(owner, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'desk', label: 'a'.repeat(61) }))),
-        noWorkspace: await act(outsider, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'manager', label: 'Saya' }))),
-        admin: await act(admin, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'manager', label: 'Saya' }))),
+        noWorkspace: await act(outsider, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'manager', label: 'Myself' }))),
+        admin: await act(admin, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'manager', label: 'Myself' }))),
       };
       const after = await sql`select count(*)::int as n from workspace_members`;
       const errored = (o: Outcome) => o.kind === 'returned' && (o.value as { status?: string }).status === 'error';
@@ -441,13 +441,13 @@ async function main() {
 
       const againTap = await act(manager, 'next', () => staffJoin.acceptStaffJoin(form({ token })));
       const stranger = await act(outsider, 'next', () => staffJoin.acceptStaffJoin(form({ token })));
-      const ownLink = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Untuk diri sendiri' });
+      const ownLink = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'For myself' });
       const ownToken = ownLink.kind === 'created' ? ownLink.token : '';
       const ownerTry = await act(owner, 'next', () => staffJoin.acceptStaffJoin(form({ token: ownToken })));
       jar.set('inv_ws_join', ownToken);
       const adminTry = await act(admin, 'next', () => staffJoin.acceptStaffJoin(form({})));
       const adminCleared = !jar.has('inv_ws_join');
-      const second = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Peran kedua' });
+      const second = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Second role' });
       const memberTry = second.kind === 'created' ? await act(manager, 'next', () => staffJoin.acceptStaffJoin(form({ token: second.token }))) : null;
       const [{ n: managerGrants }] = await sql`select count(*)::int as n from workspace_members where workspace_id = ${W} and user_id = ${manager.id} and revoked_at is null`;
       check('a second tap by the same account lands as joined; another account is told the link is invalid; the owner and an administrator cannot join; a member cannot take a second role',
@@ -455,7 +455,7 @@ async function main() {
           && k(adminTry) === '/join/workspace/accept?status=admin' && adminCleared && memberTry !== null && k(memberTry) === '/join/workspace/accept?status=member' && managerGrants === 1,
         JSON.stringify({ again: describe(againTap), stranger: describe(stranger), owner: describe(ownerTry), admin: describe(adminTry), member: memberTry && describe(memberTry) }));
 
-      const expiring = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Kedaluwarsa' });
+      const expiring = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Expired' });
       const revoking = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Dicabut' });
       if (expiring.kind !== 'created' || revoking.kind !== 'created') throw new Error('links for the expiry checks');
       await sql`update workspace_members set expires_at = now() - interval '1 second' where token_hash = ${joinTokenHash(expiring.token)}`;
@@ -475,7 +475,7 @@ async function main() {
           && invalidPage.kind === 'returned' && treeJson(invalidPage.value).includes('This link does not work') && !treeJson(invalidPage.value).includes('Studio Melati'),
         JSON.stringify({ previews, accepts, revokedNow: describe(revokedNow) }));
 
-      const raced = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Satu tautan' });
+      const raced = await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'One link' });
       if (raced.kind !== 'created') throw new Error('race link');
       const results = await Promise.all(racers.map((r) => workspaceDb.acceptStaffLink(r.id, raced.token)));
       const [racedRow] = await sql`select user_id from workspace_members where token_hash = ${joinTokenHash(raced.token)}`;
@@ -489,9 +489,9 @@ async function main() {
         same(both.map((r) => r.kind).sort(), ['joined', 'member']) && joinerGrants === 1, JSON.stringify(both));
 
       const live = await liveStaffRows(W);
-      for (let i = live; i < 48; i++) await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: `Meja ${i + 1}` });
+      for (let i = live; i < 48; i++) await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: `Table ${i + 1}` });
       const burst = await Promise.all(Array.from({ length: 5 }, (_, i) => workspaceDb.createStaffLink(owner.id, { role: 'desk', label: `Serbu ${i}` })));
-      const full = await act(owner, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'desk', label: 'Satu lagi' })));
+      const full = await act(owner, 'next', () => workspaceActions.createStaffLinkAction({ status: 'idle' }, form({ role: 'desk', label: 'One more' })));
       check('five links made at once with 48 live rows: exactly two are made and three refused as full; the action then says the workspace is full; 50 live rows',
         burst.filter((b) => b.kind === 'created').length === 2 && burst.filter((b) => b.kind === 'full').length === 3 && (await liveStaffRows(W)) === 50
           && full.kind === 'returned' && (full.value as { status?: string; message?: string }).status === 'error' && String((full.value as { message?: string }).message).includes('50'),
@@ -527,12 +527,12 @@ async function main() {
       const second = await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: CLIENT2, clientLabel: 'Dimas & Ayu' })));
       const refused = {
         shortLabel: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: PERSONAL, clientLabel: 'x' })))),
-        notTheirs: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: FOREIGN, clientLabel: 'Bukan Milik' })))),
-        deleted: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: DELETED, clientLabel: 'Sudah Dihapus' })))),
+        notTheirs: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: FOREIGN, clientLabel: 'Not Owned' })))),
+        deleted: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: DELETED, clientLabel: 'Already Deleted' })))),
         staff: k(await act(manager, 'next', () => workspaceActions.assignClientAction(form({ invitationId: PERSONAL, clientLabel: 'Staf Mencoba' })))),
         rivalSteal: k(await act(rival, 'next', () => workspaceActions.assignClientAction(form({ invitationId: CLIENT, clientLabel: 'Curian' })))),
         rivalUnassign: k(await act(rival, 'next', () => workspaceActions.unassignClientAction(form({ invitationId: CLIENT })))),
-        malformed: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: 'abc', clientLabel: 'Tanpa Nomor' })))),
+        malformed: k(await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: 'abc', clientLabel: 'No Number' })))),
       };
       const rows = await sql`select id, workspace_id, client_label from invitations where id in ${sql([CLIENT, CLIENT2, PERSONAL, FOREIGN, DELETED])} order by id`;
       const byId = new Map(rows.map((r) => [r.id as number, r]));
@@ -544,7 +544,7 @@ async function main() {
           && byId.get(PERSONAL)?.workspace_id === null && byId.get(FOREIGN)?.workspace_id === null && byId.get(DELETED)?.workspace_id === null,
         JSON.stringify({ assigned: describe(assigned), refused, rows }));
 
-      if (!(await workspaceDb.assignClientInvitation(rival.id, RIVAL_CLIENT, 'Klien Rival'))) throw new Error('rival client');
+      if (!(await workspaceDb.assignClientInvitation(rival.id, RIVAL_CLIENT, 'Rival Client'))) throw new Error('rival client');
       await sql`update invitations set workspace_id = ${W}, client_label = 'Palsu' where id = ${FOREIGN}`;
       const listed = (await workspaceDb.clientInvitations(W)).map((c) => c.invitationId).sort((a, b) => a - b);
       const assignable = (await workspaceDb.assignableInvitations(owner.id)).map((c) => c.invitationId);
@@ -556,12 +556,12 @@ async function main() {
     const deskRow = await joinStaff(owner, desk, 'desk');
     await joinStaff(rival, rivalStaff, 'manager');
     await sql`insert into workspace_members (workspace_id, role, label, token_hash, expires_at, user_id, accepted_at)
-      values (${W}, 'manager', 'Dulu pelanggan', ${createHash('sha256').update(`ws-admin-${tag}`).digest('hex')}, now() + interval '7 days', ${admin.id}, now())`;
+      values (${W}, 'manager', 'Former customer', ${createHash('sha256').update(`ws-admin-${tag}`).digest('hex')}, now() + interval '7 days', ${admin.id}, now())`;
     const budi = await guest(CLIENT, 'Budi Hartono', '081234567890');
     await guest(CLIENT, 'Citra Dewi', '081298765432');
-    const personalGuest = await guest(PERSONAL, 'Pribadi Pemilik', '081211112222');
-    const foreignGuest = await guest(FOREIGN, 'Tamu Rival', '081233334444');
-    const foreignWish = await wish(FOREIGN, 'Ucapan Rival');
+    const personalGuest = await guest(PERSONAL, 'Owner Private', '081211112222');
+    const foreignGuest = await guest(FOREIGN, 'Guest Rival', '081233334444');
+    const foreignWish = await wish(FOREIGN, 'Wish Rival');
     {
       const acc = {
         manager: await access.invitationAccess(manager.id, CLIENT),
@@ -604,7 +604,7 @@ async function main() {
       const scanner = deskView.kind === 'returned' ? propsOf(deskView.value, 'CheckinScanner') : null;
       const roster = (scanner?.roster ?? []) as Record<string, unknown>[];
       check("the desk's check-in carries each guest's display name, a one-way pass key and the arrival only: no phone, RSVP or wish",
-        roster.length === 2 && roster.every((e) => same(Object.keys(e).sort(), ['checkedInAt', 'id', 'key', 'name'])) && !treeJson(scanner).includes('0812') && !treeJson(scanner).includes('Selamat'),
+        roster.length === 2 && roster.every((e) => same(Object.keys(e).sort(), ['checkedInAt', 'id', 'key', 'name'])) && !treeJson(scanner).includes('0812') && !treeJson(scanner).includes('Congratulations'),
         treeJson(scanner).slice(0, 400));
 
       const ownerPage = await workspacePage(owner);
@@ -634,34 +634,34 @@ async function main() {
 
       for (const backend of BACKENDS) {
         const added = {
-          manager: await addGuestAs(manager, backend, CLIENT, `Tamu Manager ${backend}`),
-          desk: await addGuestAs(desk, backend, CLIENT, `Tamu Desk ${backend}`),
-          outsider: await addGuestAs(outsider, backend, CLIENT, `Tamu Luar ${backend}`),
-          rivalStaff: await addGuestAs(rivalStaff, backend, CLIENT, `Tamu Rival ${backend}`),
-          personal: await addGuestAs(manager, backend, PERSONAL, `Pribadi ${backend}`),
+          manager: await addGuestAs(manager, backend, CLIENT, `Guest Manager ${backend}`),
+          desk: await addGuestAs(desk, backend, CLIENT, `Guest Desk ${backend}`),
+          outsider: await addGuestAs(outsider, backend, CLIENT, `External Guest ${backend}`),
+          rivalStaff: await addGuestAs(rivalStaff, backend, CLIENT, `Guest Rival ${backend}`),
+          personal: await addGuestAs(manager, backend, PERSONAL, `Private ${backend}`),
           forged: await addGuestAs(manager, backend, FOREIGN, `Palsu ${backend}`),
         };
         const names = await guestNames([CLIENT, PERSONAL, FOREIGN]);
         check(`${backend}: adding a guest: a manager writes on a client invitation; a desk, an outsider, another workspace's staff, the personal and the forged invitation are refused with nothing stored`,
-          k(added.manager).includes('added=1') && names.includes(`Tamu Manager ${backend}`)
+          k(added.manager).includes('added=1') && names.includes(`Guest Manager ${backend}`)
             && k(added.desk) === '/dashboard/invitations' && added.outsider.kind === 'redirect' && added.rivalStaff.kind === 'redirect' && added.personal.kind === 'redirect' && added.forged.kind === 'redirect'
-            && !names.some((n) => [`Tamu Desk ${backend}`, `Tamu Luar ${backend}`, `Tamu Rival ${backend}`, `Pribadi ${backend}`, `Palsu ${backend}`].includes(n)),
+            && !names.some((n) => [`Guest Desk ${backend}`, `External Guest ${backend}`, `Guest Rival ${backend}`, `Private ${backend}`, `Palsu ${backend}`].includes(n)),
           describeAll(added));
 
-        const w = await wish(CLIENT, `Ucapan ${backend}`);
+        const w = await wish(CLIENT, `Wish ${backend}`);
         const moderation = {
           hide: await act(manager, backend, () => wishActions.moderateWish(form({ invitationId: CLIENT, wishId: w, action: 'hide' }))),
-          reply: await act(manager, backend, () => wishActions.replyToWish(form({ invitationId: CLIENT, wishId: w, reply: 'Terima kasih' }))),
+          reply: await act(manager, backend, () => wishActions.replyToWish(form({ invitationId: CLIENT, wishId: w, reply: 'Thank you' }))),
           desk: await act(desk, backend, () => wishActions.moderateWish(form({ invitationId: CLIENT, wishId: w, action: 'delete' }))),
           forged: await act(manager, backend, () => wishActions.moderateWish(form({ invitationId: FOREIGN, wishId: foreignWish, action: 'hide' }))),
         };
         const [wRow] = await sql`select is_hidden, host_reply from guest_messages where id = ${w}`;
         const [fRow] = await sql`select is_hidden from guest_messages where id = ${foreignWish}`;
         check(`${backend}: wishes: a manager hides and replies; a desk cannot delete; the forged invitation's wish is untouched`,
-          wRow?.is_hidden === true && wRow.host_reply === 'Terima kasih' && k(moderation.desk) === '/dashboard/invitations' && fRow.is_hidden === false, describeAll(moderation));
+          wRow?.is_hidden === true && wRow.host_reply === 'Thank you' && k(moderation.desk) === '/dashboard/invitations' && fRow.is_hidden === false, describeAll(moderation));
 
-        const g = await guest(CLIENT, `Meja ${backend}`);
-        const g2 = await guest(CLIENT, `Meja Dua ${backend}`);
+        const g = await guest(CLIENT, `Table ${backend}`);
+        const g2 = await guest(CLIENT, `Second Table ${backend}`);
         const desks = {
           desk: await checkInAs(desk, backend, CLIENT, g),
           manager: await checkInAs(manager, backend, CLIENT, g2),
@@ -710,7 +710,7 @@ async function main() {
           && budiRow.checked_in_at === null && (await access.invitationAccess(desk.id, CLIENT))?.role === 'usher',
         JSON.stringify(afterRevoke));
 
-      const pending = await workspaceDb.createStaffLink(owner.id, { role: 'manager', label: 'Menunggu' });
+      const pending = await workspaceDb.createStaffLink(owner.id, { role: 'manager', label: 'Waiting' });
       if (pending.kind !== 'created') throw new Error('pending link');
       await sql`update workspaces set disabled_at = now() where id = ${W}`;
       const disabled: Record<string, unknown> = {
@@ -718,15 +718,15 @@ async function main() {
         ownerAccess: (await access.invitationAccess(owner.id, CLIENT))?.role ?? null,
         deskPage: k(await page(desk, () => CheckinPage(params(CLIENT)))),
         shared: (await access.sharedInvitations(desk.id)).length,
-        link: (await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'Saat nonaktif' })).kind,
-        assign: await workspaceDb.assignClientInvitation(owner.id, PERSONAL, 'Saat Nonaktif'),
+        link: (await workspaceDb.createStaffLink(owner.id, { role: 'desk', label: 'When disabled' })).kind,
+        assign: await workspaceDb.assignClientInvitation(owner.id, PERSONAL, 'When Disabled'),
         preview: (await workspaceDb.staffJoinPreview(pending.token, outsider.id)).state,
         join: (await workspaceDb.acceptStaffLink(outsider.id, pending.token)).kind,
       };
       for (const backend of BACKENDS) disabled[`checkin-${backend}`] = await checkInAs(desk, backend, CLIENT, budi);
       const ownerView = await workspacePage(owner);
       const ownerTree = ownerView.kind === 'returned' ? treeJson(ownerView.value) : '';
-      const ownerAdd = await addGuestAs(owner, BACKENDS.at(-1) as Backend, CLIENT, 'Pemilik Saat Nonaktif');
+      const ownerAdd = await addGuestAs(owner, BACKENDS.at(-1) as Backend, CLIENT, 'Owner When Disabled');
       check('a disabled workspace: its staff hold nothing (the guard, the desk, the dashboard, each writer); no link, assignment or join; the owner keeps the invitation and sees the disabled notice',
         disabled.access === null && disabled.ownerAccess === 'owner' && disabled.deskPage === 'notfound' && disabled.shared === 0 && disabled.link === 'notfound'
           && disabled.assign === false && disabled.preview === 'invalid' && disabled.join === 'invalid' && BACKENDS.every((b) => disabled[`checkin-${b}`] === false)
@@ -738,7 +738,7 @@ async function main() {
 
       const unassigned = await act(owner, 'next', () => workspaceActions.unassignClientAction(form({ invitationId: CLIENT2 })));
       const taken: Record<string, unknown> = { unassign: k(unassigned), access: await access.invitationAccess(desk.id, CLIENT2), listed: (await access.sharedInvitations(desk.id)).map((s) => s.invitationId) };
-      const g3 = await guest(CLIENT2, 'Tamu Diambil');
+      const g3 = await guest(CLIENT2, 'Claimed Guest');
       for (const backend of BACKENDS) taken[`checkin-${backend}`] = await checkInAs(desk, backend, CLIENT2, g3);
       const reassigned = await act(owner, 'next', () => workspaceActions.assignClientAction(form({ invitationId: CLIENT2, clientLabel: 'Dimas & Ayu' })));
       taken.reassign = k(reassigned);
@@ -757,7 +757,7 @@ async function main() {
 
     // ── 6. FLAG_WORKSPACES off with FLAG_TEAM_ACCESS on ──
     {
-      const team = await access.createJoinLink(owner.id, CLIENT, { role: 'usher', label: 'Dual meja' });
+      const team = await access.createJoinLink(owner.id, CLIENT, { role: 'usher', label: 'Dual table' });
       if (team.kind !== 'created' || (await access.acceptJoinLink(dual.id, team.token)).kind !== 'joined') throw new Error('dual team grant');
       await joinStaff(owner, dual, 'manager');
       env.FLAG_TEAM_ACCESS = 'on';
@@ -805,8 +805,8 @@ async function main() {
       const balance = async () => credits.creditBalance(W);
       const entriesUnder = async (name: string) => (await sql`select count(*)::int as n from workspace_credit_entries where workspace_id = ${W} and operation_key = ${key(name)}`)[0].n as number;
 
-      const granted = await credits.recordCredit({ workspaceId: W, operationKey: key('grant-1'), kind: 'grant', amount: 3, actorUserId: owner.id, note: 'Saldo uji sintetis' });
-      const replayed = await credits.recordCredit({ workspaceId: W, operationKey: key('grant-1'), kind: 'grant', amount: 3, actorUserId: owner.id, note: 'Saldo uji sintetis' });
+      const granted = await credits.recordCredit({ workspaceId: W, operationKey: key('grant-1'), kind: 'grant', amount: 3, actorUserId: owner.id, note: 'Synthetic test balance' });
+      const replayed = await credits.recordCredit({ workspaceId: W, operationKey: key('grant-1'), kind: 'grant', amount: 3, actorUserId: owner.id, note: 'Synthetic test balance' });
       const conflict = await rejection(() => credits.recordCredit({ workspaceId: W, operationKey: key('grant-1'), kind: 'grant', amount: 4 }));
       const asDebit = await rejection(() => credits.recordCredit({ workspaceId: W, operationKey: key('grant-1'), kind: 'debit', amount: 3 }));
       const afterGrant = await balance();
@@ -839,7 +839,7 @@ async function main() {
       const [{ client_label: labelBefore }] = await sql`select client_label from invitations where id = ${CLIENT}`;
       const failed = await rejection(() =>
         credits.debitWith({ workspaceId: W, operationKey: key('op-fail'), amount: 1, invitationId: CLIENT }, async (tx) => {
-          await tx.update(invitationsTable).set({ clientLabel: 'Tidak tersimpan' }).where(eq(invitationsTable.id, CLIENT));
+          await tx.update(invitationsTable).set({ clientLabel: 'Not saved' }).where(eq(invitationsTable.id, CLIENT));
           throw new Error('the paid operation failed');
         }),
       );
@@ -871,7 +871,7 @@ async function main() {
       const unknownWorkspace = await rejection(() => credits.recordCredit({ workspaceId: 2_000_000_000, operationKey: key('unknown'), kind: 'grant', amount: 1 }));
       const malformed = await Promise.all([
         rejection(() => credits.recordCredit({ workspaceId: W, operationKey: 'ab', kind: 'grant', amount: 1 })),
-        rejection(() => credits.recordCredit({ workspaceId: W, operationKey: 'kunci dengan spasi', kind: 'grant', amount: 1 })),
+        rejection(() => credits.recordCredit({ workspaceId: W, operationKey: 'key with spaces', kind: 'grant', amount: 1 })),
         rejection(() => credits.recordCredit({ workspaceId: W, operationKey: `-${key('dash')}`, kind: 'grant', amount: 1 })),
         rejection(() => credits.recordCredit({ workspaceId: W, operationKey: key('zero'), kind: 'grant', amount: 0 })),
         rejection(() => credits.recordCredit({ workspaceId: W, operationKey: key('half'), kind: 'grant', amount: 1.5 })),

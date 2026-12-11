@@ -71,23 +71,23 @@ test('the backlog target: the debounce leaves at least a second for the request 
 
 test('edits made during a save stay unsaved and go out next, based on the version that save wrote', async () => {
   const h = harness();
-  h.edit('pertama');
+  h.edit('first');
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
-  h.edit('pertama dan kedua');
+  h.edit('first and second');
   await h.advance(AUTOSAVE_DEBOUNCE_MS * 3);
   assert.equal(h.sends.length, 1, 'only one save in flight');
   await h.sends[0].answer({ kind: 'saved', version: 4 });
   assert.equal(h.controller.snapshot().status, 'dirty', 'the late answer does not mark the newer edit saved');
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
   assert.equal(h.sends.length, 2);
-  assert.deepEqual(h.sends[1].request, { config: { text: 'pertama dan kedua' }, expectedVersion: 4 });
+  assert.deepEqual(h.sends[1].request, { config: { text: 'first and second' }, expectedVersion: 4 });
   await h.sends[1].answer({ kind: 'saved', version: 5 });
   assert.equal(h.controller.snapshot().status, 'saved');
 });
 
 test('a transport failure keeps the edits and retries the same content with a growing delay', async () => {
   const h = harness();
-  h.edit('isi');
+  h.edit('content');
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
   await h.sends[0].answer({ kind: 'retry', reason: 'network' });
   let snapshot = h.controller.snapshot();
@@ -112,7 +112,7 @@ test('a transport failure keeps the edits and retries the same content with a gr
 
 test('a refusal is not retried with the same content; the next edit tries again', async () => {
   const h = harness();
-  h.edit('tidak valid');
+  h.edit('invalid');
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
   await h.sends[0].answer({ kind: 'refused', reason: 'invalid' });
   assert.equal(h.controller.snapshot().status, 'failed');
@@ -126,30 +126,30 @@ test('a refusal is not retried with the same content; the next edit tries again'
 
 test('edits made while a refused save was in flight get their own attempt', async () => {
   const h = harness();
-  h.edit('salah');
+  h.edit('wrong');
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
-  h.edit('benar');
+  h.edit('correct');
   await h.sends[0].answer({ kind: 'refused', reason: 'media' });
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
   assert.equal(h.sends.length, 2);
-  assert.deepEqual(h.sends[1].request.config, { text: 'benar' });
+  assert.deepEqual(h.sends[1].request.config, { text: 'correct' });
 });
 
 test('a conflict stops every save until the host chooses; keeping this tab rebases on the stored version', async () => {
   const h = harness();
-  h.edit('tab ini');
+  h.edit('this tab');
   await h.advance(AUTOSAVE_DEBOUNCE_MS);
   await h.sends[0].answer({ kind: 'conflict', currentVersion: 7 });
   assert.equal(h.controller.snapshot().status, 'conflict');
   assert.equal(h.controller.snapshot().conflictVersion, 7);
-  h.edit('tab ini lagi');
+  h.edit('this tab again');
   h.controller.flush();
   await h.advance(60_000);
   assert.equal(h.sends.length, 1, 'nothing is sent while in conflict, not even by the button');
   h.controller.overwrite();
   await h.advance(0);
   assert.equal(h.sends.length, 2);
-  assert.deepEqual(h.sends[1].request, { config: { text: 'tab ini lagi' }, expectedVersion: 7 });
+  assert.deepEqual(h.sends[1].request, { config: { text: 'this tab again' }, expectedVersion: 7 });
   await h.sends[1].answer({ kind: 'saved', version: 8 });
   assert.equal(h.controller.snapshot().status, 'saved');
   assert.equal(h.controller.snapshot().conflictVersion, null);
@@ -189,7 +189,7 @@ test('nothing to save sends nothing, a throwing send is a transport failure, and
   failing.flush();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(failing.snapshot().problem?.kind, 'retry');
-  h.edit('lalu ditutup');
+  h.edit('then closed');
   h.controller.dispose();
   await h.advance(60_000);
   assert.equal(h.sends.length, 0);

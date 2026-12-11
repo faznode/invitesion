@@ -514,7 +514,7 @@
       "name": "unparseable dates are skipped",
       "events": [
         {
-          "startAt": "besok sore"
+          "startAt": "tomorrow afternoon"
         },
         {
           "startAt": "2027-01-01T08:00:00Z"

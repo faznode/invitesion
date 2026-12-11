@@ -23,6 +23,9 @@ export const TIER_BUDGETS: Record<Tier, { coldLoadKiB: number; jsKiB: number; fo
  */
 export const PRODUCT_PAGE_BUDGETS = { shellKiB: 640, familyKiB: 80, totalKiB: 720, totalTransferKiB: 320 };
 
+// E.7, D-159: the entire home page, not a guest family. Baseline + 2%, rounded up to 32 KiB.
+export const SITE_PAGE_BUDGETS = { totalKiB: 1536, totalTransferKiB: 736 };
+
 /**
  * What the family budget measures (Q-O11, resolved s25 under the owner's delegation; reversible). `design`: a family's
  * own bytes minus the host's uploads (`isHostUpload` in `product-bytes.ts`), so a layout is judged on what it costs and

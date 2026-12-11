@@ -26,7 +26,7 @@ const LEGACY = `/media/1/${HEX}.png`;
 const OTHER_INVITATION = `/media/protected/2/${HEX}.jpg`;
 const OTHER_LEGACY = `/media/2/${HEX}.png`;
 const AVATAR = `/media/avatars/1/${HEX}.png`;
-const EXTERNAL = 'https://cdn.contoh.test/anak.jpg';
+const EXTERNAL = 'https://cdn.sample.test/child.jpg';
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
 /** A storage driver over an in-memory map that records which keys were read. */
@@ -214,11 +214,11 @@ test('render rule: external URLs as typed; other invitations\u2019 uploads and a
 
 test('every layout and child type: personal pages carry only the photo route, public pages nothing, the preview the stored path', () => {
   const types: [string, 'celebrant' | 'honouree', DetailConfig][] = [
-    ['aqiqah', 'honouree', { ceremonyProfile: { honoureeName: 'Ananda Contoh', photoUrl: PROTECTED, showPhoto: true } }],
-    ['khitanan', 'honouree', { ceremonyProfile: { honoureeName: 'Ananda Contoh', photoUrl: PROTECTED, showPhoto: true } }],
-    ['birthday', 'celebrant', { birthdayPerson: { fullName: 'Rara Contoh', photoUrl: PROTECTED, showPhoto: true } }],
+    ['aqiqah', 'honouree', { ceremonyProfile: { honoureeName: 'Ananda Sample', photoUrl: PROTECTED, showPhoto: true } }],
+    ['khitanan', 'honouree', { ceremonyProfile: { honoureeName: 'Ananda Sample', photoUrl: PROTECTED, showPhoto: true } }],
+    ['birthday', 'celebrant', { birthdayPerson: { fullName: 'Rara Sample', photoUrl: PROTECTED, showPhoto: true } }],
   ];
-  const events = [{ id: 'ev-1', title: 'Acara', startAt: '2027-01-04T19:00:00+08:00' }];
+  const events = [{ id: 'ev-1', title: 'Event', startAt: '2027-01-04T19:00:00+08:00' }];
   for (const [eventType, slot, base] of types) {
     const invitation = fixtureInvitation({ eventType });
     const guest = fixtureGuest({ linkToken: 'tkn-8f3a2c' });
@@ -309,8 +309,9 @@ test('wiring: the Clerk proxy covers /media/protected (its general matcher skips
     'the gift tab\u2019s QRIS field',
   );
   assert.match(upload, /if \(purpose === 'gift-qris'\) \{[\s\S]*?saveImage\(\(ext\) => protectedInvitationMediaKey\(id, ext\), file, QRIS_MAX_BYTES, QRIS_IMAGE_EXT\)/);
-  assert.equal([...editor.matchAll(/<ImageUpload label="[^"]+" purpose=/g)].length, 4, 'no other upload field is protected');
-  assert.equal([...editor.matchAll(/<ImageUpload /g)].length, 9, 'nine upload fields in all (B-032 added the memorial photo)');
+  assert.match(editor, /<ImageUpload label="Photo" purpose="child-photo".*?update\('birthdayPerson', \{ photoUrl \}\)/, 'E.3: the celebrant uses the same protected photo path');
+  assert.equal([...editor.matchAll(/<ImageUpload label="[^"]+" purpose=/g)].length, 5, 'only the four personal photo fields and the QRIS image are protected');
+  assert.equal([...editor.matchAll(/<ImageUpload /g)].length, 12, 'E.3 adds partner, celebrant and family uploads to the original nine');
   assert.ok(!/label="Photo \(optional\)" purpose=/.test(editor), 'the tasyakuran and memorial (adult) photos stay public');
   assert.equal([...editor.matchAll(/<ImageUpload label="Photo \(optional\)" invitationId=/g)].length, 2, 'both adult photos');
   assert.match(read('app/media/[...path]/route.ts'), /user\.role === 'ADMIN'\) return false/);

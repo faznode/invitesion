@@ -139,8 +139,8 @@
     },
     {
       "name": "tabs and newlines become one space",
-      "raw": "Rina\tmeja\npria",
-      "expect": "Rina meja pria"
+      "raw": "Rina\tgroom\ntable",
+      "expect": "Rina groom table"
     },
     {
       "name": "NUL and DEL are dropped",
@@ -149,8 +149,8 @@
     },
     {
       "name": "markup is kept as text (rendered escaped)",
-      "raw": "Bu Sari & Pak Budi <meja 3>",
-      "expect": "Bu Sari & Pak Budi <meja 3>"
+      "raw": "Bu Sari & Pak Budi <table 3>",
+      "expect": "Bu Sari & Pak Budi <table 3>"
     },
     {
       "name": "exactly 60 characters",

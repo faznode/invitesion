@@ -5,12 +5,12 @@
 > OWNER: Architect
 > DEPS: every document
 > GREP: index, toc, list, docs, map
-> UPDATED: 2026-12-06 (Session 13 review: audit mendalam Joy 4-track 27/27 REA 6.8.0 + HAR 5.464 di `account-deep-2026-12-06-s13-joy.json`, rekonsiliasi bukti RSVPify/Paperless Post/Evite, audit overlap `marketing-registry.ts` & 5 defect kode baru `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101`, dan worklog review sesi 13)
+> UPDATED: 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
 
 ## Build guide (start here)
 The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
 
-| Doc | Isi |
+| Document | Contents |
 |---|---|
 | `docs/build/README.md` | **Entry point:** where the product is, the one build sequence, decisions in force |
 | `docs/build/phases.md` | **The one build order**, Phases A–F step by step: what to change, where, prerequisites, verification, rollback, through production |
@@ -38,26 +38,28 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 - `AGENT_WORKFLOW.md` — the standard workflow of every session
 - `archive/README.md` — retired files (the starter template's README, the old brand tokens); no code uses them
 
-## Docs inti
-- `docs/PROJECT_OVERVIEW.md` — keputusan terkunci + OPEN ITEMS + arsitektur 3 panel
-- `docs/DATABASE_SCHEMA.md` — skema DB (Drizzle; ORM decision 2026-07-15)
-- `docs/AUDIT-2026-07-27.md` — audit keamanan/performa/deployment, severity + skenario serangan
-- `docs/specs/REBUILD-HANDOFF-A-Z.md` — spesifikasi rebuild A–Z (dipindah dari root, 2026-10-29)
+## Core documents
+- `docs/PROJECT_OVERVIEW.md` — settled decisions, OPEN ITEMS and the three-panel architecture
+- `docs/DATABASE_SCHEMA.md` — database schema (Drizzle; ORM decision of 2026-07-15)
+- `docs/AUDIT-2026-07-27.md` — July findings and evidence limits, not the current release checklist
+- `docs/specs/REBUILD-HANDOFF-A-Z.md` — English edition of the historical rebuild proposal, moved from the root on 2026-10-29. For current engineering work use `docs/build/engineer-handoff-prompt.md` and `docs/build/progress.md`.
+- `docs/RSVPIFY_FEATURE_MATRIX.md` — July public-source feature taxonomy, not a list of enabled features
 - `docs/specs/invitation-detail-backend-v1.md` — the specification of the invitation detail backend, v1
 
 ## Systems (read the one your task needs)
-- `docs/systems/payment.md` — rail QRIS dan Stripe yang ada di kode, webhook idempotent, gate bayar. **Untuk launch: Mayar QRIS** (keputusan owner; rencana di `docs/build/phases.md` Fase D); gateway lain ditunda. Midtrans dibatalkan 2026-07-27
-- `docs/systems/wa-delivery.md` — pengiriman WhatsApp. Yang berlaku: tautan `wa.me` yang dikirim host sendiri; pengiriman otomatis menunggu keputusan owner (Q-O18) dan hanya lewat platform resmi
-- `docs/systems/ai-agents.md` — Design Agent + Revisi Agent, tool-calling, versioning
+- `docs/systems/payment.md` — existing QRIS and Stripe paths, idempotent webhooks and the payment gate. **Mayar QRIS at launch** (the owner's decision, `docs/build/phases.md` Phase D). Other gateways are deferred. Midtrans was dropped on 2026-07-27.
+- `docs/systems/wa-delivery.md` — hosts send `wa.me` links themselves. Automatic WhatsApp delivery awaits the owner (Q-O18) and would use only the official platform.
+- `docs/systems/ai-agents.md` — the Design and Revision agents, tool calls and versioning
 - `docs/systems/design-agent.md` — the full specification of the Design Agent (intake and assembler, slot filling, a schema per event)
-- `docs/systems/template-catalog.md` — katalog & filter template (customer-driven)
-- `docs/systems/customer-memory.md` — memori per-customer (rolling summary), fondasi after-sales
-- `docs/systems/guest-management.md` — guest, slug anti-collision, RSVP, import CSV
+- `docs/systems/template-catalog.md` — the customer-facing template catalog and filters
+- `docs/systems/customer-memory.md` — a rolling summary for each customer, for follow-up support
+- `docs/systems/guest-management.md` — guests, unique slugs, RSVP and CSV import
 - `docs/systems/auth.md` — **Clerk** + a local identity, JIT provisioning, roles stay in the database
 - `docs/systems/announcements.md` — Announcements the admin console manages (English): the header strip and the modal pop-up, on the public site and in the dashboard, the table, the rule, the console's page, the public read (ADR-O38, ADR-O40, D-126, D-127)
 
-## Review & proses
-- `docs/review/review-personas.md` — persona review Guardian
+## Review and process
+- `docs/review/review-personas.md` — Guardian review roles
+- `docs/worklog/2026-12-11-session-63-profile-forms-and-home-page-weight.md` — session 63: E.3 profile forms, E.7 site budget and the English index.
 - `docs/review/2026-12-11-review-of-sessions-44-to-48.md` — Review of sessions 44 to 48 by the fifty-fifth session (English): the capacity rule, the waiting list's column, the seat count and the seating pass read line by line, TypeScript beside the engine; what was not read; AR-86
 - `docs/worklog/_TEMPLATE.md` — the template of a session's worksheet
 - `docs/worklog/2026-12-07-session-16-progress-ledger-b7-b3-a10-records.md` — Session 16 of 2026-12-07 (English): the third implementation session. The live progress ledger `docs/build/progress.md` (written when a task starts and when it ends, so a next session starts from a page and not from a transcript); steps B.7, B.3 and A.10, whose code session 15 left without a record, verified on the merged tree and recorded.
@@ -89,7 +91,7 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 - `docs/worklog/2026-12-08-session-22-phase-c-readiness-kit.md` — Session 22 of 2026-12-08 (English): the ninth implementation session. The owner holds Phase C until a server is bought; the part of step C0 that needs no server is prepared: the deployment kit and the preflight check of a server's settings. AR-58 found (the engine binds every interface) and closed in code in the second turn (the engine's bind address; job `rust` PASS); the owner's four answers recorded (ADR-O29) and the proxy file for a content network prepared; one unresolved citation of session 21 corrected.
 - `docs/worklog/2026-12-08-session-21-jobs-on-merged-tree-and-m1.md` — Session 21 of 2026-12-08 (English): the eighth implementation session. Its second turn is in the same file: AR-57 fixed in code, the shared rule for the settled transaction's id, and a machine replaced during the turn. It ran the two jobs the session before left open, `app` and `rust`, so that steps B.8 (the currency by the visitor's country) and B.18 (the quote at the market rate) could close and the Mayar acquirer had a production build behind it, and it built step M1: migration 0032 gives the order columns of its own for the provider's request, its transaction and its hosted page, so a view of the checkout asks Mayar nothing.
 - `docs/worklog/2026-12-08-session-20-b17-dashboard-and-currency.md` — Session 20 of 2026-12-08 (English): the seventh implementation session. It proved the production build the session before left open (job `app` on tree `ae8e803`), translated 15 of the 16 dashboard files that session had put back, each with the test that quotes it (step B.17, surface 1, tree `320d1f7`), and found and closed AR-56: the tool that keeps the English half had collapsed the choice that names the checkout's currency. Next: step B.8.
-- `docs/worklog/2026-12-08-session-19-b15-cleanup-and-b16.md` — Session 19 of 2026-12-08 (English): the sixth implementation session. It removed the retired all-guests list's action file, the one clean-up step B.15 left (the three database checks that drove it drive the roster's actions; two count floors moved with it), and started step B.16 in four parts, building part 1: the `Belum dikirim` / `Sudah dikirim` filter on the roster. The live state is `docs/build/progress.md`.
+- `docs/worklog/2026-12-08-session-19-b15-cleanup-and-b16.md` — Session 19 of 2026-12-08 (English): the sixth implementation session. It removed the retired all-guests list's action file, the one clean-up step B.15 left (the three database checks that drove it drive the roster's actions; two count floors moved with it), and started step B.16 in four parts, building part 1: the `Not sent` / `Sent` filter on the roster. The live state is `docs/build/progress.md`.
 - `docs/worklog/2026-12-08-session-18-leftovers-and-b15-part-1.md` — Session 18 of 2026-12-08 (English): the fifth implementation session. Its third turn, the last section of the same file, built B.15 part 3 (the editor's two date pickers and the `/dashboard/guests` chooser, tree `3566a34`). Its second turn built B.15 part 2 (the Manage Center's four lifecycle groups, tree `fde2d9c`) and, of part 3, the pair of pure functions for the date pickers and the pin of manual Mark as sent. The seventeenth session's three leftovers closed (jobs `app` and `rust` on the merged tree `d2ad30e`; the first-run host on `/preview-access`), and step B.15 taken in three parts, part 1 built: the strict-schema traps of the Manage Center and the editor (AR-43, AR-45, AR-47), `expectedVersion` on every inline panel save, the check-in opt-in on the scanner's page (AR-46).
 - `docs/worklog/2026-12-07-session-15-b6-design-lock.md` — Session 15 of 2026-12-07 (English): the second implementation session. Step B.6, the design lock in the shared write path (AR-11, LK-20): one rule on the two whole configs in both writers, lock cases in the shared vectors, the facade's refusal before a writer is chosen, `422 DESIGN_LOCKED` for every caller.
 - `docs/worklog/2026-12-06-session-14-b11-category-enforcement.md` — fourteenth session of 2026-12-06 to 2026-12-07 (English), the first implementation session: `develop` restored twice (a stock scaffold, then the platform's snapshot between two turns), step B.11 (a new invitation cannot start from an excluded category) closed on tree `a8993c1` through both writers, and the steps that follow it, each with its record
@@ -113,11 +115,11 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 - `docs/worklog/2026-12-02-pass-3-recovery-and-gates.md` — pass 3 (English): pass-2 work restored after a sandbox reset, the four contract failures fixed (fixture seed on the creation rule, B-015, B-018, roster guard), design lock extended to version restore, typecheck + full suite + build green
 - `docs/worklog/2026-12-02-site-and-dashboards-pass-2.md` — site and dashboards pass 2 (English): RSVP folded into features, calmer Occasions tray, Family window hero, testimonial postcards (placeholders), 404s for site, workspace and console, rebuilt customer and admin overviews; PARTIAL
 - `docs/worklog/2026-12-02-dashboards-pass-1.md` — dashboards pass 1 (English): template design lock in the editor and save handler (422 DESIGN_LOCKED), console Activity menu and grouped navigation, sections lit on detail pages; PARTIAL with next actions
-- `docs/worklog/2026-07-26-bug-audit-and-public-renderer.md` — audit bug admin+customer, jalur create invitation, renderer publik `/i/`, + OPEN ITEMS harga & event-blueprint
-- `docs/worklog/2026-07-27-audit-build-repair-and-publish-path.md` — compile blocker (`lib/storage/uploads` hilang), `AUTH_SECRET` tanpa validasi, XSS upload SVG, jalur publish/unpublish
-- `docs/worklog/2026-07-27-storage-drivers-tests-and-ui-unification.md` — driver storage lokal+S3 (SigV4 diuji vektor AWS), 30 test pertama, rate limit sign-in, palet `brand-*`, dark mode di-scope
-- `docs/worklog/2026-07-27-payment-qris-stripe.md` — Midtrans dibatalkan; QRIS + Stripe, settlement idempotent 2 lapis, gate bayar di domain, CSP nonce
-- `docs/worklog/2026-07-27-clerk-auth-migration.md` — auth pindah ke Clerk; identitas tetap lokal via `clerk_user_id`, role tetap di database, JIT provisioning
+- `docs/worklog/2026-07-26-bug-audit-and-public-renderer.md` — admin and customer bug audit, invitation creation, public `/i/` renderer and open questions about pricing and the event blueprint
+- `docs/worklog/2026-07-27-audit-build-repair-and-publish-path.md` — missing `lib/storage/uploads` blocked compilation, missing `AUTH_SECRET` validation, SVG upload XSS and the publish and unpublish paths
+- `docs/worklog/2026-07-27-storage-drivers-tests-and-ui-unification.md` — local and S3 storage (SigV4 checked against AWS vectors), the first 30 tests, sign-in rate limits, the `brand-*` palette and scoped dark mode
+- `docs/worklog/2026-07-27-payment-qris-stripe.md` — Midtrans dropped; QRIS and Stripe, two layers of settlement idempotency, domain payment gate and CSP nonce
+- `docs/worklog/2026-07-27-clerk-auth-migration.md` — authentication moved to Clerk; local identity through `clerk_user_id`, roles in the database and just-in-time provisioning
 - `docs/worklog/2026-12-11-session-55-the-occasion-before-the-design-and-job-app-on-the-whole-tree.md` — Session 55 of 2026-12-11 (English): job `app` passes whole (E.6's condition, D-152); step E.7's fourth slice, the occasion before the design, the wizard reached before sign-in, the test that a trial writes no row and fixture flow FX-06 (D-149); AR-85; the 16 audience pages' own copy (D-150); the world pieces declare their occasion and B.2 is done (D-151); the review of sessions 44 to 48 and AR-86
 - `docs/worklog/2026-12-11-session-56-every-start-leads-to-the-wizard-and-both-reply-writers-read-side-by-side.md` — Session 56 of 2026-12-11 (English): what was left of step E.7 (every control that starts a draft asks one address, and the home quick start leads into the wizard with the typed line; D-153), AR-86 closed with job `rust`'s offline half, both reply writers' transactions read side by side (AR-87), job `app` whole. (Listed here by the fifty-seventh session.)
 - `docs/worklog/2026-12-11-session-57-the-reply-window-is-accepted-and-pinned-and-the-event-type-pages-speak-plainly.md` — Session 57 of 2026-12-11 (English): the owner's word on AR-87 (accepted, not fixed, held to its size by a test and a database scenario; D-154) and on D-153 (the button reads "See My Invitesion"); fixture flows FX-05, FX-06 and the new FX-07 on that code (`docs/build/evidence/fixture-flows-2026-12-11-s57.json`); step B.17's 16 older event-type pages in the voice of ADR-O34.

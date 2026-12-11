@@ -24,10 +24,11 @@ test('the preview\u2019s published product launch is seeded with agenda rows and
   assert.match(seed, /plan\.programme \? \{ \.\.\.draft, corporateProfile: \{ \.\.\.draft\.corporateProfile, \.\.\.plan\.programme \} \} : draft/, 'the rows are stored where the schema keeps them');
 });
 
-test('a product launch is stored on the corporate form, the only one whose programme the guest page reads', () => {
+test('a product launch uses the corporate programme; only a profiled older community event can also show one', () => {
   assert.equal(resolveEventType('product-launch'), 'corporate');
   const view = readFileSync(join(process.cwd(), 'components/invitation/guest-view.ts'), 'utf8');
-  assert.match(view, /invitation\.eventType === 'corporate'\s*\? programmeOf\(\{/);
+  assert.match(view, /const community = isFlagOn\('OCCASION_PROFILES'\) && invitation\.occasionId === 'community-event' && invitation\.eventType === 'tasyakuran'/);
+  assert.match(view, /invitation\.eventType === 'corporate' \|\| community\s*\? programmeOf\(\{/);
 });
 
 test('the renderer\u2019s rule shows rows like the seeded ones, and drops a row with no title or no name', () => {

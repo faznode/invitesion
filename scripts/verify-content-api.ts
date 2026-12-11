@@ -243,7 +243,7 @@ async function main() {
 
       const loaded = record(await call(backend, 'GET', id));
       check(`${backend}: the editor loads creation's config with version 1`, loaded.status === 200 && loaded.body.version === 1);
-      const quote = { enabled: true, text: 'Dua hati, satu langkah.', author: 'Budi & Sari' };
+      const quote = { enabled: true, text: 'Two hearts, one path.', author: 'Budi & Sari' };
       const saved = record(await call(backend, 'PATCH', id, { quote, expectedVersion: 1 }));
       const reload = record(await call(backend, 'GET', id));
       const afterSave = await state(id);
@@ -268,7 +268,7 @@ async function main() {
       const stale = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'Basi' }, expectedVersion: 2 }));
       check(`${backend}: a stale edit is refused and writes nothing`, stale.status === 409 && stale.body.error.details.currentVersion === 3 && same(await state(id), afterRace));
 
-      const legacy = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'Tanpa versi' } }));
+      const legacy = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'No version' } }));
       check(`${backend}: a page loaded before B-035 still saves`, legacy.status === 200 && legacy.body.version === 4);
 
       const invalid = record(await call(backend, 'PATCH', id, { quote: { enabled: 'ya' }, expectedVersion: 4 }));
@@ -288,7 +288,7 @@ async function main() {
       const switchedConfig = afterSwitch.config as { theme?: { templateId?: number; paletteId?: string }; quote?: { text?: string } };
       check(`${backend}: a switch to a Standard catalog theme is stored, the content kept and the purchased theme untouched (B-036)`,
         switched.status === 200 && switched.body.version === 5 && switchedConfig.theme?.templateId === 103 && switchedConfig.theme?.paletteId === 'sage'
-          && switchedConfig.quote?.text === 'Tanpa versi' && purchased.template_id === null && coherent(afterSwitch),
+          && switchedConfig.quote?.text === 'No version' && purchased.template_id === null && coherent(afterSwitch),
         `${switched.status} v${switched.body?.version}`);
       const upgrade = record(await call(backend, 'PATCH', id, { theme: { templateId: 102, paletteId: 'rose-gold' }, expectedVersion: 5 }));
       check(`${backend}: a Premium catalog theme on a Standard invitation needs an upgrade and writes nothing (B-036)`,
@@ -560,10 +560,10 @@ async function main() {
         `${standardPalette.status}/${premiumPalette.status}`);
 
       const coverOf = (theme: Record<string, unknown>) => (theme.cover as { headline?: string } | undefined)?.headline;
-      const headline = await saveTheme({ ...asCreated, cover: { headline: 'Sampai jumpa di hari bahagia kami (fiktif)' } });
+      const headline = await saveTheme({ ...asCreated, cover: { headline: 'See you on our special day (fictional)' } });
       const afterHeadline = await themeOf();
       check(`${backend}: G-041 a theme save that echoes the stored design and changes the cover's headline is stored: content inside the theme stays editable`,
-        headline.status === 200 && coverOf(afterHeadline) === 'Sampai jumpa di hari bahagia kami (fiktif)' && afterHeadline.familyId === asCreated.familyId
+        headline.status === 200 && coverOf(afterHeadline) === 'See you on our special day (fictional)' && afterHeadline.familyId === asCreated.familyId
           && afterHeadline.sectionOrder === undefined && afterHeadline.fontPairing === undefined && coherent(await state(g)),
         `${headline.status}`);
 
@@ -571,17 +571,17 @@ async function main() {
       // release stored. One is a valid pairing, one a retired order no contract lists any more.
       await sql`update invitations set config = jsonb_set(jsonb_set(config, '{theme,sectionOrder}', '"lama"'::jsonb), '{theme,fontPairing}', '"sans"'::jsonb) where id = ${g}`;
       await sql`update invitation_versions set config = jsonb_set(jsonb_set(config, '{theme,sectionOrder}', '"lama"'::jsonb), '{theme,fontPairing}', '"sans"'::jsonb) where invitation_id = ${g} and is_live`;
-      const omitted = await saveTheme({ ...(await themeOf()), sectionOrder: undefined, fontPairing: undefined, cover: { headline: 'Tanpa pilihan (fiktif)' } });
+      const omitted = await saveTheme({ ...(await themeOf()), sectionOrder: undefined, fontPairing: undefined, cover: { headline: 'No selection (fictional)' } });
       const afterOmitted = await themeOf();
       check(`${backend}: G-041 a theme save that leaves the stored choices out keeps them`,
-        omitted.status === 200 && afterOmitted.sectionOrder === 'lama' && afterOmitted.fontPairing === 'sans' && coverOf(afterOmitted) === 'Tanpa pilihan (fiktif)',
+        omitted.status === 200 && afterOmitted.sectionOrder === 'lama' && afterOmitted.fontPairing === 'sans' && coverOf(afterOmitted) === 'No selection (fictional)',
         `${omitted.status} ${JSON.stringify(afterOmitted)}`);
 
-      const echoed = await saveTheme({ ...afterOmitted, cover: { headline: 'Dengan pilihan lama (fiktif)' } });
+      const echoed = await saveTheme({ ...afterOmitted, cover: { headline: 'With a previous selection (fictional)' } });
       const afterEchoed = await themeOf();
       const replaced = await saveTheme({ ...afterEchoed, sectionOrder: 'story-first' });
       check(`${backend}: G-041 an unchanged retired order does not block a content save, and replacing it is a design change the lock refuses`,
-        echoed.status === 200 && afterEchoed.sectionOrder === 'lama' && coverOf(afterEchoed) === 'Dengan pilihan lama (fiktif)'
+        echoed.status === 200 && afterEchoed.sectionOrder === 'lama' && coverOf(afterEchoed) === 'With a previous selection (fictional)'
           && same(lockedPaths(replaced), ['theme.sectionOrder']) && (await themeOf()).sectionOrder === 'lama',
         `${echoed.status}/${replaced.status}`);
 
@@ -635,7 +635,7 @@ async function main() {
       // A config-only restore (what G-046 will send): an earlier version's theme and events saved back. Event ids are random
       // per run, so these answers stay out of the cross-writer comparison; the check compares within the writer.
       const withEvents = await call(backend, 'PATCH', g, {
-        events: [{ title: 'Akad (fiktif)', startAt: '2027-03-14T09:00:00+07:00' }, { title: 'Resepsi (fiktif)', startAt: '2027-03-14T11:00:00+07:00' }],
+        events: [{ title: 'Akad (fictional)', startAt: '2027-03-14T09:00:00+07:00' }, { title: 'Resepsi (fictional)', startAt: '2027-03-14T11:00:00+07:00' }],
         expectedVersion: gv,
       });
       gv = withEvents.body?.version ?? gv;
@@ -644,11 +644,11 @@ async function main() {
       const eventIds = savedConfig.events.map((event) => event.id);
       const answers = Object.fromEntries(eventIds.map((eventId, i) => [eventId, { status: i === 0 ? 'CONFIRMED' : 'DECLINED', attending: i === 0 ? 2 : null }]));
       const [guest] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, rsvp_event_answers)
-        values (${g}, 'Budi Tamu (fiktif)', ${`budi-tamu-${backend}-${tag}`}, 'CONFIRMED', ${JSON.stringify(answers)}::text::jsonb) returning id`;
+        values (${g}, 'Budi Guest (fictional)', ${`budi-guest-${backend}-${tag}`}, 'CONFIRMED', ${JSON.stringify(answers)}::text::jsonb) returning id`;
       const guestRow = async () => (await sql`select rsvp_status, rsvp_event_answers, rsvp_answers, guest_count from guests where id = ${guest.id}`)[0];
       const guestBefore = await guestRow();
       // The change to undo is content inside the theme (the lock refuses any other): the restore brings the headline back.
-      const interim = await saveTheme({ ...savedConfig.theme, cover: { headline: 'Judul sementara (fiktif)' } }, false);
+      const interim = await saveTheme({ ...savedConfig.theme, cover: { headline: 'Temporary title (fictional)' } }, false);
       const restored = await call(backend, 'PATCH', g, { theme: savedConfig.theme, events: savedConfig.events, expectedVersion: gv });
       gv = restored.body?.version ?? gv;
       const afterRestore = await state(g);
@@ -660,7 +660,7 @@ async function main() {
       results[backend].states.push({ config: { theme: restoredConfig.theme }, versions: afterRestore.versions, live: [] });
 
       // B-032 (G-060) and I-11 through the editor's real save, on their own invitation so the version arithmetic above is
-      // unchanged: a memorial's occasion and countdown switch, and a corpus reference. The id `fiktif-entri-uji` is
+      // unchanged: a memorial's occasion and countdown switch, and a corpus reference. The id `fictional-test-entry` is
       // fictional and test-only; the shipped corpus is empty, so no reference resolves on a page (the renders are pinned in
       // `tests/b032-memorial.test.ts`). The editor always sends the countdown as a boolean and clears a reference with ''.
       const m = await invitation(owner.id, `b032-${backend}`, 'tasyakuran');
@@ -674,16 +674,16 @@ async function main() {
       };
       // A draft without a template is created with no settings at all, so the title and language are saved first: the
       // memorial save must keep them beside its own keys (the facade's deep merge).
-      const titled = await saveMemorial({ settings: { title: 'Tahlilan Bapak Sutrisno (fiktif)', language: 'id' } });
+      const titled = await saveMemorial({ settings: { title: 'Tahlilan Bapak Sutrisno (fictional)', language: 'id' } });
       const marked = await saveMemorial({ settings: { occasion: 'memorial', countdown: false } });
       const markedReload = record(await call(backend, 'GET', m));
       const afterMarked = await state(m);
       const markedSettings = (afterMarked.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: B-032 a memorial's occasion and an explicit countdown off are stored, kept beside the other settings and read back by the reload`,
         titled.status === 200 && marked.status === 200 && markedSettings.occasion === 'memorial' && markedSettings.countdown === false
-          && markedSettings.title === 'Tahlilan Bapak Sutrisno (fiktif)' && markedSettings.language === 'id'
+          && markedSettings.title === 'Tahlilan Bapak Sutrisno (fictional)' && markedSettings.language === 'id'
           && markedReload.body.data.settings.occasion === 'memorial' && markedReload.body.data.settings.countdown === false
-          && markedReload.body.data.settings.title === 'Tahlilan Bapak Sutrisno (fiktif)' && coherent(afterMarked),
+          && markedReload.body.data.settings.title === 'Tahlilan Bapak Sutrisno (fictional)' && coherent(afterMarked),
         `${titled.status}/${marked.status} ${JSON.stringify(markedReload.body?.data?.settings)}`);
 
       const shown = await saveMemorial({ settings: { ...markedSettings, countdown: true } });
@@ -694,16 +694,16 @@ async function main() {
       const beforeBad = await state(m);
       const badOccasion = await saveMemorial({ settings: { occasion: 'pesta' } });
       const badCountdown = await saveMemorial({ settings: { countdown: 'off' } });
-      const badCorpus = await saveMemorial({ quote: { enabled: true, corpusId: 'Bukan Id!' } });
+      const badCorpus = await saveMemorial({ quote: { enabled: true, corpusId: 'Not An Id!' } });
       check(`${backend}: B-032 / I-11 an unknown occasion, a countdown that is not a boolean and a malformed corpus id are refused before any writer, nothing written`,
         badOccasion.status === 422 && badCountdown.status === 422 && badCorpus.status === 422 && same(await state(m), beforeBad),
         `${badOccasion.status}/${badCountdown.status}/${badCorpus.status}`);
 
-      const referenced = await saveMemorial({ quote: { enabled: true, corpusId: 'fiktif-entri-uji' } });
+      const referenced = await saveMemorial({ quote: { enabled: true, corpusId: 'fictional-test-entry' } });
       const referencedReload = record(await call(backend, 'GET', m));
       const cleared = await saveMemorial({ quote: { enabled: true, corpusId: '' } });
       check(`${backend}: I-11 a corpus reference is stored as its id, read back by the reload and cleared by an empty id`,
-        referenced.status === 200 && referencedReload.body.data.quote.corpusId === 'fiktif-entri-uji' && cleared.status === 200 && (await memorialConfig()).quote?.corpusId === '',
+        referenced.status === 200 && referencedReload.body.data.quote.corpusId === 'fictional-test-entry' && cleared.status === 200 && (await memorialConfig()).quote?.corpusId === '',
         `${referenced.status}/${cleared.status}`);
 
       const beforeStale = await state(m);
@@ -716,14 +716,14 @@ async function main() {
       // of the cross-writer comparison, as G-041's do.
       const memorialEvents = await saveMemorial({
         settings: { countdown: false },
-        events: [{ title: 'Tahlilan & Doa Bersama (fiktif)', startAt: '2027-04-02T19:30:00+07:00' }, { title: 'Doa 40 hari (fiktif)', startAt: '2027-05-05T19:30:00+07:00' }],
+        events: [{ title: 'Memorial gathering (fictional)', startAt: '2027-04-02T19:30:00+07:00' }, { title: 'Day 40 remembrance (fictional)', startAt: '2027-05-05T19:30:00+07:00' }],
       }, false);
       const [memorialLive] = await sql`select config from invitation_versions where invitation_id = ${m} and is_live`;
       const savedMemorial = memorialLive.config as { settings: Record<string, unknown>; events: Array<{ id: string }> };
       const memorialEventIds = savedMemorial.events.map((event) => event.id);
       const memorialAnswers = Object.fromEntries(memorialEventIds.map((eventId, i) => [eventId, { status: i === 0 ? 'CONFIRMED' : 'DECLINED', attending: i === 0 ? 3 : null }]));
       const [mourner] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, rsvp_event_answers)
-        values (${m}, 'Sari Tamu (fiktif)', ${`sari-tamu-${backend}-${tag}`}, 'CONFIRMED', ${JSON.stringify(memorialAnswers)}::text::jsonb) returning id`;
+        values (${m}, 'Sari Guest (fictional)', ${`sari-guest-${backend}-${tag}`}, 'CONFIRMED', ${JSON.stringify(memorialAnswers)}::text::jsonb) returning id`;
       const mournerRow = async () => (await sql`select rsvp_status, rsvp_event_answers, rsvp_answers, guest_count from guests where id = ${mourner.id}`)[0];
       const mournerBefore = await mournerRow();
       await saveMemorial({ settings: { countdown: true } }, false);
@@ -750,22 +750,22 @@ async function main() {
         if (answer.status === 200) lv = answer.body.version;
         return answer;
       };
-      const seeded = await saveLanguage({ settings: { title: 'Budi & Sari (fiktif)', openingCopy: 'Dengan hormat (fiktif).', countdown: false } });
+      const seeded = await saveLanguage({ settings: { title: 'Budi & Sari (fictional)', openingCopy: 'Kind regards (fictional).', countdown: false } });
       const english = await saveLanguage({ settings: { language: 'en' } });
       const englishReload = record(await call(backend, 'GET', l));
       const afterEnglish = await state(l);
       const englishSettings = (afterEnglish.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: G-018 choosing English stores settings.language = en beside the other settings and the reload reads it`,
-        seeded.status === 200 && english.status === 200 && englishSettings.language === 'en' && englishSettings.title === 'Budi & Sari (fiktif)'
-          && englishSettings.openingCopy === 'Dengan hormat (fiktif).' && englishSettings.countdown === false
-          && englishReload.body.data.settings.language === 'en' && englishReload.body.data.settings.title === 'Budi & Sari (fiktif)' && coherent(afterEnglish),
+        seeded.status === 200 && english.status === 200 && englishSettings.language === 'en' && englishSettings.title === 'Budi & Sari (fictional)'
+          && englishSettings.openingCopy === 'Kind regards (fictional).' && englishSettings.countdown === false
+          && englishReload.body.data.settings.language === 'en' && englishReload.body.data.settings.title === 'Budi & Sari (fictional)' && coherent(afterEnglish),
         `${seeded.status}/${english.status} ${JSON.stringify(englishReload.body?.data?.settings)}`);
       const back = await saveLanguage({ settings: { ...englishSettings, language: 'id' } });
       const backReload = record(await call(backend, 'GET', l));
       const afterBack = await state(l);
       const backSettings = (afterBack.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: G-018 going back to Indonesian stores an explicit id, keeps every other setting and the reload reads it`,
-        back.status === 200 && backSettings.language === 'id' && backSettings.title === 'Budi & Sari (fiktif)' && backSettings.openingCopy === 'Dengan hormat (fiktif).'
+        back.status === 200 && backSettings.language === 'id' && backSettings.title === 'Budi & Sari (fictional)' && backSettings.openingCopy === 'Kind regards (fictional).'
           && backSettings.countdown === false && backReload.body.data.settings.language === 'id' && coherent(afterBack),
         `${back.status}`);
       const beforeUnknownLanguage = await state(l);
@@ -791,20 +791,20 @@ async function main() {
         if (answer.status === 200) shv = answer.body.version;
         return answer;
       };
-      const shareSeeded = await saveShare({ settings: { title: 'Budi & Sari (fiktif)', language: 'en' } });
+      const shareSeeded = await saveShare({ settings: { title: 'Budi & Sari (fictional)', language: 'en' } });
       const hidden = await saveShare({ settings: { guestShare: false } });
       const hiddenReload = record(await call(backend, 'GET', sh));
       const afterHidden = await state(sh);
       const hiddenSettings = (afterHidden.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: G-035 hiding the share actions stores settings.guestShare = false beside the other settings and the reload reads it`,
-        shareSeeded.status === 200 && hidden.status === 200 && hiddenSettings.guestShare === false && hiddenSettings.title === 'Budi & Sari (fiktif)'
+        shareSeeded.status === 200 && hidden.status === 200 && hiddenSettings.guestShare === false && hiddenSettings.title === 'Budi & Sari (fictional)'
           && hiddenSettings.language === 'en' && hiddenReload.body.data.settings.guestShare === false && coherent(afterHidden),
         `${shareSeeded.status}/${hidden.status} ${JSON.stringify(hiddenReload.body?.data?.settings)}`);
       const shareShown = await saveShare({ settings: { ...hiddenSettings, guestShare: true } });
       const afterShareShown = await state(sh);
       const shareShownSettings = (afterShareShown.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: G-035 showing them again stores an explicit true and keeps every other setting`,
-        shareShown.status === 200 && shareShownSettings.guestShare === true && shareShownSettings.title === 'Budi & Sari (fiktif)'
+        shareShown.status === 200 && shareShownSettings.guestShare === true && shareShownSettings.title === 'Budi & Sari (fictional)'
           && shareShownSettings.language === 'en' && coherent(afterShareShown),
         `${shareShown.status}`);
       const beforeBadShare = await state(sh);
@@ -823,20 +823,20 @@ async function main() {
         if (answer.status === 200) cev = answer.body.version;
         return answer;
       };
-      const cardsSeeded = await saveCards({ settings: { title: 'Budi & Sari (fiktif)', guestShare: false } });
+      const cardsSeeded = await saveCards({ settings: { title: 'Budi & Sari (fictional)', guestShare: false } });
       const optedIn = await saveCards({ settings: { cardExport: true } });
       const optedInReload = record(await call(backend, 'GET', ce));
       const afterOptIn = await state(ce);
       const optInSettings = (afterOptIn.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: G-055 opting in to printable cards stores settings.cardExport = true beside the other settings and the reload reads it`,
-        cardsSeeded.status === 200 && optedIn.status === 200 && optInSettings.cardExport === true && optInSettings.title === 'Budi & Sari (fiktif)'
+        cardsSeeded.status === 200 && optedIn.status === 200 && optInSettings.cardExport === true && optInSettings.title === 'Budi & Sari (fictional)'
           && optInSettings.guestShare === false && optedInReload.body.data.settings.cardExport === true && coherent(afterOptIn),
         `${cardsSeeded.status}/${optedIn.status} ${JSON.stringify(optedInReload.body?.data?.settings)}`);
       const optedOut = await saveCards({ settings: { ...optInSettings, cardExport: false } });
       const afterOptOut = await state(ce);
       const optOutSettings = (afterOptOut.config as { settings: Record<string, unknown> }).settings;
       check(`${backend}: G-055 opting out stores an explicit false and keeps every other setting`,
-        optedOut.status === 200 && optOutSettings.cardExport === false && optOutSettings.title === 'Budi & Sari (fiktif)'
+        optedOut.status === 200 && optOutSettings.cardExport === false && optOutSettings.title === 'Budi & Sari (fictional)'
           && optOutSettings.guestShare === false && coherent(afterOptOut),
         `${optedOut.status}`);
       const beforeBadCards = await state(ce);
@@ -857,15 +857,15 @@ async function main() {
         if (answer.status === 200) pev = answer.body.version;
         return answer;
       };
-      const peSeeded = await savePe({ settings: { title: 'Laras & Dimas (fiktif)' } });
+      const peSeeded = await savePe({ settings: { title: 'Laras & Dimas (fictional)' } });
       const beforeMemory = pev;
-      const memoryOn = { enabled: true, message: 'Terima kasih sudah hadir (fiktif)', photos: true };
+      const memoryOn = { enabled: true, message: 'Thank you for coming (fictional)', photos: true };
       const peOn = await savePe({ postEvent: memoryOn });
       const peReload = record(await call(backend, 'GET', pe));
       const afterPeOn = await state(pe);
       const peConfig = afterPeOn.config as { postEvent?: Record<string, unknown>; settings: Record<string, unknown> };
       check(`${backend}: I-21 the post-event memory saves as a section beside the rest and the reload reads it`,
-        peSeeded.status === 200 && peOn.status === 200 && same(peConfig.postEvent, memoryOn) && peConfig.settings.title === 'Laras & Dimas (fiktif)'
+        peSeeded.status === 200 && peOn.status === 200 && same(peConfig.postEvent, memoryOn) && peConfig.settings.title === 'Laras & Dimas (fictional)'
           && same(peReload.body?.data?.postEvent, memoryOn) && coherent(afterPeOn),
         `${peSeeded.status}/${peOn.status} ${JSON.stringify(peReload.body?.data?.postEvent)}`);
       const pePhotosOff = await savePe({ postEvent: { photos: false } });
@@ -935,19 +935,19 @@ async function main() {
           members: await sql`select * from invitation_members where invitation_id = ${hv} order by id`,
         };
       };
-      const akadH = { title: 'Akad (fiktif)', startAt: '2027-05-01T09:00:00+07:00' };
-      const savedA = await saveH({ settings: { title: 'Versi lama (fiktif)' }, events: [akadH] });
+      const akadH = { title: 'Akad (fictional)', startAt: '2027-05-01T09:00:00+07:00' };
+      const savedA = await saveH({ settings: { title: 'Versi lama (fictional)' }, events: [akadH] });
       const versionA = hvv;
       const configA = await versionConfig(versionA);
       const akadId = configA.events[0].id as string;
-      const savedB = await saveH({ settings: { title: 'Versi baru (fiktif)' }, quote: { enabled: true, text: 'Hanya di versi baru (fiktif)' },
-        events: [{ ...akadH, id: akadId }, { title: 'Resepsi (fiktif)', startAt: '2027-05-01T19:00:00+07:00' }] });
+      const savedB = await saveH({ settings: { title: 'New version (fictional)' }, quote: { enabled: true, text: 'Only in the new version (fictional)' },
+        events: [{ ...akadH, id: akadId }, { title: 'Resepsi (fictional)', startAt: '2027-05-01T19:00:00+07:00' }] });
       const versionB = hvv;
       const resepsiId = (await versionConfig(versionB)).events[1].id as string;
       const answersH = { [akadId]: { status: 'CONFIRMED', attending: 2 }, [resepsiId]: { status: 'DECLINED', attending: null } };
       const [guestH] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, guest_count, rsvp_answers, rsvp_event_answers)
-        values (${hv}, 'Sari Tamu (fiktif)', ${`sari-tamu-${backend}-${tag}`}, 'CONFIRMED', 2, ${JSON.stringify({ menu: 'vegetarian' })}::text::jsonb, ${JSON.stringify(answersH)}::text::jsonb) returning id`;
-      await sql`insert into guest_messages (invitation_id, guest_id, name, message) values (${hv}, ${guestH.id}, 'Sari Tamu (fiktif)', 'Selamat menempuh hidup baru (fiktif)')`;
+        values (${hv}, 'Sari Guest (fictional)', ${`sari-guest-${backend}-${tag}`}, 'CONFIRMED', 2, ${JSON.stringify({ menu: 'vegetarian' })}::text::jsonb, ${JSON.stringify(answersH)}::text::jsonb) returning id`;
+      await sql`insert into guest_messages (invitation_id, guest_id, name, message) values (${hv}, ${guestH.id}, 'Sari Guest (fictional)', 'Best wishes to the newlyweds (fictional)')`;
       const [orderH] = await sql`insert into orders (user_id, invitation_id, tier, amount, currency, rail, reference, status, paid_at)
         values (${owner.id}, ${hv}, 'standard', 149000, 'IDR', 'qris', ${`vne_g046_${backend}_${tag}`}, 'PAID', now() at time zone 'utc') returning id`;
       created.orders.push(orderH.id);
@@ -1014,7 +1014,7 @@ async function main() {
         const answer = record(await restoreH(versionA, liveAfterUndo));
         return { answer, unchanged: same(await state(hv), before.state) && same(await others(), before.others) };
       };
-      const unrestorable = await refusedLegacy({ ...configA, gift: 'tidak sah (fiktif)' });
+      const unrestorable = await refusedLegacy({ ...configA, gift: 'invalid (fictional)' });
       const foreignMedia = await refusedLegacy({ ...configA, gift: { ...(configA.gift ?? {}), enabled: true, qrisImageUrl: `/media/protected/${id}/${HEX}.png` } });
       check(`${backend}: G-046 an older version today's rules refuse is never restored and nothing is written: an unreadable section (422) and another invitation's protected image (D-040)`,
         unrestorable.answer.status === 422 && unrestorable.answer.body.error.code === 'UNRESTORABLE' && unrestorable.unchanged
@@ -1026,14 +1026,14 @@ async function main() {
       // dropped, not judged, so the palette reaches no Standard invitation and B-041 has nothing left to refuse. Until
       // the lock this restore answered 403 THEME_NOT_ENTITLED. Its answer carries event ids (random per run), so only its
       // outcome joins the cross-writer comparison.
-      await legacyRow({ ...configA, settings: { ...(configA.settings ?? {}), title: 'Baris dengan tampilan lain (fiktif)' }, theme: { ...(configA.theme ?? {}), paletteId: 'midnight', fontPairing: 'sans' } });
+      await legacyRow({ ...configA, settings: { ...(configA.settings ?? {}), title: 'Row with another view (fictional)' }, theme: { ...(configA.theme ?? {}), paletteId: 'midnight', fontPairing: 'sans' } });
       const othersBeforeLook = await others();
       const designBeforeLook = ((await state(hv)).config as { theme?: Record<string, unknown> }).theme;
       const olderLook = await restoreH(versionA, liveAfterUndo);
       const afterLook = await state(hv);
       const lookConfig = afterLook.config as { theme?: Record<string, unknown>; settings?: { title?: string } };
       check(`${backend}: G-046 an older version with another look is restored as content only: its words return, the stored design stays, and its Premium palette and font pairing reach no row (ADR-O16)`,
-        olderLook.status === 200 && olderLook.body.version === liveAfterUndo + 1 && lookConfig.settings?.title === 'Baris dengan tampilan lain (fiktif)'
+        olderLook.status === 200 && olderLook.body.version === liveAfterUndo + 1 && lookConfig.settings?.title === 'Row with another view (fictional)'
           && same(lookConfig.theme, designBeforeLook) && !JSON.stringify(afterLook.config).includes('midnight') && coherent(afterLook) && same(await others(), othersBeforeLook),
         `${olderLook.status} ${JSON.stringify(olderLook.body?.error ?? lookConfig.theme ?? null)}`);
       results[backend].answers.push(JSON.stringify({ status: olderLook.status, restoredFrom: olderLook.body?.restoredFrom === versionA, next: olderLook.body?.version === liveAfterUndo + 1 }));
@@ -1041,7 +1041,7 @@ async function main() {
 
       // The latest row of a repeated number is that version: restoring A now stores it as one new live version, and the
       // history, in keyset pages of two, lists every number once, newest first, by that row, down to version 1.
-      const latestA = { ...configA, settings: { ...(configA.settings ?? {}), title: 'Baris terakhir versi A (fiktif)' } };
+      const latestA = { ...configA, settings: { ...(configA.settings ?? {}), title: 'Last row of version A (fictional)' } };
       await legacyRow(latestA);
       const othersBeforeLatest = await others();
       const restoredLatest = await restoreH(versionA, liveAfterLook);
@@ -1070,7 +1070,7 @@ async function main() {
       results[backend].answers.push(JSON.stringify(pages));
 
       await signIn(other);
-      const intruder = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'Bukan milikmu' }, expectedVersion: 4 }));
+      const intruder = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'Not yours' }, expectedVersion: 4 }));
       const peek = record(await call(backend, 'GET', id));
       await signIn(admin);
       const administrator = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'Admin' }, expectedVersion: 4 }));
@@ -1078,7 +1078,7 @@ async function main() {
       const anonymous = record(await call(backend, 'PATCH', id, { quote: { ...quote, text: 'Anonim' }, expectedVersion: 4 }));
       const afterRefusals = await state(id);
       check(`${backend}: another customer gets "not found", an administrator and a signed-out request are refused, nothing is written`,
-        intruder.status === 404 && peek.status === 404 && administrator.status === 403 && anonymous.status === 401 && afterRefusals.versions.length === 5 && (afterRefusals.config as any).quote.text === 'Tanpa versi');
+        intruder.status === 404 && peek.status === 404 && administrator.status === 403 && anonymous.status === 401 && afterRefusals.versions.length === 5 && (afterRefusals.config as any).quote.text === 'No version');
       results[backend].states.push(afterRefusals);
     }
 
@@ -1099,7 +1099,7 @@ async function main() {
     const twice = proxy(['forward-drop', 'forward-drop']);
     const twiceUrl = await listen(twice.handler);
     const unconfirmed = await call('rust', 'PATCH', lost, { quote: { enabled: true, text: 'Dua kali hilang' }, expectedVersion: 2 }, twiceUrl);
-    const next = await call('rust', 'PATCH', lost, { quote: { enabled: true, text: 'Dari versi lama' }, expectedVersion: 2 });
+    const next = await call('rust', 'PATCH', lost, { quote: { enabled: true, text: 'From a previous version' }, expectedVersion: 2 });
     const afterTwice = await state(lost);
     check('rust: two lost answers report "unconfirmed"; the write committed once and the next save from the old version meets the conflict',
       unconfirmed.status === 503 && unconfirmed.body.error.code === 'SAVE_UNCONFIRMED' && afterTwice.versions.length === 3 && next.status === 409 && next.body.error.details.currentVersion === 3,
@@ -1110,7 +1110,7 @@ async function main() {
     check('rust with the API down writes nothing and never falls back to the TypeScript writer', down.status === 503 && (await state(lost)).versions.length === 3);
     const counter = proxy([]);
     const counterUrl = await listen(counter.handler);
-    const viaNext = await call('next', 'PATCH', lost, { quote: { enabled: true, text: 'Lewat next' }, expectedVersion: 3 }, counterUrl);
+    const viaNext = await call('next', 'PATCH', lost, { quote: { enabled: true, text: 'Through Next' }, expectedVersion: 3 }, counterUrl);
     check('next never calls the API', viaNext.status === 200 && viaNext.body.version === 4 && counter.seen.length === 0);
     const flips: Answer[] = [];
     for (const [i, backend] of (['rust', 'next', 'rust'] as const).entries()) {

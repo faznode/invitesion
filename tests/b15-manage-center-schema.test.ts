@@ -91,7 +91,7 @@ test('CW-28: every panel save carries the version it was prepared from, and a st
 
 test('B.15: the registration panel offers no input that is saved and never applies', () => {
   // `x` is the registration form in its branch of the panel; the seating branch's own table capacity is another field.
-  for (const fragment of ['x.capacity', 'x.deadline', 'x.confirmationMessage', 'Batas registrasi', 'Izinkan pendamping', 'Pesan konfirmasi']) {
+  for (const fragment of ['x.capacity', 'x.deadline', 'x.confirmationMessage', 'Registration limit', 'Allow companions', 'Confirmation message']) {
     assert.ok(!panel.includes(fragment), `the stored-only input (${fragment}) is gone`);
   }
   assert.match(panel, /storedOnlyNotice\('registrationForm'\)/, 'and the panel still says which fields do not apply yet');

@@ -9,11 +9,11 @@ import { safeAudioSrc } from '../lib/invitation/audio-url';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
-const SONG = 'https://cdn.example.test/musik/lagu-contoh.mp3';
+const SONG = 'https://cdn.example.test/music/sample-song.mp3';
 // A past event: no countdown, so two renders a moment apart are byte-identical.
 const base: DetailConfig = {
   couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-  events: [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+  events: [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Sample Street' }],
 };
 const withMusic = (music: DetailConfig['music'], config: DetailConfig = base): DetailConfig => ({ ...config, music });
 const audioTags = (html: string) => html.match(/<audio\b[^>]*>/g) ?? [];
@@ -32,7 +32,7 @@ test('B-009: safeAudioSrc keeps http(s) URLs only', () => {
 
 test('B-009: with playable music every layout opens behind a labelled cover gate that works before any script', () => {
   for (const { label, familyId } of LAYOUTS) {
-    const html = renderGuestPage({ config: withFamily(withMusic({ enabled: true, assetUrl: SONG, title: 'Lagu Contoh' }), familyId), guest: fixtureGuest() });
+    const html = renderGuestPage({ config: withFamily(withMusic({ enabled: true, assetUrl: SONG, title: 'Sample song' }), familyId), guest: fixtureGuest() });
     assert.ok(hasGate(html), `${label}: the gate is in the server HTML`);
     assert.ok(html.indexOf('id="cover"') < html.indexOf('<main'), `${label}: the gate comes first in reading and tab order`);
     const gate = html.slice(Math.max(0, html.lastIndexOf('<div', html.indexOf('id="cover"'))), html.indexOf('<main'));
@@ -112,13 +112,13 @@ test('B-009: the gate names the occasion and the people, and greets a guest only
   assert.doesNotMatch(html, /aria-describedby="cover-guest"/);
   const corporate = renderGuestPage({
     invitation: fixtureInvitation({ eventType: 'corporate' }),
-    config: withMusic({ enabled: true, assetUrl: SONG }, { corporateProfile: { eventName: 'Peluncuran Produk Contoh' } }),
+    config: withMusic({ enabled: true, assetUrl: SONG }, { corporateProfile: { eventName: 'Sample Product Launch' } }),
     guest: fixtureGuest(),
   });
   assert.match(corporate, />Event Invitation</);
-  assert.match(corporate, /Peluncuran Produk Contoh/);
-  const untitled = renderGuestPage({ config: withMusic({ enabled: true, assetUrl: SONG }, { settings: { title: 'Syukuran Contoh' } }), guest: fixtureGuest() });
-  assert.match(untitled, /id="cover-title"[^>]*><span class="block">Syukuran Contoh<\/span>/, 'without names the title heads the gate');
+  assert.match(corporate, /Sample Product Launch/);
+  const untitled = renderGuestPage({ config: withMusic({ enabled: true, assetUrl: SONG }, { settings: { title: 'Example celebration' } }), guest: fixtureGuest() });
+  assert.match(untitled, /id="cover-title"[^>]*><span class="block">Example celebration<\/span>/, 'without names the title heads the gate');
 });
 
 test('B-009: the stylesheet opens the gate without JavaScript and holds the page still behind it, outside every layer', () => {

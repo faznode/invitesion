@@ -93,6 +93,7 @@ export function renderGuestPage({
   readOnly = false,
   status = {},
   preview = false,
+  assetDraft,
   giftWithheld,
   imageVariants,
   saveData,
@@ -102,7 +103,7 @@ export function renderGuestPage({
 }: Partial<GuestPageProps> & { config: DetailConfig }): string {
   const { PublicInvitationRenderer } = require('../../components/invitation/public-renderer') as typeof import('../../components/invitation/public-renderer');
   return renderToStaticMarkup(
-    createElement(PublicInvitationRenderer, { config, invitation, guest, media, messages, readOnly, status, preview, giftWithheld, imageVariants, saveData, guestPassHref, readingLarge, memory }),
+    createElement(PublicInvitationRenderer, { config, invitation, guest, media, messages, readOnly, status, preview, assetDraft, giftWithheld, imageVariants, saveData, guestPassHref, readingLarge, memory }),
   );
 }
 

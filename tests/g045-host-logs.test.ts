@@ -18,7 +18,7 @@ const LOGS = 'app/(customer)/dashboard/invitations/[id]/logs';
 
 test('text fields: trimmed, collapsed, control and bidirectional characters removed, measured in characters', () => {
   const { optionalText, requiredText } = rules();
-  assert.deepEqual(optionalText('  Meja \t  1  ', 60), { ok: true, value: 'Meja 1' });
+  assert.deepEqual(optionalText('  Table \t  1  ', 60), { ok: true, value: 'Table 1' });
   assert.deepEqual(optionalText('Bu\u202eDi\u0007', 60), { ok: true, value: 'Bu Di' });
   assert.deepEqual(optionalText('   ', 60), { ok: true, value: null });
   assert.deepEqual(optionalText(null, 60), { ok: true, value: null });
@@ -26,7 +26,7 @@ test('text fields: trimmed, collapsed, control and bidirectional characters remo
   assert.deepEqual(optionalText('🎁'.repeat(20), 20), { ok: true, value: '🎁'.repeat(20) }, 'an emoji is one character');
   assert.deepEqual(optionalText('a'.repeat(21), 20), { ok: false });
   assert.deepEqual(requiredText('', 60), { ok: false });
-  assert.deepEqual(requiredText('VIP Keluarga', 60), { ok: true, value: 'VIP Keluarga' });
+  assert.deepEqual(requiredText('VIP Family', 60), { ok: true, value: 'VIP Family' });
 });
 
 test('capacity: empty is not counted, otherwise a whole number from 1 to 100', () => {
@@ -71,38 +71,38 @@ test('planned tables: names cleaned and de-duplicated, capacities kept only with
   const config = {
     seatingPlan: {
       tables: [
-        { id: 'a', name: '  Meja 1 ', capacity: 8 },
-        { id: 'b', name: 'Meja 1', capacity: 4 },
+        { id: 'a', name: '  Table 1 ', capacity: 8 },
+        { id: 'b', name: 'Table 1', capacity: 4 },
         { id: 'c', name: 'VIP', capacity: 0 },
         { id: 'd', name: '', capacity: 5 },
-        { id: 'e', name: 'Keluarga', capacity: 2.5 },
+        { id: 'e', name: 'Family', capacity: 2.5 },
         { id: 'f', name: 'x'.repeat(61) },
         null,
-        'Meja 9',
-        { id: 'g', name: 'Teman', capacity: 100 },
+        'Table 9',
+        { id: 'g', name: 'Friends', capacity: 100 },
       ],
     },
   };
   assert.deepEqual(planTables(config), [
-    { name: 'Meja 1', capacity: 8 },
+    { name: 'Table 1', capacity: 8 },
     { name: 'VIP', capacity: null },
-    { name: 'Keluarga', capacity: null },
-    { name: 'Teman', capacity: 100 },
+    { name: 'Family', capacity: null },
+    { name: 'Friends', capacity: 100 },
   ]);
-  for (const empty of [null, undefined, {}, { seatingPlan: null }, { seatingPlan: { tables: 'Meja 1' } }, 'config']) assert.deepEqual(planTables(empty), []);
-  const many = { seatingPlan: { tables: Array.from({ length: 250 }, (_, i) => ({ name: `Meja ${i + 1}` })) } };
+  for (const empty of [null, undefined, {}, { seatingPlan: null }, { seatingPlan: { tables: 'Table 1' } }, 'config']) assert.deepEqual(planTables(empty), []);
+  const many = { seatingPlan: { tables: Array.from({ length: 250 }, (_, i) => ({ name: `Table ${i + 1}` })) } };
   assert.equal(planTables(many).length, MAX_TABLES);
 });
 
 test('seating summary and totals: seated counts per table, over capacity flagged, noted amounts summed', () => {
   const { tableUse, logTotals } = rules();
   const tables = [
-    { id: 1, name: 'Meja 1', capacity: 2 },
+    { id: 1, name: 'Table 1', capacity: 2 },
     { id: 2, name: 'VIP', capacity: null },
-    { id: 3, name: 'Kosong', capacity: 4 },
+    { id: 3, name: 'Empty', capacity: 4 },
   ];
   const at = new Date('2026-12-12T12:00:00Z');
-  const guest = (guestId: number, tableId: number | null, souvenirAt: Date | null = null) => ({ guestId, name: `Tamu ${guestId}`, category: null, tableId, seat: null, souvenirAt, checkedInAt: null });
+  const guest = (guestId: number, tableId: number | null, souvenirAt: Date | null = null) => ({ guestId, name: `Guest ${guestId}`, category: null, tableId, seat: null, souvenirAt, checkedInAt: null });
   const rows = [guest(1, 1, at), guest(2, 1), guest(3, 1, at), guest(4, 2), guest(5, null)];
   assert.deepEqual(
     tableUse(tables, rows).map(({ id, assigned, over }) => ({ id, assigned, over })),
@@ -127,24 +127,24 @@ test('times and money as the owner reads them: Western Indonesia Time and rupiah
 
 test('exports: one row per guest and per gift, no phone column, formula cells neutralised (B-006)', () => {
   const { seatingCsv, giftsCsv } = rules();
-  const tables = [{ id: 1, name: 'Meja 1', capacity: 8 }];
+  const tables = [{ id: 1, name: 'Table 1', capacity: 8 }];
   const rows = [
-    { guestId: 1, name: 'Budi Hartono', category: 'Keluarga', tableId: 1, seat: 'A1', souvenirAt: new Date('2026-12-12T12:00:00Z'), checkedInAt: new Date('2026-12-12T11:55:00Z') },
-    { guestId: 2, name: '=HYPERLINK("https://evil.example","klik")', category: null, tableId: null, seat: null, souvenirAt: null, checkedInAt: null },
+    { guestId: 1, name: 'Budi Hartono', category: 'Family', tableId: 1, seat: 'A1', souvenirAt: new Date('2026-12-12T12:00:00Z'), checkedInAt: new Date('2026-12-12T11:55:00Z') },
+    { guestId: 2, name: '=HYPERLINK("https://evil.example","click")', category: null, tableId: null, seat: null, souvenirAt: null, checkedInAt: null },
   ];
   const seating = seatingCsv(rows, tables).split('\n');
   assert.equal(seating[0], '"Name","Category","Table","Seat","Souvenir","Souvenir given (WIB)","Check-in (WIB)"');
-  assert.equal(seating[1], '"Budi Hartono","Keluarga","Meja 1","A1","Yes","2026-12-12 19:00","2026-12-12 18:55"');
-  assert.equal(seating[2], `"'=HYPERLINK(""https://evil.example"",""klik"")","","","","Not yet","",""`);
+  assert.equal(seating[1], '"Budi Hartono","Family","Table 1","A1","Yes","2026-12-12 19:00","2026-12-12 18:55"');
+  assert.equal(seating[2], `"'=HYPERLINK(""https://evil.example"",""click"")","","","","Not yet","",""`);
   assert.equal(seating.length, 3);
 
   const gifts = giftsCsv([
     { id: 9, guestId: 1, giverName: 'Budi Hartono', kind: 'envelope', amount: 500_000, note: null, receivedAt: new Date('2026-12-12T12:30:00Z'), side: null },
-    { id: 8, guestId: null, giverName: '+Keluarga Besar', kind: 'present', amount: null, note: '@set piring', receivedAt: new Date('2026-12-12T12:10:00Z'), side: null },
+    { id: 8, guestId: null, giverName: '+Extended Family', kind: 'present', amount: null, note: '@dinner set', receivedAt: new Date('2026-12-12T12:10:00Z'), side: null },
   ]).split('\n');
   assert.equal(gifts[0], '"Giver","Side","Registered guest","Kind","Amount (Rp)","Note","Recorded (WIB)"');
   assert.equal(gifts[1], '"Budi Hartono","","Yes","Envelope","500000","","2026-12-12 19:30"');
-  assert.equal(gifts[2], `"'+Keluarga Besar","","No","Present","","'@set piring","2026-12-12 19:10"`);
+  assert.equal(gifts[2], `"'+Extended Family","","No","Present","","'@dinner set","2026-12-12 19:10"`);
   assert.doesNotMatch(seating.join('\n') + gifts.join('\n'), /phone|telepon|WhatsApp/i);
 });
 
@@ -219,10 +219,10 @@ test('guest audiences: host-only sections (the seating plan among them) never tr
     events: [{ id: 'akad', title: 'Akad', startAt: '2026-12-12T09:00:00+07:00' }],
     eventOperations: { timezone: 'Asia/Jakarta', staffNotes: 'pintu samping' },
     checkInSettings: { enabled: true },
-    seatingPlan: { tables: [{ id: 't1', name: 'Meja Rahasia', capacity: 8, guestIds: ['1'] }] },
+    seatingPlan: { tables: [{ id: 't1', name: 'Private Table', capacity: 8, guestIds: ['1'] }] },
     mealPreferences: { enabled: true },
     eventPlanner: { coordinatorPhone: '0812-0000-0000' },
-    whatsappTemplate: 'Halo {nama}',
+    whatsappTemplate: 'Hello {nama}',
   } as never;
   for (const audience of ['link', 'personal'] as const) {
     const shown = configForAudience(config, audience).config as Record<string, unknown>;
@@ -230,7 +230,7 @@ test('guest audiences: host-only sections (the seating plan among them) never tr
     assert.deepEqual(shown.checkInSettings, { enabled: true }, `${audience}: the pass still reads checkInSettings on the server`);
     assert.equal(shown.schemaVersion, 2);
     assert.deepEqual(shown.events, (config as Record<string, unknown>).events);
-    assert.doesNotMatch(JSON.stringify(shown), /Meja Rahasia|0812-0000-0000|Halo \{nama\}/);
+    assert.doesNotMatch(JSON.stringify(shown), /Private Table|0812-0000-0000|Hello \{nama\}/);
   }
   assert.equal(configForAudience(config, 'owner').config, config, 'the owner\u2019s preview is unchanged');
   const plain = { settings: { title: 'Lain' } } as never;

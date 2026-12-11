@@ -47,7 +47,7 @@ test('E.3: with the flag on, an occasion on a borrowed form is named by its prof
   const borrowed = active.filter((occasion) => editorWordingFor(formOf(occasion.id), occasion.id, ON).source === 'profile');
   assert.deepEqual(
     borrowed.map((occasion) => occasion.id).sort(),
-    ['anniversary', 'baby-shower', 'community-event', 'gender-reveal', 'graduation', 'retirement'],
+    ['anniversary', 'baby-shower', 'community-event', 'gender-reveal', 'graduation', 'retirement', 'reunion', 'shows'],
   );
   for (const occasion of borrowed) {
     const text = allText(editorWordingFor(formOf(occasion.id), occasion.id, ON));

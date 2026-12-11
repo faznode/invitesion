@@ -212,7 +212,7 @@ async function main() {
     return { id: row.id as number, passId: row.pass_id as string };
   }
   async function wish(invitationId: number, name: string): Promise<number> {
-    const [row] = await sql`insert into guest_messages (invitation_id, name, message) values (${invitationId}, ${name}, 'Selamat menempuh hidup baru') returning id`;
+    const [row] = await sql`insert into guest_messages (invitation_id, name, message) values (${invitationId}, ${name}, 'Best wishes to the newlyweds') returning id`;
     return row.id as number;
   }
   async function liveGrants(invitationId: number): Promise<number> {
@@ -337,7 +337,7 @@ async function main() {
   const pass = (passId: string) => signGuestPass(Buffer.from(PASS_SECRET), passId, Math.floor(Date.now() / 1000) + 7 * 86_400);
   /** Mints a link as the owner and has `who` accept it, through the product's own functions. */
   async function joinTeam(owner: Person, invitationId: number, who: Person, role: 'cohost' | 'usher'): Promise<number> {
-    const link = await members.createJoinLink(owner.id, invitationId, { role, label: `Untuk ${who.name}` });
+    const link = await members.createJoinLink(owner.id, invitationId, { role, label: `For ${who.name}` });
     if (link.kind !== 'created') throw new Error(`no link for ${who.name}: ${link.kind}`);
     const accepted = await members.acceptJoinLink(who.id, link.token);
     if (accepted.kind !== 'joined') throw new Error(`${who.name} did not join: ${accepted.kind}`);
@@ -360,13 +360,13 @@ async function main() {
 
     // ── 1. The join lifecycle ──
     {
-      const created1 = await act(owner, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'usher', label: '  Rina   (meja pria) ' })));
+      const created1 = await act(owner, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'usher', label: '  Rina   (groom table) ' })));
       const state = created1.kind === 'returned' ? (created1.value as { status: string; url?: string; label?: string; whatsapp?: string }) : null;
       const token = state?.url?.split('/join/')[1] ?? '';
       const [row] = token ? await sql`select m.*, row_to_json(m)::text as json from invitation_members m where token_hash = ${joinTokenHash(token)}` : [];
       const days = row ? (new Date(row.expires_at).getTime() - Date.now()) / 86_400_000 : 0;
       check('the owner mints a usher link: shown once with a 43-character secret, label normalised, expiring in 7 days',
-        state?.status === 'created' && /^[A-Za-z0-9_-]{43}$/.test(token) && state.url === `${APP}/join/${token}` && row?.label === 'Rina (meja pria)'
+        state?.status === 'created' && /^[A-Za-z0-9_-]{43}$/.test(token) && state.url === `${APP}/join/${token}` && row?.label === 'Rina (groom table)'
           && row?.role === 'usher' && days > 6.99 && days <= 7 && (state.whatsapp ?? '').startsWith('https://wa.me/?text='),
         JSON.stringify({ state, label: row?.label, days }));
       check('only the SHA-256 of the secret is stored: no column of the row holds the secret',
@@ -377,9 +377,9 @@ async function main() {
         cohostRole: await act(owner, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'owner', label: 'X' }))),
         emptyLabel: await act(owner, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: ' \u0001 ' }))),
         longLabel: await act(owner, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'a'.repeat(61) }))),
-        outsider: await act(outsider, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'Saya' }))),
-        elsewhereOwner: await act(elsewhere, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'Saya' }))),
-        admin: await act(admin, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'Saya' }))),
+        outsider: await act(outsider, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'Myself' }))),
+        elsewhereOwner: await act(elsewhere, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'Myself' }))),
+        admin: await act(admin, 'next', () => teamActions.createTeamLink({ status: 'idle' }, form({ invitationId: A, role: 'cohost', label: 'Myself' }))),
       };
       const after = await sql`select count(*)::int as n from invitation_members where invitation_id = ${A}`;
       const errored = (o: Outcome) => o.kind === 'returned' && (o.value as { status?: string }).status === 'error';
@@ -406,12 +406,12 @@ async function main() {
 
       const again = await act(usher, 'next', () => joinActions.acceptJoin(form({ token })));
       const stranger = await act(outsider, 'next', () => joinActions.acceptJoin(form({ token })));
-      const ownLink = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Untuk diri sendiri' });
+      const ownLink = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'For myself' });
       const ownerTry = ownLink.kind === 'created' ? await act(owner, 'next', () => joinActions.acceptJoin(form({ token: ownLink.token }))) : null;
       jar.set('inv_join', ownLink.kind === 'created' ? ownLink.token : '');
       const adminTry = ownLink.kind === 'created' ? await act(admin, 'next', () => joinActions.acceptJoin(form({ token: ownLink.token }))) : null;
       const adminCleared = !jar.has('inv_join');
-      const second = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Link kedua' });
+      const second = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Second link' });
       const memberTry = second.kind === 'created' ? await act(usher, 'next', () => joinActions.acceptJoin(form({ token: second.token }))) : null;
       check('a second tap by the same account lands as joined; another account is told the link is invalid; the owner and an admin cannot join; a member cannot take a second role',
         again.kind === 'redirect' && again.url === `/dashboard?joined=${A}` && stranger.kind === 'redirect' && stranger.url === '/join/accept?status=invalid'
@@ -419,7 +419,7 @@ async function main() {
           && adminCleared && memberTry?.kind === 'redirect' && memberTry.url === '/join/accept?status=member' && (await liveGrants(A)) === 1,
         JSON.stringify({ again: describe(again), stranger: describe(stranger), owner: ownerTry && describe(ownerTry), admin: adminTry && describe(adminTry), member: memberTry && describe(memberTry) }));
 
-      const expiring = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Kedaluwarsa' });
+      const expiring = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Expired' });
       const revoking = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Dicabut' });
       if (expiring.kind !== 'created' || revoking.kind !== 'created') throw new Error('links for the expiry checks');
       await sql`update invitation_members set expires_at = now() - interval '1 second' where token_hash = ${joinTokenHash(expiring.token)}`;
@@ -440,7 +440,7 @@ async function main() {
         JSON.stringify({ previews, accepts, revokedNow: describe(revokedNow) }));
 
       // Races, on links of their own.
-      const raced = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'Satu tautan' });
+      const raced = await members.createJoinLink(owner.id, A, { role: 'cohost', label: 'One link' });
       if (raced.kind !== 'created') throw new Error('race link');
       const results = await Promise.all(racers.map((r) => members.acceptJoinLink(r.id, raced.token)));
       const [racedRow] = await sql`select user_id from invitation_members where token_hash = ${joinTokenHash(raced.token)}`;
@@ -456,7 +456,7 @@ async function main() {
 
       // The ceiling under concurrency, on an invitation of its own.
       const C = await invitation(owner, 'c');
-      for (let i = 0; i < 18; i++) await members.createJoinLink(owner.id, C, { role: 'usher', label: `Meja ${i + 1}` });
+      for (let i = 0; i < 18; i++) await members.createJoinLink(owner.id, C, { role: 'usher', label: `Table ${i + 1}` });
       const burst = await Promise.all(Array.from({ length: 5 }, (_, i) => members.createJoinLink(owner.id, C, { role: 'usher', label: `Serbu ${i}` })));
       const [{ n: liveC }] = await sql`select count(*)::int as n from invitation_members where invitation_id = ${C} and revoked_at is null and (user_id is not null or expires_at > now())`;
       check('five links made at once with 18 live rows: exactly two are made and three refused as full; 20 live rows',
@@ -477,13 +477,13 @@ async function main() {
     const cohostRow = await joinTeam(owner, A, cohost, 'cohost');
     await joinTeam(owner, A, cohost2, 'cohost');
     await sql`insert into invitation_members (invitation_id, role, label, token_hash, expires_at, user_id, accepted_at)
-      values (${A}, 'cohost', 'Dulu pelanggan', ${createHash('sha256').update(`admin-${tag}`).digest('hex')}, now() + interval '7 days', ${admin.id}, now())`;
+      values (${A}, 'cohost', 'Former customer', ${createHash('sha256').update(`admin-${tag}`).digest('hex')}, now() + interval '7 days', ${admin.id}, now())`;
     const usherRow = (await sql`select id from invitation_members where invitation_id = ${A} and user_id = ${usher.id} and revoked_at is null`)[0].id as number;
     const budi = await guest(A, 'Budi Hartono', '081234567890');
     const citra = await guest(A, 'Citra Dewi', '081298765432');
     const elseGuest = await guest(B, 'Gita Elsewhere', '081200000000');
-    const wishA = await wish(A, 'Tamu Pertama');
-    const wishB = await wish(B, 'Tamu Lain');
+    const wishA = await wish(A, 'First Guest');
+    const wishB = await wish(B, 'Other Guest');
 
     // ── 2. The capability matrix at every entry, flag on ──
     {
@@ -508,7 +508,7 @@ async function main() {
       const rosterEntries = (scanner?.roster ?? []) as Record<string, unknown>[];
       check("the usher's desk carries each guest's display name, a one-way pass key and the arrival only: no phone, RSVP, pass id or wish",
         rosterEntries.length === 2 && rosterEntries.every((e) => same(Object.keys(e).sort(), ['checkedInAt', 'id', 'key', 'name']))
-          && !treeJson(scanner).includes('0812') && !treeJson(scanner).includes(budi.passId) && !treeJson(scanner).includes('Selamat'),
+          && !treeJson(scanner).includes('0812') && !treeJson(scanner).includes(budi.passId) && !treeJson(scanner).includes('Congratulations'),
         treeJson(scanner));
       const backTo = views.checkin.usher.kind === 'returned' ? treeJson(views.checkin.usher.value) : '';
       check("the usher's way back is the dashboard, not the guest list", backTo.includes('"href":"/dashboard"') && !backTo.includes(`/dashboard/invitations/${A}/guests"`));
@@ -522,18 +522,18 @@ async function main() {
 
       for (const backend of BACKENDS) {
         const added = {
-          cohost: await act(cohost, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Cohost ${backend}`, phone: '', category: '', guestCount: '1' }))),
-          usher: await act(usher, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Usher ${backend}`, phone: '', category: '', guestCount: '1' }))),
-          outsider: await act(outsider, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Luar ${backend}`, phone: '', category: '', guestCount: '1' }))),
-          admin: await act(admin, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Tamu Admin ${backend}`, phone: '', category: '', guestCount: '1' }))),
+          cohost: await act(cohost, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Guest Cohost ${backend}`, phone: '', category: '', guestCount: '1' }))),
+          usher: await act(usher, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Guest Usher ${backend}`, phone: '', category: '', guestCount: '1' }))),
+          outsider: await act(outsider, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `External Guest ${backend}`, phone: '', category: '', guestCount: '1' }))),
+          admin: await act(admin, backend, () => guestActions.addScopedGuest(form({ invitationId: A, name: `Guest Admin ${backend}`, phone: '', category: '', guestCount: '1' }))),
           crossCohost: await act(cohost, backend, () => guestActions.addScopedGuest(form({ invitationId: B, name: `Lintas ${backend}`, phone: '', category: '', guestCount: '1' }))),
         };
         const names = (await sql`select name from guests where invitation_id in (${A}, ${B})`).map((r) => r.name as string);
         check(`${backend}: adding a guest: a co-host writes; an usher, an outsider, an admin and another invitation are refused with nothing stored`,
-          added.cohost.kind === 'redirect' && added.cohost.url.includes('added=1') && names.includes(`Tamu Cohost ${backend}`)
+          added.cohost.kind === 'redirect' && added.cohost.url.includes('added=1') && names.includes(`Guest Cohost ${backend}`)
             && added.usher.kind === 'redirect' && added.usher.url === '/dashboard/invitations' && added.outsider.kind === 'redirect' && added.admin.kind === 'redirect' && added.admin.url === '/sign-in'
             && added.crossCohost.kind === 'redirect'
-            && !names.some((n) => [`Tamu Usher ${backend}`, `Tamu Luar ${backend}`, `Tamu Admin ${backend}`, `Lintas ${backend}`].includes(n)),
+            && !names.some((n) => [`Guest Usher ${backend}`, `External Guest ${backend}`, `Guest Admin ${backend}`, `Lintas ${backend}`].includes(n)),
           JSON.stringify(Object.fromEntries(Object.entries(added).map(([n, o]) => [n, describe(o)]))));
 
         const g = await guest(A, `Operasi ${backend}`);
@@ -551,33 +551,33 @@ async function main() {
             && ops.usherRsvp.kind === 'redirect' && ops.usherRsvp.url === '/dashboard/invitations' && ops.usherListCheckin.kind === 'redirect',
           JSON.stringify({ ops: Object.fromEntries(Object.entries(ops).map(([n, o]) => [n, describe(o)])), gRow }));
 
-        const imported = await act(cohost, backend, () => importActions.commitGuestImport(form({ invitationId: A, text: `Nama\tTelepon\nImpor ${backend}\t\n` })));
+        const imported = await act(cohost, backend, () => importActions.commitGuestImport(form({ invitationId: A, text: `Name\tPhone\nImport ${backend}\t\n` })));
         const batch = imported.kind === 'redirect' ? new URL(imported.url, APP).searchParams.get('batch') : null;
-        const usherImport = await act(usher, backend, () => importActions.commitGuestImport(form({ invitationId: A, text: `Nama\nImpor Usher ${backend}\n` })));
+        const usherImport = await act(usher, backend, () => importActions.commitGuestImport(form({ invitationId: A, text: `Name\nImport Usher ${backend}\n` })));
         const undone = batch ? await act(cohost, backend, () => importActions.undoGuestImport(form({ invitationId: A, batchId: batch }))) : null;
         const link = await act(cohost, backend, () => registrationActions.registrationLinkAction(form({ invitationId: A, action: 'open' })));
         const usherLink = await act(usher, backend, () => registrationActions.registrationLinkAction(form({ invitationId: A, action: 'rotate' })));
-        const leftover = (await sql`select name from guests where invitation_id = ${A} and name like ${`Impor%${backend}`}`).map((r) => r.name);
+        const leftover = (await sql`select name from guests where invitation_id = ${A} and name like ${`Import%${backend}`}`).map((r) => r.name);
         check(`${backend}: import, undo and the registration link: a co-host imports, undoes and opens the link; an usher is refused`,
           Boolean(batch) && undone?.kind === 'redirect' && undone.url.includes('undone=1') && leftover.length === 0
             && usherImport.kind === 'redirect' && usherImport.url === '/dashboard/invitations' && link.kind === 'redirect' && link.url.includes('registration=open')
             && usherLink.kind === 'redirect' && usherLink.url === '/dashboard/invitations',
           JSON.stringify({ imported: describe(imported), undone: undone && describe(undone), usherImport: describe(usherImport), link: describe(link), usherLink: describe(usherLink), leftover }));
 
-        const w = await wish(A, `Ucapan ${backend}`);
+        const w = await wish(A, `Wish ${backend}`);
         const moderation = {
           hide: await act(cohost, backend, () => wishActions.moderateWish(form({ invitationId: A, wishId: w, action: 'hide' }))),
-          reply: await act(cohost, backend, () => wishActions.replyToWish(form({ invitationId: A, wishId: w, reply: 'Terima kasih' }))),
+          reply: await act(cohost, backend, () => wishActions.replyToWish(form({ invitationId: A, wishId: w, reply: 'Thank you' }))),
           usher: await act(usher, backend, () => wishActions.moderateWish(form({ invitationId: A, wishId: w, action: 'delete' }))),
           cross: await act(cohost, backend, () => wishActions.moderateWish(form({ invitationId: A, wishId: wishB, action: 'hide' }))),
         };
         const [wRow] = await sql`select is_hidden, host_reply from guest_messages where id = ${w}`;
         const [wbRow] = await sql`select is_hidden from guest_messages where id = ${wishB}`;
         check(`${backend}: wishes: a co-host hides and replies; an usher cannot delete; another invitation's wish is untouched`,
-          wRow?.is_hidden === true && wRow.host_reply === 'Terima kasih' && moderation.usher.kind === 'redirect' && moderation.usher.url === '/dashboard/invitations' && wbRow.is_hidden === false,
+          wRow?.is_hidden === true && wRow.host_reply === 'Thank you' && moderation.usher.kind === 'redirect' && moderation.usher.url === '/dashboard/invitations' && wbRow.is_hidden === false,
           JSON.stringify(Object.fromEntries(Object.entries(moderation).map(([n, o]) => [n, describe(o)]))));
 
-        const desk = await guest(A, `Meja ${backend}`);
+        const desk = await guest(A, `Table ${backend}`);
         const scan = { key: `team-${backend}-${randomUUID()}`, scans: [{ token: pass(desk.passId) }] };
         const answers = {
           usher: await postCheckins(usher, backend, A, scan),
@@ -589,7 +589,7 @@ async function main() {
         const manualGuest = await guest(A, `Manual ${backend}`);
         const manual = await act(usher, backend, () => manualCheckIn(A, manualGuest.id));
         check(`${backend}: the desk: an usher checks a pass in (name and time only) and checks in by hand; an outsider and another invitation are 404, an admin 403`,
-          answers.usher.status === 200 && first?.outcome === 'checked-in' && first?.name === `Meja ${backend}` && same(Object.keys(first ?? {}).sort(), ['checkedInAt', 'name', 'outcome'])
+          answers.usher.status === 200 && first?.outcome === 'checked-in' && first?.name === `Table ${backend}` && same(Object.keys(first ?? {}).sort(), ['checkedInAt', 'name', 'outcome'])
             && answers.outsider.status === 404 && answers.cross.status === 404 && answers.admin.status === 403
             && manual.kind === 'returned' && (manual.value as { ok?: boolean }).ok === true,
           JSON.stringify({ usher: answers.usher.raw, outsider: answers.outsider.status, cross: answers.cross.status, admin: answers.admin.status, manual: manual.kind === 'returned' ? manual.value : describe(manual) }));
@@ -601,7 +601,7 @@ async function main() {
       const grantsBefore = await liveGrants(A);
       env.FLAG_TEAM_ACCESS = 'off';
       try {
-        const g = await guest(A, 'Saat Mati');
+        const g = await guest(A, 'While Off');
         const refused = {
           scopedAdd: await act(cohost, 'next', () => guestActions.addScopedGuest(form({ invitationId: A, name: 'Mati Scoped', phone: '', category: '', guestCount: '1' }))),
           sent: await act(cohost, 'rust', () => guestActions.updateGuestOperation(form({ invitationId: A, guestId: g.id, operation: 'sent' }))),
@@ -627,7 +627,7 @@ async function main() {
             && names === 0 && gRow.sent_at === null && gRow.rsvp_status === 'PENDING' && gRow.checked_in_at === null,
           JSON.stringify({ refused: Object.fromEntries(Object.entries(refused).map(([n, o]) => [n, describe(o)])), route: [route.next.status, route.rust.status], csv: csv.status, shared }));
         const ownerStill = {
-          add: await act(owner, 'rust', () => guestActions.addScopedGuest(form({ invitationId: A, name: 'Pemilik Saat Mati', phone: '', category: '', guestCount: '1' }))),
+          add: await act(owner, 'rust', () => guestActions.addScopedGuest(form({ invitationId: A, name: 'Owner While Off', phone: '', category: '', guestCount: '1' }))),
           route: await postCheckins(owner, 'next', A, { key: `own-${randomUUID()}`, scans: [{ token: pass(g.passId) }] }),
           csv: await exportCsv(owner, A),
         };
@@ -645,29 +645,29 @@ async function main() {
     {
       const gSent = await guest(A, 'Replay Sent');
       const gDesk = await guest(A, 'Replay Desk');
-      const gInvited = await guest(A, 'Replay Undangan');
+      const gInvited = await guest(A, 'Replay Invitation');
       const gRsvp = await guest(A, 'Replay RSVP');
       const gPass = await guest(A, 'Replay Pass Rahasia');
       const gNext = await guest(A, 'Replay Pass Next');
       const wHide = await wish(A, 'Replay Moderasi');
       const wReply = await wish(A, 'Replay Balasan');
-      const [reg] = await sql`insert into guest_registrations (invitation_id, name, phone, guest_count) values (${A}, 'Replay Daftar', '081211112222', 1) returning id`;
+      const [reg] = await sql`insert into guest_registrations (invitation_id, name, phone, guest_count) values (${A}, 'Replay Registration', '081211112222', 1) returning id`;
       const base = `/v1/invitations/${A}`;
       type Op = { name: string; who: Person; path: string; body: unknown; changed?: unknown; key: string };
       const k = (name: string) => `replay-${name}-${tag}`;
       const ops: Op[] = [
-        { name: 'add', who: cohost, path: `${base}/guests`, body: { guest: { name: 'Replay Tambah' }, invitedEventIds: [], flags: ROSTER_FLAGS }, changed: { guest: { name: 'Replay Lain' }, invitedEventIds: [], flags: ROSTER_FLAGS }, key: k('add') },
+        { name: 'add', who: cohost, path: `${base}/guests`, body: { guest: { name: 'Replay Add' }, invitedEventIds: [], flags: ROSTER_FLAGS }, changed: { guest: { name: 'Replay Lain' }, invitedEventIds: [], flags: ROSTER_FLAGS }, key: k('add') },
         { name: 'sent', who: cohost, path: `${base}/guests/${gSent.id}/operation`, body: { operation: 'SENT' }, changed: { operation: 'UNDO_CHECKIN' }, key: k('sent') },
         { name: 'checkin', who: usher, path: `${base}/guests/${gDesk.id}/operation`, body: { operation: 'CHECKIN' }, changed: { operation: 'SENT' }, key: k('checkin') },
         { name: 'invited', who: cohost, path: `${base}/guests/${gInvited.id}/invited-events`, body: { ticked: ['akad'], flags: ROSTER_FLAGS }, changed: { ticked: [], flags: ROSTER_FLAGS }, key: k('invited') },
-        { name: 'category', who: cohost, path: `${base}/category-invitations`, body: { eventId: 'akad', category: 'Keluarga', mode: 'ADD', flags: ROSTER_FLAGS }, changed: { eventId: 'akad', category: 'Kantor', mode: 'ADD', flags: ROSTER_FLAGS }, key: k('category') },
+        { name: 'category', who: cohost, path: `${base}/category-invitations`, body: { eventId: 'akad', category: 'Family', mode: 'ADD', flags: ROSTER_FLAGS }, changed: { eventId: 'akad', category: 'Office', mode: 'ADD', flags: ROSTER_FLAGS }, key: k('category') },
         { name: 'link', who: cohost, path: `${base}/registration-link`, body: { action: 'ROTATE' }, changed: { action: 'CLOSE' }, key: k('link') },
         { name: 'decision', who: cohost, path: `${base}/registrations/${reg.id}/decision`, body: { decision: 'REJECT', flags: ROSTER_FLAGS }, changed: { decision: 'APPROVE', flags: ROSTER_FLAGS }, key: k('decision') },
-        { name: 'import', who: cohost, path: `${base}/guest-imports`, body: { rows: [{ name: 'Replay Impor' }], dryRun: false, flags: ROSTER_FLAGS }, changed: { rows: [{ name: 'Replay Impor Lain' }], dryRun: false, flags: ROSTER_FLAGS }, key: k('import') },
+        { name: 'import', who: cohost, path: `${base}/guest-imports`, body: { rows: [{ name: 'Replay Import' }], dryRun: false, flags: ROSTER_FLAGS }, changed: { rows: [{ name: 'Replay Other Import' }], dryRun: false, flags: ROSTER_FLAGS }, key: k('import') },
         { name: 'pass', who: usher, path: `${base}/guest-pass-checkins`, body: { scans: [{ token: pass(gPass.passId) }] }, changed: { scans: [{ token: pass(gDesk.passId) }] }, key: k('pass') },
         { name: 'rsvp', who: cohost, path: `${base}/guests/${gRsvp.id}/rsvp-override`, body: { status: 'CONFIRMED', flags: { perEvent: false, inviteOnlyEvents: true } }, changed: { status: 'DECLINED', flags: { perEvent: false, inviteOnlyEvents: true } }, key: k('rsvp') },
         { name: 'moderation', who: cohost, path: `${base}/wishes/${wHide}/moderation`, body: { action: 'HIDE' }, changed: { action: 'DELETE' }, key: k('moderation') },
-        { name: 'reply', who: cohost, path: `${base}/wishes/${wReply}/reply`, body: { reply: 'Terima kasih banyak' }, changed: { reply: 'Lain' }, key: k('reply') },
+        { name: 'reply', who: cohost, path: `${base}/wishes/${wReply}/reply`, body: { reply: 'Many thanks' }, changed: { reply: 'Lain' }, key: k('reply') },
       ];
       const firsts: Record<string, ApiAnswer> = {};
       for (const op of ops) firsts[op.name] = await api(op.who, op.path, op.body, op.key);
@@ -721,7 +721,7 @@ async function main() {
         JSON.stringify({ nextFirst: nextFirst.kind, nextReplay, nextChanged, route: [routeReplay.next.status, routeReplay.rust.status] }));
 
       const otherActor = await api(cohost2, ops[0].path, ops[0].body, ops[0].key);
-      const [{ n: twice }] = await sql`select count(*)::int as n from guests where invitation_id = ${A} and name = 'Replay Tambah'`;
+      const [{ n: twice }] = await sql`select count(*)::int as n from guests where invitation_id = ${A} and name = 'Replay Add'`;
       check('another co-host sending the same key and request is judged afresh under their own scope: a new write, not a replay',
         otherActor.status === 200 && !otherActor.replayed && twice === 2, JSON.stringify({ status: otherActor.status, replayed: otherActor.replayed, twice }));
 
@@ -740,7 +740,7 @@ async function main() {
         check(`${backend}: a co-host's batch sent twice at once under one key is answered once: the same answer twice, one arrival, one CHECKIN row`,
           a1.status === 200 && a2.status === 200 && a1.text === a2.text && events === 1, JSON.stringify({ a1: a1.raw, a2: a2.raw, events }));
       }
-      const g = await guest(A, 'Dua Meja');
+      const g = await guest(A, 'Two Tables');
       const [d1, d2] = await Promise.all([
         postCheckins(usher, 'next', A, { key: `desk1-${tag}`, scans: [{ token: pass(g.passId) }] }),
         postCheckins(owner, 'rust', A, { key: `desk2-${tag}`, scans: [{ token: pass(g.passId) }] }),

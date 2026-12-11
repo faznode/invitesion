@@ -3,7 +3,51 @@ import { defaultFamilyFor, familyOf } from './families';
 import { withNewInvitationGiftDefaults } from './gift-privacy';
 import { occasionOf } from './occasion';
 
+import type { ProfileForm } from '../occasions/profile-form';
+import type { DetailConfig } from './detail-config';
+
 type Config = Record<string, unknown>;
+
+/** Apply only a server-selected form's fields. The client supplies text, never a section or path. */
+export function applyProfileNames(config: DetailConfig, form: ProfileForm, input: { first: string; second: string; fact?: string }): DetailConfig {
+  const first = input.first.trim();
+  const second = input.second.trim();
+  const fact = input.fact?.trim();
+  const next = { ...config };
+  switch (form.id) {
+    case 'couple':
+      next.couple = {
+        ...config.couple,
+        ...(first && { bride: { ...config.couple?.bride, fullName: first } }),
+        ...(second && { groom: { ...config.couple?.groom, fullName: second } }),
+      };
+      if (form.category === 'anniversary' && fact) next.ceremonyProfile = { ...config.ceremonyProfile, ceremonyNote: fact };
+      break;
+    case 'celebrant':
+      if (first) next.birthdayPerson = { ...config.birthdayPerson, fullName: first };
+      if (form.category === 'graduation' && fact) {
+        next.ceremonyProfile = { ...config.ceremonyProfile, thanksgivingCategory: 'graduation', achievement: fact };
+      }
+      if (form.category === 'retirement' && fact) next.corporateProfile = { ...config.corporateProfile, description: fact };
+      break;
+    case 'family-arrival':
+      // The headline and publish rule need a name even without an announcement.
+      next.ceremonyProfile = {
+        ...config.ceremonyProfile,
+        ...(first && { honoureeName: first, ceremonyNote: first }),
+        ...(second && { thanksgivingTitle: second }),
+      };
+      break;
+    case 'community':
+    case 'organisation':
+      next.corporateProfile = {
+        ...config.corporateProfile,
+        ...(first && { eventName: first }),
+        ...(second && { organizationName: second }),
+      };
+  }
+  return next;
+}
 
 const isRecord = (value: unknown): value is Config => typeof value === 'object' && value !== null && !Array.isArray(value);
 

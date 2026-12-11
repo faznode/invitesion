@@ -46,7 +46,7 @@ async function main() {
       { tag: '52', value: '5812' },
       { tag: '53', value: '360' },
       { tag: '58', value: 'ID' },
-      { tag: '59', value: 'Vienne Undangan' },
+      { tag: '59', value: 'Vienne Invitations' },
       { tag: '60', value: 'Bandung' },
     ]) + '6304';
   env.QRIS_ACQUIRER = 'manual';
@@ -93,7 +93,7 @@ async function main() {
     userIds.push(row.id);
     return row.id as number;
   }
-  for (const name of ['satu', 'dua']) {
+  for (const name of ['one', 'two']) {
     const [row] = await sql`insert into templates (name, category) values (${`B-039 key ${name} ${tag}`}, 'wedding') returning id`;
     templateIds.push(row.id);
   }
@@ -111,7 +111,7 @@ async function main() {
       templateId: t1,
       price: money(149_000, 'IDR'),
       tier: 'standard',
-      description: 'Aktivasi undangan (B-039 check)',
+      description: 'Invitation activation (B-039 check)',
       customerEmail: `b039-ck-${tag}@example.invalid`,
       successUrl: 'https://app.invitesion.test/checkout?paid=1',
       cancelUrl: 'https://app.invitesion.test/checkout?cancelled=1',

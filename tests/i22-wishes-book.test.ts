@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { PDFDocument, StandardFonts, type PDFFont } from 'pdf-lib';
 import type { DrawOp } from '../lib/invitation/wishes-book';
+import { bookContainsFixturePhone, bookFixturePhones } from '../scripts/wishes-book-privacy';
 
 const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
@@ -60,7 +61,7 @@ const wish = (name: string, message: string, iso = '2026-11-01T02:00:00Z', reply
 
 test('printable: Indonesian and Latin-1 as written; other Latin by its base letter; transliteration marks folded', () => {
   const { printable } = book();
-  assert.deepEqual(printable('Selamat menempuh hidup baru, semoga sakinah!'), { text: 'Selamat menempuh hidup baru, semoga sakinah!', marked: false, emoji: false });
+  assert.deepEqual(printable('Wishing you a happy and peaceful marriage!'), { text: 'Wishing you a happy and peaceful marriage!', marked: false, emoji: false });
   assert.equal(printable('Félicitations — café “crème” … € ™ © ® ½ ß Œ').text, 'Félicitations — café “crème” … € ™ © ® ½ ß Œ');
   assert.equal(printable('Bārakallāhu ṣaḥīḥ Nguyễn').text, 'Barakallahu sahih Nguyen');
   assert.equal(printable('wa baraka ʿalaikuma, Qurʾan, Hawaiʻi, minus −5, non‑breaking').text, 'wa baraka ‘alaikuma, Qur’an, Hawai‘i, minus -5, non-breaking');
@@ -69,9 +70,9 @@ test('printable: Indonesian and Latin-1 as written; other Latin by its base lett
 
 test('printable: emoji are left out and reported; another script is marked once per run', () => {
   const { printable, UNPRINTABLE_MARK } = book();
-  assert.deepEqual(printable('Selamat 🎉🎉 ya 👨‍👩‍👧 🤲🏽 🇮🇩'), { text: 'Selamat ya', marked: false, emoji: true });
+  assert.deepEqual(printable('Best 🎉🎉 wishes 👨‍👩‍👧 🤲🏽 🇮🇩'), { text: 'Best wishes', marked: false, emoji: true });
   assert.deepEqual(printable('Flag 🏴󠁧󠁢󠁳󠁣󠁴󠁿 and keycap 1️⃣'), { text: 'Flag and keycap 1', marked: false, emoji: true });
-  assert.deepEqual(printable('بارك الله لكما وبارك عليكما — semoga berkah'), { text: `${UNPRINTABLE_MARK} — semoga berkah`, marked: true, emoji: false });
+  assert.deepEqual(printable('بارك الله لكما وبارك عليكما — blessings to you'), { text: `${UNPRINTABLE_MARK} — blessings to you`, marked: true, emoji: false });
   assert.deepEqual(printable('Lin 林 祝你们幸福'), { text: `Lin ${UNPRINTABLE_MARK}`, marked: true, emoji: false });
   assert.deepEqual(printable('🎉🎊'), { text: '', marked: false, emoji: true });
 });
@@ -102,11 +103,11 @@ test('every character `printable` keeps is one the four standard fonts encode an
 test('wrapping: at spaces, inside a word only when it alone is too wide; fitLine ends with an ellipsis', () => {
   const { wrapText, fitLine } = book();
   const measure = (text: string) => text.length;
-  assert.deepEqual(wrapText('satu dua tiga empat lima', 9, measure), ['satu dua', 'tiga', 'empat', 'lima']);
+  assert.deepEqual(wrapText('blue sky over green hill', 9, measure), ['blue sky', 'over', 'green', 'hill']);
   assert.deepEqual(wrapText('abcdefghijklmnop qr', 6, measure), ['abcdef', 'ghijkl', 'mnop', 'qr']);
   assert.deepEqual(wrapText('a\n\nb', 5, measure), ['a', '', 'b']);
-  assert.equal(fitLine('pendek', 10, measure), 'pendek');
-  assert.equal(fitLine('Sari & Budi selamanya', 10, measure), 'Sari & Bu…');
+  assert.equal(fitLine('short', 10, measure), 'short');
+  assert.equal(fitLine('Sari & Budi forever', 10, measure), 'Sari & Bu…');
   assert.ok(fitLine('x'.repeat(50), 10, measure).length <= 10);
 });
 
@@ -133,12 +134,12 @@ test('cover, filename and copy: the display name and first event, a safe name, a
 test('layout with the real fonts: every line inside the margins, body clear of the running header and the folio, order kept', async () => {
   const { layoutBook, PAGE } = book();
   const { metrics } = await standardMetrics();
-  const long = Array.from({ length: 40 }, (_, i) => `Kalimat ${i + 1} penuh doa agar sakinah, mawaddah, warahmah.`).join(' ');
+  const long = Array.from({ length: 40 }, (_, i) => `Wish ${i + 1} for years filled with peace, love and joy.`).join(' ');
   const wishes = [
-    wish('Budi Hartono', 'Selamat menempuh hidup baru!', '2026-11-01T02:00:00Z', 'Terima kasih!'),
-    wish('W'.repeat(150), `Kata-${'W'.repeat(400)} lalu biasa.`, '2026-11-01T02:00:00Z'),
-    wish('Keluarga Besar', long.slice(0, 1000), '2026-11-02T02:00:00Z', long.slice(0, 1000)),
-    ...Array.from({ length: 30 }, (_, i) => wish(`Tamu ${i + 1}`, `Ucapan nomor ${i + 1}.\nBaris kedua.`, `2026-11-03T0${i % 10}:00:00Z`)),
+    wish('Budi Hartono', 'Best wishes to the newlyweds!', '2026-11-01T02:00:00Z', 'Thank you!'),
+    wish('W'.repeat(150), `Word-${'W'.repeat(400)} then ordinary words.`, '2026-11-01T02:00:00Z'),
+    wish('Extended Family', long.slice(0, 1000), '2026-11-02T02:00:00Z', long.slice(0, 1000)),
+    ...Array.from({ length: 30 }, (_, i) => wish(`Guest ${i + 1}`, `Wish number ${i + 1}.\nSecond line.`, `2026-11-03T0${i % 10}:00:00Z`)),
   ];
   const plan = layoutBook({ title: 'Sari & Budi', dateLine: 'Saturday, 21 November 2026', wishes, total: wishes.length, generatedAt: at('2026-11-09T12:30:00Z') }, metrics);
   assert.equal(plan.included, wishes.length);
@@ -158,7 +159,7 @@ test('layout with the real fonts: every line inside the margins, body clear of t
     }
   });
   const names = plan.pages.flat().filter((op) => op.kind === 'text' && op.font === 'sansBold' && op.size === 10.5).map((op) => (op as { text: string }).text);
-  assert.deepEqual(names.filter((name) => /^Tamu \d+$/.test(name)), Array.from({ length: 30 }, (_, i) => `Tamu ${i + 1}`), 'oldest first as given');
+  assert.deepEqual(names.filter((name) => /^Guest \d+$/.test(name)), Array.from({ length: 30 }, (_, i) => `Guest ${i + 1}`), 'oldest first as given');
   const bars = plan.pages.map((ops) => ops.filter((op) => op.kind === 'rule' && op.x1 === PAGE.margin + 4).length);
   assert.ok(bars.filter((n) => n > 0).length >= 2, 'a reply that continues on the next page carries its bar on both');
 });
@@ -173,12 +174,12 @@ test('layout: an empty book is a readable cover; a capped or budgeted book says 
   assert.equal(empty.pages.length, 1);
   assert.ok(texts(empty.pages[0]).includes('No wish has the status Shown yet.'));
 
-  const three = [wish('A', 'satu'), wish('B', 'dua'), wish('C', 'tiga')];
+  const three = [wish('A', 'one'), wish('B', 'two'), wish('C', 'three')];
   const capped = layoutBook({ title: 'Sari & Budi', dateLine: null, wishes: three, total: 10, generatedAt }, metrics);
   assert.ok(texts(capped.pages[0]).includes('3 of 10 wishes'));
   assert.ok(texts(capped.pages[0]).some((line) => line.includes('This book holds the earliest 3 wishes; 7 later wishes')));
 
-  const many = Array.from({ length: 200 }, (_, i) => wish(`Tamu ${i}`, 'Semoga bahagia selalu dan menjadi keluarga yang sakinah.'));
+  const many = Array.from({ length: 200 }, (_, i) => wish(`Guest ${i}`, 'May you always find peace and joy in your home together.'));
   const budgeted = layoutBook({ title: 'Sari & Budi', dateLine: null, wishes: many, total: 200, generatedAt }, metrics, 4);
   assert.ok(budgeted.pages.length <= 6 && budgeted.included < 200 && budgeted.included > 0, `${budgeted.pages.length} pages, ${budgeted.included} wishes`);
   assert.ok(texts(budgeted.pages[0]).includes(`${budgeted.included} of 200 wishes`));
@@ -197,12 +198,31 @@ test('layout: an empty book is a readable cover; a capped or budgeted book says 
   assert.ok(header.text.endsWith('…'), 'the running title is cut to the measure');
 });
 
+test('AR-92: a PDF timestamp is not a phone, but fixture phones in text, bytes or headers fail the privacy check', async () => {
+  const { renderWishesBook } = renderer();
+  const result = await renderWishesBook({ title: 'Fixture', dateLine: null, wishes: [], total: 0, generatedAt: at('2026-12-11T22:08:12Z') });
+  const raw = Buffer.from(result.bytes).toString('latin1');
+  const text = extract(result.bytes).flatMap((page) => page.map((op) => op.text));
+  const headers = 'attachment; filename="wishes-book-fixture-0812.pdf"';
+  assert.match(raw, /\/CreationDate \(D:20261211220812Z\)/);
+  assert.equal(bookContainsFixturePhone(text, raw, headers), false);
+  assert.equal(bookContainsFixturePhone([...text, '0812'], raw, headers), true);
+  for (const fixture of bookFixturePhones) {
+    const digits = fixture.replaceAll('-', '');
+    for (const phone of [fixture, digits, `+62${digits.slice(1)}`, fixture.replaceAll('-', ' ')]) {
+      assert.equal(bookContainsFixturePhone([...text, phone], raw, headers), true);
+      assert.equal(bookContainsFixturePhone(text, `${raw} ${phone}`, headers), true);
+      assert.equal(bookContainsFixturePhone(text, raw, `${headers} ${phone}`), true);
+    }
+  }
+});
+
 test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in order with nothing invented', async () => {
   const { renderWishesBook } = renderer();
   const wishes = [
-    wish('Budi Hartono', 'Selamat menempuh hidup baru!', '2026-11-01T02:00:00Z', 'Terima kasih, Budi!'),
+    wish('Budi Hartono', 'Best wishes to the newlyweds!', '2026-11-01T02:00:00Z', 'Thank you, Budi!'),
     wish('Ëmilie Ñúñez', 'Félicitations “café” — ʿalaikuma', '2026-11-01T02:00:00Z'),
-    wish('محمد', 'بارك الله لكما\nSemoga berkah 🤲', '2026-11-01T03:00:00Z'),
+    wish('محمد', 'بارك الله لكما\nBlessings to you 🤲', '2026-11-01T03:00:00Z'),
     wish('🎉', '🎉🎊', '2026-11-01T04:00:00Z'),
   ];
   const result = await renderWishesBook({ title: 'Sari & Budi', dateLine: 'Saturday, 21 November 2026', wishes, total: wishes.length, generatedAt: at('2026-11-09T12:30:00Z') });
@@ -227,7 +247,7 @@ test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in
   assert.deepEqual(cover.slice(0, 4), ['BOOK OF WISHES & PRAYERS', 'Sari & Budi', 'Saturday, 21 November 2026', '4 wishes from guests']);
   const body = pages[1].map((op) => op.text);
   assert.deepEqual(body.slice(0, 2), ['Sari & Budi', '— 2 —']);
-  const sequence = ['Budi Hartono', '1 November 2026, 09:00 WIB', 'Selamat menempuh hidup baru!', 'Reply from the host', 'Terima kasih, Budi!', 'Ëmilie Ñúñez', 'Félicitations “café” — ‘alaikuma', '[…]', '[…]', 'Semoga berkah', '(emoji)', '(emoji)'];
+  const sequence = ['Budi Hartono', '1 November 2026, 09:00 WIB', 'Best wishes to the newlyweds!', 'Reply from the host', 'Thank you, Budi!', 'Ëmilie Ñúñez', 'Félicitations “café” — ‘alaikuma', '[…]', '[…]', 'Blessings to you', '(emoji)', '(emoji)'];
   let from = 0;
   for (const text of sequence) {
     const found = body.indexOf(text, from);
@@ -235,13 +255,13 @@ test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in
     from = found + 1;
   }
   assert.equal(pages[1].find((op) => op.text === 'Budi Hartono')?.font, 'sansBold');
-  assert.equal(pages[1].find((op) => op.text === 'Terima kasih, Budi!')?.font, 'serifItalic');
+  assert.equal(pages[1].find((op) => op.text === 'Thank you, Budi!')?.font, 'serifItalic');
 });
 
 test('bounded large books: 5,000 typical wishes in full, and the longest possible wishes stop at the page budget', async () => {
   const { renderWishesBook } = renderer();
   const { WISHES_BOOK_MAX, WISHES_BOOK_MAX_PAGES } = book();
-  const words = 'semoga menjadi keluarga yang sakinah mawaddah warahmah bahagia selalu aamiin selamat menempuh hidup baru'.split(' ');
+  const words = 'wishing you sunshine friendship laughter togetherness always happiness kindness wonderful adventures ahead'.split(' ');
   const text = (length: number, seed: number) => {
     let out = '';
     for (let i = seed; out.length < length; i += 1) out += `${out ? ' ' : ''}${words[i % words.length]}`;
@@ -249,7 +269,7 @@ test('bounded large books: 5,000 typical wishes in full, and the longest possibl
   };
   const base = Date.parse('2026-11-01T00:00:00Z');
   const make = (length: number, replyEvery: number, replyLength: number) =>
-    Array.from({ length: WISHES_BOOK_MAX }, (_, i) => ({ name: `Tamu ${i + 1}`, message: text(length, i), createdAt: new Date(base + i * 60_000), reply: i % replyEvery === 0 ? text(replyLength, i + 3) : null }));
+    Array.from({ length: WISHES_BOOK_MAX }, (_, i) => ({ name: `Guest ${i + 1}`, message: text(length, i), createdAt: new Date(base + i * 60_000), reply: i % replyEvery === 0 ? text(replyLength, i + 3) : null }));
 
   let started = performance.now();
   const typical = await renderWishesBook({ title: 'Sari & Budi', dateLine: null, wishes: make(220, 3, 120), total: WISHES_BOOK_MAX, generatedAt: new Date(base) });

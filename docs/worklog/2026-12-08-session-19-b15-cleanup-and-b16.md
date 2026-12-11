@@ -4,7 +4,7 @@
 > STATUS: HANDED OFF after the first turn. B.15's one clean-up is DONE and B.16 part 1 (the sent filter) is DONE, both on tree `13e5026` (commit `e060ad6`), with jobs `app`, `database` and `rust` green on one export of it. B.16 stays in flight: parts 2 to 4 are not started. The live state is `docs/build/progress.md` §2.
 > OWNER: Operator (engineer)
 > DEPS: docs/build/progress.md, docs/build/engineer-handoff-prompt.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/audit-register.md, docs/build/navigation-map.md, docs/systems/guest-management.md, AGENTS.md
-> GREP: worklog, session 19, B.15, clean-up, retired guest list, guests/actions, addGuest, markGuestSent, verify-roster-api, verify-team-access-api, verify-workspaces, B.16, sent filter, Belum dikirim, case 3
+> GREP: worklog, session 19, B.15, clean-up, retired guest list, guests/actions, addGuest, markGuestSent, verify-roster-api, verify-team-access-api, verify-workspaces, B.16, sent filter, Not sent, case 3
 > UPDATED: 2026-12-08
 
 ## Session goal
@@ -42,7 +42,7 @@ The owner's instruction: read the brief and the previous session's transcripts i
 - [x] 09:07 UTC: in the repository, `pnpm typecheck` exit 0 and `pnpm test` 1112 of 1112. Commits `093921a` (the floor; tree `a377de1`) and `e060ad6` (B.16 part 1; tree `13e5026`).
 - [x] 09:08 UTC: jobs `app`, `database` and `rust` started on one export of tree `13e5026`, with no server on port 3000.
 - [x] 09:11 UTC: job `app` PASS on tree `13e5026` (192 s, 7 of 7, 1112 of 1112 on both clocks, 101 static pages, a build free of warnings). The preview's server started again with `pnpm run dev`; it answers 200 on the six addresses.
-- [x] 09:12 to 09:14 UTC: the sent filter driven in a browser as the fixture host: a new guest is the one row under `Belum dikirim`; `Tandai dikirim` moves the guest to `Sudah dikirim` and the tile to `Terkirim 27`; the filters compose; the chips keep their row at 375 px.
+- [x] 09:12 to 09:14 UTC: the sent filter driven in a browser as the fixture host: a new guest is the one row under `Not sent`; `Mark as sent` moves the guest to `Sent` and the tile to `Sent 27`; the filters compose; the chips keep their row at 375 px.
 - [x] 09:14 UTC: jobs `database` (19 s, 15 of 15) and `rust` (171 s, 22 of 22, the engine's suite 153 of 153) PASS on the same export. The three jobs on one tree.
 - [x] 09:17 UTC: records: the ledger, the verification register, the build order (B.15's and B.16's rows), the navigation map, the handoff's next step, the index.
 

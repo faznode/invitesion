@@ -42,14 +42,14 @@ function workspace(messages: Record<string, Call[]>) {
   return { into, run };
 }
 
-const original = 'export const greeting = "Selamat datang, Budi & Sari";\n// a long line: ' + "kata ".repeat(40) + "\n\tconst mark = `é — ✓`;\n";
+const original = 'export const greeting = "Welcome, Budi & Sari";\n// a long line: ' + "kata ".repeat(40) + "\n\tconst mark = `é — ✓`;\n";
 
 test("a message saved in parts is restored, and its Write and Edit calls rebuild the file byte for byte", () => {
   const { into, run } = workspace({
     "118": [
       { toolName: "Write", input: { file_path: recorded("lib/sample/notes.ts"), content: original } },
       { toolName: "Bash", input: { command: "pnpm test" } },
-      { toolName: "Edit", input: { file_path: recorded("lib/sample/notes.ts"), old_string: "Budi & Sari", new_string: "$& dan $1 keluarga" } },
+      { toolName: "Edit", input: { file_path: recorded("lib/sample/notes.ts"), old_string: "Budi & Sari", new_string: "$& and $1 family" } },
     ],
     "122": [{ toolName: "Edit", input: { file_path: recorded("lib/sample/notes.ts"), old_string: "kata ", new_string: "k ", replace_all: true } }],
   });
@@ -58,7 +58,7 @@ test("a message saved in parts is restored, and its Write and Edit calls rebuild
   assert.match(result.stdout, /skip {4}118\[1\] Bash/);
   assert.match(result.stdout, /written: 1 files/);
   // A replacement text is taken literally: `$&` and `$1` are not patterns.
-  const expected = original.replace("Budi & Sari", () => "$& dan $1 keluarga").split("kata ").join("k ");
+  const expected = original.replace("Budi & Sari", () => "$& and $1 family").split("kata ").join("k ");
   assert.equal(readFileSync(join(into, "lib/sample/notes.ts"), "utf8"), expected);
 });
 

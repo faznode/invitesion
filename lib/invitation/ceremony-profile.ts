@@ -18,6 +18,24 @@ export type ProfileRow = { label: string; value: string };
 export type ProfileText = { label: string; text: string };
 export type CeremonyProfile = { heading: string; rows: ProfileRow[]; texts: ProfileText[]; portrait?: Portrait };
 
+/** D-158. A changed storage form may show just its own extra fact, never another form's whole section. */
+export function profileDetails(category: string | null, eventType: string, config: DetailConfig, original: CeremonyProfile | null): CeremonyProfile | null {
+  const ceremony = config.ceremonyProfile;
+  const detail = (heading: string, label: string, value?: string): CeremonyProfile | null =>
+    value?.trim() ? { heading, rows: [{ label, value: value.trim() }], texts: [] } : null;
+  if (category === 'anniversary' && eventType === 'wedding') return detail('Our anniversary', 'Years together', ceremony?.ceremonyNote);
+  if (category === 'graduation' && eventType === 'birthday' && ceremony?.thanksgivingCategory === 'graduation') {
+    return detail('Graduation', 'School and class year', ceremony.achievement);
+  }
+  if (category === 'retirement' && eventType === 'birthday') {
+    return detail('Retirement', 'Organisation, role and years of service', config.corporateProfile?.description);
+  }
+  if ((category === 'baby-shower' || category === 'gender-reveal') && eventType === 'tasyakuran' && original) {
+    return { ...original, heading: 'Our family', texts: original.texts.map((item) => ({ ...item, label: 'From the family' })) };
+  }
+  return original;
+}
+
 export const CEREMONY_EVENT_TYPES = ['aqiqah', 'khitanan', 'tasyakuran'] as const;
 export type CeremonyEventType = (typeof CEREMONY_EVENT_TYPES)[number];
 

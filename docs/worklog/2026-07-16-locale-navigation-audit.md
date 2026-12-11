@@ -1,41 +1,24 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# worklog — 2026-07-16 — locale resolver and navigation audit
-> WHAT: Auto-locale resolver, private admin navigation repair, and Guardian route audit.
-> STATUS: DONE
+# Worklog — 2026-07-16 — Locale resolver and navigation audit
+> WHAT: Request-based locale selection, private admin navigation repair and Guardian route audit.
+> STATUS: DONE at the July checkpoint. The locale rule was later superseded by ADR-O25.
 > OWNER: Architect
-> DEPS: middleware.ts, lib/i18n.ts, dashboard/admin routes
+> DEPS: middleware.ts, lib/i18n.ts, dashboard and admin routes
 > GREP: locale, navigation, admin-entry, 404
-> UPDATED: 2026-07-16
+> UPDATED: 2026-12-11 (B.17 translation)
 
-## Goal sesi
-Menghilangkan bahasa UI yang berubah tanpa dasar, memperbaiki menu/redirect yang menuju route tidak ada, dan memverifikasi hasil live.
+## Goal
+Stop unexplained language changes, remove links and redirects to missing routes, and exercise the result in a running application.
 
-## Progress log
-- [x] Locale policy dibuat: trusted country header → `Accept-Language` → Indonesia.
-- [x] Middleware meneruskan `x-vienne-locale`; cookie tidak lagi menjadi sumber keputusan yang mengalahkan sinyal request.
-- [x] Login customer dan private admin memakai locale resolver yang sama.
-- [x] Private admin memiliki shell/sidebar yang hanya menunjuk route nyata; Profile legacy redirect ke Akun.
-- [x] Redirect customer→admin memakai `getPrivateAdminPath()`, bukan `/admin` publik yang memang 404.
-- [x] Guardian menemukan CTA preview `/i/[slug]` tanpa renderer; CTA dicabut sampai renderer publik riil dibangun.
-- [x] Landing `/` ditambahkan supaya fallback 404 tidak berulang ke route tidak ada.
+## Progress and files
+- [x] `middleware.ts`, `lib/i18n.ts` and `lib/locale-server.ts` used the trusted country header, then `Accept-Language`, then Indonesian as the fallback. Middleware forwarded `x-vienne-locale`. A cookie no longer overruled request signals.
+- [x] The login group and private administrator login shared a resolver.
+- [x] `app/(admin)/admin/[entry]/*` linked only to implemented routes. The legacy Profile entry redirected to Account.
+- [x] `app/(customer)/dashboard/*` used `getPrivateAdminPath()` rather than the deliberately missing public `/admin`. Guardian found a preview link to `/i/[slug]` before its renderer existed. The link was removed pending implementation.
+- [x] `app/page.tsx` and `app/not-found.tsx` supplied a working landing page and fallback instead of a redirect loop.
 
-## File diubah
-- `middleware.ts`, `lib/i18n.ts`, `lib/locale-server.ts` — resolver locale request-driven.
-- `app/(login)/*` — login locale-aware.
-- `app/(admin)/admin/[entry]/*` — private sidebar dan redirect compatibility.
-- `app/(customer)/dashboard/*` — redirect admin aman; CTA preview palsu dihapus.
-- `app/page.tsx`, `app/not-found.tsx` — landing dan fallback valid.
+## Verification
+`pnpm build` passed. `/` returned 200. `/dashboard/customer` and `/admin/nope` returned 404. The sign-in heading matched each requested locale (`id-ID` and `en-GB`). This did not prove complete dashboard localization.
 
-## Test dijalanin
-- `pnpm build` — PASS.
-- Live: `/` = 200, `/dashboard/customer` = 404, `/admin/nope` = 404.
-- Live: `id-ID` menghasilkan `Masuk ke akunmu`; `en-GB` menghasilkan `Sign in to your account`.
-
-## Blocker / catatan
-- Nginx production belum menerima header country dari CDN; production otomatis memakai `Accept-Language` sampai geo/CDN disediakan.
-- Banyak halaman dashboard admin/customer masih ber-copy Indonesia-only atau campur. Jangan klaim i18n seluruh panel selesai; lanjutkan dictionary/provider per page sebelum membuka locale EN untuk dashboard secara penuh.
-- Modul screenshot (acara, musik, galeri, kado, ucapan, streaming) belum punya control-center/data model real; jangan munculkan sebagai menu palsu.
-
-## Next action (buat penerus)
-- Implementasi i18n terstruktur untuk customer dashboard + admin routes, termasuk enum status/event type.
-- Bangun renderer publik `/i/[slug]` sebelum menambahkan kembali tombol preview.
+## Outstanding at that checkpoint
+Nginx lacked a production country signal, leaving browser language as the fallback. Customer and admin pages still needed consistent translation of copy, status and event-type labels. Event details, music, gallery, gifts, wishes and streaming had no real control center yet. Do not show fictitious menus. The original next steps were structured panel localization and a public invitation renderer before restoring the preview action.

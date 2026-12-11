@@ -1,5 +1,5 @@
 {
-  "$comment": "B-033 roster rules, run by tests/b033-roster-rules.test.ts (lib/invitation/roster-rules.ts) and services/api/tests/roster_vectors.rs (src/roster/rules.rs). A text may be { prefix?, repeat, times, suffix? }. padExisting adds N guests 'Isi <i>' (no phone, slug isi-<i>) after the listed ones; padRows adds N rows 'Baris <i>'; padPending adds N pending registrations 'Isi <i>' (no phone).",
+  "$comment": "B-033 roster rules, run by tests/b033-roster-rules.test.ts (lib/invitation/roster-rules.ts) and services/api/tests/roster_vectors.rs (src/roster/rules.rs). A text may be { prefix?, repeat, times, suffix? }. padExisting adds N guests 'Isi <i>' (no phone, slug isi-<i>) after the listed ones; padRows adds N rows 'Row <i>'; padPending adds N pending registrations 'Isi <i>' (no phone).",
   "limits": {
     "maxGuests": 3000,
     "maxImportRows": 1000,
@@ -36,8 +36,8 @@
   "rows": [
     {
       "name": "everything, spacing collapsed",
-      "input": { "name": "  Budi   Santoso ", "phone": "0812-3456-7890", "category": " Keluarga ", "guestCount": "2" },
-      "expect": { "ok": true, "row": { "name": "Budi Santoso", "phone": "0812-3456-7890", "category": "Keluarga", "guestCount": 2, "digits": "6281234567890" } }
+      "input": { "name": "  Budi   Santoso ", "phone": "0812-3456-7890", "category": " Family ", "guestCount": "2" },
+      "expect": { "ok": true, "row": { "name": "Budi Santoso", "phone": "0812-3456-7890", "category": "Family", "guestCount": 2, "digits": "6281234567890" } }
     },
     { "name": "name only", "input": { "name": "Sari" }, "expect": { "ok": true, "row": { "name": "Sari", "phone": null, "category": null, "guestCount": 1, "digits": null } } },
     { "name": "blank name", "input": { "name": "   " }, "expect": { "ok": false, "reason": "name" } },
@@ -72,7 +72,7 @@
     },
     { "name": "zero seats", "input": { "name": "Budi", "guestCount": "0" }, "expect": { "ok": false, "reason": "seats" } },
     { "name": "51 seats", "input": { "name": "Budi", "guestCount": "51" }, "expect": { "ok": false, "reason": "seats" } },
-    { "name": "seats with a word", "input": { "name": "Budi", "guestCount": "2 orang" }, "expect": { "ok": false, "reason": "seats" } },
+    { "name": "seats with a word", "input": { "name": "Budi", "guestCount": "2 people" }, "expect": { "ok": false, "reason": "seats" } },
     { "name": "seats padded", "input": { "name": "Budi", "guestCount": " 3 " }, "expect": { "ok": true, "row": { "name": "Budi", "phone": null, "category": null, "guestCount": 3, "digits": null } } },
     { "name": "seats as a number", "input": { "name": "Budi", "guestCount": 4 }, "expect": { "ok": true, "row": { "name": "Budi", "phone": null, "category": null, "guestCount": 4, "digits": null } } },
     { "name": "seats with leading zeros", "input": { "name": "Budi", "guestCount": "007" }, "expect": { "ok": true, "row": { "name": "Budi", "phone": null, "category": null, "guestCount": 7, "digits": null } } },
@@ -106,7 +106,7 @@
         { "name": "Sari", "phone": null, "slug": "sari" }
       ],
       "rows": [
-        { "name": "Rina Kartika", "phone": "0813-1111-2222", "category": "Teman", "guestCount": "2" },
+        { "name": "Rina Kartika", "phone": "0813-1111-2222", "category": "Friends", "guestCount": "2" },
         { "name": "Budi S.", "phone": "+62 812 3456 7890" },
         { "name": "sari" },
         { "name": "Joko", "phone": "021-5551234" },

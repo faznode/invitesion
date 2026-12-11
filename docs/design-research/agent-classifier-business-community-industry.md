@@ -1,19 +1,26 @@
-# Knowledge Taxonomy & Classifier — BUSINESS/COMMUNITY dan INDUSTRY/USE-CASE
+<!-- SUMMARY (first 7 lines — greppable) -->
+# Knowledge taxonomy and classifier — business, community and industry context
+> WHAT: Separate the purpose of an event from the sector of its owner or organizer.
+> STATUS: Research proposal, not implemented classification logic, active categories or an approved design.
+> OWNER: Design research
+> DEPS: app/marketing-header.tsx, app/marketing-registry.ts, docs/build/category-crosswalk.md
+> GREP: classifier, event_type, industry_context, business, community, ambiguity, redirect, scoring
+> UPDATED: 2026-12-11 (B.17 English edition; example intents expressed in English, preserving historical destination IDs)
 
-> **Status:** grounding untuk hardcoded registry/classifier; belum implementasi kode. **Bahasa:** Indonesia dengan sinyal bilingual. **Canonical rule:** `event_type` menjawab *acara apa/hasil apa*; `industry_context` menjawab *siapa yang menjalankan/lingkungannya*. Industry tidak pernah mengganti event utama.
+`event_type` answers **what is happening and what outcome matters**. `industry_context` describes the organization or setting. An industry never replaces the primary event type.
 
-## Audit dan hitungan coverage
+## Audit and coverage
 
-| Sumber | Expected | Ditemukan | Status |
+| Historical source | Expected | Found | Result |
 |---|---:|---:|---|
-| `app/marketing-header.tsx`, tab By Event Type (BUSINESS/COMMUNITY) | 20 | 20 | exact |
-| `app/marketing-header.tsx`, tab By Industry (INDUSTRY/USE-CASE) | 16 | 16 | exact |
-| `app/marketing-registry.ts`, seluruh `event-types` | 50 | 50 | 20 business/community + 16 industry + 14 personal | exact |
-| Existing design research | 7 dokumen | 7 | inventoried; existing corpus mostly format/design, bukan classifier rules |
+| `app/marketing-header.tsx`, By Event Type | 20 | 20 | Business and community |
+| `app/marketing-header.tsx`, By Industry | 16 | 16 | Industry and use case |
+| `app/marketing-registry.ts`, event-type destinations | 50 | 50 | 20 business/community, 16 industry, 14 personal |
+| Prior design research | 7 documents | 7 | Mostly page formats and design, not classifier rules |
 
-Catatan: registry memang mencampur 36 destination pada satu array dan mempertahankan URL `/event-types/<slug>`. Jangan mengubah slug/link hidup saat memisahkan dimensi secara internal. `Enterprise`, `Businesses`, dst. adalah industry/context, bukan event type. “Client & VIP events” adalah canonical event type (bukan industri).
+The historical registry grouped 36 business and industry destinations into one array under `/event-types/<slug>`. Separate those dimensions internally without breaking existing links. Enterprise and Businesses are contexts. Client and VIP events describe a purpose. This research inventory must not override the active occasion registry or authorize a new destination.
 
-## 1. Kontrak output classifier
+## 1. Proposed classifier output
 
 ```ts
 {
@@ -28,129 +35,129 @@ Catatan: registry memang mencampur 36 destination pada satu array dan mempertaha
 }
 ```
 
-**Prioritas:** (1) tujuan/outcome eksplisit, (2) audiens dan hubungan penyelenggara–tamu, (3) format/program, (4) industri. Sponsor, speaker, RSVP, venue, tiket, dan fundraising adalah fitur/field—tidak otomatis menentukan tipe. Mixed intent boleh: `conference + fundraising`, `product_launch + brand_activation`; pilih satu primary berdasarkan outcome dan simpan secondary. Redirect hanya setelah customer mengonfirmasi, dengan link kategori hidup; jangan over-redirect.
+Prioritize explicit outcomes, then the relationship between host and audience, then format and programme. Industry comes last. A sponsor, speaker, RSVP, venue, ticket or donation is evidence about a feature, not enough to classify an event on its own. Preserve secondary intents such as conference plus fundraising or product launch plus brand activation. Ask which outcome comes first. A confirmed choice is required before suggesting a route change.
 
-### Lima kelas utterance (wajib untuk setiap tipe)
-1. **Direct positive:** “Kami mengadakan [tipe] untuk [outcome].”
-2. **Indirect positive:** menyebut tujuan/program yang khas tanpa nama tipe.
-3. **Negative/contrast:** “bukan [nearest alternative], kami ingin [outcome].”
-4. **Mixed/ambiguous:** dua tujuan atau sinyal yang sama kuat; tanyakan outcome utama.
-5. **Industry-only:** hanya menyebut organisasi/sektor; simpan industry, minta format acara.
+### Five kinds of input for each type
 
-### Intake universal
-`event_name`, `date/time/timezone`, `location/online`, `organizer`, `event_owner`, `audience`, `guest_count`, `public_or_private`, `primary_outcome`, `program/run_of_show`, `registration/rsvp`, `ticket_price/donation`, `speakers/performers`, `branding`, `language`, `accessibility`, `privacy/consent`, `check-in`, `follow_up`, `venue_contact`. `event_owner` = pihak yang memiliki tujuan/keputusan acara; `organizer` = pihak yang mengeksekusi; `venue` hanya lokasi. Bila agency/venue mengerjakan acara klien, owner tetap klien.
+1. **Direct:** “We’re hosting a workshop to teach the new procedure.”
+2. **Indirect:** The speaker describes a characteristic outcome or programme without naming the type.
+3. **Contrast:** “This isn’t a conference. Everyone should leave with a working prototype.”
+4. **Mixed:** Two objectives are equally strong. Ask which one matters most.
+5. **Industry only:** The organization or sector is known but the event is not. Keep the context and ask about the format.
 
-## 2. Canonical event taxonomy
+### Shared intake
 
-**Default modules:** `website/invitation`, `registration/rsvp`, `guest-list`, `email/WA`, `check-in`, `analytics`. “Required” di bawah berarti classifier menandai kebutuhan; “allowed” opsional; “forbidden” jangan dipaksakan/ditampilkan sebagai default. Section order adalah urutan landing/invitation.
+Capture `event_name`, date, time, time zone, venue or online location, `organizer`, `event_owner`, audience, guest count, access, primary outcome, programme, registration or RSVP, ticket price or donation, presenters or performers, branding, language, accessibility, privacy, consent, check-in, follow-up and venue contact. The owner sets objectives and makes decisions. The organizer executes the plan. The venue supplies the location. When a venue or agency works for a client, the client normally owns the event.
 
-### Ringkas registry seluruh 20 tipe
-| ID / destination hidup | Definisi & outcome | Positive signals (EN / ID) | Negative/boundary & nearest alternative |
-|---|---|---|---|
-| `client-vip-events` | jamuan klien/VIP; outcome retention, relationship | “VIP hospitality”, “client dinner” / “menjamu klien penting” | bukan sekadar appreciation; nearest `customer-appreciation`, `networking` |
-| `customer-appreciation` | berterima kasih kepada pelanggan; loyalty | “thank customers”, “customer thank-you” / “apresiasi pelanggan” | bila employee → employee; bila demo produk → launch |
-| `employee-appreciation` | penghargaan karyawan; morale/retention | “recognize employees” / “apresiasi pegawai” | bukan training; nearest `holiday-parties`, internal meeting |
-| `brand-activations` | pengalaman publik untuk memperkuat awareness/interaction | “brand experience”, “activation” / “aktivasi merek” | bukan peluncuran satu produk; nearest launch, field marketing |
-| `product-launches` | memperkenalkan produk/fitur baru; awareness/adoption | “launch”, “unveil”, “demo new product” / “peluncuran produk” | bila produk hanya backdrop dan tujuan reach → activation |
-| `conferences` | agenda multi-sesi berbagi pengetahuan untuk audiens luas; authority/leads | “annual conference”, “multiple sessions” / “konferensi, sesi paralel” | bukan satu kelas (`workshop`), bukan pertemuan santai (`networking`) |
-| `summits-forums` | forum tingkat tinggi, isu/strategi, peserta terkurasi; alignment/positioning | “executive summit”, “policy forum” / “forum pimpinan” | bukan conference massal; nearest investor/shareholder |
-| `tradeshows-expos` | pameran multi-exhibitor; discovery/leads | “booths, exhibitors, expo” / “booth, pameran” | single-brand activation/launch berbeda |
-| `sales-kickoffs` | kickoff tahunan penjualan; alignment, motivation, targets | “SKO”, “sales kickoff” / “kickoff sales” | bukan general conference atau offsite |
-| `workshops-classes` | pembelajaran hands-on terstruktur; skill/output | “hands-on class”, “training workshop” / “kelas praktik” | bukan conference talk; internal-only training tetap tipe ini bila outcome skill |
-| `field-marketing` | acara marketing regional/channel; pipeline/leads | “roadshow”, “regional demand gen” / “roadshow, pemasaran lapangan” | activation bila experiential; conference bila content-led |
-| `networking-events` | interaksi dan koneksi antar peserta sebagai outcome utama | “meet and connect”, “mixer” / “berjejaring” | speaker bukan bukti conference; bila agenda ilmu utama → conference |
-| `internal-meetings-trainings` | rapat/training internal; keputusan atau kapabilitas | “all-hands, onboarding, internal training” / “rapat/training internal” | skill event dapat `workshop`; lokasi luar kantor tidak otomatis offsite |
-| `team-building-offsites` | kegiatan tim di luar rutinitas/lokasi; cohesion/alignment | “team retreat”, “offsite” / “retret/team building” | bila agenda kerja/skill dominan → internal meeting/training |
-| `investor-shareholder` | briefing/meeting pemilik modal; governance/transparency | “AGM, investor day” / “RUPS, hari investor” | bukan conference publik; fundraising nonprofit berbeda |
-| `holiday-parties` | perayaan hari raya/liburan organisasi; morale/celebration | “holiday party”, “year-end party” / “pesta akhir tahun” | employee appreciation bila penghargaan inti |
-| `galas-benefit-dinners` | acara formal premium dengan dinner/program; prestige + stewardship | “black tie gala”, “benefit dinner” / “gala makan malam” | gala tidak selalu fundraising; jika donasi/campaign inti → fundraising (canonical extension) |
-| `donor-stewardship` | merawat relasi donor dan menunjukkan dampak; retention | “donor thank-you”, “impact briefing” / “apresiasi donor, laporan dampak” | bukan otomatis fundraiser; nearest customer/employee appreciation |
-| `shows-performances` | pertunjukan terjadwal; attendance/ticket revenue | “concert, theater, live show” / “konser, pentas” | speaker-led conference bukan performance |
-| `community-events` | gathering komunitas berbasis rasa memiliki/partisipasi; belonging/engagement | “community gathering”, “open to our community” / “kumpul komunitas” | networking jika connection profesional; workshop jika skill outcome |
+## 2. Historical event taxonomy
 
-**Canonical extension yang harus tersedia di classifier walau belum menjadi destination header terpisah:** `fundraising` (donasi/campaign adalah outcome utama), `appreciation` (umbrella; turunkan ke customer/employee/donor), `performance`, `internal_meeting_training`, `offsite`, `gala`, `brand_activation`, `product_launch`, `community_event`, `conference`, `workshop`, `networking`. Map ke destination hidup terdekat saat redirect; jangan mengarang URL baru.
+The suggested starting modules were invitation site, registration or RSVP, guest list, communication, check-in and analytics. A required module is an intake need, not a claim of availability. Allowed modules are optional. A forbidden default must not be assumed or imposed. Validate actual availability separately.
 
-### Profile rules per tipe (intake, modul, desain)
-Gunakan aturan berikut untuk semua row di atas; ini melengkapi definisi/sinyal/batas row.
+### Twenty proposed event destinations
 
-| Tipe | Pertanyaan klarifikasi utama | Field khusus | Required / allowed / forbidden | Section order & design direction |
-|---|---|---|---|---|
-| Client/VIP | siapa VIP, relationship goal? | VIP tier, host, seating | required RSVP + guest tags; allowed seating/dietary; forbidden public ticket default | hero → host note → agenda → RSVP → hospitality; editorial, premium |
-| Customer appreciation | customer segment, reward? | loyalty tier, gift, redemption | RSVP/guest tags required; allowed coupon; forbidden donation | gratitude hero → benefit → details → RSVP → follow-up; warm branded |
-| Employee appreciation | who recognized, awards? | award categories, manager | RSVP + private access; allowed seating; forbidden public indexing | recognition → program → RSVP → logistics; celebratory |
-| Activation | interaction/KPI? | activation mechanic, booth, consent | registration/check-in/analytics; allowed QR lead capture; forbidden donation default | promise → experience → schedule → RSVP/location → consent; bold visual |
-| Product launch | produk/CTA/adoption target? | demo, embargo, CTA | website + RSVP + analytics; allowed ticket; forbidden gala/donation | reveal → value → demo → speakers → RSVP → CTA; product-led |
-| Conference | tracks/sessions, capacity? | tracks, speakers, deadlines | registration, agenda, check-in required; allowed badge/ticket; forbidden seating-first | hero → value → speakers → agenda → tickets → FAQ → RSVP; information architecture |
-| Summit/forum | decision/theme, invite-only? | policy theme, VIP, protocol | RSVP + privacy; allowed livestream; forbidden casual mixer default | thesis → principals → agenda → RSVP → protocol; authoritative |
-| Expo | exhibitors/booths? | booth map, exhibitor, lead consent | registration/check-in/badge required; allowed ticket; forbidden single-speaker hierarchy | exhibitors → floor plan → agenda → tickets → logistics; modular |
-| Sales kickoff | target/quarter, internal? | goals, teams, recognition | private registration + agenda; allowed travel; forbidden public SEO | rally → targets → agenda → logistics → private RSVP; energetic |
-| Workshop/class | learning objective, level? | capacity, materials, instructor | registration + capacity required; allowed payment/certificate; forbidden unstructured mixer | outcome → instructor → what bring → schedule → RSVP; instructional |
-| Field marketing | region/channel, pipeline KPI? | territory, campaign, lead source | registration + analytics; allowed demo/ticket; forbidden internal-only default | local promise → content → host → RSVP → follow-up; localized |
-| Networking | who should meet whom? | interests, matchmaking, format | RSVP + tags/check-in; allowed ticket; forbidden long agenda-first | people → why connect → format → RSVP → venue; social density |
-| Internal meeting/training | decision atau skill? | access group, prework, outcomes | private RSVP/attendance; allowed recording; forbidden public sharing | objective → agenda → prep → RSVP → resources; functional |
-| Offsite | cohesion atau kerja? | travel, rooms, emergency contact | private RSVP + logistics; allowed seating/dietary; forbidden public ticket | purpose → itinerary → travel → RSVP → safety; experiential |
-| Investor/shareholder | governance, disclosure? | shareholder verification, proxy | private RSVP + consent; allowed livestream; forbidden open registration | notice → agenda → documents → attendance → contact; formal |
-| Holiday party | celebration & inclusivity? | dietary, plus-one, dress code | RSVP + dietary required; allowed seating; forbidden work agenda | invitation → celebration → details → RSVP; festive |
-| Gala/benefit dinner | formal dinner atau fundraising? | table, attire, donation goal | RSVP/seating/dietary; allowed ticket/donation; forbidden workshop UX | cause/host → program → tables/tickets → donation → logistics; elegant |
-| Donor stewardship | impact update atau ask? | donor tier, impact, giving CTA | private RSVP + tags; allowed donation; forbidden pressure if thank-you-only | gratitude → impact → program → RSVP → next step; trust-led |
-| Performance | show type, ticketing? | lineup, runtime, seat map | ticketing/check-in required; allowed seating; forbidden long speaker bios | artwork → lineup → schedule → tickets → venue/FAQ; visual |
-| Community | siapa komunitas, belonging goal? | membership, access, moderation | RSVP + tags/check-in; allowed donation/ticket; forbidden corporate lead default | welcome → community purpose → program → RSVP → guidelines; inclusive |
-
-## 3. Industry/context taxonomy (16 exact destinations)
-
-| Destination hidup | Context signals / pertanyaan tambahan | Compatible event types |
+| Historical ID | Purpose and positive signals | Distinguishing boundary |
 |---|---|---|
-| `enterprise` | “company-wide, procurement, departments”; siapa approval/data policy? | semua business; prioritaskan conference, internal, launch, investor |
-| `businesses` | SME/company/customer sales; B2B/B2C, team size? | appreciation, networking, launch, workshop, party |
-| `financial-services` | bank/fintech/investment, regulated data; compliance/disclosure? | investor, conference, workshop, client/VIP, launch |
-| `agencies` | agency mengelola klien; siapa event owner, brand guideline klien? | semua; field marketing, activation, launch, conference |
-| `nonprofits-foundations` | mission, beneficiaries, donor; restricted funds/impact reporting? | fundraising, gala, donor stewardship, community, conference |
-| `healthcare` | clinic/hospital/provider; patient privacy, accessibility, credentialing? | workshop, conference, community, appreciation, internal training |
-| `associations-membership` | member-only, dues, voting; membership verification/quorum? | conference, summit, AGM/investor-like, networking, workshop |
-| `government-ngo` | public agency/NGO, protocol, procurement; public notice/language/accessibility? | forum, conference, community, workshop, fundraising |
-| `higher-education` | university/alumni/faculty; student vs public, graduation? | conference, workshop, performance, networking, community |
-| `k-12-schools` | school, parents/minors; consent, safeguarding, pickup? | community, workshop, performance, appreciation |
-| `independent-schools` | private school, admissions/alumni; brand, child safety? | same K–12 + launch/open house |
-| `religious-organizations` | mosque/church/temple/etc.; ritual, gender/access norms, donations? | community, fundraising, performance, workshop, appreciation |
-| `hospitality-venues` | venue/hotel as host or service provider; capacity, floor plan, booking CTA? | gala, performance, conference, networking, activation |
-| `bars-restaurants` | F&B venue; menu, alcohol, age restriction, seating? | networking, gala, performance, appreciation, launch |
-| `real-estate` | developer/agent/property; site visit, leads, safety? | launch, activation, networking, workshop, investor |
-| `media-publishing` | publisher/newsroom; press access, embargo, accreditation? | launch, conference, performance, forum, networking |
+| `client-vip-events` | Retain important relationships through VIP hospitality or a client dinner. | Not necessarily an appreciation ceremony or a networking event. |
+| `customer-appreciation` | Thank customers and reinforce loyalty. | Employee recognition is different. A product demonstration may point to a launch. |
+| `employee-appreciation` | Recognize employees, sustain morale and retention. | Not training. Compare seasonal celebrations and internal meetings. |
+| `brand-activations` | Build awareness and interaction through a public brand experience. | Distinguish a specific product launch or regional pipeline campaign. |
+| `product-launches` | Unveil a product or feature and encourage adoption. | If the product is incidental and reach matters most, consider activation. |
+| `conferences` | Share knowledge through an annual or multi-track programme for a broad audience. | Not a single practical class or an informal mixer. |
+| `summits-forums` | Bring selected participants together for policy or strategy, often at executive level. | Not a mass conference. Compare investor and shareholder meetings. |
+| `tradeshows-expos` | Bring multiple exhibitors and booths together for discovery and leads. | A single brand experience or unveiling is different. |
+| `sales-kickoffs` | Align and motivate sales teams around annual targets or a new period. | Not simply a conference or retreat. |
+| `workshops-classes` | Teach a skill or produce a result through guided practice. | A talk alone is insufficient. Internal audiences can still attend workshops. |
+| `field-marketing` | Generate regional or channel demand through a local campaign or roadshow. | Experience-led events suggest activation; a knowledge agenda suggests conference. |
+| `networking-events` | Help participants meet and make professional connections. | A speaker does not make a mixer a conference. |
+| `internal-meetings-trainings` | Support decisions, onboarding, staff briefings and internal capability. | A practical class can be a workshop. An external location alone does not imply a retreat. |
+| `team-building-offsites` | Use a retreat or shared activity to improve cohesion and alignment. | A work agenda or skill outcome suggests a meeting or training. |
+| `investor-shareholder` | Communicate with investors through an annual meeting or investor day. | Distinguish public conferences and nonprofit fundraising. |
+| `holiday-parties` | An organization's seasonal or year-end celebration. | If recognition is central, favor employee appreciation. This is a historical marketing destination, not permission to offer an excluded category. |
+| `galas-benefit-dinners` | Formal evening programme, hospitality and stewardship. | A gala need not raise funds. A campaign with a primary donation goal is fundraising. |
+| `donor-stewardship` | Thank donors, report impact and maintain trust. | Not necessarily a donation request. Compare other appreciation events. |
+| `shows-performances` | Attract an audience for a concert, theater production or scheduled performance. | A speaker-led conference is not a performance. |
+| `community-events` | Promote participation, identity and belonging. | Professional introductions suggest networking. Skill acquisition suggests a workshop. |
 
-**Rule:** context signal alone (“kami bank”, “kami sekolah”, “agency kami”) menghasilkan `event_type: null` + industry confidence dan satu pertanyaan format/outcome. Industry dapat memberi defaults (privacy, minors, compliance, seating), bukan mengganti tipe. Satu event dapat memiliki banyak industry context.
+The proposed internal vocabulary also included `fundraising`, `appreciation`, `performance`, `internal_meeting_training`, `offsite`, `gala`, `brand_activation`, `product_launch`, `community_event`, `conference`, `workshop` and `networking`. Specialize appreciation by recipient: customer, employee or donor. A semantic ID does not guarantee an independent header destination. Never invent a URL for it.
 
-## 4. Confusion/decision matrix
+### Proposed intake and section rules
 
-| Jika sinyal | Pilih | Bukan otomatis karena | Pertanyaan pemutus |
+Each sequence is a research suggestion for an invitation or landing page, not a template specification. The current owner provides the final designs.
+
+| Event | Clarification and fields | Needs, options and inappropriate defaults | Suggested order and character |
 |---|---|---|---|
-| Community vs networking | community bila belonging/identity/participation; networking bila professional connections | ada RSVP atau speaker | “Outcome utama rasa memiliki atau koneksi bisnis?” |
-| Conference vs workshop | conference bila banyak sesi/insight; workshop bila hands-on skill/output | ada pembicara | “Peserta terutama mendengar banyak topik atau menghasilkan/mempraktikkan sesuatu?” |
-| Launch vs activation | launch bila reveal/adoption produk tertentu; activation bila interaction/awareness brand | ada demo/booth | “Yang harus diingat/dilakukan tamu: produk baru atau pengalaman merek?” |
-| Gala vs fundraising | gala = format formal dinner; fundraising = outcome donasi | dress code/makan malam | “Jika donasi dihapus, apakah acara tetap ada sebagai gala?” |
-| Internal training vs offsite | training = skill; offsite = cohesion/strategic retreat | lokasi di luar kantor | “Keberhasilan diukur dari skill/assessment atau alignment/kebersamaan?” |
-| Venue/organizer vs event owner | owner = tujuan dan keputusan; organizer = eksekusi; venue = tempat | domain email/yang mengisi form | “Siapa yang menetapkan outcome, brand, dan budget?” |
-| Appreciation vs holiday party | appreciation bila recognition/thanks; holiday bila seasonal celebration | hadiah/makan | “Apakah inti penghargaan orang tertentu atau perayaan musim?” |
-| Donor stewardship vs fundraising | stewardship = trust/impact; fundraising = ask/conversion | organisasi nonprofit | “Ada target donasi/ask sebagai CTA utama?” |
-| Field marketing vs conference | field = regional pipeline; conference = knowledge agenda | roadshow/speaker | “KPI utama leads lokal atau transfer pengetahuan?” |
+| Client or VIP | Who are the VIPs and what relationship matters? Tier, host, seating. | Need RSVP and tags. Allow seating and dietary preferences. No public tickets by default. | Opening → host note → agenda → reply → hospitality. Premium editorial. |
+| Customer appreciation | Which segment and reward? Loyalty tier, gift, redemption. | Need RSVP and tags. Coupon optional. No donation prompt. | Thanks → benefit → details → reply → follow-up. Warm and branded. |
+| Employee appreciation | Who is being recognized? Award categories and manager. | Private access and RSVP. Seating optional. No public indexing. | Recognition → programme → reply → logistics. Celebratory. |
+| Activation | Which interaction and metric? Activity, booth and consent. | Registration, check-in and analytics. Optional QR lead collection. No default donation request. | Promise → experience → schedule → location and reply → consent. Bold. |
+| Launch | Which product, action and adoption goal? Demo, embargo and next action. | Site, RSVP and analytics. Optional ticket. No gala or donation default. | Reveal → value → demo → speakers → reply → action. Product-led. |
+| Conference | Tracks, sessions and capacity? Speakers and deadlines. | Registration, agenda and check-in. Badges or tickets optional. Do not lead with seating. | Opening → value → speakers → agenda → tickets → FAQ → reply. Information-led. |
+| Summit | Which decision or theme? Invitation restrictions, protocol and principals. | Private RSVP. Livestream optional. No default mixer. | Thesis → principals → agenda → reply → protocol. Authoritative. |
+| Expo | Which exhibitors and booths? Floor plan and lead consent. | Registration, check-in and badges. Tickets optional. Avoid a single-speaker hierarchy. | Exhibitors → plan → agenda → tickets → logistics. Modular. |
+| Sales kickoff | Which period, goal and internal teams? Recognition. | Private registration and agenda. Travel optional. No public indexing. | Rally → targets → agenda → logistics → private reply. Energetic. |
+| Workshop | Which skill and level? Materials, instructor and capacity. | Registration and capacity. Optional payment or certificate. Not an unstructured mixer. | Outcome → instructor → materials → schedule → reply. Instructional. |
+| Field marketing | Region, channel and pipeline metric? Territory, campaign and source. | Registration and analytics. Demo or ticket optional. Not internal-only by default. | Local promise → content → host → reply → follow-up. Regional. |
+| Networking | Who should meet? Interests, matching and format. | RSVP, tags and check-in. Optional ticket. Avoid a long opening agenda. | People → purpose → format → reply → venue. Social. |
+| Internal meeting | Decision or skill? Access group, preparation and outcome. | Private attendance. Recording optional. No public sharing. | Objective → agenda → preparation → reply → resources. Functional. |
+| Offsite | Cohesion or work? Travel, rooms and emergency contact. | Private RSVP and logistics. Seating and dietary details optional. No public ticket. | Purpose → itinerary → travel → reply → safety. Experiential. |
+| Investor meeting | Governance and disclosure needs? Verification and proxies. | Private RSVP and consent. Optional livestream. No open registration. | Notice → agenda → documents → attendance → contact. Formal. |
+| Seasonal party | What is celebrated and how is everyone included? Dietary needs, companions and dress. | RSVP and dietary preferences. Optional seating. No work agenda by default. | Invitation → celebration → details → reply. Festive. |
+| Gala | Formal dinner or fundraising? Table, attire and giving goal. | RSVP, seating and dietary details. Optional tickets or donations. Avoid a workshop format. | Cause or host → programme → tables or tickets → giving → logistics. Elegant. |
+| Donor stewardship | Impact update or request? Donor tier, outcomes and next step. | Private RSVP and tags. Donations optional. No pressure in a thank-you event. | Gratitude → impact → programme → reply → next step. Trust-led. |
+| Performance | What show and ticketing model? Lineup, duration and seat plan. | Tickets and check-in. Optional seating. Avoid long speaker biographies. | Artwork → lineup → schedule → tickets → venue and FAQ. Visual. |
+| Community | Which community and shared goal? Membership, access and moderation. | RSVP, tags and check-in. Optional donations or tickets. No default corporate lead form. | Welcome → purpose → programme → reply → guidelines. Inclusive. |
 
-## 5. Scoring, negative signals, mixed intent
+## 3. Industry context: 16 historical destinations
 
-- +5 untuk outcome eksplisit, +3 untuk format eksplisit, +2 untuk audience/relationship, +1 untuk vocabulary; −4 bila utterance eksplisit menyangkal tipe. Industry hanya menambah context score, tidak masuk kompetisi event type.
-- Ambang: ≥8 dan margin ≥2 → classify; <8 atau margin <2 → klarifikasi; confidence rendah jangan redirect.
-- “Sponsor”, “speaker”, “RSVP”, “ticket”, “donation”, “venue”, “VIP” adalah transferable fields, bukan label tunggal.
-- Simpan semua bukti dan secondary intents. Tanyakan maksimal 2 pertanyaan paling informatif; jangan mengulang field yang sudah disebut.
+| Destination | Signals and additional questions | Compatible events |
+|---|---|---|
+| `enterprise` | Company-wide operations, procurement or departments. Who approves the data policy? | All business events, especially conferences, internal events, launches and investor meetings. |
+| `businesses` | Company size, customers, sales and B2B or B2C. | Appreciation, networking, launch, workshop, party. |
+| `financial-services` | Bank, financial technology, investment or regulated data. What disclosures apply? | Investor, conference, workshop, VIP, launch. |
+| `agencies` | Acting for a client. Who owns the brief and brand rules? | Any, especially field marketing, activation, launch and conference. |
+| `nonprofits-foundations` | Mission, beneficiaries and donors. Are funds restricted? What impact reporting is due? | Fundraising, gala, stewardship, community, conference. |
+| `healthcare` | Provider or hospital. Ask about patient privacy, accessibility and credentials. | Workshops, conferences, community, appreciation and training. |
+| `associations-membership` | Members, dues and voting. How are membership and quorum verified? | Conference, summit, annual meeting, networking, workshop. |
+| `government-ngo` | Public agency, protocol or procurement. What notice, language and access requirements apply? | Forum, conference, community, workshop, fundraiser. |
+| `higher-education` | University, alumni or faculty. Is it student-only, public or graduation-related? | Conference, workshop, show, networking, community. |
+| `k-12-schools` | School, parents or minors. Ask about consent, safeguarding and pickup. | Community, workshop, performance, appreciation. |
+| `independent-schools` | Private school, admissions or alumni. Confirm brand and child safety requirements. | School uses plus launches and open houses. |
+| `religious-organizations` | A congregation or place of worship. Ask about ritual, access norms and voluntary contributions. | Community, fundraising, show, workshop, appreciation. |
+| `hospitality-venues` | Venue or hotel as host or supplier. Ask about capacity, floor plan and bookings. | Gala, performance, conference, networking, activation. |
+| `bars-restaurants` | Food and drinks venue. Ask about menu, age restrictions, alcohol and seating. | Networking, gala, performance, appreciation, launch. |
+| `real-estate` | Developer, agent or property. Confirm visits, leads and safety. | Launch, activation, networking, workshop, investor. |
+| `media-publishing` | Publisher or newsroom. Confirm press access, embargo and accreditation. | Launch, conference, show, forum, networking. |
 
-## 6. Redirect dan transferable fields
+“We are a bank” or “We are a school” supplies context only. Return `event_type: null`, keep industry confidence and ask one question about the intended format or outcome. Industry can inform privacy, child safety, compliance and seating defaults. An event can have multiple contexts.
 
-Redirect ke destination hidup hanya setelah konfirmasi: `Conferences → /event-types/conferences`, `Workshops & classes → /event-types/workshops-and-classes`, `Community events → /event-types/community-events`, `Networking events → /event-types/networking-events`, `Product launches → /event-types/product-launches`, `Brand activations → /event-types/brand-activations`, dst. Slug wajib dihasilkan oleh `slugifyMarketingTitle`, bukan hardcode asumsi. Untuk canonical extension tanpa halaman (`fundraising`, generic appreciation, offsite, performance), tawarkan nearest live page dan nyatakan mapping sebelum redirect.
+## 4. Resolving close alternatives
 
-Transfer lintas redirect: nama, tanggal, lokasi, timezone, owner/organizer, audience, jumlah tamu, RSVP, ticket/donation, agenda, speaker/performer, branding, accessibility, privacy, seating, dietary, check-in, consent, KPI, dan industry context. Field yang tidak kompatibel (mis. seating untuk webinar) tetap disimpan sebagai optional, tidak dipaksa.
+| Alternatives | Deciding question | Insufficient evidence by itself |
+|---|---|---|
+| Community or networking | Is belonging or professional connection the main outcome? | RSVP or a speaker |
+| Conference or workshop | Will people explore multiple topics or practice a skill and produce something? | A presenter |
+| Launch or activation | Should attendees adopt a particular new product or remember an experience with the brand? | A booth or demo |
+| Gala or fundraiser | If donations were removed, would the dinner still take place? | Dress code or meal |
+| Training or offsite | Is success measured by assessment or by stronger team alignment? | Location outside the office |
+| Venue, organizer or owner | Who decides the objective, brand and budget? | Email domain or who filled out the form |
+| Appreciation or seasonal celebration | Are particular people being recognized, or is the season the point? | Gifts or dinner |
+| Stewardship or fundraising | Is there a donation target and is giving the primary action? | Nonprofit status |
+| Field marketing or conference | Is the main metric local leads or knowledge transfer? | A roadshow or speaker |
 
-## 7. Gap eksplisit dan keputusan implementasi
+## 5. Proposed scoring and mixed intent
 
-- **Gap riset:** tidak ditemukan dokumen sumber eksternal yang memvalidasi nomenklatur internal, threshold scoring, atau taxonomy bilingual; riset existing berfokus menu/format/desain. Karena itu rules di sini adalah design specification yang perlu product validation, bukan klaim benchmark.
-- **Gap registry:** 20 event destinations dan 16 industry destinations berada dalam satu `event-types`; diperlukan metadata `dimension: event_type|industry_context`, canonical IDs, aliases bilingual, negative aliases, dan `redirectTarget` tanpa memutus URL lama.
-- “Fundraising” generic belum ada sebagai destination header; “appreciation”, “performance”, “offsite”, “gala”, dan “internal meeting/training” sebagian hadir sebagai nama majemuk. Pertahankan canonical semantic IDs lalu map ke halaman terdekat.
-- Validasi minimum sebelum shipping: fixture bilingual untuk lima kelas per 20 tipe (100 utterances), industry-only fixture untuk 16 industry, confusion pairs di atas, dan human review untuk mixed intents. Jangan publish redirect tanpa customer confirmation.
+Add five points for an explicit outcome, three for an explicit format, two for audience or relationship and one for vocabulary. Subtract four for an explicit rejection of that event type. Score industry separately. Classify only with at least eight points and a lead of at least two. Otherwise ask for clarification. Low confidence must never trigger a redirect.
 
-**Acceptance checklist:** [ ] 20/20 event covered; [ ] 16/16 industry covered; [ ] event/context terpisah; [ ] negative signals dan nearest alternatives; [ ] lima kelas utterance; [ ] intake/modules/order/design; [ ] matrix confusion; [ ] owner/organizer/venue; [ ] live-link confirmation; [ ] gap tercatat.
+Preserve evidence and secondary intent. Ask at most two high-value questions and do not ask again for an already supplied fact. A sponsor, speaker, RSVP, ticket, donation, venue or VIP is transferable information, not a sufficient label.
+
+## 6. Confirmation and transferable fields
+
+Generate the proposed destination with `slugifyMarketingTitle` and verify it exists. Historical examples were `/event-types/conferences`, `/event-types/workshops-and-classes`, `/event-types/community-events`, `/event-types/networking-events`, `/event-types/product-launches` and `/event-types/brand-activations`. If a concept has no page, explain the nearest supported mapping before the customer confirms. Do not redirect automatically.
+
+Transfer the name, date, location, time zone, owner and organizer, audience, total guests, RSVP, ticket or donation details, agenda, presenters, branding, accessibility, privacy, seating, dietary requirements, check-in, consent, performance measure and industry context. Keep an incompatible detail optional rather than forcing it onto the new form.
+
+## 7. Gaps and proposed acceptance
+
+No external source established this vocabulary, scoring threshold or language coverage. The earlier research addressed navigation, page formats and design. These are hypotheses requiring product validation. A future registry would need an explicit dimension, canonical IDs, localized aliases, negative signals and a verified redirect target without breaking existing URLs. Generic fundraising had no separate header destination. Appreciation, performance, offsite, gala and internal meeting or training appeared partly under compound titles.
+
+Before any release, review 20 event types and 16 industry contexts separately. Test the five input classes for each event type (100 examples), industry-only cases for all 16 contexts, all nine comparisons and human-reviewed mixed intents. Localized fixtures must follow the owner's translation policy. Check ownership distinctions, module needs, section order, confirmation, live links and documented gaps. This document records the proposal, not a passing implementation.

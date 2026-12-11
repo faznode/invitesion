@@ -130,7 +130,7 @@ The second turn's machine (booted 06:57 UTC). `.git` had its history (handoff §
 
 ### What was done, in order
 1. **The pickers.** Test first (`tests/b15-editor-pickers.test.ts`, red at 07:38:57 UTC), then `editor-datetime.tsx`, the two fields in `editor.tsx`, and `pickerZoneFor` and `pickerZoneLabel` in `lib/invitation/datetime-local.ts`. 7 of 7; driven in a browser on invitation 1.
-2. **The chooser.** Test first (`tests/b15-guests-chooser.test.ts`, red at 07:44:20 UTC), then `lib/invitation/guests-chooser.ts`, the rewritten `app/(customer)/dashboard/guests/page.tsx`, and the roster's `Terkirim` tile with a grid of six. 5 of 5; driven in a browser as the fixture host and as the fixture's new host.
+2. **The chooser.** Test first (`tests/b15-guests-chooser.test.ts`, red at 07:44:20 UTC), then `lib/invitation/guests-chooser.ts`, the rewritten `app/(customer)/dashboard/guests/page.tsx`, and the roster's `Sent` tile with a grid of six. 5 of 5; driven in a browser as the fixture host and as the fixture's new host.
 3. `pnpm typecheck` exit 0, `pnpm test` 1105 of 1105. Commit `4e5d2e9`, tree `3566a34`. Jobs on one export of that tree started 07:49:44 UTC; their result is in `docs/build/progress.md` §2, line 8, when it is ticked.
 
 ### Files changed

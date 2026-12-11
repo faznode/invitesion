@@ -8,7 +8,7 @@ import { hasSession } from '@/lib/auth/clerk-user';
 import { creatableTemplateBySlug, isExcludedCategory } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
-import { templateEventTypes } from '@/lib/invitation/template-event-types';
+import { creationEventType } from '@/lib/occasions/profile-form';
 import { getTemplateBySlug, invitationTemplates } from '@/lib/invitation/templates';
 import { wizardThemeOptions, wizardThemesOfOtherForms } from '@/lib/invitation/theme-switch';
 import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, trialFieldsFor, trialNamesFromLine, trialPlaceholders } from '@/lib/invitation/trial';
@@ -50,7 +50,7 @@ export default async function TrialWizardPage({ params, searchParams }: PageProp
   const template = creatableTemplateBySlug((await params).slug);
   if (!template) notFound();
 
-  const eventType = templateEventTypes[template.category];
+  const eventType = creationEventType(template.category)!;
   // B-032: a memorial theme asks for the name of the one remembered and offers memorial themes only.
   const occasion = occasionOfCategory(template.category);
   const [state, signedIn] = await Promise.all([readTrialState(), hasSession()]);
@@ -58,7 +58,8 @@ export default async function TrialWizardPage({ params, searchParams }: PageProp
   const carried =
     state &&
     stateTemplate &&
-    templateEventTypes[stateTemplate.category] === eventType &&
+    creationEventType(stateTemplate.category) === eventType &&
+    (!isFlagOn('OCCASION_PROFILES') || stateTemplate.category === template.category) &&
     occasionOfCategory(stateTemplate.category) === occasion;
   const initial = {
     slug: template.slug,
@@ -68,8 +69,9 @@ export default async function TrialWizardPage({ params, searchParams }: PageProp
     time: carried ? state.time : EMPTY_TRIAL_INPUT.time,
     zone: carried ? state.zone : EMPTY_TRIAL_INPUT.zone,
     ...(carried && state.mode ? { mode: state.mode } : {}),
+    ...(carried && state.fact ? { fact: state.fact } : {}),
   };
-  const fields = trialFieldsFor(eventType, occasion);
+  const fields = trialFieldsFor(eventType, occasion, template.category);
   // Step E.7 (D-153): the line typed on the home page's quick start fills the name fields while both are empty. Names
   // the visitor typed in the wizard before (the cookie) are never replaced by it.
   const fromLine = initial.first || initial.second ? null : trialNamesFromLine(quickStartLine((await searchParams)[QUICK_START_NAMES_PARAM]), fields);

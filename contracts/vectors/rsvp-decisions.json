@@ -142,7 +142,7 @@
     "customQuestions": [
      {
       "id": "diet",
-      "label": "Pilihan menu",
+      "label": "Menu choice",
       "type": "select",
       "options": [
        "Biasa",
@@ -172,12 +172,12 @@
      },
      {
       "id": "kids",
-      "label": "Anak",
+      "label": "Child",
       "type": "number"
      },
      {
       "id": "note",
-      "label": "Catatan",
+      "label": "Notes",
       "type": "textarea"
      }
     ]
@@ -259,7 +259,7 @@
     "customQuestions": [
      {
       "id": "plus",
-      "label": "Nama pendamping",
+      "label": "Companion name",
       "type": "text",
       "required": true
      }
@@ -272,7 +272,7 @@
     "customQuestions": [
      {
       "id": "diet",
-      "label": "Pilihan menu",
+      "label": "Menu choice",
       "type": "select",
       "options": [
        "Biasa",
@@ -302,12 +302,12 @@
      },
      {
       "id": "kids",
-      "label": "Anak",
+      "label": "Child",
       "type": "number"
      },
      {
       "id": "note",
-      "label": "Catatan",
+      "label": "Notes",
       "type": "textarea"
      }
     ]
@@ -1732,7 +1732,7 @@
  ],
  "guest": [
   {
-   "name": "single answer: hadir for 3 of 4; per-event on without events clears per-event answers",
+   "name": "single answer: attending for 3 of 4; per-event on without events clears per-event answers",
    "config": "plain",
    "submission": {
     "status": "CONFIRMED",
@@ -1782,7 +1782,7 @@
    }
   },
   {
-   "name": "mungkin stores no headcount",
+   "name": "maybe stores no headcount",
    "config": "plain",
    "submission": {
     "status": "MAYBE",
@@ -1798,7 +1798,7 @@
    }
   },
   {
-   "name": "mungkin is refused while its flag is off",
+   "name": "maybe is refused while its flag is off",
    "config": "plain",
    "flags": {
     "maybe": false
@@ -2422,7 +2422,7 @@
    }
   },
   {
-   "name": "mungkin off refuses a per-event mungkin, naming the event",
+   "name": "maybe off refuses a per-event maybe, naming the event",
    "config": "inviteOnly",
    "flags": {
     "maybe": false
@@ -2475,7 +2475,7 @@
       "007"
      ],
      "note": [
-      "baris satu\r\nbaris dua"
+      "line one\r\nline two"
      ]
     }
    },
@@ -2491,7 +2491,7 @@
       "B"
      ],
      "kids": 7,
-     "note": "baris satu\nbaris dua"
+     "note": "line one\nline two"
     },
     "rsvpEventAnswers": null
    }
@@ -2523,7 +2523,7 @@
    }
   },
   {
-   "name": "required holds for hadir",
+   "name": "required holds for attending",
    "config": "questions",
    "submission": {
     "status": "CONFIRMED",
@@ -2537,7 +2537,7 @@
    }
   },
   {
-   "name": "required does not hold for mungkin; no answers store null",
+   "name": "required does not hold for maybe; no answers store null",
    "config": "questions",
    "submission": {
     "status": "MAYBE",
@@ -2562,7 +2562,7 @@
     "events": {},
     "answers": {
      "diet": [
-      "Lainnya"
+      "Other"
      ],
      "kids": [
       "x"
@@ -2604,7 +2604,7 @@
     "events": {},
     "answers": {
      "diet": [
-      "Lainnya"
+      "Other"
      ]
     }
    },
@@ -3200,7 +3200,7 @@
  ],
  "host": [
   {
-   "name": "hadir with no earlier count: unknown",
+   "name": "attending with no earlier count: unknown",
    "config": "plain",
    "status": "CONFIRMED",
    "expect": {
@@ -3210,7 +3210,7 @@
    }
   },
   {
-   "name": "hadir keeps the count of an earlier hadir",
+   "name": "attending keeps the count of an earlier attending",
    "config": "plain",
    "guest": {
     "rsvpStatus": "CONFIRMED",
@@ -3224,7 +3224,7 @@
    }
   },
   {
-   "name": "hadir after a decline: unknown, never 0",
+   "name": "attending after a decline: unknown, never 0",
    "config": "plain",
    "guest": {
     "rsvpStatus": "DECLINED",
@@ -3252,7 +3252,7 @@
    }
   },
   {
-   "name": "mungkin",
+   "name": "maybe",
    "config": "plain",
    "status": "MAYBE",
    "expect": {
@@ -3306,7 +3306,7 @@
    }
   },
   {
-   "name": "hadir everywhere keeps the guest counts it has; one unknown makes the total unknown",
+   "name": "attending everywhere keeps the guest counts it has; one unknown makes the total unknown",
    "config": "twoEvents",
    "guest": {
     "rsvpEventAnswers": {
@@ -3333,7 +3333,7 @@
    }
   },
   {
-   "name": "hadir everywhere with every count known: the largest",
+   "name": "attending everywhere with every count known: the largest",
    "config": "twoEvents",
    "guest": {
     "rsvpEventAnswers": {
@@ -3380,7 +3380,7 @@
    }
   },
   {
-   "name": "belum menjawab removes one event answer",
+   "name": "unanswered removes one event answer",
    "config": "twoEvents",
    "guest": {
     "rsvpEventAnswers": {

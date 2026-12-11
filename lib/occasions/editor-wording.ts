@@ -8,10 +8,11 @@
  * which is already its own, and so does every occasion while the flag is off (the rollback) and every excluded
  * occasion (ADR-O22).
  *
- * This slice changes names and descriptions only. Every sentence here is true on whichever form holds the
- * invitation, because the fields asked for are still the stored form's: moving them is the step's next slice.
+ * The server sends a form descriptor only when a specialised panel is needed. Community occasions share
+ * programme storage with organisations but ask for a group and a lineup rather than a company.
  */
 import { activeProfileFor } from './profiles';
+import { profileFormFor, type ProfileForm } from './profile-form';
 import { OCCASIONS, type NicheProfileId, type Occasion } from './registry';
 
 export type EditorWording = {
@@ -25,6 +26,7 @@ export type EditorWording = {
   readonly eventsTab: string;
   /** Where the wording comes from: the occasion's niche profile, or the form the invitation is stored with. */
   readonly source: 'profile' | 'form';
+  readonly form?: ProfileForm;
 };
 
 type Wording = Omit<EditorWording, 'source'>;
@@ -125,6 +127,21 @@ export function editorWordingFor(
 ): EditorWording {
   const profile = occasionId === null ? null : activeProfileFor(occasionId, env);
   const occasion: Occasion | undefined = OCCASIONS.find((entry) => entry.id === occasionId);
-  if (!profile || !occasion || OWN_FORM[profile.id] === eventType) return formEditorWording(eventType);
-  return { ...BORROWED_WORDING[profile.id](occasion.label.toLowerCase()), source: 'profile' };
+  if (!profile || !occasion) {
+    const wording = formEditorWording(eventType);
+    // Rollback changes new drafts, not a milestone already saved on a profile-only form.
+    if (occasion?.status === 'active' && occasion.profile !== eventType) {
+      const stored = profileFormFor(occasion.id, { FLAG_OCCASION_PROFILES: 'on' });
+      if (stored?.eventType === eventType && stored.fields.fact) return { ...wording, form: stored };
+    }
+    return wording;
+  }
+  if (eventType !== occasion.profile && eventType !== profileFormFor(occasion.id, env)?.eventType) {
+    return formEditorWording(eventType);
+  }
+  const form = profileFormFor(occasion.id, env);
+  if (!form || (OWN_FORM[profile.id] === eventType && !form.fields.fact && profile.id !== 'community')) {
+    return formEditorWording(eventType);
+  }
+  return { ...BORROWED_WORDING[profile.id](occasion.label.toLowerCase()), source: 'profile', form };
 }

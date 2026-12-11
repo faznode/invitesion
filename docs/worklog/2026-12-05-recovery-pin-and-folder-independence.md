@@ -6,7 +6,7 @@
 > DEPS: docs/build/verification-register.md, docs/build/phases.md, docs/build/decisions.md, docs/build/competitor-workflows.md
 > GREP: worklog, recovery, tree id, git bundle, D-084, D-085, D-086, pnpm 10.34.3, onlyBuiltDependencies, CI_WITHOUT_RESEARCH, flow-evidence
 
-## Goal sesi
+## Session goal
 Owner brief (continuation): continue from checkpoint `158f70c` (tree `b3dc474`); decide the pnpm pin (A.2); run the app build, the Rust suite and the product gates as separate jobs and record what passes on one tree (A.4, A.5); make the build and the release checks independent of `invitation-research/` and prove it in a copy without the folder (A.6); continue the nine remaining flows; keep everything local.
 
 ## Progress log

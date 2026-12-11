@@ -199,7 +199,7 @@ fn whole_imports() {
             .collect();
         let mut rows_json = entry["rows"].as_array().expect("rows").clone();
         let pad_rows = entry.get("padRows").and_then(Value::as_u64).unwrap_or(0);
-        rows_json.extend((1..=pad_rows).map(|i| json!({ "name": format!("Baris {i}") })));
+        rows_json.extend((1..=pad_rows).map(|i| json!({ "name": format!("Row {i}") })));
         let owned: Vec<Owned> = rows_json.iter().map(Owned::of).collect();
         let rows: Vec<RowInput<'_>> = owned.iter().map(Owned::input).collect();
         let plan = plan_import(&existing, &rows);

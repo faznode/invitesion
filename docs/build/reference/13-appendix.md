@@ -36,9 +36,9 @@
 **Domain terms**
 | Term | Meaning |
 |---|---|
-| Undangan digital | a web invitation sent as a link, usually one per guest |
-| Akad, resepsi, ngunduh mantu | the marriage contract; the reception; a reception at the groom's family |
-| Titip kado, amplop digital | a present delivered to the event; a digital gift envelope |
+| Digital invitation | a web invitation sent as a link, usually one per guest |
+| Wedding events | the marriage contract ceremony, the reception and a separate reception hosted by the groom's family |
+| Gift delivery and digital envelopes | a physical present delivered to the event or a monetary gift sent electronically |
 | QRIS | Indonesia's national QR payment standard |
 | Mayar | the payment provider the owner chose for launch QRIS (ADR-O14); a "payment request" is its one-off bill with a hosted page |
 | PJP | a payment service provider licensed by Bank Indonesia |

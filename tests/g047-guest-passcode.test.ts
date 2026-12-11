@@ -38,9 +38,9 @@ function filesUnder(dir: string, pattern = /\.(ts|tsx)$/): string[] {
 const CONFIG = {
   settings: { title: 'The wedding of Laras & Dimas (fictional)', openingCopy: 'With a prayer for grace (fictional)' },
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
-  events: [{ id: 'ev-akad', title: 'Akad Rahasia (fiktif)', venueName: 'Gedung Melati (fiktif)', startAt: '2027-05-01T09:00:00+07:00' }],
-  quote: { enabled: true, text: 'Kutipan tersembunyi (fiktif)' },
-  gift: { enabled: true, accounts: [{ bank: 'BCA', accountNumber: '9876543210', accountName: 'Laras (fiktif)' }] },
+  events: [{ id: 'ev-akad', title: 'Akad Rahasia (fictional)', venueName: 'Gedung Melati (fictional)', startAt: '2027-05-01T09:00:00+07:00' }],
+  quote: { enabled: true, text: 'Kutipan tersembunyi (fictional)' },
+  gift: { enabled: true, accounts: [{ bank: 'BCA', accountNumber: '9876543210', accountName: 'Laras (fictional)' }] },
 } as never;
 
 test('G-047: a passcode is 6–32 letters or digits, compared without case or surrounding spaces', () => {
@@ -108,7 +108,7 @@ test('G-047: a protected invitation\'s link preview is its cover: label and name
 });
 
 test('G-047: the gate renders the cover and the form, and nothing else of the invitation', () => {
-  const html = renderToStaticMarkup(createElement(PasscodeGate, { cover: passcodeCover('wedding', CONFIG), slug: 'laras-dimas', guestSlug: 'budi-tamu', notice: { kind: 'wrong' } }));
+  const html = renderToStaticMarkup(createElement(PasscodeGate, { cover: passcodeCover('wedding', CONFIG), slug: 'laras-dimas', guestSlug: 'budi-guest', notice: { kind: 'wrong' } }));
   assert.match(html, /Laras/);
   assert.match(html, /This invitation is protected with an access code/);
   const field = /<input[^>]*name="passcode"[^>]*>/.exec(html)?.[0] ?? '';

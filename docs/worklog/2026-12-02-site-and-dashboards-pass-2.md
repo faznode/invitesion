@@ -7,7 +7,7 @@
 > GREP: worklog, OCCASION_WORLDS, rsvp, occasions tray, testimonials, TESTIMONIALS_ARE_PLACEHOLDERS, not-found, catch-all, admin overview, customer overview, family hero
 > UPDATED: 2026-12-02
 
-## Goal sesi
+## Session goal
 Owner brief "new dashboard interface for customers and admins, no dead menus, a 404 page; revise dead hero animations (Baby Shower
 ornaments first), a simpler Occasions header, no separate RSVP-first menu, a testimonial frame with placeholders, light scrolling,
 casual copy".
@@ -29,8 +29,8 @@ casual copy".
   again). Unknown `/dashboard/*` and `/admin/<entry>/*` addresses hit catch-all routes that call `notFound()`, so the 404 renders
   inside the customer shell (after the usual sign-in check) or the console shell (after the layout's entry and admin checks).
 - **Admin overview** rebuilt in English: date and greeting in WIB, a "needs a look" strip (orders waiting, drafts not live), KPIs
-  over a rolling 30 days with honest trend chips, every card a link. Removed the dead "⋯" menu, the static "30 hari terakhir" chip,
-  the handler-less "+ Tema" button and the unbacked "AI agent" card; fixed "Lihat semua" links that resolved to `/admin/invitations`.
+  over a rolling 30 days with honest trend chips, every card a link. Removed the dead "⋯" menu, the static "Last 30 days" chip,
+  the handler-less "+ Theme" button and the unbacked "AI agent" card; fixed "View all" links that resolved to `/admin/invitations`.
 - **Customer overview** rebuilt: the newest invitation with a four-step strip that deep-links its own pages (details, guests,
   preview, publish/manage) and marks what is done, replies only once there are guests, "your other invitations" with direct links,
   and a help card that fits a host who already has invitations.

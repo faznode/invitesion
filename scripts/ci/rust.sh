@@ -253,6 +253,14 @@ if [ -f "$SERVICE/Cargo.toml" ]; then
   step "payment end to end (B-039, BACKEND_PAYMENT, both writers, outbox)" payment_end_to_end
   step "receipts end to end (G-050, outbox delivery, gapless numbers, owner reads)" receipts_end_to_end
   step "coupons end to end (G-053, discounted orders through both writers)" coupons_end_to_end
+
+  # The browser cannot choose this mode. Start the same binary with the matching server setting.
+  profile_creation_end_to_end() {
+    stop_api
+    FLAG_OCCASION_PROFILES=on start_api || return 1
+    FLAG_OCCASION_PROFILES=on creation_end_to_end
+  }
+  step "profile creation end to end (E.3, both writers)" profile_creation_end_to_end
 fi
 if [ -f "$EXPERIMENT/Cargo.toml" ]; then
   step "test ($EXPERIMENT)" cargo test --manifest-path "$EXPERIMENT/Cargo.toml" --locked

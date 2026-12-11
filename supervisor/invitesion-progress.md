@@ -67,7 +67,7 @@
 
 ## §3 Customer dashboard (S1 §7.3)
 - ✅ S1 §7.3 "Built".
-- ✅ (sandbox) since S1: E-099 served, recorded and frozen (W0.3–W0.5, AM-024); "+ Buat event" reaches `/dashboard/templates` and the local-only picker is retired (W1.5, AM-006, OD-12's default, E-105).
+- ✅ (sandbox) since S1: E-099 served, recorded and frozen (W0.3–W0.5, AM-024); "+ Create event" reaches `/dashboard/templates` and the local-only picker is retired (W1.5, AM-006, OD-12's default, E-105).
 - ✅ (sandbox) W2.1: error boundaries and loading states (AM-010, E-106, D-073): a bilingual dashboard boundary inside the shell, a root `app/global-error.tsx`, and a loading state for the invitation pages below a layout that takes the access decision first. Published in `19ad905`.
 - 🟡 Medium — the D-073 gate is not yet described in `docs/systems/auth.md` (W2.0b, AM-065).
 - 🟢 Medium — dashboard analytics reads not measured on ≥ 10,000 rows (W2.5, AM-055, B-017).
@@ -82,7 +82,7 @@
 
 ## §5 Admin console (S1 §7.5)
 - ✅ S1 §7.5 "Built".
-- ✅ (sandbox) since S1: page-level `assertAuthorizedAdmin` on `/activity` and `/general` (W1.3, AM-003, AM-057, E-102); the overview's "Lihat semua" links carry the private entry (W1.6, AM-054, E-103).
+- ✅ (sandbox) since S1: page-level `assertAuthorizedAdmin` on `/activity` and `/general` (W1.3, AM-003, AM-057, E-102); the overview's "View all" links carry the private entry (W1.6, AM-054, E-103).
 - 🚧 High — audit log (W3.1, AM-009). 🚧 Medium — customers and invitations with pagination, search and detail pages (W3.2, AM-007, AM-008); orders search, filters, CSV export and payment timeline (W3.3); moderation (W3.4, OD-13). 🚧 Low — error and loading states (W3.0, AM-063); the art-review recording surface (W3.5); the corpus approval workflow (W3.6, OD-09).
 - 🚧 — refunds once a PJP and Stripe are live (external).
 
@@ -154,9 +154,9 @@ W6 (in §18), W3.4 (OD-13), W3.5's publishing and W3.6 (OD-09), W4.6 (OD-15), W5
 - [x] ✅ **W1.1** (AM-001 HIGH, B-013) limits on the default RSVP and wish writers; flag `GUEST_WRITE_LIMITS` on by default. E-100, D-071; `2ad2729` / `7c11942`.
 - [x] ✅ **W1.2** (AM-002 MEDIUM, D-044) form-key replay before the limiter; one transaction for key, write and analytics. E-101, D-072; `d593afc` / `ee92375`.
 - [x] ✅ **W1.3** (AM-003, AM-057) page-level `assertAuthorizedAdmin` on `/activity` and `/general`. E-102; `61473f1` / `eed1805`.
-- [x] ✅ **W1.6** (AM-054) the overview's "Lihat semua" links carry the private entry. E-103; `588071e` / `5b72cd9`.
+- [x] ✅ **W1.6** (AM-054) the overview's "View all" links carry the private entry. E-103; `588071e` / `5b72cd9`.
 - [x] ✅ **W1.4** (AM-004) `/api/user` removed. E-104; `cc2bb00` / `9f1c4fd`.
-- [x] ✅ **W1.5** (AM-006, OD-12 default) "+ Buat event" reaches `/dashboard/templates`; the picker retired. E-105; `0ef8c7d` / `3c2b287`.
+- [x] ✅ **W1.5** (AM-006, OD-12 default) "+ Create event" reaches `/dashboard/templates`; the picker retired. E-105; `0ef8c7d` / `3c2b287`.
 - [x] ✅ **F4** on `0ef8c7d` / `3c2b287`: research 10 / 10; app 909 / 909 (r2 build `wRMT9uTQVauJNW70Axymu`); database 15 / 15; rust 23 / 23; product-gates 18 / 18 in 614 s; served **159 / 159** on build `gmO6gGhSBbpwF7YWMCyhg` (session 55 report, Post-F4 addendum).
 
 ### SUP-1 — Lowercase supervisor directory (new in S6)

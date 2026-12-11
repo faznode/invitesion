@@ -1,123 +1,49 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 2026-07-27 (3) — Pembayaran: QRIS lokal + Stripe internasional
-> WHAT: Ganti keputusan Midtrans, implementasi dua rail, settlement idempotent, gate bayar.
-> STATUS: DONE (8 item terbuka di AUDIT-2026-07-27.md bagian B)
-> OWNER: Operator + Architect
-> DEPS: docs/systems/payment.md, PROJECT_OVERVIEW.md #1, DATABASE_SCHEMA.md
-> GREP: payment, qris, stripe, webhook, idempotent, currency, migration, csp, entitlement
-> UPDATED: 2026-07-27
+# 2026-07-27 (3) — Local QRIS and international Stripe payments
+> WHAT: Replace the Midtrans proposal, implement two rails, idempotent settlement and paid publication.
+> STATUS: DONE at the July checkpoint, eight entries still open in the July audit
+> OWNER: Operator and Architect
+> DEPS: docs/systems/payment.md, PROJECT_OVERVIEW.md, DATABASE_SCHEMA.md
+> GREP: payment, QRIS, Stripe, webhook, idempotency, currency, migration, CSP, entitlement
+> UPDATED: 2026-12-11 (B.17 translation; historical rail selection is not current launch policy)
 
-## Kenapa sesi ini ada
+## Decision and limits
+The July decision cancelled Midtrans in favor of domestic QRIS and international Stripe. The team updated the project overview, schema reference, payment reference and router together. **QRIS is a standard, not an acquirer.** A merchant QR alone does not provide automated settlement notifications.
 
-Keputusan produk berubah: **Midtrans dibatalkan**. Pembayaran lokal lewat QRIS, internasional
-lewat Stripe. Plus permintaan menyelesaikan semua yang belum.
+At the time, an acquirer was a commercial decision still to be made. The implementation used a `QrisAcquirer` interface. Its initial manual implementation produced a QR for the exact amount and required the administrator to verify payment. The QR was not proof of settlement. Activation speed depended on an operator. The later launch choice of Mayar and deferral of card payments supersede this worksheet.
 
-Ini mengubah keputusan terkunci #1 dan bentuk tabel `orders`, jadi `PROJECT_OVERVIEW.md`,
-`DATABASE_SCHEMA.md`, `docs/systems/payment.md`, dan `AGENTS.md` diperbarui di sesi yang sama.
-
-## Hal teknis yang harus disampaikan lebih dulu
-
-**QRIS adalah standar, bukan penyedia pembayaran.** Menerbitkan QR cukup butuh string merchant
-sendiri; menerima callback settlement otomatis butuh **acquirer** (Xendit, DOKU, Flip, Midtrans,
-bank). Tidak ada webhook "dari QRIS".
-
-Karena memilih acquirer adalah keputusan komersial, rail-nya ditulis terhadap interface
-`QrisAcquirer` dengan satu driver yang jalan hari ini: ambil QRIS statis merchant, suntikkan
-nominal persis, hitung ulang CRC. Hasilnya QR dinamis yang sah — customer tidak bisa salah ketik
-nominal — dan settlement dikonfirmasi admin di panel Pesanan.
-
-Batasannya ditulis di kode, bukan disembunyikan: konfirmasi manual berarti aktivasi berjalan
-secepat operator, dan tidak ada bukti kriptografis pembayaran.
-
-## Yang dibangun
-
-| Bagian | Isi |
+## Work delivered
+| Module | Responsibility |
 |---|---|
-| `lib/payment/money.ts` | Minor units, eksponen per-mata-uang, konversi Stripe. Murni |
-| `lib/payment/types.ts` | Interface provider + pemilihan rail dari mata uang |
-| `lib/payment/qris-payload.ts` | EMVCo TLV, CRC-16/CCITT-FALSE, injeksi nominal. Murni |
-| `lib/payment/qris-provider.ts` | Rail QRIS + `QrisAcquirer` + driver manual |
-| `lib/payment/stripe-signature.ts` | Verifikasi webhook Stripe. Murni |
-| `lib/payment/stripe-provider.ts` | Checkout Session via REST, tanpa SDK |
-| `lib/payment/service.ts` | Order, settlement idempotent, aktivasi undangan |
-| `lib/payment/registry.ts` | Wiring; salah konfigurasi gagal keras dengan nama variabelnya |
-| `app/api/payments/[rail]/webhook` | Satu handler, dua rail |
-| `checkout/` + `orders/` | Halaman bayar customer + konfirmasi manual admin |
+| `lib/payment/money.ts` | Currency exponents, minor units and provider conversions. |
+| `lib/payment/types.ts` | Provider contract and rail selection by currency. |
+| `lib/payment/qris-payload.ts` | EMVCo fields, checksum and amount handling. |
+| `lib/payment/qris-provider.ts` | QRIS provider, acquirer interface and manual driver. |
+| `lib/payment/stripe-signature.ts` | Stripe webhook verification. |
+| `lib/payment/stripe-provider.ts` | Checkout Sessions via REST. |
+| `lib/payment/service.ts` | Order creation, settlement and activation. |
+| `lib/payment/registry.ts` | Configuration and explicit missing-setting errors. |
+| `app/api/payments/[rail]/webhook` | Shared entry for the two rails. |
+| Checkout and orders pages | Customer payment and manual administrator confirmation. |
 
-Migrasi 0004 (hapus `midtrans_order_id`) dan 0005 (tambah `rail`, `currency`, `reference`,
-`provider_payment_id`, `paid_at`, `expires_at`, dan tabel `payment_events`).
+Migration 0004 removed the provider-specific order column. Migration 0005 added rail, currency, reference, provider payment ID, payment and expiry times, and `payment_events`.
 
-## Keputusan yang perlu dicatat
+## Implementation decisions
+The July implementation used small provider adapters and pure reference-vector tests instead of adding SDKs. The QRIS checksum matched the standard `29B1` result. Display and rail selection followed the same currency. At that checkpoint the input was locale; current policy uses the visitor's country.
 
-- **Dua SDK tidak dipakai.** Stripe dan SigV4 sama-sama disign sendiri. Alasannya sama: yang
-  dibutuhkan hanya satu-dua endpoint, dan imbalannya jalur signature jadi fungsi murni yang
-  **diuji terhadap vektor referensi**, bukan kotak hitam. CRC QRIS dicocokkan dengan vektor
-  standar `29B1`.
-- **Rail ditentukan mata uang, bukan geolokasi IP.** Dengan begitu harga yang ditampilkan dan
-  cara menagihnya mustahil berbeda — satu sinyal (locale) menggerakkan keduanya.
-- **Idempotency dua lapis.** `payment_events` UNIQUE(rail, event_id) menahan retry *delivery*
-  yang sama; status order `FOR UPDATE` di dalam transaksi menahan dua event *berbeda* berlomba.
-  Satu lapis saja tidak cukup, dan keduanya diverifikasi terhadap database sungguhan.
-- **Nominal selalu diperiksa.** Webhook terautentikasi hanya membuktikan siapa pengirimnya.
-- **CSP dikirim report-only dulu.** Policy enforcing yang salah memblokir skrip sah akan merusak
-  checkout untuk customer nyata; checkout rusak lebih buruk daripada header yang belum teruji.
+Two independent checks protected settlement: unique `(rail, event_id)` for repeat delivery and a locked order status for competing distinct events. The service also checked the amount independently of provider notification authenticity. The document policy started in report-only mode to avoid interrupting checkout before compatibility had been measured.
 
-## Bug yang ditemukan saat menulisnya
+## Issues caught and checked
+- Stripe IDR units differed from whole rupiah by a factor of 100. `money.ts` centralized conversion both ways and rejected fractional rupiah rather than rounding.
+- The publication domain began rejecting unpaid invitations with `NotPaidError` rather than relying on a button alone. The direct test left the invitation in draft.
+- The catalog had used US formatting with the wrong currency. The July change used the locale-derived currency for both formatting and charging.
 
-**Stripe menghitung IDR dalam perseratus.** Kita memegang rupiah utuh. Mengirim `149000` sebagai
-IDR ke Stripe akan menagih **Rp1.490** — kurang seratus kali. Dipusatkan di `money.ts` dan diuji
-dua arah, termasuk penolakan nominal yang bukan rupiah utuh (dibulatkan = menerima kekurangan
-bayar diam-diam).
+## July verification
+Type checking exited zero, all 56 tests passed, and the production build generated 131 of 131 static pages. All ten database payment checks passed against PostgreSQL. These included activation for 12 months, no second effect for a repeated event, `already-final` for a second event on a paid order, refusal of IDR 1,000 for an IDR 149,000 order with the order still pending, and refusal to publish an unpaid draft.
 
-**Publish gratis padahal modelnya bayar-dulu.** Inkonsistensi yang gw perkenalkan sendiri di
-putaran pertama. Gate `NotPaidError` ditambahkan di **domain**, bukan hanya di tombol — server
-action adalah entry point tersendiri. Diverifikasi dengan memanggil `publishInvitation` langsung
-pada undangan yang belum dibayar: ditolak, status tetap DRAFT.
+The browser showed a per-request CSP nonce, 404 for an unknown rail and no success response for an unsigned Stripe notification. The English catalog showed USD. The invitation card changed from a disabled publication action with reasons to an activation action when the content was complete.
 
-**Harga USD diformat sebagai IDR.** Katalog memakai `Intl.NumberFormat('en-US', {currency:'IDR'})`,
-jadi pengunjung berbahasa Inggris melihat angka rupiah dengan format Amerika. Sekarang mengikuti
-`currencyForLocale`.
+## Not established by this run
+There was no real merchant QR render or live Stripe Checkout Session. No QRIS acquirer had been selected then. Orders belonged to existing customers; a payment did not create an account. The local environment examples documented the required settings.
 
-## Verifikasi
-
-```
-pnpm typecheck   → exit 0
-pnpm test        → 56 pass, 0 fail
-pnpm build       → Compiled successfully, 131/131 static pages
-pnpm verify:payment → 10/10 pass terhadap PostgreSQL sungguhan
-```
-
-`verify:payment` membuktikan yang tidak bisa dibuktikan unit test:
-
-| Cek | Hasil |
-|---|---|
-| Settlement mengaktifkan undangan | PASS, PUBLISHED, jendela 12 bulan |
-| Delivery yang sama di-retry | PASS, no-op, satu baris event |
-| Event berbeda pada order lunas | PASS, `already-final` |
-| Underpayment Rp1.000 untuk order Rp149.000 | PASS, ditolak, order tetap PENDING |
-| Publish langsung tanpa bayar | PASS, `NotPaidError`, tetap DRAFT |
-
-Runtime lewat browser: header CSP nonce per-request terpasang, webhook rail tak dikenal 404,
-webhook Stripe tanpa signature tidak pernah 200, katalog menampilkan USD pada locale English,
-dan kartu undangan berubah dari "Publish" (dengan alasan) → "Activate & publish" begitu kontennya
-lengkap.
-
-## Yang tidak bisa diverifikasi di sesi ini
-
-- **`.env` diproteksi deny rule**, jadi `QRIS_STATIC_PAYLOAD` tidak bisa gw tulis. Render QR
-  sungguhan belum pernah tampil. Dua baris yang perlu ditambahkan ada di `.env.example`.
-- **Stripe belum diuji terhadap akun sungguhan** — signature terbukti secara unit, tetapi belum
-  ada Checkout Session nyata.
-- **Acquirer QRIS belum dipilih** (blokir komersial).
-- **Auto-create akun dari pembayaran belum ada**; order selalu milik user yang sudah login.
-
-## Temuan baru yang dicatat, bukan diperbaiki
-
-`TimeoutNegativeWarning` — sempat gw simpulkan "tidak tereproduksi" setelah dev server bersih
-dengan `--trace-warnings` dan 13 request tidak memunculkannya. **Itu salah**: set route-nya
-terlalu sempit. Warning-nya memang muncul pada server yang berjalan lama dengan trafik
-dashboard/admin terautentikasi, dan sudah dikoreksi di B3. Tetap tidak di-root-cause; pengejaran
-dihentikan karena dev-only dan biayanya melebihi nilainya sekarang.
-
-Run yang sama memunculkan: **konvensi `middleware` sudah deprecated di Next 15.6** — pindah ke
-`proxy.ts` sebelum menaikkan versi Next lagi, bukan sesudahnya.
+A separate correction recorded that `TimeoutNegativeWarning` did occur on long-running signed-in dashboard or admin traffic. Thirteen requests on a clean server had been too narrow to rule it out. The development-only warning was left without a root cause. Next 15.6 also warned that `middleware` would be replaced by the `proxy.ts` convention.

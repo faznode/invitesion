@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { profileFormFor, type ProfileForm } from '../occasions/profile-form';
 import { boundedSlugBase, catalogIdOfDefaults } from './creation-rules';
 import { detailConfigSchema, EVENT_DELIVERY_MODES, type DetailConfig } from './detail-config';
 import { EVENT_ID_PATTERN, legacyEventPosition } from './event-ids';
-import { newInvitationConfig } from './new-invitation';
+import { applyProfileNames, newInvitationConfig } from './new-invitation';
 import { MEMORIAL_COPY, occasionOf, type Occasion } from './occasion';
 import { slugify } from './slug';
 import { presetConfigFromTemplateDefaults } from './template-defaults';
@@ -46,6 +47,8 @@ export const trialInputSchema = z
     first: nameField,
     /** Groom (wedding) or organiser (corporate); unused for the other types. */
     second: nameField,
+    /** Only an occasion with a milestone field consumes it. */
+    fact: nameField.optional(),
     /** The event's date, `YYYY-MM-DD`, or empty while the visitor has not chosen one. */
     date: z.union([z.literal(''), z.string().date('That date is not valid.')]),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'That time is not valid.'),
@@ -86,11 +89,13 @@ export function decodeTrialState(raw: string | null | undefined): TrialState | n
   }
 }
 
-export type TrialFieldLabels = { first: string; second: string | null; secondRequired: boolean };
+export type TrialFieldLabels = { first: string; second: string | null; secondRequired: boolean; fact?: string };
 
-/** The name fields the wizard asks for, by core event type; a memorial (B-032) asks for the name of the one remembered. */
-export function trialFieldsFor(eventType: string, occasion?: Occasion): TrialFieldLabels {
+/** A memorial keeps its own wording. Without a profile the original six forms stay unchanged. */
+export function trialFieldsFor(eventType: string, occasion?: Occasion, category?: string, env: Env = process.env): TrialFieldLabels {
   if (occasion === 'memorial') return { first: MEMORIAL_COPY.nameField, second: null, secondRequired: false };
+  const profile = profileFormFor(category, env);
+  if (profile) return profile.fields;
   switch (eventType) {
     case 'wedding':
       return { first: 'Bride’s nickname', second: 'Groom’s nickname', secondRequired: true };
@@ -151,10 +156,20 @@ const filled = (value: string) => (value ? value : undefined);
 const withoutUndefined = (record: Config): Config => Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
 
 /** The typed names and date on top of a config: only filled fields are set, every other key stays as it was. */
-export function applyTrialContent(config: Config, eventType: string, input: Omit<TrialInput, 'slug'>, key: string): Config {
+export function applyTrialContent(config: Config, eventType: string, input: Omit<TrialInput, 'slug'>, key: string, form?: ProfileForm | null): Config {
   const first = input.first.trim();
   const second = input.second.trim();
-  const next: Config = { ...config };
+  const next: Config = form ? applyProfileNames(config as DetailConfig, form, input) : { ...config };
+  if (!form) applyLegacyNames(next, config, eventType, first, second);
+  if (input.date) {
+    const title = occasionOf(config) === 'memorial' ? MEMORIAL_COPY.firstEventTitle : (form?.title ?? EVENT_TITLES[eventType] ?? EVENT_TITLES.tasyakuran);
+    const deliveryMode = input.mode && input.mode !== 'in_person' ? input.mode : undefined;
+    next.events = [withoutUndefined({ id: trialEventId(key), title, startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}`, deliveryMode })];
+  }
+  return next;
+}
+
+function applyLegacyNames(next: Config, config: Config, eventType: string, first: string, second: string) {
   switch (eventType) {
     case 'wedding': {
       const couple = section(config, 'couple');
@@ -180,14 +195,6 @@ export function applyTrialContent(config: Config, eventType: string, input: Omit
     default:
       next.ceremonyProfile = withoutUndefined({ ...section(config, 'ceremonyProfile'), nickName: filled(first) ?? section(config, 'ceremonyProfile').nickName });
   }
-  if (input.date) {
-    // B-032: a memorial preset's first event is never titled "Thanksgiving".
-    const title = occasionOf(config) === 'memorial' ? MEMORIAL_COPY.firstEventTitle : (EVENT_TITLES[eventType] ?? EVENT_TITLES.tasyakuran);
-    // In person is the page as it always was, so no field is stored for it (the editor's rule for the same choice).
-    const deliveryMode = input.mode && input.mode !== 'in_person' ? input.mode : undefined;
-    next.events = [withoutUndefined({ id: trialEventId(key), title, startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}`, deliveryMode })];
-  }
-  return next;
 }
 
 export type InitialDraftConfig = { config: DetailConfig; presetIssues: string[] };
@@ -204,12 +211,13 @@ export function initialDraftConfig(
   eventType: string,
   trial: { input: Omit<TrialInput, 'slug'>; key: string } | null,
   env: Env = process.env,
+  category?: string,
 ): InitialDraftConfig {
   const preset = presetConfigFromTemplateDefaults(defaultConfig);
   const catalogId = catalogIdOfDefaults(defaultConfig);
   const start: Config = preset.ok ? (preset.config as Config) : catalogId !== null ? { theme: { templateId: catalogId } } : {};
   const base = newInvitationConfig(start, eventType, env);
-  const config = trial ? applyTrialContent(base, eventType, trial.input, trial.key) : base;
+  const config = trial ? applyTrialContent(base, eventType, trial.input, trial.key, profileFormFor(category, env)) : base;
   const checked = detailConfigSchema.safeParse(config);
   if (!checked.success) {
     // The typed fields are bounded below every schema limit, so this is a programming error, never a visitor's input.
@@ -245,8 +253,8 @@ export type TrialFieldIssue = { field: 'first' | 'second'; message: string };
  * "Skip for now"): `applyTrialContent` sets no event without one, so the draft starts as a draft made from the catalog
  * does, and publishing still refuses an invitation with no schedule (`publishBlockers`).
  */
-export function trialSaveIssues(eventType: string, input: Omit<TrialInput, 'slug'>, occasion?: Occasion): TrialFieldIssue[] {
-  const fields = trialFieldsFor(eventType, occasion);
+export function trialSaveIssues(eventType: string, input: Omit<TrialInput, 'slug'>, occasion?: Occasion, category?: string, env: Env = process.env): TrialFieldIssue[] {
+  const fields = trialFieldsFor(eventType, occasion, category, env);
   const issues: TrialFieldIssue[] = [];
   if (!input.first.trim()) issues.push({ field: 'first', message: `${fields.first} is required.` });
   if (fields.second && fields.secondRequired && !input.second.trim()) issues.push({ field: 'second', message: `${fields.second} is required.` });

@@ -1,11 +1,11 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Review of sessions 44 to 48: the capacity rule, the seat count and the waiting list in both writers
 > WHAT: A review by a session that wrote none of it (the fifty-fifth, 2026-12-11) of the rule files sessions 44 to 48 added for step E.4: what was read line by line, what was not, what agrees between the TypeScript rule and the engine's port, and what was found.
-> STATUS: PARTIAL. Four pairs of rule files are read line by line and agree; the writers that call them, the screens and the tests are not read. Three findings, all stale header comments (AR-86): two corrected, one open.
+> STATUS: PARTIAL. The original AR-86 comments are resolved. Follow-up readings through session 65 cover the guest notices, roster, promotion and capacity cases. See §3 for remaining scope. This is not blanket approval of every caller or of changes made by the reviewing session.
 > OWNER: Guardian (the reviewing session); the author sessions are 44 to 49
 > DEPS: ../build/decisions.md (D-133 to D-139), ../build/audit-register.md (AR-86), ../../contracts/vectors/rsvp-capacity.json
 > GREP: review, sessions 44 to 48, capacity, seats, waiting list, promotion, parity, engine, TypeScript, AR-86
-> UPDATED: 2026-12-11 (fifty-fifth session: written)
+> UPDATED: 2026-12-11 (session 65: independent capacity calculations, host decisions, AR-91 and promotion. Originally written in session 55.)
 
 ## 1. Why this exists
 `AGENTS.md`, hard rule 3: the author of a change is never its reviewer. Sessions 44 to 48 built step E.4's capacity
@@ -29,7 +29,19 @@ in the TypeScript reply writer (`lib/invitation/rsvp-commit.ts`, line 71), in th
 (`services/api/src/rsvp/http.rs`, lines 163, 479 and 638). No `for update` on an invitation's row was found. The
 guest's row is `for update` in the engine (lines 173 and 494), which is its own row and blocks no insert.
 
-## 3. What was not read
+## 3. Original scope left to review
+
+**Session 64 (2026-12-11), follow-up to §11.** Read `event-seats-field.ts`, `rsvp-standing.ts`, the guests page's standing inputs and `event-seats.tsx`, and the guest notices in `guest-blocks.tsx` beside the standing-line and per-event tests. Emptying the field removes both keys and remembers the rule for re-entry. The host passes all rows of the invitation, not just the filtered guests. Seats and waits are separate, and removed or unlimited events with waits have a separate list. D-139 had one mismatch: a URL for Lunch could name it in the waiting reply when only Gala was stored. Reproduced with the renderer and corrected as AR-91. The title now comes only from events both visible and stored as waiting. A missing title falls back to generic wording. This does not claim independent review of the correction or a line-by-line review of every vector and caller.
+
+**Session 65 (2026-12-11), independent reading of session 64.** In `components/invitation/guest-blocks.tsx`, the AR-91 change takes the intersection of the visible RSVP schedule and `readWaiting(guest.rsvpWaiting).events` before using the redirect ID. The URL cannot restore a removed event or a cleared wait. With two valid waits it may choose either one; otherwise the first visible wait in schedule order wins, not the first stored ID. `tests/e4-waiting-standing-line.test.ts` now covers that distinction. This is not a claim that every event in a damaged column is still offered.
+
+Compared `lib/invitation/rsvp-waiting.ts` with `services/api/src/rsvp/waiting.rs` and the two readers of `contracts/vectors/rsvp-capacity.json` (`tests/e4-rsvp-waiting.test.ts`, `services/api/tests/rsvp_capacity_vectors.rs`). Both read 18 `waitingRead`, 17 `queued` and 6 `hostAnswer` entries. Both skip an invalid entry without dropping later valid ones, reject empty lists, retain the original join time, distinguish a missing answers column from a clear operation, remove queued per-event answers and clear only the overridden event for an event-specific host response. Code references traced to `rsvp-commit.ts`, `rsvp-decision.ts`, `rsvp-standing.ts`, `rsvp-promotion.ts`, guest and host actions and `rsvp/{http,decision,promotion}.rs`. This pass checks these functions and call locations, not every line of each upstream writer. Compared the promotion results separately: `rsvp-promotion.ts` and `rsvp/promotion.rs` both sort by timestamp then guest ID, consider whole parties, and apply each acceptance to the working rows before considering the next party. Read the schedules, allocations, waiting entries and expected seat changes for all 30 `promotion` cases: order, fit and invalid data (1–13), a shared response (14–18), independent events (19–23), and invitation restrictions (24–30). Cases 17 and 30 are easy to misread: `eventIds` are waits removed, not permissions granted. In case 30 the second promotion does not grant access to the restricted event. `tests/e4-rsvp-waiting.test.ts` now also checks reversed row order, one change per party, preservation of join times, cleared wait IDs, no input mutation and no further promotions on a second pass over the applied result.
+
+**Additional independent check, 22:19 UTC.** The capacity file contains 194 records in 13 groups. A separate in-memory calculation, importing only the JSON and Node assertions, matched 89 expected outputs: `capacity` 13, `whenFull` 7, `seats` 5, `decisions` 19, `standing` 5, `eventSeats` 21 and `writes` 19. For a finite limit, the cross-check accepted any party no larger than its existing allocation or fitting alongside everyone else; otherwise it allowed queuing only with no existing allocation. Ineligible events counted zero, per-event answers were counted independently and a refusal took precedence over a queue. This recalculation was a review check, not a second implementation shipped in the product.
+
+Read the 20 stored-setting cases (including rejecting partial schedules with an invalid setting), then the 14 `hostSeats` cases beside `decideHostRsvp` and `decide_host_rsvp`. For one overall answer a valid wait supplies the largest party, while a damaged list supplies no size. Per-event answers only inherit a wait for that event, and an existing confirmed count wins. A manual host confirmation and automatic capacity-limited promotion are deliberately different. These 34 are reviewed, not part of the 89 independent calculations. Together with 30 promotion and 41 waiting cases above this accounts for all 194 records. The remaining work is independent review of the new regression code and any upstream writers not yet read in full. No claim of a line-by-line review of the entire API.
+
+### Original list
 Said plainly, so nobody takes this review for more than it is.
 
 - The writers that call the rules: `lib/invitation/rsvp-commit.ts`, `rsvp-writer.ts`, `rsvp-seat-waiting.ts`, `rsvp-decision.ts`, `rsvp-events.ts`, and the engine's `http.rs` (659 lines), `rules.rs` (563), `decision.rs`, `content.rs` and `js.rs`. Of these only the lock statements were looked up.
@@ -179,3 +191,13 @@ Read by a session that wrote none of it: `services/api/src/rsvp/rules.rs` lines 
 **Traced too.** A waiting party's size is bounded on both sides when the column is read: a whole number from 1 to 100,000 (`readWaiting`, `rsvp-waiting.ts` line 43; `read_waiting`, `waiting.rs` lines 47 and 48), and `decide_host_rsvp` gets the waiting events through `read_waiting` alone, so `i64::try_from` in `host_rsvp_update` cannot fail. The host's status is the same four words on both sides, matched exactly: `HOST_RSVP_STATUSES` (`rsvp-decision.ts` line 161), and `HostStatus::parse` with the stored statuses (`rules.rs` lines 32 to 39 and 452 to 454); neither side reads the "maybe" flag for the host.
 
 **What is left of `rules.rs`:** nothing. With this reading it is read whole beside the TypeScript it ports.
+
+## 11. Session 63, 2026-12-11: reconcile §5 and follow the waiting column
+
+**§5 has no outstanding item.** The reading of `js.rs` is §7 and the comparison of `rules.rs` is §§8–10. §6 records the transaction reading and the correction of AR-86 (c) on `4ad3429`. The engine job passed whole on `96fb0fe` this session. The older OPEN cell in §4 states the finding at the time, not a request to repeat it.
+
+**Migration and roster, from §3.** Migration `0035_guest_rsvp_waiting.sql` is one nullable JSONB column, no default. Confirmed on the scratch database migrated by job `database` through `information_schema.columns`. The roster's undo predicates (`lib/invitation/roster-next.ts`, `undoImportNext`; `services/api/src/roster/http.rs`, `undo_rows`) agree: neither directly reads `rsvp_waiting`. Both count an analytics row for that guest as activity. A guest reply that queues inserts the RSVP analytics row in the same transaction (`lib/invitation/rsvp-commit.ts` and `services/api/src/rsvp/http.rs`). This is a source comparison, not a test of undo after analytics retention.
+
+**Seat input.** `lib/invitation/event-seats-field.ts` removes capacity and the full-event rule together when emptied. The component can keep the choice while typing; it is not a saved rule without a limit. The field never writes a guest. A separate pass after commit can seat waiting guests (`lib/invitation/content.ts`, D-141). The field's older comment that saving events never touches the waiting list describes the content write alone, not the result after that pass.
+
+Still to review independently: the two waiting notices, the host's lists, remaining callers and the tests and vectors listed in §3. This is not an independent review of the profile code written in session 63.

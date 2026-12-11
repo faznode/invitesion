@@ -1,4 +1,4 @@
-// W1.6 (AM-054): the administrator overview's "Lihat semua" links carry the private entry segment. A dot-relative href
+// W1.6 (AM-054): the administrator overview's "View all" links carry the private entry segment. A dot-relative href
 // resolves against `/admin/<entry>` without its trailing slash, so `./customers` led to `/admin/customers`, the private
 // 404. Mutation controls: reverting one link or dropping the page's params fails the pin.
 import assert from 'node:assert/strict';

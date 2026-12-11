@@ -1,35 +1,19 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# worklog — 2026-07-18 — production CSS rendering repair
-> WHAT: Worksheet sesi kerja untuk memperbaiki token CSS dan override marketing.
-> STATUS: DONE
+# Worklog — 2026-07-18 — Production CSS rendering repair
+> WHAT: Repair CSS tokens and remove obsolete marketing overrides.
+> STATUS: DONE at the July checkpoint, browser verification still pending then
 > OWNER: Operator
 > DEPS: app/globals.css, app/home.module.css
-> GREP: css tokens, dark mode, production QA
-> UPDATED: 2026-07-18
+> GREP: CSS tokens, dark mode, production QA
+> UPDATED: 2026-12-11 (B.17 translation)
 
-## Goal sesi
-Memulihkan render production landing dan menghapus kontrak dark mode/override obsolete.
+## Goal and plan
+Restore production landing-page rendering. Replace nested color functions with direct valid values, remove the old dark theme and unused mobile selectors, then build and verify the runtime.
 
-## Rencana
-1. Konsolidasi token global ke nilai warna langsung yang valid.
-2. Hapus seluruh dark definitions dan mobile selectors untuk mock yang sudah dihapus.
-3. Build production dan verifikasi runtime.
+## Work completed
+- [x] `app/globals.css` now had one light-only token contract and deterministic base styles, with no nested HSL functions.
+- [x] `app/home.module.css` no longer contained dark blocks or mobile overrides for the removed `dashboardMock` and `themingCard` pieces.
+- [x] The production build completed.
 
-## Progress log
-- [x] Konsolidasi globals.css: satu token contract, tanpa nested hsl.
-- [x] Hapus dark blocks home.css dan override dashboardMock/themingCard obsolete.
-- [x] Production build berhasil.
-
-## File diubah
-- `app/globals.css` — token warna light-only dan base styles deterministik.
-- `app/home.module.css` — hapus dark-mode dan obsolete mobile overrides.
-
-## Test dijalanin
-- `npm run build` — berhasil, 128 static pages, routes compiled.
-- Search CSS — tidak ada `.dark`; tersisa hanya selector visual mock yang masih dipakai.
-
-## Blocker / catatan
-- QA browser screenshot perlu dijalankan dari service production pada environment dengan browser attachment.
-
-## Next action
-- Jalankan `npm run start -- -p 3100`, browser hydration QA, screenshot widths 1440/390/320, mega menu dan detail route.
+## Tests and remaining work
+`npm run build` generated 128 static pages and compiled the routes. The CSS search found no `.dark` selector and only the mock selectors still in use. The remaining July task was a production browser check on port 3100: hydration, mega menu, detail route and screenshots at 1440, 390 and 320 pixels. That check required a browser attachment and was not claimed here.

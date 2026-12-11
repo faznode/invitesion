@@ -5,9 +5,8 @@
  * each module starts in. Every active occasion names one in the registry (`nicheProfile`); an excluded occasion names
  * none (ADR-O22) and keeps the event type it has.
  *
- * This file is that data and the three ways to read it. It changes nothing a host or a guest sees: creation and the
- * editor are to read a profile through `activeProfileFor`, which answers nothing while `FLAG_OCCASION_PROFILES` is off,
- * so every occasion keeps today's event type (the rollback). Steps E.2 and E.3 are its first readers.
+ * Creation and the editor read a profile through `activeProfileFor`, which answers nothing while
+ * `FLAG_OCCASION_PROFILES` is off. Existing invitations keep their stored event type in either mode.
  */
 import { isFlagOn, type FlagName } from '../flags';
 import { NICHE_PROFILE_IDS, OCCASIONS, type NicheProfileId, type Occasion, type OccasionId } from './registry';
@@ -69,9 +68,9 @@ export type ProfileField = {
   readonly required: boolean;
   /**
    * The field of today's content contract that holds this fact (`RENDER_CAPABILITIES`), so asking for it needs no
-   * schema change. Null where no stored field holds it yet: where it is kept is step E.3's to decide.
+   * schema change. D-158 maps the five occasion-specific facts onto existing rendered paths.
    */
-  readonly stored: string | null;
+  readonly stored: string;
   /** Set when only these occasions of the profile are asked for it. */
   readonly occasions?: readonly OccasionId[];
 };
@@ -100,7 +99,7 @@ const profiles: Readonly<Record<NicheProfileId, Omit<NicheProfile, 'id' | 'modul
       { id: 'first-partner-parents', label: "First partner's parents", required: false, stored: 'couple.bride.parents' },
       { id: 'second-partner-parents', label: "Second partner's parents", required: false, stored: 'couple.groom.parents' },
       { id: 'name-order', label: 'Whose name comes first', required: false, stored: 'couple.displayOrder' },
-      { id: 'years-together', label: 'Years together', required: false, stored: null, occasions: ['anniversary'] },
+      { id: 'years-together', label: 'Years together', required: false, stored: 'ceremonyProfile.ceremonyNote', occasions: ['anniversary'] },
     ],
     moduleNotes: {},
   },
@@ -114,8 +113,8 @@ const profiles: Readonly<Record<NicheProfileId, Omit<NicheProfile, 'id' | 'modul
       { id: 'parents', label: 'Parents or hosts', required: false, stored: 'birthdayPerson.parents' },
       { id: 'age', label: 'Age', required: false, stored: 'birthdayPerson.age', occasions: ['birthday'] },
       { id: 'birth-date', label: 'Date of birth', required: false, stored: 'birthdayPerson.birthDate', occasions: ['birthday'] },
-      { id: 'school-and-class', label: 'School and class year', required: false, stored: null, occasions: ['graduation'] },
-      { id: 'years-of-service', label: 'Organisation, role and years of service', required: false, stored: null, occasions: ['retirement'] },
+      { id: 'school-and-class', label: 'School and class year', required: false, stored: 'ceremonyProfile.achievement', occasions: ['graduation'] },
+      { id: 'years-of-service', label: 'Organisation, role and years of service', required: false, stored: 'corporateProfile.description', occasions: ['retirement'] },
     ],
     moduleNotes: {},
   },
@@ -124,8 +123,8 @@ const profiles: Readonly<Record<NicheProfileId, Omit<NicheProfile, 'id' | 'modul
     honoured: 'the parents and the expected child',
     leadsWith: 'the announcement and the gathering',
     fields: [
-      { id: 'parents-names', label: "The parents' names", required: true, stored: null },
-      { id: 'announcement', label: 'The announcement', required: false, stored: null },
+      { id: 'parents-names', label: "The parents' names", required: true, stored: 'ceremonyProfile.ceremonyNote' },
+      { id: 'announcement', label: 'The announcement', required: false, stored: 'ceremonyProfile.thanksgivingTitle' },
     ],
     moduleNotes: {},
   },

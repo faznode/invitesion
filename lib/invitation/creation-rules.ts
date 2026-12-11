@@ -3,7 +3,8 @@ import type { Tier } from '../pricing';
 import { referenceAndThemeRefusal } from './content-rules';
 import type { DetailConfig } from './detail-config';
 import type { MediaReferenceIssue } from './media-ownership';
-import { resolveEventType, templateEventTypes } from './template-event-types';
+import { creationEventType } from '../occasions/profile-form';
+import { templateEventTypes } from './template-event-types';
 import { storedThemeFields, type ThemeIssue } from './theme-entitlement';
 
 /**
@@ -110,13 +111,13 @@ export function catalogIdOfDefaults(defaultConfig: unknown): number | null {
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-export function creationDecision(input: CreationInput): CreationDecision {
+export function creationDecision(input: CreationInput, env: Record<string, string | undefined> = process.env): CreationDecision {
   // B.11 (ADR-O22): an excluded category refuses first and alone.
   if (isCreationExcluded(input.templateCategory, input.eventType)) {
     return { kind: 'creation', issues: [{ path: 'templateCategory', reason: 'category-excluded' }] };
   }
   const issues: CreationIssue[] = [];
-  const expectedType = input.templateCategory === null ? null : resolveEventType(input.templateCategory);
+  const expectedType = input.templateCategory === null ? null : creationEventType(input.templateCategory, env);
   const typeOk =
     input.templateCategory === null ? (CORE_EVENT_TYPES as readonly string[]).includes(input.eventType) : expectedType === input.eventType;
   if (!typeOk) issues.push({ path: 'eventType', reason: 'event-type' });

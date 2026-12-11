@@ -69,9 +69,9 @@ const homes = MEMBER_ROLES.map((role) => ({ role, invitationId: 42, path: member
 const labelCases: { name: string; raw: unknown }[] = [
   { name: 'a plain name', raw: 'Rina' },
   { name: 'surrounding and repeated spaces collapse', raw: '  Rina   Wati  ' },
-  { name: 'tabs and newlines become one space', raw: 'Rina\tmeja\npria' },
+  { name: 'tabs and newlines become one space', raw: 'Rina\tgroom\ntable' },
   { name: 'NUL and DEL are dropped', raw: '\u0000Rina\u007f' },
-  { name: 'markup is kept as text (rendered escaped)', raw: 'Bu Sari & Pak Budi <meja 3>' },
+  { name: 'markup is kept as text (rendered escaped)', raw: 'Bu Sari & Pak Budi <table 3>' },
   { name: 'exactly 60 characters', raw: 'a'.repeat(LABEL_MAX_CHARS) },
   { name: '61 characters', raw: 'a'.repeat(LABEL_MAX_CHARS + 1) },
   { name: '60 emoji are 60 characters', raw: '\u{1F470}'.repeat(LABEL_MAX_CHARS) },

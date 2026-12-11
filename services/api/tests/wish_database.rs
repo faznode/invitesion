@@ -90,7 +90,7 @@ impl Fixture {
             "insert into guests (invitation_id, name, slug) select id, $2, $3 from invitations where slug = $1 returning id",
         )
         .bind(slug)
-        .bind(format!("{name} (fiktif)"))
+        .bind(format!("{name} (fictional)"))
         .bind(&segment)
         .fetch_one(&self.pool)
         .await
@@ -213,13 +213,13 @@ async fn guest_wishes_write_the_typescript_writers_rows() {
     let app = app(&f.pool, ROOMY);
     let body = |message: &str| json!({ "message": message, "clientIp": SHAPES_ADDRESS });
 
-    let saved = send(&app, &open, &budi_link, body("  Selamat ya!\n"), None).await;
+    let saved = send(&app, &open, &budi_link, body("  Best wishes!\n"), None).await;
     assert_eq!(saved.status, StatusCode::OK, "{}", saved.body);
     assert_eq!(saved.body["state"], "VISIBLE");
     assert_eq!(
         f.wishes(budi).await,
         vec![
-            json!({ "name": "budi (fiktif)", "message": "Selamat ya!", "hidden": false, "reviewed": false, "reply": null })
+            json!({ "name": "budi (fictional)", "message": "Best wishes!", "hidden": false, "reviewed": false, "reply": null })
         ]
     );
     assert_eq!(f.guestbook_events(budi).await, vec![None], "one GUESTBOOK row without meta, as the TypeScript writer");
@@ -230,7 +230,7 @@ async fn guest_wishes_write_the_typescript_writers_rows() {
     assert_eq!(f.wishes(sari).await[0]["reviewed"], false);
 
     let refusals = [
-        (send(&app, &off, &off_link, body("Halo"), None).await, StatusCode::CONFLICT, "wish.closed", Some("disabled")),
+        (send(&app, &off, &off_link, body("Hello"), None).await, StatusCode::CONFLICT, "wish.closed", Some("disabled")),
         (
             send(&app, &open, &budi_link, body(" \u{a0}\u{feff} "), None).await,
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -244,20 +244,25 @@ async fn guest_wishes_write_the_typescript_writers_rows() {
             None,
         ),
         (
-            send(&app, &open, &budi_link, body("Halo\u{0}"), None).await,
+            send(&app, &open, &budi_link, body("Hello\u{0}"), None).await,
             StatusCode::UNPROCESSABLE_ENTITY,
             "wish.message_invalid",
             None,
         ),
-        (send(&app, &draft, &draft_link, body("Halo"), None).await, StatusCode::NOT_FOUND, "wish.link_not_found", None),
         (
-            send(&app, &expired, &expired_link, body("Halo"), None).await,
+            send(&app, &draft, &draft_link, body("Hello"), None).await,
+            StatusCode::NOT_FOUND,
+            "wish.link_not_found",
+            None,
+        ),
+        (
+            send(&app, &expired, &expired_link, body("Hello"), None).await,
             StatusCode::CONFLICT,
             "wish.closed",
             Some("expired"),
         ),
         (
-            send(&app, &open, "no-such-guest", body("Halo"), None).await,
+            send(&app, &open, "no-such-guest", body("Hello"), None).await,
             StatusCode::NOT_FOUND,
             "wish.link_not_found",
             None,
@@ -286,7 +291,7 @@ async fn one_form_stores_one_wish_however_often_it_is_sent() {
     let slug = f.invitation("replay", "PUBLISHED", json!({})).await;
     let (guest, link) = f.guest(&slug, "rina").await;
     let app = app(&f.pool, ROOMY);
-    let body = json!({ "message": "Bahagia selalu", "clientIp": REPLAY_ADDRESS });
+    let body = json!({ "message": "Wishing you joy", "clientIp": REPLAY_ADDRESS });
     let key = format!("wish-{}", f.tag);
 
     let first = send(&app, &slug, &link, body.clone(), Some(&key)).await;
@@ -295,7 +300,7 @@ async fn one_form_stores_one_wish_however_often_it_is_sent() {
     assert!(!first.replayed && again.replayed, "the second send replays");
     assert_eq!(first.body, again.body, "with the stored wish's id");
     let changed =
-        send(&app, &slug, &link, json!({ "message": "Lain lagi", "clientIp": REPLAY_ADDRESS }), Some(&key)).await;
+        send(&app, &slug, &link, json!({ "message": "Another one", "clientIp": REPLAY_ADDRESS }), Some(&key)).await;
     assert_eq!(
         (changed.status, changed.body["code"].as_str()),
         (StatusCode::UNPROCESSABLE_ENTITY, Some("idempotency.key_reused"))
@@ -343,7 +348,7 @@ async fn limits_refuse_at_their_boundary_and_write_nothing() {
         ..ROOMY
     };
     let app = app(&f.pool, tight);
-    let body = |n: usize| json!({ "message": format!("Ucapan {n}"), "clientIp": LIMIT_ADDRESS });
+    let body = |n: usize| json!({ "message": format!("Wish {n}"), "clientIp": LIMIT_ADDRESS });
 
     let link_answers = [
         send(&app, &slug, &first_link, body(1), None).await,

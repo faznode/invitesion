@@ -6,7 +6,7 @@ import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { catalogDefaultConfig } from '@/lib/invitation/template-defaults';
-import { templateEventTypes } from '@/lib/invitation/template-event-types';
+import { creationEventType } from '@/lib/occasions/profile-form';
 import { getTemplateBySlug } from '@/lib/invitation/templates';
 import { EMPTY_TRIAL_INPUT, initialDraftConfig, previewInput, trialPlaceholders } from '@/lib/invitation/trial';
 import { trialPreviewInvitation, trialPreviewProps } from '@/lib/invitation/trial-preview';
@@ -41,18 +41,19 @@ export default async function TrialPreviewPage({ searchParams }: { searchParams:
   const template = creatableTemplateBySlug(typeof requested === 'string' && requested ? requested : (state?.slug ?? ''));
   if (!template) notFound();
 
-  const eventType = templateEventTypes[template.category];
+  const eventType = creationEventType(template.category)!;
   const stateTemplate = state ? getTemplateBySlug(state.slug) : undefined;
   // Names belong to fields of one event type (a couple, a celebrant, an event name), so they carry across themes of it only,
   // and never between a celebration and a memorial (B-032).
   const carried =
     state &&
     stateTemplate &&
-    templateEventTypes[stateTemplate.category] === eventType &&
+    creationEventType(stateTemplate.category) === eventType &&
+    (!isFlagOn('OCCASION_PROFILES') || stateTemplate.category === template.category) &&
     occasionOfCategory(stateTemplate.category) === occasionOfCategory(template.category);
   const typed = carried ? state : EMPTY_TRIAL_INPUT;
   const input = previewInput(typed, trialPlaceholders(template, eventType), eventType);
-  const { config } = initialDraftConfig(catalogDefaultConfig(template), eventType, { input, key: state?.key ?? NO_KEY });
+  const { config } = initialDraftConfig(catalogDefaultConfig(template), eventType, { input, key: state?.key ?? NO_KEY }, process.env, template.category);
 
-  return <PublicInvitationRenderer {...trialPreviewProps(trialPreviewInvitation(eventType, config), config)} />;
+  return <PublicInvitationRenderer {...trialPreviewProps(trialPreviewInvitation(eventType, config, { occasionId: template.category }), config)} />;
 }

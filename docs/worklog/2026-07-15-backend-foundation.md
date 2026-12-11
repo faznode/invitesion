@@ -1,33 +1,22 @@
-# Worklog — 2026-07-15 — Backend Foundation up
+<!-- SUMMARY (first 7 lines — greppable) -->
+# Worklog — 2026-07-15 — Backend foundation
+> WHAT: First boot of the starter and identification of the domain mismatch.
+> STATUS: Historical starter verification, superseded by the domain rewrite.
+> OWNER: Engineering
+> DEPS: DATABASE_SCHEMA.md, 2026-07-15-domain-rewrite.md
+> GREP: starter, backend, Drizzle, Postgres, first boot
+> UPDATED: 2026-12-11 (B.17 translation of the July record)
 
-## Keputusan
-- ORM: **Drizzle** (bukan Prisma). Ikut fondasi nextjs/saas-starter biar backend cepat jalan (whyme).
-- Fondasi: clone `nextjs/saas-starter` (MIT, Next.js 15 + Postgres + Drizzle + shadcn/ui) ke root project, docs dipertahankan.
+## Decisions
+The owner chose Drizzle rather than Prisma to retain the `nextjs/saas-starter` foundation. The MIT starter used Next.js 15, PostgreSQL, Drizzle and shadcn/ui. It was brought into the project root without replacing the documents.
 
-## Yang udah JALAN (terverifikasi HTTP nyata)
-- `pnpm install` OK (Node 22, pnpm 10).
-- Postgres via Docker: container `invitation-pg`, port **5433**, db `invitation`, user `dev`/`devpass`.
-- `.env` dibuat (POSTGRES_URL asli; Stripe/AUTH_SECRET dummy dev).
-- `pnpm db:migrate` sukses → 5 tabel: users, teams, team_members, activity_logs, invitations.
-- `pnpm dev` boot (Next 15.6 canary, Turbopack, Ready 576ms).
-- Route check:
-  - `GET /` → 200 (72KB landing)
-  - `GET /sign-in` → 200
-  - `GET /api/user` → 200 (null, session handling OK)
-  - `GET /pricing` → **500 EXPECTED** = Stripe dummy key (StripeAuthenticationError). Bukan bug fondasi.
+## Observed results
+- Installation succeeded with Node 22 and pnpm 10. The local Docker container `invitation-pg` served the `invitation` database on port 5433. The local environment used a real development database and placeholder payment and session settings. No credential is reproduced here.
+- `pnpm db:migrate` created five starter tables: `users`, `teams`, `team_members`, `activity_logs` and `invitations`.
+- `pnpm dev` reported ready in 576 ms with Next 15.6 canary and Turbopack.
+- `/` returned 200 with a 72 KB landing page. `/sign-in` returned 200. `/api/user` returned 200 with a null session. `/pricing` returned the expected 500 from placeholder Stripe authentication, not a successful pricing check.
 
-## Catatan penting buat fase berikut
-- ⚠️ Schema starter BEDA MAKNA: `teams`/`invitations` di starter = team-invite + subscription. Domain kita B2C one-time, `invitations` = produk undangan digital. Domain layer HARUS dirombak.
-- Stripe ditanam dalam (checkout/webhook/portal/subscription) → cabut, ganti **Midtrans one-time**.
-- Belum ada: AI agent, renderer config→HTML, template undangan, Fonnte WA, guest/RSVP/slug.
+## Original next steps
+The starter's invitations were team invitations, not the customer product. Replace the subscription domain with users including phone, templates, configurable invitations and versions, guests, orders, conversations, messages, customer memory, session summaries and intake. Remove team subscription checkout, webhooks and portal. The July plan proposed Midtrans for one-time purchases and a third-party WhatsApp gateway. Both choices were superseded; follow the current build decisions.
 
-## Next step (urut)
-1. Rombak schema Drizzle → domain kita (DATABASE_SCHEMA.md kanonik): users(+phone), templates, invitations(config), invitation_versions, guests, orders, conversations/messages, customer_memory, customer_session_summary, intake_session.
-2. Cabut Stripe → Midtrans (one-time, bukan subscription). Buang layer teams/subscription.
-3. Baru AI agent (design-agent.md) + template catalog + renderer.
-
-## Cara nyalain lagi
-```
-docker start invitation-pg   # kalau mati
-cd <project> && pnpm dev
-```
+At this point agent chat, catalog, configuration-to-HTML rendering, guest links, RSVP and WhatsApp were not implemented. The local restart procedure used the Docker database followed by the development server. This is not the current sandbox startup procedure.

@@ -6,9 +6,7 @@
 //
 // It pins: (1) every active occasion is created on the form its category gives, stores its own occasion id, and is
 // refused on any other form; (2) the invitation it stores finds its profile with the flag on and none with it off;
-// (3) the editor names the profile's sections for it; (4) every field its profile asks for is either held by a field
-// of today's content contract or is one of the five facts no field holds yet. Part (4) is the ratchet for step E.3
-// (a): when a fact gets a field, this list gets shorter.
+// (3) the editor names the profile's sections for it; (4) every field has a stored path, including D-158's five facts.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -85,7 +83,7 @@ test('E.3 (b): the stored invitation finds its profile with the flag on, and the
   }
 });
 
-test('E.3 (b): what a profile asks for is held by a stored field, except five facts that wait for step E.3 (a)', () => {
+test('E.3 (a): every profile field has a path and the five facts use the existing D-158 paths', () => {
   const unstored: string[] = [];
   for (const occasion of active) {
     const profile = nicheProfileOf(occasion);
@@ -97,9 +95,11 @@ test('E.3 (b): what a profile asks for is held by a stored field, except five fa
       else assert.match(field.stored, /^[a-zA-Z]+(\.[a-zA-Z[\]]+)+$/, `${occasion.id}: ${field.id} names a field of the contract`);
     }
   }
-  const facts = [...new Set(unstored.map((entry) => entry.split(': ')[1]))].sort();
-  assert.deepEqual(facts, ['announcement', 'parents-names', 'school-and-class', 'years-of-service', 'years-together']);
-  assert.ok(unstored.includes('anniversary: years-together'));
-  assert.ok(unstored.includes('graduation: school-and-class'));
-  assert.ok(unstored.includes('retirement: years-of-service'));
+  assert.deepEqual(unstored, []);
+  const paths = Object.fromEntries(active.flatMap((occasion) => nicheProfileOf(occasion)!.fields.map((field) => [field.id, field.stored])));
+  assert.equal(paths['years-together'], 'ceremonyProfile.ceremonyNote');
+  assert.equal(paths['school-and-class'], 'ceremonyProfile.achievement');
+  assert.equal(paths['years-of-service'], 'corporateProfile.description');
+  assert.equal(paths['parents-names'], 'ceremonyProfile.ceremonyNote');
+  assert.equal(paths.announcement, 'ceremonyProfile.thanksgivingTitle');
 });

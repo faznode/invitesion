@@ -1,12 +1,8 @@
 /**
- * Sinkronisasi katalog tema ke database.
+ * Project the mock catalog from lib/invitation/templates.ts into the templates table so invitations and orders can
+ * reference it. Repeated runs update the same rows in place. This does not enroll any design in the asset bank.
  *
- * Sumber kebenaran desain adalah kode (lib/invitation/templates.ts — 47 tema);
- * skrip ini hanya memproyeksikannya ke tabel `templates` supaya
- * `invitations.template_id` dan `orders.template_id` punya baris untuk dirujuk.
- * Aman diulang — baris dicocokkan berdasarkan nama dan di-update di tempat.
- *
- * Jalankan: pnpm db:seed:templates
+ * Run: pnpm db:seed:templates
  */
 import { client } from '@/lib/db/drizzle';
 import { syncTemplateCatalog } from '@/lib/invitation/template-sync';

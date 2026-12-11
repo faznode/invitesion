@@ -6,6 +6,10 @@
 > DEPS: phases.md, audit-register.md, verification-register.md, acceptance-gates.md, contracts.md, production-runbook.md, decisions.md, open-questions.md, leak-register.md, competitor-workflows.md, category-crosswalk.md, comparison-matrix.md, navigation-map.md, design-system.md, engineer-handoff-prompt.md, progress.md
 > GREP: build guide, masterplan, start here, phases, source of truth, entry point, next step, launch, category crosswalk, RSVPify, Joy, D-100, D-101
 
+## Current starting point (2026-12-11, session 65)
+
+Read `progress.md` §§1–5 and the newest entries of `verification-register.md` §2 before using the historical tables below. B.4 is verified, B.17 remains open, E.3 includes rollback coverage and all 19 product gates passed together on `ddeb53b`. E.7 still needs real-account staging. The owner supplies actual designs and prices: ADR-O46 is optional package configuration, not an enabled asset store. The owner and staging holds still apply. The original tables below are snapshots, not current work instructions.
+
 ## 1. Where the product is (verified 2026-12-05)
 Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit for 12 months. The feature surface is close to complete; it is **not launched**.
 

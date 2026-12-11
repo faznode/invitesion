@@ -17,13 +17,13 @@ type Profile = NonNullable<DetailConfig['ceremonyProfile']>;
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 // A past event: no countdown, whose markup depends on the render instant, so equal configs render byte-equal pages.
-const event = { title: 'Syukuran Keluarga Contoh', startAt: '2020-12-27T09:00:00+08:00', venueName: 'Rumah Keluarga Contoh' };
+const event = { title: 'Example family celebration', startAt: '2020-12-27T09:00:00+08:00', venueName: 'Example family home' };
 const RSVP_HEADING = 'Will You Attend?';
-const LONG = 'NamaTempatYangSangatPanjangSekaliTanpaSpasiUntukMengujiPembungkusanTeksDiLayarSempit';
+const LONG = 'AnExtremelyLongVenueNameWithoutSpacesToTestHowTheTextWrapsOnVeryNarrowPhoneScreens';
 
 // Each profile also carries values another ceremony type's tab would have stored ("stale"), which must not render.
 const aqiqah: Profile = {
-  honoureeName: 'Arka Contoh Pratama',
+  honoureeName: 'Arka Sample Pratama',
   gender: 'male',
   childOrder: 2,
   birthDate: '2026-10-03',
@@ -32,38 +32,38 @@ const aqiqah: Profile = {
   birthLength: '49 cm',
   fatherName: 'Budi Hartono',
   motherName: 'Sari Lestari',
-  nameMeaning: 'Arka berarti matahari; Pratama berarti yang pertama.',
-  prayer: 'Semoga tumbuh sehat, ceria, dan penuh kasih.',
-  school: 'Sekolah Basi',
-  thanksgivingTitle: 'Judul Basi',
-  ceremonyNote: 'Catatan Basi',
+  nameMeaning: 'Arka means sun; Pratama means first.',
+  prayer: 'May you grow up healthy, happy and loved.',
+  school: 'Stale school',
+  thanksgivingTitle: 'Stale title',
+  ceremonyNote: 'Stale note',
   recoveryNote: 'Pemulihan Basi',
   age: 7,
 };
 const khitanan: Profile = {
-  honoureeName: 'Raka Contoh Wijaya',
+  honoureeName: 'Raka Sample Wijaya',
   nickName: 'Raka',
   age: 10,
-  school: 'SD Negeri Contoh 1',
+  school: 'Sample Primary School 1',
   circumcisionDate: '2026-12-20',
-  fatherName: 'Dimas Contoh',
-  motherName: 'Laras Contoh',
-  prayer: 'Semoga lekas pulih dan kembali bermain.',
-  recoveryNote: 'Raka belum menerima tamu pada hari pertama.',
+  fatherName: 'Dimas Sample',
+  motherName: 'Laras Sample',
+  prayer: 'Get well soon and come back to play.',
+  recoveryNote: 'Raka will not have visitors on day one.',
   gender: 'female',
-  birthWeight: 'Berat Basi',
-  nameMeaning: 'Arti Basi',
+  birthWeight: 'Stale weight',
+  nameMeaning: 'Stale meaning',
   thanksgivingCategory: 'promotion',
 };
 const tasyakuran: Profile = {
-  honoureeName: 'Keluarga Hartono',
+  honoureeName: 'Hartono Family',
   thanksgivingCategory: 'housewarming',
-  thanksgivingTitle: 'Syukuran Rumah Baru',
-  achievement: 'Jl. Contoh Raya No. 1, Makassar',
+  thanksgivingTitle: 'Housewarming',
+  achievement: '1 Sample Street, Makassar',
   ceremonyNote: 'Thank you for the support during the move.',
-  fatherName: 'Ayah Basi',
+  fatherName: 'Stale father',
   prayer: 'Harapan Basi',
-  birthPlace: 'Tempat Basi',
+  birthPlace: 'Stale place',
 };
 const STALE = ['Basi'];
 
@@ -78,13 +78,13 @@ const CASES = [
     type: 'khitanan',
     profile: khitanan,
     heading: 'About Our Child',
-    shown: ['Full name', 'Raka Contoh Wijaya', '10 years old', 'SD Negeri Contoh 1', '20 December 2026', 'Dimas Contoh &amp; Laras Contoh', khitanan.prayer!, 'Note', khitanan.recoveryNote!],
+    shown: ['Full name', 'Raka Sample Wijaya', '10 years old', 'Sample Primary School 1', '20 December 2026', 'Dimas Sample &amp; Laras Sample', khitanan.prayer!, 'Note', khitanan.recoveryNote!],
   },
   {
     type: 'tasyakuran',
     profile: tasyakuran,
     heading: 'About the Thanksgiving',
-    shown: ['Syukuran Rumah Baru', 'New home', 'New home address', 'Jl. Contoh Raya No. 1, Makassar', 'A message of thanks', tasyakuran.ceremonyNote!],
+    shown: ['Housewarming', 'New home', 'New home address', '1 Sample Street, Makassar', 'A message of thanks', tasyakuran.ceremonyNote!],
   },
 ] as const;
 
@@ -123,9 +123,9 @@ test('B-029: each ceremony type keeps exactly the fields its editor tab offers',
   const t = ceremonyProfileOf('tasyakuran', tasyakuran);
   assert.equal(t?.heading, 'About the Thanksgiving');
   assert.deepEqual(t?.rows, [
-    { label: 'Occasion', value: 'Syukuran Rumah Baru' },
+    { label: 'Occasion', value: 'Housewarming' },
     { label: 'Type of thanksgiving', value: 'New home' },
-    { label: 'New home address', value: 'Jl. Contoh Raya No. 1, Makassar' },
+    { label: 'New home address', value: '1 Sample Street, Makassar' },
   ]);
   assert.deepEqual(t?.texts.map((x) => x.label), ['A message of thanks']);
 
@@ -138,7 +138,7 @@ test('B-029: other event types, missing input and blank values give no profile; 
   assert.equal(ceremonyProfileOf('aqiqah', { honoureeName: 'Arka', birthPlace: ' ', prayer: '  ', fatherName: '' }), null, 'the headline name alone adds no section');
   assert.equal(ceremonyProfileOf('khitanan', { age: 0 }), null, 'an age of 0 is not shown');
   assert.equal(ceremonyProfileOf('khitanan', { honoureeName: 'Raka', nickName: 'Raka', school: 'SD' })?.rows[0].label, 'School', 'no full-name row when it equals the headline');
-  assert.deepEqual(ceremonyProfileOf('aqiqah', { parents: ' Keluarga Hartono ' })?.rows, [{ label: 'Parents', value: 'Keluarga Hartono' }], 'parents text as the fallback');
+  assert.deepEqual(ceremonyProfileOf('aqiqah', { parents: ' Hartono Family ' })?.rows, [{ label: 'Parents', value: 'Hartono Family' }], 'parents text as the fallback');
   assert.equal(ceremonyProfileOf('aqiqah', { parents: 'X', fatherName: 'Budi' })?.rows[0].value, 'Budi', 'named parents win over the fallback');
   assert.equal(ceremonyProfileOf('aqiqah', { birthTime: '08.15 WITA' })?.rows[0].value, 'At 08.15 WITA');
   assert.equal(ceremonyProfileOf('aqiqah', { birthDate: '2026-10-03', birthTime: '08.15' })?.rows[0].value, '3 October 2026, at 08.15');
@@ -154,15 +154,15 @@ test('B-029: hashtags get one leading #, no blanks or repeats, at most five; lin
   assert.deepEqual(hashtagsOf(' , # ## '), []);
   assert.equal(hashtagsOf('a b c d e f g').length, 5);
   assert.equal(httpLinkHref(' https://www.instagram.com/ar/123/ '), 'https://www.instagram.com/ar/123/');
-  assert.equal(httpLinkHref('http://contoh.test/filter'), 'http://contoh.test/filter');
-  for (const value of ['javascript:alert(1)', 'data:text/html,x', 'ftp://contoh.test/x', '/relatif', 'bukan url', undefined]) {
+  assert.equal(httpLinkHref('http://sample.test/filter'), 'http://sample.test/filter');
+  for (const value of ['javascript:alert(1)', 'data:text/html,x', 'ftp://sample.test/x', '/relatif', 'not a URL', undefined]) {
     assert.equal(httpLinkHref(value), undefined, String(value));
   }
   assert.equal(shareOf(undefined), null);
   assert.equal(shareOf({ hashtag: '#BudiSari' }), null, 'switched off by default');
   assert.equal(shareOf({ enabled: false, hashtag: '#BudiSari' }), null);
   assert.equal(shareOf({ enabled: true, hashtag: ' ', filterUrl: 'javascript:alert(1)' }), null);
-  assert.deepEqual(shareOf({ enabled: true, filterUrl: 'https://contoh.test/f' }), { tags: [], filterUrl: 'https://contoh.test/f' });
+  assert.deepEqual(shareOf({ enabled: true, filterUrl: 'https://sample.test/f' }), { tags: [], filterUrl: 'https://sample.test/f' });
 });
 
 test('B-029: the contract marks the ceremony fields and the hashtag rendered; s20 (D-038) renders the photo too', () => {
@@ -176,7 +176,7 @@ test('B-029: the contract marks the ceremony fields and the hashtag rendered; s2
 
 test('B-029: every layout renders each ceremony profile in the programme slot, without another type\'s values', () => {
   for (const { type, profile, heading, shown } of CASES) {
-    const invitation = fixtureInvitation({ eventType: type, slug: `${type}-contoh` });
+    const invitation = fixtureInvitation({ eventType: type, slug: `${type}-sample` });
     for (const { label, familyId } of LAYOUTS) {
       const page = renderGuestPage({ config: withFamily({ ceremonyProfile: profile, events: [event] }, familyId), invitation, guest: fixtureGuest() });
       for (const text of [heading, ...shown]) assert.ok(page.includes(text), `${label} ${type}: ${text}`);
@@ -214,12 +214,12 @@ test('B-029: blank profiles add no markup; other event types ignore a stored pro
 
 test('B-029: hostile, RTL and long profile values are text, isolated and wrapping', () => {
   const hostile = '<img src=x onerror=alert(1)>';
-  const profile: Profile = { ...aqiqah, nameMeaning: `${hostile} arti`, fatherName: 'سامي', motherName: 'ليلى', birthPlace: LONG };
+  const profile: Profile = { ...aqiqah, nameMeaning: `${hostile} meaning`, fatherName: 'سامي', motherName: 'ليلى', birthPlace: LONG };
   const invitation = fixtureInvitation({ eventType: 'aqiqah' });
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily({ ceremonyProfile: profile, events: [event] }, familyId), invitation });
     assert.equal(page.includes('<img src=x'), false, `${label}: host text is never markup`);
-    assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt; arti'), `${label}: hostile text shown as text`);
+    assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt; meaning'), `${label}: hostile text shown as text`);
     const parents = tagBefore(page, 'سامي &amp; ليلى');
     assert.match(parents, /dir="auto"/, `${label}: RTL parents isolated`);
     const born = tagBefore(page, `${LONG}, 3 October 2026`);
@@ -230,8 +230,8 @@ test('B-029: hostile, RTL and long profile values are text, isolated and wrappin
 
 test('B-029: a wedding shows its hashtag and filter link after streaming and before the gift; off or elsewhere, nothing', () => {
   const couple = { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } };
-  const gift = { enabled: true, accounts: [{ kind: 'bank' as const, label: 'Bank Contoh', number: '0000 0000', holder: 'Sari' }] };
-  const streaming = { enabled: true, url: 'https://contoh.test/siaran' };
+  const gift = { enabled: true, accounts: [{ kind: 'bank' as const, label: 'Example Bank', number: '0000 0000', holder: 'Sari' }] };
+  const streaming = { enabled: true, url: 'https://sample.test/stream' };
   const instagramStory = { enabled: true, hashtag: '#BudiSari2026 #budisari2026, SariBudi', filterUrl: 'https://www.instagram.com/ar/123456789/' };
   const wedding = fixtureInvitation({ eventType: 'wedding' });
   for (const { label, familyId } of LAYOUTS) {
@@ -241,7 +241,7 @@ test('B-029: a wedding shows its hashtag and filter link after streaming and bef
     assert.equal(page.includes('#budisari2026'), false, `${label}: a repeated tag shows once`);
     assert.ok(linkHrefs(page).includes('https://www.instagram.com/ar/123456789/'), `${label}: filter link`);
     const at = page.indexOf('Share the Moment');
-    assert.ok(page.indexOf('Watch the stream') < at && at < page.indexOf('Bank Contoh') && at < page.indexOf(RSVP_HEADING), `${label}: after streaming, before gift and RSVP`);
+    assert.ok(page.indexOf('Watch the stream') < at && at < page.indexOf('Example Bank') && at < page.indexOf(RSVP_HEADING), `${label}: after streaming, before gift and RSVP`);
     assert.match(tagBefore(page, '#SariBudi'), /select-all/, `${label}: a tag is selected in one tap`);
 
     const plain = renderGuestPage({ config: withFamily(base, familyId), invitation: wedding, guest: fixtureGuest() });

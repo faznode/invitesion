@@ -26,13 +26,13 @@ test('B-030: four registered families, two designed for non-wedding events, each
 
 test('B-030 Lontar: the programme leads, the leaf band carries date, time and venue, and its ornament is hidden', () => {
   const config: DetailConfig = {
-    corporateProfile: { organizationName: 'PT Contoh', eventName: 'Rapat Tahunan', agenda: [{ time: '09.00 WITA', title: 'Pembukaan' }] },
-    events: [{ title: 'Rapat Tahunan', startAt: '2099-12-27T09:00:00+08:00', endAt: '2099-12-27T12:00:00+08:00', venueName: 'Aula Contoh' }],
+    corporateProfile: { organizationName: 'PT Sample', eventName: 'Rapat Tahunan', agenda: [{ time: '09.00 WITA', title: 'Openingan' }] },
+    events: [{ title: 'Rapat Tahunan', startAt: '2099-12-27T09:00:00+08:00', endAt: '2099-12-27T12:00:00+08:00', venueName: 'Example Hall' }],
   };
   const page = renderGuestPage({ config: withFamily(config, 'lontar'), invitation: fixtureInvitation({ eventType: 'corporate' }), guest: fixtureGuest() });
   const cover = page.slice(0, page.indexOf('</header>'));
   const date = formatEventDate('2099-12-27T09:00:00+08:00') ?? 'missing';
-  for (const text of ['09:00 WITA', 'until 12:00 WITA', 'Aula Contoh', date]) assert.ok(cover.includes(text), `cover band: ${text}`);
+  for (const text of ['09:00 WITA', 'until 12:00 WITA', 'Example Hall', date]) assert.ok(cover.includes(text), `cover band: ${text}`);
   assert.ok(page.indexOf('Agenda') < page.indexOf('When &amp; Where'), 'the agenda comes before the events section');
   assert.ok(page.indexOf('When &amp; Where') < page.indexOf('Will You Attend?'), 'events, then RSVP');
   assert.doesNotMatch(cover, /<span class="absolute inset-x-0 top-5 block"/, 'the binding is not exposed to assistive technology');
@@ -107,9 +107,9 @@ test('B-030: names typed by hosts are isolated for bidirectional text and wrap i
   const hostile = '<img src=x onerror=alert(1)>';
   const config: DetailConfig = { couple: { bride: { nickName: `ليلى 🎉 ${hostile}` }, groom: { nickName: 'Budi' } } };
   for (const { label, familyId } of LAYOUTS) {
-    const page = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest({ name: `${hostile} Tamu` }) });
+    const page = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest({ name: `${hostile} Guest` }) });
     assert.equal(page.includes('<img src=x'), false, `${label}: host and guest text is never markup`);
-    assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt; Tamu'), `${label}: the guest name is shown as text`);
+    assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt; Guest'), `${label}: the guest name is shown as text`);
     // The legacy layout keeps its pre-B-030 markup verbatim (no isolation); only families promise it.
     if (familyId) assert.match(page, /(dir="auto"[^>]*>|<bdi[^>]*>)ليلى 🎉/, `${label}: the RTL name is isolated`);
   }
@@ -137,7 +137,7 @@ test('B-030: date tiles use the event zone, not the server zone', () => {
 });
 
 test('S16-X2 (s17): Gapura\'s cover is full-height only from 640 px, so on a phone the first section follows its content', () => {
-  const page = renderGuestPage({ config: withFamily({ couple, settings: { openingCopy: 'Pembuka' } }, 'gapura'), guest: fixtureGuest() });
+  const page = renderGuestPage({ config: withFamily({ couple, settings: { openingCopy: 'Opening' } }, 'gapura'), guest: fixtureGuest() });
   const header = /<header\b[^>]*\bclass="([^"]*)"/.exec(page)?.[1] ?? '';
   const classes = header.split(/\s+/);
   assert.ok(classes.includes('sm:min-h-[90vh]') && classes.includes('sm:pb-14'), header);
@@ -147,12 +147,12 @@ test('S16-X2 (s17): Gapura\'s cover is full-height only from 640 px, so on a pho
 });
 
 test('S17-G1 (s17): Gapura\'s photo window is 4:3 on a phone and square from 640 px, so the guest greeting stays in the first viewport', () => {
-  const cover = { headline: 'Pernikahan', imageUrl: 'https://example.test/cover.jpg' };
+  const cover = { headline: 'Wedding', imageUrl: 'https://example.test/cover.jpg' };
   const page = renderGuestPage({ config: withFamily({ couple, theme: { cover } }, 'gapura'), guest: fixtureGuest() });
   const classes = (/<img src="https:\/\/example\.test\/cover\.jpg"[^>]*\bclass="([^"]*)"/.exec(page)?.[1] ?? '').split(/\s+/);
   // S18-G2 (s20): from 640 px the window takes the height the viewport leaves after a two-line guest name (up to the former
   // square), not a fixed square; measured in the browser at 1024 × 768 to 1920 × 1080 with one- and two-line names.
   assert.ok(classes.includes('aspect-[4/3]') && classes.includes('sm:aspect-auto') && classes.includes('sm:h-[clamp(11rem,calc(100svh_-_36.5rem),22.75rem)]'), classes.join(' '));
   assert.equal(classes.includes('aspect-square'), false, `no square window below 640 px: ${classes.join(' ')}`);
-  assert.ok(page.indexOf('src="https://example.test/cover.jpg"') < page.indexOf('>Pernikahan<'), 'still framed above the cover text (S16-X1)');
+  assert.ok(page.indexOf('src="https://example.test/cover.jpg"') < page.indexOf('>Wedding<'), 'still framed above the cover text (S16-X1)');
 });

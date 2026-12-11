@@ -300,7 +300,7 @@ async fn guest_rsvp_writes_the_shapes_the_typescript_writer_writes() {
     let bad_answer = post(
         &app,
         &ev_path,
-        &guest_body(json!({ "events": { "akad": { "status": "CONFIRMED", "guestCount": "2" }, "resepsi": { "status": "DECLINED" } }, "answers": { "menu": ["Lainnya"] } })),
+        &guest_body(json!({ "events": { "akad": { "status": "CONFIRMED", "guestCount": "2" }, "resepsi": { "status": "DECLINED" } }, "answers": { "menu": ["Other"] } })),
         None,
         None,
     )
@@ -527,7 +527,7 @@ async fn host_overrides_are_owner_scoped_and_never_lose_a_concurrent_event_answe
     let (_, admin_clerk) = f.user("admin", "ADMIN").await;
     let config = json!({ "rsvp": { "perEvent": true }, "events": [{ "id": "akad", "title": "Akad" }, { "id": "resepsi", "title": "Resepsi" }] });
     let (inv, _) = f.invitation(owner, "host", "PUBLISHED", config).await;
-    let guest = f.guest(inv, &format!("tamu-{}", f.tag), None).await;
+    let guest = f.guest(inv, &format!("guest-{}", f.tag), None).await;
     let app = router(state(&f.pool, ROOMY, Some(keys.verifier.clone())));
     let path = format!("/v1/invitations/{inv}/guests/{guest}/rsvp-override");
     let body = |status: &str, event: Option<&str>| {

@@ -1,6 +1,6 @@
 // E-099 (s53): three pre-existing dashboard accessibility defects, reproduced on four served runs of F2's build.
-// 1. The signed-in shells' phone drawer is `aria-modal`, yet opening it left focus on "Buka menu" and Tab reached
-//    "Profil & akun" behind it. Opening must move focus inside, the page behind it must be inert, and a user's close
+// 1. The signed-in shells' phone drawer is `aria-modal`, yet opening it left focus on "Open menu" and Tab reached
+//    "Profile & account" behind it. Opening must move focus inside, the page behind it must be inert, and a user's close
 //    must hand focus back to the menu button.
 // 2. `text-brand-600` is 4.41:1 on the dashboard's slate-50 page, below 4.5:1 for small text (axe `color-contrast`);
 //    small brand text uses `text-brand-700` (6.1:1), as R-X9 did on the guest-photo review page.

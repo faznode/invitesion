@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { assetBankSchema } from '../../lib/invitation/asset-bank';
 
 /**
  * `template.manifest.json` schema v1 (masterplan 08 §2). Strict everywhere: an unknown key is a failure, so a typo
@@ -113,8 +114,21 @@ export const manifestSchema = z
     originality: z.object({ statement: z.string().min(20), references: z.array(z.string()) }).strict(),
     og: z.object({ asset: kebab }).strict(),
     externalScripts: z.array(z.string()),
+    assetBank: assetBankSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine(({ assets, assetBank, motion }, ctx) => {
+    for (const offer of assetBank?.offers ?? []) {
+      const files = assets.filter((asset) => asset.id === offer.id);
+      const file = files[0];
+      const compatible = offer.kind === 'font' ? file?.kind === 'font'
+        : offer.kind === 'frame' ? file?.kind === 'image'
+        : motion.level > 0 && (file?.kind === 'model' || file?.kind === 'image');
+      if (files.length !== 1 || !compatible || !file.license.trim()) {
+        ctx.addIssue({ code: 'custom', path: ['assetBank', 'offers'], message: `Expected one compatible licensed asset: ${offer.id}` });
+      }
+    }
+  });
 
 export type Manifest = z.infer<typeof manifestSchema>;
 export type ManifestAsset = Manifest['assets'][number];

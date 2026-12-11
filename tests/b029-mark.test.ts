@@ -11,11 +11,11 @@ import type { DetailConfig } from '../lib/invitation/detail-config';
 import { safeImageSrc } from '../lib/invitation/image-url';
 import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
-const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'konferensi-contoh' });
-const LOGO = 'https://cdn.contoh.test/logo-nusantara.png';
+const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'sample-conference' });
+const LOGO = 'https://cdn.sample.test/logo-nusantara.png';
 const UPLOAD = '/media/12/0123456789abcdef01234567.png';
 const profile = (extra: NonNullable<DetailConfig['corporateProfile']> = {}): DetailConfig => ({
-  corporateProfile: { organizationName: 'PT Contoh Nusantara', eventName: 'Annual Conference Contoh', ...extra },
+  corporateProfile: { organizationName: 'PT Sample Nusantara', eventName: 'Annual Conference Sample', ...extra },
   events: [{ title: 'Conference', startAt: '2099-03-10T09:00:00+07:00' }],
 });
 // s20 (M1): the frame is 240 × 64 (was 160 × 64), so wide wordmarks keep a legible height.
@@ -48,8 +48,8 @@ test('B-029: the mark is render-when-filled; the alt text names the organiser', 
   assert.equal(corporateMarkOf({}), null);
   assert.equal(corporateMarkOf({ eventCategory: 'other' }), null);
   assert.equal(corporateMarkOf({ logoUrl: 'javascript:alert(1)' }), null);
-  assert.deepEqual(corporateMarkOf({ logoUrl: LOGO, eventCategory: 'seminar', organisation: ' PT Contoh ' }), {
-    logo: { src: LOGO, alt: 'PT Contoh logo' },
+  assert.deepEqual(corporateMarkOf({ logoUrl: LOGO, eventCategory: 'seminar', organisation: ' PT Sample ' }), {
+    logo: { src: LOGO, alt: 'PT Sample logo' },
     category: 'Seminar',
   });
   assert.deepEqual(corporateMarkOf({ logoUrl: LOGO }), { logo: { src: LOGO, alt: 'Organiser\'s logo' }, category: undefined });
@@ -62,7 +62,7 @@ test('B-029: every layout shows the logo in its fixed frame and the category abo
     const tag = logoTag(page);
     assert.ok(tag, `${label}: logo with intrinsic 240 × 64 size`);
     assert.equal(tag[1], LOGO, label);
-    assert.equal(tag[2], 'PT Contoh Nusantara logo', `${label}: alt names the organiser`);
+    assert.equal(tag[2], 'PT Sample Nusantara logo', `${label}: alt names the organiser`);
     const headline = page.indexOf('<h1');
     // S22-K2 (s23r): the four families set the category in the cover's eyebrow (a span); legacy keeps its own paragraph.
     const category = categoryAt(page, 'Seminar');
@@ -84,12 +84,12 @@ test('B-029: no mark for other event types, hostile logo URLs or the "other" cat
     assert.ok(categoryAt(hostile, 'Webinar') > 0, `${label}: the category still shows`);
 
     const other = renderGuestPage({ config: withFamily(profile({ eventCategory: 'other' }), familyId), invitation: corporate });
-    assert.equal(other.includes('Lainnya') || logoTag(other) !== null, false, `${label}: nothing for "other" without a logo`);
+    assert.equal(other.includes('Other') || logoTag(other) !== null, false, `${label}: nothing for "other" without a logo`);
   }
 });
 
 test('B-029: over a cover photo, legacy puts the category on the page-colour chip; Gapura sets it below its framed photo', () => {
-  const withPhoto: DetailConfig = { ...profile({ eventCategory: 'seminar' }), theme: { cover: { imageUrl: 'https://cdn.contoh.test/cover.jpg' } } };
+  const withPhoto: DetailConfig = { ...profile({ eventCategory: 'seminar' }), theme: { cover: { imageUrl: 'https://cdn.sample.test/cover.jpg' } } };
   for (const familyId of [undefined, 'gapura'] as const) {
     const page = renderGuestPage({ config: withFamily(withPhoto, familyId), invitation: corporate });
     const label = /<(?:p|span) class="([^"]*)">Seminar<\/(?:p|span)>/.exec(page);

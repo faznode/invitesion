@@ -14,10 +14,10 @@ import { detailConfigSchema } from '@/lib/invitation/detail-config';
 
 const STRESS_GUESTS = [
   { name: 'Budi Hartono', slug: 'budi-hartono', guestCount: 2 },
-  { name: 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani', slug: 'nama-panjang', guestCount: 2 },
+  { name: 'Muhammad Fadhlurrahman Al-Ghifari & Putri Anindya Maharani Kusumawardhani', slug: 'long-name', guestCount: 2 },
   { name: '<img src=x onerror=alert(1)>"\'><script>alert(2)</script>', slug: 'hostile-name', guestCount: 1 },
   { name: 'عبد الله بن أحمد', slug: 'rtl-name', guestCount: 1 },
-  { name: 'Sari 💐 & Keluarga 👨‍👩‍👧', slug: 'emoji-name', guestCount: 3 },
+  { name: 'Sari 💐 & Family 👨‍👩‍👧', slug: 'emoji-name', guestCount: 3 },
 ];
 
 async function upsertOwner() {
@@ -52,15 +52,15 @@ async function seedInvitation(ownerId: number, slug: string, templateSlug: strin
   }
   const [firstGuest] = await db.select().from(guests).where(eq(guests.invitationId, invitation.id)).limit(1);
   await db.insert(guestMessages).values([
-    { invitationId: invitation.id, guestId: firstGuest.id, name: firstGuest.name, message: 'Selamat menempuh hidup baru, semoga sakinah mawaddah warahmah.' },
+    { invitationId: invitation.id, guestId: firstGuest.id, name: firstGuest.name, message: 'Warmest wishes for a happy and peaceful life together.' },
     { invitationId: invitation.id, guestId: firstGuest.id, name: firstGuest.name, message: '<b>bold?</b> <script>alert("wish")</script> — wish markup stress test' },
   ]);
   return invitation;
 }
 
 const couple = {
-  bride: { fullName: 'Sari Kusumawati, S.Ds.', nickName: 'Sari', parents: 'Putri dari Bapak Fiktif & Ibu Contoh' },
-  groom: { fullName: 'Budi Pratama, S.T.', nickName: 'Budi', parents: 'Putra dari Bapak Rekaan & Ibu Sampel' },
+  bride: { fullName: 'Sari Kusumawati, S.Ds.', nickName: 'Sari', parents: 'Daughter of Mr Fictional & Ms Example' },
+  groom: { fullName: 'Budi Pratama, S.T.', nickName: 'Budi', parents: 'Son of Mr Example & Ms Sample' },
   displayOrder: 'groom-first',
 };
 
@@ -69,15 +69,15 @@ async function main() {
   const wib = await seedInvitation(owner.id, 'budi-sari', 'eternal-ivory', {
     couple,
     events: [
-      { title: 'Akad Nikah', startAt: '2026-12-20T08:00:00+07:00', endAt: '2026-12-20T09:30:00+07:00', venueName: 'Masjid Contoh Raya', address: 'Jl. Fiktif No. 1, Jakarta Selatan', mapUrl: 'https://maps.google.com/?q=-6.2,106.8' },
-      { title: 'Resepsi', startAt: '2026-12-20T11:00:00+07:00', endAt: '2026-12-20T14:00:00+07:00', venueName: 'Gedung Sampel', address: 'Jl. Rekaan No. 2, Jakarta Selatan' },
+      { title: 'Akad Nikah', startAt: '2026-12-20T08:00:00+07:00', endAt: '2026-12-20T09:30:00+07:00', venueName: 'Example Grand Mosque', address: 'Jl. Fiktif No. 1, Jakarta Selatan', mapUrl: 'https://maps.google.com/?q=-6.2,106.8' },
+      { title: 'Resepsi', startAt: '2026-12-20T11:00:00+07:00', endAt: '2026-12-20T14:00:00+07:00', venueName: 'Gedung Sampel', address: 'Jl. Sample No. 2, Jakarta Selatan' },
     ],
-    gift: { enabled: true, accounts: [{ kind: 'bank', label: 'Bank Contoh', holder: 'Budi Pratama', number: '0000000000' }] },
-    story: { enabled: true, items: [{ date: '2022', title: 'Pertama bertemu', body: 'Teks cerita fiktif untuk pengujian tata letak.' }] },
+    gift: { enabled: true, accounts: [{ kind: 'bank', label: 'Example Bank', holder: 'Budi Pratama', number: '0000000000' }] },
+    story: { enabled: true, items: [{ date: '2022', title: 'Our first meeting', body: 'A fictional story to test the page layout.' }] },
   });
   const wita = await seedInvitation(owner.id, 'dimas-laras-makassar', 'gold-noir-deco', {
     couple: { ...couple, displayOrder: 'bride-first' },
-    events: [{ title: 'Resepsi (WITA)', startAt: '2026-12-27T19:00:00+08:00', venueName: 'Hotel Fiktif Makassar', address: 'Jl. Contoh, Makassar' }],
+    events: [{ title: 'Resepsi (WITA)', startAt: '2026-12-27T19:00:00+08:00', venueName: 'Hotel Fiktif Makassar', address: 'Example Street, Makassar' }],
   });
   console.log(JSON.stringify({ owner: owner.id, invitations: [wib.slug, wita.slug], guests: STRESS_GUESTS.map((g) => g.slug) }));
   await client.end();

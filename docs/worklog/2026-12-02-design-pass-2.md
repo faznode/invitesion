@@ -27,7 +27,7 @@ Brief phases 0 (recon), 2 (foundation), 4 (legacy migration, English naming), 6 
 - [x] `/pricing`, `/templates`, not-found moved onto `SiteShell` (`components/site/page-hero.tsx`, `page.module.css`, `pricing/plan-sheets.tsx`, `WorldCatalog` layout `shelf`). Hallmark/Taste review on the render: three-line pricing head cut to two lines (secondary heads one step below the homepage scale), hero copy cut to one sentence, the invisible "Standard" tag on the shelf given the mist step.
 - [ ] `/resources/help-center` (+ article), `/features`, `/event-types`, `/resources` (+ detail pages) still render `MarketingHeader`/`MarketingFooter`/`home.module.css`.
 - [ ] Archive the legacy shell once nothing imports it: `app/marketing-header.tsx`, `marketing-footer.tsx`, `marketing-public-page.tsx`, `home.module.css`, `app/templates/catalog-client.tsx`, `templates.module.css`, `catalog-ui.module.css`, `catalog-groups.module.css`, `public/site/covers/syukuran.webp` (verify no importer first). Update `tests/b022-claims.test.ts` (reads the legacy header/footer) and `supportEmail.evidence` in `lib/marketing/capabilities.ts`.
-- [ ] English canonical routes: `/create` → `/create`, `/join` → `/join` (+ `/register`, `kenangan`), with redirects for old links, tokens and query values.
+- [ ] Original proposal: use English canonical paths for creation, joining, registration and memories, with redirects for old links, tokens and query values. See the later route decision before using this historical proposal.
 
 ## Files changed
 - `app/globals.css`, `app/platform.css`, `components/site/site-shell.tsx` — invitation rules restored; platform motion moved and scoped.

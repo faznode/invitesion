@@ -353,7 +353,7 @@ async function main() {
           { token: passOf(ayu, stranger) },
           { token: passOf(citra, current, nowSeconds() - 60) },
           { token: passOf(dodi) },
-          { token: 'IVP1.bukan-pass' },
+          { token: 'IVP1.not-a-pass' },
           { token: passOf(ayu) },
           { token: passOf(eka, previous) },
         ]));
@@ -436,7 +436,7 @@ async function main() {
       const outcomes: string[] = [];
       let sameTime = true;
       for (const [i, writers] of pairs.entries()) {
-        const target = await guest(inv, `Meja ${i + 1}`);
+        const target = await guest(inv, `Table ${i + 1}`);
         const both = await Promise.all(writers.map((backend) =>
           roster.checkInWithPasses(caller, { invitationId: inv, scans: [{ token: passOf(target) }], key: `desk-${randomUUID()}` }, envFor(backend))));
         const results = both.map((o) => (o.kind === 'checked' ? o.results[0] : { outcome: o.kind }));
@@ -622,7 +622,7 @@ async function main() {
     {
       const inv = first.next.inv;
       const before = await state(inv);
-      const newcomer = await guest(inv, 'Baru Datang');
+      const newcomer = await guest(inv, 'Just Arrived');
       const off = await withEnv({ FLAG_GUEST_PASS: 'off' }, async () => ({
         next: await post('next', inv, batch([{ token: passOf(newcomer) }])),
         rust: await post('rust', inv, batch([{ token: passOf(newcomer) }])),

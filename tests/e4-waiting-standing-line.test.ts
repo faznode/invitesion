@@ -35,6 +35,38 @@ test('E.4 (D-139): the line is gone once the wait ends, also on an address that 
   assert.equal(count(renderGuestPage({ config, guest: fixtureGuest({ rsvpWaiting: { joinedAt: 'soon', events: waitingRow.events } }), status: {} }), 'waiting list'), 0);
 });
 
+test('AR-91: an older waiting link cannot name a different visible event or a removed one', () => {
+  const schedule = normalizeStoredConfig({
+    events: [{ id: 'lunch', title: 'Lunch' }, { id: 'gala', title: 'Gala' }],
+    rsvp: { enabled: true, perEvent: true },
+  }).config;
+  const page = (id: string) => renderGuestPage({
+    config: schedule,
+    guest: fixtureGuest({ rsvpWaiting: { ...waitingRow, events: [{ id, party: 2 }] } }),
+    status: { rsvp: 'waiting', rsvpe: 'lunch' },
+  });
+  assert.ok(page('gala').includes(`Gala ${ANSWER}`));
+  assert.ok(page('lunch').includes(`Lunch ${ANSWER}`));
+  assert.ok(page('removed').includes(`This event ${ANSWER}`));
+  assert.ok(!page('gala').includes(`Lunch ${ANSWER}`));
+});
+
+test('AR-91: a redirect can select among current waits only, including when more than one is visible', () => {
+  const schedule = normalizeStoredConfig({
+    events: [{ id: 'talk', title: 'Talk' }, { id: 'tour', title: 'Tour' }, { id: 'lunch', title: 'Lunch' }],
+    rsvp: { enabled: true, perEvent: true },
+  }).config;
+  const guest = fixtureGuest({ rsvpWaiting: { ...waitingRow, events: [
+    { id: 'removed', party: 1 }, { id: 'tour', party: 1 }, { id: 'talk', party: 1 },
+  ] } });
+  for (const [id, title] of [['tour', 'Tour'], ['talk', 'Talk'], ['removed', 'Talk'], ['lunch', 'Talk']]) {
+    const html = renderGuestPage({ config: schedule, guest, status: { rsvp: 'waiting', rsvpe: id } });
+    assert.equal(count(html, ANSWER), 1);
+    assert.ok(html.includes(`${title} ${ANSWER}`), id);
+    assert.equal(count(html, STANDING), 0);
+  }
+});
+
 test('E.4 (D-139): a page without a recognised guest reads no line', () => {
   assert.equal(count(renderGuestPage({ config, guest: null, status: { rsvp: 'waiting' } }), 'waiting list'), 0);
 });

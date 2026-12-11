@@ -7,7 +7,7 @@
 > GREP: worklog, theme, homepage, routes, 404
 > UPDATED: 2026-07-18
 
-## Goal sesi
+## Session goal
 Ship one coherent light experience, an original non-dashboard hero visual, and verified internal navigation without masking unknown routes.
 
 ## Progress log
@@ -17,7 +17,7 @@ Ship one coherent light experience, an original non-dashboard hero visual, and v
 - [x] Built production app and live-tested public routes plus unknown-route 404.
 - [x] Browser-verified desktop and mobile homepage.
 
-## File diubah
+## Files changed
 - `app/layout.tsx` — force coherent light color scheme; remove theme runtime.
 - `app/marketing-header.tsx` — remove theme toggle from public navigation.
 - `app/(customer)/dashboard/customer-shell.tsx` — remove theme controls.
@@ -25,12 +25,12 @@ Ship one coherent light experience, an original non-dashboard hero visual, and v
 - `app/page.tsx`, `app/home.module.css` — original event-brief hero visual.
 - `components/theme-{provider,toggle}.tsx` — removed obsolete theme feature.
 
-## Test dijalanin
+## Tests run
 - `npm run build` — pass.
 - Live HTTP audit: `/`, `/pricing`, `/resources`, `/sign-in`, `/sign-up` return 200; unknown route returns 404.
 - Browser desktop/mobile screenshot verification — pass.
 
-## Blocker / catatan
+## Blockers and notes
 - Existing checkout had no `.git`; initialized repository locally to provide requested commit.
 - Existing dark utility classes remain inert because no runtime can apply `.dark`; removing all dormant Tailwind variants was outside the UX feature scope.
 

@@ -1,196 +1,101 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# auth.md — Autentikasi (Clerk) & identitas lokal
-> WHAT: Clerk pegang kredensial/sesi; tabel users lokal tetap identitas domain.
-> STATUS: LIVE (implemented; butuh key Clerk untuk jalan)
+# auth.md — Clerk authentication and local identity
+> WHAT: Clerk manages credentials and sessions. The local users table identifies the owner of each domain record.
+> STATUS: Implemented. Real Clerk acceptance is still outstanding.
 > OWNER: Operator
 > DEPS: lib/auth/clerk-user.ts, lib/auth/admin-access.ts, DATABASE_SCHEMA.md
-> GREP: auth, clerk, session, login, signup, admin, role, jit, provisioning, team, co-host, usher, penerima tamu, invitation_members, FLAG_TEAM_ACCESS, inv_join
-> UPDATED: 2026-12-07 (B.10: the authorization coverage pin, `tests/b10-authorization-coverage.test.ts`); 2026-11-18 (s55: W1.3, setiap halaman konten konsol admin memeriksa administrator di level halaman, `/activity` dan `/general` termasuk, E-102); 2026-11-09 (s36: pihak keluarga kado I-04 / D-059 dan buku ucapan PDF I-22 / D-060, keduanya khusus pemilik; s35: catatan meja / suvenir / kado khusus pemilik, G-045 / D-058; tim undangan per undangan, co-host & penerima tamu, G-044 / D-057; s21: B-015, ClerkProvider hanya di grup rute yang login)
+> GREP: auth, Clerk, session, login, signup, admin, role, JIT, provisioning, team, co-host, usher, invitation_members, FLAG_TEAM_ACCESS, inv_join
+> UPDATED: 2026-12-11 (B.17: translated; current source language and session check). Previously: AR-50 on 2026-12-10; B.10 on 2026-12-07; W1.3 on 2026-11-18; B-015, G-044, G-045, I-04 and I-22 on 2026-11-09.
 
-> **Keputusan 2026-07-27 (whyme):** auth password buatan sendiri diganti **Clerk**.
-> Dokumen ini menggantikan status "nyusul" di `AGENTS.md`.
+## Why the project changed providers
 
-## Kenapa pindah
+On 2026-07-27 the owner chose Clerk in place of the original password implementation. The discussion began with the sign-in screen, but the reason to migrate was account recovery. The old system had no password reset, email verification, social sign-in or email service. A forgotten password locked the customer out. Building recovery and verification in-house would have meant a mail provider and two separate expiring-token flows, with MFA still to build.
 
-Bukan karena tampilan — walaupun itu yang memulai diskusinya. Yang ditemukan saat mengaudit auth
-lama jauh lebih serius:
+## Responsibilities
 
-- **tidak ada jalur reset password sama sekali** → customer yang lupa password terkunci permanen;
-- tidak ada verifikasi email;
-- tidak ada login sosial;
-- **tidak ada infrastruktur email apa pun**, jadi reset tidak bisa dibangun tanpa menambah
-  provider email lebih dulu.
-
-Membangun sendiri berarti: provider email + dua flow token berjangka + MFA, dengan hasil lebih
-sedikit. Clerk menutup semuanya sekaligus.
-
-## Pembagian tanggung jawab
-
-| Milik Clerk | Milik kita |
+| Clerk | Invitesion |
 |---|---|
-| Kredensial, sesi, cookie | Identitas domain (`users.id` integer) |
-| Reset password, verifikasi email | **Role / hak akses** |
-| Login sosial, MFA, bot protection | Entry path admin privat + email allowlist |
-| Daftar sesi aktif & revoke | Semua relasi: invitations, orders, guests |
+| Credentials, sessions and cookies | Local identity (`users.id`, integer) |
+| Password reset and email verification | Roles and permissions |
+| Social sign-in, MFA and bot protection where configured | Private admin entry path and optional email allowlist |
+| Active sessions and revocation | Relations to invitations, orders and guests |
 
-**Role sengaja tetap lokal.** Admin diberikan dengan `role = 'ADMIN'` pada baris database, bukan
-di dashboard Clerk. Artinya instance Clerk yang salah konfigurasi atau dikompromikan **tidak bisa
-mencetak administrator**, dan entry path privat tetap berlaku di atasnya.
+**Roles stay local.** Administrator status comes from `role = 'ADMIN'` on the local row, not a role asserted by the Clerk dashboard. The private entry path is an additional requirement. This separation does not remove the need for trusted identity verification.
 
-**Konsol admin memeriksa di dua lapis.** Layout `(console)` memeriksa entry path lalu administrator, dan setiap halaman
-konten memanggil `assertAuthorizedAdmin(await getUser())` sendiri sebelum membaca apa pun (W1.3, E-102; `/activity` dan
-`/general` dulu hanya mengalihkan pengunjung yang belum masuk). Jadi pengunjung yang belum masuk dan customer mendapat 404
-privat yang sama di setiap halaman, apa pun urutan render layout. Satu-satunya pengecualian, `/profile`, hanya mengalihkan ke
-`/general`. Dipatok oleh `tests/w13-admin-page-asserts.test.ts`.
+**The console checks access twice.** The `(console)` layout checks the entry path and the administrator. Each content page calls `assertAuthorizedAdmin(await getUser())` before reading data, regardless of layout render order. This includes `/activity` and `/general`, which used to redirect only signed-out visitors. A customer and a signed-out visitor get the same private 404. `/profile` only redirects to `/general`. See W1.3, E-102 and `tests/w13-admin-page-asserts.test.ts`.
 
-## Satu jembatan, bukan tersebar
+## The identity bridge
 
-`lib/auth/clerk-user.ts` adalah **satu-satunya** file yang tahu Clerk ada.
+`lib/auth/clerk-user.ts` connects the provider identity to the domain identity. `invitations`, `orders`, `guests` and other records still reference integer `users.id` values. Mapping the external string into `clerk_user_id` avoided rewriting five foreign keys. The `getUser()` signature stayed the same: the original migration changed five files rather than all 39 callers.
 
-`invitations`, `orders`, `guests`, dan lainnya menunjuk `users.id` sebagai integer. Menulis ulang
-lima foreign key supaya membawa string `user_xxx` adalah migrasi besar yang dibeli tanpa imbalan.
-Jadi akun Clerk dipetakan ke baris lokal lewat satu kolom `clerk_user_id`, dan `getUser()`
-**tanda tangannya tidak berubah** — itu sebabnya migrasi ini menyentuh 5 file, bukan 39 file yang
-memanggilnya.
+### Just-in-time provisioning
 
-## JIT provisioning, bukan webhook
+The first request that needs a local identity provisions one. It does not wait for a `user.created` webhook, which might arrive after the first request and leave a signed-in customer without a local owner row.
 
-Baris lokal dibuat pada request pertama yang membutuhkannya, bukan lewat webhook `user.created`.
+`provision()` handles two cases:
 
-Alasannya: webhook bisa tiba **setelah** request pertama user. Itu berarti ada jendela di mana
-customer sudah login tetapi belum punya baris lokal, dan setiap pemeriksaan ownership gagal.
-Melakukannya pada request yang membutuhkannya membuat race itu mustahil.
+1. A new customer gets a new local row.
+2. An existing account from the password era can be linked to Clerk by matching its email. The match must be an unlinked, non-deleted row. Its local ID, orders and invitations stay together.
 
-## Adopsi akun lama (penting saat migrasi)
+A returning customer registers with Clerk using the original email address. Without adoption, registration would present an empty dashboard while the original invitations remained on another row. Real-account adoption is a staging check, not a verified result of the fixture tests.
 
-`provision()` menangani dua kasus, dan yang kedua yang krusial:
+### Removed code
 
-1. customer betulan baru → insert;
-2. akun yang sudah ada dari era password, **dicocokkan lewat email** → diadopsi dengan menuliskan
-   `clerk_user_id` ke baris yang sudah ada.
+The migration removed `lib/auth/session.ts`, `lib/auth/middleware.ts`, `app/(login)/actions.ts`, `app/(login)/login.tsx`, `lib/auth/rate-limit*.ts` and their tests, and `lib/db/setup.ts`. `AUTH_SECRET` signed the former local session JWT. Its accessor was removed too: validating an unused setting would suggest that rotating it still protected sessions. Clerk now handles sign-in rate limiting and bot protection at its endpoints; the old limiter no longer ran there.
 
-Tanpa nomor 2, setiap customer lama akan berhasil login lalu menemukan dashboard kosong —
-undangan mereka masih menempel di baris yang jadi orphan.
+### What `pnpm db:seed` does
 
-Konsekuensinya untuk akun lama: **daftar ulang di Clerk dengan email yang sama**, lalu baris
-lokalnya otomatis diadopsi beserta seluruh undangan dan ordernya.
+The seed prepares **local identity rows and roles**, not logins or password hashes. `ADMIN_SEED_EMAIL` and `CUSTOMER_SEED_EMAIL` name the rows. Use fictional addresses for local checks. A newly seeded row has no credential or Clerk binding. No one can sign in with a seed row alone.
 
-## Yang dihapus
+When the corresponding person registers through `/sign-up`, the same adoption path can link that row. Preparing the admin role in advance avoids a separate promotion after the first sign-in. Repeating the seed updates the role rather than duplicating the row. Sign-up itself belongs to Clerk and requires the human account holder.
 
-`lib/auth/session.ts`, `lib/auth/middleware.ts`, `app/(login)/actions.ts`,
-`app/(login)/login.tsx`, `lib/auth/rate-limit*.ts` beserta testnya, dan `lib/db/setup.ts`.
+## Hosted forms and language
 
-`AUTH_SECRET` juga obsolete — dulu menandatangani session JWT lokal. Accessor-nya dibuang, bukan
-dibiarkan: secret yang divalidasi tetapi tidak melindungi apa pun menyiratkan proteksi yang tidak
-ada, dan pembaca berikutnya akan wajar mengira merotasinya berarti sesuatu.
+`components/auth/auth-provider.tsx` supplies the shared `ClerkProvider` appearance from `lib/auth/clerk-appearance.ts`. The provider uses Clerk's built-in English (ADR-O33). The older implementation supplied a localization dictionary. The owner controls the later translation system. `routing="hash"` keeps password reset, email-code and MFA steps within the styled page.
 
-**Rate limiter buatan sendiri dihapus** karena sign-in bukan milik kita lagi; Clerk punya rate
-limiting dan bot protection sendiri di endpoint auth-nya. Menyimpan kode mati beserta testnya akan
-menyiratkan proteksi yang tidak terpasang.
+B-015 (s21) limits the provider to the `(login)`, `(customer)` and `(admin)` group layouts. Previously, every `/i/*` request serialized the appearance and localization dictionary, about 67 KB of a roughly 97 KB RSC payload. Server-side `auth()` and `currentUser()` from `@clerk/nextjs/server`, including the `/preview` call through `getUser`, do not need that client provider. `tests/b015-clerk-scope.test.ts` rejects imports of Clerk client components outside those groups. The July 27 migration worksheet records an anonymous form and route smoke check on a development instance. It does not establish that the later B-015 provider scope or the current signed-in flow works with real accounts (P-INV-010).
 
-## `pnpm db:seed` berubah arti
+Clerk appearance variables cannot read CSS custom properties. When the `brand-*` scale changes, update the corresponding literals in `clerk-appearance.ts` as well.
 
-Dulu membuat user dengan password hash. Sekarang **menyiapkan baris identitas lokal** beserta
-role-nya — tanpa kredensial apa pun, karena kredensial milik Clerk.
+## Invitation teams: co-hosts and ushers (G-044, D-057; s35)
 
-```bash
-ADMIN_SEED_EMAIL=admin@invitesion.com \
-CUSTOMER_SEED_EMAIL=user@invitesion.com \
-pnpm db:seed
-```
+`users` has two account roles: `CUSTOMER` and `ADMIN`. Separately, a host can grant access to one invitation through a single-use link (`invitation_members`, migration 0023). `FLAG_TEAM_ACCESS` defaults to off.
 
-Baris hasil seed **inert**: tanpa `password_hash`, tanpa `clerk_user_id`. Tidak ada yang bisa
-mengautentikasi sebagai baris itu karena tidak ada yang bisa diautentikasi.
-
-Begitu seseorang sign-up di Clerk dengan email yang sama, `provision()` mengadopsi barisnya lewat
-email — jadi akun admin **sudah** admin sejak login pertama. Ini menghilangkan langkah "promote"
-terpisah, dan menghilangkan jendela waktu di mana satu-satunya akun admin masih berstatus customer.
-
-Idempoten: dijalankan dua kali akan mempromosikan, bukan menduplikasi.
-
-> Yang **tidak** dilakukan script ini: membuat login. Sign-up harus lewat `/sign-up` oleh
-> manusia, karena Clerk yang memegang password.
-
-## Tampilan
-
-Clerk merender formnya; appearance dan copy diberikan sekali di `ClerkProvider` (`components/auth/auth-provider.tsx`,
-isi dari `lib/auth/clerk-appearance.ts`), jadi form hosted tidak bisa melenceng dari sisa produk.
-
-**B-015 (s21):** provider itu hanya membungkus grup rute `(login)`, `(customer)` dan `(admin)` lewat layout grupnya,
-bukan root layout. Sebelumnya setiap halaman tamu `/i/*` ikut menyerialkan appearance + kamus lokalisasi (≈ 67 KB
-dari ≈ 97 KB payload RSC) yang di-parse ulang SSR di setiap kunjungan. `auth()` / `currentUser()` sisi server
-(`@clerk/nextjs/server`, dipakai `/preview` lewat `getUser`) tidak butuh provider ini. Import komponen klien Clerk di
-luar tiga grup itu ditolak oleh `tests/b015-clerk-scope.test.ts`. Belum diuji dengan kunci Clerk asli (P-INV-010).
-
-`routing="hash"` menahan setiap langkah — reset password, kode email, MFA — tetap di halaman kita
-yang sudah bergaya, bukan memantul ke domain Clerk.
-
-Bahasa mengikuti locale: Indonesia default (`@clerk/localizations` `idID`), English kalau locale
-ter-resolve English.
-
-**Catatan duplikasi yang disengaja:** `variables` Clerk tidak bisa membaca CSS custom property,
-jadi warna brand ditulis literal di `clerk-appearance.ts`. Kalau skala `brand-*` berubah, ubah di
-situ juga. Itu harga dari renderer pihak ketiga, dan lebih baik dinamai daripada disembunyikan.
-
-## Tim undangan: co-host & penerima tamu (G-044, D-057; s35)
-
-Peran akun tetap dua (`CUSTOMER`, `ADMIN`) di tabel `users`. Di atasnya, pemilik undangan bisa memberi **hak akses per
-undangan** (`invitation_members`, migrasi 0023) lewat tautan sekali pakai, di balik `FLAG_TEAM_ACCESS` (default off):
-
-| Kemampuan | Pemilik | Co-host | Penerima tamu |
+| Capability | Owner | Co-host | Usher |
 |---|---|---|---|
-| Meja check-in (pindai, cari nama) | ya | ya | ya |
-| Daftar tamu, impor, override RSVP, pendaftaran | ya | ya | tidak |
-| Moderasi & balas ucapan | ya | ya | tidak |
-| Statistik & ekspor tamu | ya | ya | tidak |
-| Isi, tema, pengaturan, tim, checkout, publikasi | ya | tidak | tidak |
-| Meja, suvenir & kado + ekspornya (G-045, D-058; `manage`), termasuk pihak keluarga kado (I-04, D-059) | ya | tidak | tidak |
-| Buku ucapan PDF (I-22, D-060; `manage`): co-host memoderasi ucapan tetapi tidak mengekspornya | ya | tidak | tidak |
+| Check-in desk: scan or search by name | Yes | Yes | Yes |
+| Roster, imports, RSVP overrides and registration | Yes | Yes | No |
+| Moderate and reply to wishes | Yes | Yes | No |
+| Statistics and guest export | Yes | Yes | No |
+| Content, theme, settings, team, checkout and publication | Yes | No | No |
+| Seating, souvenirs, gifts and their exports, including family side (G-045, D-058; I-04, D-059; `manage`) | Yes | No | No |
+| Wishes PDF (I-22, D-060; `manage`) | Yes | No | No |
 
-- **Satu penjaga di setiap pintu.** `accessFor(userId, invitationId, capability)` (`lib/invitation/members-db.ts`) memutuskan
-  dari undangan tersimpan dan akun yang login: pemilik, atau hak akses hidup (belum dicabut, dipegang akun pelanggan yang
-  masih ada) yang perannya memegang kemampuan itu, dan hanya selama flag on. Setiap halaman, aksi dan rute yang bisa
-  melayani anggota memanggilnya lebih dulu dan menolak administrator; kedua penulis memeriksa hak akses lagi di transaksinya.
-- **Administrator tidak bisa jadi anggota.** Tautan bergabung menolak administrator, dan hak akses yang dipegang akun yang
-  kemudian dijadikan administrator (atau dihapus) tidak berlaku.
-- **Bergabung tanpa login.** Rahasia tautan disimpan di cookie `inv_join` (HttpOnly, SameSite=Lax, `Path=/join`, satu jam,
-  Secure lewat HTTPS); Clerk mengembalikan pengguna ke `/join/accept`, yang URL-nya tidak membawa rahasia.
-- **Belum diverifikasi dengan Clerk sungguhan:** DA-01 butir 8 (NOT RUN). Bukti s35 memakai sesi tiruan (E-075).
+- `accessFor(userId, invitationId, capability)` in `lib/invitation/members-db.ts` checks the stored invitation and signed-in account. Access comes from ownership or, with the flag enabled, an active grant to a current customer whose invitation role has the capability. Member-facing pages, actions and routes check access first. Both writers check access again in their transactions. Moderating wishes does not confer PDF export rights.
+- Administrators cannot join. A grant stops working if its holder becomes an administrator, the account is deleted, or the grant is revoked.
+- For a signed-out join, the `inv_join` cookie holds the link secret for one hour (HttpOnly, SameSite=Lax, `Path=/join`, Secure over HTTPS). Clerk returns the user to `/join/accept` without the secret in the return URL.
+- DA-01 item 8 is **not run** with real Clerk accounts. Session 35 used fixture sessions (E-075).
 
 ## Authorization coverage pin (step B.10, 2026-12-07)
-Every route handler and every server action must name a guard, and a unit test checks that on every run:
-`tests/b10-authorization-coverage.test.ts`. It lists the entry points from the file system and reads each one by
-itself, through the helpers of its own file.
-- **Administrator console:** `assertAuthorizedAdmin`.
-- **Host dashboard and the editor's API:** `getUser` and a scope. The scope is `accessFor`, `requireOwnedInvitation`,
-  or the signed-in user's id in use: handed to the service that checks ownership, or compared in the query.
-  **A session alone is not a guard.**
-- **Guest surface under `/i/[slug]`:** the guest gate (`guestAccessLocked`, `loadGuestGate`) or `passcodeGateActive`,
-  called directly or handed to the function that serves the request.
-- **Payment webhook:** the provider's signature over the raw body.
-- **Public by design:** eight entry points (the eighth is `/api/announcements`, the public read of ADR-O38) on the test's reviewed list `PUBLIC_BY_DESIGN`, each with its reason and the
-  calls the reason depends on (`docs/build/contracts.md` §4).
 
-When you add an entry point, give it its surface's guard. If it needs none, add it to the list with the reason; the
-test fails until you do. The pin proves a guard is named, not that it is used correctly: tenant isolation is proven
-end to end (`scripts/verify-host-replay-isolation.ts`, `tests/g044-team-access.test.ts`).
+`tests/b10-authorization-coverage.test.ts` enumerates route handlers and server actions from the file system and checks each file, including its local helpers, for the applicable guard:
 
-## Whether a visitor has a session, without the local user (AR-50; 2026-12-10)
-- `hasSession()` in `lib/auth/clerk-user.ts` answers one question, "is anyone signed in?", with no read of the database. It is for a public page that only words itself by the answer: the creation wizard's save step (`app/create/[slug]/page.tsx`).
-- It authorises nothing. Every writer still resolves the local user (`resolveLocalUser()`), and ownership is judged there.
-- In fixture mode it reads the fixture role's cookie; with Clerk it asks Clerk. The fixture branch comes first, because in fixture mode no Clerk middleware runs and Clerk refuses the question: that was AR-50, which kept the wizard an error screen in the owner-review preview.
-- **No file of `app/` imports Clerk's `auth` or `currentUser`.** `lib/auth/clerk-user.ts` is the one bridge; `tests/ar50-wizard-renders-in-fixture-mode.test.ts` walks `app/` and holds the rule.
+- Administrator console: `assertAuthorizedAdmin`.
+- Host dashboard and editor API: `getUser` and a scope. Use `accessFor`, `requireOwnedInvitation`, or the signed-in user ID passed to the ownership service or compared in the query. **A session alone is not a guard.**
+- Guest routes under `/i/[slug]`: `guestAccessLocked`, `loadGuestGate` or `passcodeGateActive`, directly or through the serving function.
+- Payment webhook: provider signature over the raw body.
+- Deliberately public: the reviewed `PUBLIC_BY_DESIGN` list, including `/api/announcements` (ADR-O38). Each entry records why it is public and the calls that reason depends on (`docs/build/contracts.md` §4).
 
-## Risiko yang diterima
+Give each new entry point its guard or document the reason for public access in the list. The pin checks for the guard's presence, not its correctness. Separate checks cover isolation (`scripts/verify-host-replay-isolation.ts`, `tests/g044-team-access.test.ts`).
 
-- **Vendor di jalur kritis.** Clerk down = customer tidak bisa masuk dashboard. Halaman undangan
-  publik `/i/...` tidak terpengaruh karena tidak butuh auth — itu memang pemisahan yang benar.
-- **Biaya per-MAU.**
-- **UI Clerk default bahasa Inggris**; sudah dilokalkan, tetapi string baru dari Clerk bisa muncul
-  dalam bahasa Inggris sampai localization-nya menyusul.
+## Session presence without resolving a local user (AR-50, 2026-12-10)
 
-## Belum diverifikasi
+`hasSession()` in `lib/auth/clerk-user.ts` answers only whether someone is signed in, without reading the database. The creation wizard uses it to word the save step (`app/create/[slug]/page.tsx`). It grants no access. Writers still resolve the local user with `resolveLocalUser()` and verify ownership.
 
-Implementasi lengkap dan build hijau dengan key placeholder, tetapi **belum pernah dijalankan
-terhadap instance Clerk sungguhan**. Yang harus dijalankan pertama: sign-up → dashboard →
-cek baris `users` punya `clerk_user_id`, lalu adopsi akun lama lewat email yang sama.
+Fixture mode checks its role cookie first. Calling Clerk there would fail because the fixture has no Clerk middleware, the original cause of AR-50. Outside fixture mode Clerk supplies the answer. `tests/ar50-wizard-renders-in-fixture-mode.test.ts` checks that `app/` never imports Clerk's `auth` or `currentUser` directly.
+
+## Accepted risks and outstanding checks
+
+A Clerk outage can prevent dashboard sign-in but should not prevent guests from reading public invitation pages. Other costs are monthly-active-user pricing and possible gaps between new provider copy and its translations.
+
+Builds with placeholder settings are not acceptance. On staging, verify sign-up, entry into the dashboard, creation of a local row with a Clerk binding, and adoption of a legacy account with the same email. Verify the invitation-team flow separately with real accounts.

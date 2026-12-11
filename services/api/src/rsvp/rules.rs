@@ -180,8 +180,8 @@ pub fn read_event_answers(raw: Option<&Value>) -> EventAnswers {
         .collect()
 }
 
-/// `overallFromEvents`: "hadir" if any event is, else "mungkin" if any is, else a decline. People: the largest
-/// per-event "hadir" count.
+/// `overallFromEvents`: "attending" if any event is, else "maybe" if any is, else a decline. People: the largest
+/// per-event "attending" count.
 pub fn overall_from_events<'a>(answers: impl Iterator<Item = &'a EventAnswer> + Clone) -> (RsvpStatus, Option<i64>) {
     let confirmed: Vec<i64> =
         answers.clone().filter(|a| a.status == RsvpStatus::Confirmed).map(|a| a.attending.unwrap_or(1)).collect();
@@ -397,7 +397,7 @@ pub fn question_applies(
     given.iter().any(|value| wanted.contains(&value.as_str()))
 }
 
-/// `parseRsvpAnswers`: a decline stores none (null clears); "required" holds for "hadir" only; an answer whose condition
+/// `parseRsvpAnswers`: a decline stores none (null clears); "required" holds for "attending" only; an answer whose condition
 /// does not hold is dropped, valid or not. Err names the first question (host order) the guest must fix.
 pub fn parse_rsvp_answers(
     answers: &BTreeMap<String, Vec<String>>,
@@ -441,7 +441,7 @@ pub fn parse_rsvp_answers(
     Ok((!stored.is_empty()).then_some(RsvpAnswers(stored)))
 }
 
-/// A status the host may set, including "belum menjawab".
+/// A status the host may set, including "unanswered".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostStatus {
     Pending,
@@ -468,8 +468,8 @@ pub struct HostUpdate {
     pub event_answers: Column<EventAnswers>,
 }
 
-/// `overallFromAskedAnswers`: like a guest's, but some events may be unset: "tidak hadir" only once every asked event is
-/// declined, else still "belum menjawab"; people unknown while any "hadir" has no count (E-033).
+/// `overallFromAskedAnswers`: like a guest's, but some events may be unset: "declined" only once every asked event is
+/// declined, else still "unanswered"; people unknown while any "attending" has no count (E-033).
 pub fn overall_from_asked(asked: &[&EventItem], answers: &EventAnswers) -> (HostStatus, Option<i64>) {
     let given: Vec<&EventAnswer> = asked.iter().filter_map(|event| answers.get(event.id.as_deref()?)).collect();
     let confirmed: Vec<&&EventAnswer> = given.iter().filter(|answer| answer.status == RsvpStatus::Confirmed).collect();

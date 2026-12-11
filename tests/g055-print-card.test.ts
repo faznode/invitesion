@@ -18,7 +18,7 @@ import { cardImageResponse } from '../lib/invitation/print-card-image';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const ON = { FLAG_CARD_EXPORT: 'on' };
-const ORIGIN = 'https://undangan.example';
+const ORIGIN = 'https://invitation.example';
 
 const wedding = {
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
@@ -68,10 +68,10 @@ test('G-055: one rule, a published invitation whose host opted in; a draft or ex
 });
 
 test('G-055: the code opens the general link, or a guest personal link, on the configured origin', () => {
-  assert.equal(cardTarget(ORIGIN, 'laras-dimas'), 'https://undangan.example/i/laras-dimas');
-  assert.equal(cardTarget(`${ORIGIN}/`, 'laras-dimas', 'k3y-token'), 'https://undangan.example/i/laras-dimas/k3y-token');
-  assert.equal(cardTarget(ORIGIN, 'laras dimas', 'a/b'), 'https://undangan.example/i/laras%20dimas/a%2Fb', 'encoded like every path');
-  assert.equal(cardAddressText('https://undangan.example/i/laras-dimas'), 'undangan.example/i/laras-dimas');
+  assert.equal(cardTarget(ORIGIN, 'laras-dimas'), 'https://invitation.example/i/laras-dimas');
+  assert.equal(cardTarget(`${ORIGIN}/`, 'laras-dimas', 'k3y-token'), 'https://invitation.example/i/laras-dimas/k3y-token');
+  assert.equal(cardTarget(ORIGIN, 'laras dimas', 'a/b'), 'https://invitation.example/i/laras%20dimas/a%2Fb', 'encoded like every path');
+  assert.equal(cardAddressText('https://invitation.example/i/laras-dimas'), 'invitation.example/i/laras-dimas');
   assert.equal(cardAddressText('http://127.0.0.1:3300/i/x'), '127.0.0.1:3300/i/x');
   assert.equal(cardFileName('laras-dimas'), 'laras-dimas-kartu.png');
   assert.equal(cardFileName('laras-dimas', 'ibu-sri'), 'laras-dimas-ibu-sri-kartu.png');
@@ -79,7 +79,7 @@ test('G-055: the code opens the general link, or a guest personal link, on the c
 });
 
 test('G-055: a guest name is printed only in the bundled font, at most 60 characters; otherwise the greeting is left off', () => {
-  assert.equal(cardGuestName('  Ibu Sri Wahyuni (fiktif) '), 'Ibu Sri Wahyuni (fiktif)');
+  assert.equal(cardGuestName('  Ibu Sri Wahyuni (fictional) '), 'Ibu Sri Wahyuni (fictional)');
   assert.equal(cardGuestName('Bapak José Müller'), 'Bapak José Müller');
   assert.equal(cardGuestName('محمد'), null);
   assert.equal(cardGuestName('李小龍'), null);
@@ -100,7 +100,7 @@ test('G-055: the public e-card is an A6 PNG at 300 dpi whose code a camera reads
 });
 
 test('G-055: a guest card code reads as that guest personal link, also when the name cannot be printed', async () => {
-  for (const [segment, name] of [['ibu-sri', 'Ibu Sri Wahyuni (fiktif)'], ['0123456789abcdef0123456789abcdef', 'محمد']] as const) {
+  for (const [segment, name] of [['ibu-sri', 'Ibu Sri Wahyuni (fictional)'], ['0123456789abcdef0123456789abcdef', 'محمد']] as const) {
     const target = cardTarget(ORIGIN, 'laras-dimas', segment);
     const response = await cardImageResponse({ eventType: 'wedding', config: wedding, target, guestName: cardGuestName(name), headers: {} });
     const card = await readCard(response);

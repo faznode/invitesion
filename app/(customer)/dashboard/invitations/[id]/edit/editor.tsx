@@ -12,6 +12,8 @@ import { DEFAULT_WHATSAPP_MESSAGE } from '@/lib/invitation/whatsapp';
 import type { CorpusOption } from '@/lib/invitation/religious-text';
 import type { ThemeSwitchOption } from '@/lib/invitation/theme-switch';
 import type { EditorWording } from '@/lib/occasions/editor-wording';
+import type { DetailConfig } from '@/lib/invitation/detail-config';
+import { familyNameChange, legacyCoupleHeadline } from '@/lib/occasions/legacy-profile';
 import type { Tier } from '@/lib/pricing';
 import type { PaletteOption } from './editor-appearance';
 import { DateTimeInput } from './editor-datetime';
@@ -196,6 +198,90 @@ function Card({ title, children, desc }: any) { return <section className="round
 // Rows of short texts (a corporate agenda, its speakers). A new row starts with its required text empty, so a save while it is typed is accepted; the guest page shows a row once that text is filled (`lib/invitation/programme.ts`).
 function Rows({ label, hint, rows, required, fields, add, onChange }: { label:string; hint:string; rows?:Record<string,string>[]; required:string; fields:[key:string,label:string,placeholder:string][]; add:string; onChange:(rows:Record<string,string>[])=>void }) { const list=Array.isArray(rows)?rows:[]; return <div className="space-y-3"><div><p className="text-xs font-semibold text-slate-700">{label}</p><p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p></div>{list.map((row,i)=><div key={i} className="rounded-lg border border-slate-200 p-3"><div className="grid gap-3 sm:grid-cols-3">{fields.map(([key,name,placeholder])=><Input key={key} label={name} placeholder={placeholder} value={row[key]} onChange={(z:string)=>onChange(list.map((r,j)=>j===i?{...r,[key]:z}:r))}/>)}</div><button type="button" aria-label={`Remove row ${i+1} of ${label.toLowerCase()}`} onClick={()=>onChange(list.filter((_,j)=>j!==i))} className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-slate-600 underline underline-offset-4">Remove</button></div>)}<button type="button" onClick={()=>onChange([...list,{[required]:''}])} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">{add}</button></div> }
 
+function ProfileFields({ form, section, patch, invitationId, eventType }: {
+  form: NonNullable<EditorWording['form']>;
+  section: (key: string) => Record<string, any>;
+  patch: (key: string, value: Record<string, unknown>) => void;
+  invitationId: number;
+  eventType: string;
+}) {
+  const ceremony = section('ceremonyProfile');
+  const group = section('corporateProfile');
+  const update = (key: string, changes: Record<string, unknown>) => patch(key, { ...section(key), ...changes });
+  const legacy = eventType !== form.eventType;
+  const previousName = eventType === 'corporate' ? group.eventName : ceremony.nickName || ceremony.honoureeName;
+  // Older drafts keep the name the stored form uses for publishing, calendars and existing links.
+  const updateLegacyName = (name: string) => {
+    if (!legacy) return;
+    if (eventType === 'corporate') update('corporateProfile', { eventName: name });
+    else update('ceremonyProfile', { honoureeName: name.slice(0, 160), nickName: '' });
+  };
+  if (form.id === 'couple') {
+    const couple = section('couple');
+    const setCouple = (next: NonNullable<DetailConfig['couple']>) => {
+      patch('couple', next);
+      const headline = legacyCoupleHeadline(couple, next, previousName);
+      if (headline !== undefined) updateLegacyName(headline);
+    };
+    const setPartner = (side: 'bride' | 'groom', changes: Record<string, string>) =>
+      setCouple({ ...couple, [side]: { ...couple[side], ...changes } });
+    return <div className="grid gap-4 md:grid-cols-2">
+      {(['bride', 'groom'] as const).map((side, index) => {
+        const person = couple[side] ?? {};
+        return <Card key={side} title={index ? 'Second partner' : 'First partner'}>
+          <Input label={index ? form.fields.second : form.fields.first} value={person.fullName} onChange={(fullName: string) => setPartner(side, { fullName })} />
+          <Input label="Short name" value={person.nickName} onChange={(nickName: string) => setPartner(side, { nickName })} />
+          <Input label="Parents" value={person.parents} onChange={(parents: string) => setPartner(side, { parents })} />
+          {!legacy && <ImageUpload label="Photo" invitationId={invitationId} value={person.photoUrl} onChange={(photoUrl: string) => setPartner(side, { photoUrl })} />}
+        </Card>;
+      })}
+      <Card title={form.title}>
+        <Select label="Whose name comes first" value={couple.displayOrder ?? 'bride-first'} options={[['bride-first','First partner'],['groom-first','Second partner']]} onChange={(displayOrder) => setCouple({ ...couple, displayOrder: displayOrder === 'groom-first' ? 'groom-first' : 'bride-first' })} />
+        <Input label={form.fields.fact} value={ceremony.ceremonyNote} onChange={(ceremonyNote: string) => update('ceremonyProfile', { ceremonyNote })} />
+        {legacy && <Input label="Display name on this invitation" value={ceremony.nickName || ceremony.honoureeName} onChange={updateLegacyName} />}
+      </Card>
+    </div>;
+  }
+  if (form.id === 'celebrant') {
+    const person = section('birthdayPerson');
+    const shownName = person.fullName ?? (legacy ? previousName : '');
+    return <Card title={form.title}>
+      <Input label={form.fields.first} value={shownName} onChange={(fullName: string) => {
+        update('birthdayPerson', { fullName });
+        updateLegacyName(person.nickName || fullName);
+      }} />
+      <Input label="Short name" value={person.nickName} onChange={(nickName: string) => {
+        update('birthdayPerson', { nickName, ...(legacy && { fullName: shownName }) });
+        updateLegacyName(nickName || shownName || '');
+      }} />
+      <Input label="Parents or hosts" value={person.parents} onChange={(parents: string) => update('birthdayPerson', { parents })} />
+      {form.category === 'graduation'
+        ? <Input label={form.fields.fact} value={ceremony.achievement} onChange={(achievement: string) => update('ceremonyProfile', { achievement, thanksgivingCategory: 'graduation' })} />
+        : <Area label={form.fields.fact} value={group.description} onChange={(description: string) => update('corporateProfile', { description })} />}
+      {!legacy && <>
+        <ImageUpload label="Photo" purpose="child-photo" invitationId={invitationId} value={person.photoUrl} onChange={(photoUrl: string) => update('birthdayPerson', { photoUrl })} />
+        <Toggle label="Show the photo on personal links" checked={person.showPhoto === true} onChange={(showPhoto: boolean) => update('birthdayPerson', { showPhoto })} />
+      </>}
+    </Card>;
+  }
+  if (form.id === 'family-arrival') return <Card title={form.title}>
+    <Input label={form.fields.first} value={previousName} onChange={(parents: string) => update('ceremonyProfile', familyNameChange(ceremony, parents))} />
+    {ceremony.ceremonyNote !== undefined && ceremony.ceremonyNote !== previousName && <Area label="Family message" value={ceremony.ceremonyNote} onChange={(ceremonyNote: string) => update('ceremonyProfile', { ceremonyNote })} />}
+    <Area label={form.fields.second} value={ceremony.thanksgivingTitle} onChange={(thanksgivingTitle: string) => update('ceremonyProfile', { thanksgivingTitle })} />
+    <ImageUpload label="Family photo" invitationId={invitationId} value={ceremony.photoUrl} onChange={(photoUrl: string) => update('ceremonyProfile', { photoUrl })} />
+  </Card>;
+  return <Card title={form.title}>
+    <Input label={form.fields.first} value={group.eventName ?? (legacy ? previousName : '')} onChange={(eventName: string) => {
+      update('corporateProfile', { eventName });
+      updateLegacyName(eventName);
+    }} />
+    <Input label={form.fields.second} value={group.organizationName} onChange={(organizationName: string) => update('corporateProfile', { organizationName })} />
+    <Input label="Contact person" value={group.contactName} onChange={(contactName: string) => update('corporateProfile', { contactName })} />
+    <Rows label="Programme" hint="Give each item a title." rows={group.agenda} required="title" fields={[['time','Time','10:00'],['title','Title','Welcome'],['speaker','Host','Alex']]} add="Add an agenda item" onChange={(agenda) => update('corporateProfile', { agenda })} />
+    <Rows label="Performers or speakers" hint="Add the people taking part." rows={group.speakers} required="name" fields={[['name','Name','Alex'],['role','Role','Host'],['org','Group','Choir']]} add="Add a performer or speaker" onChange={(speakers) => update('corporateProfile', { speakers })} />
+  </Card>;
+}
+
 // I-21 (D-070): the memory after the event is content (versioned, restorable, saved by either writer); guest photos are
 // reviewed on their own page. One card, shown on the tab `memoryTab` names (AR-48).
 function PostEventCard({ pe, patch, invitationId }: { pe: any; patch: any; invitationId: number }) {
@@ -289,6 +375,9 @@ function EditorTab({linkPreview,tab,section,patch,media,addGallery,open,eventTyp
  // B.15: the zone the two date pickers fall back to; a value saved with an Indonesian offset keeps its own (`pickerZoneFor`).
  const zone=section('eventOperations').timezone;
  if(tab==='settings') return <ControlCenter open={open} eventType={eventType} wording={wording} memorial={memorial} />;
+ if (tab === 'couple' && !memorial && wording.form) {
+   return <ProfileFields form={wording.form} section={section} patch={patch} invitationId={invitationId} eventType={eventType} />;
+ }
  if(tab==='couple' && isCorporate) { const x=section('corporateProfile'); const cats:[string,string][]=[['gathering','Gathering'],['product_launch','Product launch'],['seminar','Seminar'],['conference','Conference'],['webinar','Webinar'],['gala_award','Gala / Award'],['rups','Shareholder meeting'],['training','Training'],['other','Other']]; return <Card title={wording.profileTab} desc={wording.source === 'profile' ? wording.profileSummary : 'The organisation and the contact person for the event.'}><div className="grid gap-4 md:grid-cols-2"><Input label="Organisation name" value={x.organizationName} onChange={(z:string)=>patch('corporateProfile',{...x,organizationName:z})}/><Input label="Event name" value={x.eventName} onChange={(z:string)=>patch('corporateProfile',{...x,eventName:z})}/><Select label="Event category" value={x.eventCategory} options={cats} onChange={(z:string)=>patch('corporateProfile',{...x,eventCategory:z||undefined})}/><Input label="Dress code" value={x.dressCode} onChange={(z:string)=>patch('corporateProfile',{...x,dressCode:z})}/><Input label="Contact person" value={x.contactName} onChange={(z:string)=>patch('corporateProfile',{...x,contactName:z})}/><Input label="Contact phone" value={x.contactPhone} onChange={(z:string)=>patch('corporateProfile',{...x,contactPhone:z})}/><Input label="Contact email" value={x.contactEmail} onChange={(z:string)=>patch('corporateProfile',{...x,contactEmail:z})}/><div className="md:col-span-2"><ImageUpload label="Organisation logo" hint="A wide or square logo reads best (shown 64 px high, up to 240 px wide). A very tall logo will look narrow." invitationId={invitationId} value={x.logoUrl} onChange={(z:string)=>patch('corporateProfile',{...x,logoUrl:z})}/></div></div><Area label="Description / purpose of the event" value={x.description} onChange={(z:string)=>patch('corporateProfile',{...x,description:z})}/><Rows label="Agenda" hint="One row per item of the programme. A row is shown once it has a title." rows={x.agenda} required="title" fields={[['time','Time','e.g. 09:00'],['title','Title','e.g. Opening remarks'],['speaker','Speaker (optional)','e.g. Budi Example']]} add="Add an agenda item" onChange={(rows)=>patch('corporateProfile',{...x,agenda:rows})}/><Rows label="Speakers" hint="One row per speaker. A row is shown once it has a name." rows={x.speakers} required="name" fields={[['name','Name','e.g. Sari Example'],['role','Role (optional)','e.g. Head of Product'],['org','Organisation (optional)','e.g. Example Ltd']]} add="Add a speaker" onChange={(rows)=>patch('corporateProfile',{...x,speakers:rows})}/></Card> }
  if(tab==='couple' && eventType==='aqiqah') { const x=section('ceremonyProfile'); return <Card title="Baby & family" desc="The baby, and the parents as the hosts."><div className="grid gap-4 md:grid-cols-2"><Input label="Name of the baby" value={x.honoureeName} onChange={(z:string)=>patch('ceremonyProfile',{...x,honoureeName:z})}/><Input label="Meaning of the name (optional)" value={x.nameMeaning} onChange={(z:string)=>patch('ceremonyProfile',{...x,nameMeaning:z})}/><Select label="Gender" value={x.gender} options={[['male','Boy'],['female','Girl']]} onChange={(z:string)=>patch('ceremonyProfile',{...x,gender:z||undefined})}/><Input label="Birth order" type="number" value={x.childOrder} onChange={(z:string)=>patch('ceremonyProfile',{...x,childOrder:z?Number(z):undefined})}/><Input label="Name of the father" value={x.fatherName} onChange={(z:string)=>patch('ceremonyProfile',{...x,fatherName:z})}/><Input label="Name of the mother" value={x.motherName} onChange={(z:string)=>patch('ceremonyProfile',{...x,motherName:z})}/><Input label="Date of birth" type="date" value={x.birthDate} onChange={(z:string)=>patch('ceremonyProfile',{...x,birthDate:z})}/><Input label="Time of birth (optional)" placeholder="e.g. 07:45" value={x.birthTime} onChange={(z:string)=>patch('ceremonyProfile',{...x,birthTime:z})}/><Input label="Place of birth" value={x.birthPlace} onChange={(z:string)=>patch('ceremonyProfile',{...x,birthPlace:z})}/><Input label="Birth weight" placeholder="3.2 kg" value={x.birthWeight} onChange={(z:string)=>patch('ceremonyProfile',{...x,birthWeight:z})}/><Input label="Birth length" placeholder="49 cm" value={x.birthLength} onChange={(z:string)=>patch('ceremonyProfile',{...x,birthLength:z})}/><div className="md:col-span-2"><ImageUpload label="Photo of the baby" purpose="child-photo" invitationId={invitationId} value={x.photoUrl} onChange={(z:string)=>patch('ceremonyProfile',{...x,photoUrl:z})}/>{/* D-038: a child's photo shows only with this switch, and only on guests' personal links. */}<div className="mt-3"><Toggle label="Show the photo of the baby on the invitation (only to guests who open their personal link)" checked={x.showPhoto===true} onChange={(z:boolean)=>patch('ceremonyProfile',{...x,showPhoto:z||undefined})}/></div></div></div><Area label="Prayer / wishes for the baby" value={x.prayer} onChange={(z:string)=>patch('ceremonyProfile',{...x,prayer:z})}/></Card> }
  if(tab==='couple' && eventType==='khitanan') { const x=section('ceremonyProfile'); return <Card title="Child & family" desc="The child being circumcised, and the parents as the hosts."><div className="grid gap-4 md:grid-cols-2"><Input label="Name of the child" value={x.honoureeName} onChange={(z:string)=>patch('ceremonyProfile',{...x,honoureeName:z})}/><Input label="Nickname" value={x.nickName} onChange={(z:string)=>patch('ceremonyProfile',{...x,nickName:z})}/><Input label="Age of the child" type="number" value={x.age} onChange={(z:string)=>patch('ceremonyProfile',{...x,age:z?Number(z):undefined})}/><Input label="School (optional)" value={x.school} onChange={(z:string)=>patch('ceremonyProfile',{...x,school:z})}/><Input label="Name of the father" value={x.fatherName} onChange={(z:string)=>patch('ceremonyProfile',{...x,fatherName:z})}/><Input label="Name of the mother" value={x.motherName} onChange={(z:string)=>patch('ceremonyProfile',{...x,motherName:z})}/><Input label="Date of the circumcision (optional)" type="date" value={x.circumcisionDate} onChange={(z:string)=>patch('ceremonyProfile',{...x,circumcisionDate:z})}/><div className="md:col-span-2"><ImageUpload label="Photo of the child" purpose="child-photo" invitationId={invitationId} value={x.photoUrl} onChange={(z:string)=>patch('ceremonyProfile',{...x,photoUrl:z})}/><div className="mt-3"><Toggle label="Show the photo of the child on the invitation (only to guests who open their personal link)" checked={x.showPhoto===true} onChange={(z:boolean)=>patch('ceremonyProfile',{...x,showPhoto:z||undefined})}/></div></div></div><Area label="Prayer for the health / recovery of the child" value={x.prayer} onChange={(z:string)=>patch('ceremonyProfile',{...x,prayer:z})}/><Area label="Note (optional)" value={x.recoveryNote} onChange={(z:string)=>patch('ceremonyProfile',{...x,recoveryNote:z})}/></Card> }

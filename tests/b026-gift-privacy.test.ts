@@ -22,19 +22,19 @@ const QRIS = '/media/protected/1/0123456789abcdef01234567.png';
 const FOREIGN_QRIS = '/media/protected/2/0123456789abcdef01234567.png';
 const NUMBER = '7351 0482 9916';
 const EWALLET = '0812-5550-1234';
-const HOLDER = 'Sari Pemilik Fiktif';
-const NOTE = 'Catatan hadiah fiktif';
+const HOLDER = 'Sari Sample Owner';
+const NOTE = 'Fictional gift note';
 const digits = (value: string) => value.replace(/\D/g, '');
 
 // A past event: no countdown, so two renders of one config are byte-identical.
 const base: DetailConfig = {
   couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-  events: [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+  events: [{ title: 'Reception', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Example Street' }],
   gift: {
     enabled: true,
     accounts: [
-      { kind: 'bank', label: 'Bank Contoh', number: NUMBER, holder: HOLDER, note: NOTE },
-      { kind: 'ewallet', label: 'Dompet Contoh', number: EWALLET },
+      { kind: 'bank', label: 'Example Bank', number: NUMBER, holder: HOLDER, note: NOTE },
+      { kind: 'ewallet', label: 'Example Wallet', number: EWALLET },
     ],
     qrisImageUrl: QRIS,
   },
@@ -113,22 +113,23 @@ test('B-026: the host\u2019s preview shows every detail and the owner-only store
 test('B-026 / D-041: a legacy page with gift accounts and no new setting renders byte-identically', () => {
   const legacy: DetailConfig = {
     couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-    events: [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+    events: [{ title: 'Reception', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Example Street' }],
     gift: {
       enabled: true,
       accounts: [
-        { kind: 'bank', label: 'Bank Contoh', number: '1234 5678 90', holder: 'Sari Contoh', note: 'Catatan fiktif' },
-        { kind: 'ewallet', label: 'Dompet Contoh', number: '0812-0000-1111' },
-        { kind: 'address', label: 'Alamat kirim kado', holder: 'Keluarga Contoh', note: 'Jl. Fiktif No. 7' },
+        { kind: 'bank', label: 'Example Bank', number: '1234 5678 90', holder: 'Sari Example', note: 'Fictional note' },
+        { kind: 'ewallet', label: 'Example Wallet', number: '0812-0000-1111' },
+        { kind: 'address', label: 'Gift address', holder: 'Sample Family', note: '7 Sample Street' },
       ],
     },
   };
   const sha = (html: string) => createHash('sha256').update(html).digest('hex');
+  // 2026-12-11 (B.17): paired all three pages before and after translating the fixture. Only those literals changed.
   // 2026-12-09 (B.17): every value below moved once, when the guest page's words became English only (the owner's
   // word; ADR-O25). The markup and the classes these pins guard did not change; only the text nodes and labels did.
-  assert.equal(sha(renderGuestPage({ config: legacy, guest: fixtureGuest() })), '2e6a933651ce672698d65a73a3e17b1f0101d020ede405fbd547f3c3883c454e');
-  assert.equal(sha(renderGuestPage({ config: legacy })), '26c6176e85425c6c5769e5595140ebe023cc77471333ebf0399804d2a9fe4c0f');
-  assert.equal(sha(renderGuestPage({ config: legacy, preview: true })), '26c6176e85425c6c5769e5595140ebe023cc77471333ebf0399804d2a9fe4c0f');
+  assert.equal(sha(renderGuestPage({ config: legacy, guest: fixtureGuest() })), '661af2ddce4d58aded7169c28704a61d8dfc8bfabc9c8c08d6c75d2a6ce285c4');
+  assert.equal(sha(renderGuestPage({ config: legacy })), 'eeeb8e2e61f8a5ddb04f499047256d5a9597ebc5fd954ef1fdec181cf47650e6');
+  assert.equal(sha(renderGuestPage({ config: legacy, preview: true })), 'eeeb8e2e61f8a5ddb04f499047256d5a9597ebc5fd954ef1fdec181cf47650e6');
 });
 
 test('B-026: only this invitation\u2019s protected upload renders or is delivered as its QRIS', () => {

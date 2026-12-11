@@ -11,8 +11,8 @@ import { LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-pag
 
 const shared: DetailConfig = {
   couple: { bride: { nickName: 'Sari', fullName: 'Sari Lestari' }, groom: { nickName: 'Budi', fullName: 'Budi Santoso' } },
-  events: [{ id: 'ev-resepsi', title: 'Resepsi', startAt: '2099-12-27T19:00:00+08:00', venueName: 'Gedung Contoh' }],
-  quote: { enabled: true, text: 'Dua hati, satu langkah.', author: 'Budi & Sari' },
+  events: [{ id: 'ev-resepsi', title: 'Resepsi', startAt: '2099-12-27T19:00:00+08:00', venueName: 'Example Building' }],
+  quote: { enabled: true, text: 'Two hearts, one path.', author: 'Budi & Sari' },
 };
 
 test('identical content renders identically in the owner preview and on the public page, on every layout', (t) => {
@@ -23,7 +23,7 @@ test('identical content renders identically in the owner preview and on the publ
     const config = withFamily(shared, familyId);
     const published = renderGuestPage({ config, guest: null, preview: false });
     const preview = renderGuestPage({ config, guest: null, preview: true });
-    assert.ok(published.includes('Dua hati, satu langkah.'), `${label}: the content renders`);
+    assert.ok(published.includes('Two hearts, one path.'), `${label}: the content renders`);
     assert.equal(preview, published, `${label}: the preview equals the published render`);
   }
 });
@@ -32,15 +32,15 @@ test('where an audience rule applies, the preview shows the host what an invitat
   const config: DetailConfig = {
     ...shared,
     events: [
-      { id: 'ev-akad', title: 'Akad Khusus Keluarga', startAt: '2099-12-27T09:00:00+08:00', inviteOnly: true },
+      { id: 'ev-akad', title: 'Family-only ceremony', startAt: '2099-12-27T09:00:00+08:00', inviteOnly: true },
       { id: 'ev-resepsi', title: 'Resepsi', startAt: '2099-12-27T19:00:00+08:00' },
     ],
   };
   for (const { label, familyId } of LAYOUTS) {
     const published = renderGuestPage({ config: withFamily(config, familyId), guest: null, preview: false });
     const preview = renderGuestPage({ config: withFamily(config, familyId), guest: null, preview: true });
-    assert.ok(!published.includes('Akad Khusus Keluarga'), `${label}: the link's audience does not see the invite-only event`);
-    assert.ok(preview.includes('Akad Khusus Keluarga'), `${label}: the host does`);
+    assert.ok(!published.includes('Family-only ceremony'), `${label}: the link's audience does not see the invite-only event`);
+    assert.ok(preview.includes('Family-only ceremony'), `${label}: the host does`);
     assert.ok(preview.includes('Resepsi') && published.includes('Resepsi'), `${label}: the open event is on both`);
   }
 });

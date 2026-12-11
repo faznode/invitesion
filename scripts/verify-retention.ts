@@ -197,7 +197,7 @@ async function main() {
   type Person = { id: number; clerk: string };
   async function person(name: string): Promise<Person> {
     const clerk = `user_b031v_${name}_${tag}`;
-    const [row] = await sql`insert into users (email, clerk_user_id, name) values (${`b031v-${name}-${tag}@example.invalid`}, ${clerk}, ${`Uji ${name}`}) returning id`;
+    const [row] = await sql`insert into users (email, clerk_user_id, name) values (${`b031v-${name}-${tag}@example.invalid`}, ${clerk}, ${`Test ${name}`}) returning id`;
     created.users.push(row.id);
     return { id: row.id as number, clerk };
   }
@@ -206,7 +206,7 @@ async function main() {
   };
   const config = {
     settings: { title: 'Budi & Sari' },
-    events: [{ id: 'akad', title: 'Akad Nikah', startAt: '2027-02-14T09:00:00+07:00', venueName: 'Masjid Raya Contoh', address: 'Jl. Contoh 1' }],
+    events: [{ id: 'akad', title: 'Akad Nikah', startAt: '2027-02-14T09:00:00+07:00', venueName: 'Sample Grand Mosque', address: '1 Sample Street' }],
     checkInSettings: { enabled: true },
   };
   /** A published wedding; `expiredDaysAgo` puts its active period that far in the past instead of 300 days ahead. */
@@ -241,7 +241,7 @@ async function main() {
     const joinToken = teamLink.kind === 'created' ? teamLink.token : '';
     const regToken = `r${tag}${randomUUID().replaceAll('-', '').slice(0, 19)}`;
     await sql`insert into guest_registration_links (invitation_id, token) values (${mine.id}, ${regToken})`;
-    const [wish] = await sql`insert into guest_messages (invitation_id, guest_id, name, message) values (${mine.id}, ${budi.id}, 'Budi', 'Selamat berbahagia') returning id`;
+    const [wish] = await sql`insert into guest_messages (invitation_id, guest_id, name, message) values (${mine.id}, ${budi.id}, 'Budi', 'Wishing you happiness') returning id`;
     const wishId = wish.id as number;
     const before = await rowOf(mine.id);
     check('fixture: the invitation is live for guests, its owner and its co-host', Boolean(await publicLoaders.loadPublicInvitation(mine.slug, budi.slug)) && Boolean(await members.accessFor(cohost.id, mine.id, 'guests')) && joinToken !== '');
@@ -332,7 +332,7 @@ async function main() {
     check('the guest pass is a 404', o.kind === 'notfound', describe(o));
     const wishCount = async () => (await sql`select count(*)::int as n from guest_messages where invitation_id = ${mine.id}`)[0].n as number;
     const wishesBefore = await wishCount();
-    o = await outcome(() => submitGuestMessage(form({ slug: mine.slug, guestSlug: budi.slug, message: 'Selamat menempuh hidup baru' })));
+    o = await outcome(() => submitGuestMessage(form({ slug: mine.slug, guestSlug: budi.slug, message: 'Best wishes to the newlyweds' })));
     check('an old wish form posted after the deletion is refused, nothing written', redirectedTo(o, 'wish=closed') && (await wishCount()) === wishesBefore, describe(o));
     check('no view or other guest event was recorded for the refused visits and posts', (await guestEvents()) === eventsBefore);
 
@@ -346,15 +346,15 @@ async function main() {
       !(await members.invitationAccess(owner.id, mine.id)) && !(await members.accessFor(cohost.id, mine.id, 'guests')) && ownerError instanceof OwnershipError &&
         !(await members.sharedInvitations(cohost.id)).some((s) => s.invitationId === mine.id));
     const contentBefore = JSON.stringify((await rowOf(mine.id)).config);
-    const written = await writeContentNext({ userId: owner.id, invitationId: mine.id, baseVersion: 0, config: { settings: { title: 'Diubah' } } as never, touchedSections: ['settings'] });
+    const written = await writeContentNext({ userId: owner.id, invitationId: mine.id, baseVersion: 0, config: { settings: { title: 'Changed' } } as never, touchedSections: ['settings'] });
     check('the content writer refuses ("not found"), the config unchanged', written.kind === 'notfound' && JSON.stringify((await rowOf(mine.id)).config) === contentBefore, JSON.stringify(written));
-    check('the host-logs writer refuses', (await addTable(owner.id, mine.id, { name: 'Meja 9', capacity: null })).kind === 'notfound');
+    check('the host-logs writer refuses', (await addTable(owner.id, mine.id, { name: 'Table 9', capacity: null })).kind === 'notfound');
     const guestsBefore = (await sql`select count(*)::int as n from guests where invitation_id = ${mine.id}`)[0].n;
-    const added = await addGuestNext({ userId: owner.id, invitationId: mine.id, row: { name: 'Tamu Baru' }, invitedEventIds: [], flags: { opaqueLinks: true, inviteOnlyEvents: false } });
+    const added = await addGuestNext({ userId: owner.id, invitationId: mine.id, row: { name: 'New Guest' }, invitedEventIds: [], flags: { opaqueLinks: true, inviteOnlyEvents: false } });
     const guestsAfter = (await sql`select count(*)::int as n from guests where invitation_id = ${mine.id}`)[0].n;
     check('the roster writer refuses, no guest added', added.kind === 'notfound' && guestsAfter === guestsBefore, JSON.stringify(added));
     check('team links: a new one refused, an issued one shows nothing and cannot be accepted',
-      (await members.createJoinLink(owner.id, mine.id, { role: 'usher', label: 'Lagi' })).kind === 'notfound' &&
+      (await members.createJoinLink(owner.id, mine.id, { role: 'usher', label: 'Again' })).kind === 'notfound' &&
         (await members.joinPreview(joinToken, outsider.id)).state === 'invalid' && (await members.acceptJoinLink(outsider.id, joinToken)).kind === 'invalid');
     o = await outcome(() => actions.publish(form({ invitationId: mine.id })));
     check('publishing is refused as "not found"', redirectedTo(o, 'error=notfound'), describe(o));
@@ -478,7 +478,7 @@ async function main() {
         (await sql`select guest_passcode_hash is not null as hash, guest_passcode_set_at is not null as set from invitations where id = ${id}`)[0];
       const protectedBefore = await passcodeOf(doomed.id);
       const sari = await guest(doomed.id, 'Sari Wulandari');
-      await sql`insert into guest_messages (invitation_id, guest_id, name, message) values (${doomed.id}, ${sari.id}, 'Sari', 'Bahagia selalu')`;
+      await sql`insert into guest_messages (invitation_id, guest_id, name, message) values (${doomed.id}, ${sari.id}, 'Sari', 'Wishing you joy')`;
       const key = (prefix: string, n: string, ext: string) => `${prefix}/${tag}${n.padStart(12, '0')}.${ext}`;
       const keys = {
         referenced: key(String(doomed.id), 'a', 'jpg'),

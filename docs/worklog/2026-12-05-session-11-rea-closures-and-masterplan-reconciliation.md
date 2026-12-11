@@ -20,7 +20,7 @@
 
 ## 2. Priority-1 Login Rechecks (`agent-browser` — observed in the browser)
 1. **Punchbowl (`A-PCB-01`):** opened `/` then `/signin`, filled credentials and submitted once via normal UI → interactive Google reCAPTCHA v2 image challenge (`"Select all images with a bus"`). Stopped cleanly; requires human/owner session.
-2. **SatuMomen (`A-STM-01`):** opened `/` with `id-ID` headers → Cloudflare Turnstile `"Melakukan verifikasi keamanan"` (`Verifikasi bahwa Anda adalah manusia` checkbox). Clicking checkbox entered `"Melakukan verifikasi..."`, then looped back to the unchecked challenge; `/app/login` showed the same Turnstile gate before any login form. Stopped cleanly.
+2. **SatuMomen (`A-STM-01`):** opened `/` with `id-ID` headers → Cloudflare Turnstile `"Checking security"` (`Verify that you are human` checkbox). Clicking checkbox entered `"Verifying..."`, then looped back to the unchecked challenge; `/app/login` showed the same Turnstile gate before any login form. Stopped cleanly.
 3. **RSVPify (`A-RSV-01`):** opened `/` and `app3.rsvpify.com/login` → Cloudflare Turnstile `"Performing security verification"` (`Verify you are human` checkbox). Clicking checkbox on both origins issued new Ray IDs and looped back to the unchecked challenge before any login form. Stopped cleanly.
 4. **Greenvelope (`A-GRV-01`):** opened `/` then `/sign-in` → Cloudflare hard WAF block (`"Attention Required! | Cloudflare"`, `"Sorry, you have been blocked"`). No login form or `"WORKING..."` state reachable from sandbox IP/browser. Stopped cleanly.
 
@@ -31,10 +31,10 @@
 
 ## 4. Three Masterplan Gaps Reconciled (`D-098`) + Design System & Navigation Map Upgrades
 1. **`B.15 → B.16 → C6` Guest send status (`contracts.md` §8, `phases.md`, `navigation-map.md`, `design-system.md`, `comparison-matrix.md`):**
-   - Verified in code: `app/(customer)/dashboard/invitations/[id]/guests/page.tsx` (line 61) already has manual `Tandai dikirim` (`updateGuestOperation`, `operation="sent"` → `lib/invitation/roster-next.ts` line 238 / `services/api/src/roster/http.rs` line 812), matching `/dashboard/guests/actions.ts` (`markGuestSent`).
-   - Preserved manual **Mark as sent / Tandai dikirim** and carried over the `Sent / Terkirim` KPI counter card into `/dashboard/invitations/[id]/guests` when `/dashboard/guests` becomes a chooser in **B.15**.
+   - Verified in code: `app/(customer)/dashboard/invitations/[id]/guests/page.tsx` (line 61) already has manual `Mark as sent` (`updateGuestOperation`, `operation="sent"` → `lib/invitation/roster-next.ts` line 238 / `services/api/src/roster/http.rs` line 812), matching `/dashboard/guests/actions.ts` (`markGuestSent`).
+   - Preserved manual **Mark as sent** and carried over the `Sent` KPI counter card into `/dashboard/invitations/[id]/guests` when `/dashboard/guests` becomes a chooser in **B.15**.
    - Pinned `guests.sent_at` strictly as host-attested send time and kept **link copied** (clipboard fallback in **B.16**) strictly distinct from **marked as sent** (clipboard copy announces `role="status"` `"Copied — not yet marked as sent"` and never writes `guests.sent_at`).
-   - Added explicit **before-C6** (step **B.16**) and **after-C6** (step **C6**) acceptance checks for the `Belum dikirim` / `Sudah dikirim` filter chips and `/insights` parity.
+   - Added explicit **before-C6** (step **B.16**) and **after-C6** (step **C6**) acceptance checks for the `Not sent` / `Sent` filter chips and `/insights` parity.
 2. **`F.10 → F.11 → F.9 → F.12` Release evidence (`phases.md`, `production-runbook.md`, `acceptance-gates.md`, `engineer-handoff-prompt.md`):**
    - `F.10` go/no-go requires **staging proof with the release-candidate (production-equivalent) configuration** on the exact release tree (`STAGING` + `SANDBOX` + `FIXTURE`, not production yet).
    - `F.11` deploys that tree to production and **repeats the release checks on production** before any live payment runs (`PRODUCTION`).

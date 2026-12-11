@@ -1,61 +1,49 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# PROJECT_OVERVIEW.md — Keputusan & Arsitektur
-> WHAT: Sumber kebenaran semua keputusan produk. Locked decisions + OPEN ITEMS.
-> STATUS: LIVE (ada open items)
+# PROJECT_OVERVIEW.md — Product decisions and architecture
+> WHAT: The product brief, locked decisions and OPEN ITEMS. Later owner decisions in docs/build/decisions.md take precedence.
+> STATUS: LIVE, with unresolved questions. No real template or provider acceptance implied.
 > OWNER: Architect
-> DEPS: DATABASE_SCHEMA.md, docs/systems/*
-> GREP: keputusan, panel, revisi, url, harga, open items, expired, competitor
-> UPDATED: 2026-07-16
+> DEPS: DATABASE_SCHEMA.md, docs/systems/*, build/decisions.md, build/contracts.md
+> GREP: decisions, panel, revisions, URL, prices, open items, expiry, competitor, asset bank
+> UPDATED: 2026-12-11 (English source, current decisions and ADR-O46; original brief 2026-07-16)
 
-## Konsep
-SaaS undangan digital Indonesia (wedding/birthday/corporate/aqiqah) + AI agent. *(Catatan 2026-12-05: daftar awal ini digantikan keputusan owner ADR-O22. Tidak ada kategori tersembunyi; `aqiqah` termasuk kategori yang dikecualikan. Daftar peluncuran berisi 23 kategori aktif dan catatan selisihnya ada di `docs/build/decisions.md` §7.)* **One-time payment, BUKAN subscription.** Customer beli → dapat undangan + akses panel self-service.
+## Concept
+A digital invitation service for Indonesia. Customers draft for free, pay once per invitation and use a self-service dashboard. This is not a subscription. The original list of weddings, birthdays, corporate events and family ceremonies was superseded on 2026-12-05 by ADR-O22. There are 23 active categories and four excluded ones, none hidden. See `build/decisions.md` §7 and `build/contracts.md` §9.
 
-## 3 PANEL TERPISAH (jangan disatuin)
-| Panel | URL | User | Auth |
+## Keep the three panels separate from one another and from the guest page
+| Surface | URL | Audience | Access |
 |---|---|---|---|
-| Landing | `/` | Publik / calon customer | Tidak |
-| Customer | `/dashboard/*` | Customer terdaftar | Session user → langsung `/dashboard`; **NO billing/subscription di sini** |
-| Admin | private `/admin/<entry>/*` | Tim internal | Private entry + role=ADMIN + optional email allowlist; entry salah = 404 |
-| Undangan (publik) | `/i/:slug/:guestSlug` | Tamu | Tidak |
+| Landing | `/` | Visitors and prospective customers | Public |
+| Customer | `/dashboard/*` | Registered customers | Session required. After sign-in go to `/dashboard`, not a billing or subscription page. |
+| Admin | Private `/admin/<entry>/*` | Internal team | Private entry, ADMIN role and optional email allowlist. Wrong entry returns 404. |
+| Invitation | `/i/:slug/:guestSlug` | Guests | Personal link, subject to the invitation's access settings |
 
-## KEPUTUSAN TERKUNCI ✅
-1. **Bayar one-time.** Webhook = source of truth, BUKAN redirect browser.
-   **REVISI 2026-07-27 (whyme): Midtrans TIDAK dipakai.** Pembayaran lokal lewat **QRIS**,
-   internasional lewat **Stripe**. Rail dipilih dari mata uang order (IDR→QRIS, lain→Stripe),
-   bukan dari geolokasi. Sudah diimplementasi; detail + batasan di `docs/systems/payment.md`.
-   Catatan penting: QRIS adalah standar, bukan provider — callback settlement otomatis butuh
-   acquirer yang **belum dipilih**, jadi order QRIS saat ini dikonfirmasi admin.
-   Auto-create akun dari pembayaran belum dikerjakan; order selalu milik user yang sudah login.
-2. **Revisi 3x** via AI Agent WhatsApp. Data pasar: 3x kompetitif (einvite 1x–3x; cuma Invisimple unlimited). "3x + instant AI 24/7" > admin manual.
-3. **Guest URL: slug nama polos** `/i/wedding-andi/budi-santoso`. Auto-append angka kalau bentrok (`budi-santoso-2`). Scope tamu = orang terdekat, risiko share/tebak kecil. Token TIDAK dipakai.
-4. **Slug unik per-undangan**, bukan global. `/wedding-andi/budi` & `/wedding-sari/budi` tidak bentrok.
-5. **Masa aktif 12 bulan.** Setelah expired → undangan **READ-ONLY** (tamu masih bisa lihat, RSVP/guestbook nutup, data tamu disimpan). Bukan mati total. Hook upsell "perpanjang". *(2026-12-05: dikonfirmasi owner sebagai ADR-O24. Yang berlaku di kode: 12 bulan kalender sejak terbit pertama, tidak pernah diperpanjang atau dijeda; kontraknya di `docs/build/contracts.md` §11. "Perpanjang" belum ada aturannya maupun kodenya: Q-O22 di `docs/build/open-questions.md`.)*
-6. **WA channel: Fonnte** (unofficial lokal, murah Rp0–25rb/bln). Wajib abstraksi `WhatsAppProvider` biar bisa migrasi ke official pas volume gede.
-7. **MVP cuma 2 AI agent: Design + Revisi.** Sales/Promo/After-Sales/Analytics = fase lanjut. Jangan diborong di awal.
-8. **Template config-driven:** 1 renderer + N config JSON. BUKAN komponen custom per-template. Ini yang bikin AI revisi feasible + rollback gampang.
-9. **Repeat customer:** 1 email = 1 akun, bisa punya banyak undangan. Tiap undangan baru = order/bayar baru.
-10. **Customer route canonical:** setelah daftar/login, customer selalu masuk `/dashboard`; identitas dan ownership diambil dari session server-side, tanpa prefix URL `/customer`.
-11. **Admin non-discoverable:** admin hanya lewat `ADMIN_ENTRY_PATH` dari environment + authorization server-side. `/admin` atau entry salah memberi 404; `ADMIN_ALLOWED_EMAILS` dapat membatasi trusted admin.
+## Locked decisions and subsequent amendments
+1. **One-time payment.** Verified payment status, never a browser redirect, is the authority. Midtrans was ruled out on 2026-07-27. QRIS is a standard, not a provider. The original implementation selected QRIS for IDR and Stripe for other orders. For launch, Mayar is the selected QRIS acquirer, manual confirmation is the rollback and cards remain closed. Country selects currency (Indonesia: IDR; otherwise USD), then currency selects the rail. No automatic account creation on payment: the order belongs to a signed-in user. See `systems/payment.md` and ADR-O26–27.
+2. **Three revisions** via the proposed WhatsApp revision assistant. The original comparison was one to three at einvite and unlimited self-service at Invisimple. Around-the-clock assistance is a proposal, not a live service.
+3. **Guest links.** The original plain-name path was `/i/wedding-andi/budi-santoso`, with a numeric suffix for collisions. It assumed a close circle of guests. The earlier no-token assumption is historical; use the current guest-link resolver for stored links.
+4. **Guest slugs are unique per invitation.** `/wedding-andi/budi` and `/wedding-sari/budi` do not conflict.
+5. **Twelve calendar months from first publication**, without pauses or extensions (ADR-O24, `build/contracts.md` §11). Expired invitations remain readable, but replies and guestbook writes close. Extension terms and the host experience are unresolved (Q-O22). See the retention policy before making promises about data storage.
+6. **WhatsApp:** the original July cost comparison included Fonnte at Rp0–25,000/month behind a `WhatsAppProvider` abstraction. That proposal is superseded. Use sharing links only; automatic delivery awaits Q-O18 and must use the official channel.
+7. **Initial assistant scope:** design and revision only. Sales, promotions, after-sales and analytics assistants would come later.
+8. **Configuration-driven templates.** One renderer, many data configurations, not bespoke code per design. The owner supplies the real designs. Under ADR-O46 only declared slots may offer alternative fonts, frames and animations. Hosts can preview any choice before purchase; a subtle watermark marks premium selections. The price adds each distinct selected premium asset at a discount. Current mocks have no asset offers. See `systems/template-catalog.md`.
+9. **Returning customers:** one account per email, multiple invitations. Each new invitation requires its own order to activate.
+10. **Canonical customer route:** `/dashboard` after registration or sign-in. The verified server identity determines ownership; no `/customer` prefix.
+11. **Admin discovery:** only through `ADMIN_ENTRY_PATH` and server-side authorization. `/admin` and incorrect entries return 404. `ADMIN_ALLOWED_EMAILS` can restrict access further.
 
-## OPEN ITEMS ⚠️ (JANGAN tebak — nunggu keputusan whyme)
-- **#1 Nomor pengirim WA blast:**
-  - A. Satu nomor platform (murah/simpel, rawan banned, tamu lihat nomor asing)
-  - B. Customer connect nomor sendiri (aman banned, tamu lihat nomor customer, ribet scan QR)
-  - → kalau B, butuh tabel `wa_devices`. Belum diputuskan.
-- **#2 Scope Design Agent MVP:** ✅ CLARIFIED (2026-07-15)
-  - Kita penyedia jasa → agent NURUT keinginan customer, TIDAK ngarang. Template, vibe, warna/palette = PILIHAN CUSTOMER. Agent = intake + assembler config, bukan pengambil keputusan kreatif.
-  - Agent BOLEH: kumpulin pilihan+fakta, validasi fakta, rakit config, bantu draft copywriting (customer approve).
-  - Agent TIDAK BOLEH: rekomendasi/ganti template-vibe-warna sendiri, generate desain dari nol (SD/DALL-E). Detail: docs/systems/ai-agents.md.
-- **#3 Definisi "1 revisi":**
-  - Rekomendasi Architect: 1 sesi chat selesai = 1 kuota (boleh banyak perubahan sekaligus). Bukan per-field. Belum di-ACC.
+## OPEN ITEMS (owner decisions, not assumptions)
+- **#1 WhatsApp sender:** one platform number is simpler but unfamiliar to guests; customer-owned numbers require onboarding and account association. The early proposal called the latter table `wa_devices`. Neither option is authorized for automatic delivery; Q-O18 governs.
+- **#2 Design assistant MVP:** clarified 2026-07-15. The customer chooses template, style and palette. The assistant may gather preferences, validate facts, assemble configuration and suggest copy for approval. It must not substitute its own design choices or generate a design from scratch. See `systems/ai-agents.md`.
+- **#3 Definition of a revision:** a completed chat session with multiple edits has been proposed as one use, not a charge per field. Not approved.
+- **Asset bank:** actual designs, licensed assets and per-asset standalone and discounted prices are still to come. No production prices inferred from fixtures.
 
-## Competitor snapshot (grounded 2026-07)
-| Platform | Harga | Aktif | Revisi | URL per-guest | AI |
+## Competitor snapshot (July 2026, historical research only)
+| Platform | Price | Active period | Revisions | Per-guest URL | AI |
 |---|---|---|---|---|---|
-| Invisimple | Rp79rb+ | 10–12bln | Unlimited (self) | ❌ placeholder | ❌ |
-| einvite.id | Rp99–575rb | — | 1x–3x | ❌ slug per-couple | ❌ |
-| Kundangi | Rp100rb | 2bln | self-edit | ❌ | ❌ |
-| Digimo | Rp89–143rb | — | — | ❌ | ❌ |
-| toinvites | — | — | one-click | ❌ slug per-undangan | ❌ |
+| Invisimple | Rp79,000+ | 10–12 months | Unlimited self-service | Placeholder | Not observed |
+| einvite.id | Rp99,000–575,000 | Unknown | 1–3 | Per couple | Not observed |
+| Kundangi | Rp100,000 | 2 months | Self-service | Not observed | Not observed |
+| Digimo | Rp89,000–143,000 | Unknown | Unknown | Not observed | Not observed |
+| toinvites | Unknown | Unknown | One click | Per invitation | Not observed |
 
-**Differentiator kita:** (1) URL unik per-tamu + tracking — NOL kompetitor punya. (2) AI Agent revisi via WA — NOL kompetitor punya. (3) Analytics per-guest — pasar lemah di sini.
+The July study identified personal links with tracking, messaging-based revisions and per-guest analytics as possible differentiators. This was a limited comparison, not a claim about every competitor.

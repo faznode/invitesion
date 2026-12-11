@@ -1,4 +1,4 @@
-// W1.5 (AM-006, OD-12 default): "+ Buat event" / "Build an event" reaches real creation (the theme catalog, where the
+// W1.5 (AM-006, OD-12 default): "Build an event" reaches real creation (the theme catalog, where the
 // existing BACKEND_CONTENT facade creates the draft, or the wizard when FLAG_CREATION_WIZARD is on). The local-only
 // event-blueprint picker is retired: its route redirects to the catalog and no creation draft lives in localStorage.
 // The check-in scanner's offline queue (B-024, D-056) is the one deliberate device-local store in the customer area.

@@ -1,7 +1,7 @@
 import { isFlagOn } from '@/lib/flags';
 import { safeAudioSrc } from '@/lib/invitation/audio-url';
 import { calendarEventsFromConfig } from '@/lib/invitation/calendar';
-import { ceremonyProfileOf } from '@/lib/invitation/ceremony-profile';
+import { ceremonyProfileOf, profileDetails } from '@/lib/invitation/ceremony-profile';
 import { corporateMarkOf } from '@/lib/invitation/corporate-mark';
 import type { DetailConfig } from '@/lib/invitation/detail-config';
 import { guestAudience, visibleEvents, type EventAudience } from '@/lib/invitation/event-eligibility';
@@ -55,6 +55,8 @@ export type GuestPageProps = {
   status: { rsvp?: string; wish?: string; rsvpq?: string; rsvpe?: string; rsvps?: string; rsvpr?: string; rsvpk?: string; wishr?: string; wishk?: string };
   /** The host's own preview (`/preview/[id]`): every event is shown, invite-only ones included (D-037). */
   preview?: boolean;
+  /** Set by a server-resolved draft, never by the guest link or a query parameter. */
+  assetDraft?: Pick<import('@/lib/invitation/asset-bank').AssetDraft, 'watermark'>;
   /**
    * R-03: a key minted for this rendering of the RSVP form and sent back with it, so a double submit writes once
    * (`Idempotency-Key` on the Rust writer). Only the personal guest page mints one; without it the form has no key.
@@ -191,13 +193,14 @@ export function buildGuestView(
   const coverText = (classes: string) => (coverImageSrc ? `${classes} mx-auto block w-fit rounded-2xl ${tone.bg} px-3 py-1` : classes);
   // B-029: who invites. The corporate headline is the event name, so the organisation is shown beside it when both are
   // filled; without an event name the organisation already is the headline and is not repeated.
-  const eventName = invitation.eventType === 'corporate' ? config.corporateProfile?.eventName?.trim() : undefined;
+  const community = isFlagOn('OCCASION_PROFILES') && invitation.occasionId === 'community-event' && invitation.eventType === 'tasyakuran';
+  const eventName = invitation.eventType === 'corporate' || community ? config.corporateProfile?.eventName?.trim() : undefined;
   const organisation = config.corporateProfile?.organizationName?.trim();
   const organiser = eventName && organisation && organisation !== eventName ? organisation : undefined;
   // B-029: the programme a corporate host typed, render-when-filled. Corporate invitations only, like the headline, so a
   // profile left from another event type never reaches the page; layouts read `programme`, never the stored profile.
   const programme =
-    invitation.eventType === 'corporate'
+    invitation.eventType === 'corporate' || community
       ? programmeOf({
           description: config.corporateProfile?.description,
           agenda: config.corporateProfile?.agenda,
@@ -408,7 +411,11 @@ export function buildGuestView(
     galleryVideos,
     tone, formatDate, formatTime, dateParts, names, events, primaryEvent, renderedAt, primaryStartMs, showCountdown, primaryCalendarEvent, gallery,
     canRespond, canRsvp, rsvpMaybe, rsvpQuestions, rsvpEvents, rsvpDeadlineText, rsvpClosedByDeadline, rsvpShown, guestbookShown, wishesListed, wishesModerated, coverImageSrc, coverText, programme,
-    organiser, corporateMark, ceremonyProfile, share, portraits, profiles,
+    organiser, corporateMark,
+    ceremonyProfile: !occasion && (invitation.eventType !== 'tasyakuran' || isFlagOn('OCCASION_PROFILES'))
+      ? profileDetails(invitation.occasionId, invitation.eventType, config, ceremonyProfile)
+      : ceremonyProfile,
+    share, portraits, profiles,
     // A pass belongs to one guest, so only a page that recognised its guest ever links one.
     guestPassHref: guest && guestPassHref ? guestPassHref : null,
     // G-035 (I-16): the footer's share actions; the invitation's public face only, the same on every link (no guest).

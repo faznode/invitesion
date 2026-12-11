@@ -21,7 +21,7 @@ type Props = {
   initial: TrialFormValues;
   /** D-055: one key for this wizard's draft, sent with every update and save (a repeat then finds the same draft). */
   draftKey: string;
-  fields: { first: string; second: string | null; secondRequired: boolean };
+  fields: { first: string; second: string | null; secondRequired: boolean; fact?: string };
   placeholders: { first: string; second: string };
   nameMax: number;
   themes: TrialThemeOption[];
@@ -155,7 +155,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
         if (result && !result.ok) {
           setErrors(result.errors);
           setMessage(result.message ?? null);
-          const first = (['first', 'second', 'date', 'time', 'zone', 'slug'] as const).find((field) => result.errors[field]);
+          const first = (['first', 'second', 'fact', 'date', 'time', 'zone', 'slug'] as const).find((field) => result.errors[field]);
           if (first) document.getElementById(`trial-${first}`)?.focus();
         }
       } finally {
@@ -232,6 +232,19 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               {fieldError('second')}
             </div>
           ) : null}
+          {fields.fact && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="trial-fact" className="text-sm font-medium text-foreground">
+                {fields.fact} <span className="font-normal text-muted-foreground">(optional)</span>
+              </label>
+              <input
+                id="trial-fact" name="fact" type="text" autoComplete="off" maxLength={nameMax}
+                value={values.fact ?? ''} aria-invalid={Boolean(errors.fact)} aria-describedby={describedBy('fact')}
+                onChange={(event) => change('fact', event.target.value)} onKeyDown={keepTyping} className={inputClass}
+              />
+              {fieldError('fact')}
+            </div>
+          )}
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">

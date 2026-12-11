@@ -22,7 +22,7 @@ The registry's non-wedding categories (birthday, aqiqah, khitanan, corporate) re
 3. **Rhythm independent of content.** Sections alternate plain and tinted full-width bands, so the page keeps its rhythm whichever sections the host turns on.
 
 ## Recipe
-- **Cover:** tinted (`soft`) header; bunting row (13 pennants alternating accent and ink); optional round photo; headline (default "Kamu diundang"); names serif 5xl / 7xl on one line where they fit; date tile card (weekday, day in accent serif 6xl, month and year) with time and venue chips; guest chip ("Untuk" + name in `<bdi>`).
+- **Cover:** tinted (`soft`) header; bunting row (13 pennants alternating accent and ink); optional round photo; headline (default "You are invited"); names serif 5xl / 7xl on one line where they fit; date tile card (weekday, day in accent serif 6xl, month and year) with time and venue chips; guest chip ("For" + name in `<bdi>`).
 - **Bands:** events (2-column grid from 640 px, each with a small date tile), greeting, quote, story (accent dots), gallery, streaming, gifts, RSVP, guestbook; each band title is a serif 4xl / 5xl with an accent bar.
 - **Type:** serif display, sans body; larger body copy (base) than the wedding families.
 - **Palette:** tokens only; photo framed as a round avatar, never behind text.
