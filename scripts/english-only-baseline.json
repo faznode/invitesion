@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 3841,
+  "lines": 3315,
   "files": {
     "components/worlds/business/hero.tsx": 1,
     "docs/AUDIT-2026-07-27.md": 259,
@@ -40,8 +40,6 @@
     "docs/systems/auth.md": 108,
     "docs/systems/customer-memory.md": 65,
     "docs/systems/design-agent.md": 141,
-    "docs/systems/guest-management.md": 252,
-    "docs/systems/payment.md": 274,
     "docs/systems/wa-delivery.md": 35,
     "docs/worklog/2026-07-15-backend-foundation.md": 14,
     "docs/worklog/2026-07-15-domain-rewrite.md": 16,
