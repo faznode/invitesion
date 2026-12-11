@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: AGENT_WORKFLOW.md, docs/INDEX.md, docs/build/README.md
 > GREP: router, agents, roles, rules, workflow, stack, git, skills, research, harness, english
-> UPDATED: 2026-12-09 (twenty-seventh session: the owner's rule ADR-O31, content is the host's and the design is the design's. Before: the nineteenth session, 2026-12-08: this file is English, and the English-only rule ADR-O25 is hard rule 7. Before: the fifth session's owner decisions ADR-O22 to ADR-O24, no hidden categories; the design system's router row; the build guide moved to docs/build/; invitation-research/ frozen; the research router points to docs/build/competitor-workflows.md and tools/research/)
+> UPDATED: 2026-12-11 (fiftieth session: Git, the committer is the platform's signer so that GitHub verifies a commit, D-140. Before: 2026-12-09, twenty-seventh session: the owner's rule ADR-O31, content is the host's and the design is the design's. Before: the nineteenth session, 2026-12-08: this file is English, and the English-only rule ADR-O25 is hard rule 7. Before: the fifth session's owner decisions ADR-O22 to ADR-O24, no hidden categories; the design system's router row; the build guide moved to docs/build/; invitation-research/ frozen; the research router points to docs/build/competitor-workflows.md and tools/research/)
 
 ## What this is
 A SaaS platform for digital invitations in Indonesia, for every kind of event (weddings, birthdays, family events, business, community), with an ecosystem of AI agents. One-time payment, not a subscription. The decisions in detail: `docs/PROJECT_OVERVIEW.md`.
@@ -115,7 +115,7 @@ npx tsx scripts/verify-view-dedupe.ts  # needs a database (B-017a)
 ```
 
 ## Git
-Commits use the identity **Whyme** `<nodexone@users.noreply.github.com>`. Push to a new branch, never straight to main. Commit conventions: `feat:` `fix:` `refactor:` `docs:` `chore:`.
+Commits are authored by **Whyme** `<nodexone@users.noreply.github.com>`. **In the hosting sandbox the committer is the platform's signer, `v0 <v0@vercel.com>`, so that GitHub marks the commit Verified (owner, 2026-12-11; D-140):** run `bash scripts/dev/commit-identity.sh` after every restore of the checkout and `bash scripts/dev/commit-identity.sh --check` before a turn ends. Never set the committer to Whyme: the signature is the platform's key, and GitHub then reports `unknown_key`. Push to a new branch, never straight to main. Commit conventions: `feat:` `fix:` `refactor:` `docs:` `chore:`.
 **Agent runs:** never `git push`, force-push, rebase or rewrite history: a human pushes.
 
 ## Research, skills & template harness (added 2026-10-29, English)
