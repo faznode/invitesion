@@ -1218,3 +1218,20 @@ The folder is intact and nothing in the repository deletes it. **Checked again o
 | `bash scripts/ci/local.sh database` | `77d6089` (commit `090fa63`) | PASS, 16 of 16 steps, 22 s, 17:00:49 to 17:01:11 UTC, `verify-rsvp-capacity` among them |
 | The end-to-end half of job `rust`: `CI_ONLY='migrate|toolchain|api binary|end to end|replay isolation|jobs binary' bash scripts/ci/local.sh rust` | the code of `77d6089` (commit `090fa63`) | 18 of 18 selected steps ok, none failed, 70 s, 17:01:50 to 17:03:00 UTC; the job reports PARTIAL because of the filter; "rsvp end to end (BACKEND_RSVP, both writers)" ok |
 | Not run | | the first half of job `rust` (no engine file or migration changed), job `product-gates`, the fixture flows, a browser reading; job `app` whole and the whole unit suite on `77d6089` (they ran on the first fix) |
+
+### Sixty-first session (2026-12-11): AR-90 fixed and AR-89 on the same pattern (D-157), on commit `4b06d70` (tree `f1a239a`), and AR-88's second finding, on commit `1ffdafe` (tree `b703ebd`)
+
+| Command or check | Tree | Result |
+|---|---|---|
+| The working files' tree with the project's `.gitignore`, in an index of its own, before any file was touched | the platform's snapshot (`d11ed3e`) | `b04464ca66ceadc2053daa1468df5c177b78fd8b`, the tree id in the sixtieth session's last message; restore commit `5b49cf5`; `bash scripts/dev/commit-identity.sh --check`: 0 that GitHub would not mark Verified |
+| `npx tsx --test tests/rsvp-decisions.test.ts`, the seven new shared cases on the old TypeScript rules | the files of `5b49cf5` with the new cases | 1 of 4 tests failed, at "AR-90: the answer to the question named __proto__ is stored" (17:34:29 UTC) |
+| `cargo test --test rsvp_vectors` on the unchanged engine (tree of `services/api`: `215517c`) | the files of `5b49cf5` with the new cases | 4 of 4 (17:34:29 to 17:34:30 UTC). Controls (17:34:40 to 17:34:41 UTC): wrong expectations in three new cases, a failure on each by name with the computed value printed; the file put back byte for byte (the same checksum); 4 of 4 again |
+| The 28 test files that name the rule files, the answers or the vectors | the files that became `f1a239a` | 271 of 271 (17:39:14 to 17:39:32 UTC); `tests/ar89-…` 10 of 10 and `tests/ar90-…` 10 of 10 among them |
+| A control on the read guards: the guards taken out of `guest-view.ts`, `guest-export.ts` and `answer-summary.ts` for one run | the same files | 3 of 10 tests of `tests/ar90-…` failed by name (17:39:00 UTC); the files put back (the same checksum); 10 of 10 again |
+| `npx tsc --noEmit -p .`; `node scripts/check-english-only.mjs`; `npx tsx scripts/api/rsvp-waiting-vectors.ts --check` | `f1a239a` | exit 0; OK at 5,024 lines in 197 files; current |
+| `scripts/verify-rsvp-capacity.ts` alone on a migrated scratch database | the files that became `f1a239a` | all checks passed, the four of scenario (8) among them (17:40:58 to 17:41:02 UTC); no row left behind |
+| `bash scripts/ci/local.sh database` | `f1a239a` (commit `4b06d70`) | PASS, 16 of 16 steps, 22 s, 17:41:40 to 17:42:02 UTC (and once before the commit, without scenario (8): 17:39:47 to 17:40:09 UTC) |
+| `CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh app`, the preview's server stopped | `f1a239a` (commit `4b06d70`) | PASS, 8 of 8 steps, 333 s, 17:42:24 to 17:47:57 UTC; the unit suite 1502 of 1502 on both clocks; the production build free of warnings; the leak sweep ok |
+| `cargo test --lib rsvp::js::` on the engine as it was, with the new test of twenty measured literals | the engine's sources of `4b06d70` with the new test | 5 of 6: 3 of 20 rows differ from V8 (17:48:19 to 17:48:24 UTC) |
+| `cargo test --lib`; `cargo test --test rsvp_vectors --test rsvp_capacity_vectors`; `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings` | `b703ebd` (commit `1ffdafe`) | 51 of 51; 4 of 4 and 13 of 13; exit 0; exit 0 (17:48:42 to 17:50:27 UTC) |
+| Not run | | job `rust` whole on `1ffdafe` (owed: an engine file changed), job `product-gates`, the fixture flows, a browser reading, the content route with such an id |
