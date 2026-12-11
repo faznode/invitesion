@@ -51,3 +51,21 @@ No difference in behaviour between the two sides was found in the files read.
 1. Read `services/api/src/rsvp/js.rs` beside what it ports, then `rules.rs` beside `rsvp-events.ts` and `rsvp-rules.ts`.
 2. Read both reply writers' transactions whole (`rsvp-commit.ts` and `http.rs`, `guest_rsvp`): the order of the lock, the read of the other guests' rows, the decision and the write.
 3. Correct AR-86 (c) and run job `rust`'s first half on that tree.
+
+## 6. Second reading (fifty-sixth session, 2026-12-11)
+Read by a session that wrote none of it. **Read whole, side by side:** `commitGuestRsvp` (`lib/invitation/rsvp-commit.ts`, lines 63 to 137) with its caller `submitRsvp` (`app/i/[slug]/actions.ts`, lines 160 to 221), and `guest_rsvp` (`services/api/src/rsvp/http.rs`, lines 134 to 342). This is item 2 of §5.
+
+**What agrees in both writers.**
+1. The lock order: the invitation's live row `for no key update`, then the guest's row `for update`, then the idempotency key.
+2. The other guests' rows are read after the first lock, and only when an event that has an id has a capacity (`eventsWithIds` keeps the events with an id; the engine asks `event.id.is_some()`).
+3. A refusal (`full`) writes nothing, not the key either, so the same form sent again is asked again.
+4. A queued reply stores what `queuedReply` stores, and every stored reply that does not queue ends a wait (`rsvp_waiting` is null).
+5. The answer, the waiting list and the analytics row are written in one transaction, and the waiting list is seated in that same transaction (D-139).
+
+**Finding: AR-87 (open).** The writers decide the reply on different reads. The engine runs the decision inside its transaction, on the rows it has just locked, and checks there that the invitation is still open. The TypeScript writer runs `decideGuestRsvp` on the rows `openInvitationFor` read before the transaction; `commitGuestRsvp` uses the locked config for the seat count only. A host's change committed in between reaches that one reply through the engine and not through the TypeScript writer. Nothing was changed: a change to a reply writer needs job `rust` whole.
+
+**Observation, not a finding.** After its write the TypeScript writer seats the waiting list only when another party was waiting before the write (`someoneWaits`); the engine calls `seat_waiting_in` whenever an event has a capacity. The engine does one read more. No difference in the result was found by reading these two functions; `seat_waiting_in` itself was not read.
+
+**Not read in this reading:** `js.rs` and `rules.rs` (item 1 of §5), `seat_waiting_in`, `decide_seats`, `queued_reply`, `host_rsvp_override`, the screens and the tests. Item 1 stays first for the next reviewer.
+
+**Item 3 is done.** AR-86 (c) is corrected (commit `4ad3429`) and job `rust`'s offline half passed on that file: toolchain, fmt, clippy, the engine's suite 172 of 172, the contract check. The end-to-end half was not run.
