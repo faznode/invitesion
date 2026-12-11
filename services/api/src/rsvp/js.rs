@@ -56,8 +56,49 @@ fn is_decimal_literal(text: &str) -> bool {
     at == bytes.len()
 }
 
-/// `Number(string)` (ECMAScript StringToNumber): whitespace-only reads as 0, `0x` / `0o` / `0b` integers take no sign,
-/// `Infinity` is case-sensitive, and anything else that is not a decimal literal is NaN.
+/// The digits of a `0x` / `0o` / `0b` literal as V8 reads them (AR-88): the exact integer, rounded once to the nearest
+/// double, a tie to the even one. Each of the three radixes is a power of two, so the digits are the number's bits: the
+/// first 53 significant bits are kept, and the bits after them decide the rounding and the exponent only. A sum that
+/// rounds at every digit differs above 2^53 (`0x200000000000011`). A digit outside the radix makes the literal NaN.
+fn radix_literal(digits: &[u8], radix: u32) -> f64 {
+    let bits_per_digit = radix.trailing_zeros();
+    let mut kept: u64 = 0;
+    let mut dropped: u64 = 0;
+    let mut half = false;
+    let mut below_half = false;
+    for &byte in digits {
+        let Some(digit) = char::from(byte).to_digit(radix) else {
+            return f64::NAN;
+        };
+        for shift in (0..bits_per_digit).rev() {
+            let bit = (digit >> shift) & 1 == 1;
+            if kept >> 52 == 0 {
+                kept = (kept << 1) | u64::from(bit);
+            } else {
+                if dropped == 0 {
+                    half = bit;
+                } else {
+                    below_half |= bit;
+                }
+                dropped += 1;
+            }
+        }
+    }
+    if half && (below_half || kept & 1 == 1) {
+        kept += 1;
+    }
+    // Bits are dropped only once 53 are kept, so `kept` is not zero here: past the largest exponent it is infinite.
+    if dropped > 1023 {
+        return f64::INFINITY;
+    }
+    // `kept` is at most 2^53, which a double holds exactly, and 2^dropped is written by its exponent. The product is
+    // exact, or infinite past the largest double, as in V8.
+    kept as f64 * f64::from_bits((1023 + dropped) << 52)
+}
+
+/// `Number(string)` (ECMAScript StringToNumber): whitespace-only reads as 0, `0x` / `0o` / `0b` integers take no sign
+/// and are rounded once (`radix_literal`), `Infinity` is case-sensitive, and anything else that is not a decimal
+/// literal is NaN.
 pub fn js_number(value: &str) -> f64 {
     let text = js_trim(value);
     if text.is_empty() {
@@ -72,14 +113,7 @@ pub fn js_number(value: &str) -> f64 {
             _ => 0,
         };
         if radix != 0 {
-            let mut number = 0f64;
-            for &byte in &bytes[2..] {
-                match char::from(byte).to_digit(radix) {
-                    Some(digit) => number = number * f64::from(radix) + f64::from(digit),
-                    None => return f64::NAN,
-                }
-            }
-            return number;
+            return radix_literal(&bytes[2..], radix);
         }
     }
     let (sign, rest) = match bytes[0] {
@@ -272,6 +306,47 @@ mod tests {
             assert!(js_number(input).is_nan(), "{input:?}");
         }
         assert!(js_number("-0").is_sign_negative());
+    }
+
+    /// AR-88, finding (2): a `0x` / `0o` / `0b` literal is the exact integer rounded once, a tie to the even double.
+    /// Reference bits printed by Node 24.16.0 (`Number(s)`), the sixty-first session. A sum that rounds at every digit
+    /// differs on the three rows marked "once".
+    #[test]
+    fn a_literal_in_another_radix_is_rounded_once() {
+        let cases: [(String, u64); 20] = [
+            ("0x1fffffffffffff".into(), 0x433f_ffff_ffff_ffff),
+            ("0x20000000000001".into(), 0x4340_0000_0000_0000),
+            ("0x20000000000003".into(), 0x4340_0000_0000_0002),
+            ("0x3fffffffffffff".into(), 0x4350_0000_0000_0000),
+            ("0x200000000000011".into(), 0x4380_0000_0000_0001), // once
+            ("0x200000000000010".into(), 0x4380_0000_0000_0000),
+            ("0x2000000000000100000001".into(), 0x4540_0000_0000_0001), // once
+            ("0X20000000000001".into(), 0x4340_0000_0000_0000),
+            ("0x000000000000000000000000000020000000000003".into(), 0x4340_0000_0000_0002),
+            ("0o400000000000000001".into(), 0x4340_0000_0000_0000),
+            ("0o400000000000000003".into(), 0x4340_0000_0000_0002),
+            ("0o1777777777777777777".into(), 0x4360_0000_0000_0000),
+            (format!("0b{}", "1".repeat(54)), 0x4350_0000_0000_0000),
+            (format!("0b1{}11", "0".repeat(52)), 0x4350_0000_0000_0001), // once
+            (format!("0b1{}01", "0".repeat(52)), 0x4350_0000_0000_0000),
+            (format!("0x1{}", "0".repeat(255)), 0x7fb0_0000_0000_0000),
+            (format!("0x1{}", "0".repeat(256)), 0x7ff0_0000_0000_0000),
+            (format!("0x{}", "f".repeat(256)), 0x7ff0_0000_0000_0000),
+            (format!("0x{}8{}", "f".repeat(13), "0".repeat(242)), 0x7fef_ffff_ffff_ffff),
+            (format!("0x{}7{}", "f".repeat(13), "f".repeat(242)), 0x7fef_ffff_ffff_ffff),
+        ];
+        let differing: Vec<String> = cases
+            .iter()
+            .filter(|(input, bits)| js_number(input).to_bits() != *bits)
+            .map(|(input, bits)| format!("{input}: {:#018x}, V8 {bits:#018x}", js_number(input).to_bits()))
+            .collect();
+        assert!(
+            differing.is_empty(),
+            "{} of {} rows differ from V8:\n{}",
+            differing.len(),
+            cases.len(),
+            differing.join("\n")
+        );
     }
 
     /// Reference values printed by Node 24 (`z.string().datetime({ offset: true })` and `Date.parse`), the s27 probe.
