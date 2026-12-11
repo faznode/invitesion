@@ -221,3 +221,20 @@ export function moduleStateFor(
   const flags: readonly FlagName[] = PROFILE_MODULES.find((row) => row.id === moduleId)?.flags ?? [];
   return flags.some((flag) => !isFlagOn(flag, env)) ? 'none' : profile.modules[moduleId];
 }
+
+/**
+ * Step E.5 (D-143): how guests reach an invitation of this occasion. `lead` when the profile's row switches
+ * self-registration on, which is the Community profile: guests sign themselves up, and the host's guests page leads
+ * with the registration link. `offered` is the page as it was, for every other case: `FLAG_OCCASION_PROFILES` off, an
+ * occasion without a profile, a profile that only offers the link.
+ *
+ * Read through `moduleStateFor`, so `SELF_REGISTRATION` off closes it: the public form's notice is the owner's (F.1),
+ * and a profile's default never opens what a flag keeps closed. It decides an order on a page and writes nothing: the
+ * host still opens the link, and each request still waits for the host's yes.
+ */
+export type GuestEntry = 'lead' | 'offered';
+
+export function selfRegistrationEntry(occasion: Pick<Occasion, 'id'> | null, env: Record<string, string | undefined> = process.env): GuestEntry {
+  const profile = occasion ? activeProfileFor(occasion.id, env) : null;
+  return profile !== null && moduleStateFor(profile, 'self-registration', env) === 'on' ? 'lead' : 'offered';
+}

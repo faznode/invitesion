@@ -6,10 +6,11 @@ import { RegistrationPanel } from '@/components/dashboard/registration-panel';
 import { RosterBanners } from '@/components/dashboard/roster-banners';
 import { getUser } from '@/lib/db/queries';
 import { db } from '@/lib/db/drizzle';
-import { guestRegistrationLinks, guestRegistrations, guests } from '@/lib/db/schema';
+import { guestRegistrationLinks, guestRegistrations, guests, templates } from '@/lib/db/schema';
 import { accessFor } from '@/lib/invitation/members-db';
 import { rosterErrorMessage } from '@/lib/invitation/roster-notices';
 import { isFlagOn } from '@/lib/flags';
+import { occasionOfInvitation, selfRegistrationEntry } from '@/lib/occasions/profiles';
 import { guestAnswerLines, questionSummaries } from '@/lib/invitation/answer-summary';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { loadContentState } from '@/lib/invitation/content';
@@ -45,6 +46,10 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
  const guestPassOn=isFlagOn('GUEST_PASS');
  const [registrationLink]=registrationOn?await db.select({token:guestRegistrationLinks.token}).from(guestRegistrationLinks).where(eq(guestRegistrationLinks.invitationId,id)).limit(1):[];
  const pendingRegistrations=registrationOn?await db.select().from(guestRegistrations).where(eq(guestRegistrations.invitationId,id)).orderBy(asc(guestRegistrations.createdAt)):[];
+ // E.5 (D-143): an invitation whose profile switches self-registration on (Community) leads with the link; every other keeps the panel where it was.
+ const [template]=registrationOn&&inv.templateId?await db.select({category:templates.category}).from(templates).where(eq(templates.id,inv.templateId)).limit(1):[];
+ const registrationLeads=registrationOn&&selfRegistrationEntry(occasionOfInvitation({occasionId:inv.occasionId??null,templateCategory:template?.category??null}))==='lead';
+ const registrationPanel=()=><RegistrationPanel invitationId={id} url={registrationLink?`${origin}/register/${registrationLink.token}`:null} pending={pendingRegistrations} linkAction={registrationLinkAction} decisionAction={registrationDecisionAction} lead={registrationLeads}/>;
  const rsvp=rsvpCounts(rows);
  // B.16 (D-098): `sent` narrows to "Not sent yet" or "Sent" by the stamp `sentAt`, beside the answer and the search.
  const {rsvp:rsvpFilter,needle,sent:sentFilter}=readGuestFilter(q);const visible=filterGuests(rows,rsvpFilter,needle,sentFilter);
@@ -70,10 +75,11 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
  return <section className="min-h-full bg-slate-50 p-4 lg:p-8"><div className="mx-auto max-w-7xl space-y-6"><header><Link href={owner?`/dashboard/invitations/${id}/manage`:'/dashboard'} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600"><ChevronLeft className="h-4 w-4"/>{owner?'Control center':'Dashboard'}</Link><p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{inv.slug}</p><h1 className="mt-1 text-2xl font-bold text-slate-950">Guests, RSVP & check-in</h1><p className="mt-2 text-sm text-slate-500">The guests of this invitation only, kept apart from your other invitations.</p><div className="mt-3 flex flex-wrap gap-2"><Link href={`/dashboard/invitations/${id}/insights`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-semibold text-slate-700"><BarChart3 className="h-4 w-4 text-brand-600"/>Analytics & follow-up</Link>{importOn&&<Link href={`/dashboard/invitations/${id}/guests/import`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-semibold text-slate-700"><FileUp className="h-4 w-4 text-brand-600"/>Import guests</Link>}{/* B-024: a full page load, so the scanner's own Permissions-Policy (camera) applies; next/link would keep this page's. */}{guestPassOn&&<a href={`/dashboard/invitations/${id}/checkin`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-semibold text-slate-700"><ScanLine className="h-4 w-4 text-brand-600"/>Check-in desk (QR)</a>}</div></header>
  {q.added&&<p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">Guest added.</p>}{q.error&&<p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{rosterErrorMessage(q.error)}</p>}<RosterBanners q={q} invitationId={id} undo={undoGuestImport}/>{q.invites!==undefined&&<p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">Invite-only event invitations updated{/^\d+$/.test(q.invites)&&q.invites!=='1'?` (${q.invites} guests)`:''}.</p>}
  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{metrics.map(([l,v])=><div key={l} className="rounded-xl border bg-white p-4"><p className="text-xs text-slate-500">{l}</p><p className="mt-2 text-2xl font-bold">{v}</p></div>)}</div>
+ {registrationOn&&registrationLeads&&registrationPanel()}
  <AnswerOverview questions={questionSummary} events={eventSummary}/>
  <InviteOnlyPanel invitationId={id} events={inviteOnly} categories={categories}/>
  <SeatsPanel standings={standings} unlisted={unlistedWaiting}/>
- {registrationOn&&<RegistrationPanel invitationId={id} url={registrationLink?`${origin}/register/${registrationLink.token}`:null} pending={pendingRegistrations} linkAction={registrationLinkAction} decisionAction={registrationDecisionAction}/>}
+ {registrationOn&&!registrationLeads&&registrationPanel()}
  {/* B.16 (D-098): the owner edits the message where it is sent from; a co-host sees the list without the editor. */}
  {content&&<WhatsAppTemplateEditor invitationId={id} initialTemplate={normalizeStoredConfig(content.config).config.whatsappTemplate??''} initialVersion={content.version} sample={sample}/>}
  <div className="grid gap-5 lg:grid-cols-[320px_1fr]"><form action={addScopedGuest} className="h-fit rounded-xl border bg-white p-5"><input type="hidden" name="invitationId" value={id}/><h2 className="flex items-center gap-2 font-bold"><UserPlus className="h-5 w-5 text-brand-600"/>Add a guest</h2><div className="mt-4 space-y-3"><Field name="name" label="Name" required/><Field name="phone" label="WhatsApp"/><Field name="category" label="Category / tag"/><Field name="guestCount" label="Number of guests" type="number" value="1"/><AddGuestInvites events={inviteOnly}/></div><button className="mt-4 min-h-11 w-full rounded-lg bg-brand-600 px-4 text-sm font-bold text-white">Save guest</button></form>

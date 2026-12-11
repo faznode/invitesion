@@ -13,6 +13,7 @@ export function RegistrationPanel({
   pending,
   linkAction,
   decisionAction,
+  lead = false,
 }: {
   invitationId: number;
   /** The open link (the self-registration page's address with its token), or null while registration is closed. */
@@ -20,16 +21,19 @@ export function RegistrationPanel({
   pending: GuestRegistration[];
   linkAction: Action;
   decisionAction: Action;
+  /** Step E.5: the occasion's profile makes self-registration the way guests arrive (`selfRegistrationEntry`). */
+  lead?: boolean;
 }) {
   return (
-    <section id="registration" aria-labelledby="registration-title" className="rounded-xl border bg-white p-5">
+    <section id="registration" aria-labelledby="registration-title" data-registration-lead={lead || undefined} className="rounded-xl border bg-white p-5">
       <h2 id="registration-title" className="flex items-center gap-2 font-bold">
         <ClipboardList className="h-5 w-5 text-brand-600" aria-hidden="true" />
-        Self-registration
+        {lead ? 'How guests arrive: self-registration' : 'Self-registration'}
       </h2>
       <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-slate-500">
-        Share the registration link so guests can sign up themselves. Each request waits for your approval: an approved one joins the guest
-        list, a rejected one is deleted.
+        {lead
+          ? 'Guests of an event like this one usually sign themselves up. Share the registration link where you announce the event. Each request waits for your approval: an approved one joins the guest list, a rejected one is deleted. You can still add a guest by hand below.'
+          : 'Share the registration link so guests can sign up themselves. Each request waits for your approval: an approved one joins the guest list, a rejected one is deleted.'}
       </p>
       {url ? (
         <div className="mt-4 flex flex-col gap-3">
