@@ -23,7 +23,7 @@ test('G-046: version history is on by default and FLAG_VERSION_HISTORY=off hides
 });
 
 test('G-046: a restore stores the version as a whole; a section only today has is not carried over', () => {
-  const today = { couple: { bride: { nickName: 'Sari' } }, quote: { enabled: true, text: 'Kutipan baru (fiktif)' }, events: [{ ...akad, id: 'ev-a' }] };
+  const today = { couple: { bride: { nickName: 'Sari' } }, quote: { enabled: true, text: 'A new quote (fictional)' }, events: [{ ...akad, id: 'ev-a' }] };
   const version = { couple: { bride: { nickName: 'Laras' } }, gift: { enabled: true }, events: [{ ...akad, id: 'ev-a' }], schemaVersion: 2 };
   const restored = prepareRestoreWrite(today, version);
   assert.ok(restored);
@@ -46,7 +46,7 @@ test('G-046: D-036, restored events keep their ids, id-less ones take the live i
 test('G-046: nothing faithful to restore is refused, never silently rewritten', () => {
   assert.equal(prepareRestoreWrite({}, null), null);
   assert.equal(prepareRestoreWrite({}, ['not', 'a', 'config']), null);
-  assert.equal(prepareRestoreWrite({ quote: { enabled: true, text: 'x' } }, { couple: { bride: { nickName: 'Laras' } }, gift: 'tidak sah' }), null, 'a section today no longer reads');
+  assert.equal(prepareRestoreWrite({ quote: { enabled: true, text: 'x' } }, { couple: { bride: { nickName: 'Laras' } }, gift: 'not valid' }), null, 'a section today no longer reads');
 });
 
 test('G-046: the history names what differs from today in the editor words, in the editor order', () => {

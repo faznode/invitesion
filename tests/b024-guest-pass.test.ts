@@ -102,7 +102,7 @@ test('secrets: below 32 bytes ignored; the previous secret verifies but never si
 
 const base: DetailConfig = {
   couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-  events: [{ title: 'Resepsi', startAt: '2027-02-14T19:00:00+07:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+  events: [{ title: 'Resepsi', startAt: '2027-02-14T19:00:00+07:00', venueName: 'Example Hall', address: '1 Example Street' }],
 };
 const PASS = '/i/budi-sari/abcdefghijklmnopqrstuv/pass';
 

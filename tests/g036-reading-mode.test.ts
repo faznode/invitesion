@@ -27,8 +27,8 @@ const TOGGLE_ROW = /<div data-reading-toggle="" class="mt-6 flex min-h-11 (?:jus
 const wedding = {
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
   events: [{ title: 'Akad Nikah', startAt: '2027-01-10T09:00:00+08:00', venueName: 'Balai Desa (fiktif)' }],
-  settings: { openingCopy: 'Dengan penuh rasa syukur (fiktif).' },
-  greetings: { enabled: true, prayer: 'Semoga menjadi keluarga yang bahagia (fiktif).' },
+  settings: { openingCopy: 'With a grateful heart (fictional).' },
+  greetings: { enabled: true, prayer: 'May you be a happy family (fictional).' },
   theme: { paletteId: 'sage', familyId: 'gapura' },
 } as DetailConfig;
 const invitation = fixtureInvitation({ slug: 'laras-dimas', eventType: 'wedding' });

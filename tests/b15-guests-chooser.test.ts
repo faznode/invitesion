@@ -40,7 +40,7 @@ test('an old ?invitation=<id> link lands on that roster; an id that is not the h
   assert.deepEqual(guestsEntry([9, 4, 2], { invitation: '4' }), { kind: 'roster', href: '/dashboard/invitations/4/guests' });
   assert.deepEqual(guestsEntry([9, 4, 2], { invitation: '2', rsvp: 'PENDING', q: 'Budi' }), { kind: 'roster', href: '/dashboard/invitations/2/guests?q=Budi&rsvp=PENDING' });
   // Somebody else's id, a missing one and text that is no id all fall back to what the host's own list decides.
-  for (const invitation of ['5', '0', '-4', '4.5', '4abc', '', 'semua']) {
+  for (const invitation of ['5', '0', '-4', '4.5', '4abc', '', 'everyone']) {
     assert.deepEqual(guestsEntry([9, 4, 2], { invitation }), { kind: 'choose' }, `several invitations, ?invitation=${invitation}`);
     assert.deepEqual(guestsEntry([4], { invitation }), { kind: 'roster', href: '/dashboard/invitations/4/guests' }, `one invitation, ?invitation=${invitation}`);
     assert.deepEqual(guestsEntry([], { invitation }), { kind: 'empty' }, `no invitation, ?invitation=${invitation}`);

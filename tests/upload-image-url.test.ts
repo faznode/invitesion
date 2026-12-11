@@ -33,7 +33,7 @@ test('uploads: every path the storage layer hands out is an upload path a guest 
 
 test('uploads: each image field the editor fills with ImageUpload saves an upload path and still takes absolute URLs', () => {
   for (const [field, at] of IMAGE_FIELDS) {
-    for (const value of [UPLOAD, '/media/avatars/3/0123456789abcdef01234567.webp', 'https://cdn.contoh.test/a.png', 'http://127.0.0.1:3100/review/logo.png']) {
+    for (const value of [UPLOAD, '/media/avatars/3/0123456789abcdef01234567.webp', 'https://cdn.example.test/a.png', 'http://127.0.0.1:3100/review/logo.png']) {
       const result = parse(at(value));
       assert.ok(result.success, `${field}: ${value} ${result.success ? '' : JSON.stringify(result.error.issues)}`);
     }
@@ -67,7 +67,7 @@ test('uploads: a relative value that is not an upload path is refused with the s
 
 test('uploads: a guest page requests only upload paths and http(s) URLs', () => {
   assert.equal(safeImageSrc(UPLOAD), UPLOAD);
-  assert.equal(safeImageSrc('https://cdn.contoh.test/a.png'), 'https://cdn.contoh.test/a.png');
+  assert.equal(safeImageSrc('https://cdn.example.test/a.png'), 'https://cdn.example.test/a.png');
   for (const value of ['javascript:alert(1)', 'data:image/png;base64,AAAA', 'blob:https://x.test/1', 'file:///etc/passwd', '//evil.test/a.png', '/media/../api/x', '/api/x.png', '', undefined]) {
     assert.equal(safeImageSrc(value), undefined, String(value));
   }

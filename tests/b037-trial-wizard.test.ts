@@ -169,7 +169,7 @@ test("the cookie holds the bounded input and a draft key, and nothing that is no
 test('the slug comes from the typed names, else the theme name, else the event type, bounded for a suffix', () => {
   assert.equal(draftSlugBase('wedding', typed(), 'Sage Garden'), 'sari-budi');
   assert.equal(draftSlugBase('birthday', typed(), 'Confetti'), 'sari', 'single-name types use the first name');
-  assert.equal(draftSlugBase('corporate', typed({ first: 'Rapat Tahunan', second: 'PT Contoh' }), 'Slate'), 'rapat-tahunan-pt-contoh');
+  assert.equal(draftSlugBase('corporate', typed({ first: 'Annual Meeting', second: 'Example Ltd' }), 'Slate'), 'annual-meeting-example-ltd');
   assert.equal(draftSlugBase('wedding', typed({ first: 'سارة', second: 'محمد' }), 'Sage Garden'), 'sage-garden', 'no URL letters: the theme name');
   assert.equal(draftSlugBase('wedding', typed({ first: 'سارة', second: 'محمد' }), null), 'wedding', 'then the event type');
   assert.equal(draftSlugBase('wedding', null, 'Sage Garden'), 'sage-garden', 'no typed content: the theme name, as before B-037');

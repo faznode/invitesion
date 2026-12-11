@@ -11,8 +11,8 @@ import { detailConfigSchema } from '../lib/invitation/detail-config';
 import { eventsWithIds, keyEventsForWrite, keyStoredEvents, legacyEventPosition, newEventId, rekeyRestoredEvents } from '../lib/invitation/event-ids';
 
 const FRESH = /^ev-[a-z][a-z0-9]{9}$/;
-const akad = { title: 'Akad Nikah', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Masjid Contoh' };
-const resepsi = { title: 'Resepsi', startAt: '2026-08-01T11:00:00+07:00', venueName: 'Gedung Contoh' };
+const akad = { title: 'Akad Nikah', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Example Mosque' };
+const resepsi = { title: 'Resepsi', startAt: '2026-08-01T11:00:00+07:00', venueName: 'Example Hall' };
 const ids = (events: readonly { id?: string }[] | undefined) => (events ?? []).map((event) => event.id);
 
 test('stored events without ids read as ev-<position>, the same ids on every read', () => {
