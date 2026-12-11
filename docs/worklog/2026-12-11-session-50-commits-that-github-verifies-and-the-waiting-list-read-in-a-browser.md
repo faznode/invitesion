@@ -60,8 +60,10 @@ The preview's server in fixture mode (the TypeScript writer), 430 by 900, every 
 - **The database proof, read in part** (section 6 of `scripts/verify-rsvp-capacity.ts`, ten of its checks): each can fail, by a whole-row comparison or an exact seat count. One is named for more than it proves: "a raised limit alone moves nobody (no content writer writes a guest)" changes the schedule by SQL, not through a content writer; that claim rests on the guard in `tests/e4-rsvp-waiting.test.ts` and on `scripts/verify-content-api.ts`.
 - **Not reviewed:** the vectors' generator, the rest of the proof scripts and the tests of that session; the diffs of sessions 44 to 48. Hard rule 3 is met for the seating rule and its callers only.
 
-## Left running when the turn ended
-- `bash scripts/dev/bootstrap-sandbox.sh tools` (started 08:04:06 UTC), which puts the tools of job `product-gates` into `/vercel/share/work/tools`. At 08:06 UTC Node 24.22.2 and Chrome for Testing were there and Lighthouse was not yet. It is safe to run again; `bash scripts/dev/bootstrap-sandbox.sh check` names what is there.
+## Put in place for the next session
+- **The tools of job `product-gates`.** `bash scripts/dev/bootstrap-sandbox.sh tools` ran from 08:04:06 to 08:06:55 UTC, exit 0: Node 24.22.2, Lighthouse 12.8.2, REA 6.8.0 and Chrome for Testing 160.0.8195.19 are in `/vercel/share/work/tools` (`bash scripts/dev/bootstrap-sandbox.sh check` names them). The job itself takes about ten minutes with the preview's server stopped and was not run: the turn had six minutes left.
+- **The commit helper's path, probed.** A commit on no branch (`8754065`), made with the committer named by the environment as `scripts/dev/session-commit.sh` names it, in a checkout whose configuration named another committer: the signature is good and the committer is `v0 <v0@vercel.com>`. The branch was not touched.
+- **A safety copy of the branch** outside the repository: `/vercel/share/work/bundles/invitesion-develop-2026-12-11-s50.bundle` (`origin/develop..develop`, verified).
 
 ## Files changed
 - `scripts/dev/commit-identity.sh` (new), `scripts/dev/session-commit.sh`, `tests/commit-identity.test.ts` (new), `AGENTS.md` (Git and the header's date).
@@ -73,5 +75,5 @@ The preview's server in fixture mode (the TypeScript writer), 430 by 900, every 
 
 ## Not done
 - The engine's seating pass after a content save (item 5; `progress.md` §2 specifies the route, its contract, its caller and its proof).
-- Job `product-gates`: its tools (Chrome for Testing, Lighthouse) are not on this machine.
+- Job `product-gates`: not run. Its tools are in the work folder since 08:06:55 UTC (the section above).
 - The line-by-line review of sessions 44 to 49 by a session that did not write them (hard rule 3).
