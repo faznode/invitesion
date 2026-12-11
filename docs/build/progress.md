@@ -155,6 +155,8 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Session 65, 2026-12-11, 21:55 UTC.** Continued from `67b7239` (tree `6901c52`). [ ] Restore the B.17 baseline after four translated system docs. [ ] Review rollback and asset choices in `lib/` and `tests/`. [ ] Run unfiltered product gates, app and database checks in disposable copies. [ ] Continue B.17 without changing stable keys or compatibility behaviour. [ ] Reconcile session 64 evidence, register and handoff. No live accounts, charges, designs or deployment.
+
 **Session 64, 2026-12-11, started 21:23 UTC.** Restored tree `78c7afa` as `213b1e0`. In flight: [ ] both contrast checks, music and gallery in `scripts/ci/product-gates.sh`; [ ] E.3 rollback and old storage forms in `lib/occasions/` and the editor; [ ] future asset policy in `lib/invitation/`, no mock products or payment activation; [ ] B.17 in tests, fixtures and their sources; [ ] record validation and open holds.
 
 **Session 63, 2026-12-11, started 20:41 UTC. Nothing in flight at handoff. E.3 (a) and the E.7 home weight are verified.** Job `app` passed 8/8 at 21:02:55 UTC. At 21:05 the fixture host saved an anniversary, and the Couple panel and database held the typed milestone. The Silver Years mock still has independent sample cover wording. See §4 for next work.
