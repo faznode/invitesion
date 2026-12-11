@@ -9,6 +9,7 @@ use invitesion_api::rsvp::capacity::{
 };
 use invitesion_api::rsvp::content::{EventItem, read_rsvp_config};
 use invitesion_api::rsvp::decision::{HostGuestState, decide_host_rsvp};
+use invitesion_api::rsvp::promotion::{PromotionRow, seat_waiting_list};
 use invitesion_api::rsvp::rules::{Column, HostStatus, read_event_answers};
 use invitesion_api::rsvp::seats::{SeatMode, SeatRow, SeatsDecision, SeatsQuestion, decide_seats, seats_held_at};
 use invitesion_api::rsvp::waiting::{ReplyWrite, queued_reply, read_waiting, waiting_after_host_answer};
@@ -323,4 +324,57 @@ fn the_host_seats_a_waiting_party_with_the_seats_it_asked_for() {
     // The list is not vacuous: several cases end with a party's size as the count.
     assert!(carried >= 5);
     assert_eq!(list[0]["expected"], json!({ "rsvpStatus": "CONFIRMED", "attendingCount": 3 }));
+}
+
+/// Step E.4, slice 5 (D-139; the owner's answer to Q-O28): the waiting list is seated by itself. The whole pass over a
+/// stored config and every guest's row, as `seatWaitingList` answers it.
+#[test]
+fn the_waiting_list_is_seated_oldest_first_and_only_whole_parties() {
+    let vectors = vectors();
+    let list = cases(&vectors, "promotion");
+    assert!(list.len() >= 23);
+    let mut seated_parties = 0;
+    for case in list {
+        let config = read_rsvp_config(&case["config"]);
+        let rows: Vec<PromotionRow> = case["rows"]
+            .as_array()
+            .expect("the rows")
+            .iter()
+            .map(|row| PromotionRow {
+                id: row["id"].as_i64().expect("a guest id"),
+                rsvp_status: row["rsvpStatus"].as_str().expect("a status").to_string(),
+                attending_count: row["attendingCount"].as_i64(),
+                rsvp_event_answers: row.get("rsvpEventAnswers").filter(|value| !value.is_null()).cloned(),
+                invited_event_ids: row.get("invitedEventIds").filter(|value| !value.is_null()).cloned(),
+                rsvp_waiting: row.get("rsvpWaiting").filter(|value| !value.is_null()).cloned(),
+            })
+            .collect();
+        let found = seat_waiting_list(
+            &config,
+            &rows,
+            case["flags"]["perEvent"].as_bool().expect("a flag"),
+            case["flags"]["inviteOnlyEvents"].as_bool().expect("a flag"),
+        );
+        let actual: Vec<Value> = found
+            .iter()
+            .map(|seated| {
+                let mut object = json!({
+                    "guestId": seated.guest_id,
+                    "eventIds": seated.event_ids,
+                    "rsvpStatus": seated.rsvp_status.as_str(),
+                    "attendingCount": seated.attending_count,
+                    "rsvpWaiting": seated.rsvp_waiting,
+                });
+                if let Some(value) = seated.event_answers.to_json() {
+                    object["rsvpEventAnswers"] = value.unwrap_or(Value::Null);
+                }
+                object
+            })
+            .collect();
+        assert_eq!(Value::Array(actual), case["expected"], "{}", case["name"]);
+        seated_parties += found.len();
+    }
+    // The list is not vacuous: most cases seat somebody, and the first is the owner's: a decline, then the oldest.
+    assert!(seated_parties >= 18);
+    assert_eq!(list[0]["expected"][0]["guestId"], json!(3));
 }

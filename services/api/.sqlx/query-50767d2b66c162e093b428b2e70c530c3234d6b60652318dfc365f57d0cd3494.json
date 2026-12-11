@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, rsvp_status, attending_count, rsvp_event_answers, invited_event_ids, rsvp_waiting from guests where invitation_id = $1 and exists (select 1 from guests where invitation_id = $1 and rsvp_waiting is not null)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "rsvp_status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "rsvp_status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "attending_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "attending_count"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "rsvp_event_answers",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "rsvp_event_answers"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "invited_event_ids",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "invited_event_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rsvp_waiting",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "rsvp_waiting"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "50767d2b66c162e093b428b2e70c530c3234d6b60652318dfc365f57d0cd3494"
+}

@@ -450,6 +450,39 @@ async function main() {
       sharedKinds.filter((kind) => kind === 'saved').length === 4 && sharedKinds.filter((kind) => kind === 'full').length === 6 && sharedSeats === 4,
       `${sharedKinds.join(',')} | ${sharedSeats} seats`);
 
+    // Step E.4, slice 5 (D-139; the owner's answer to Q-O28): a freed seat goes to the waiting list, oldest first, in
+    // the transaction that freed it, through each writer. Three seats held by a pair and a single guest; a party of
+    // three joined the list first, then two single parties.
+    const promoted: string[] = [];
+    for (const backend of ['next', 'rust'] as const) {
+      const inv = await invitation(owner.id, `promo-${backend}`, { events: [{ ...GALA, capacity: 3, whenFull: 'queue' }] });
+      const [pair, solo, trio, late, last] = await Promise.all(['pair', 'solo', 'trio', 'late', 'last'].map((name) => guest(inv, `promo-${backend}-${name}`)));
+      const joined = (minute: string, party: number) => ({ joinedAt: `2026-12-01T08:${minute}:00.000Z`, events: [{ id: 'gala', party }] });
+      await seat(pair, { status: 'CONFIRMED', attending: 2 });
+      await seat(solo, { status: 'CONFIRMED', attending: 1 });
+      await seat(trio, { status: 'PENDING', attending: null, waiting: joined('00', 3) });
+      await seat(late, { status: 'PENDING', attending: null, waiting: joined('05', 1) });
+      await seat(last, { status: 'PENDING', attending: null, waiting: joined('10', 1) });
+      const trioBefore = JSON.stringify(await row(trio.id));
+      const isSeated = (stored: Awaited<ReturnType<typeof row>>) => stored.rsvp_status === 'CONFIRMED' && stored.attending_count === 1 && stored.rsvp_waiting === null;
+      // A guest's decline frees one seat: the three do not fit and keep their row; the single party behind them is seated.
+      const declined = notice(await guestAction(solo, { status: 'DECLINED' }, backend)).rsvp;
+      const reply = declined === 'saved' && isSeated(await row(late.id)) && (await row(last.id)).rsvp_waiting !== null && JSON.stringify(await row(trio.id)) === trioBefore && (await seatsStored(inv.id)) === 3;
+      // The host's decline of the pair frees two seats: still not three, so the last single party is seated.
+      await hostAction(pair, 'DECLINED', backend);
+      const override = isSeated(await row(last.id)) && JSON.stringify(await row(trio.id)) === trioBefore && (await seatsStored(inv.id)) === 2;
+      const written = [...(await metas(late.id)), ...(await metas(last.id))].map((meta) => {
+        const { source, status, guestCount, seated } = meta as { source?: string; status?: string; guestCount?: number; seated?: string[] };
+        return `${source}:${status}:${guestCount}:${(seated ?? []).join('+')}`;
+      });
+      promoted.push(`${backend}: reply ${reply ? 'ok' : 'WRONG'}, override ${override ? 'ok' : 'WRONG'}, ${written.join(' ')}`);
+    }
+    check(
+      'E.4 (D-139) a guest\u2019s decline and the host\u2019s decline each seat the next party that fits, with its analytics row, and the party of three that does not fit keeps its row, through each writer',
+      promoted.length === 2 && promoted.every((line) => line.endsWith(': reply ok, override ok, waiting-list:CONFIRMED:1:gala waiting-list:CONFIRMED:1:gala')),
+      promoted.join('; '),
+    );
+
     // Links: a guest with a token is reached by its token only (B-011); an unknown link is closed.
     const linkInv = await invitation(owner.id, 'links', {});
     const token = `Tk_-${tag}`.padEnd(22, 'x');
