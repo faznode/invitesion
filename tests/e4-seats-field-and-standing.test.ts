@@ -83,7 +83,8 @@ test('refusing survives an emptied field as refusing, and a remembered choice ne
 test('the seats field never reads or writes a guest: the waiting list is not its to change (D-137)', () => {
   for (const file of ['lib/invitation/event-seats-field.ts', 'app/(customer)/dashboard/invitations/[id]/edit/editor-event-seats.tsx']) {
     const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-    assert.doesNotMatch(code, /rsvpWaiting|rsvp_waiting|guests\b|@\/lib\/db|server-only|use server/, file);
+    // Code that could reach a guest's row: the column, the table, the database, a server action. The copy may say "guests".
+    assert.doesNotMatch(code, /rsvpWaiting|rsvp_waiting|\bguests\.|\(guests\)|@\/lib\/db|drizzle|server-only|use server|fetch\(/, file);
   }
   const field = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/editor-event-seats.tsx', 'utf8');
   assert.match(field, /value=\{queue \? 'queue' : 'refuse'\}/);
