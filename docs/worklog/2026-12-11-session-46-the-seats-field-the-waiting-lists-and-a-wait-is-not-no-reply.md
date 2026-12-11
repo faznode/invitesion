@@ -34,7 +34,18 @@ The owner's word: continue where the forty-fifth session stopped and finish what
 - The guests page: "Launch night, 14 of 16 seats taken, 2 seats left", then "The Wijaya Family, party of 3" and "Budi Santoso, party of 2" in the order they joined. After the host's "Confirmed" on the first: "15 of 16 seats taken, 1 seat left", one party waiting.
 - The guest lists page: "No reply yet 2", "Waiting for a seat 1".
 - **Set up by hand, in the preview's disposable database only:** the fixture host owns no Organisation or Community invitation, so `kopi-senja-launch` was given to it with one SQL statement; the two waiting parties were written with SQL, not by a guest's reply. The database is recreated on every start of the preview's server.
-- **Not seen:** the line "N parties are waiting for a seat" on `/dashboard` (type-checked and held by a source test only); the two guest notices through the engine.
+- After the jobs, in the preview started again: `/dashboard` reads "1 party is waiting for a seat. See the waiting list" beside "No reply yet 2" of three guests. For it three PENDING guests were moved to the host's newest invitation by SQL, one of them waiting, and moved back afterwards.
+- **Not seen:** the two guest notices through the engine.
+
+## The jobs (04:03 to 04:12 UTC)
+- Job `app` whole, from the files of `1610d9a` (tree `a773708`), the preview's server stopped: PASS, 8 of 8 steps, 312 s; the unit suite 1403 of 1403 on both clocks, the production build free of warnings, the leak sweep.
+- Job `database` whole: PASS, 16 of 16 steps, 25 s.
+- Job `rust`, the end-to-end steps with `CI_ONLY`: 18 of 18 ok, none failed. A first start was red because the session's filter left out the step `jobs binary` (`verify-retention` refused at its guard); the second start names it.
+- Not run: the first half of job `rust` (nothing it reads changed since the restore commit); job `product-gates`.
+- The preview's server was started again with `pnpm run dev` and answers.
+
+## A rough edge of the field, known and left
+- Emptying the seats field to type another number drops a chosen waiting list (an empty field lifts the limit and its rule). The rule beside the field then reads "New replies are refused" until it is chosen again. It was noticed after the jobs had started and was not changed on a tree they had read.
 
 ## Found and not fixed
 - **The host's "Confirmed" stores no party size.** The party of 3 above took one seat in the count after it was seated, and the guest lists page read "14 people · 1 without a count". The override was built not to be asked the capacity (D-134, D-135); that it also drops the size the party asked for is a gap for a promotion. The fix belongs in both writers with the shared list `hostAnswer` first; it is the owner's to decide (D-136, point 5).
