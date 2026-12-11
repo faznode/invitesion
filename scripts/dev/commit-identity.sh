@@ -37,6 +37,8 @@ if [ "${1:-}" != "--check" ]; then
 fi
 
 range=${2:-origin/develop..HEAD}
+# A range git does not know must not read as "nothing to check": the loop below would see no commit and pass.
+git rev-list "$range" > /dev/null
 count=0
 failed=0
 while IFS='|' read -r short verdict author committer subject; do

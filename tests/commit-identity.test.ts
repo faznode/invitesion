@@ -30,6 +30,8 @@ test('commit-identity.sh --check reads the signature with the real ssh-keygen an
   // The sandbox's signing program only signs; with it every commit reads as a bad signature.
   assert.ok(script.includes('-c gpg.ssh.program=ssh-keygen'));
   assert.ok(script.includes('[ "$verdict" != G ] || [ "$committer" != "$COMMITTER_EMAIL" ]'));
+  // A range git does not know fails loudly; without this the loop would see no commit and the check would pass.
+  assert.ok(script.includes('git rev-list "$range" > /dev/null'));
   // The check reports; it never rewrites a commit.
   assert.doesNotMatch(script, /git (commit|rebase|filter-branch|push|reset)\b/);
 });

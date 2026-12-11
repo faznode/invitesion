@@ -66,7 +66,7 @@ The preview's server in fixture mode (the TypeScript writer), 430 by 900, every 
 - **A safety copy of the branch** outside the repository: `/vercel/share/work/bundles/invitesion-develop-2026-12-11-s50.bundle` (`origin/develop..develop`, verified).
 
 ## Files changed
-- `scripts/dev/commit-identity.sh` (new), `scripts/dev/session-commit.sh`, `tests/commit-identity.test.ts` (new), `AGENTS.md` (Git and the header's date).
+- `scripts/dev/commit-identity.sh` (new), `scripts/dev/session-commit.sh`, `tests/commit-identity.test.ts` (new), `AGENTS.md` (Git and the header's date). The script's `--check` refuses a range git does not know (added at 08:09 UTC, after the closing records: without it such a range read as no commit, and the check passed).
 - `lib/invitation/rsvp-seat-waiting.ts`: one comment corrected (AR-80); no statement changed.
 - Records: `docs/build/decisions.md` (D-140), `docs/build/open-questions.md` (Q-O29), `docs/build/audit-register.md` (AR-80), `docs/build/progress.md`, `docs/build/engineer-handoff-prompt.md`, `docs/build/verification-register.md`, this file.
 
