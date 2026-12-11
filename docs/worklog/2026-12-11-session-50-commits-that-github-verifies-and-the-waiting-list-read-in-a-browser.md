@@ -37,6 +37,8 @@ The owner's words: confirmations 1 and 2 of the forty-ninth session's report are
 - **Job `database` on tree `a08e74f` (commit `80304fc`): PASS, 16 of 16 steps, 18 s** (07:53:42 to 07:54:00 UTC).
 - **Job `app` on tree `a08e74f`, no server on port 3000: PASS, 8 of 8 steps, 261 s** (07:54:00 to 07:58:21 UTC): the type check, the unit suite on both clocks (1422 of 1422 each time), both manifest checks, the production build free of warnings with 101 static pages, the refused start without object storage, the leak sweep. The preview's server was stopped for it and listens again since 07:58 UTC.
 - `bash scripts/dev/commit-identity.sh --check` on `origin/develop..HEAD`: `80304fc` ok; the eight commits of session 49 named as not verifiable (Q-O29).
+- **Job `rust` whole, from the working files at 07:58:50 UTC (the code of tree `a08e74f`): PASS, 23 of 23 steps, 145 s** (07:58:50 to 08:01:15 UTC). So the three jobs pass on this session's code.
+- **The whole unit suite on tree `38505c2` (commit `170bd42`, the last change to a code file, a comment): 1422 of 1422, exit 0; `tsc --noEmit` exit 0** (08:01:40 to 08:03:08 UTC).
 
 ## 4. Read in a rendered browser (07:52:16 to 07:53:13 UTC)
 The preview's server in fixture mode (the TypeScript writer), 430 by 900, every answer a real click on a guest's personal link. Set by SQL in the fixture database beforehand: one event with 14 seats and a waiting list on an invitation whose confirmed guests hold 14 seats. All fictional fixture guests.
@@ -47,6 +49,8 @@ The preview's server in fixture mode (the TypeScript writer), 430 by 900, every 
 5. **A confirmed party of 2 declines: two seats are free.** The waiting party of 2 is `CONFIRMED` with 2, whole, and reads no line about a waiting list.
 6. Two analytics rows with the source `waiting-list`, one per seated party, each naming the event.
 - Afterwards the four guests, the invitation's stored events and the analytics rows of the reading were put back by SQL; the fixture database is rebuilt when the preview's server starts.
+- **Seen in a screenshot (08:02 UTC, 430 by 900):** the standing line is a status box (`role="status"`) under the heading of the answer section and above the form; 14 px text on a 20 px line, dark green on pale green, about 5.2 to 1; it wraps to four lines and nothing overlaps.
+- **One observation for the owner's designs, not changed:** the box has the success styling although it tells the party it has no seat yet. The same styling carried the answer notice before this step.
 - **Not read this way:** the same through the engine (`BACKEND_RSVP=rust`). Job `rust` holds that path end to end.
 
 ## 5. Review of the forty-ninth session's seating code (hard rule 3; this session did not write it)
