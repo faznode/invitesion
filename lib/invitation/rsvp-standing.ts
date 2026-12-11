@@ -12,7 +12,7 @@
  */
 import { capacitySettingOf, capacityStanding, type WhenFull } from './rsvp-capacity';
 import { seatsHeldAt, type SeatEvent, type SeatMode, type SeatRow } from './rsvp-event-seats';
-import { isWaiting, waitingListOf } from './rsvp-waiting';
+import { isWaiting, readWaiting, waitingListOf } from './rsvp-waiting';
 
 export type StandingRow = SeatRow & { id: number; name: string; rsvpWaiting?: unknown };
 
@@ -54,6 +54,43 @@ export function eventStandings(
     });
   }
   return standings;
+}
+
+/** The parties waiting for one event that has no standing: it stores no capacity any more, or the schedule lost it. */
+export type UnlistedWaiting = {
+  eventId: string;
+  /** The event's title; null when the schedule no longer has the event. */
+  title: string | null;
+  waiting: WaitingParty[];
+};
+
+/**
+ * Slice 4 (D-138): every waiting entry no standing lists. A capacity edit never touches a guest's row (D-137), so a
+ * party keeps waiting for an event whose limit was lifted or that was removed from the schedule; this is where the host
+ * still finds it. Events of the schedule come first, in its order, then the events it no longer has, by id. Nothing is
+ * decided here: seating stays the host's override.
+ */
+export function waitingWithoutStanding(events: readonly (SeatEvent & { title?: unknown })[], rows: readonly StandingRow[]): UnlistedWaiting[] {
+  const limited = new Set<string>();
+  const titles = new Map<string, string>();
+  for (const event of events) {
+    if (capacitySettingOf(event).capacity !== null) limited.add(event.id);
+    titles.set(event.id, typeof event.title === 'string' && event.title.trim() ? event.title.trim() : 'Event');
+  }
+  const ids: string[] = [];
+  for (const row of rows) {
+    for (const entry of readWaiting(row.rsvpWaiting)?.events ?? []) {
+      if (!limited.has(entry.id) && !ids.includes(entry.id)) ids.push(entry.id);
+    }
+  }
+  const order = events.map((event) => event.id);
+  const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+  ids.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'en'));
+  return ids.map((id) => ({
+    eventId: id,
+    title: titles.get(id) ?? null,
+    waiting: waitingListOf(rows, id).map(({ guest, party, joinedAt }) => ({ guestId: guest.id, name: guest.name, party, joinedAt })),
+  }));
 }
 
 /**

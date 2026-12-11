@@ -90,7 +90,12 @@ export async function updateGuestOperation(formData: FormData) {
     // Slice 4 (D-137): the answer is decided again from the locked row, as the engine decides it, so the seats a waiting
     // party asked for (`rsvp_waiting`) are read under the lock that ends its wait and become its count.
     const saved = await db.transaction(async (tx) => {
-      await tx.execute(sql`select id from invitations where id = ${invitationId} and deleted_at is null for no key update`);
+      // AR-79: the schedule is read under the invitation's lock too, as the engine's override reads it, so both writers
+      // decide which events are asked from the same state. This `config` shadows the unlocked one on purpose.
+      const [lockedInvitation] = await tx.execute(sql`select config from invitations where id = ${invitationId} and deleted_at is null for no key update`);
+      if (!lockedInvitation) return false;
+      const stored = typeof lockedInvitation.config === 'string' ? JSON.parse(lockedInvitation.config) : lockedInvitation.config;
+      const config = normalizeStoredConfig(stored ?? {}).config;
       const [locked] = await tx.select().from(guests).where(and(eq(guests.id,guestId),eq(guests.invitationId,invitationId))).for('update');
       const seated = locked ? decideHostRsvp({ config, guest: locked, status, eventId, flags }) : null;
       if (!seated) return false;

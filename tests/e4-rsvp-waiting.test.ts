@@ -192,3 +192,18 @@ test('E.4 (D-135): the committed lists are the ones the rule writes', () => {
   const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/api/rsvp-waiting-vectors.ts', '--check'], { cwd: process.cwd(), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
+
+test('E.4 (AR-79): both overrides read the schedule under the invitation\'s lock, before the guest\'s row', () => {
+  // The engine's override always did. The TypeScript one decided from the schedule its page had loaded before the lock,
+  // so a schedule saved in between could make the two writers ask different events of the same guest.
+  const action = readFileSync(join('app', '(customer)', 'dashboard', 'invitations', '[id]', 'guests', 'actions.ts'), 'utf8');
+  const lock = action.indexOf('await tx.execute(sql`select config from invitations where id = ${invitationId} and deleted_at is null for no key update`)');
+  const schedule = action.indexOf('const config = normalizeStoredConfig(stored ?? {}).config;');
+  const guestLock = action.indexOf(".for('update');\n      const seated = locked ? decideHostRsvp({ config, guest: locked, status, eventId, flags }) : null;");
+  assert.ok(lock > 0 && schedule > lock && guestLock > schedule, 'the invitation\'s lock, the schedule read from it, then the guest\'s row and the decision');
+  assert.doesNotMatch(action, /select id from invitations where id = \$\{invitationId\}/, 'no lock that throws the schedule away');
+  assert.match(action, /if \(!lockedInvitation\) return false;/, 'a removed invitation takes no answer');
+  const engine = readFileSync(join('services', 'api', 'src', 'rsvp', 'http.rs'), 'utf8');
+  const override = engine.slice(engine.indexOf('override_lock') - 400, engine.indexOf('override_lock'));
+  assert.match(override, /"select config from invitations where id = \$1 and deleted_at is null for no key update"/);
+});
