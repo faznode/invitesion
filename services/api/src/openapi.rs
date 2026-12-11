@@ -22,7 +22,10 @@ use crate::roster::http::{
 };
 use crate::roster::rules::{DuplicateOf, ImportRefusal, RowReason};
 use crate::rsvp::decision::{EventFields, RsvpFlags, RsvpSubmission};
-use crate::rsvp::http::{GuestRsvpRequest, HostRsvpFlags, HostRsvpRequest, HostRsvpStatus, RsvpSaved};
+use crate::rsvp::http::{
+    GuestRsvpRequest, HostRsvpFlags, HostRsvpRequest, HostRsvpStatus, RsvpSaved, WaitingListPassRequest,
+    WaitingListSeated,
+};
 use crate::service_auth::SIGNATURE_HEADER;
 use crate::views::{RecordView, ViewRecorded};
 use crate::wishes::decision::WishState;
@@ -45,6 +48,7 @@ use crate::wishes::http::{
         crate::views::record_view,
         crate::rsvp::http::guest_rsvp,
         crate::rsvp::http::host_rsvp_override,
+        crate::rsvp::http::seat_waiting_pass,
         crate::wishes::http::guest_wish,
         crate::wishes::http::moderate_wish,
         crate::wishes::http::reply_to_wish,
@@ -76,6 +80,8 @@ use crate::wishes::http::{
         RsvpSaved,
         HostRsvpRequest,
         HostRsvpFlags,
+        WaitingListPassRequest,
+        WaitingListSeated,
         HostRsvpStatus,
         GuestWishRequest,
         WishSaved,
@@ -137,7 +143,7 @@ use crate::wishes::http::{
         (name = "health", description = "Liveness and readiness"),
         (name = "identity", description = "Owner-token verification"),
         (name = "views", description = "Invitation opens (R-02)"),
-        (name = "rsvp", description = "Guest RSVP and the host's override (R-03)"),
+        (name = "rsvp", description = "Guest RSVP and the host's override (R-03); the waiting list's pass after a content save (E.4)"),
         (name = "wishes", description = "Guest wishes and the host's moderation and replies (R-04)"),
         (name = "roster", description = "The guest roster: adds, imports, operations, invite-only events and self-registration (B-033)"),
         (name = "content", description = "The editor's content writes with the version check (B-035) and draft creation with version 1 (B-037)"),

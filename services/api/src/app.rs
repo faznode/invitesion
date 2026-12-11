@@ -61,6 +61,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/views", post(views::record_view))
         .route("/v1/guest-links/{slug}/{guest}/rsvp", post(rsvp::http::guest_rsvp))
         .route("/v1/invitations/{invitation}/guests/{guest}/rsvp-override", post(rsvp::http::host_rsvp_override))
+        .route("/v1/invitations/{invitation}/waiting-list/seat", post(rsvp::http::seat_waiting_pass))
         .route("/v1/guest-links/{slug}/{guest}/wishes", post(wishes::http::guest_wish))
         .route("/v1/invitations/{invitation}/wishes/{wish}/moderation", post(wishes::http::moderate_wish))
         .route("/v1/invitations/{invitation}/wishes/{wish}/reply", post(wishes::http::reply_to_wish))

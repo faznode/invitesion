@@ -41,7 +41,7 @@ Source of truth: `services/api/openapi.json`; the typed client is generated into
 | Views | `POST /v1/views` |
 | Guest writes (by personal link) | `POST /v1/guest-links/{slug}/{guest}/rsvp`, `POST /v1/guest-links/{slug}/{guest}/wishes` |
 | Content | `POST /v1/invitations`, `POST /v1/invitations/{invitation}/content` |
-| Roster | `…/guests`, `…/guests/{guest}/operation`, `…/guests/{guest}/invited-events`, `…/guests/{guest}/rsvp-override`, `…/guest-imports`, `…/guest-imports/{batch}/undo`, `…/category-invitations`, `…/guest-pass-checkins`, `…/registration-link`, `…/registrations/{registration}/decision`, `POST /v1/registration-links/{token}/registrations` |
+| Roster | `…/guests`, `…/guests/{guest}/operation`, `…/guests/{guest}/invited-events`, `…/guests/{guest}/rsvp-override`, `…/waiting-list/seat` (the service signature alone: the pass after a content save, D-141), `…/guest-imports`, `…/guest-imports/{batch}/undo`, `…/category-invitations`, `…/guest-pass-checkins`, `…/registration-link`, `…/registrations/{registration}/decision`, `POST /v1/registration-links/{token}/registrations` |
 | Wishes (host) | `…/wishes/{wish}/moderation`, `…/wishes/{wish}/reply` |
 | Settlement | `POST /v1/payments/settlements` |
 

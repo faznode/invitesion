@@ -262,6 +262,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/invitations/{invitation}/waiting-list/seat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Step E.4, slice 5 (D-139, D-141; closes AR-80): the engine's half of `seatWaitingListOf`. A content save that raised
+         *     or lifted a seat limit frees seats without a reply, and once no event stores a limit no reply seats the list either,
+         *     so Next.js calls this after the save has committed. It is a consequence of that save and not a host's edit of the
+         *     guest list: the caller chooses no row and no value, so the service signature is its whole guard (an editor without
+         *     the guest list may save a schedule, and the pass still runs, as it does in the TypeScript writer). The usual save
+         *     finds nobody waiting and costs one read; otherwise the invitation's lock is taken first, as every reply takes it.
+         */
+        post: operations["seat_waiting_pass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/invitations/{invitation}/wishes/{wish}/moderation": {
         parameters: {
             query?: never;
@@ -768,6 +792,14 @@ export interface components {
         ViewRecorded: {
             /** @description False when the open fell inside the dedupe window of an earlier one. */
             recorded: boolean;
+        };
+        /** @description The pass after a content save (step E.4, slice 5; D-139, D-141): the flags a reply and an override carry. */
+        WaitingListPassRequest: {
+            flags: components["schemas"]["HostRsvpFlags"];
+        };
+        /** @description The parties the pass seated, oldest first, as the ids of their guest rows. Empty when nobody waits or nobody fits. */
+        WaitingListSeated: {
+            seated: number[];
         };
         /** @enum {string} */
         WishAction: "SHOW" | "HIDE" | "DELETE";
@@ -2070,6 +2102,51 @@ export interface operations {
             };
             /** @description Owner tokens are not configured or the signing keys are unreachable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    seat_waiting_pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invitation whose content was just saved */
+                invitation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitingListPassRequest"];
+            };
+        };
+        responses: {
+            /** @description The parties seated by this pass; an empty list when nobody waits, nobody fits, or the invitation is unknown or deleted. A second pass seats nobody and writes nothing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingListSeated"];
+                };
+            };
+            /** @description Malformed path or body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Missing or invalid service signature */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

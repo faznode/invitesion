@@ -243,6 +243,8 @@ const answered = (id: number, answers: Record<string, { status: string; attendin
   rsvpWaiting: waiting,
 });
 const no = { status: 'DECLINED', attending: 0 };
+const invitedTo = (row: PromotionRow, eventIds: string[]): PromotionRow => ({ ...row, invitedEventIds: eventIds });
+const closed = (event: Record<string, unknown>) => ({ ...event, inviteOnly: true });
 
 const promotionCases: PromotionCase[] = [
   { name: 'a decline frees a seat and the oldest party takes it', config: single(gala(2)), rows: [holds(1, 1), declined(2), waits(3, 1, T1), waits(4, 1, T2)], flags: flagsOff },
@@ -288,6 +290,51 @@ const promotionCases: PromotionCase[] = [
   },
   { name: 'per event: an event that left the schedule seats nobody', config: eventByEvent(tour(), { id: 'dinner', title: 'Dinner' }), rows: [waits(2, 2, T1)], flags: flagsOn },
   { name: 'per event: a lifted limit seats the list at that event', config: eventByEvent(gala(), tour()), rows: [waits(2, 3, T1), waits(3, 2, T2)], flags: flagsOn },
+  // AR-81 (fifty-first session): an invite-only event, guests invited to it or not, and each flag on without the
+  // other. The pass hands a row's invited events to the host decision and to the seat count; these cases hold that
+  // wiring in both ports. An invited list is read for an event marked `inviteOnly` alone; an open event asks everybody.
+  {
+    name: 'invite only: a guest who is not invited to the invite-only event holds no seat at it, whatever its row says, so the invited party is seated',
+    config: eventByEvent(closed(gala(2)), tour()),
+    rows: [invitedTo(answered(1, { gala: attending(2), tour: attending(2) }, 2), []), invitedTo(waits(2, 2, T1), ['gala'])],
+    flags: flagsOn,
+  },
+  {
+    name: 'invite only: a guest invited to the invite-only event holds its seats there, and the party behind it keeps waiting',
+    config: eventByEvent(closed(gala(2)), tour()),
+    rows: [invitedTo(answered(1, { gala: attending(2) }, 2), ['gala']), invitedTo(waits(2, 1, T1), ['gala'])],
+    flags: flagsOn,
+  },
+  {
+    name: 'invite only: a party that waits for an invite-only event it is no longer invited to is not seated and keeps waiting',
+    config: eventByEvent(closed(gala(2)), tour()),
+    rows: [invitedTo(waits(2, 1, T1), [])],
+    flags: flagsOn,
+  },
+  {
+    name: 'invite only: the open event beside it asks a guest with no invitation',
+    config: eventByEvent(closed(gala(2)), tour(1)),
+    rows: [invitedTo(waits(2, 1, T1, 'tour'), [])],
+    flags: flagsOn,
+  },
+  {
+    name: 'invite only, one answer for the invitation: a seated guest without the invitation, a waiting party with it',
+    config: single(closed(gala(2)), tour()),
+    rows: [invitedTo(holds(1, 2), []), invitedTo(waits(2, 2, T1), ['gala'])],
+    flags: { perEvent: false, inviteOnlyEvents: true },
+  },
+  {
+    name: 'the invite-only flag off, the per-event flag on: the mark and the invited lists are not read, so the stored answer holds the seats',
+    config: eventByEvent(closed(gala(2)), tour()),
+    rows: [invitedTo(answered(1, { gala: attending(2) }, 2), []), invitedTo(waits(2, 1, T1), [])],
+    flags: { perEvent: true, inviteOnlyEvents: false },
+  },
+  {
+    name: 'the invite-only flag on, the per-event flag off, the host switch on: the invited party takes the last seat, and the party without the invitation is seated at what remains for it',
+    config: eventByEvent(closed(gala(3)), tour()),
+    rows: [invitedTo(holds(1, 2), ['gala']), invitedTo(waits(2, 1, T1), ['gala']), invitedTo(waits(3, 1, T2), [])],
+    flags: { perEvent: false, inviteOnlyEvents: true },
+  },
 ];
 
 const askedEvents = (ids: string[]) => ids.map((id) => ({ id, title: id })) as AskedEvent[];

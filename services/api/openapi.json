@@ -1850,6 +1850,75 @@
         ]
       }
     },
+    "/v1/invitations/{invitation}/waiting-list/seat": {
+      "post": {
+        "tags": [
+          "rsvp"
+        ],
+        "summary": "Step E.4, slice 5 (D-139, D-141; closes AR-80): the engine's half of `seatWaitingListOf`. A content save that raised\nor lifted a seat limit frees seats without a reply, and once no event stores a limit no reply seats the list either,\nso Next.js calls this after the save has committed. It is a consequence of that save and not a host's edit of the\nguest list: the caller chooses no row and no value, so the service signature is its whole guard (an editor without\nthe guest list may save a schedule, and the pass still runs, as it does in the TypeScript writer). The usual save\nfinds nobody waiting and costs one read; otherwise the invitation's lock is taken first, as every reply takes it.",
+        "operationId": "seat_waiting_pass",
+        "parameters": [
+          {
+            "name": "invitation",
+            "in": "path",
+            "description": "The invitation whose content was just saved",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitingListPassRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The parties seated by this pass; an empty list when nobody waits, nobody fits, or the invitation is unknown or deleted. A second pass seats nobody and writes nothing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingListSeated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed path or body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service signature",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceSignature": []
+          }
+        ]
+      }
+    },
     "/v1/invitations/{invitation}/wishes/{wish}/moderation": {
       "post": {
         "tags": [
@@ -3676,6 +3745,35 @@
           }
         }
       },
+      "WaitingListPassRequest": {
+        "type": "object",
+        "description": "The pass after a content save (step E.4, slice 5; D-139, D-141): the flags a reply and an override carry.",
+        "required": [
+          "flags"
+        ],
+        "properties": {
+          "flags": {
+            "$ref": "#/components/schemas/HostRsvpFlags"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WaitingListSeated": {
+        "type": "object",
+        "description": "The parties the pass seated, oldest first, as the ids of their guest rows. Empty when nobody waits or nobody fits.",
+        "required": [
+          "seated"
+        ],
+        "properties": {
+          "seated": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "WishAction": {
         "type": "string",
         "enum": [
@@ -3801,7 +3899,7 @@
     },
     {
       "name": "rsvp",
-      "description": "Guest RSVP and the host's override (R-03)"
+      "description": "Guest RSVP and the host's override (R-03); the waiting list's pass after a content save (E.4)"
     },
     {
       "name": "wishes",

@@ -6,6 +6,7 @@ import { backendFor } from '@/lib/backend';
 import { db } from '@/lib/db/drizzle';
 import { isFlagOn } from '@/lib/flags';
 import { seatWaitingAfterSave } from '@/lib/invitation/rsvp-seat-waiting';
+import { seatWaitingListThroughApi } from '@/lib/invitation/rsvp-writer';
 import { invitations, invitationVersions, templates } from '@/lib/db/schema';
 import * as api from './content-api';
 import * as next from './content-next';
@@ -136,11 +137,12 @@ async function writeContent(caller: ContentCaller, request: ContentWriteRequest,
   if (outcome.kind !== 'saved') return outcome;
   // Step E.4, slice 5 (D-139; the owner's answer to Q-O28): a saved schedule may have raised or lifted a seat limit, so
   // the waiting list is asked again, in a pass of its own after the content writer has committed and never inside it:
-  // no content writer has a statement on a guest's row, and that stays so. The engine's pass is not built yet, so
-  // under `BACKEND_RSVP=rust` nothing runs here (`docs/build/progress.md` §2).
-  if (backendFor('RSVP', env) !== 'rust') {
-    await seatWaitingAfterSave(db, { invitationId: request.invitationId, flags: { perEvent: isFlagOn('RSVP_PER_EVENT', env), inviteOnlyEvents: isFlagOn('INVITE_ONLY_EVENTS', env) } });
-  }
+  // no content writer has a statement on a guest's row, and that stays so. The seats belong to the RSVP domain, so the
+  // pass goes to the one writer `BACKEND_RSVP` selects, whichever writer stored the content, and never to both (D-141).
+  // Neither pass fails the save: each logs what went wrong and returns.
+  const flags = { perEvent: isFlagOn('RSVP_PER_EVENT', env), inviteOnlyEvents: isFlagOn('INVITE_ONLY_EVENTS', env) };
+  if (backendFor('RSVP', env) === 'rust') await seatWaitingListThroughApi({ invitationId: request.invitationId, flags }, env);
+  else await seatWaitingAfterSave(db, { invitationId: request.invitationId, flags });
   return { kind: 'saved', version: outcome.version, config: request.config };
 }
 
