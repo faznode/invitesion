@@ -32,7 +32,8 @@ The owner's two instructions, in the owner's words:
 - Job `database` whole: PASS, 16 of 16 steps, 34 s, on `9e09e7f`.
 - Job `app` whole, from the files of `f732874` (code tree `cd251bc`), the preview's server stopped: PASS, 8 of 8 steps, 257 s (05:01:03 to 05:05:20 UTC).
 - After the jobs: commit `4706eff` (tree `b76f172`), one standing guard in `tests/e4-rsvp-waiting.test.ts` (who may set `rsvp_waiting`; what a content save writes). It ran alone, 13 of 13, with `tsc --noEmit` exit 0; job `app` did not run again on it.
-- Not seen in a browser: the field on a profile that is not offered it (a stored limit emptied there); that path is held by reading and by one source guard.
+- The whole unit suite on `4706eff`: 1408 of 1408 (05:05:44 to 05:06:56 UTC).
+- The field on a profile that is not offered it, in the preview's browser (the wedding `sari-and-raka`, a limit of 30 with a waiting list written by SQL and removed afterwards): the field stays when the number is emptied, and 12 brings the waiting list back.
 - In the preview's browser, with real keystrokes: the select survives Backspace to an empty field and back; an emptied save and a retyped save left a waiting party's row byte for byte the same (`progress.md` §5 has each step).
 
 ## Found, not fixed
