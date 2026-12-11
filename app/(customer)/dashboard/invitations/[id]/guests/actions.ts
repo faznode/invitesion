@@ -13,6 +13,7 @@ import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { tickedInviteIds } from '@/lib/invitation/event-eligibility';
 import { accessFor } from '@/lib/invitation/members-db';
 import { decideHostRsvp, isHostRsvpStatus } from '@/lib/invitation/rsvp-decision';
+import { seatWaitingInTransaction } from '@/lib/invitation/rsvp-seat-waiting';
 import { waitingAfterHostAnswer } from '@/lib/invitation/rsvp-waiting';
 import { writeHostRsvpThroughApi } from '@/lib/invitation/rsvp-writer';
 import { addRosterGuest, rosterOperation, setRosterCategoryInvitation, setRosterInvitedEvents, type RosterCaller } from '@/lib/invitation/roster';
@@ -102,6 +103,8 @@ export async function updateGuestOperation(formData: FormData) {
       const answer = { ...seated, rsvpWaiting: waitingAfterHostAnswer(locked.rsvpWaiting, eventId) };
       await tx.update(guests).set(answer).where(and(eq(guests.id,guestId),eq(guests.invitationId,invitationId)));
       await tx.insert(analyticsEvents).values({invitationId,guestId,eventType:'RSVP',meta:{status:seated.rsvpStatus,source:'dashboard'}});
+      // D-139: the seats the host's answer freed go to the waiting list, oldest first, in this same transaction.
+      await seatWaitingInTransaction(tx, { invitationId, config, flags });
       return true;
     });
     if (!saved) redirect(`${path}?error=invalid`);

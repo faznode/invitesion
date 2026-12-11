@@ -125,7 +125,7 @@ test('E.4: the count agrees with the host\'s per-event summary wherever every at
   }
 });
 
-test('E.4, slice 3, part 2 and slice 4: the decision has one caller, the reply writer\'s transaction; the host\'s standing only counts', () => {
+test('E.4, slice 3, part 2, slices 4 and 5: the decision is asked under the invitation\'s lock only; the host\'s standing only counts', () => {
   const callers: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -139,7 +139,25 @@ test('E.4, slice 3, part 2 and slice 4: the decision has one caller, the reply w
   // `scripts/verify-rsvp-capacity.ts`. A second caller of the decision would be a decision outside that lock.
   // Slice 4 adds one reader: the host's standing (`rsvp-standing.ts`) counts each row's seats with `seatsHeldAt`, so the
   // number the host reads is the number a reply is held to. It shows; it never decides whether a reply fits.
-  assert.deepEqual(callers, [join('lib', 'invitation', 'rsvp-commit.ts'), join('lib', 'invitation', 'rsvp-standing.ts')]);
+  // Slice 5 (D-139): the rule that seats the waiting list (`rsvp-promotion.ts`) asks the same count for each party. It is
+  // pure; the one file that stores its answer (`rsvp-seat-waiting.ts`) runs inside the reply's or the override's
+  // transaction, or takes the invitation's lock itself, so this second caller is still a decision under that lock.
+  assert.deepEqual(callers, [join('lib', 'invitation', 'rsvp-commit.ts'), join('lib', 'invitation', 'rsvp-promotion.ts'), join('lib', 'invitation', 'rsvp-standing.ts')]);
+  const promotion = readFileSync(join('lib', 'invitation', 'rsvp-promotion.ts'), 'utf8');
+  assert.doesNotMatch(promotion, /drizzle|@\/lib\/db|\bawait\b/, 'the seating rule is pure: no database, nothing to wait for');
+  const ruleCallers: string[] = [];
+  const walkRule = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walkRule(path);
+      else if (/\.tsx?$/.test(name) && /\bseatWaitingList\(/.test(readFileSync(path, 'utf8')) && !path.endsWith('rsvp-promotion.ts')) ruleCallers.push(path);
+    }
+  };
+  for (const root of ['app', 'components', 'lib']) walkRule(root);
+  assert.deepEqual(ruleCallers, [join('lib', 'invitation', 'rsvp-seat-waiting.ts')], 'one file stores what the seating rule answers');
+  const seating = readFileSync(join('lib', 'invitation', 'rsvp-seat-waiting.ts'), 'utf8');
+  const pass = seating.slice(seating.indexOf('export async function seatWaitingListOf'), seating.indexOf('export async function seatWaitingAfterSave'));
+  assert.ok(pass.indexOf(".for('no key update')") > 0 && pass.indexOf(".for('no key update')") < pass.indexOf('seatWaitingInTransaction(tx'), 'the pass of its own takes the invitation\'s lock before it seats anybody');
   const standing = readFileSync(join('lib', 'invitation', 'rsvp-standing.ts'), 'utf8');
   assert.match(standing, /import \{ seatsHeldAt, type SeatEvent, type SeatMode, type SeatRow \} from '\.\/rsvp-event-seats';/);
   assert.doesNotMatch(standing, /decideSeats|decideCapacity/, 'the standing decides nothing');

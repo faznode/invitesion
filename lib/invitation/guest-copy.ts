@@ -164,7 +164,11 @@ const EN = {
         ? `Your reply was not saved. Only ${seats} ${seats === 1 ? 'seat is' : 'seats are'} left for you${event ? ` at ${event}` : ''}. Please reply for fewer people.`
         : `Your reply was not saved because ${event ?? 'this event'} is full.`,
     /** Step E.4: the party was put on the waiting list and holds no seat yet. */
-    waiting: (event?: string) => `${event ?? 'This event'} is full, so you are on the waiting list. You do not have a seat yet. The host decides who gets a seat that becomes free.`,
+    waiting: (event?: string) =>
+      `${event ?? 'This event'} is full, so you are on the waiting list. You do not have a seat yet. Seats that become free go to the waiting list in the order it was joined, and your party is seated together once it fits.`,
+    /** D-139: the standing line of a party that waits, read from its stored row on every visit until the wait ends. */
+    stillWaiting: (event?: string) =>
+      `You are on the waiting list${event ? ` for ${event}` : ''} and do not have a seat yet. Seats that become free go to the waiting list in the order it was joined, and your party is seated together once it fits.`,
     closed: 'RSVP for this invitation is closed.',
     deadlinePassed: (deadline?: string) => `The reply deadline has passed${deadline ? ` (${deadline})` : ''}.`,
     personalOnly: 'You can reply through the personal invitation link sent to you.',

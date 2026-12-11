@@ -27,7 +27,8 @@ import { capacitySettingOf } from '@/lib/invitation/rsvp-capacity';
 import type { GuestRsvpDecision } from '@/lib/invitation/rsvp-decision';
 import { decideSeats } from '@/lib/invitation/rsvp-event-seats';
 import { perEventRsvpEvents } from '@/lib/invitation/rsvp-events';
-import { queuedReply } from '@/lib/invitation/rsvp-waiting';
+import { seatWaitingInTransaction } from '@/lib/invitation/rsvp-seat-waiting';
+import { isWaiting, queuedReply } from '@/lib/invitation/rsvp-waiting';
 
 export type RsvpCommit =
   | { kind: 'saved' }
@@ -81,9 +82,14 @@ export async function commitGuestRsvp(database: PostgresJsDatabase<typeof schema
     // The same reading as the decision (`decideGuestRsvp`): the host's switch is `rsvp.perEvent`.
     const asked = perEventRsvpEvents({ perEvent: config.rsvp?.perEvent, events: config.events }, input.flags.perEvent);
     let queued: string[] = [];
+    let someoneWaits = false;
     // Without a capacity on any event the other guests' rows are not read: the reply costs what it cost before.
     if (events.some((event) => capacitySettingOf(event).capacity !== null)) {
-      const others = await tx.select(seatColumns).from(guests).where(and(eq(guests.invitationId, invitationId), ne(guests.id, guestId)));
+      const others = await tx
+        .select({ ...seatColumns, rsvpWaiting: guests.rsvpWaiting })
+        .from(guests)
+        .where(and(eq(guests.invitationId, invitationId), ne(guests.id, guestId)));
+      someoneWaits = others.some(isWaiting);
       const seats = decideSeats({
         events,
         mode: { perEvent: asked.length > 0, inviteOnly: input.flags.inviteOnlyEvents },
@@ -124,6 +130,8 @@ export async function commitGuestRsvp(database: PostgresJsDatabase<typeof schema
       // `guestCount` in event meta has always meant the people attending for this answer; kept for readers.
       meta: { status, guestCount: attendingCount, source: 'public', ...(waiting && { waiting: queued }) },
     });
+    // D-139: the seats this reply freed go to the waiting list, oldest first, in this same transaction.
+    if (someoneWaits) await seatWaitingInTransaction(tx, { invitationId, config, flags: input.flags });
     return waiting ? { kind: 'waiting', eventIds: queued } : { kind: 'saved' };
   });
 }

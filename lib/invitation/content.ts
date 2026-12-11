@@ -4,6 +4,8 @@ import { and, desc, eq, isNull, lt, sql } from 'drizzle-orm';
 import { ZodError } from 'zod';
 import { backendFor } from '@/lib/backend';
 import { db } from '@/lib/db/drizzle';
+import { isFlagOn } from '@/lib/flags';
+import { seatWaitingAfterSave } from '@/lib/invitation/rsvp-seat-waiting';
 import { invitations, invitationVersions, templates } from '@/lib/db/schema';
 import * as api from './content-api';
 import * as next from './content-next';
@@ -131,7 +133,15 @@ async function writeContent(caller: ContentCaller, request: ContentWriteRequest,
   } else {
     outcome = await next.writeContentNext({ ...request, userId: caller.userId });
   }
-  return outcome.kind === 'saved' ? { kind: 'saved', version: outcome.version, config: request.config } : outcome;
+  if (outcome.kind !== 'saved') return outcome;
+  // Step E.4, slice 5 (D-139; the owner's answer to Q-O28): a saved schedule may have raised or lifted a seat limit, so
+  // the waiting list is asked again, in a pass of its own after the content writer has committed and never inside it:
+  // no content writer has a statement on a guest's row, and that stays so. The engine's pass is not built yet, so
+  // under `BACKEND_RSVP=rust` nothing runs here (`docs/build/progress.md` §2).
+  if (backendFor('RSVP', env) !== 'rust') {
+    await seatWaitingAfterSave(db, { invitationId: request.invitationId, flags: { perEvent: isFlagOn('RSVP_PER_EVENT', env), inviteOnlyEvents: isFlagOn('INVITE_ONLY_EVENTS', env) } });
+  }
+  return { kind: 'saved', version: outcome.version, config: request.config };
 }
 
 export type ContentRestoreOutcome = ContentSaveOutcome | { kind: 'current' } | { kind: 'unrestorable' };

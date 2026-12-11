@@ -166,13 +166,18 @@ test('the action writes per-event answers in the same UPDATE as the status, scop
 
 test('E.4 (D-134): every layout tells a guest that an event is full, with the seats left for them, or that they wait on the list', () => {
   for (const layout of LAYOUTS) {
-    const page = (status: Record<string, string>) => renderGuestPage({ config: withFamily(config, layout.familyId), guest: fixtureGuest(), status });
+    const page = (status: Record<string, string>, guest = fixtureGuest()) => renderGuestPage({ config: withFamily(config, layout.familyId), guest, status });
+    // D-139: the stored row says whether a party waits, so the guest of these two notices has a waiting list stored.
+    const waitingGuest = fixtureGuest({ rsvpWaiting: { joinedAt: '2026-12-10T08:00:00.000Z', events: [{ id: 'ev-2', party: 2 }] } });
     assert.match(page({ rsvp: 'full', rsvpe: 'ev-2', rsvps: '2' }), /Your reply was not saved\. Only 2 seats are left for you( at [^.<]+)?\. Please reply for fewer people\./, layout.label);
     assert.match(page({ rsvp: 'full', rsvpe: 'ev-2', rsvps: '1' }), /Only 1 seat is left for you( at [^.<]+)?\./, layout.label);
     assert.match(page({ rsvp: 'full', rsvpe: 'ev-2', rsvps: '0' }), /Your reply was not saved because [^.<]+ is full\./, layout.label);
     // A number the page cannot read is no promise of seats, and an event it does not list is not named.
     assert.match(page({ rsvp: 'full', rsvpe: 'no-such-event', rsvps: '2 seats' }), /Your reply was not saved because this event is full\./, layout.label);
-    assert.match(page({ rsvp: 'waiting', rsvpe: 'ev-2' }), /is full, so you are on the waiting list\. You do not have a seat yet\./, layout.label);
+    assert.match(page({ rsvp: 'waiting', rsvpe: 'ev-2' }, waitingGuest), /is full, so you are on the waiting list\. You do not have a seat yet\./, layout.label);
+    // The same party on a later visit, opened without the query: the standing line. The address alone tells nobody that they wait.
+    assert.match(page({}, waitingGuest), /You are on the waiting list( for [^.<]+)? and do not have a seat yet\./, layout.label);
+    assert.doesNotMatch(page({ rsvp: 'waiting', rsvpe: 'ev-2' }), /waiting list/, layout.label);
     assert.doesNotMatch(page({ rsvp: 'saved' }), /waiting list|is full/, layout.label);
   }
 });
