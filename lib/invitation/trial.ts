@@ -106,6 +106,26 @@ export function trialFieldsFor(eventType: string, occasion?: Occasion): TrialFie
   }
 }
 
+const cutName = (text: string) => Array.from(text).slice(0, TRIAL_NAME_MAX).join('').trim();
+
+/**
+ * Step E.7 (D-153): the one line typed on the home page's quick start ("Sari & Raka"), as the wizard's name fields.
+ *
+ * Only a form that asks for two people (a wedding: the second name is required) takes the two halves of a line that
+ * holds exactly one "&". Every other line is the first field whole: an event's name may hold an "&" of its own
+ * ("Sales & Marketing Summit"), and its second field asks something else (the organiser). Each name is cut to the
+ * field's length; what the wizard accepts is still decided by `trialInputSchema` when the names are sent.
+ */
+export function trialNamesFromLine(line: string | null | undefined, fields: Pick<TrialFieldLabels, 'secondRequired'>): { first: string; second: string } {
+  const text = (line ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return { first: '', second: '' };
+  const halves = text.split('&').map((half) => half.trim());
+  if (fields.secondRequired && halves.length === 2 && halves[0] && halves[1]) {
+    return { first: cutName(halves[0]), second: cutName(halves[1]) };
+  }
+  return { first: cutName(text), second: '' };
+}
+
 /** The title of a new draft's first event, in English, the source language (ADR-O25, ADR-O33). */
 const EVENT_TITLES: Record<string, string> = {
   wedding: 'Reception',

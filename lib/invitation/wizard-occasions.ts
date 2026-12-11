@@ -1,5 +1,6 @@
 import { creatableTemplateBySlug } from '@/lib/catalog/discovery';
 import { OCCASION_GROUPS, OCCASIONS } from '@/lib/occasions/registry';
+import type { QuickStartTargets } from './quick-start';
 import { invitationTemplates } from './templates';
 
 /**
@@ -41,6 +42,17 @@ export function wizardOccasionGroups(): WizardOccasionGroup[] {
         return [{ id: occasion.id, label: occasion.label, designs: designs.length, href: `/create/${encodeURIComponent(designs[0].slug)}` }];
       }),
   })).filter((group) => group.occasions.length > 0);
+}
+
+/**
+ * Step E.7 (D-153): where each kind of the home page's quick start leads while the wizard is open (`quick-start.ts`).
+ * A named kind opens the wizard of that occasion's first design, exactly as the occasion step does; "something else"
+ * opens the occasion step, and so does a named kind that has no design to start from.
+ */
+export function quickStartTargets(): QuickStartTargets {
+  const occasions = wizardOccasionGroups().flatMap((group) => group.occasions);
+  const wizardOf = (id: string) => occasions.find((occasion) => occasion.id === id)?.href ?? '/create';
+  return { wedding: wizardOf('wedding'), birthday: wizardOf('birthday'), other: '/create' };
 }
 
 /** "1 design" or "12 designs": the count as a visitor reads it. */

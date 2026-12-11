@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, CheckCheck, Minus, Plus } from 'lucide-react';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import type { Locale } from '@/lib/i18n';
 import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
 import { howYouPay } from '@/lib/marketing/payment-claim';
@@ -234,7 +235,7 @@ export function PricingMenu({ locale, currency }: { locale: Locale; currency: Cu
                 ))}
               </div>
               <div className="mt-10 flex flex-col items-start gap-5">
-                <Link href="/sign-up" className={s.btn}>
+                <Link href={startDraftHref()} className={s.btn}>
                   Start a free draft <ArrowRight aria-hidden="true" />
                 </Link>
                 <Link href="/pricing" className={s.link}>

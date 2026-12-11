@@ -67,7 +67,8 @@ test('E.7: the first step is a page behind the wizard’s flag, and it reads no 
   assert.match(page, /metadataBehindFlag\('CREATION_WIZARD', \{/);
   assert.doesNotMatch(page, /export const metadata\b/, 'a closed page names no title (AR-74)');
   assert.match(page, /const groups = wizardOccasionGroups\(\);/);
-  assert.match(page, /href=\{occasion\.href\}/);
+  // Since D-153 the link is the occasion's own address with the quick start's line, when one came with the visit.
+  assert.match(page, /href=\{withQuickStartNames\(occasion\.href, line\)\}/);
   assert.doesNotMatch(page, /@\/lib\/db|getUser|hasSession|cookies\(/);
 });
 

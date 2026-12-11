@@ -58,7 +58,7 @@ function FanPoster({ cards, active }: { cards: FanCard[]; active: number }) {
  * leafs out, ribbons unfurl for a launch, lanterns go up over a night market, paper planes carry the replies. Left
  * alone it leafs through them by itself, slowly, and stops for good the moment the visitor chooses.
  */
-export function HomeHero({ cards, occasions, total }: { cards: FanCard[]; occasions: HeroOccasion[]; total: number }) {
+export function HomeHero({ cards, occasions, total, startHref }: { cards: FanCard[]; occasions: HeroOccasion[]; total: number; /** `startDraftHref`, read by the page on the server (D-153). */ startHref: string }) {
   const hovering = useRef(false);
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -123,7 +123,7 @@ export function HomeHero({ cards, occasions, total }: { cards: FanCard[]; occasi
             </h1>
             <p className={`${s.lead} ${h.lead}`}>Design it, send each guest their own link, watch the replies land.</p>
             <div className={h.actions}>
-              <Link href="/sign-up" className={`${s.btn} ${s.btnLg} ${h.primary}`}>
+              <Link href={startHref} className={`${s.btn} ${s.btnLg} ${h.primary}`}>
                 Start a free draft <ArrowRight aria-hidden="true" />
               </Link>
               <Link href="/templates" className={h.quiet}>

@@ -3,6 +3,7 @@ import { ViewTransition } from 'react';
 import { discoverableTemplates } from '@/lib/catalog/discovery';
 import { occasionIndex, WORLD_DNA } from '@/lib/catalog/dna';
 import type { WorldId } from '@/lib/catalog/worlds';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import { templateStyleTagLabels, type TemplateStyleTag } from '@/lib/invitation/templates';
 import { AnnouncementPopup, AnnouncementStrip } from './announcements';
 import { RevealObserver } from './reveal-observer';
@@ -61,6 +62,7 @@ export function SiteShell({ children, ground, world }: { children: React.ReactNo
         total={discoverableTemplates.length}
         styles={HEADER_STYLES}
         banner={<AnnouncementStrip world={world} />}
+        startHref={startDraftHref()}
       />
       <ViewTransition enter="page-in" exit="page-out" default="none">
         {/* One element for the transition to snapshot; the footer stays a sibling of <main> so it keeps its landmark. */}

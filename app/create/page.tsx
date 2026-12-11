@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
+import { QUICK_START_NAMES_PARAM, quickStartLine, withQuickStartNames } from '@/lib/invitation/quick-start';
 import { designCountLabel, wizardOccasionGroups } from '@/lib/invitation/wizard-occasions';
 
 // The flag is read when the page is asked for, like the wizard it leads to, never once at build time.
@@ -27,9 +28,11 @@ export function generateMetadata(): Metadata {
  * registry's active occasions that have a design (`wizardOccasionGroups`), so an excluded occasion is never offered
  * (ADR-O22). Behind `FLAG_CREATION_WIZARD` like the rest of `/create`: off, the address does not exist (404).
  */
-export default function CreateStartPage() {
+export default async function CreateStartPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isFlagOn('CREATION_WIZARD')) notFound();
   const groups = wizardOccasionGroups();
+  // D-153: a line typed on the home page's quick start ("something else") travels on to the wizard chosen here.
+  const line = quickStartLine((await searchParams)[QUICK_START_NAMES_PARAM]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -61,7 +64,7 @@ export default function CreateStartPage() {
               {group.occasions.map((occasion) => (
                 <li key={occasion.id}>
                   <Link
-                    href={occasion.href}
+                    href={withQuickStartNames(occasion.href, line)}
                     data-occasion={occasion.id}
                     className="group flex min-h-16 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >

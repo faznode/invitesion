@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Wordmark } from '@/components/brand/wordmark';
 import { OCCASION_WORLDS } from '@/lib/catalog/worlds';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import s from './site.module.css';
 
 /** The back of the stationery: the name first, at full width, then the ways to reach us and the links. */
@@ -43,7 +44,7 @@ export function SiteFooter() {
             <div>
               <h2>Your account</h2>
               <ul>
-                <li><Link href="/sign-up">Start a free draft</Link></li>
+                <li><Link href={startDraftHref()}>Start a free draft</Link></li>
                 <li><Link href="/sign-in">Sign in</Link></li>
                 <li><Link href="/resources">Resources</Link></li>
                 <li><Link href="/resources/help-center">Help centre</Link></li>

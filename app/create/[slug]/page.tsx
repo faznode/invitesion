@@ -11,14 +11,15 @@ import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { templateEventTypes } from '@/lib/invitation/template-event-types';
 import { getTemplateBySlug, invitationTemplates } from '@/lib/invitation/templates';
 import { wizardThemeOptions, wizardThemesOfOtherForms } from '@/lib/invitation/theme-switch';
-import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, trialFieldsFor, trialPlaceholders } from '@/lib/invitation/trial';
+import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, trialFieldsFor, trialNamesFromLine, trialPlaceholders } from '@/lib/invitation/trial';
+import { QUICK_START_NAMES_PARAM, quickStartLine } from '@/lib/invitation/quick-start';
 import { OCCASIONS } from '@/lib/occasions/registry';
 import { readTrialState } from '../trial-session';
 import { TrialWizard, type TrialThemeLink, type TrialThemeOption } from './trial-wizard';
 
 export const dynamic = 'force-dynamic';
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   // AR-74: where the page below answers not found, its response carries none of the wizard's words: with the flag off,
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * B.11 (ADR-O22): for a template of an excluded category the wizard does not exist either (404, as for an unknown
  * slug), and the themes it offers are those a new invitation may start from.
  */
-export default async function TrialWizardPage({ params }: PageProps) {
+export default async function TrialWizardPage({ params, searchParams }: PageProps) {
   if (!isFlagOn('CREATION_WIZARD')) notFound();
   const template = creatableTemplateBySlug((await params).slug);
   if (!template) notFound();
@@ -68,6 +69,15 @@ export default async function TrialWizardPage({ params }: PageProps) {
     zone: carried ? state.zone : EMPTY_TRIAL_INPUT.zone,
     ...(carried && state.mode ? { mode: state.mode } : {}),
   };
+  const fields = trialFieldsFor(eventType, occasion);
+  // Step E.7 (D-153): the line typed on the home page's quick start fills the name fields while both are empty. Names
+  // the visitor typed in the wizard before (the cookie) are never replaced by it.
+  const fromLine = initial.first || initial.second ? null : trialNamesFromLine(quickStartLine((await searchParams)[QUICK_START_NAMES_PARAM]), fields);
+  const prefilled = Boolean(fromLine?.first);
+  if (fromLine && prefilled) {
+    initial.first = fromLine.first;
+    initial.second = fromLine.second;
+  }
   // Step E.7, first slice (D-123, D-125): the wizard offers the designs of the occasion the visitor came for first,
   // then those of the same browsing group. Every other group is the visitor's own choice, one link away in the catalog.
   const ownOccasion = OCCASIONS.find((entry) => entry.id === template.category);
@@ -100,7 +110,8 @@ export default async function TrialWizardPage({ params }: PageProps) {
         <TrialWizard
           initial={initial}
           draftKey={state?.key ?? randomUUID()}
-          fields={trialFieldsFor(eventType, occasion)}
+          fields={fields}
+          prefilled={prefilled}
           placeholders={trialPlaceholders(template, eventType)}
           nameMax={TRIAL_NAME_MAX}
           themes={themes}

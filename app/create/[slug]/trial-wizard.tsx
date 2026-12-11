@@ -30,6 +30,8 @@ type Props = {
   /** The occasion the designs above belong to (D-123): named under the list, beside the way to every other occasion. */
   occasionLabel: string | null;
   signedIn: boolean;
+  /** D-153: the names came with the address (the home page's quick start), so the visitor's cookie does not hold them yet. */
+  prefilled?: boolean;
 };
 
 type PreviewStatus = 'sample' | 'updating' | 'updated' | 'invalid';
@@ -64,7 +66,7 @@ const keepTyping = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === 'Enter') event.preventDefault();
 };
 
-export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, moreInCategory, occasionLabel, signedIn }: Props) {
+export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, moreInCategory, occasionLabel, signedIn, prefilled = false }: Props) {
   // Held for the wizard's lifetime: a re-render of the page (each update sets the cookie) must not change it.
   const [key] = useState(draftKey);
   const [values, setValues] = useState<TrialFormValues>(initial);
@@ -114,6 +116,14 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
         }
       });
   };
+
+  // D-153: the preview reads the visitor's cookie, and names that came with the address are not in it yet. The wizard
+  // sends them once when it opens, exactly as it does after typing, so the preview and the cookie hold them too.
+  const openedPrefilled = useRef(prefilled);
+  const sendPrefilled = useRef(pushUpdate);
+  useEffect(() => {
+    if (openedPrefilled.current) sendPrefilled.current();
+  }, []);
 
   const change = <K extends TrialField>(field: K, value: TrialFormValues[K], immediate = false) => {
     const next = { ...latest.current, [field]: value };

@@ -9,6 +9,8 @@ import { SiteShell } from '@/components/site/site-shell';
 import type { FanCard } from '@/components/three/scenes/occasion-fan';
 import { discoverableTemplates } from '@/lib/catalog/discovery';
 import { occasionIndex, REGISTER_LABEL } from '@/lib/catalog/dna';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
+import { quickStartTargets } from '@/lib/invitation/wizard-occasions';
 import { getLocale } from '@/lib/locale-server';
 import { getVisitorCurrency } from '@/lib/pricing-server';
 
@@ -22,6 +24,8 @@ export default async function HomePage() {
   const locale = await getLocale();
   const currency = await getVisitorCurrency();
   const entries = occasionIndex();
+  // Step E.7 (D-153): one address for every control that starts a draft; the two client components are handed it.
+  const startHref = startDraftHref();
   const cards: FanCard[] = entries.map(({ id, cover, dna }) => ({
     id,
     register: dna.register,
@@ -54,7 +58,7 @@ export default async function HomePage() {
   return (
     <SiteShell>
       <div className={occasionFaces}>
-        <HomeHero cards={cards} occasions={occasions} total={discoverableTemplates.length} />
+        <HomeHero cards={cards} occasions={occasions} total={discoverableTemplates.length} startHref={startHref} />
         <OccasionIndex entries={entries} />
       </div>
       <PersonalLinks />
@@ -66,7 +70,7 @@ export default async function HomePage() {
       <PricingMenu locale={locale} currency={currency} />
       <FaqNotes />
       <div className="pb-[clamp(40px,5vw,72px)] pt-[clamp(56px,6.4vw,96px)]">
-        <CreateCta />
+        <CreateCta wizard={startHref === '/create' ? quickStartTargets() : null} />
       </div>
     </SiteShell>
   );
