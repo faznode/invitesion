@@ -13,9 +13,9 @@ At 21:55 UTC the clean working branch `develop` still held `213b1e0`, `6cfbb87`,
 ## Plan and progress
 - [x] `fa27655`: reconcile the stale baseline. `d8bad76`: translate the account, schema and July feature references, plus repeated historical labels (2,628 lines in 73 files). The labels in these notes are English descriptions, not verbatim UI transcripts. Original URLs, identifiers, numeric evidence and archive files are retained.
 - [x] Read the previous session's rollback and offer logic. Do not activate real designs or checkout. Added cases for free and empty defaults, removing duplicate placements, unsafe aggregate prices, manifest license and motion constraints, old and new community programmes and multiple current waits.
-- [ ] B.4 surfaced during reconciliation: the old pricing text is gone, the family piece is already covered by B.2 and B.9. Prove the missing dormant-copy criterion and update the two registers.
-- [ ] Continue B.17 with compatible reads and historical evidence intact.
-- [ ] Run release checks in local copies, then update the handoff, ledger and verification register.
+- [x] B.4: the old pricing text is gone, the family piece is already covered by B.2 and B.9. Proved the dormant-copy criterion and reconciled both registers (`98279eb`).
+- [x] Continue B.17. The checker reports 1,327 lines in 45 files at `8d16ba0`. No new exemptions or name changes. The historical rebuild specification is now clearly distinguished from current directions. The business taxonomy preserves all 36 destination IDs and their order. Sampled a local translation aid outside the repository, rejected its inaccurate technical prose, and used reviewed English text instead. No repository text went to a translation service.
+- [x] Run release checks in disposable copies and update the handoff, ledger and verification register.
 
 ## Evidence and recovery
 - Product gates, unfiltered, 19/19 in 610 seconds on `fa27655` (tree `ddeb53b`), no research archive. All app, engine and harness files are unchanged since `6cfbb87`. The initial 50 focused checks passed on the changes committed as `a71a076` (tree `b1a5ac1`).
