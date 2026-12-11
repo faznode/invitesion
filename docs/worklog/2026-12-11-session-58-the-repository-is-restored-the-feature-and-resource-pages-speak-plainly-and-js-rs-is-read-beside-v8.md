@@ -66,7 +66,11 @@ phases and their records; rewrite the feature and resource pages. A failed memor
   two. The RSVP deadline and an event's start and end are values a host writes. Run on Node 24.16.0: with the deadline
   `2026-11-06T18:00:00.0999999999+07:00` the two reply writers disagree on "closed" for 900 ms. The register, the
   review and `progress.md` are corrected; the commit message stands as it was written and is wrong on that point.
-- **`rules.rs` lines 1 to 111 beside `rsvp-rules.ts`:** they agree, apart from AR-88 (the review's §8).
+- **`rules.rs` lines 1 to 111 beside `rsvp-rules.ts`:** they agree, apart from AR-88 (the review's §8). Later, lines
+  113 to 134 beside `event-eligibility.ts` lines 18 to 49: they agree.
+- **Two wordings of the new copy the engineer would still change, left as they are because the suite and job `app`
+  ran on them:** "Requests wait in a queue for the organiser to review" (open registration; the sentence before it says
+  "you") and "they’re recorded as attending" (live attendance; "present" would not be mistaken for an RSVP answer).
 - **Job `rust` whole on the files of tree `9f9be07`: PASS, 23 of 23 steps, 660 s, 14:27:06 to 14:38:06 UTC, cold, both
   halves in one run.** The migration, the pinned toolchain, fmt, clippy (121 s), the engine's suite (172 of 172;
   362 s), the contract check (57 s); the engine's binary and the end-to-end steps through both writers; the jobs
@@ -92,7 +96,7 @@ phases and their records; rewrite the feature and resource pages. A failed memor
   an end-to-end script changes.
 - **Job `app` whole on tree `e28b520`:** only its unit step ran on the new copy. Its production build and the leak
   sweep of the built pages did not, and it cannot run beside job `rust` (one copy folder, one machine).
-- **The rest of the review's §5, item 1:** `rules.rs` lines 112 to 563 and `rsvp-events.ts` were not read.
+- **The rest of the review's §5, item 1:** `rules.rs` lines 135 to 563 and `rsvp-events.ts` were not read.
 - **AR-88:** the engine's values are read from its source, not run. Nothing was fixed. Traced late in the session: the
   engine stores `joinedAt` with three digits (`rsvp/http.rs` line 271), and the editor's pickers write no fraction
   (`datetime-local.ts` line 115), so only a hand-made request stores the value that splits the two writers.
