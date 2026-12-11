@@ -61,8 +61,8 @@ test('every switch the picker offers is accepted by the writers, and every locke
         const input: ContentWriteInput = {
           invitationId: 7,
           eventType,
-          storedConfig: { theme: { templateId: -1, paletteId: 'ivory' }, quote: { enabled: true, text: 'Tetap' } },
-          config: { theme: { templateId: option.id, paletteId: option.paletteId }, quote: { enabled: true, text: 'Tetap' } },
+          storedConfig: { theme: { templateId: -1, paletteId: 'ivory' }, quote: { enabled: true, text: 'Stays' } },
+          config: { theme: { templateId: option.id, paletteId: option.paletteId }, quote: { enabled: true, text: 'Stays' } },
           touchedSections: ['theme'],
           baseVersion: 2,
           currentVersion: 2,

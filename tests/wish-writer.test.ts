@@ -57,7 +57,7 @@ async function quietly<T>(run: () => Promise<T>): Promise<{ value: T; logged: st
 
 const guest = (overrides: Partial<Parameters<ReturnType<typeof writer>['writeGuestWishThroughApi']>[0]> = {}) =>
   writer().writeGuestWishThroughApi(
-    { slug: 'budi-sari', guestSlug: 'tok_AbC-123', message: ' Selamat! ', clientIp: '203.0.113.7', idempotencyKey: FORM_KEY, ...overrides },
+    { slug: 'budi-sari', guestSlug: 'tok_AbC-123', message: ' Congratulations! ', clientIp: '203.0.113.7', idempotencyKey: FORM_KEY, ...overrides },
     ENV,
   );
 
@@ -68,7 +68,7 @@ test('a guest wish sends the form key, the signed templated path and the raw mes
   assert.equal(sent[0].url, `http://api.test${path}`);
   assert.equal(new URL(sent[0].url).pathname, path, 'the URL parser keeps the signed path byte for byte');
   assert.equal(sent[0].headers['idempotency-key'], FORM_KEY);
-  assert.deepEqual(JSON.parse(sent[0].body), { message: ' Selamat! ', clientIp: '203.0.113.7' }, 'the API trims, as the rules say');
+  assert.deepEqual(JSON.parse(sent[0].body), { message: ' Congratulations! ', clientIp: '203.0.113.7' }, 'the API trims, as the rules say');
   const t = Number(/^t=(\d+),/.exec(sent[0].headers['x-invitesion-signature'])?.[1]);
   assert.equal(sent[0].headers['x-invitesion-signature'], signServiceRequest(SECRET, t, 'POST', path, sent[0].body));
   assert.deepEqual(await guest(), { kind: 'pending' });
@@ -85,7 +85,7 @@ test('an unknown outcome is sent once more under the same key and bytes, then re
   assert.deepEqual(value, { kind: 'unconfirmed', key: FORM_KEY });
   assert.equal(twice.length, 2, 'exactly two sends, never a third or another writer');
   assert.equal(logged.length, 1);
-  assert.doesNotMatch(logged[0], /budi|tok_|203\.0\.113|Selamat/, 'codes and status only');
+  assert.doesNotMatch(logged[0], /budi|tok_|203\.0\.113|Congratulations/, 'codes and status only');
 });
 
 test('a guest wish without a form key mints one; the form key with another message goes once under a fresh key', async () => {

@@ -32,7 +32,7 @@ test('B-027: the deadline is an instant, closed from that instant on; missing or
   assert.equal(rsvpDeadlinePassed('2027-01-02T23:59:00+07:00', at + 3_600_000), true);
   assert.equal(rsvpDeadlinePassed(undefined, at), false);
   assert.equal(rsvpDeadlinePassed('', at), false);
-  assert.equal(rsvpDeadlinePassed('besok sore', at), false);
+  assert.equal(rsvpDeadlinePassed('tomorrow afternoon', at), false);
 });
 
 test('B-027: write rule — switched off beats the deadline, then the deadline, else open', () => {

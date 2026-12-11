@@ -7,8 +7,8 @@ import { fixtureGuest, renderGuestPage, withFamily } from './support/render-gues
 
 const config: DetailConfig = {
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
-  theme: { cover: { headline: 'Pernikahan', imageUrl: 'https://example.test/cover.jpg' } },
-  events: [{ title: 'Resepsi', startAt: '2027-01-05T19:00:00+08:00', venueName: 'Aula Contoh' }],
+  theme: { cover: { headline: 'Our Big Day', imageUrl: 'https://example.test/cover.jpg' } },
+  events: [{ title: 'Resepsi', startAt: '2027-01-05T19:00:00+08:00', venueName: 'Example Hall' }],
 };
 
 const headerImages = (html: string) => {
@@ -30,6 +30,6 @@ test('S21-K1: from 640 px Kartu keeps the 4:3 photo but caps it at the viewport 
 });
 
 test('S21-K1: without a cover photo Kartu renders no header image', () => {
-  const plain = withFamily({ ...config, theme: { cover: { headline: 'Pernikahan' } } }, 'kartu');
+  const plain = withFamily({ ...config, theme: { cover: { headline: 'Our Big Day' } } }, 'kartu');
   assert.equal(headerImages(renderGuestPage({ config: plain, guest: fixtureGuest() })).length, 0);
 });

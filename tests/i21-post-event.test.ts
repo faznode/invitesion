@@ -50,7 +50,7 @@ const config = (postEvent: object | undefined, extra: object = {}) =>
     events: [
       { id: 'ev-akad', title: 'Akad (fiktif)', startAt: AKAD },
       { id: 'ev-resepsi', title: 'Resepsi (fiktif)', startAt: '2027-05-01T18:00:00+07:00', endAt: RESEPSI_END },
-      { id: 'ev-keluarga', title: 'Makan keluarga (fiktif)', startAt: '2027-05-03T12:00:00+07:00', inviteOnly: true },
+      { id: 'ev-family', title: 'Family meal (fictional)', startAt: '2027-05-03T12:00:00+07:00', inviteOnly: true },
     ],
     postEvent,
     ...extra,
@@ -73,9 +73,9 @@ test('I-21: the section is schema-checked, classified as rendered, and absent me
 
 test('I-21: the memory opens after the last event this audience may see (endAt, else start + grace), per audience (D-037)', () => {
   assert.equal(memoryOpensAt(OPEN, null, ON), Date.parse(RESEPSI_END), 'the link sees akad and resepsi; resepsi ends last');
-  const invited = { invitedEventIds: ['ev-keluarga'] };
+  const invited = { invitedEventIds: ['ev-family'] };
   assert.equal(memoryOpensAt(OPEN, invited, ON), Date.parse('2027-05-03T12:00:00+07:00') + EVENT_END_GRACE_MS, 'an invited guest waits for their own last event');
-  assert.equal(memoryOpensAt(config({ enabled: true }, { events: [{ title: 'Tanpa tanggal' }] }), null, ON), null, 'no dated event: never opens');
+  assert.equal(memoryOpensAt(config({ enabled: true }, { events: [{ title: 'No date' }] }), null, ON), null, 'no dated event: never opens');
   assert.equal(postEventState(OPEN, null, Date.parse(RESEPSI_END) - 1, ON), 'before');
   assert.equal(postEventState(OPEN, null, after, ON), 'open');
   assert.equal(postEventState(OPEN, invited, after, ON), 'before', 'not before the invite-only event is over for its guests');

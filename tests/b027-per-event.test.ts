@@ -19,8 +19,8 @@ import {
 } from '../lib/invitation/rsvp-events';
 import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
-const akad = { title: 'Akad Nikah', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Masjid Contoh' };
-const resepsi = { title: 'Resepsi', startAt: '2026-08-01T11:00:00+07:00', venueName: 'Gedung Contoh' };
+const akad = { title: 'Akad Nikah', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Example Mosque' };
+const resepsi = { title: 'Resepsi', startAt: '2026-08-01T11:00:00+07:00', venueName: 'Example Hall' };
 const keyed = (config: Record<string, unknown>): DetailConfig => normalizeStoredConfig(config).config;
 const config = keyed({ events: [akad, resepsi], rsvp: { enabled: true, perEvent: true } });
 const events = perEventRsvpEvents({ perEvent: true, events: config.events }, true);
@@ -69,12 +69,12 @@ test('stale forms: a missing event is refused by name; deleted events and other 
 
 test('reordering and renaming events never moves an answer: answers follow ids, not positions', () => {
   const answers = { 'ev-1': { status: 'DECLINED' as const, attending: 0 }, 'ev-2': { status: 'CONFIRMED' as const, attending: 2 } };
-  const reordered: AskedEvent[] = [{ ...events[1], title: 'Resepsi (malam)' }, events[0]];
+  const reordered: AskedEvent[] = [{ ...events[1], title: 'Resepsi (evening)' }, events[0]];
   const parsed = parseEventAnswers(form({ 'ev:ev-2': 'CONFIRMED', 'evn:ev-2': '2', 'ev:ev-1': 'DECLINED' }), reordered, 2, { maybe: true });
   assert.ok(parsed.ok);
   assert.deepEqual(parsed.answers, answers);
   const csv = guestExportCsv([fixtureGuest({ rsvpEventAnswers: answers })], [], reordered).split('\n');
-  assert.match(csv[0], /,"Resepsi \(malam\) - rsvp_status","Resepsi \(malam\) - attending_count","Akad Nikah - rsvp_status","Akad Nikah - attending_count"$/);
+  assert.match(csv[0], /,"Resepsi \(evening\) - rsvp_status","Resepsi \(evening\) - attending_count","Akad Nikah - rsvp_status","Akad Nikah - attending_count"$/);
   assert.match(csv[1], /,"CONFIRMED","2","DECLINED","0"$/);
 });
 

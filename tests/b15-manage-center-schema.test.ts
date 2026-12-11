@@ -36,7 +36,7 @@ test('AR-43: every field the Settings panel edits is a field the schema accepts,
     ['timezone', 'venueContactName', 'venueContactPhone', 'staffNotes'],
   );
   for (const field of EVENT_OPERATIONS_FIELDS) {
-    assert.ok(accepts({ eventOperations: { enabled: true, [field.key]: 'Gerbang B' } }), `${field.key}, filled`);
+    assert.ok(accepts({ eventOperations: { enabled: true, [field.key]: 'Gate B' } }), `${field.key}, filled`);
     assert.ok(accepts({ eventOperations: { enabled: true, [field.key]: '' } }), `${field.key}, cleared`);
   }
   const everything = Object.fromEntries(EVENT_OPERATIONS_FIELDS.map((field) => [field.key, 'Asia/Jakarta']));
@@ -50,7 +50,7 @@ test('AR-43: the field the panel offered and the schema refuses is gone from the
 });
 
 test('AR-45: the session the retired panel appended could never be saved, and no guest page reads the section', () => {
-  assert.equal(accepts({ secondaryEvents: [{ id: 'event-1', title: 'Sesi baru', eligibleGuestIds: [] }] }), false, 'the defect, as it was');
+  assert.equal(accepts({ secondaryEvents: [{ id: 'event-1', title: 'New session', eligibleGuestIds: [] }] }), false, 'the defect, as it was');
   assert.ok(HOST_ONLY_SECTIONS.includes('secondaryEvents'), 'stored for the host only: the schedule guests see is `events`');
 });
 
