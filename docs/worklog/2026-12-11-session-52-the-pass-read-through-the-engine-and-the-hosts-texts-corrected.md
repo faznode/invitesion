@@ -44,12 +44,13 @@ The service signature alone, on the owner's condition. Held in three places by `
 The feature existed (B-033, behind `SELF_REGISTRATION`), and the registry of step E.1 already named it "on" for the Community profile; nothing read that row. `selfRegistrationEntry` (`lib/occasions/profiles.ts`) reads it through `moduleStateFor`, so a flag only closes. Where it answers `lead`, the guests page draws the registration panel first, under the heading "How guests arrive: self-registration"; every other case keeps the page as it was. Nothing is opened for the host: an open link is a public form, so it stays the host's act, and each request still waits for the host's approval. The chain followed is Luma's guest record (`docs/build/competitor-workflows.md` §7.2: `pending_approval` until the host approves; a waiting-list state on a full event); where it differs is in D-143, point 4. `tests/e5-self-registration-entry.test.ts`, 4 of 4.
 
 ## Decisions and findings
-D-142 (the owner's word on D-141, point 2; how the instruction on competitor flows is read). D-143 (step E.5, slice 1). AR-82 and AR-83, found and closed.
+D-142 (the owner's word on D-141, point 2; how the instruction on competitor flows is read). D-143 (step E.5, slice 1). AR-82 and AR-83, found and closed. AR-84, found and open.
 
 ## Not done
 - The line-by-line review of sessions 44 to 48 by another session. Read in this session: the host's two screens of sessions 46 to 48 and the fifty-first session's route. Not read: the rest.
 - The rest of step E.5: the flow of its Verify column in `tools/research/fixture-flows.json` (a visitor registers, the host accepts, the personal link opens) and a Community draft's first-run steps naming the link. `progress.md` §2 has the notes.
-- One sentence of `docs/systems/guest-management.md` ("That answer stores no party size", D-136) reads older than D-137 and was not checked against the code.
+- AR-84 is open: `tools/research/fixture-flows.json` finds its controls by Indonesian names the screens no longer show; the runner was not run.
+- One sentence of `docs/systems/guest-management.md` about a seated party's size was older than D-137; it now points to the section that holds. That section was not checked against the code line by line.
 - Nothing is pushed by the agent.
 
 ## Next
