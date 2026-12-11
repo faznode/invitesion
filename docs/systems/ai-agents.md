@@ -1,64 +1,35 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# ai-agents.md — AI Agents (Design + Revisi)
-> WHAT: 2 agent MVP. Design Agent (isi config) + Revisi Agent WA (tool-calling).
-> STATUS: LIVE (design). BLOCKED sebagian oleh OPEN ITEM #2 & #3.
+# ai-agents.md — Design and revision assistants
+> WHAT: Two proposed roles: collect and assemble customer-selected content, and propose verified revisions.
+> STATUS: Specification only. Scope clarified in OPEN ITEM #2. Revision counting and messaging approval remain open.
 > OWNER: Operator
-> DEPS: DATABASE_SCHEMA.md (agent_tasks, invitation_versions), wa-delivery.md
-> GREP: ai, agent, design, revisi, tool-calling, function calling, versioning, guardrail
-> UPDATED: 2026-07-14
+> DEPS: DATABASE_SCHEMA.md (agent_tasks, invitation_versions), wa-delivery.md, design-agent.md, template-catalog.md
+> GREP: ai, assistant, agent, design, revision, tool calling, versioning, confirmation, guardrails
+> UPDATED: 2026-12-11 (English source and ADR-O46); original 2026-07-14
 
-## Prinsip fundamental
-**AI TIDAK PERNAH generate HTML.** Config JSON = source of truth → renderer deterministik → HTML. AI cuma panggil tool yang ubah config. Ini bikin revisi reliable + gak ngerusak layout + rollback gampang.
+## Core rule
+The assistant never generates invitation HTML. The deterministic renderer takes validated JSON configuration. Any change goes through a narrow, authorized operation so it can be previewed, checked and undone without breaking the layout.
 
-## Design Agent
-**PRINSIP: kita penyedia jasa. Agent NURUT keinginan customer, TIDAK ngarang/mutusin sendiri.**
-Template, vibe/gaya, dan warna/palette = **PILIHAN CUSTOMER**. Agent HARAM ngusulin sendiri atau ngganti. Agent = intake + assembler, bukan pengambil keputusan kreatif.
+## Design assistant
+This is an intake and assembly role. Creative decisions belong to the customer. Collect choices and facts through a form or chat, validate them, assemble a draft and return it for review. Do not invent missing details, generate a replacement design or make unsolicited template, style or palette recommendations.
 
-| Bagian | Siapa yang tentuin | Peran agent |
+| Input | Customer decision | Assistant responsibility |
 |---|---|---|
-| Nama, tanggal, jam, venue (FAKTA) | Customer | Isi apa adanya + validasi. HARAM ngarang |
-| Template | Customer pilih dari katalog | Tampilin katalog, terapin pilihan |
-| Vibe / gaya | Customer | Ikut. TIDAK ngusulin sendiri |
-| Warna / palette | Customer | Ikut pilihan customer |
-| Copywriting (opening/quote/intro) | Customer arahkan | Boleh bantu DRAFT, customer final approve/edit |
+| Names, date, time and venue | Supply or confirm the facts | Validate without inventing or guessing |
+| Template | Choose in the catalog | Show the catalog and use the selected design |
+| Style, colors, assets | Choose from the design's supported options | Honor only explicit selections; never add paid assets automatically |
+| Opening, introduction and other wording | Give direction and final approval | Draft only on request and allow editing. Religious text remains subject to the approved corpus rule. |
 
-- Input: pilihan + fakta dari customer (form / chat intake).
-- Output: rakit `config(json)` sesuai pilihan customer → create DRAFT → customer review.
-- Yang agent lakuin: (1) kumpulin semua pilihan+fakta customer secara lengkap, (2) validasi fakta, (3) rakit config, (4) bantu draft copy kalau diminta.
-- ❌ DI LUAR SCOPE: generate desain/gambar dari nol (SD/DALL-E), rekomendasi template/vibe/warna atas inisiatif agent. Semua estetika = customer yang mutusin.
+## Revision assistant (proposed WhatsApp channel)
+A request such as “Move the ceremony to 10:00” is a proposed edit, not permission to publish arbitrary content. If the time or event is ambiguous, ask before applying a tool. Use strict structured inputs for a specific event time, supported design option or photo slot. Validate the target invitation, current permissions, allowed fields, types, ranges and asset ownership on the server. For example, a time change needs an event ID belonging to the invitation and a valid `HH:MM` time. A photo must pass the upload and moderation process. The original free color-change example is subject to the later design lock and ADR-O46: only explicit owner-provided options are eligible.
 
-## Revisi Agent (via WhatsApp)
-Skenario: customer chat "ganti jam akad jadi jam 10", "ubah warna jadi biru".
+1. `propose_change` computes a diff on the server, creates a draft version and returns a summary with a preview. The live version stays unchanged.
+2. The customer confirms that specific proposal. Require explicit confirmation for sensitive facts such as names and dates.
+3. `apply_change(draft_id)` may activate the approved version at most once, after authorization, publication and payment checks. A premium preview is not a purchase.
 
-### Pola tool-calling (bukan free-form)
-Tool sempit + enum whitelist per field. Contoh:
-```
-update_event_time(event_id[enum: akad|resepsi], time[pattern HH:MM])
-set_theme_color(target[enum: primary|secondary|accent], color)
-replace_photo(slot[enum], asset_id)
-```
-Aktifkan strict mode / structured outputs. Server TETAP validasi ulang (whitelist, tipe, range, map warna ke palet template).
+Record the new `invitation_versions` entry and live state on application. The original design proposed marking agent-created versions with `created_by='ai-agent'`, retaining a privacy-scoped audit trail and allowing undo to a previous version. Follow current restore and design-lock rules. Limit changes per session and escalate requests outside the supported operations to a person.
 
-### Pola propose → confirm → apply
-1. `propose_change(...)` → server hitung diff, buat DRAFT (versi baru, belum live) → balas customer: ringkasan + link preview.
-2. Customer balas "ya".
-3. `apply_change(draft_id)` → publish draft jadi live. Idempotent (draft_id sekali pakai).
+The original allowance was three revisions, tracked by `revision_count`. OPEN ITEM #3 proposes counting a completed chat session, not individual fields. This is not approved. No automated WhatsApp channel is enabled; see `wa-delivery.md`.
 
-### Versioning / rollback
-Tiap apply = insert `invitation_versions` baru, set `is_live`. Undo = set versi lama jadi live. `created_by='ai-agent'` + simpan transkrip buat audit.
-
-### Kuota revisi
-Max 3x. ⚠️ OPEN ITEM #3: 1 kuota = 1 sesi chat selesai (rekomendasi), bukan per-field. Belum di-ACC. `revision_count` di tabel invitations.
-
-### Guardrail
-- Instruksi ambigu ("jam 10" — akad/resepsi?) → JANGAN panggil tool, tanya klarifikasi dulu.
-- Perubahan sensitif (tanggal, nama) → wajib konfirmasi eksplisit.
-- Rate-limit perubahan per sesi. Escalate ke manusia kalau di luar scope tool.
-- Foto: hanya terima asset_id yang lolos pipeline upload (validasi + moderasi).
-
-## Orchestration
-LangGraph. Fase lanjut: Sales/Promo/After-Sales/Analytics agent (JANGAN di MVP).
-
-## Sumber
-- platform.openai.com/docs/guides/function-calling + structured-outputs
-- docs.anthropic.com tool-use
+## Scope and historical references
+LangGraph was an early orchestration proposal, not a deployed dependency. Sales, promotion, after-sales and analytics assistants are outside the MVP. Early research referenced the OpenAI guides for function calling and structured outputs and the Anthropic tool-use documentation.

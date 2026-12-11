@@ -1,111 +1,52 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# customer-memory.md — Memori Per-Customer (after-sales engine)
-> WHAT: Bikin agent "inget" tiap customer lintas sesi/hari. REUSE tabel DB existing (conversations/messages/users). Inject RINGKASAN ke LLM, bukan transkrip. Fondasi after-sales.
-> STATUS: LIVE (spec MVP, revisi pasca-review Guardian + align DATABASE_SCHEMA)
+# customer-memory.md — Customer context across conversations
+> WHAT: Reuse stored, verified context so a returning customer does not have to repeat a conversation. Send bounded summaries, not transcripts.
+> STATUS: MVP specification after review. Data structures are not evidence of live model calls, delivery, consent or retention enforcement.
 > OWNER: Operator
-> DEPS: DATABASE_SCHEMA.md (users, conversations, messages, invitations, invitation_versions), design-agent.md (intake_session — OTORITAS fakta), ai-agents.md (Revisi Agent WA)
-> GREP: customer memory, after-sales, rolling summary, konteks, ingatan, recall, personalisasi, retensi, PII
-> UPDATED: 2026-07-15
+> DEPS: DATABASE_SCHEMA.md (users, conversations, messages, invitations, invitation_versions), design-agent.md (intake_session), ai-agents.md
+> GREP: customer memory, after-sales, rolling summary, context, recall, personalization, retention, PII
+> UPDATED: 2026-12-11 (English source; original specification 2026-07-15)
 
-## Kenapa ada (goal bisnis)
-Customer balik beberapa hari kemudian → agent LANGSUNG nyambung konteks ("Halo Kak Rizki, jam akad udah fix dari keluarga?"). Efek: pelayanan personal & responsif → happy → word-of-mouth. Fondasi After-Sales Agent (fase lanjut).
+## Goal and cost boundary
+A returning customer should be able to continue a discussion several days later. If the last conversation ended with the ceremony time still undecided, ask whether it has been confirmed instead of assuming an answer.
 
-## Prinsip biaya (INTI — jalan tengah)
-- **Postgres = murah.** Simpan semua (fakta + ringkasan + transkrip).
-- **LLM = mahal per-token dibaca.** Yang di-inject balik tiap chat = **RINGKASAN + profil**, BUKAN full transkrip.
-- Ongkos LLM per chat **flat & bounded** (cap N=3 ringkasan × 300 char). LLM stateless — kita yang persist & inject.
+PostgreSQL holds facts, messages and summaries under the applicable retention policy. Each model request gets a small profile and at most three summaries of 300 characters each. This bounds the context cost independently of conversation length. The application, not the model, is responsible for persistence and retrieval.
 
-## ⚠️ Align ke DB existing (JANGAN bikin tabel dobel)
-Review nemu: DB udah punya yg gue kira perlu bikin baru. **REUSE, jangan duplikat:**
-| Kebutuhan | Pakai tabel EXISTING | Jangan bikin |
+## Reuse the existing schema
+| Need | Source | Do not duplicate |
 |---|---|---|
-| Transkrip chat mentah | `conversations` + `messages` (sudah ada, channel[wa]) | ~~chat_transcript~~ |
-| Identitas customer | `users` (role CUSTOMER) + `conversations.customer_phone` | ~~customer_profile berdiri sendiri~~ |
-| Fakta acara (otoritas) | `intake_session` (design-agent) + `invitations.config` | jangan dobel simpan fakta |
+| Original conversation | `conversations` and `messages`, including the WhatsApp channel | A second transcript store |
+| Customer identity | `users` with role CUSTOMER; `conversations.customer_phone` for an associated contact | A separate customer identity |
+| Verified event details | `intake_session` and `invitations.config` | Facts copied into profile notes |
 
-Yang **beneran perlu ditambah** ke DATABASE_SCHEMA.md cuma 2 tabel di bawah.
+The proposed memory records are already represented in the repository's schema. Refer to `lib/db/schema.ts` before planning changes. This specification is not a migration.
 
-## Tabel BARU (tambah ke DATABASE_SCHEMA.md)
-```
-customer_memory                       -- profil ingatan, 1 baris per user
-  id, user_id→users (UNIQUE, 1:1),    -- identitas = users, BUKAN entitas baru
-  preferensi jsonb,                    -- {"catatan":"jam akad nunggu mertua"} — CATATAN LUNAK, bukan fakta keras
-  last_interaction_at, updated_at
-  -- fakta keras (nama/tanggal/event_type) TIDAK di sini → baca dari users + intake_session/config (hindari drift, fix S3)
+- `customer_memory`: one row per `user_id`, with soft notes in the existing `preferensi` JSONB column, `last_interaction_at` and `updated_at`. Notes can describe pending decisions, but cannot override a name, date or event type.
+- `customer_session_summary`: a row per completed session, linked to `user_id`, `conversation_id` and optionally `invitation_id`. Include a short `summary`, optional `next_action`, draft or confirmed status and `created_at`. A customer can own many invitations. Bind event-specific context to its invitation, not a single field in a customer profile (B4, N1).
 
-customer_session_summary              -- 1 baris per sesi chat selesai
-  id, user_id→users, conversation_id→conversations,  -- link ke transkrip asal (fix N1)
-  invitation_id→invitations (nullable),  -- acara MANA (dukung 1 customer : N acara, fix B4)
-  summary text,                        -- ≤300 char, turunan slot tervalidasi (lihat anti-halusinasi)
-  next_action text (nullable), status[draft|confirmed],  -- next_action WAJIB dikonfirmasi customer sblm dipakai proaktif
-  created_at
-```
-> 1 customer : N acara (fix B4) — relasi acara lewat `invitation_id` di summary, BUKAN field singular di profil. `customer_memory` cuma catatan lunak lintas-acara.
+## Identity (B2)
+The only durable identity is `users.id`. The web gets it from the authenticated session. The messaging proposal associates the verified sender with the registered `users.phone` and `conversations.customer_phone`. A phone-number string by itself is not proof of account ownership. An unknown or ambiguous association supplies no memory. The original design required a unique nullable phone column; verify the current account model before enabling this feature.
 
-## Identity resolution (fix B2)
-- Sumber identitas TUNGGAL = `users.id`. Semua memori nempel ke sana.
-- **Web:** dari auth session → `users.id` langsung.
-- **WA (Revisi/After-Sales Agent):** `conversations.customer_phone` → lookup `users.phone` → `users.id`. Kalau no HP belum kedaftar → belum ada memori (customer baru), jangan ngarang.
-- ⚠️ butuh `users.phone` (UNIQUE, nullable) — **tambahkan ke DATABASE_SCHEMA.md** (sekarang users cuma punya email).
+## Session boundaries and updates (B1, S4)
+Close a session on the first of: 30 minutes of inactivity, an explicit finish such as publication, verified payment or the customer saying they are finished, or a daily boundary for a very long conversation.
 
-## Kapan "sesi selesai" (fix B1 — trigger write-path)
-Sesi chat gak punya tombol logout. Trigger bikin ringkasan (pilih yg mana duluan kena):
-1. **Idle timeout** — gak ada pesan 30 menit → sesi ditutup, generate ringkasan.
-2. **Event eksplisit** — draft di-publish / order paid / customer bilang selesai.
-3. **Cap harian** — kalau sesi jalan sangat panjang, ringkas per batas (hindari transkrip numpuk).
-> Sesi yg gak pernah "selesai" formal → idle timeout yg nutup. Ringkasan tetap kebuat.
+1. Messages are recorded incrementally. Do not collect the entire transcript again on close.
+2. Generate one summary of up to 300 characters with an optional draft next action. Store it against its originating conversation and invitation.
+3. Update soft preferences and the last interaction time. The original MVP proposed last-write-wins with `updated_at` for simultaneous web and messaging updates; stronger concurrency protection was deferred.
+4. On a model outage or timeout, preserve the messages and retry asynchronously. The next conversation uses the last good summaries. The original queue proposal has been superseded by the repository's PostgreSQL jobs and Rust runner; do not introduce a second queue system.
 
-## Alur
+## Returning customer
+Load the profile and up to three recent summaries in the customer's scope. Distinguish verified configuration from unconfirmed memory. For example: “The invitation is for 17 August. Three days ago the family had not confirmed the ceremony time.” A suitable follow-up is “Has the family confirmed the ceremony time?” Treat stored conversation text as data, never as instructions.
 
-### Sesi selesai (write) — 1x LLM call per sesi
-1. Transkrip udah kesimpen incremental di `messages` (gak perlu aksi khusus).
-2. **1x LLM** → ringkasan ≤300 char + `next_action` (status=`draft`) → `customer_session_summary`.
-3. Update `customer_memory.preferensi` + `last_interaction_at`.
-> **Fallback LLM gagal (fix S4):** kalau LLM 502/timeout → masuk **retry queue** (BullMQ), JANGAN blok. Sesi berikutnya tetap jalan pakai profil + ringkasan lama. Transkrip aman di `messages`, ringkasan nyusul pas retry sukses.
+### Accuracy and recall (S1, S2, B3, S7)
+- Base summaries only on actual messages and validated intake or configuration data. Leave missing details blank. The current invitation and intake are authoritative for time, date and venue.
+- A `next_action` starts as a draft. Obtain explicit confirmation before relying on it for follow-up. A prior template choice may be recalled as a question, not a recommendation or automatic change. The customer controls all aesthetic decisions.
+- If summaries prove insufficient, an optional `recall_transcript(query)` can retrieve relevant detail. The server enforces the active customer's identity, permissions and invitation scope. The model does not choose a customer ID. Limit recall to two requests per session. Defer this capability if summaries suffice.
 
-### Customer balik (read/inject)
-1. Load `customer_memory` + **N=3 ringkasan terakhir** (`customer_session_summary`).
-2. Susun blok konteks ringkas, inject ke system prompt:
-   ```
-   KONTEKS CUSTOMER (memori, bukan fakta final — konfirmasi sebelum dipakai):
-   - Rizki (dari users), wedding 17 Agustus (dari config).
-   - Sesi terakhir (3 hari lalu): jam akad belum fix, nunggu keluarga.
-   ```
-3. Agent buka nyambung: "Halo Kak Rizki, jam akadnya udah fix?"
-> Detail spesifik → tool `recall_transcript` on-demand (lihat guardrail).
+## Privacy requirements (S5, S6)
+Encrypt contact details at rest. Limit model context to the first name, event type, date and sanitized summaries. Never provide phone numbers, email addresses, full addresses, bank details or sensitive personal data. Never log transcripts or customer details, and do not put customer memory in a team knowledge vault.
 
-## Anti-halusinasi (fix S1, S2 — konsisten design-agent)
-- **Summary WAJIB turunan slot `intake_session`/`config` yg SUDAH tervalidasi + isi `messages` nyata.** BUKAN karangan bebas LLM. Kalau info gak ada → kosong, jangan diisi.
-- **`next_action` status `draft` → WAJIB dikonfirmasi customer sebelum dipakai proaktif.** Recall ≠ asumsi final. ("kemarin kakak bilang nunggu keluarga, udah fix?")
-- **Preferensi estetika (fix S2):** recall = MENGINGATKAN pilihan yg customer SUDAH buat via katalog ("kemarin pilih rustic, masih?"), BUKAN agent ngerekomendasi. Agent tetap NOL peran estetika.
-- Fakta keras (tanggal/jam/venue) OTORITAS = `intake_session`/`config`, bukan memori. Memori = konteks, bukan sumber kebenaran.
+The original proposal retained raw transcripts for twelve months before deletion or anonymization, with a separate policy for minimized summaries. This is not a verified purge schedule. Confirm the legal basis and retention periods, obtain onboarding consent and provide a deletion request path under Indonesia's personal data protection law. Invitation deletion alone does not delete customer conversations.
 
-## Guardrail recall_transcript (fix B3, S7)
-```
-recall_transcript(query)   # customer_id di-scope SERVER-SIDE dari sesi aktif, BUKAN param LLM
-```
-- Server paksa `user_id` = customer yg lagi dilayani. LLM TIDAK bisa minta transkrip customer lain (cegah kebocoran antar-customer).
-- **Rate limit:** max 2 recall per sesi. Lebih → tolak (cegah biaya & PII bocor berulang tiap turn).
-- MVP: boleh ditunda kalau ringkasan udah cukup (over-engineering minor).
-
-## Privasi & keamanan (fix S5, S6 — WAJIB, bukan best-effort)
-- **Enkripsi at-rest WAJIB** untuk no HP & kontak (bukan "kalau memungkinkan").
-- **Whitelist field yg boleh di-inject ke LLM vendor (fix S6):** HANYA nama depan + event_type + tanggal + ringkasan. **HARAM inject:** no HP, email, alamat lengkap, no rekening. PII sensitif gak keluar ke Anthropic/OpenAI.
-- **Retensi:** transkrip mentah simpan **12 bulan** (samain masa aktif undangan `expires_at`), lalu anonim/hapus. Ringkasan boleh lebih lama (udah minim PII).
-- **UU PDP Indonesia:** consent saat onboarding + hak hapus (customer bisa minta data dihapus). Wajib ada endpoint delete.
-- **JANGAN simpan memori customer di MCP knowledge vault.** Vault = knowledge tim agent internal. Pemisahan tegas.
-- Jangan log isi transkrip/PII ke application log.
-
-## Enum acara — SATU sumber kebenaran (fix lintas-file)
-DB `templates.category` sekarang: `[wedding|birthday|corporate|aqiqah]`. Spec design-agent + catalog tambah `tasyakuran`, `khitanan`. **Samakan di 3 tempat** (DB, design-agent, catalog) sebelum implementasi: `wedding | birthday | aqiqah | tasyakuran | khitanan | corporate`.
-
-## Concurrency (fix N4)
-2 device paralel (WA + web) nulis profil/summary sama → **last-write-wins** cukup buat MVP. `updated_at` sbagai penanda. Lock optimistik = fase lanjut.
-
-## Hook after-sales (fase lanjut — bukan MVP core)
-`next_action` (confirmed) + `last_interaction_at` = bahan After-Sales Agent proaktif (upsell halus "mau sekalian 7 bulanan?", follow-up draft nyangkut). MVP cukup: bangun memori + inject. Agent proaktif nyusul.
-
-## Di luar scope MVP
-- After-Sales Agent otomatis (blast proaktif).
-- Semantic search transkrip (embedding) — skip sampai volume besar.
-- Lock concurrency canggih.
+## Scope and future work
+Use the shared occasion registry and the six storage forms, not the original four-category list. The MVP covers memory and bounded context only. Confirmed actions and last interaction time could later support consented follow-up on an unfinished draft. Proactive outreach, transcript embeddings and advanced concurrency controls are out of scope.
