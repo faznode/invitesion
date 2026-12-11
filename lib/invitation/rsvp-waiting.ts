@@ -15,7 +15,7 @@
  */
 import { z } from 'zod';
 import { CAPACITY_MAX, seatsTaken } from './rsvp-capacity';
-import { overallFromAskedAnswers, type AskedEvent, type EventAnswers, type HostRsvpStatus } from './rsvp-events';
+import { eventAnswerOf, overallFromAskedAnswers, type AskedEvent, type EventAnswers, type HostRsvpStatus } from './rsvp-events';
 import type { RsvpStatus } from './rsvp-rules';
 
 /** One event a party waits for, with the seats it asked for there. */
@@ -75,11 +75,12 @@ export function queuedReply(input: { write: ReplyWrite; eventIds: readonly strin
       rsvpWaiting: { joinedAt, events: input.eventIds.map((id) => ({ id, party })) },
     };
   }
+  // AR-89 (D-157): an event id is an entry of its own, so the kept answers are made from entries and an answer is read
+  // as the object's own entry.
   const answers = input.write.rsvpEventAnswers ?? {};
-  const kept: EventAnswers = {};
-  for (const [id, answer] of Object.entries(answers)) if (!input.eventIds.includes(id)) kept[id] = answer;
+  const kept: EventAnswers = Object.fromEntries(Object.entries(answers).filter(([id]) => !input.eventIds.includes(id)));
   const events = input.eventIds.map((id) => {
-    const answer = answers[id];
+    const answer = eventAnswerOf(answers, id);
     return { id, party: (answer ? seatsTaken([{ rsvpStatus: answer.status, attendingCount: answer.attending }]) : 0) || 1 };
   });
   return { ...overallFromAskedAnswers(input.asked, kept), rsvpEventAnswers: Object.keys(kept).length ? kept : null, rsvpWaiting: { joinedAt, events } };

@@ -26,8 +26,8 @@ const BASE = {
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
   events: [{ title: 'Resepsi', startAt: '2099-03-10T19:00:00+08:00' }],
 };
-const MENU: CustomQuestion = { id: 'menu', label: 'Pilihan menu', type: 'radio', required: true, options: ['Daging', 'Ikan', 'Vegetarian'] };
-const JENIS: CustomQuestion = { id: 'jenis', label: 'Jenis vegetarian', type: 'select', required: true, options: ['Lakto-ovo', 'Vegan'], conditional: { questionId: 'menu', equals: 'Vegetarian' } };
+const MENU: CustomQuestion = { id: 'menu', label: 'Menu choice', type: 'radio', required: true, options: ['Meat', 'Fish', 'Vegetarian'] };
+const KIND: CustomQuestion = { id: 'kind', label: 'Kind of vegetarian', type: 'select', required: true, options: ['Lacto-ovo', 'Vegan'], conditional: { questionId: 'menu', equals: 'Vegetarian' } };
 const configWith = (customQuestions: CustomQuestion[]): DetailConfig => detailConfigSchema.parse({ ...BASE, registrationForm: { enabled: true, customQuestions } });
 
 /** The RSVP form's HTML: the form element that holds this question's control. */
@@ -38,58 +38,58 @@ function rsvpForm(page: string, questionId: string): string {
 }
 
 test('S18-Q1: a long answer at the browser limit is accepted whatever line breaks the form sent, and stored with LF', () => {
-  const catatan: CustomQuestion = { id: 'catatan', label: 'Catatan untuk tuan rumah', type: 'textarea', required: false };
+  const note: CustomQuestion = { id: 'note', label: 'A note for the host', type: 'textarea', required: false };
   const lines = Array.from({ length: 11 }, (_, index) => 'x'.repeat(index < 10 ? 180 : 190));
   const text = lines.join('\n');
   assert.equal(text.length, 2000, 'what the textarea maxlength counts');
   for (const [label, sent] of [['CRLF (what browsers submit)', lines.join('\r\n')], ['CR', lines.join('\r')], ['LF', text]] as const) {
-    assert.deepEqual(parseRsvpAnswers(form([['q:catatan', sent]]), [catatan], 'CONFIRMED'), { ok: true, answers: { catatan: text } }, label);
+    assert.deepEqual(parseRsvpAnswers(form([['q:note', sent]]), [note], 'CONFIRMED'), { ok: true, answers: { note: text } }, label);
   }
-  assert.deepEqual(parseRsvpAnswers(form([['q:catatan', `${lines.join('\r\n')}x`]]), [catatan], 'CONFIRMED'), { ok: false, questionId: 'catatan' }, 'one character over is still refused');
+  assert.deepEqual(parseRsvpAnswers(form([['q:note', `${lines.join('\r\n')}x`]]), [note], 'CONFIRMED'), { ok: false, questionId: 'note' }, 'one character over is still refused');
 });
 
 test('S18-Q2: every layout reads label, then the condition and any refusal, then the control', () => {
-  const porsi: CustomQuestion = { id: 'porsi', label: 'Ukuran porsi', type: 'radio', required: false, options: ['Kecil', 'Besar'], conditional: { questionId: 'menu', equals: 'Daging' } };
-  const config = configWith([MENU, JENIS, porsi]);
+  const portion: CustomQuestion = { id: 'portion', label: 'Portion size', type: 'radio', required: false, options: ['Small', 'Large'], conditional: { questionId: 'menu', equals: 'Meat' } };
+  const config = configWith([MENU, KIND, portion]);
   for (const { label, familyId } of LAYOUTS) {
-    const page = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest(), status: { rsvp: 'answers', rsvpq: 'jenis' } });
-    const html = rsvpForm(page, 'jenis');
+    const page = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest(), status: { rsvp: 'answers', rsvpq: 'kind' } });
+    const html = rsvpForm(page, 'kind');
     const order = (...markers: string[]) => {
       const positions = markers.map((marker) => html.indexOf(marker));
       assert.ok(positions.every((position) => position >= 0), `${label}: all of ${markers.join(' | ')}`);
       assert.deepEqual([...positions].sort((a, b) => a - b), positions, `${label}: ${markers.join(' → ')}`);
     };
-    order('>Jenis vegetarian<', 'id="rsvp-jenis-hint"', 'Answer if your answer to “Pilihan menu” is “Vegetarian”.', 'id="rsvp-jenis-error"', '<select');
-    assert.match(html, /<select[^>]*aria-describedby="rsvp-jenis-hint rsvp-jenis-error"/, `${label}: both still described`);
-    order('<legend', '>Ukuran porsi<', 'id="rsvp-porsi-hint"', 'name="q:porsi"');
+    order('>Kind of vegetarian<', 'id="rsvp-kind-hint"', 'Answer if your answer to “Menu choice” is “Vegetarian”.', 'id="rsvp-kind-error"', '<select');
+    assert.match(html, /<select[^>]*aria-describedby="rsvp-kind-hint rsvp-kind-error"/, `${label}: both still described`);
+    order('<legend', '>Portion size<', 'id="rsvp-portion-hint"', 'name="q:portion"');
   }
 });
 
 test('S18-Q3: a question that can never apply is not shown; one that can stays with its condition', () => {
   const questions: CustomQuestion[] = [
     MENU,
-    JENIS,
-    { id: 'susu', label: 'Masih minum susu?', type: 'radio', required: false, options: ['Ya', 'Tidak'], conditional: { questionId: 'jenis', equals: 'Lakto-ovo' } },
+    KIND,
+    { id: 'milk', label: 'Still drinking milk?', type: 'radio', required: false, options: ['Yes', 'No'], conditional: { questionId: 'kind', equals: 'Lacto-ovo' } },
     { id: 'siklus-a', label: 'Siklus A', type: 'radio', required: true, options: ['x'], conditional: { questionId: 'siklus-b', equals: 'x' } },
     { id: 'siklus-b', label: 'Siklus B', type: 'radio', required: true, options: ['x'], conditional: { questionId: 'siklus-a', equals: 'x' } },
-    { id: 'mustahil', label: 'Syarat tanpa pilihan', type: 'text', required: true, conditional: { questionId: 'menu', in: ['Ayam', 'Bebek'] } },
-    { id: 'turunan', label: 'Di bawah syarat mustahil', type: 'text', required: false, conditional: { questionId: 'mustahil', equals: 'apa saja' } },
-    { id: 'kode', label: 'Kode undangan', type: 'text', required: false },
-    { id: 'vip', label: 'Nomor meja VIP', type: 'text', required: false, conditional: { questionId: 'kode', equals: 'VIP' } },
+    { id: 'impossible', label: 'A condition with no option', type: 'text', required: true, conditional: { questionId: 'menu', in: ['Chicken', 'Duck'] } },
+    { id: 'descendant', label: 'Under the impossible condition', type: 'text', required: false, conditional: { questionId: 'impossible', equals: 'anything' } },
+    { id: 'code', label: 'Invitation code', type: 'text', required: false },
+    { id: 'vip', label: 'VIP table number', type: 'text', required: false, conditional: { questionId: 'code', equals: 'VIP' } },
   ];
-  assert.deepEqual(askableQuestions(questions).map((question) => question.id), ['menu', 'jenis', 'susu', 'kode', 'vip'], 'a free-text source can always be met');
-  assert.equal(canEverApply(JENIS, new Map([[JENIS.id, JENIS]])), false, 'a missing source');
+  assert.deepEqual(askableQuestions(questions).map((question) => question.id), ['menu', 'kind', 'milk', 'code', 'vip'], 'a free-text source can always be met');
+  assert.equal(canEverApply(KIND, new Map([[KIND.id, KIND]])), false, 'a missing source');
   assert.deepEqual(
-    parseRsvpAnswers(form([['q:menu', 'Ikan'], ['q:siklus-a', 'x'], ['q:mustahil', 'apa']]), questions, 'CONFIRMED'),
-    { ok: true, answers: { menu: 'Ikan' } },
+    parseRsvpAnswers(form([['q:menu', 'Fish'], ['q:siklus-a', 'x'], ['q:impossible', 'apa']]), questions, 'CONFIRMED'),
+    { ok: true, answers: { menu: 'Fish' } },
     'hidden questions never require an answer and never store one',
   );
   const config = configWith(questions);
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest() });
-    for (const shown of ['Pilihan menu', 'Jenis vegetarian', 'Masih minum susu?', 'Kode undangan', 'Nomor meja VIP']) assert.ok(page.includes(shown), `${label}: ${shown}`);
-    for (const hidden of ['siklus-a', 'siklus-b', 'mustahil', 'turunan']) assert.ok(!page.includes(`name="q:${hidden}"`), `${label}: ${hidden} hidden`);
-    assert.ok(page.includes('Answer if your answer to “Jenis vegetarian” is “Lakto-ovo”.'), `${label}: the chained condition in words`);
+    for (const shown of ['Menu choice', 'Kind of vegetarian', 'Still drinking milk?', 'Invitation code', 'VIP table number']) assert.ok(page.includes(shown), `${label}: ${shown}`);
+    for (const hidden of ['siklus-a', 'siklus-b', 'impossible', 'descendant']) assert.ok(!page.includes(`name="q:${hidden}"`), `${label}: ${hidden} hidden`);
+    assert.ok(page.includes('Answer if your answer to “Kind of vegetarian” is “Lacto-ovo”.'), `${label}: the chained condition in words`);
   }
 });
 
@@ -99,12 +99,12 @@ const BROKEN = {
     enabled: true,
     customQuestions: [
       MENU,
-      JENIS,
-      { id: 'yatim', label: 'Sumbernya sudah dihapus', type: 'text', required: false, conditional: { questionId: 'dihapus', equals: 'x' } },
-      { id: 'cucu', label: 'Bergantung pada yang yatim', type: 'text', required: false, conditional: { questionId: 'yatim', equals: 'x' } },
-      { id: 'menu', label: 'Id kembar', type: 'text', required: false },
-      { id: 'rusak', label: 'Pilihan tanpa opsi', type: 'radio', required: false },
-      { id: 'lagu', label: 'Lagu permintaan', type: 'text', required: false },
+      KIND,
+      { id: 'orphan', label: 'Its source was removed', type: 'text', required: false, conditional: { questionId: 'removed', equals: 'x' } },
+      { id: 'grandchild', label: 'Depends on the orphan', type: 'text', required: false, conditional: { questionId: 'orphan', equals: 'x' } },
+      { id: 'menu', label: 'Twin id', type: 'text', required: false },
+      { id: 'broken', label: 'A choice without options', type: 'radio', required: false },
+      { id: 'song', label: 'Song request', type: 'text', required: false },
     ],
   },
 };
@@ -113,29 +113,29 @@ test('S18-Q4 / D-035: one inconsistent question no longer takes the form away; a
   assert.equal(detailConfigSchema.safeParse(BROKEN).success, false, "today's strict rules refuse the stored form");
   const { config, dropped } = normalizeStoredConfig(BROKEN);
   const questions = config.registrationForm?.customQuestions ?? [];
-  assert.deepEqual(questions.map((question) => question.id), ['menu', 'jenis', 'yatim', 'cucu', 'lagu'], 'only the unreadable question and the repeated id are left out');
-  assert.equal(questions[0].label, 'Pilihan menu', 'the first of two equal ids stays');
-  assert.deepEqual(questions[2].conditional, { questionId: 'dihapus', equals: 'x' }, 'the condition is kept as written, not rewritten');
+  assert.deepEqual(questions.map((question) => question.id), ['menu', 'kind', 'orphan', 'grandchild', 'song'], 'only the unreadable question and the repeated id are left out');
+  assert.equal(questions[0].label, 'Menu choice', 'the first of two equal ids stays');
+  assert.deepEqual(questions[2].conditional, { questionId: 'removed', equals: 'x' }, 'the condition is kept as written, not rewritten');
   assert.equal(config.registrationForm?.enabled, true);
   assert.deepEqual(config.couple, BASE.couple, 'other sections untouched');
   assert.deepEqual(dropped, ['registrationForm.customQuestions'], 'names the path when questions were left out, never values');
   const page = renderGuestPage({ config, guest: fixtureGuest() });
-  for (const name of ['q:menu', 'q:jenis', 'q:lagu']) assert.ok(page.includes(`name="${name}"`), name);
-  for (const hidden of ['Sumbernya sudah dihapus', 'Bergantung pada yang yatim', 'Id kembar', 'Pilihan tanpa opsi']) assert.ok(!page.includes(hidden), hidden);
-  assert.deepEqual(parseRsvpAnswers(form([['q:menu', 'Ikan'], ['q:yatim', 'baru'], ['q:cucu', 'baru']]), questions, 'CONFIRMED'), { ok: true, answers: { menu: 'Ikan' } }, 'the action stores nothing for them');
-  const guests = [fixtureGuest({ rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Ikan', yatim: 'jawaban sebelum sumbernya dihapus', lagu: 'Gundul Pacul' } })] as Guest[];
+  for (const name of ['q:menu', 'q:kind', 'q:song']) assert.ok(page.includes(`name="${name}"`), name);
+  for (const hidden of ['Its source was removed', 'Depends on the orphan', 'Twin id', 'A choice without options']) assert.ok(!page.includes(hidden), hidden);
+  assert.deepEqual(parseRsvpAnswers(form([['q:menu', 'Fish'], ['q:orphan', 'new'], ['q:grandchild', 'new']]), questions, 'CONFIRMED'), { ok: true, answers: { menu: 'Fish' } }, 'the action stores nothing for them');
+  const guests = [fixtureGuest({ rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Fish', orphan: 'an answer from before its source was removed', song: 'Gundul Pacul' } })] as Guest[];
   const [header, row] = guestExportCsv(guests, questions).split('\n');
-  assert.ok(header.endsWith(',"Pilihan menu","Jenis vegetarian","Sumbernya sudah dihapus","Bergantung pada yang yatim","Lagu permintaan"'), header);
-  assert.ok(row.endsWith(',"Ikan","","jawaban sebelum sumbernya dihapus","","Gundul Pacul"'), `the host keeps the answers already collected: ${row}`);
-  const danglingOnly = { ...BASE, registrationForm: { enabled: true, customQuestions: [MENU, { id: 'diri', label: 'Syarat pada dirinya', type: 'text', required: true, conditional: { questionId: 'diri', equals: 'x' } }, BROKEN.registrationForm.customQuestions[2]] } };
+  assert.ok(header.endsWith(',"Menu choice","Kind of vegetarian","Its source was removed","Depends on the orphan","Song request"'), header);
+  assert.ok(row.endsWith(',"Fish","","an answer from before its source was removed","","Gundul Pacul"'), `the host keeps the answers already collected: ${row}`);
+  const danglingOnly = { ...BASE, registrationForm: { enabled: true, customQuestions: [MENU, { id: 'self', label: 'A condition on itself', type: 'text', required: true, conditional: { questionId: 'self', equals: 'x' } }, BROKEN.registrationForm.customQuestions[2]] } };
   const kept = normalizeStoredConfig(danglingOnly);
-  assert.deepEqual(kept.config.registrationForm?.customQuestions?.map((question) => question.id), ['menu', 'diri', 'yatim']);
+  assert.deepEqual(kept.config.registrationForm?.customQuestions?.map((question) => question.id), ['menu', 'self', 'orphan']);
   assert.deepEqual(kept.dropped, [], 'nothing left out, nothing reported');
   assert.deepEqual(askableQuestions(kept.config.registrationForm?.customQuestions ?? []).map((question) => question.id), ['menu'], 'a self-reference never applies either');
 });
 
 test('S18-Q4: a form that fails for any other reason is still dropped whole, and named as the section', () => {
-  for (const registrationForm of [{ enabled: 'ya' }, 'rusak', { enabled: true, customQuestions: 'semua' }, { enabled: true, capacity: -1, customQuestions: [MENU] }]) {
+  for (const registrationForm of [{ enabled: 'yes' }, 'broken', { enabled: true, customQuestions: 'all' }, { enabled: true, capacity: -1, customQuestions: [MENU] }]) {
     const { config, dropped } = normalizeStoredConfig({ ...BASE, registrationForm });
     assert.equal(config.registrationForm, undefined, JSON.stringify(registrationForm));
     assert.deepEqual(dropped, ['registrationForm'], JSON.stringify(registrationForm));
@@ -155,9 +155,9 @@ test('S18-Q4 / D-035 write path: another section saves past a stored inconsisten
   assert.deepEqual(carried.form, normalizeStoredConfig(BROKEN).config.registrationForm, 'carried exactly as every reader sees it, dangling condition included');
   const ownSave = { registrationForm: { enabled: true, customQuestions: [MENU, BROKEN.registrationForm.customQuestions[2]] } };
   assert.equal(detailConfigSchema.safeParse(mergeDetailConfig(BROKEN, ownSave)).success, false, 'a save of the form itself is strict');
-  const valid = { ...BASE, registrationForm: { enabled: true, customQuestions: [MENU, JENIS] } };
+  const valid = { ...BASE, registrationForm: { enabled: true, customQuestions: [MENU, KIND] } };
   assert.equal(carriedRegistrationForm(valid), undefined, 'a valid form is merged as stored');
-  const otherBroken = { ...BASE, events: 'rusak', registrationForm: valid.registrationForm };
+  const otherBroken = { ...BASE, events: 'broken', registrationForm: valid.registrationForm };
   assert.equal(carriedRegistrationForm(otherBroken), undefined);
   assert.equal(detailConfigSchema.safeParse(mergeDetailConfig(otherBroken, patch)).success, false, 'still refused');
   const unreadable = { ...BASE, registrationForm: { enabled: true, capacity: -1, customQuestions: [MENU] } };
@@ -171,7 +171,7 @@ test('D-035 publish: a stored condition naming a deleted question does not block
   assert.equal(detailConfigSchema.safeParse(dangling).success, false);
   assert.deepEqual(publishBlockers('wedding', dangling), []);
   assert.deepEqual(publishBlockers('wedding', { ...ready, registrationForm: BROKEN.registrationForm }), ['The configuration of the invitation is not valid. Save it again from the editor before publishing.'], 'unreadable questions still block');
-  assert.deepEqual(publishBlockers('wedding', 'rusak'), ['The configuration of the invitation is not valid. Save it again from the editor before publishing.']);
+  assert.deepEqual(publishBlockers('wedding', 'broken'), ['The configuration of the invitation is not valid. Save it again from the editor before publishing.']);
   assert.deepEqual(publishBlockers('wedding', ready), []);
 });
 

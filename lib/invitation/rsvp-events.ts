@@ -15,6 +15,24 @@ import { isRsvpStatus, rsvpAttendance, RSVP_STATUSES, type RsvpStatus } from './
 
 export type EventAnswer = { status: RsvpStatus; attending: number | null };
 export type EventAnswers = Record<string, EventAnswer>;
+
+/**
+ * AR-89 (D-157): per-event answers are a plain object whose entries are written as its own and read as its own. An event
+ * id is whatever `EVENT_ID_PATTERN` accepts, `__proto__` and `constructor` included. An assignment under `__proto__`
+ * sets the prototype and stores no entry, and a plain read of `constructor` for an unanswered event answers an inherited
+ * function. So answers are collected as entries and made with `Object.fromEntries`, which defines each key
+ * (`rsvpSubmissionFromForm` makes the submission the same way), and one event's answer is read with `eventAnswerOf`.
+ * Never assign into an answers object and never index it by an event id. The engine holds the same answers in a
+ * `BTreeMap` (`rules.rs`); the stored JSON is the same. A plain object is what the database layer and a Client Component
+ * accept: the map without a prototype of D-156 could not be stored (job `database` found it).
+ */
+type EventAnswerEntry = [id: string, answer: EventAnswer];
+
+/** One event's answer, or nothing: an entry of the object itself, never a name it inherits (AR-89). */
+export function eventAnswerOf(answers: EventAnswers, id: string): EventAnswer | undefined {
+  return Object.hasOwn(answers, id) ? answers[id] : undefined;
+}
+
 type ConfigEvent = NonNullable<DetailConfig['events']>[number];
 export type AskedEvent = ConfigEvent & { id: string };
 
@@ -39,12 +57,12 @@ const entrySchema = z
 /** Per-event answers as stored. Each entry is read on its own, so a malformed one (a hand edit) costs only itself. */
 export function readEventAnswers(raw: unknown): EventAnswers {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const answers: EventAnswers = {};
+  const entries: EventAnswerEntry[] = [];
   for (const [id, value] of Object.entries(raw)) {
     const parsed = entrySchema.safeParse(value);
-    if (EVENT_ID_PATTERN.test(id) && parsed.success) answers[id] = parsed.data;
+    if (EVENT_ID_PATTERN.test(id) && parsed.success) entries.push([id, parsed.data]);
   }
-  return answers;
+  return Object.fromEntries(entries);
 }
 
 export type EventAnswersResult =
@@ -76,13 +94,14 @@ export function parseEventAnswers(
   allowance: number,
   options: { maybe: boolean },
 ): EventAnswersResult {
-  const answers: EventAnswers = {};
+  const entries: EventAnswerEntry[] = [];
   for (const event of events) {
     const raw = form.get(eventStatusField(event.id));
     const status = typeof raw === 'string' ? raw : '';
     if (!isRsvpStatus(status, { maybe: options.maybe })) return { ok: false, eventId: event.id };
-    answers[event.id] = { status, attending: rsvpAttendance(status, Number(form.get(eventCountField(event.id)) || 1), allowance) };
+    entries.push([event.id, { status, attending: rsvpAttendance(status, Number(form.get(eventCountField(event.id)) || 1), allowance) }]);
   }
+  const answers: EventAnswers = Object.fromEntries(entries);
   return { ok: true, answers, ...overallFromEvents(Object.values(answers)) };
 }
 
@@ -91,7 +110,8 @@ export function parseEventAnswers(
  * no longer listed (deleting an event never erases answers; a restore that brings its id back reattaches them).
  */
 export function mergeEventAnswers(stored: EventAnswers, fresh: EventAnswers): EventAnswers {
-  return { ...stored, ...fresh };
+  // Entries, not `Object.assign`: that assigns, and an assignment under `__proto__` stores nothing (AR-89).
+  return Object.fromEntries([...Object.entries(stored), ...Object.entries(fresh)]);
 }
 
 /**
@@ -111,7 +131,7 @@ export function singleAnswerEventAnswers(input: {
 }): EventAnswers | null | undefined {
   if (!input.flagOn) return undefined;
   if (input.listed.length === 0) return null;
-  if (input.asked.length === 1) return mergeEventAnswers(input.stored, { [input.asked[0].id]: input.answer });
+  if (input.asked.length === 1) return mergeEventAnswers(input.stored, Object.fromEntries([[input.asked[0].id, input.answer]]));
   return undefined;
 }
 
@@ -125,7 +145,7 @@ export type HostRsvpUpdate = { rsvpStatus: HostRsvpStatus; attendingCount: numbe
  * unknown (null) when any "attending" has no count, never guessed from the allowance (E-033).
  */
 export function overallFromAskedAnswers(asked: readonly AskedEvent[], answers: EventAnswers): { rsvpStatus: HostRsvpStatus; attendingCount: number | null } {
-  const given = asked.flatMap((event) => (answers[event.id] ? [answers[event.id]] : []));
+  const given = asked.flatMap((event) => eventAnswerOf(answers, event.id) ?? []);
   const confirmed = given.filter((answer) => answer.status === 'CONFIRMED');
   if (confirmed.length) {
     const known = confirmed.flatMap((answer) => (answer.attending === null ? [] : [answer.attending]));
@@ -175,17 +195,20 @@ export function hostRsvpUpdate(input: {
     return { rsvpStatus: status, attendingCount, ...(eventAnswers !== undefined && { rsvpEventAnswers: eventAnswers }) };
   }
   const targets = input.eventId === undefined ? input.asked : input.asked.filter((event) => event.id === input.eventId);
-  const next: EventAnswers = { ...stored };
+  // A `Map` while the answers change (any id is a key of its own there), a plain object once they are settled (AR-89).
+  const next = new Map<string, EventAnswer>(Object.entries(stored));
   for (const event of targets) {
-    if (status === 'PENDING') delete next[event.id];
+    if (status === 'PENDING') next.delete(event.id);
     else if (status === 'CONFIRMED') {
       // A count the guest gave for this event wins; else the seats the party waits for here; else unknown.
-      const kept = stored[event.id]?.status === 'CONFIRMED' ? stored[event.id].attending : null;
-      next[event.id] = { status, attending: kept ?? waiting.find((entry) => entry.id === event.id)?.party ?? null };
+      const earlier = eventAnswerOf(stored, event.id);
+      const kept = earlier?.status === 'CONFIRMED' ? earlier.attending : null;
+      next.set(event.id, { status, attending: kept ?? waiting.find((entry) => entry.id === event.id)?.party ?? null });
     }
-    else next[event.id] = { status, attending: status === 'DECLINED' ? 0 : null };
+    else next.set(event.id, { status, attending: status === 'DECLINED' ? 0 : null });
   }
-  return { ...overallFromAskedAnswers(input.asked, next), rsvpEventAnswers: next };
+  const answers: EventAnswers = Object.fromEntries(next);
+  return { ...overallFromAskedAnswers(input.asked, answers), rsvpEventAnswers: answers };
 }
 
 export type EventRsvpSummary = {
@@ -218,7 +241,7 @@ export function eventRsvpSummary(
     for (const { answers, audience } of guests) {
       if (!eventVisibleTo(event, audience, inviteOnlyOn)) continue;
       invited += 1;
-      const answer = answers[event.id];
+      const answer = eventAnswerOf(answers, event.id);
       counts[answer?.status ?? 'PENDING'] += 1;
       if (answer?.status === 'CONFIRMED') seats += answer.attending ?? 0;
     }

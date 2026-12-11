@@ -19,8 +19,8 @@ import { birthdayPortrait, ceremonyPortrait, childPhotoSlotOf, childPhotoSrcFor,
 import { guestChildPhotoPath, guestGiftQrisPath, invitationGiftQrisPath } from '@/lib/invitation/public-path';
 import { programmeOf } from '@/lib/invitation/programme';
 import { readingModeOf } from '@/lib/invitation/reading-mode';
-import { answerField, askableQuestions, conditionText, isMultiChoice, readStoredAnswers, rsvpQuestionsOf } from '@/lib/invitation/rsvp-questions';
-import { eventCountField, eventStatusField, perEventRsvpEvents, readEventAnswers } from '@/lib/invitation/rsvp-events';
+import { answerField, answerOf, askableQuestions, conditionText, isMultiChoice, readStoredAnswers, rsvpQuestionsOf } from '@/lib/invitation/rsvp-questions';
+import { eventAnswerOf, eventCountField, eventStatusField, perEventRsvpEvents, readEventAnswers } from '@/lib/invitation/rsvp-events';
 import { rsvpDeadlinePassed } from '@/lib/invitation/rsvp-rules';
 import { shareOf } from '@/lib/invitation/share';
 import { variantSrcSet, type ImageVariants } from '@/lib/media/variants';
@@ -161,7 +161,7 @@ export function buildGuestView(
     details: [formatDate(event.startAt), formatTime(event.startAt), event.venueName].filter(Boolean).join(' · '),
     statusField: eventStatusField(event.id),
     countField: eventCountField(event.id),
-    stored: storedEventAnswers[event.id],
+    stored: eventAnswerOf(storedEventAnswers, event.id),
   }));
   const questionsById = new Map(questionList.map((question) => [question.id, question]));
   const storedAnswers = readStoredAnswers(guest?.rsvpAnswers);
@@ -172,7 +172,7 @@ export function buildGuestView(
     // per-event answers the overall status is known only to the action, so the browser requires none.
     nativeRequired: question.required && !question.conditional && !isMultiChoice(question) && rsvpEvents.length === 0,
     condition: conditionText(question, questionsById, copy.rsvp.condition),
-    stored: storedAnswers[question.id],
+    stored: answerOf(storedAnswers, question.id),
   }));
   // The host's section switches, read once: layouts render a section only while it is shown, and a refusal for a section
   // switched off after the guest's page was rendered is announced by `SwitchedOffNotices` instead.

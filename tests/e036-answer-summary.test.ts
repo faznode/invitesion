@@ -11,34 +11,34 @@ import { AnswerOverview, GuestAnswers } from '../app/(customer)/dashboard/invita
 import { guestAnswerLines, questionSummaries } from '../lib/invitation/answer-summary';
 import type { CustomQuestion } from '../lib/invitation/rsvp-questions';
 
-const menu: CustomQuestion = { id: 'menu', label: 'Pilihan menu', type: 'radio', required: true, options: ['Ayam', 'Ikan', 'Vegetarian'] };
-const alergi: CustomQuestion = { id: 'alergi', label: 'Alergi apa?', type: 'text', required: false, conditional: { questionId: 'menu', equals: 'Vegetarian' } };
-const bantuan: CustomQuestion = { id: 'bantuan', label: 'Bantuan', type: 'checkbox', required: false, options: ['Parkir', 'Kursi roda'] };
-const anak: CustomQuestion = { id: 'anak', label: 'Jumlah anak', type: 'number', required: false };
-const yatim: CustomQuestion = { id: 'yatim', label: 'Catatan', type: 'text', required: false, conditional: { questionId: 'dihapus', equals: 'Ya' } };
-const questions = [menu, alergi, bantuan, anak, yatim];
+const menu: CustomQuestion = { id: 'menu', label: 'Menu choice', type: 'radio', required: true, options: ['Chicken', 'Fish', 'Vegetarian'] };
+const allergy: CustomQuestion = { id: 'allergy', label: 'Alergi apa?', type: 'text', required: false, conditional: { questionId: 'menu', equals: 'Vegetarian' } };
+const help: CustomQuestion = { id: 'help', label: 'Help', type: 'checkbox', required: false, options: ['Parking', 'Wheelchair'] };
+const children: CustomQuestion = { id: 'children', label: 'Number of children', type: 'number', required: false };
+const orphan: CustomQuestion = { id: 'orphan', label: 'Note', type: 'text', required: false, conditional: { questionId: 'removed', equals: 'Yes' } };
+const questions = [menu, allergy, help, children, orphan];
 const rows = [
-  { rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Vegetarian', alergi: 'Kacang', bantuan: ['Parkir', 'Kursi roda'], anak: 2 } },
-  { rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Vegetarian', bantuan: ['Parkir'] } },
-  { rsvpStatus: 'MAYBE', rsvpAnswers: { menu: 'Sapi', anak: 0, yatim: 'lama' } },
+  { rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Vegetarian', allergy: 'Peanuts', help: ['Parking', 'Wheelchair'], children: 2 } },
+  { rsvpStatus: 'CONFIRMED', rsvpAnswers: { menu: 'Vegetarian', help: ['Parking'] } },
+  { rsvpStatus: 'MAYBE', rsvpAnswers: { menu: 'Beef', children: 0, orphan: 'old' } },
   { rsvpStatus: 'CONFIRMED', rsvpAnswers: null },
   { rsvpStatus: 'DECLINED', rsvpAnswers: null },
   { rsvpStatus: 'PENDING', rsvpAnswers: null },
 ];
 
 test('choice counts list every offered option, then stored values no longer offered; multi-choice counts each pick', () => {
-  const [menuSummary, , bantuanSummary] = questionSummaries(rows, questions);
+  const [menuSummary, , helpSummary] = questionSummaries(rows, questions);
   assert.deepEqual(menuSummary.options, [
-    { option: 'Ayam', count: 0, retired: false },
-    { option: 'Ikan', count: 0, retired: false },
+    { option: 'Chicken', count: 0, retired: false },
+    { option: 'Fish', count: 0, retired: false },
     { option: 'Vegetarian', count: 2, retired: false },
-    { option: 'Sapi', count: 1, retired: true },
+    { option: 'Beef', count: 1, retired: true },
   ]);
-  assert.deepEqual([menuSummary.answered, menuSummary.unanswered], [3, 1], 'the hadir guest without answers is unanswered, never a choice');
-  assert.deepEqual(bantuanSummary.options.map((option) => option.count), [2, 1]);
+  assert.deepEqual([menuSummary.answered, menuSummary.unanswered], [3, 1], 'the attending guest without answers is unanswered, never a choice');
+  assert.deepEqual(helpSummary.options.map((option) => option.count), [2, 1]);
 });
 
-test('unanswered counts only hadir / mungkin guests the question applied to; declines and pending are not asked', () => {
+test('unanswered counts only attending / maybe guests the question applied to; declines and pending are not asked', () => {
   const summary = questionSummaries(rows, questions);
   const alergiSummary = summary[1];
   // Applies only to the two Vegetarian guests; one answered, one left it empty.
@@ -56,15 +56,15 @@ test('D-035: a question whose condition names a deleted question is never asked 
 test('a guest\u2019s lines: per-event answers in event order, then stored question answers as the export writes them', () => {
   const events = [{ id: 'ev-2', title: 'Resepsi' }, { id: 'ev-1', title: 'Akad' }];
   const lines = guestAnswerLines(
-    { rsvpAnswers: { bantuan: ['Parkir', 'Kursi roda'], menu: 'Ikan', hilang: 'x' }, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 }, 'ev-2': { status: 'CONFIRMED', attending: 3 } } },
+    { rsvpAnswers: { help: ['Parking', 'Wheelchair'], menu: 'Fish', missing: 'x' }, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 }, 'ev-2': { status: 'CONFIRMED', attending: 3 } } },
     questions,
     events,
   );
   assert.deepEqual(lines, [
     { key: 'event:ev-2', label: 'Resepsi', value: 'attending (3 people)' },
     { key: 'event:ev-1', label: 'Akad', value: 'not attending' },
-    { key: 'question:menu', label: 'Pilihan menu', value: 'Ikan' },
-    { key: 'question:bantuan', label: 'Bantuan', value: 'Parkir; Kursi roda' },
+    { key: 'question:menu', label: 'Menu choice', value: 'Fish' },
+    { key: 'question:help', label: 'Help', value: 'Parking; Wheelchair' },
   ]);
   assert.deepEqual(guestAnswerLines({ rsvpAnswers: null, rsvpEventAnswers: null }, questions), []);
 });
@@ -84,9 +84,9 @@ test('rendered summary: hostile text stays inert, RTL text resolves its own dire
   assert.match(html, /2 <span[^>]*>\(5 people\)<\/span>/);
   assert.match(html, /1 \(100%\)/);
   assert.equal(renderToStaticMarkup(createElement(AnswerOverview, { questions: [], events: [] })), '');
-  const guest = renderToStaticMarkup(createElement(GuestAnswers, { lines: [{ key: 'q', label: 'Catatan', value: 'baris 1\nbaris 2 <b>' }] }));
+  const guest = renderToStaticMarkup(createElement(GuestAnswers, { lines: [{ key: 'q', label: 'Note', value: 'line 1\nline 2 <b>' }] }));
   assert.match(guest, /<summary[^>]*>Answers of this guest \(1\)<\/summary>/);
-  assert.ok(guest.includes('baris 1\nbaris 2 &lt;b&gt;'));
+  assert.ok(guest.includes('line 1\nline 2 &lt;b&gt;'));
   assert.equal(renderToStaticMarkup(createElement(GuestAnswers, { lines: [] })), '');
 });
 

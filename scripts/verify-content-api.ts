@@ -322,6 +322,36 @@ async function main() {
           && same(afterEndsEarly, beforeSchedule) && endsLater.status === 200 && endsLater.body.version === 2,
         `${endsEarly.status} ${endsEarly.body?.error?.code} ${JSON.stringify(endsEarly.body?.error?.details)}, then ${endsLater.status} v${endsLater.body?.version}`);
 
+      // AR-89 and AR-90 (D-157): an event id and a question id are the host's own words, and both patterns allow
+      // `__proto__` and `constructor`. Through the editor's real save the selected writer stores each id as the host
+      // sent it, in the order sent, and the editor loads the same ids back: no id is dropped, renamed or merged.
+      const ownWords = await invitation(owner.id, `own-words-${backend}`);
+      const ownWordIds = ['__proto__', 'constructor'];
+      const ownWordsSaved = record(await call(backend, 'PATCH', ownWords, {
+        events: [
+          { id: '__proto__', title: 'Party', startAt: partyStart, endAt: '2026-06-01T12:00:00+07:00' },
+          { id: 'constructor', title: 'Dinner', startAt: '2026-06-01T18:00:00+07:00', endAt: '2026-06-01T20:00:00+07:00' },
+        ],
+        registrationForm: {
+          enabled: true,
+          customQuestions: [
+            { id: '__proto__', label: 'Menu choice', type: 'text', required: false },
+            { id: 'constructor', label: 'Song request', type: 'text', required: false },
+          ],
+        },
+        expectedVersion: 1,
+      }));
+      const ownWordsLoaded = record(await call(backend, 'GET', ownWords));
+      const afterOwnWords = await state(ownWords);
+      const idsOf = (list: unknown) => (Array.isArray(list) ? list.map((entry) => (entry as { id?: unknown }).id) : null);
+      const storedOwnWords = afterOwnWords.config as { events?: unknown; registrationForm?: { customQuestions?: unknown } };
+      check(`${backend}: AR-89, AR-90 an event and a question named \`__proto__\` and \`constructor\` are stored as sent and loaded back by the editor's save`,
+        ownWordsSaved.status === 200 && ownWordsSaved.body.version === 2 && coherent(afterOwnWords)
+          && same(idsOf(storedOwnWords.events), ownWordIds) && same(idsOf(storedOwnWords.registrationForm?.customQuestions), ownWordIds)
+          && same(idsOf(ownWordsLoaded.body?.data?.events), ownWordIds) && same(idsOf(ownWordsLoaded.body?.data?.registrationForm?.customQuestions), ownWordIds),
+        `${ownWordsSaved.status} v${ownWordsSaved.body?.version} stored events ${JSON.stringify(idsOf(storedOwnWords.events))} questions ${JSON.stringify(idsOf(storedOwnWords.registrationForm?.customQuestions))}, `
+          + `loaded events ${JSON.stringify(idsOf(ownWordsLoaded.body?.data?.events))} questions ${JSON.stringify(idsOf(ownWordsLoaded.body?.data?.registrationForm?.customQuestions))}`);
+
       // Step E.4, slice 3, part 3: the trace of an event's seats through the editor's real save. The engine's content
       // rules name no field of an event, so this is what proves the selected writer stores `capacity` and `whenFull` as
       // the schema validated them, hands them back to the editor, refuses what the schema refuses with nothing written,

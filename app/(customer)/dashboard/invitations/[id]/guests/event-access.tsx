@@ -1,5 +1,5 @@
 import { inviteField } from '@/lib/invitation/event-eligibility';
-import type { EventAnswer } from '@/lib/invitation/rsvp-events';
+import { eventAnswerOf, type EventAnswer } from '@/lib/invitation/rsvp-events';
 import { RSVP_ANSWER_TEXT } from '@/lib/invitation/rsvp-rules';
 import { setCategoryInvitation, setGuestInvitedEvents, updateGuestOperation } from './actions';
 
@@ -113,7 +113,7 @@ export function GuestEventAnswers({ invitationId, guestId, events, answers, mayb
   return (
     <ul className="mt-3 flex flex-col divide-y rounded-lg border border-slate-200">
       {events.map((event) => {
-        const answer = answers[event.id];
+        const answer = eventAnswerOf(answers, event.id);
         return (
           <li key={event.id} className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="min-w-0 text-sm">

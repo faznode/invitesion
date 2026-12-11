@@ -312,6 +312,78 @@
      }
     ]
    }
+  },
+  "inheritedNames": {
+   "rsvp": {
+    "perEvent": true
+   },
+   "events": [
+    {
+     "id": "__proto__",
+     "title": "Dinner"
+    },
+    {
+     "id": "constructor",
+     "title": "Dance"
+    }
+   ]
+  },
+  "inheritedNamesInviteOnly": {
+   "rsvp": {
+    "perEvent": true
+   },
+   "events": [
+    {
+     "id": "__proto__",
+     "title": "Dinner",
+     "inviteOnly": true
+    },
+    {
+     "id": "constructor",
+     "title": "Dance",
+     "inviteOnly": true
+    }
+   ]
+  },
+  "inheritedQuestionNames": {
+   "registrationForm": {
+    "enabled": true,
+    "customQuestions": [
+     {
+      "id": "__proto__",
+      "label": "First dance",
+      "type": "select",
+      "options": [
+       "Waltz",
+       "Tango"
+      ],
+      "required": true
+     },
+     {
+      "id": "partner",
+      "label": "Dance partner",
+      "type": "text",
+      "conditional": {
+       "questionId": "__proto__",
+       "equals": "Waltz"
+      }
+     },
+     {
+      "id": "constructor",
+      "label": "Song request",
+      "type": "text"
+     },
+     {
+      "id": "encore",
+      "label": "Encore",
+      "type": "text",
+      "conditional": {
+       "questionId": "constructor",
+       "equals": "function Object() { [native code] }"
+      }
+     }
+    ]
+   }
   }
  },
  "read": [
@@ -1565,6 +1637,97 @@
      ]
     }
    }
+  },
+  {
+   "name": "AR-90: questions named __proto__ and constructor are read as any other question",
+   "config": {
+    "registrationForm": {
+     "enabled": true,
+     "customQuestions": [
+      {
+       "id": "__proto__",
+       "label": "First dance",
+       "type": "select",
+       "options": [
+        "Waltz",
+        "Tango"
+       ],
+       "required": true
+      },
+      {
+       "id": "partner",
+       "label": "Dance partner",
+       "type": "text",
+       "conditional": {
+        "questionId": "__proto__",
+        "equals": "Waltz"
+       }
+      },
+      {
+       "id": "constructor",
+       "label": "Song request",
+       "type": "text"
+      },
+      {
+       "id": "encore",
+       "label": "Encore",
+       "type": "text",
+       "conditional": {
+        "questionId": "constructor",
+        "equals": "function Object() { [native code] }"
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "rsvp": null,
+    "events": null,
+    "form": {
+     "enabled": true,
+     "questions": [
+      {
+       "id": "__proto__",
+       "type": "select",
+       "required": true,
+       "options": [
+        "Waltz",
+        "Tango"
+       ],
+       "conditional": null
+      },
+      {
+       "id": "partner",
+       "type": "text",
+       "required": false,
+       "options": null,
+       "conditional": {
+        "questionId": "__proto__",
+        "equals": "Waltz",
+        "in": null
+       }
+      },
+      {
+       "id": "constructor",
+       "type": "text",
+       "required": false,
+       "options": null,
+       "conditional": null
+      },
+      {
+       "id": "encore",
+       "type": "text",
+       "required": false,
+       "options": null,
+       "conditional": {
+        "questionId": "constructor",
+        "equals": "function Object() { [native code] }",
+        "in": null
+       }
+      }
+     ]
+    }
+   }
   }
  ],
  "guest": [
@@ -2758,6 +2921,281 @@
     },
     "rsvpEventAnswers": null
    }
+  },
+  {
+   "name": "AR-89: an event named __proto__ answers attending with 2 while the event named constructor declines: attending with 2 overall, both entries stored",
+   "config": "inheritedNames",
+   "submission": {
+    "status": "",
+    "guestCount": null,
+    "events": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "guestCount": "2"
+     },
+     "constructor": {
+      "status": "DECLINED",
+      "guestCount": null
+     }
+    },
+    "answers": {}
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 2,
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     },
+     "constructor": {
+      "status": "DECLINED",
+      "attending": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-89: the event named constructor is not answered: it is named, as any unanswered event is",
+   "config": "inheritedNames",
+   "submission": {
+    "status": "",
+    "guestCount": null,
+    "events": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "guestCount": "2"
+     }
+    },
+    "answers": {}
+   },
+   "expect": {
+    "kind": "events",
+    "eventId": "constructor"
+   }
+  },
+  {
+   "name": "AR-89: stored answers under __proto__ and constructor survive the read-back and a new reply to other events",
+   "config": "twoEvents",
+   "guest": {
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     },
+     "constructor": {
+      "status": "MAYBE",
+      "attending": null
+     }
+    }
+   },
+   "submission": {
+    "status": "",
+    "guestCount": null,
+    "events": {
+     "akad": {
+      "status": "DECLINED",
+      "guestCount": null
+     },
+     "resepsi": {
+      "status": "DECLINED",
+      "guestCount": null
+     }
+    },
+    "answers": {}
+   },
+   "expect": {
+    "kind": "write",
+    "status": "DECLINED",
+    "attendingCount": 0,
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     },
+     "constructor": {
+      "status": "MAYBE",
+      "attending": null
+     },
+     "akad": {
+      "status": "DECLINED",
+      "attending": 0
+     },
+     "resepsi": {
+      "status": "DECLINED",
+      "attending": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-89: one answer from a guest invited to the event named __proto__ alone is that event's answer",
+   "config": "inheritedNamesInviteOnly",
+   "guest": {
+    "invitedEventIds": [
+     "__proto__"
+    ]
+   },
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": "2",
+    "events": {},
+    "answers": {}
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 2,
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-90: the answer to the question named __proto__ is stored",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Waltz"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Waltz"
+    },
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: a question conditioned on the question named __proto__ applies, and both answers are stored",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Waltz"
+     ],
+     "partner": [
+      " Sam "
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Waltz",
+     "partner": "Sam"
+    },
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: the condition on the question named __proto__ does not hold, so the dependent answer is dropped",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Tango"
+     ],
+     "partner": [
+      "Sam"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Tango"
+    },
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: the required question named __proto__ left empty is named, as any required question is",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {}
+   },
+   "expect": {
+    "kind": "answers",
+    "questionId": "__proto__"
+   }
+  },
+  {
+   "name": "AR-90: the unanswered question named constructor reads as no answer, so a condition on it does not hold",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "MAYBE",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "encore": [
+      "Again"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "MAYBE",
+    "attendingCount": null,
+    "rsvpAnswers": null,
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: the question named constructor answered: its answer is stored and the condition on it is read from the answer",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Tango"
+     ],
+     "constructor": [
+      "function Object() { [native code] }"
+     ],
+     "encore": [
+      "Again"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Tango",
+     "constructor": "function Object() { [native code] }",
+     "encore": "Again"
+    },
+    "rsvpEventAnswers": null
+   }
   }
  ],
  "host": [
@@ -3031,6 +3469,98 @@
      "resepsi": {
       "status": "MAYBE",
       "attending": null
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-89: the host sets attending for the event named __proto__: stored under that name, and the unanswered event named constructor is no answer",
+   "config": "inheritedNames",
+   "status": "CONFIRMED",
+   "eventId": "__proto__",
+   "expect": {
+    "rsvpStatus": "CONFIRMED",
+    "attendingCount": null,
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": null
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-89: a decline for the event named __proto__ alone leaves the overall answer open: the event named constructor has no answer",
+   "config": "inheritedNames",
+   "status": "DECLINED",
+   "eventId": "__proto__",
+   "expect": {
+    "rsvpStatus": "PENDING",
+    "attendingCount": null,
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "DECLINED",
+      "attending": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-89: a decline for the event named constructor keeps the stored attending under __proto__",
+   "config": "inheritedNames",
+   "guest": {
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     }
+    },
+    "rsvpStatus": "CONFIRMED",
+    "attendingCount": 2
+   },
+   "status": "DECLINED",
+   "eventId": "constructor",
+   "expect": {
+    "rsvpStatus": "CONFIRMED",
+    "attendingCount": 2,
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     },
+     "constructor": {
+      "status": "DECLINED",
+      "attending": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "AR-89: no answer yet for the event named __proto__ removes that entry alone",
+   "config": "inheritedNames",
+   "guest": {
+    "rsvpEventAnswers": {
+     "__proto__": {
+      "status": "CONFIRMED",
+      "attending": 2
+     },
+     "constructor": {
+      "status": "DECLINED",
+      "attending": 0
+     }
+    },
+    "rsvpStatus": "CONFIRMED",
+    "attendingCount": 2
+   },
+   "status": "PENDING",
+   "eventId": "__proto__",
+   "expect": {
+    "rsvpStatus": "PENDING",
+    "attendingCount": null,
+    "rsvpEventAnswers": {
+     "constructor": {
+      "status": "DECLINED",
+      "attending": 0
      }
     }
    }
