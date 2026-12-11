@@ -225,6 +225,40 @@ async function main() {
   const ivory = getTemplateBySlug('eternal-ivory')!;
 
   try {
+    if (env.FLAG_OCCASION_PROFILES === 'on') {
+      const { invitationTemplates } = await import('../lib/invitation/templates');
+      const { OCCASIONS } = await import('../lib/occasions/registry');
+      const { creationEventType, profileFormFor } = await import('../lib/occasions/profile-form');
+      await signIn(owner);
+      for (const occasion of OCCASIONS.filter((entry) => entry.status === 'active')) {
+        const theme = invitationTemplates.find((entry) => entry.category === occasion.id)!;
+        const form = profileFormFor(occasion.id)!;
+        const required = form.fields.secondRequired;
+        const input = { ...values(theme.slug, 'Alex Linden', form.fields.second ? 'Sam Linden' : ''), ...(form.fields.fact && { fact: 'Milestone 27' }) };
+        const template = await getTemplateRowBySlug(theme.slug);
+        if (!template) throw new Error(`No creatable theme for ${occasion.id}`);
+        for (const backend of ['next', 'rust'] as const) {
+          if (required) {
+            const missing = await act(backend, () => actions.saveTrial({ ...input, second: '' }, randomUUID()));
+            check(`${backend}: ${occasion.id} requires both partners`, missing.result?.ok === false && Boolean(missing.result.errors.second));
+          }
+          // Each writer must insert its own row, not replay the other writer's key.
+          const draftKey = randomUUID();
+          const saved = await act(backend, () => actions.saveTrial(input, draftKey));
+          const [draft] = await sql`select id, event_type, occasion_id, config, slug from invitations where user_id = ${owner.id} and creation_key = ${draftKey}`;
+          const config = initialDraftConfig(template.defaultConfig, form.eventType, { input, key: draftKey }, env, occasion.id).config;
+          const versions = draft ? await versionsOf(draft.id) : [];
+          check(`${backend}: ${occasion.id} uses its profile and version one matches the trial`,
+            draft?.id === editorId(saved.redirect) && draft?.occasion_id === occasion.id && draft.event_type === creationEventType(occasion.id) &&
+            same(draft.config, config) && versions.length === 1 && same(versions[0].config, config), saved.redirect);
+          const html = draft ? (await ownerPreview(draft.slug, Date.now())).html : '';
+          check(`${backend}: ${occasion.id} renders the typed fields`, html.includes(input.first) && (!input.second || html.includes(input.second)) && (!input.fact || html.includes(input.fact)));
+        }
+      }
+      if (failures) throw new Error(`E.3: ${failures} profile checks failed`);
+      console.log(`verify-creation-api: all ${passes} profile checks passed`);
+      return;
+    }
     const rows: Record<Backend, unknown[]> = { next: [], rust: [] };
     for (const backend of ['next', 'rust'] as const) {
       jar.clear();

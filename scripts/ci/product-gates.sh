@@ -155,6 +155,7 @@ step "build (measurement variant)" build_without_middleware
 step "serve on :$APP_PORT" start_server
 step "wrong links answer a real 404 (B-011)" real_404
 step "gift privacy on the served build (B-026)" env BASE_URL="$BASE" npx tsx scripts/verify-gift-privacy.ts
+step "site bytes: home" npx tsx tools/template-harness/product-bytes.ts --out "$CI_OUT/bytes-home" --site "$BASE/"
 step "product bytes: wedding" bytes full
 step "product bytes: long programme" bytes programme
 step "product bytes: wedding with music (B-009)" bytes music

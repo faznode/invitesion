@@ -7,7 +7,8 @@ import { isFlagOn } from '@/lib/flags';
 import { createDraftInvitation } from '@/lib/invitation/creation';
 import { isCategoryExcludedRefusal } from '@/lib/invitation/creation-rules';
 import { templateUseHref } from '@/lib/invitation/template-use-href';
-import { getTemplateRowBySlug, resolveEventType } from '@/lib/invitation/template-sync';
+import { getTemplateRowBySlug } from '@/lib/invitation/template-sync';
+import { creationEventType } from '@/lib/occasions/profile-form';
 import { getTemplateBySlug } from '@/lib/invitation/templates';
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export default async function UseTemplateFromCatalog({
   const template = await getTemplateRowBySlug(slug);
   if (!template) redirect('/dashboard/templates?error=notfound');
 
-  const eventType = resolveEventType(template.category);
+  const eventType = creationEventType(template.category);
   if (!eventType) redirect('/dashboard/templates?error=category');
 
   const outcome = await createDraftInvitation({ userId: user.id, ownerToken: ownerSessionToken }, { eventType, template, title: template.name });

@@ -10,26 +10,26 @@ import { mailtoHref, programmeOf, telHref } from '../lib/invitation/programme';
 import { fixtureGuest, fixtureInvitation, formCount, LAYOUTS, linkHrefs, renderGuestPage, withFamily } from './support/render-guest-page';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
-const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'konferensi-contoh' });
+const corporate = fixtureInvitation({ eventType: 'corporate', slug: 'example-conference' });
 const HEADINGS = ['About the Event', 'Agenda', 'Speakers', 'Guest Information'] as const;
-const VENUE = 'Balai Sidang Contoh';
-const LONG_ORG = 'PerseroanTerbatasContohNusantaraSejahteraAbadiMakmurSentosaGlobalIndonesia';
+const VENUE = 'Example Conference Hall';
+const LONG_ORG = 'ExampleInternationalConferenceOrganisersAndRegionalPartnersAssociationLimited';
 
 // A past event: no countdown, whose markup depends on the render instant, so equal configs render byte-equal pages.
 const event = { title: 'Annual Conference', startAt: '2020-12-27T09:00:00+08:00', endAt: '2020-12-27T15:00:00+08:00', venueName: VENUE };
 const profile = {
-  organizationName: 'PT Contoh Nusantara',
+  organizationName: 'Example Group',
   eventName: 'Annual Conference 2026',
-  description: 'Pertemuan tahunan mitra dan karyawan.',
+  description: 'Annual gathering for partners and staff.',
   agenda: [
-    { time: '09.00 WITA', title: 'Registrasi' },
-    { time: '10.00 WITA', title: 'Sambutan Direksi', speaker: 'Rina Wulandari' },
+    { time: '09.00 WITA', title: 'Registration' },
+    { time: '10.00 WITA', title: 'Board welcome', speaker: 'Rina Wulandari' },
   ],
-  speakers: [{ name: 'Rina Wulandari', role: 'Direktur Utama', org: LONG_ORG }],
-  dressCode: 'Batik formal',
-  contactName: 'Panitia Acara',
+  speakers: [{ name: 'Rina Wulandari', role: 'Managing director', org: LONG_ORG }],
+  dressCode: 'Formal batik',
+  contactName: 'Event team',
   contactPhone: '+62 812-3456-7890',
-  contactEmail: 'panitia@contoh.co.id',
+  contactEmail: 'team@example.invalid',
 };
 const filledConfig: DetailConfig = { corporateProfile: profile, events: [event] };
 const bareConfig: DetailConfig = { corporateProfile: { organizationName: profile.organizationName, eventName: profile.eventName }, events: [event] };
@@ -44,8 +44,8 @@ const tagBefore = (page: string, text: string) => {
 test('B-029: programme values are trimmed, blank rows dropped, and nothing filled means no programme', () => {
   assert.equal(programmeOf(undefined), null);
   assert.equal(programmeOf({ agenda: [{ title: '  ', time: '09.00' }], speakers: [{ name: '' }], contactPhone: '   ', description: ' ' }), null);
-  const programme = programmeOf({ agenda: [{ title: ' Registrasi ', time: ' ', speaker: '' }], contactName: ' Rina ' });
-  assert.deepEqual(programme?.agenda, [{ title: 'Registrasi', time: undefined, speaker: undefined }]);
+  const programme = programmeOf({ agenda: [{ title: ' Registration ', time: ' ', speaker: '' }], contactName: ' Rina ' });
+  assert.deepEqual(programme?.agenda, [{ title: 'Registration', time: undefined, speaker: undefined }]);
   assert.deepEqual(programme?.contact, { name: 'Rina', phone: undefined, email: undefined });
   assert.deepEqual(programme?.speakers, []);
 });
@@ -53,11 +53,11 @@ test('B-029: programme values are trimmed, blank rows dropped, and nothing fille
 test('B-029: contact links only for a dialable number or one plain address', () => {
   assert.equal(telHref('+62 812-3456-7890'), 'tel:+6281234567890');
   assert.equal(telHref('(0361) 123.456'), 'tel:0361123456');
-  for (const value of ['hubungi panitia', '12345', 'javascript:alert(1)', '+62 812 3456 7890 ext 2', '1234567890123456', undefined]) {
+  for (const value of ['contact the team', '12345', 'javascript:alert(1)', '+62 812 3456 7890 ext 2', '1234567890123456', undefined]) {
     assert.equal(telHref(value), undefined, String(value));
   }
-  assert.equal(mailtoHref(' panitia@contoh.co.id '), 'mailto:panitia@contoh.co.id');
-  for (const value of ['javascript:alert(1)', 'a@b', 'panitia@contoh.co.id?bcc=x@y.z', 'dua alamat@contoh.id', 'x@y.z,w@v.u', '<a@b.cd>', undefined]) {
+  assert.equal(mailtoHref(' team@example.invalid '), 'mailto:team@example.invalid');
+  for (const value of ['javascript:alert(1)', 'a@b', 'team@example.invalid?bcc=x@y.z', 'two addresses@example.invalid', 'x@y.z,w@v.u', '<a@b.cd>', undefined]) {
     assert.equal(mailtoHref(value), undefined, String(value));
   }
 });
@@ -76,11 +76,11 @@ test('B-029: every layout renders the filled programme after the event, in the f
     const positions = [VENUE, ...HEADINGS, 'Will You Attend?'].map((text) => page.indexOf(text));
     assert.ok(positions.every((at) => at >= 0), `${label}: venue, every programme heading and the RSVP heading render`);
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, `${label}: event, then about → agenda → speakers → information, then RSVP`);
-    for (const text of [profile.description, 'Registrasi', 'Sambutan Direksi', '10.00 WITA', 'Direktur Utama', 'Batik formal', 'Panitia Acara']) {
+    for (const text of [profile.description, 'Registration', 'Board welcome', '10.00 WITA', 'Managing director', 'Formal batik', 'Event team']) {
       assert.ok(page.includes(text), `${label}: ${text}`);
     }
     assert.ok(linkHrefs(page).includes('tel:+6281234567890'), `${label}: phone link`);
-    assert.ok(linkHrefs(page).includes('mailto:panitia@contoh.co.id'), `${label}: email link`);
+    assert.ok(linkHrefs(page).includes('mailto:team@example.invalid'), `${label}: email link`);
     const org = tagBefore(page, LONG_ORG);
     assert.match(org, /dir="auto"/, `${label}: host text is isolated for bidirectional scripts`);
     assert.match(org, /\[overflow-wrap:anywhere\]/, `${label}: long host text wraps instead of overflowing`);
@@ -105,10 +105,10 @@ test('B-029: blank values render nothing, and a profile left on another event ty
 });
 
 test('B-029: each section stands alone: a contact without a dress code still shows the guest information', () => {
-  const contactOnly: DetailConfig = { ...bareConfig, corporateProfile: { ...bareConfig.corporateProfile, contactName: 'Panitia Acara' } };
+  const contactOnly: DetailConfig = { ...bareConfig, corporateProfile: { ...bareConfig.corporateProfile, contactName: 'Event team' } };
   for (const { label, familyId } of LAYOUTS) {
     const page = renderGuestPage({ config: withFamily(contactOnly, familyId), invitation: corporate });
-    assert.ok(page.includes('Guest Information') && page.includes('Contact') && page.includes('Panitia Acara'), `${label}: contact-only information renders`);
+    assert.ok(page.includes('Guest Information') && page.includes('Contact') && page.includes('Event team'), `${label}: contact-only information renders`);
     assert.equal(page.includes('Dress code'), false, `${label}: no empty dress-code row`);
     for (const heading of HEADINGS.slice(0, 3)) assert.equal(page.includes(heading), false, `${label}: no empty "${heading}" section`);
   }
@@ -120,7 +120,7 @@ test('B-029: hostile, RTL and unlinkable contact values are text; an expired pag
     corporateProfile: {
       ...profile,
       agenda: [{ time: '09.00', title: `${hostile} Pembukaan`, speaker: 'جلسة افتتاحية' }],
-      contactPhone: 'hubungi panitia di lokasi',
+      contactPhone: 'ask the team at the venue',
       contactEmail: 'javascript:alert(1)',
     },
     events: [event],
@@ -131,7 +131,7 @@ test('B-029: hostile, RTL and unlinkable contact values are text; an expired pag
     assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt; Pembukaan'), `${label}: hostile title shown as text`);
     assert.match(tagBefore(page, 'جلسة افتتاحية'), /dir="auto"/, `${label}: RTL speaker isolated`);
     assert.equal(linkHrefs(page).some((href) => /^(tel|mailto|javascript):/i.test(href)), false, `${label}: no link from unlinkable contact values`);
-    assert.ok(page.includes('hubungi panitia di lokasi') && page.includes('javascript:alert(1)'), `${label}: unlinkable values shown as text`);
+    assert.ok(page.includes('ask the team at the venue') && page.includes('javascript:alert(1)'), `${label}: unlinkable values shown as text`);
 
     const expired = renderGuestPage({ config: withFamily(filledConfig, familyId), invitation: corporate, guest: fixtureGuest(), readOnly: true });
     assert.ok(HEADINGS.every((heading) => expired.includes(heading)), `${label}: read-only keeps the programme`);

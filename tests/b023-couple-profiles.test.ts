@@ -14,9 +14,9 @@ import { coupleProfiles, couplePortraits } from '../lib/invitation/portraits';
 
 const BRIDE = '/media/1/0123456789abcdef0123456a.png';
 const GROOM = '/media/1/0123456789abcdef0123456b.png';
-const events: DetailConfig['events'] = [{ title: 'Resepsi', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }];
-const bride = { fullName: 'Sari Lestari', nickName: 'Sari', parents: 'Bapak Contoh & Ibu Sampel', order: 2 };
-const groom = { fullName: 'Budi Hartono', nickName: 'Budi', parents: 'Bapak Rekaan & Ibu Fiktif', order: 1 };
+const events: DetailConfig['events'] = [{ title: 'Reception', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Example Road' }];
+const bride = { fullName: 'Sari Lestari', nickName: 'Sari', parents: 'Mr Lake & Ms Oak', order: 2 };
+const groom = { fullName: 'Budi Hartono', nickName: 'Budi', parents: 'Mr Reed & Mrs Vale', order: 1 };
 const configs = {
   noPhoto: { couple: { bride, groom }, events },
   onePhoto: { couple: { bride: { ...bride, photoUrl: BRIDE }, groom }, events },
@@ -35,7 +35,7 @@ test('B-023: the section opens only for what the headline does not already say',
   assert.equal(coupleProfiles({ bride: { order: 2 }, groom: { order: 1 } }), null, 'a child order without parents has no line');
   assert.equal(coupleProfiles({}), null);
   assert.deepEqual(coupleProfiles({ bride: { fullName: 'Sari Lestari', nickName: 'Sari' } })?.people, [{ key: 'bride', name: 'Sari Lestari', caption: undefined }]);
-  assert.deepEqual(coupleProfiles({ groom: { nickName: 'Budi', parents: 'Bapak Rekaan', order: 3 } })?.people, [{ key: 'groom', name: 'Budi', caption: 'Third son of Bapak Rekaan' }]);
+  assert.deepEqual(coupleProfiles({ groom: { nickName: 'Budi', parents: 'Mr Reed', order: 3 } })?.people, [{ key: 'groom', name: 'Budi', caption: 'Third son of Mr Reed' }]);
   assert.equal(coupleProfiles({ bride: { photoUrl: BRIDE } })?.people[0].alt, 'Photo of the bride');
 });
 
@@ -44,13 +44,13 @@ test('B-023: both sides with a name or a photo, in the host\u2019s order; a side
   assert.equal(profiles?.heading, 'The Couple');
   assert.deepEqual(profiles?.people.map((p) => [p.key, p.name, p.caption, p.src]), [
     ['groom', 'Budi', undefined, undefined],
-    ['bride', 'Sari Lestari', 'Second daughter of Bapak Contoh & Ibu Sampel', BRIDE],
+    ['bride', 'Sari Lestari', 'Second daughter of Mr Lake & Ms Oak', BRIDE],
   ]);
   // A parents line with no name and no photo describes no one.
-  assert.deepEqual(coupleProfiles({ bride, groom: { parents: 'Bapak Rekaan' } })?.people.map((p) => p.key), ['bride']);
+  assert.deepEqual(coupleProfiles({ bride, groom: { parents: 'Mr Reed' } })?.people.map((p) => p.key), ['bride']);
   // An unusable photo URL is dropped and the side stays as text.
   assert.deepEqual(coupleProfiles({ bride: { ...bride, photoUrl: 'javascript:alert(1)' } })?.people, [
-    { key: 'bride', name: 'Sari Lestari', caption: 'Second daughter of Bapak Contoh & Ibu Sampel' },
+    { key: 'bride', name: 'Sari Lestari', caption: 'Second daughter of Mr Lake & Ms Oak' },
   ]);
   // With both photos the profiles are the D-038 portraits.
   const both = { bride: { ...bride, photoUrl: BRIDE }, groom: { ...groom, photoUrl: GROOM } };
@@ -63,7 +63,7 @@ test('B-023: every family renders filled profiles without a photo, and nothing f
     for (const guest of [fixtureGuest(), null]) {
       const html = renderGuestPage({ config: withFamily(configs.noPhoto, familyId), guest });
       assert.ok(html.includes('>The Couple<'), `${label}: section heading`);
-      for (const text of ['Sari Lestari', 'Budi Hartono', 'Second daughter of Bapak Contoh &amp; Ibu Sampel', 'First son of Bapak Rekaan &amp; Ibu Fiktif']) {
+      for (const text of ['Sari Lestari', 'Budi Hartono', 'Second daughter of Mr Lake &amp; Ms Oak', 'First son of Mr Reed &amp; Mrs Vale']) {
         assert.ok(html.includes(`>${text}</p>`), `${label}: ${text}`);
       }
       assert.ok(!/<img[^>]*alt="Photo of (Sari|Budi)/.test(html), `${label}: no photo element without a photo`);
@@ -73,7 +73,7 @@ test('B-023: every family renders filled profiles without a photo, and nothing f
     }
     const one = renderGuestPage({ config: withFamily(configs.onePhoto, familyId), guest: fixtureGuest() });
     assert.match(one, new RegExp(`<img[^>]*src="${BRIDE}"[^>]*alt="Photo of Sari Lestari"`), `${label}: the photo stays`);
-    assert.ok(one.includes('>Budi Hartono</p>') && one.includes('>First son of Bapak Rekaan &amp; Ibu Fiktif</p>'), `${label}: the groom beside it, as text`);
+    assert.ok(one.includes('>Budi Hartono</p>') && one.includes('>First son of Mr Reed &amp; Mrs Vale</p>'), `${label}: the groom beside it, as text`);
     assert.ok(!renderGuestPage({ config: withFamily(configs.nicknamesOnly, familyId) }).includes('>The Couple<'), `${label}: nothing new, no section`);
   }
 });
@@ -83,7 +83,7 @@ test('B-023: long, hostile, RTL and emoji names wrap, stay text and keep their d
   const stress: DetailConfig = {
     couple: {
       bride: { nickName: 'Putri', fullName: `${'Anindya Maharani Kusumawardhani '.repeat(5).trim()}`, parents: hostile },
-      groom: { nickName: 'Ahmad', fullName: 'عبد الله بن أحمد', parents: 'Keluarga 💐 Contoh 👨‍👩‍👧', order: 4 },
+      groom: { nickName: 'Ahmad', fullName: 'عبد الله بن أحمد', parents: 'Family 💐 Example 👨‍👩‍👧', order: 4 },
     },
     events,
   };
@@ -92,21 +92,23 @@ test('B-023: long, hostile, RTL and emoji names wrap, stay text and keep their d
     assert.ok(!html.includes('<script>alert(2)') && !html.includes('<img src=x'), `${label}: hostile text is escaped`);
     assert.ok(html.includes('Daughter of &lt;img src=x onerror=alert(1)&gt;'), `${label}: and still shown as typed`);
     assert.ok(html.includes('>عبد الله بن أحمد</p>'), `${label}: RTL name`);
-    assert.ok(html.includes('Fourth son of Keluarga 💐 Contoh 👨‍👩‍👧'), `${label}: emoji kept`);
+    assert.ok(html.includes('Fourth son of Family 💐 Example 👨‍👩‍👧'), `${label}: emoji kept`);
     const paragraphs = [...html.matchAll(/<p dir="auto" class="([^"]*)">([^<]*)<\/p>/g)].filter(([, , text]) => /^(Anindya|عبد الله|Daughter of &lt;|Fourth son)/.test(text));
     assert.equal(paragraphs.length, 4, `${label}: both names and both lines as host text`);
     for (const [, classes, text] of paragraphs) assert.ok(classes.includes('[overflow-wrap:anywhere]'), `${label}: ${text.slice(0, 20)} wraps anywhere`);
   }
 });
 
+// B.17, session 63: reproduced all eight prior digests before translating the fixtures. All 22 rendered
+// pages matched byte for byte after substituting the translated literals, including the encoded event fields.
 // Hashes of the pre-B-023 renderer (captured in s29 before the change; /vercel/share/work/logs/s29-b023-hashes-before.json).
 test('B-023 / D-041: the legacy layout renders every couple byte-identically', () => {
   const before = {
     // 2026-12-09 (B.17): every value below moved once, when the guest page's words became English only (the owner's
     // word; ADR-O25). The markup and the classes these pins guard did not change; only the text nodes and labels did.
-    noPhoto: ['3647391632601fbe572a9b32fd40480f63e5e133b28b5e541619507dddaf93b5', '263d678ef9d93623d514441ca32a36e9806c2448092845b3eb55dafa7e943774'],
-    onePhoto: ['bc83049b105397f49fd0ffe040e3bb2dbcba0af773ee592559b81b7ac2f966e1', 'c09168de3f787ffb708497c868abb56d9b6cad8153fcac592748af9cbf323609'],
-    bothPhotos: ['7a36859e44b025ae2ac98b9b0fca99c7a142e1e5840c1702267a3bd24a72a458', 'b4cbadb6562c3df700ccffe1c48aae6a036bf5fdc396f57350d7ae94366dd038'],
+    noPhoto: ['5ee8ba156c6fee2ac1ce6fd91eda43ec4f4032d9f40131fb464ec94fa8965278', '2b13fd91c6d8fbfa93002792669e3c0757f8589eeaae03a865a9503f2dfc9969'],
+    onePhoto: ['6cc794f23a12fdda8f9821d5fbda37599aa62f1222ad5eb7fb6035918cfb84d9', '9f48784b64a667830bd2e32b6e31ee0a7c79e6b10983dbf0ae889d3134f8cee8'],
+    bothPhotos: ['78024e75336d913ad73f0f1a8220d815c3f6c8ac41c32c277a51fcac3dbe8464', 'bc84d37123046acb1292b3c2f140feec37c4c83360565bc11c964dc41141df01'],
   } as const;
   for (const [name, [personal, link]] of Object.entries(before)) {
     const config = configs[name as keyof typeof before];
@@ -124,14 +126,14 @@ test('B-023: family pages with both photos or nicknames alone are unchanged', ()
         .map((page) => sha(withoutReadingToggle(withoutShareActions(withoutSectionMarkers(page)))))
         .join('\n'),
     );
-  assert.equal(digest(configs.bothPhotos), 'effd11451b4f215f57cbef1ced8b8b470cab637d7ed41201b1b98e7902c6af86');
-  assert.equal(digest(configs.nicknamesOnly), '596eca1c787eeb0fee04e59162c58e091ae3ff9429aa2b63f7fd5ce5a52fc7e6');
+  assert.equal(digest(configs.bothPhotos), '283550a47d650b31a9d01b62dad32fed5f0a061cf75bf185884b44bd903f3599');
+  assert.equal(digest(configs.nicknamesOnly), 'c79f7ec5198956282688e3e171b678db2a4e366c6a597c8629057e945cff040f');
 });
 
 test('B-023: the view keeps one source per section; birthdays are unchanged; the contract lists the fields', () => {
   assert.deepEqual(view(configs.noPhoto).portraits, null, 'legacy: still photo-only');
   assert.equal(view(configs.noPhoto).profiles?.people.length, 2);
-  const birthday: DetailConfig = { birthdayPerson: { fullName: 'Rara Contoh', nickName: 'Rara', photoUrl: BRIDE, showPhoto: true }, events };
+  const birthday: DetailConfig = { birthdayPerson: { fullName: 'Rara Lake', nickName: 'Rara', photoUrl: BRIDE, showPhoto: true }, events };
   for (const guest of [fixtureGuest(), null]) {
     const v = view(birthday, 'birthday', guest);
     assert.strictEqual(v.profiles, v.portraits, 'a birthday\u2019s people section is the celebrant (D-038 / D-040), as before');

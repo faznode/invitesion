@@ -89,7 +89,7 @@ test('F-02: only invitation creation applies the defaults; stored invitations an
   // B-037 (D-055): creation's one rule is `initialDraftConfig`; every creation reaches it through the facade, and the
   // wizard's preview renders the same, unstored config.
   assert.match(source('lib/invitation/trial.ts'), /const base = newInvitationConfig\(start, eventType, env\);/);
-  assert.match(source('lib/invitation/creation.ts'), /initialDraftConfig\(input\.template\?\.defaultConfig \?\? null, input\.eventType, input\.trial \?\? null, env\)/);
+  assert.match(source('lib/invitation/creation.ts'), /initialDraftConfig\(input\.template\?\.defaultConfig \?\? null, input\.eventType, input\.trial \?\? null, env, input\.template\?\.category\)/);
   assert.match(source('lib/invitation/create.ts'), /prepareDraftRequest\(\{ eventType, template: template \?\? null, title: title \?\? null \}\)/, 'the scripts\u2019 wrapper too');
   const files = (dir: string): string[] =>
     readdirSync(join(process.cwd(), dir), { withFileTypes: true }).flatMap((entry) =>

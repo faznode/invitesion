@@ -128,6 +128,7 @@ pub fn creation_sections(config: &Value) -> Vec<String> {
 }
 
 pub struct CreationInput<'a> {
+    pub profiles_enabled: bool,
     pub event_type: &'a str,
     /// The template row's category, or none for a creation without a template.
     pub template_category: Option<&'a str>,
@@ -158,7 +159,16 @@ pub fn creation_decision(input: &CreationInput<'_>) -> CreationDecision {
     let mut issues = Vec::new();
     let type_ok = match input.template_category {
         None => CORE_EVENT_TYPES.contains(&input.event_type),
-        Some(category) => resolve_event_type(category) == Some(input.event_type),
+        Some(category) => {
+            // Only the creation form changes. Stored categories and their legacy forms stay readable.
+            let form = match (input.profiles_enabled, category) {
+                (true, "anniversary") => Some("wedding"),
+                (true, "graduation" | "retirement") => Some("birthday"),
+                (true, "community-event") => Some("corporate"),
+                _ => resolve_event_type(category),
+            };
+            form == Some(input.event_type)
+        }
     };
     if !type_ok {
         issues.push(issue("eventType", "event-type"));

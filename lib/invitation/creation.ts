@@ -36,7 +36,7 @@ export type CreateDraftInput = {
 };
 
 export function prepareDraftRequest(input: CreateDraftInput, env: Env = process.env): DraftCreateRequest {
-  const { config, presetIssues } = initialDraftConfig(input.template?.defaultConfig ?? null, input.eventType, input.trial ?? null, env);
+  const { config, presetIssues } = initialDraftConfig(input.template?.defaultConfig ?? null, input.eventType, input.trial ?? null, env, input.template?.category);
   // Paths and rules of the template's own defaults only: never the typed content.
   if (presetIssues.length) console.warn(`[creation] template ${input.template?.id} defaults rejected: ${presetIssues.join('; ')}`);
   return {
@@ -59,5 +59,5 @@ export async function createDraftInvitation(caller: ContentCaller, input: Create
     const ownerToken = await caller.ownerToken();
     return ownerToken ? api.createDraftThroughApi({ ...request, ownerToken }, env) : { kind: 'signin' };
   }
-  return next.createDraftNext({ ...request, userId: caller.userId });
+  return next.createDraftNext({ ...request, userId: caller.userId }, env);
 }

@@ -71,6 +71,38 @@ fn b11_an_excluded_category_refuses_and_no_active_category_does() {
 }
 
 #[test]
+fn e3_profiles_change_only_the_active_creation_form() {
+    for pair in vectors()["categoryEventTypes"].as_array().unwrap() {
+        let category = pair[0].as_str().unwrap();
+        let original = pair[1].as_str().unwrap();
+        let profiled = match category {
+            "anniversary" => "wedding",
+            "graduation" | "retirement" => "birthday",
+            "community-event" => "corporate",
+            _ => original,
+        };
+        for profiles_enabled in [false, true] {
+            let expected = if profiles_enabled { profiled } else { original };
+            for event_type in creation::active_event_types() {
+                let decision = creation_decision(&CreationInput {
+                    event_type,
+                    template_category: Some(category),
+                    template_catalog_id: None,
+                    template_tier: Tier::Standard,
+                    config: &json!({}),
+                    profiles_enabled,
+                });
+                assert_eq!(
+                    decision == CreationDecision::Write,
+                    !creation::is_excluded_category(category) && event_type == expected,
+                    "{category} with {event_type}, profiles: {profiles_enabled}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn the_slug_and_key_contracts_are_the_typescript_ones() {
     let vectors = vectors();
     assert_eq!(vectors["slugBaseMax"].as_u64(), Some(creation::SLUG_BASE_MAX as u64));
@@ -116,6 +148,7 @@ fn every_decision_matches_the_typescript_rules() {
             _ => Tier::Standard,
         };
         let decision = creation_decision(&CreationInput {
+            profiles_enabled: false,
             event_type: input["eventType"].as_str().unwrap(),
             template_category: input["templateCategory"].as_str(),
             template_catalog_id: input["templateCatalogId"].as_i64(),

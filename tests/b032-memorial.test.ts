@@ -123,10 +123,10 @@ test('B-032: the wizard asks for the one remembered and checks that name', () =>
   const [issue] = trialSaveIssues('tasyakuran', EMPTY_TRIAL_INPUT, 'memorial');
   assert.deepEqual(issue, { field: 'first', message: `${MEMORIAL_COPY.nameField} is required.` });
   const page = source('app/create/[slug]/page.tsx');
-  assert.match(page, /trialFieldsFor\(eventType, occasion\)/);
+  assert.match(page, /trialFieldsFor\(eventType, occasion, template\.category\)/);
   assert.match(page, /wizardThemeOptions\(eventType, occasion, template\.category\)/);
   assert.match(page, /occasionOfCategory\(stateTemplate\.category\) === occasion/, 'typed names never carry from a celebration into a memorial');
-  assert.match(source('app/create/actions.ts'), /trialSaveIssues\(templateEventTypes\[template\.category\], state, occasionOfCategory\(template\.category\)\)/);
+  assert.match(source('app/create/actions.ts'), /trialSaveIssues\(creationEventType\(template\.category\)!, state, occasionOfCategory\(template\.category\), template\.category\)/);
 });
 
 test('B-032: a memorial is offered memorial themes only; celebrations keep their whole list', () => {

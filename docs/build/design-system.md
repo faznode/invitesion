@@ -154,6 +154,8 @@ Each pattern names its backend contract. Statuses and field names come from `con
 Rules: no product chrome and no upsell on a guest page; the cover opens without JavaScript; music never starts before a tap; text never sits on a photo except names in ink.
 
 ## 9. State catalogue, tied to the backend
+
+**E.3 (a), 2026-12-11.** With `OCCASION_PROFILES` enabled, the wizard, save summary and editor name the people and the occasion consistently. An anniversary asks for both partners and optionally the years together. A graduation or retirement asks for the person and optionally the school and class or the service details. A family arrival asks for parents and an optional announcement. A Community host sees the group and event, programme and lineup. A missing required name focuses the corresponding input; no event is added without a date. The existing cards, input labels, inline errors and pending, conflict and save states are reused. Other occasions in the browsing group open their own form rather than changing what the typed fields mean. The same occasion keeps its inline design choices.
 | State | Caused by | Pattern | Accessibility |
 |---|---|---|---|
 | Loading | a navigation below an access decision | a skeleton of the screen's real layout in `loading.tsx`; never above the access check, so a stranger learns nothing (D-073) | `aria-busy` on the region; no spinner-only screens |

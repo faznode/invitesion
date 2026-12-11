@@ -5,7 +5,10 @@
  *   npx tsx tools/template-harness/product-bytes.ts --out /tmp/product-bytes \
  *     --url legacy=http://127.0.0.1:3102/i/review-legacy-full/budi-hartono --url gapura=… [--url label=URL …]
  *
- * Every URL should render the same invitation content through a different layout (the review fixture's
+ * For E.7 use --site http://127.0.0.1:3100/ instead of --url. This mode measures one site route independently,
+ * never mixing it into guest shell attribution. It writes site-bytes.json and uses SITE_PAGE_BUDGETS.
+ *
+ * Every guest URL should render the same invitation content through a different layout (the review fixture's
  * `review-<layout>-full` pages, one guest), so that what differs between the pages is the families'. One headless
  * Chrome, cache disabled, 360 × 800 at device scale 1, no throttling. A page counts what it requests until its load
  * event plus 1 s without a request in flight (cap 20 s): documents, scripts, stylesheets, fonts and images. Fetches
@@ -32,7 +35,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findChrome, launchDevtoolsChrome } from './browser';
-import { FAMILY_BUDGET_BASIS, PRODUCT_PAGE_BUDGETS, type FamilyBudgetBasis } from './policy';
+import { FAMILY_BUDGET_BASIS, PRODUCT_PAGE_BUDGETS, SITE_PAGE_BUDGETS, type FamilyBudgetBasis } from './policy';
 
 export type Resource = { url: string; type: string; status: number; transferBytes: number; decodedBytes: number };
 export type PageCensus = {
@@ -166,6 +169,23 @@ export function productVerdict(pages: PageCensus[], problems: string[]): { verdi
   return problems.length ? { verdict: 'FAIL', reasons: problems } : { verdict: 'PASS', reasons: [] };
 }
 
+/** Site pages have no family to compare. Charge the whole first render, including the shared resources. */
+export function siteVerdict(page: PageCensus, budgets: Pick<ProductBudgets, 'totalKiB' | 'totalTransferKiB'>) {
+  const totalBytes = sum(page.counted, 'decodedBytes');
+  const totalTransferBytes = sum(page.counted, 'transferBytes');
+  const reasons: string[] = [];
+  if (page.error) reasons.push(page.error);
+  if (page.status !== 200) reasons.push(`document answered ${page.status}`);
+  if (!page.counted.some((resource) => resource.type === 'Document' && resource.decodedBytes > 0)) reasons.push('no document recorded');
+  for (const resource of page.counted) {
+    if (resource.status < 200 || resource.status >= 300) reasons.push(`${resource.type} answered ${resource.status}: ${resource.url}`);
+  }
+  if (reasons.length) return { verdict: 'INCOMPLETE', reasons, totalBytes, totalTransferBytes } as const;
+  if (totalBytes > budgets.totalKiB * 1024) reasons.push(`decoded ${totalBytes} bytes > ${budgets.totalKiB} KiB`);
+  if (totalTransferBytes > budgets.totalTransferKiB * 1024) reasons.push(`as served ${totalTransferBytes} bytes > ${budgets.totalTransferKiB} KiB`);
+  return { verdict: reasons.length ? 'FAIL' : 'PASS', reasons, totalBytes, totalTransferBytes } as const;
+}
+
 export type RelativeRow = { label: string; familyBytes: number; aboveLeanestBytes: number; aboveLeanestPercent: number };
 
 /**
@@ -296,6 +316,9 @@ async function census(cdp: Cdp, label: string, url: string): Promise<PageCensus>
       await delay(100);
     }
     if (!loaded) return { label, url, status: 0, payloadBytes: 0, counted: [], excluded: [], error: `no load event within ${CAP_MS / 1000} s` };
+    if (label === 'home' && [...requests.values()].some((request) => !request.done && COUNTED_TYPES.includes(request.type))) {
+      return { label, url, status: 0, payloadBytes: 0, counted: [], excluded: [], error: 'first-render resources did not finish' };
+    }
     let payloadBytes = 0;
     if (documentId) {
       const { body, base64Encoded } = await send('Network.getResponseBody', { requestId: documentId });
@@ -357,7 +380,12 @@ async function main() {
     .flatMap((arg, index) => (arg === '--url' ? [args[index + 1] ?? ''] : []))
     .map((pair) => ({ label: pair.slice(0, pair.indexOf('=')), url: pair.slice(pair.indexOf('=') + 1) }))
     .filter((target) => target.label && /^https?:\/\//.test(target.url));
-  if (!targets.length) throw new Error('Pass at least two --url label=http://…');
+  const site = valueAfter('--site');
+  if (args.includes('--site')) {
+    if (!site || targets.length || !/^https?:\/\//.test(site)) throw new Error('Pass one --site URL without guest --url arguments');
+    targets.push({ label: 'home', url: site });
+  }
+  if (!targets.length) throw new Error('Pass at least two --url label=http://… or one --site URL');
   const chrome = findChrome();
   if (!chrome) throw new Error('Chrome not found (set CHROME_PATH or run bootstrap-sandbox.sh tools)');
   mkdirSync(out, { recursive: true });
@@ -367,6 +395,15 @@ async function main() {
     const pages: PageCensus[] = [];
     for (const target of targets) pages.push(await census(cdp, target.label, target.url));
     cdp.close();
+    if (site) {
+      const result = siteVerdict(pages[0], SITE_PAGE_BUDGETS);
+      const report = { tool: 'site-bytes', generatedAt: new Date().toISOString(), budgets: SITE_PAGE_BUDGETS, ...result, pages };
+      writeFileSync(join(out, 'site-bytes.json'), `${JSON.stringify(report, null, 2)}\n`);
+      console.log(`${result.verdict} ${site}: ${kib(result.totalBytes)} KiB decoded, ${kib(result.totalTransferBytes)} KiB transfer`);
+      for (const reason of result.reasons) console.error(reason);
+      process.exitCode = result.verdict === 'PASS' ? 0 : result.verdict === 'FAIL' ? 1 : 3;
+      return;
+    }
     const attribution = attributeBytes(pages);
     const { verdict, reasons } = productVerdict(pages, checkProductBudgets(attribution, PRODUCT_PAGE_BUDGETS, basis));
     const other = { basis: otherBasis(basis), ...productVerdict(pages, checkProductBudgets(attribution, PRODUCT_PAGE_BUDGETS, otherBasis(basis))) };

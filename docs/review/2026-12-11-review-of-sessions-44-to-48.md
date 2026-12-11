@@ -179,3 +179,13 @@ Read by a session that wrote none of it: `services/api/src/rsvp/rules.rs` lines 
 **Traced too.** A waiting party's size is bounded on both sides when the column is read: a whole number from 1 to 100,000 (`readWaiting`, `rsvp-waiting.ts` line 43; `read_waiting`, `waiting.rs` lines 47 and 48), and `decide_host_rsvp` gets the waiting events through `read_waiting` alone, so `i64::try_from` in `host_rsvp_update` cannot fail. The host's status is the same four words on both sides, matched exactly: `HOST_RSVP_STATUSES` (`rsvp-decision.ts` line 161), and `HostStatus::parse` with the stored statuses (`rules.rs` lines 32 to 39 and 452 to 454); neither side reads the "maybe" flag for the host.
 
 **What is left of `rules.rs`:** nothing. With this reading it is read whole beside the TypeScript it ports.
+
+## 11. Session 63, 2026-12-11: reconcile §5 and follow the waiting column
+
+**§5 has no outstanding item.** The reading of `js.rs` is §7 and the comparison of `rules.rs` is §§8–10. §6 records the transaction reading and the correction of AR-86 (c) on `4ad3429`. The engine job passed whole on `96fb0fe` this session. The older OPEN cell in §4 states the finding at the time, not a request to repeat it.
+
+**Migration and roster, from §3.** Migration `0035_guest_rsvp_waiting.sql` is one nullable JSONB column, no default. Confirmed on the scratch database migrated by job `database` through `information_schema.columns`. The roster's undo predicates (`lib/invitation/roster-next.ts`, `undoImportNext`; `services/api/src/roster/http.rs`, `undo_rows`) agree: neither directly reads `rsvp_waiting`. Both count an analytics row for that guest as activity. A guest reply that queues inserts the RSVP analytics row in the same transaction (`lib/invitation/rsvp-commit.ts` and `services/api/src/rsvp/http.rs`). This is a source comparison, not a test of undo after analytics retention.
+
+**Seat input.** `lib/invitation/event-seats-field.ts` removes capacity and the full-event rule together when emptied. The component can keep the choice while typing; it is not a saved rule without a limit. The field never writes a guest. A separate pass after commit can seat waiting guests (`lib/invitation/content.ts`, D-141). The field's older comment that saving events never touches the waiting list describes the content write alone, not the result after that pass.
+
+Still to review independently: the two waiting notices, the host's lists, remaining callers and the tests and vectors listed in §3. This is not an independent review of the profile code written in session 63.

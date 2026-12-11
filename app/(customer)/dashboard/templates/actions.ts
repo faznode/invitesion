@@ -11,7 +11,7 @@ import { isFlagOn } from '@/lib/flags';
 import { createDraftInvitation } from '@/lib/invitation/creation';
 import { isCategoryExcludedRefusal, isExcludedTemplateCategory } from '@/lib/invitation/creation-rules';
 import { templateUseHref } from '@/lib/invitation/template-use-href';
-import { resolveEventType } from '@/lib/invitation/template-sync';
+import { creationEventType } from '@/lib/occasions/profile-form';
 import { invitationTemplates } from '@/lib/invitation/templates';
 
 /**
@@ -20,7 +20,7 @@ import { invitationTemplates } from '@/lib/invitation/templates';
  * is deliberately free of any billing side effect.
  *
  * A theme's category now comes from the catalog (11 values, such as 'baby-shower',
- * 'holiday-gathering'); resolveEventType maps it to the 6 core event types
+ * 'holiday-gathering'); creationEventType maps it to the 6 core event types
  * the invitation pipeline understands, and still accepts the older seed rows.
  *
  * B-037: with `FLAG_CREATION_WIZARD` on, a theme the catalog knows (rows are matched to the catalog by name, as
@@ -48,7 +48,7 @@ export async function useTemplate(formData: FormData) {
     if (catalog) redirect(templateUseHref(catalog.slug, true));
   }
 
-  const eventType = resolveEventType(template.category);
+  const eventType = creationEventType(template.category);
   if (!eventType) redirect('/dashboard/templates?error=category');
 
   const outcome = await createDraftInvitation({ userId: user.id, ownerToken: ownerSessionToken }, { eventType, template, title: template.name });

@@ -8,8 +8,8 @@ import { getUser } from '@/lib/db/queries';
 import { isFlagOn } from '@/lib/flags';
 import { createDraftInvitation } from '@/lib/invitation/creation';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
-import { templateEventTypes } from '@/lib/invitation/template-event-types';
-import { getTemplateRowBySlug, resolveEventType } from '@/lib/invitation/template-sync';
+import { creationEventType } from '@/lib/occasions/profile-form';
+import { getTemplateRowBySlug } from '@/lib/invitation/template-sync';
 import { getTemplateBySlug } from '@/lib/invitation/templates';
 import { draftKeySchema, trialInputSchema, trialSaveIssues, type TrialInput, type TrialState } from '@/lib/invitation/trial';
 import { clearTrialState, readTrialState, writeTrialState } from './trial-session';
@@ -71,7 +71,7 @@ async function persistTrial(state: TrialState): Promise<TrialActionResult> {
   if (user.role === 'ADMIN') return { ok: false, errors: {}, message: 'An admin account cannot create a customer invitation.' };
 
   const template = await getTemplateRowBySlug(state.slug);
-  const eventType = template ? resolveEventType(template.category) : null;
+  const eventType = template ? creationEventType(template.category) : null;
   if (!template || !eventType) return { ok: false, errors: { slug: 'That design was not found.' } };
 
   const outcome = await createDraftInvitation(
@@ -104,7 +104,7 @@ export async function saveTrial(values: TrialFormValues, key: string): Promise<T
   const prepared = stateFrom(values, key);
   if ('result' in prepared) return prepared.result;
   const template = getTemplateBySlug(prepared.state.slug);
-  const issues = template ? trialSaveIssues(templateEventTypes[template.category], prepared.state, occasionOfCategory(template.category)) : [];
+  const issues = template ? trialSaveIssues(creationEventType(template.category)!, prepared.state, occasionOfCategory(template.category), template.category) : [];
   if (issues.length) return { ok: false, errors: Object.fromEntries(issues.map((issue) => [issue.field, issue.message])) };
   await writeTrialState(prepared.state);
   return persistTrial(prepared.state);
@@ -117,7 +117,7 @@ export async function confirmTrialSave(): Promise<TrialActionResult> {
   // B.11 (ADR-O22): content kept before the category was excluded is not a draft waiting to be saved.
   const template = state ? creatableTemplateBySlug(state.slug) : undefined;
   if (!state || !template) return { ok: false, errors: {}, message: 'No draft is waiting to be saved.' };
-  if (trialSaveIssues(templateEventTypes[template.category], state, occasionOfCategory(template.category)).length) {
+  if (trialSaveIssues(creationEventType(template.category)!, state, occasionOfCategory(template.category), template.category).length) {
     return { ok: false, errors: {}, message: 'The draft is not complete. Go back to the wizard to finish it.' };
   }
   return persistTrial(state);

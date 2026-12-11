@@ -147,7 +147,9 @@ test('the refusal reaches the editor through both writers', () => {
 });
 
 test('the rule is the catalog\u2019s one discovery rule, and the editor hands the picker the stored theme', () => {
-  assert.match(source('lib/invitation/theme-switch.ts'), /isDiscoverableTemplate\(template\) && resolveEventType\(template\.category\) === eventType/);
+  const switchCode = source('lib/invitation/theme-switch.ts');
+  assert.match(switchCode, /isDiscoverableTemplate\(template\) &&\s*\(resolveEventType\(template\.category\) === eventType \|\|\s*\(own && creationEventType\(own\.id,/);
+  assert.match(switchCode, /!own \|\| template\.category === own\.id/);
   assert.match(
     source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'),
     /themeSwitchOptions\(invitation\.eventType, typeof storedTemplateId === 'number' \? storedTemplateId : undefined, occasionOf\(config\), ownOccasion\?\.id \?\? null\)/,
