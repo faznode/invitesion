@@ -41,8 +41,9 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 ## Core documents
 - `docs/PROJECT_OVERVIEW.md` — settled decisions, OPEN ITEMS and the three-panel architecture
 - `docs/DATABASE_SCHEMA.md` — database schema (Drizzle; ORM decision of 2026-07-15)
-- `docs/AUDIT-2026-07-27.md` — security, performance and deployment findings, severity and scenarios
-- `docs/specs/REBUILD-HANDOFF-A-Z.md` — the A–Z rebuild specification (moved from the root on 2026-10-29)
+- `docs/AUDIT-2026-07-27.md` — July findings and evidence limits, not the current release checklist
+- `docs/specs/REBUILD-HANDOFF-A-Z.md` — English edition of the historical rebuild proposal, moved from the root on 2026-10-29. For current engineering work use `docs/build/engineer-handoff-prompt.md` and `docs/build/progress.md`.
+- `docs/RSVPIFY_FEATURE_MATRIX.md` — July public-source feature taxonomy, not a list of enabled features
 - `docs/specs/invitation-detail-backend-v1.md` — the specification of the invitation detail backend, v1
 
 ## Systems (read the one your task needs)
