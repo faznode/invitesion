@@ -11,7 +11,9 @@
  * follow-up list. (3) An answer per event: a party is seated at the event with room and waits for the other.
  * (4) The same key twice writes once. (7) AR-87, the window the owner accepted (D-154): of a host's change committed
  * after the reply was decided, the commit applies what it reads under its lock (a lowered capacity, a deletion) and
- * not what only the decision read (the invitation unpublished). Temporary rows are removed at the end.
+ * not what only the decision read (the invitation unpublished). (8) AR-89 and AR-90 (D-157): a reply to events and
+ * questions named `__proto__` and `constructor`, decided by the rules, is stored under those ids and read back whole.
+ * Temporary rows are removed at the end.
  *
  * Not covered here, and proven in `scripts/verify-rsvp-api.ts` through the real action and the real engine (D-135):
  * the engine's writer (`guest_rsvp`), both writers on one invitation at the same time, and the host's override.
@@ -262,6 +264,76 @@ async function main() {
       'window (AR-87): an invitation the host deleted before the lock stores nothing',
       deleted.kind === 'gone' && (await rowOf(afterDeleting)).rsvpStatus === 'PENDING',
       JSON.stringify(deleted),
+    );
+
+    // (8) AR-89, AR-90 (D-157): events and questions whose ids every plain object inherits. Each reply is decided by
+    // the rules on the stored config and the stored row, then stored by this writer; the columns are read with
+    // independent SQL and through the readers. Every value with such a key is JSON text: a literal would write no entry.
+    const { decideGuestRsvp } = await import('../lib/invitation/rsvp-decision');
+    const { normalizeStoredConfig } = await import('../lib/invitation/content-read');
+    const { eventAnswerOf, readEventAnswers } = await import('../lib/invitation/rsvp-events');
+    const { answerOf, readStoredAnswers } = await import('../lib/invitation/rsvp-questions');
+    const names = await invitationWith(
+      'names',
+      JSON.parse(
+        '{"rsvp":{"perEvent":true},"events":[{"id":"__proto__","title":"Dinner","startAt":"2027-01-12T19:00:00+07:00"},{"id":"constructor","title":"Dance","startAt":"2027-01-12T21:00:00+07:00"}],' +
+          '"registrationForm":{"enabled":true,"customQuestions":[{"id":"__proto__","label":"First dance","type":"select","options":["Waltz","Tango"]},{"id":"partner","label":"Dance partner","type":"text","conditional":{"questionId":"__proto__","equals":"Waltz"}}]}}',
+      ),
+      1,
+    );
+    const [namedGuest] = names.guestIds;
+    const decideAndStore = async (submission: string) => {
+      const [invitation] = await db.select({ config: invitations.config }).from(invitations).where(eq(invitations.id, names.id));
+      const row = await rowOf(namedGuest);
+      const decision = decideGuestRsvp({
+        config: normalizeStoredConfig(invitation.config).config,
+        guest: { guestCount: row.guestCount, invitedEventIds: row.invitedEventIds, rsvpEventAnswers: row.rsvpEventAnswers } as never,
+        submission: JSON.parse(submission),
+        flags: { maybe: true, perEvent: true, inviteOnlyEvents: false, questions: true },
+        now: Date.now(),
+      });
+      return decision.kind === 'write' ? reply(names.id, namedGuest, decision, perEventOn) : { kind: `not stored: ${decision.kind}` };
+    };
+    const columnsOf = async () =>
+      (
+        await db.execute<{ event_ids: string[]; dinner: string | null; dance: string | null; question_ids: string[] | null; first_dance: string | null }>(sql`
+          select array(select jsonb_object_keys(rsvp_event_answers) order by 1) as event_ids,
+                 rsvp_event_answers -> '__proto__' ->> 'status' as dinner,
+                 rsvp_event_answers -> 'constructor' ->> 'status' as dance,
+                 case when rsvp_answers is null then null else array(select jsonb_object_keys(rsvp_answers) order by 1) end as question_ids,
+                 rsvp_answers ->> '__proto__' as first_dance
+          from guests where id = ${namedGuest}`)
+      )[0];
+    const firstNamed = await decideAndStore(
+      '{"status":"","guestCount":null,"events":{"__proto__":{"status":"CONFIRMED","guestCount":"2"},"constructor":{"status":"DECLINED","guestCount":null}},"answers":{"__proto__":["Waltz"],"partner":["Sam"]}}',
+    );
+    const firstColumns = await columnsOf();
+    const firstRow = await rowOf(namedGuest);
+    check(
+      'names (AR-89): a reply to the events named __proto__ and constructor is stored under both ids, attending with 2 people overall',
+      firstNamed.kind === 'saved' && firstColumns.event_ids.join() === '__proto__,constructor' && firstColumns.dinner === 'CONFIRMED' && firstColumns.dance === 'DECLINED' && firstRow.rsvpStatus === 'CONFIRMED' && firstRow.attendingCount === 2,
+      `${firstNamed.kind}; ${JSON.stringify(firstColumns)}; ${firstRow.rsvpStatus} ${firstRow.attendingCount}`,
+    );
+    check(
+      'names (AR-90): the answer to the question named __proto__ and the answer that depends on it are stored',
+      firstColumns.question_ids?.join() === '__proto__,partner' && firstColumns.first_dance === 'Waltz',
+      JSON.stringify(firstColumns),
+    );
+    const eventsBack = readEventAnswers(firstRow.rsvpEventAnswers);
+    const answersBack = readStoredAnswers(firstRow.rsvpAnswers);
+    check(
+      'names: the readers give both columns back whole',
+      eventAnswerOf(eventsBack, '__proto__')?.attending === 2 && eventAnswerOf(eventsBack, 'constructor')?.status === 'DECLINED' && answerOf(answersBack, '__proto__') === 'Waltz' && answerOf(answersBack, 'partner') === 'Sam',
+      `${JSON.stringify(eventsBack)} ${JSON.stringify(answersBack)}`,
+    );
+    const secondNamed = await decideAndStore(
+      '{"status":"","guestCount":null,"events":{"__proto__":{"status":"DECLINED","guestCount":null},"constructor":{"status":"CONFIRMED","guestCount":"1"}},"answers":{"__proto__":["Tango"],"partner":["Sam"]}}',
+    );
+    const secondColumns = await columnsOf();
+    check(
+      'names: a second reply, decided on the stored row, replaces both answers and drops the answer whose condition no longer holds',
+      secondNamed.kind === 'saved' && secondColumns.dinner === 'DECLINED' && secondColumns.dance === 'CONFIRMED' && secondColumns.question_ids?.join() === '__proto__' && secondColumns.first_dance === 'Tango',
+      `${secondNamed.kind}; ${JSON.stringify(secondColumns)}`,
     );
   } finally {
     if (createdInvitations.length) {

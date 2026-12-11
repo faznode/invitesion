@@ -14,7 +14,7 @@
  */
 import { eventVisibleTo, guestAudience } from './event-eligibility';
 import { capacitySettingOf, decideCapacity, seatsTaken } from './rsvp-capacity';
-import { readEventAnswers } from './rsvp-events';
+import { eventAnswerOf, readEventAnswers } from './rsvp-events';
 
 /** What the count reads of one guest's row, as stored or as a write would store it. */
 export type SeatRow = { rsvpStatus: string; attendingCount: number | null; rsvpEventAnswers?: unknown; invitedEventIds?: unknown };
@@ -32,7 +32,7 @@ export type SeatMode = { perEvent: boolean; inviteOnly: boolean };
 export function seatsHeldAt(row: SeatRow, event: SeatEvent, mode: SeatMode): number {
   if (!eventVisibleTo(event, guestAudience(row), mode.inviteOnly)) return 0;
   if (!mode.perEvent) return seatsTaken([row]);
-  const answer = readEventAnswers(row.rsvpEventAnswers)[event.id];
+  const answer = eventAnswerOf(readEventAnswers(row.rsvpEventAnswers), event.id);
   return answer ? seatsTaken([{ rsvpStatus: answer.status, attendingCount: answer.attending }]) : 0;
 }
 

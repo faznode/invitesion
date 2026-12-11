@@ -344,6 +344,46 @@
      "inviteOnly": true
     }
    ]
+  },
+  "inheritedQuestionNames": {
+   "registrationForm": {
+    "enabled": true,
+    "customQuestions": [
+     {
+      "id": "__proto__",
+      "label": "First dance",
+      "type": "select",
+      "options": [
+       "Waltz",
+       "Tango"
+      ],
+      "required": true
+     },
+     {
+      "id": "partner",
+      "label": "Dance partner",
+      "type": "text",
+      "conditional": {
+       "questionId": "__proto__",
+       "equals": "Waltz"
+      }
+     },
+     {
+      "id": "constructor",
+      "label": "Song request",
+      "type": "text"
+     },
+     {
+      "id": "encore",
+      "label": "Encore",
+      "type": "text",
+      "conditional": {
+       "questionId": "constructor",
+       "equals": "function Object() { [native code] }"
+      }
+     }
+    ]
+   }
   }
  },
  "read": [
@@ -1592,6 +1632,97 @@
          "a",
          "b"
         ]
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "AR-90: questions named __proto__ and constructor are read as any other question",
+   "config": {
+    "registrationForm": {
+     "enabled": true,
+     "customQuestions": [
+      {
+       "id": "__proto__",
+       "label": "First dance",
+       "type": "select",
+       "options": [
+        "Waltz",
+        "Tango"
+       ],
+       "required": true
+      },
+      {
+       "id": "partner",
+       "label": "Dance partner",
+       "type": "text",
+       "conditional": {
+        "questionId": "__proto__",
+        "equals": "Waltz"
+       }
+      },
+      {
+       "id": "constructor",
+       "label": "Song request",
+       "type": "text"
+      },
+      {
+       "id": "encore",
+       "label": "Encore",
+       "type": "text",
+       "conditional": {
+        "questionId": "constructor",
+        "equals": "function Object() { [native code] }"
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "rsvp": null,
+    "events": null,
+    "form": {
+     "enabled": true,
+     "questions": [
+      {
+       "id": "__proto__",
+       "type": "select",
+       "required": true,
+       "options": [
+        "Waltz",
+        "Tango"
+       ],
+       "conditional": null
+      },
+      {
+       "id": "partner",
+       "type": "text",
+       "required": false,
+       "options": null,
+       "conditional": {
+        "questionId": "__proto__",
+        "equals": "Waltz",
+        "in": null
+       }
+      },
+      {
+       "id": "constructor",
+       "type": "text",
+       "required": false,
+       "options": null,
+       "conditional": null
+      },
+      {
+       "id": "encore",
+       "type": "text",
+       "required": false,
+       "options": null,
+       "conditional": {
+        "questionId": "constructor",
+        "equals": "function Object() { [native code] }",
+        "in": null
        }
       }
      ]
@@ -2922,6 +3053,148 @@
       "attending": 2
      }
     }
+   }
+  },
+  {
+   "name": "AR-90: the answer to the question named __proto__ is stored",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Waltz"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Waltz"
+    },
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: a question conditioned on the question named __proto__ applies, and both answers are stored",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Waltz"
+     ],
+     "partner": [
+      " Sam "
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Waltz",
+     "partner": "Sam"
+    },
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: the condition on the question named __proto__ does not hold, so the dependent answer is dropped",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Tango"
+     ],
+     "partner": [
+      "Sam"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Tango"
+    },
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: the required question named __proto__ left empty is named, as any required question is",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {}
+   },
+   "expect": {
+    "kind": "answers",
+    "questionId": "__proto__"
+   }
+  },
+  {
+   "name": "AR-90: the unanswered question named constructor reads as no answer, so a condition on it does not hold",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "MAYBE",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "encore": [
+      "Again"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "MAYBE",
+    "attendingCount": null,
+    "rsvpAnswers": null,
+    "rsvpEventAnswers": null
+   }
+  },
+  {
+   "name": "AR-90: the question named constructor answered: its answer is stored and the condition on it is read from the answer",
+   "config": "inheritedQuestionNames",
+   "submission": {
+    "status": "CONFIRMED",
+    "guestCount": null,
+    "events": {},
+    "answers": {
+     "__proto__": [
+      "Tango"
+     ],
+     "constructor": [
+      "function Object() { [native code] }"
+     ],
+     "encore": [
+      "Again"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "write",
+    "status": "CONFIRMED",
+    "attendingCount": 1,
+    "rsvpAnswers": {
+     "__proto__": "Tango",
+     "constructor": "function Object() { [native code] }",
+     "encore": "Again"
+    },
+    "rsvpEventAnswers": null
    }
   }
  ],

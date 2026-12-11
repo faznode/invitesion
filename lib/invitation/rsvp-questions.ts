@@ -27,19 +27,42 @@ export function rsvpQuestionsOf(form: Pick<NonNullable<DetailConfig['registratio
   return form.enabled ? (form.customQuestions ?? []) : [];
 }
 
-const storedAnswersSchema = z.record(
-  z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
-  z.union([
-    z.string().max(ANSWER_LIMITS.textarea),
-    z.array(z.string().max(120)).max(50),
-    z.number().refine(Number.isFinite),
-  ]),
-);
+/**
+ * AR-90 (D-157): answers are a plain object whose entries are written as its own and read as its own, as per-event
+ * answers are (`rsvp-events.ts`). A question id is whatever the content schema accepts, `__proto__` and `constructor`
+ * included: an assignment under `__proto__` stores nothing, and a plain read of `constructor` for an unanswered question
+ * answers an inherited function. So answers are made with `Object.fromEntries`, which defines each key, and one answer
+ * is read with `answerOf`. Never assign into an answers object and never index it by a question id. The engine holds
+ * the same answers in a `BTreeMap` (`rules.rs`); the stored JSON is the same.
+ */
+type AnswerEntry = [id: string, value: AnswerValue];
 
-/** Answers as `parseRsvpAnswers` stored them; null or anything malformed (a hand-edited row) reads as no answers. */
+/** One question's answer, or nothing: an entry of the object itself, never a name it inherits (AR-90). */
+export function answerOf(answers: RsvpAnswers, id: string): AnswerValue | undefined {
+  return Object.hasOwn(answers, id) ? answers[id] : undefined;
+}
+
+const STORED_ANSWER_ID = /^[a-zA-Z0-9_-]{1,80}$/;
+const storedAnswerSchema = z.union([
+  z.string().max(ANSWER_LIMITS.textarea),
+  z.array(z.string().max(120)).max(50),
+  z.number().refine(Number.isFinite),
+]);
+
+/**
+ * Answers as `parseRsvpAnswers` stored them; null or anything malformed (a hand-edited row) reads as no answers.
+ * Each value is checked on its own: `z.record` leaves a key named `__proto__` out of what it returns (zod 3.24.4,
+ * `mergeObjectSync`), so an answer stored under it would not be read back (AR-90).
+ */
 export function readStoredAnswers(raw: unknown): RsvpAnswers {
-  const parsed = storedAnswersSchema.safeParse(raw);
-  return parsed.success ? parsed.data : {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries: AnswerEntry[] = [];
+  for (const [id, value] of Object.entries(raw)) {
+    const parsed = storedAnswerSchema.safeParse(value);
+    if (!STORED_ANSWER_ID.test(id) || !parsed.success) return {};
+    entries.push([id, parsed.data]);
+  }
+  return Object.fromEntries(entries);
 }
 
 type Parsed = { kind: 'empty' } | { kind: 'value'; value: AnswerValue } | { kind: 'invalid' };
@@ -90,7 +113,7 @@ export function questionApplies(
   if (!source || seen.has(question.id)) return false;
   seen.add(question.id);
   if (!questionApplies(source, answers, byId, seen)) return false;
-  const answer = answers[source.id];
+  const answer = answerOf(answers, source.id);
   if (answer === undefined) return false;
   const given = Array.isArray(answer) ? answer : [String(answer)];
   const wanted = conditionValues(condition);
@@ -137,10 +160,11 @@ export function parseRsvpAnswers(
   const parsed = new Map(
     questions.map((question) => [question.id, parseOne(question, form.getAll(answerField(question.id)).map((value) => (typeof value === 'string' ? value : '')))]),
   );
-  const given: RsvpAnswers = {};
-  for (const [id, result] of parsed) if (result.kind === 'value') given[id] = result.value;
+  const given: RsvpAnswers = Object.fromEntries(
+    [...parsed].flatMap(([id, result]): AnswerEntry[] => (result.kind === 'value' ? [[id, result.value]] : [])),
+  );
   const byId = new Map(questions.map((question) => [question.id, question]));
-  const answers: RsvpAnswers = {};
+  const answers: AnswerEntry[] = [];
   for (const question of questions) {
     if (!questionApplies(question, given, byId)) continue;
     const result = parsed.get(question.id) ?? { kind: 'empty' };
@@ -149,9 +173,9 @@ export function parseRsvpAnswers(
       if (question.required && status === 'CONFIRMED') return { ok: false, questionId: question.id };
       continue;
     }
-    answers[question.id] = result.value;
+    answers.push([question.id, result.value]);
   }
-  return { ok: true, answers: Object.keys(answers).length ? answers : null };
+  return { ok: true, answers: answers.length ? Object.fromEntries(answers) : null };
 }
 
 /**

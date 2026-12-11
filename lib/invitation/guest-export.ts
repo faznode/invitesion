@@ -1,8 +1,8 @@
 import { csvCell, csvRow } from '@/lib/csv';
 import type { Guest } from '@/lib/db/schema';
 import { readInvitedEventIds } from '@/lib/invitation/event-eligibility';
-import { eventAnswerCells, readEventAnswers } from '@/lib/invitation/rsvp-events';
-import { answerCell, readStoredAnswers, type CustomQuestion } from '@/lib/invitation/rsvp-questions';
+import { eventAnswerCells, eventAnswerOf, readEventAnswers } from '@/lib/invitation/rsvp-events';
+import { answerCell, answerOf, readStoredAnswers, type CustomQuestion } from '@/lib/invitation/rsvp-questions';
 
 export const GUEST_EXPORT_HEADER = ['name', 'phone', 'category', 'guest_count', 'rsvp_status', 'sent_at', 'opened_count', 'checked_in_at', 'attending_count'];
 
@@ -41,8 +41,8 @@ export function guestExportCsv(
     const invited = readInvitedEventIds(g.invitedEventIds);
     return csvRow([
       g.name, g.phone, g.category, g.guestCount, g.rsvpStatus, g.sentAt?.toISOString(), g.openedCount, g.checkedInAt?.toISOString(), g.attendingCount,
-      ...questions.map((question) => answerCell(answers[question.id])),
-      ...events.flatMap((event) => eventAnswerCells(eventAnswers[event.id])),
+      ...questions.map((question) => answerCell(answerOf(answers, question.id))),
+      ...events.flatMap((event) => eventAnswerCells(eventAnswerOf(eventAnswers, event.id))),
       ...inviteOnly.map((event) => (invited.has(event.id) ? 'yes' : 'no')),
     ]);
   });

@@ -45,7 +45,7 @@ test('E.4: one answer for the invitation queues as "no answer yet", holding no s
 test('E.4: with an answer per event the queued events are not stored and the others keep their seats', () => {
   const answers = { gala: { status: 'CONFIRMED' as const, attending: 2 }, tour: { status: 'CONFIRMED' as const, attending: 4 } };
   const stored = queuedReply({ write: { status: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: answers }, eventIds: ['tour'], asked, storedWaiting: null, now: NOW });
-  assert.deepEqual(plain(stored), {
+  assert.deepEqual(stored, {
     rsvpStatus: 'CONFIRMED',
     attendingCount: 2,
     rsvpEventAnswers: { gala: { status: 'CONFIRMED', attending: 2 } },

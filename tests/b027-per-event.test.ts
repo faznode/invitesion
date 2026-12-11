@@ -17,7 +17,6 @@ import {
   readEventAnswers,
   type AskedEvent,
 } from '../lib/invitation/rsvp-events';
-import { plain } from './support/plain';
 import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
 const akad = { title: 'Akad Nikah', startAt: '2026-08-01T08:00:00+07:00', venueName: 'Example Mosque' };
@@ -42,7 +41,7 @@ test('per-event answers are asked only with the flag, the host switch and at lea
 
 test('one answer per event, clamped like the single answer; the overall answer follows from them', () => {
   const parsed = parseEventAnswers(form({ 'ev:ev-1': 'DECLINED', 'evn:ev-1': '3', 'ev:ev-2': 'CONFIRMED', 'evn:ev-2': '9' }), events, 4, { maybe: true });
-  assert.deepEqual(plain(parsed), {
+  assert.deepEqual(parsed, {
     ok: true,
     answers: { 'ev-1': { status: 'DECLINED', attending: 0 }, 'ev-2': { status: 'CONFIRMED', attending: 4 } },
     status: 'CONFIRMED',
@@ -73,21 +72,21 @@ test('reordering and renaming events never moves an answer: answers follow ids, 
   const reordered: AskedEvent[] = [{ ...events[1], title: 'Resepsi (evening)' }, events[0]];
   const parsed = parseEventAnswers(form({ 'ev:ev-2': 'CONFIRMED', 'evn:ev-2': '2', 'ev:ev-1': 'DECLINED' }), reordered, 2, { maybe: true });
   assert.ok(parsed.ok);
-  assert.deepEqual(plain(parsed.answers), answers);
+  assert.deepEqual(parsed.answers, answers);
   const csv = guestExportCsv([fixtureGuest({ rsvpEventAnswers: answers })], [], reordered).split('\n');
   assert.match(csv[0], /,"Resepsi \(evening\) - rsvp_status","Resepsi \(evening\) - attending_count","Akad Nikah - rsvp_status","Akad Nikah - attending_count"$/);
   assert.match(csv[1], /,"CONFIRMED","2","DECLINED","0"$/);
 });
 
 test('answers to deleted events stay stored; a malformed entry costs only itself', () => {
-  assert.deepEqual(plain(mergeEventAnswers({ 'ev-9': { status: 'CONFIRMED', attending: 1 }, 'ev-1': { status: 'MAYBE', attending: null } }, { 'ev-1': { status: 'DECLINED', attending: 0 } })), {
+  assert.deepEqual(mergeEventAnswers({ 'ev-9': { status: 'CONFIRMED', attending: 1 }, 'ev-1': { status: 'MAYBE', attending: null } }, { 'ev-1': { status: 'DECLINED', attending: 0 } }), {
     'ev-9': { status: 'CONFIRMED', attending: 1 },
     'ev-1': { status: 'DECLINED', attending: 0 },
   });
-  assert.deepEqual(plain(readEventAnswers({ 'ev-1': { status: 'CONFIRMED', attending: 2 }, 'ev-2': { status: 'YES', attending: 1 }, 'bad id': { status: 'DECLINED', attending: 0 } })), {
+  assert.deepEqual(readEventAnswers({ 'ev-1': { status: 'CONFIRMED', attending: 2 }, 'ev-2': { status: 'YES', attending: 1 }, 'bad id': { status: 'DECLINED', attending: 0 } }), {
     'ev-1': { status: 'CONFIRMED', attending: 2 },
   });
-  for (const raw of [null, 'x', [1], 42]) assert.deepEqual(plain(readEventAnswers(raw)), {});
+  for (const raw of [null, 'x', [1], 42]) assert.deepEqual(readEventAnswers(raw), {});
 });
 
 test('host summary per event: no answer is "belum menjawab", never a decline; maybe adds no seats', () => {

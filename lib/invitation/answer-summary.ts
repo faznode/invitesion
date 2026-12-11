@@ -1,5 +1,5 @@
-import { readEventAnswers, type AskedEvent } from './rsvp-events';
-import { answerCell, questionApplies, readStoredAnswers, type CustomQuestion } from './rsvp-questions';
+import { eventAnswerOf, readEventAnswers, type AskedEvent } from './rsvp-events';
+import { answerCell, answerOf, questionApplies, readStoredAnswers, type CustomQuestion } from './rsvp-questions';
 import { RSVP_ANSWER_TEXT } from './rsvp-rules';
 
 /**
@@ -38,7 +38,7 @@ export function questionSummaries(rows: readonly AnswerRow[], questions: readonl
     let answered = 0;
     let unanswered = 0;
     for (const { status, answers } of guests) {
-      const value = answers[question.id];
+      const value = answerOf(answers, question.id);
       if (value === undefined) {
         if (!orphaned && (status === 'CONFIRMED' || status === 'MAYBE') && questionApplies(question, answers, byId)) unanswered += 1;
         continue;
@@ -78,13 +78,14 @@ export function guestAnswerLines(
   const answers = readStoredAnswers(row.rsvpAnswers);
   return [
     ...events.flatMap((event) => {
-      const answer = eventAnswers[event.id];
+      const answer = eventAnswerOf(eventAnswers, event.id);
       if (!answer) return [];
       const people = answer.status === 'CONFIRMED' && answer.attending !== null ? ` (${answer.attending} people)` : '';
       return [{ key: `event:${event.id}`, label: event.title, value: `${RSVP_ANSWER_TEXT[answer.status]}${people}` }];
     }),
-    ...questions.flatMap((question) =>
-      answers[question.id] === undefined ? [] : [{ key: `question:${question.id}`, label: question.label, value: answerCell(answers[question.id]) }],
-    ),
+    ...questions.flatMap((question) => {
+      const value = answerOf(answers, question.id);
+      return value === undefined ? [] : [{ key: `question:${question.id}`, label: question.label, value: answerCell(value) }];
+    }),
   ];
 }

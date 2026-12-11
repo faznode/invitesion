@@ -17,27 +17,18 @@ export type EventAnswer = { status: RsvpStatus; attending: number | null };
 export type EventAnswers = Record<string, EventAnswer>;
 
 /**
- * AR-89 (D-156): per-event answers are held in a map without a prototype. An event id is whatever `EVENT_ID_PATTERN`
- * accepts, `__proto__` and `constructor` included. On a plain object an assignment under `__proto__` sets the prototype
- * and stores no entry, and a read of `constructor` for an unanswered event answers an inherited function. A map with no
- * prototype keeps every id as an entry of its own, which is what the engine's `BTreeMap` does (`rules.rs`). Whatever
- * builds answers by assignment starts from this; the stored JSON is the same either way.
+ * AR-89 (D-157): per-event answers are a plain object whose entries are written as its own and read as its own. An event
+ * id is whatever `EVENT_ID_PATTERN` accepts, `__proto__` and `constructor` included. An assignment under `__proto__`
+ * sets the prototype and stores no entry, and a plain read of `constructor` for an unanswered event answers an inherited
+ * function. So answers are collected as entries and made with `Object.fromEntries`, which defines each key
+ * (`rsvpSubmissionFromForm` makes the submission the same way), and one event's answer is read with `eventAnswerOf`.
+ * Never assign into an answers object and never index it by an event id. The engine holds the same answers in a
+ * `BTreeMap` (`rules.rs`); the stored JSON is the same. A plain object is what the database layer and a Client Component
+ * accept: the map without a prototype of D-156 could not be stored (job `database` found it).
  */
-export function emptyEventAnswers(): EventAnswers {
-  return Object.create(null) as EventAnswers;
-}
+type EventAnswerEntry = [id: string, answer: EventAnswer];
 
-/**
- * AR-89: the same entries on a plain object, for whatever leaves the rules for a writer. The database layer cannot take
- * an object without a prototype (drizzle's `set` asks every value for its prototype's constructor and throws on null;
- * job `database` found it). `Object.fromEntries` defines each entry, so a key named `__proto__` stays an entry and the
- * stored JSON holds it. Read the result with `eventAnswerOf` or through `readEventAnswers`; never assign into it.
- */
-export function storableEventAnswers(answers: EventAnswers): EventAnswers {
-  return Object.fromEntries(Object.entries(answers));
-}
-
-/** One event's answer, or nothing: an entry of the map itself, never a name an object inherits (AR-89). */
+/** One event's answer, or nothing: an entry of the object itself, never a name it inherits (AR-89). */
 export function eventAnswerOf(answers: EventAnswers, id: string): EventAnswer | undefined {
   return Object.hasOwn(answers, id) ? answers[id] : undefined;
 }
@@ -65,13 +56,13 @@ const entrySchema = z
 
 /** Per-event answers as stored. Each entry is read on its own, so a malformed one (a hand edit) costs only itself. */
 export function readEventAnswers(raw: unknown): EventAnswers {
-  const answers = emptyEventAnswers();
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return answers;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries: EventAnswerEntry[] = [];
   for (const [id, value] of Object.entries(raw)) {
     const parsed = entrySchema.safeParse(value);
-    if (EVENT_ID_PATTERN.test(id) && parsed.success) answers[id] = parsed.data;
+    if (EVENT_ID_PATTERN.test(id) && parsed.success) entries.push([id, parsed.data]);
   }
-  return answers;
+  return Object.fromEntries(entries);
 }
 
 export type EventAnswersResult =
@@ -103,13 +94,14 @@ export function parseEventAnswers(
   allowance: number,
   options: { maybe: boolean },
 ): EventAnswersResult {
-  const answers = emptyEventAnswers();
+  const entries: EventAnswerEntry[] = [];
   for (const event of events) {
     const raw = form.get(eventStatusField(event.id));
     const status = typeof raw === 'string' ? raw : '';
     if (!isRsvpStatus(status, { maybe: options.maybe })) return { ok: false, eventId: event.id };
-    answers[event.id] = { status, attending: rsvpAttendance(status, Number(form.get(eventCountField(event.id)) || 1), allowance) };
+    entries.push([event.id, { status, attending: rsvpAttendance(status, Number(form.get(eventCountField(event.id)) || 1), allowance) }]);
   }
+  const answers: EventAnswers = Object.fromEntries(entries);
   return { ok: true, answers, ...overallFromEvents(Object.values(answers)) };
 }
 
@@ -118,7 +110,8 @@ export function parseEventAnswers(
  * no longer listed (deleting an event never erases answers; a restore that brings its id back reattaches them).
  */
 export function mergeEventAnswers(stored: EventAnswers, fresh: EventAnswers): EventAnswers {
-  return Object.assign(emptyEventAnswers(), stored, fresh);
+  // Entries, not `Object.assign`: that assigns, and an assignment under `__proto__` stores nothing (AR-89).
+  return Object.fromEntries([...Object.entries(stored), ...Object.entries(fresh)]);
 }
 
 /**
@@ -138,7 +131,7 @@ export function singleAnswerEventAnswers(input: {
 }): EventAnswers | null | undefined {
   if (!input.flagOn) return undefined;
   if (input.listed.length === 0) return null;
-  if (input.asked.length === 1) return storableEventAnswers(mergeEventAnswers(input.stored, { [input.asked[0].id]: input.answer }));
+  if (input.asked.length === 1) return mergeEventAnswers(input.stored, Object.fromEntries([[input.asked[0].id, input.answer]]));
   return undefined;
 }
 
@@ -202,18 +195,20 @@ export function hostRsvpUpdate(input: {
     return { rsvpStatus: status, attendingCount, ...(eventAnswers !== undefined && { rsvpEventAnswers: eventAnswers }) };
   }
   const targets = input.eventId === undefined ? input.asked : input.asked.filter((event) => event.id === input.eventId);
-  const next = mergeEventAnswers(stored, emptyEventAnswers());
+  // A `Map` while the answers change (any id is a key of its own there), a plain object once they are settled (AR-89).
+  const next = new Map<string, EventAnswer>(Object.entries(stored));
   for (const event of targets) {
-    if (status === 'PENDING') delete next[event.id];
+    if (status === 'PENDING') next.delete(event.id);
     else if (status === 'CONFIRMED') {
       // A count the guest gave for this event wins; else the seats the party waits for here; else unknown.
       const earlier = eventAnswerOf(stored, event.id);
       const kept = earlier?.status === 'CONFIRMED' ? earlier.attending : null;
-      next[event.id] = { status, attending: kept ?? waiting.find((entry) => entry.id === event.id)?.party ?? null };
+      next.set(event.id, { status, attending: kept ?? waiting.find((entry) => entry.id === event.id)?.party ?? null });
     }
-    else next[event.id] = { status, attending: status === 'DECLINED' ? 0 : null };
+    else next.set(event.id, { status, attending: status === 'DECLINED' ? 0 : null });
   }
-  return { ...overallFromAskedAnswers(input.asked, next), rsvpEventAnswers: storableEventAnswers(next) };
+  const answers: EventAnswers = Object.fromEntries(next);
+  return { ...overallFromAskedAnswers(input.asked, answers), rsvpEventAnswers: answers };
 }
 
 export type EventRsvpSummary = {
