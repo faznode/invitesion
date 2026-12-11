@@ -17,6 +17,8 @@ type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 /** The preview's one published invitation of an excluded category (see its row below). */
 export const STORED_EXCLUDED_FIXTURE_SLUG = 'syukuran-keluarga-hartono';
+/** The fixture host's published Community invitation, whose guests sign themselves up (step E.5; see its row below). */
+export const COMMUNITY_FIXTURE_SLUG = 'riverside-clean-up-day';
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = Date.now();
@@ -149,6 +151,10 @@ export async function seedFixtures(db: Db): Promise<Record<string, number>> {
     // is inserted as a row, never through the creation rule, and stands for ADR-O24 in the preview: its guest link
     // keeps answering for its active period while its template has no public page (B.12) and no new draft (B.11).
     { owner: others[0], slug: STORED_EXCLUDED_FIXTURE_SLUG, template: invitationTemplates.find((t) => t.category === 'syukuran')!.slug, status: 'PUBLISHED', createdDaysAgo: 20, paid: 'standard' },
+    // Step E.5: the fixture host's own published Community invitation, with no guest yet, because guests of such an
+    // event sign themselves up. Fixture flow FX-05 registers a visitor here, approves the request and opens the
+    // personal link. Kept last: the flows and the tests name the invitations above by their place in this list.
+    { owner: host, slug: COMMUNITY_FIXTURE_SLUG, template: invitationTemplates.find((t) => t.category === 'community-event')!.slug, status: 'PUBLISHED', createdDaysAgo: 3, paid: 'standard' },
   ];
 
   let guestTotal = 0;

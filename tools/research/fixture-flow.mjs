@@ -24,7 +24,9 @@
  *   { actor, do: "goto", path }                          actor: visitor | guest | host | admin (a cookie per actor)
  *   { do: "click", target }                              target: { role, name } | { text } | { label } | { css }, optional nth
  *   { do: "fill", target, value } · { do: "select", target, value } · { do: "check", target } · { do: "press", key }
- *   { do: "read", as, target, pattern? }                 keeps the first capture of `pattern` (default: the first number)
+ *   { do: "read", as, target, pattern? }                 keeps the first capture of `pattern` (default: the first number);
+ *                                                        of a form field it reads the value, and with `attr` that attribute
+ *                                                        (a link's `href`). `{as}` in a later path is replaced by it
  *   { do: "expect", text } · { do: "expectPath", pattern } · { do: "wait", ms }
  * Every step may carry `note`, and `optional: true` when its absence is itself the finding.
  */
@@ -205,7 +207,13 @@ async function main() {
           await page.keyboard.press(step.key);
         } else if (step.do === 'read') {
           entry.action = `read ${step.as} from ${describe(step.target)}`;
-          const text = (await locate(page, step.target).innerText()).replace(/\s+/g, ' ').trim();
+          // A form field shows its value and has no inner text: a link the host copies sits in a read-only field.
+          // `attr` reads an attribute instead: the address a link leads to is its href, not its label.
+          const shown = await locate(page, step.target).evaluate(
+            (el, attr) => (attr ? el.getAttribute(attr) : typeof el.value === 'string' && el.value ? el.value : el.innerText),
+            step.attr ?? null,
+          );
+          const text = String(shown ?? '').replace(/\s+/g, ' ').trim();
           const match = new RegExp(step.pattern ?? '(\\d+)').exec(text);
           record.observed[step.as] = match ? match[1] ?? match[0] : null;
           entry.read = { [step.as]: record.observed[step.as] };
