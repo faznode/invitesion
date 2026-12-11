@@ -469,7 +469,12 @@ async function main() {
       const declined = notice(await guestAction(solo, { status: 'DECLINED' }, backend)).rsvp;
       const reply = declined === 'saved' && isSeated(await row(late.id)) && (await row(last.id)).rsvp_waiting !== null && JSON.stringify(await row(trio.id)) === trioBefore && (await seatsStored(inv.id)) === 3;
       // The host's decline of the pair frees two seats: still not three, so the last single party is seated.
+      // The override is the owner's: signed in for this one call, as the host section below is for all of its calls.
+      session.clerkUserId = owner.clerk;
+      session.token = await tokenFor(owner.clerk);
       await hostAction(pair, 'DECLINED', backend);
+      session.clerkUserId = null;
+      session.token = null;
       const override = isSeated(await row(last.id)) && JSON.stringify(await row(trio.id)) === trioBefore && (await seatsStored(inv.id)) === 2;
       const written = [...(await metas(late.id)), ...(await metas(last.id))].map((meta) => {
         const { source, status, guestCount, seated } = meta as { source?: string; status?: string; guestCount?: number; seated?: string[] };
