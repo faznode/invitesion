@@ -179,7 +179,9 @@ test('E.4 (D-137): only the reply writers and the host\'s override set a waiting
     'lib/invitation/rsvp-waiting.ts', // the rule that builds the row both of them store
   ]);
   const engine = under('services/api/src', /\.rs$/);
-  assert.deepEqual(engine.filter((file) => /rsvp_waiting\s*=/.test(readFileSync(file, 'utf8'))), ['services/api/src/rsvp/http.rs']);
+  // `promotion.rs` (D-139) assigns the field on its working copy of a row, in memory; the statements are all in `http.rs`.
+  assert.deepEqual(engine.filter((file) => /rsvp_waiting\s*=/.test(readFileSync(file, 'utf8'))), ['services/api/src/rsvp/http.rs', 'services/api/src/rsvp/promotion.rs']);
+  assert.doesNotMatch(readFileSync('services/api/src/rsvp/promotion.rs', 'utf8'), /sqlx|query!|\.await/, 'the engine\'s seating rule is pure');
 
   // The TypeScript content writer: three statements, on the invitation and its versions.
   const contentWriter = readFileSync('lib/invitation/content-next.ts', 'utf8');
