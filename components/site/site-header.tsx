@@ -66,12 +66,15 @@ export function SiteHeader({
   total,
   styles,
   banner,
+  startHref,
 }: {
   worlds: HeaderWorld[];
   total: number;
   styles: HeaderStyle[];
   /** The announcement strip (`announcements.tsx`): the header's first row, so it stays and hides with the bar. */
   banner?: React.ReactNode;
+  /** Where "Start free" leads (`startDraftHref`, D-153). The shell reads it on the server: the browser has no flag. */
+  startHref: string;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -211,7 +214,7 @@ export function SiteHeader({
           <Link href="/sign-in" className={h.signIn}>
             Sign in
           </Link>
-          <Link href="/sign-up" className={`${s.btn} ${s.btnSm}`}>
+          <Link href={startHref} className={`${s.btn} ${s.btnSm}`}>
             Start free <ArrowRight aria-hidden="true" />
           </Link>
           <button
@@ -313,7 +316,7 @@ export function SiteHeader({
               Sign in <ArrowRight aria-hidden="true" />
             </Link>
           </nav>
-          <Link href="/sign-up" className={`${s.btn} ${s.btnLg} mt-auto w-full`}>
+          <Link href={startHref} className={`${s.btn} ${s.btnLg} mt-auto w-full`}>
             Start your free draft
           </Link>
         </div>

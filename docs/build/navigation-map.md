@@ -20,7 +20,7 @@ Read directly from the repository tree (74 pages, 23 route handlers, 23 server-a
 | Help / Resources / RSVP | `/resources`, `/resources/help-center`, `/rsvp` | `site-header.tsx`, `site-footer.tsx` | `/rsvp` is a product feature showcase (ADR-O15, ADR-O22) |
 | Sign in / Start free | `/sign-in`, `/sign-up` | `site-header.tsx`, `site-footer.tsx` | Clerk auth routes |
 | Occasion & feature pages | `/weddings`, `/birthdays`, `/family`, `/business`, `/community`, `/event-types`, `/event-types/[slug]`, `/features`, `/features/[slug]` | route tree | Since B.12 (2026-12-07) the 4 excluded event-type addresses and the 11 excluded template addresses answer 404 and none is a static parameter (AR-39, closed) |
-| Pre-sign-in creation wizard | `/create/[slug]`, `/create/preview`, `/create/save` | `app/create/` | Behind `FLAG_CREATION_WIZARD` (default `false`); returns 404 when off; accepts excluded slugs until B.11 (AR-04) |
+| Pre-sign-in creation wizard | `/create` (the occasion comes first; step E.7, D-149), `/create/[slug]`, `/create/preview`, `/create/save` | `app/create/` | Behind `FLAG_CREATION_WIZARD` (default `false`); returns 404 when off; accepts excluded slugs until B.11 (AR-04) |
 
 ### 2.2 Customer workspace: shell (`customer-shell.tsx`)
 | Entry | Destination | Shown when | Verified behaviour |

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { getMarketingCopy } from '@/app/marketing-copy';
 import type { Locale } from '@/lib/i18n';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import { howYouPay } from '@/lib/marketing/payment-claim';
 import { tierPriceLabel } from '@/lib/pricing';
 import type { Currency } from '@/lib/payment/money';
@@ -66,7 +67,7 @@ export function PlanSheets({ locale, currency }: { locale: Locale; currency: Cur
           ))}
         </div>
         <div className={p.plansFoot}>
-          <Link href="/sign-up" className={s.btn}>
+          <Link href={startDraftHref()} className={s.btn}>
             Start a free draft <ArrowRight aria-hidden="true" />
           </Link>
           <p>One payment per invitation, never a subscription. {howYouPay()}</p>

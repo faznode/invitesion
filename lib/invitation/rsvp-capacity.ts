@@ -1,8 +1,8 @@
 /**
  * Step E.4, slices 1 and 2: the capacity rule of an event, as pure functions over plain data, and the setting an event
  * stores (`events[].capacity`, `events[].whenFull` in `detail-config.ts`, which reads this file's two constants). The
- * TypeScript reply writer follows it since slice 3's part 2 (`rsvp-commit.ts`, D-134); the engine's writer does not yet,
- * so no screen offers the setting (`docs/build/progress.md` §2). The engine's port is `services/api/src/rsvp/capacity.rs`, and
+ * TypeScript reply writer follows it since slice 3's part 2 (`rsvp-commit.ts`, D-134), the engine's writer since D-135,
+ * and the editor offers the setting since D-136 (AR-86). The engine's port is `services/api/src/rsvp/capacity.rs`, and
  * `contracts/vectors/rsvp-capacity.json` runs against both, so a change to the rule starts with the vectors.
  *
  * The rule in one paragraph: a capacity is a number of seats, and an "attending" answer holds as many seats as people it

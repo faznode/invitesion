@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import {
+  audienceOccasionPages,
   EVENT_TYPE_CATEGORY,
   EVENT_TYPE_KIND_OF,
   marketingHref,
@@ -162,7 +164,9 @@ export function RegistryIndex({ category }: { category: MarketingCategory }) {
 
 export function RegistryDetail({ page }: { page: MarketingPage }) {
   const intro = INTRO[page.category];
-  const world = worldOf(page);
+  // Step E.6: an audience page leads to the occasions it is attached to, and offers the designs of the first of them.
+  const occasions = page.category === 'event-types' ? audienceOccasionPages(page.slug, marketingPages['event-types']) : [];
+  const world = worldOf(page) ?? (occasions.length > 0 ? worldOf(occasions[0]) : null);
   const offersSignUp = page.status === 'available' || page.status === 'conditional';
   return (
     <SiteShell>
@@ -173,7 +177,7 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
         aside={<Image src={intro.sticker} alt="" width={200} height={200} className={s.sticker} style={{ position: 'static' }} />}
       >
         {offersSignUp ? (
-          <Link href="/sign-up" className={s.btn}>
+          <Link href={startDraftHref()} className={s.btn}>
             Start a free draft <ArrowRight aria-hidden="true" />
           </Link>
         ) : (
@@ -200,6 +204,17 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
               </li>
             ))}
           </ul>
+          {occasions.length > 0 ? (
+            <section className={`${r.group} mt-16`} aria-labelledby="occasions-title">
+              <div className={r.groupHead}>
+                <h2 id="occasions-title" className={r.groupTitle}>
+                  Start from your event
+                </h2>
+                <p className={r.groupNote}>Pick the one you’re planning.</p>
+              </div>
+              <Rows pages={occasions} withSummary={false} />
+            </section>
+          ) : null}
           <div className={r.detailFoot}>
             <Link href={marketingIndexPaths[page.category]} className={p.back}>
               <ArrowLeft aria-hidden="true" /> {intro.back}

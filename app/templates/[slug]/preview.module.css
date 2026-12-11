@@ -10,12 +10,14 @@
 }
 
 /* ——— Floating chips (shown once the gate is open) ——— */
+/* AR-85 (step E.7): the way back and the page's one action sit above the gate (z-index 60) and are there from the
+   first second, on every width. Until the fifty-fifth session both were invisible and inert until "Open Invitation"
+   was pressed, and "Use this theme" did not exist at all on a phone, so a visitor could look at a design and not use it. */
 .chipBack,
 .chipUse {
-  position: fixed; top: 14px; z-index: 45;
-  display: inline-flex; align-items: center; gap: 6px;
+  position: fixed; top: 14px; z-index: 61;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
   padding: 9px 13px; font-size: 12.5px; font-weight: 700; text-decoration: none;
-  opacity: 0; pointer-events: none; transition: opacity 0.5s ease 0.6s;
 }
 .chipBack {
   left: 14px; color: var(--ink);
@@ -25,8 +27,6 @@
 }
 .chipUse { right: 14px; color: var(--bg); background: var(--ink); }
 .chipUse:hover { opacity: 0.88; }
-.stage[data-opened='true'] .chipBack,
-.stage[data-opened='true'] .chipUse { opacity: 1; pointer-events: auto; }
 
 /* ——— The “Open Invitation” gate ——— */
 .gate {
@@ -407,7 +407,6 @@
   .cNames, .gNames { font-size: 31px; }
   .section { padding: 44px 22px; }
   .countBox { width: 56px; }
-  .chipUse { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

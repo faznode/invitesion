@@ -17,7 +17,7 @@
         { "actor": "visitor", "do": "goto", "path": "/dashboard/templates/use?template=sage-garden", "note": "the address behind \"Use this theme\"" },
         { "do": "expectPath", "pattern": "^/(sign-up|sign-in|preview-access|dashboard)", "note": "from a template page a visitor is asked to identify before a draft exists" },
         { "actor": "visitor", "do": "goto", "path": "/pricing" },
-        { "do": "click", "target": { "role": "link", "name": "create|start a draft|use this" }, "optional": true, "note": "absence is the finding: the pricing page offers no create control of its own" },
+        { "do": "click", "target": { "role": "link", "name": "^Start a free draft" }, "optional": true, "note": "the pricing page's own create control. Until the fifty-fifth session this step looked for \"start a draft\" and never matched \"Start a free draft\", so its absence was the pattern's, not the page's. At default flags it leads to sign-up; with the wizard open it leads to /create (FX-06)" },
         { "actor": "visitor", "do": "goto", "path": "/create/sage-garden", "note": "the wizard before sign-in (CREATION_WIZARD); a 404 means the flag is off in the preview" },
         { "actor": "host", "do": "goto", "path": "/dashboard/templates" },
         { "do": "click", "target": { "role": "button", "name": "Use theme" } },
@@ -108,6 +108,36 @@
         { "do": "click", "target": { "role": "button", "name": "^Close registration$" }, "note": "the host closes the form by their own act too, and the flow can run again on the same preview" },
         { "actor": "guest", "do": "goto", "path": "/i/riverside-clean-up-day/{guestSlug}" },
         { "do": "expect", "text": "Budi Hartono", "note": "the personal link opens and names the guest" }
+      ]
+    },
+    {
+      "id": "FX-06",
+      "title": "A visitor with no account starts at the occasion, picks a design, types a name and is asked to sign in only at the save",
+      "stages": ["creation before sign-in"],
+      "needs": "FLAG_CREATION_WIZARD=on. It is off by default, and then /pricing leads to /sign-up and the third step stops the flow.",
+      "steps": [
+        { "actor": "visitor", "do": "goto", "path": "/pricing" },
+        { "do": "click", "target": { "role": "link", "name": "^Start a free draft" }, "note": "step E.7: with the wizard open, the pricing page's own create control starts a draft before sign-in" },
+        { "do": "expectPath", "pattern": "^/create$", "note": "the occasion comes before the design (D-149)" },
+        { "do": "expect", "text": "What are you inviting people to?" },
+        { "do": "click", "target": { "css": "a[data-occasion=\"birthday\"]" }, "note": "the visitor says why people gather; nothing else is asked" },
+        { "do": "expectPath", "pattern": "^/create/[a-z0-9-]+$", "note": "the wizard of a design of that occasion" },
+        { "do": "expect", "text": "Your occasion: Birthday." },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled" },
+        { "do": "fill", "target": { "css": "#trial-first" }, "value": "Nadia", "note": "a fictional name; it is kept in the visitor's own cookie and nowhere else" },
+        { "do": "wait", "ms": 2500, "note": "the preview follows the typing after a short pause" },
+        { "do": "expect", "text": "The preview shows what you typed." },
+        { "do": "click", "target": { "role": "link", "name": "^Pick another occasion$" }, "note": "the way back to the first step" },
+        { "do": "expectPath", "pattern": "^/create$" },
+        { "do": "click", "target": { "css": "a[data-occasion=\"birthday\"]" } },
+        { "do": "wait", "ms": 2500 },
+        { "do": "click", "target": { "role": "button", "name": "^Sign in & save the draft$" }, "note": "no account yet: the save keeps the typed content and asks the visitor to sign in" },
+        { "do": "expectPath", "pattern": "^/(sign-in|sign-up|preview-access)", "note": "the first screen that asks who the visitor is; no draft exists before it" },
+        { "actor": "visitor", "do": "goto", "path": "/templates/sage-garden" },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled" },
+        { "do": "click", "target": { "role": "link", "name": "Use this theme" }, "note": "the catalog's way in: a design first, for the visitor who came for one" },
+        { "do": "expectPath", "pattern": "^/create/sage-garden$" },
+        { "do": "expect", "text": "See your invitation with your own names" }
       ]
     }
   ]

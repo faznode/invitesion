@@ -1,0 +1,347 @@
+{
+ "tool": "fixture-flow.mjs",
+ "target": "own preview, fixture mode, fictional data",
+ "tracedAt": "2026-12-11T11:37:41.212Z",
+ "flows": [
+  {
+   "id": "FX-06",
+   "title": "A visitor with no account starts at the occasion, picks a design, types a name and is asked to sign in only at the save",
+   "stages": [
+    "creation before sign-in"
+   ],
+   "tracedAt": "2026-12-11T11:37:16.454Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "visitor",
+     "action": "open /pricing",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/pricing",
+      "title": "Pricing: pay once per invitation · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/pricing",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/announcements",
+       "status": 200,
+       "kind": "api"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "visitor",
+     "action": "press link \"^Start a free draft\"",
+     "ok": true,
+     "note": "step E.7: with the wizard open, the pricing page's own create control starts a draft before sign-in",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     },
+     "rscRefreshes": 1
+    },
+    {
+     "n": 3,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create$",
+     "ok": true,
+     "note": "the occasion comes before the design (D-149)",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "visitor",
+     "action": "expect \"What are you inviting people to?\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "visitor",
+     "action": "press a[data-occasion=\"birthday\"]",
+     "ok": true,
+     "note": "the visitor says why people gather; nothing else is asked",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ],
+     "rscRefreshes": 1
+    },
+    {
+     "n": 6,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create/[a-z0-9-]+$",
+     "ok": true,
+     "note": "the wizard of a design of that occasion",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 7,
+     "actor": "visitor",
+     "action": "expect \"Your occasion: Birthday.\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 9,
+     "actor": "visitor",
+     "action": "type into #trial-first",
+     "ok": true,
+     "note": "a fictional name; it is kept in the visitor's own cookie and nowhere else",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 10,
+     "actor": "visitor",
+     "action": "wait 2500 ms",
+     "ok": true,
+     "note": "the preview follows the typing after a short pause",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/create/confetti-pop",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "slug",
+        "first",
+        "second",
+        "date",
+        "time",
+        "zone"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "actor": "visitor",
+     "action": "expect \"The preview shows what you typed.\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 12,
+     "actor": "visitor",
+     "action": "press link \"^Pick another occasion$\"",
+     "ok": true,
+     "note": "the way back to the first step",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     },
+     "rscRefreshes": 1
+    },
+    {
+     "n": 13,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create$",
+     "ok": true,
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 14,
+     "actor": "visitor",
+     "action": "press a[data-occasion=\"birthday\"]",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ],
+     "rscRefreshes": 1
+    },
+    {
+     "n": 15,
+     "actor": "visitor",
+     "action": "wait 2500 ms",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 16,
+     "actor": "visitor",
+     "action": "press button \"^Sign in & save the draft$\"",
+     "ok": true,
+     "note": "no account yet: the save keeps the typed content and asks the visitor to sign in",
+     "screen": {
+      "path": "/sign-in",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/create/confetti-pop",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "slug",
+        "first",
+        "second",
+        "date",
+        "time",
+        "zone"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "actor": "visitor",
+     "action": "expect the address to match ^/(sign-in|sign-up|preview-access)",
+     "ok": true,
+     "note": "the first screen that asks who the visitor is; no draft exists before it",
+     "screen": {
+      "path": "/sign-in",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 18,
+     "actor": "visitor",
+     "action": "open /templates/sage-garden",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/templates/sage-garden",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     }
+    },
+    {
+     "n": 20,
+     "actor": "visitor",
+     "action": "press link \"Use this theme\"",
+     "ok": true,
+     "note": "the catalog's way in: a design first, for the visitor who came for one",
+     "screen": {
+      "path": "/create/sage-garden",
+      "title": "Try Sage Garden with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ],
+     "rscRefreshes": 1
+    },
+    {
+     "n": 21,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create/sage-garden$",
+     "ok": true,
+     "screen": {
+      "path": "/create/sage-garden",
+      "title": "Try Sage Garden with your names · Invitesion"
+     }
+    },
+    {
+     "n": 22,
+     "actor": "visitor",
+     "action": "expect \"See your invitation with your own names\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/sage-garden",
+      "title": "Try Sage Garden with your names · Invitesion"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_3a318ddbbbff047f…"
+   }
+  }
+ ]
+}

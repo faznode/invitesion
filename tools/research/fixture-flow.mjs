@@ -20,6 +20,9 @@
  *   "$REA_NODE" tools/research/fixture-flow.mjs --explore /dashboard --as host        # what a screen offers, to write a plan
  *   "$REA_NODE" tools/research/fixture-flow.mjs --plan … --out … --evidence docs/build/evidence/fixture-flows.json
  *
+ * The address is `--base`, else the plan's `base`, else http://localhost:3000. Use `localhost`, not `127.0.0.1`: see
+ * `resolveBase` below.
+ *
  * Plan: { base?, flows: [{ id, title, stages, steps: [step…] }] }. A step is one of
  *   { actor, do: "goto", path }                          actor: visitor | guest | host | admin (a cookie per actor)
  *   { do: "click", target }                              target: { role, name } | { text } | { label } | { css }, optional nth
@@ -46,6 +49,23 @@ const ROLE_OF = { host: 'customer', admin: 'admin', visitor: null, guest: null }
 const SETTLE_MS = Number(args.settle ?? 900);
 const STEP_TIMEOUT_MS = Number(args.timeout ?? 15000);
 const DEBUG_PORT = Number(args['debug-port'] ?? 9333);
+
+/**
+ * The address the flows run against: `--base`, else the plan's own `base`, else the preview's. The host name is
+ * `localhost` on purpose (AR-84, fifty-fourth session). A Next 16 dev server refuses its dev resources (`/_next/hmr`)
+ * to a page opened by IP address unless `allowedDevOrigins` names it; such a page never hydrates, so a plain form post
+ * still works while a press on a client control changes nothing. That is how FX-02 stopped at its fourth step on
+ * `127.0.0.1` and runs whole on `localhost`.
+ */
+export const DEFAULT_BASE = 'http://localhost:3000';
+export function resolveBase(fromArgs, fromPlan) {
+  const chosen = typeof fromArgs === 'string' ? fromArgs : typeof fromPlan === 'string' ? fromPlan : DEFAULT_BASE;
+  return chosen.replace(/\/$/, '');
+}
+/** True for a loopback address a Next dev server serves its dev resources to without `allowedDevOrigins`. */
+export function hydratesInDev(base) {
+  return new URL(base).hostname === 'localhost';
+}
 
 /** Numbers become `:n`; the fixture's slugs are fictional and stay readable; anything long or opaque becomes `:id`. */
 export function sanitizePath(pathname) {
@@ -128,8 +148,11 @@ const FACTS = `(() => {
 })()`;
 
 async function main() {
-  const base = String(args.base ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
+  if (!args.explore && (typeof args.plan !== 'string' || typeof args.out !== 'string')) { console.error('usage: fixture-flow.mjs --plan <plan.json> --out <dir outside the repository> [--base <address>] [--only id,id] [--evidence <file>] | --explore <path> [--as host|admin|visitor]'); process.exit(2); }
+  const plan = args.explore ? null : JSON.parse(readFileSync(args.plan, 'utf8'));
+  const base = resolveBase(args.base, plan?.base);
   if (!LOOPBACK.test(base)) { console.error(`fixture-flow: ${base} is not loopback; this tool traces the local preview only`); process.exit(2); }
+  if (!hydratesInDev(base)) console.error(`fixture-flow: warning: ${base} is not localhost. A Next dev server blocks its dev resources for it, the page does not hydrate, and a press on a client control changes nothing (AR-84).`);
   if (!REA_BIN) { console.error('fixture-flow: REA_BIN is not set (source /vercel/share/work/tools/env.sh)'); process.exit(2); }
   const { chromium } = await import(pathToFileURL(join(dirname(REA_BIN), '..', '..', 'playwright-core', 'index.mjs')).href);
   const browser = await chromium.launch({ executablePath: CHROME_PATH, headless: true, args: ['--disable-dev-shm-usage', '--disable-gpu', `--remote-debugging-port=${DEBUG_PORT}`] });
@@ -170,8 +193,6 @@ async function main() {
     return;
   }
 
-  if (!args.plan || !args.out) { console.error('usage: fixture-flow.mjs --plan <plan.json> --out <dir outside the repository> [--only id,id] [--evidence <file>] | --explore <path> [--as host|admin|visitor]'); process.exit(2); }
-  const plan = JSON.parse(readFileSync(args.plan, 'utf8'));
   const only = args.only ? new Set(String(args.only).split(',')) : null;
   mkdirSync(args.out, { recursive: true });
   const records = [];

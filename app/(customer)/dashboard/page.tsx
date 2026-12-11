@@ -6,13 +6,16 @@ import { SharedInvitations } from '@/components/dashboard/shared-invitations';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { db } from '@/lib/db/drizzle';
 import { getUser } from '@/lib/db/queries';
-import { guests, invitations } from '@/lib/db/schema';
+import { guestRegistrationLinks, guests, invitations, templates } from '@/lib/db/schema';
+import { isFlagOn } from '@/lib/flags';
 import { invitationStatusLabel } from '@/lib/i18n';
+import { guestsStep } from '@/lib/invitation/guests-step';
 import { sharedInvitations } from '@/lib/invitation/members-db';
 import { detailsReady } from '@/lib/invitation/readiness';
 import { rsvpSummary } from '@/lib/invitation/rsvp-rules';
 import { replyStanding } from '@/lib/invitation/rsvp-standing';
 import { getLocale } from '@/lib/locale-server';
+import { occasionOfInvitation, selfRegistrationEntry } from '@/lib/occasions/profiles';
 
 const statusTone = { DRAFT: 'bg-amber-50 text-amber-700 ring-amber-200', PUBLISHED: 'bg-emerald-50 text-emerald-700 ring-emerald-200', EXPIRED: 'bg-slate-100 text-slate-600 ring-slate-200' } as const;
 const toneOf = (status: string) => statusTone[status as keyof typeof statusTone] ?? statusTone.DRAFT;
@@ -58,16 +61,16 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
   const live = current.status === 'PUBLISHED';
   const hasGuests = summary.total > 0;
   const date = (value: Date) => value.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  // E.5 (D-143, D-147): where the invitation's profile makes self-registration the way guests arrive (Community, both
+  // flags on), the guests step names the registration link. Reads only: the host still opens the link on the guests page.
+  const registrationOn = isFlagOn('SELF_REGISTRATION');
+  const [template] = registrationOn && current.templateId ? await db.select({ category: templates.category }).from(templates).where(eq(templates.id, current.templateId)).limit(1) : [];
+  const guestEntry = registrationOn ? selfRegistrationEntry(occasionOfInvitation({ occasionId: current.occasionId ?? null, templateCategory: template?.category ?? null })) : 'offered';
+  const [registrationLink] = guestEntry === 'lead' ? await db.select({ invitationId: guestRegistrationLinks.invitationId }).from(guestRegistrationLinks).where(eq(guestRegistrationLinks.invitationId, id)).limit(1) : [];
   // Every step opens this invitation's own page; the sidebar already covers the general lists.
   const steps: Step[] = [
     { href: `/dashboard/invitations/${id}/edit`, icon: PenLine, title: 'Details', body: 'Names, date, venue, photos', done: detailsReady(current.eventType, current.config) },
-    {
-      href: `/dashboard/invitations/${id}/guests`,
-      icon: Users,
-      title: 'Guests',
-      body: hasGuests ? `${summary.total} on the list` : 'Each gets their own link',
-      done: hasGuests,
-    },
+    { icon: Users, title: 'Guests', ...guestsStep({ invitationId: id, entry: guestEntry, listed: summary.total, linkOpen: registrationLink !== undefined, live }) },
     { href: `/preview/${id}`, icon: Eye, title: 'Preview', body: 'See it the way guests will', done: false },
     {
       href: live ? `/dashboard/invitations/${id}/manage` : `/dashboard/invitations/${id}/checkout`,

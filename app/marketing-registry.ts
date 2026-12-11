@@ -218,6 +218,157 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
         { title: 'Special needs on record', text: 'Ask for food preferences and special needs with RSVP questions.', needs: ['rsvpQuestions'] },
       ],
     },
+
+    // Step B.17 with E.6 (ADR-O34; D-150): the 16 audience pages, each written for the people who invite and from the
+    // occasions the page is attached to (`AUDIENCE_OCCASIONS` below). Until the fifty-fifth session they carried
+    // `eventTypeFallback`, the same three lines whoever read them. Every claim here is a capability without a flag, so
+    // each page stays offered to search engines whatever is switched on (`tests/e6-audience-pages-attached.test.ts`).
+    enterprise: {
+      summary: 'Running events across a big company? Give each one a clear page, send every person their own link, and watch the replies add up while you get on with the rest.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'One page per event', text: 'The kickoff, the conference, the awards night: each gets its own page with the agenda and the venue, set up the same way every time.', needs: ['invitationPage', 'corporateProgramme', 'eventDetails'] },
+        { title: 'A link with each person’s name on it', text: 'No shared sign-up sheet. Everyone answers on their own link, so you always know who said what.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'A headcount you can pass on', text: 'See who has replied and who hasn’t, then export the list when someone asks for the numbers.', needs: ['insights', 'followUpLists', 'guestCsvExport'] },
+      ],
+    },
+    businesses: {
+      summary: 'Got a company event coming up? Put the plan on one page, invite people by name, and see who’s in before you order anything.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'It looks like an invitation, not a form', text: 'Pick a design that fits the event and fill in your details. Changed your mind? Pick another design and keep what you wrote.', needs: ['themeCatalog', 'themeSwitch'] },
+        { title: 'Clients invited by name', text: 'Each guest gets a link of their own. It feels personal, and you can tell who has answered.', needs: ['personalLinks', 'rsvp', 'guestList'] },
+        { title: 'Plans change, the page keeps up', text: 'New venue or a later start? Edit the page and everyone with the link sees the new details.', needs: ['liveEdits', 'eventDetails'] },
+      ],
+    },
+    'financial-services': {
+      summary: 'Client evenings and investor briefings need a careful guest list. Invite each person by name on a page search engines don’t list, and keep every reply in one place.',
+      summaryNeeds: ['personalLinks', 'unlistedPages', 'rsvp', 'guestList'],
+      highlights: [
+        { title: 'A page that stays out of search', text: 'Search engines don’t list your invitation, so it reaches the people you sent it to. Anyone holding the link can still pass it on, so keep private figures off the page.', needs: ['unlistedPages'] },
+        { title: 'You decide who’s on the list', text: 'Add the guests yourself. Each one gets their own link, and you see who has replied.', needs: ['guestList', 'personalLinks', 'rsvp'] },
+        { title: 'The agenda, said once', text: 'Time, place, speakers and dress code sit on one page, so nobody has to ask.', needs: ['corporateProgramme', 'eventDetails'] },
+      ],
+    },
+    agencies: {
+      summary: 'Planning events for clients? Build each one its own page, check it the way a guest will see it before it goes out, and have the reply numbers ready when the client asks.',
+      summaryNeeds: ['invitationPage', 'draftPreview', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'See it before guests do', text: 'Open the draft the way a guest will see it, fix what’s off, and publish when it’s right.', needs: ['draftPreview'] },
+        { title: 'A different look for every client', text: 'Pick a design per event from the catalogue, so each launch looks like the brand behind it.', needs: ['themeCatalog'] },
+        { title: 'Numbers for the wrap-up', text: 'Who was invited, who replied and how many they’re bringing: it’s on the dashboard, and you can export the list.', needs: ['insights', 'rsvp', 'guestCsvExport'] },
+      ],
+    },
+    'nonprofits-and-foundations': {
+      summary: 'Putting on a gala or a community day with a small team? One page holds the plan, every guest gets their own link, and the replies count themselves.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'Less admin for a small team', text: 'No spreadsheet to keep in sync. Replies land on your dashboard as guests send them.', needs: ['rsvp', 'insights'] },
+        { title: 'Supporters invited by name', text: 'Each supporter opens a link with their own name on it and answers in a tap.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'A nudge for the quiet ones', text: 'See who hasn’t answered yet and message them on WhatsApp, one person at a time.', needs: ['followUpLists', 'whatsappLinks'] },
+      ],
+    },
+    healthcare: {
+      summary: 'Seminars, training days and staff nights are hard to plan around shifts. Send everyone their own link and get a real headcount before you book the room.',
+      summaryNeeds: ['personalLinks', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'Easy to answer between shifts', text: 'One link, one tap, no account to set up. Staff can reply from their phone on a break.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'A reply-by date', text: 'Set the last day to answer, so you can confirm the room and the food on time.', needs: ['rsvpDeadline'] },
+        { title: 'The programme where everyone can find it', text: 'Sessions, speakers, the room and the time are on one page people can open again whenever they need it.', needs: ['corporateProgramme', 'eventDetails'] },
+      ],
+    },
+    'associations-and-membership': {
+      summary: 'Annual meeting, members’ night or awards dinner: invite your members by name, keep the list in one place, and see who’s coming.',
+      summaryNeeds: ['personalLinks', 'guestList', 'rsvp'],
+      highlights: [
+        { title: 'Members and guests, told apart', text: 'Give each person a category, such as member, speaker or sponsor, and see who is coming from each.', needs: ['guestCategory', 'insights'] },
+        { title: 'A list you can take to the committee', text: 'Export the guest list with the replies whenever the board asks for it.', needs: ['guestCsvExport'] },
+        { title: 'One page for the whole evening', text: 'The order of the night, the venue and the dress code, said once.', needs: ['corporateProgramme', 'eventDetails'] },
+      ],
+    },
+    'government-and-ngo': {
+      summary: 'Public briefings, training sessions and community days all start the same way: a clear page, an invitation for each participant, and a list of who’s coming.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp', 'guestList'],
+      highlights: [
+        { title: 'Plain details, no guesswork', text: 'Date, time, place and what to bring, on one page that opens on any phone.', needs: ['invitationPage', 'eventDetails'] },
+        { title: 'A record of who was invited', text: 'Keep the list and the replies in one place, and export them when it’s time to report.', needs: ['guestList', 'rsvp', 'guestCsvExport'] },
+        { title: 'Follow up without the phone tree', text: 'See who hasn’t answered yet and send them a message on WhatsApp.', needs: ['followUpLists', 'whatsappLinks'] },
+      ],
+    },
+    'higher-education': {
+      summary: 'Graduation, a guest lecture or an alumni get-together: give each event its own page and send every guest a link with their name on it.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'Families know where to be', text: 'The time of the ceremony, the hall and the dress code are in one place, with a button that opens the location.', needs: ['eventDetails', 'mapLink'] },
+        { title: 'Alumni invited one by one', text: 'Each graduate gets their own link, so the reply you see is theirs.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'Family far away can still say something', text: 'Guests who can’t travel can leave a message on the page.', needs: ['wishes'] },
+      ],
+    },
+    'k-12-schools': {
+      summary: 'School graduation, open day or a parents’ workshop: tell parents the plan on one page and find out how many are coming.',
+      summaryNeeds: ['invitationPage', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'Parents answer in a tap', text: 'Each family opens their own link and says whether they’re coming and how many.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'Sent where parents already are', text: 'Pass each link along on WhatsApp. Nothing to print, nothing lost at the bottom of a school bag.', needs: ['whatsappLinks', 'invitationPage'] },
+        { title: 'The number before the day', text: 'Watch the replies add up, and see who still hasn’t answered.', needs: ['insights', 'followUpLists'] },
+      ],
+    },
+    'independent-schools': {
+      summary: 'From graduation day to the alumni dinner, give each school event a page that looks the part and invite every family by name.',
+      summaryNeeds: ['invitationPage', 'themeCatalog', 'personalLinks'],
+      highlights: [
+        { title: 'A design that suits the day', text: 'Pick from the catalogue: formal for the ceremony, lighter for the reunion.', needs: ['themeCatalog'] },
+        { title: 'Every family gets their own link', text: 'Parents answer for themselves, and you see who is coming and how many.', needs: ['personalLinks', 'rsvp'] },
+        { title: 'Photos from the year', text: 'Open the page with a gallery of the school year, so the invitation already feels like the day.', needs: ['gallery'] },
+      ],
+    },
+    // ADR-O36: this page says who invites and names no rite. Its copy stays on the community event and carries no
+    // religious wording (`tests/adr-o36-religious-organizations-page.test.ts`).
+    'religious-organizations': {
+      summary: 'Planning a get-together for your community? Put the day’s plan on one page, share it with your members, and see who’s coming.',
+      summaryNeeds: ['invitationPage', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'One page everyone can open', text: 'The time, the place and what to bring, on a page that works on any phone.', needs: ['invitationPage', 'eventDetails'] },
+        { title: 'Shared in the groups you already have', text: 'Send the link on WhatsApp, or give each member a link of their own.', needs: ['whatsappLinks', 'personalLinks', 'invitationPage'] },
+        { title: 'Enough food and chairs for everyone', text: 'Replies add up on your dashboard, so you prepare for the number that is really coming.', needs: ['rsvp', 'insights'] },
+      ],
+    },
+    'hospitality-and-venues': {
+      summary: 'Hosting a tasting night, a gala or a show at your venue? Invite your guests by name, show them the plan for the evening, and know how many to expect.',
+      summaryNeeds: ['personalLinks', 'eventDetails', 'rsvp'],
+      highlights: [
+        { title: 'The evening, laid out', text: 'Doors, dinner, the act: guests see the order of the night and a button that opens your location.', needs: ['eventDetails', 'mapLink'] },
+        { title: 'Regulars invited personally', text: 'Keep your list of regulars and send each one a link with their name on it.', needs: ['guestList', 'personalLinks'] },
+        { title: 'A headcount for the kitchen', text: 'Guests say how many they’re bringing, and the total is on your dashboard.', needs: ['rsvp', 'insights'] },
+      ],
+    },
+    'bars-and-restaurants': {
+      summary: 'Live night, a launch party or a neighbourhood get-together: make a page for it, share the link, and see who’s coming.',
+      summaryNeeds: ['invitationPage', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'A page that sets the mood', text: 'Pick a design that feels like your place, then add the date, the time and the line-up.', needs: ['themeCatalog', 'eventDetails'] },
+        { title: 'Shared wherever your crowd is', text: 'Send links on WhatsApp or paste them into any chat.', needs: ['whatsappLinks', 'invitationPage'] },
+        { title: 'Know how busy the night will be', text: 'Replies come in on your dashboard, so you can staff the floor and stock the bar.', needs: ['rsvp', 'insights'] },
+      ],
+    },
+    'real-estate': {
+      summary: 'Open house, a project launch or a client evening: invite buyers and partners by name and see who plans to come.',
+      summaryNeeds: ['personalLinks', 'rsvp', 'insights'],
+      highlights: [
+        { title: 'Easy to find', text: 'The address, the time and a button that opens the location, so nobody gets lost on the way.', needs: ['eventDetails', 'mapLink'] },
+        { title: 'An invitation with a name on it', text: 'Each buyer gets a link of their own, which feels a lot better than a flyer.', needs: ['personalLinks'] },
+        { title: 'Know who to call next', text: 'See who has opened the invitation and who has replied.', needs: ['openTracking', 'rsvp', 'insights'] },
+      ],
+    },
+    'media-and-publishing': {
+      summary: 'Book launch, premiere night or a press briefing: send each guest their own invitation and keep the list tidy.',
+      summaryNeeds: ['personalLinks', 'guestList', 'rsvp'],
+      highlights: [
+        { title: 'A guest list you curate', text: 'Press, authors, partners: add who you want and send each a link of their own.', needs: ['guestList', 'personalLinks'] },
+        { title: 'The running order in one place', text: 'Who speaks when, where to be and what to wear, on one page.', needs: ['corporateProgramme', 'eventDetails'] },
+        { title: 'For those following from elsewhere', text: 'Add the link to your live stream, so people who can’t make it can still follow along.', needs: ['livestreamLink'] },
+      ],
+    },
   },
 
   features: {
@@ -655,8 +806,8 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
  * exist; no page is built for them (step B.12).
  *
  * A title that was only another name for an occasion has left the list of titles above: it is an alias in the registry
- * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or one kind
- * of an active occasion (`EVENT_TYPE_KIND_OF` below).
+ * and builds no page. A title without a category here is not an occasion: an audience page attached to occasions
+ * (`AUDIENCE_OCCASIONS` below, step E.6), or one kind of an active occasion (`EVENT_TYPE_KIND_OF` below).
  */
 export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = Object.fromEntries(
   OCCASIONS.map((occasion) => [occasion.pages.eventType, occasion.id]),
@@ -668,6 +819,75 @@ export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = O
  * excluded `holiday-gathering`, and its copy names no holiday of any faith.
  */
 export const EVENT_TYPE_KIND_OF: Readonly<Record<string, TemplateCategory>> = { 'holiday-parties': 'corporate' };
+
+/**
+ * Step E.6 (LK-31, AR-49; D-146): the audience pages. Such a page says who invites ("Healthcare", "Higher education"),
+ * not what is celebrated, so it is no occasion, owns no design and never becomes a category. It is attached to the
+ * active occasions such a host most often invites to, the main one first, and its page leads to each of them. The
+ * occasion's niche profile is what backs the page: every one named here is active and has one.
+ *
+ * Which occasions a page names is a reading, one line per page, and the owner's to change. A page nobody can attach
+ * leaves this table and the list of titles together; the rule below refuses a title that is in neither place.
+ * `religious-organizations` stays public (ADR-O36): it names the community event and no family rite.
+ */
+export const AUDIENCE_OCCASIONS: Readonly<Record<string, readonly TemplateCategory[]>> = {
+  enterprise: ['conference', 'sales-kickoff', 'employee-appreciation', 'team-building'],
+  businesses: ['corporate', 'client-vip', 'product-launch', 'networking'],
+  'financial-services': ['investor-meeting', 'client-vip', 'conference'],
+  agencies: ['product-launch', 'client-vip', 'tradeshow'],
+  'nonprofits-and-foundations': ['gala', 'community-event', 'networking'],
+  healthcare: ['conference', 'workshop', 'employee-appreciation'],
+  'associations-and-membership': ['conference', 'networking', 'gala'],
+  'government-and-ngo': ['conference', 'workshop', 'community-event'],
+  'higher-education': ['graduation', 'conference', 'reunion'],
+  'k-12-schools': ['graduation', 'community-event', 'workshop'],
+  'independent-schools': ['graduation', 'reunion', 'gala'],
+  'religious-organizations': ['community-event'],
+  'hospitality-and-venues': ['client-vip', 'gala', 'shows'],
+  'bars-and-restaurants': ['shows', 'networking', 'community-event'],
+  'real-estate': ['client-vip', 'product-launch', 'networking'],
+  'media-and-publishing': ['product-launch', 'shows', 'conference'],
+};
+
+/**
+ * The build rule of steps B.2 and E.6 for this route: every address under `/event-types` is an occasion's own page, one
+ * kind of an active occasion, or an audience page attached to active occasions, and exactly one of the three. Answers
+ * what is wrong, in words; nothing when the tables agree. The registry throws on any answer when it is loaded (below),
+ * so a page attached to an excluded or unknown occasion, or to none, fails the build instead of reaching a visitor.
+ */
+export function eventTypePlacementIssues(
+  slugs: readonly string[] = eventTypesTitles.map(slugifyMarketingTitle),
+  audience: Readonly<Record<string, readonly TemplateCategory[]>> = AUDIENCE_OCCASIONS,
+): string[] {
+  const issues: string[] = [];
+  const occasionOf = new Map<string, (typeof OCCASIONS)[number]>(OCCASIONS.map((occasion) => [occasion.id, occasion]));
+  for (const slug of slugs) {
+    const places = [EVENT_TYPE_CATEGORY, EVENT_TYPE_KIND_OF, audience].filter((table) => Object.hasOwn(table, slug)).length;
+    if (places === 0) issues.push(`/event-types/${slug} belongs to no occasion: give it an occasion, or attach it in AUDIENCE_OCCASIONS`);
+    if (places > 1) issues.push(`/event-types/${slug} is placed in more than one way`);
+  }
+  for (const [slug, kind] of Object.entries(EVENT_TYPE_KIND_OF)) {
+    if (isExcludedCategory(kind)) issues.push(`/event-types/${slug} is a kind of ${kind}, which is excluded`);
+  }
+  for (const [slug, attached] of Object.entries(audience)) {
+    if (!slugs.includes(slug)) issues.push(`AUDIENCE_OCCASIONS names ${slug}, which is no title of the route`);
+    if (attached.length === 0) issues.push(`/event-types/${slug} is attached to no occasion`);
+    if (new Set(attached).size !== attached.length) issues.push(`/event-types/${slug} names an occasion twice`);
+    for (const id of attached) {
+      const occasion = occasionOf.get(id);
+      if (!occasion) issues.push(`/event-types/${slug} is attached to ${id}, which is not an occasion`);
+      else if (occasion.status !== 'active') issues.push(`/event-types/${slug} is attached to ${id}, which is excluded`);
+      else if (occasion.nicheProfile === null) issues.push(`/event-types/${slug} is attached to ${id}, which has no niche profile`);
+    }
+  }
+  return issues;
+}
+
+/** The pages of the occasions an audience page is attached to, in the table's order; none for any other page. */
+export function audienceOccasionPages(slug: string, pages: readonly MarketingPage[]): MarketingPage[] {
+  const attached = Object.hasOwn(AUDIENCE_OCCASIONS, slug) ? AUDIENCE_OCCASIONS[slug] : [];
+  return attached.flatMap((id) => pages.filter((page) => EVENT_TYPE_CATEGORY[page.slug] === id));
+}
 
 /** True for the address of an event-type title whose category is excluded: such a title has no page (B.12). */
 export function isExcludedEventType(slug: string): boolean {
@@ -690,6 +910,9 @@ export function buildMarketingPages(env: Record<string, string | undefined> = pr
     resources: resourcesTitles.map((title) => resolvePage('resources', title, env)),
   };
 }
+
+const placementIssues = eventTypePlacementIssues();
+if (placementIssues.length > 0) throw new Error(`B.2 / E.6: ${placementIssues.join('; ')}`);
 
 export const marketingPages = buildMarketingPages();
 export function getMarketingPage(category: MarketingCategory, slug: string) { return marketingPages[category].find(page => page.slug === slug); }
