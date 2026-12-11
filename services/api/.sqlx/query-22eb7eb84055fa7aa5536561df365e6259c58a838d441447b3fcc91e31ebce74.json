@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update guests set rsvp_status = $1, attending_count = $2, rsvp_event_answers = case when $3 then $4 else rsvp_event_answers end, rsvp_waiting = $5 where id = $6 and invitation_id = $7",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4",
+        "Bool",
+        "Jsonb",
+        "Jsonb",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "22eb7eb84055fa7aa5536561df365e6259c58a838d441447b3fcc91e31ebce74"
+}

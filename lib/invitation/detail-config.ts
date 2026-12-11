@@ -192,7 +192,8 @@ export const eventItemSchema = z.object({
   deliveryMode: z.enum(EVENT_DELIVERY_MODES).optional(),
   // Step E.4, slice 2: the seats of this event, and what an answer meets once they are taken (`rsvp-capacity.ts`).
   // Optional and additive: an event without them has no limit. Both lenient reads keep them
-  // (`contracts/vectors/rsvp-capacity.json`, `stored`); no reply writer follows them yet, so no screen offers them.
+  // (`contracts/vectors/rsvp-capacity.json`, `stored`), and both reply writers follow them (D-134, D-135). No screen
+  // offers them yet: the editor's field is slice 3's part 3.
   capacity: z.number().int().min(1).max(CAPACITY_MAX).optional(),
   whenFull: z.enum(WHEN_FULL).optional(),
   note: optionalText(500),

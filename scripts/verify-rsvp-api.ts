@@ -208,7 +208,7 @@ async function main() {
   type Target = Awaited<ReturnType<typeof guest>>;
   /** Every column a guest row has outside its identity, so "unchanged" covers what the RSVP writers must not touch. */
   async function row(id: number) {
-    const [r] = await sql`select rsvp_status, attending_count, rsvp_answers, rsvp_event_answers, guest_count, invited_event_ids,
+    const [r] = await sql`select rsvp_status, attending_count, rsvp_answers, rsvp_event_answers, rsvp_waiting, guest_count, invited_event_ids,
       opened_count, opened_at, sent_at, checked_in_at, category, phone from guests where id = ${id}`;
     return r;
   }
@@ -350,6 +350,105 @@ async function main() {
       else check(`writers agree: ${scenario.name}`, false, `next ${JSON.stringify(notice(nextUrl))} ${JSON.stringify(sorted(a))} ${JSON.stringify(ma)} | rust ${JSON.stringify(notice(rustUrl))} ${JSON.stringify(sorted(b))} ${JSON.stringify(mb)}`);
     }
     check(`both writers give the same notice, guest row and analytics row in all ${scenarios.length} guest scenarios`, parity === scenarios.length, `${parity} / ${scenarios.length}`);
+
+    // ── 1b. Step E.4 (D-135): the seats of an event, through both writers ──
+    // Each writer gets an invitation of its own with the same rows: a stored reply takes seats the other would count.
+    const GALA = { id: 'gala', title: 'Gala' };
+    const TOUR = { id: 'tour', title: 'Tour' };
+    const JOINED = '2026-12-01T08:00:00.000Z';
+    type Seat = { status: string; attending: number | null; eventAnswers?: unknown; waiting?: unknown };
+    async function seat(target: Target, seed: Seat) {
+      await sql`update guests set rsvp_status = ${seed.status}, attending_count = ${seed.attending},
+        rsvp_event_answers = ${json(seed.eventAnswers)}::text::jsonb, rsvp_waiting = ${json(seed.waiting)}::text::jsonb where id = ${target.id}`;
+    }
+    const attendingAt = (answers: Record<string, number>) => Object.fromEntries(Object.entries(answers).map(([id, attending]) => [id, { status: 'CONFIRMED', attending }]));
+    const waitingFor = (...events: [string, number][]) => ({ joinedAt: JOINED, events: events.map(([id, party]) => ({ id, party })) });
+    const three = { events: [{ ...GALA, capacity: 3 }] };
+    const twoWithList = { events: [{ ...GALA, capacity: 2, whenFull: 'queue' }] };
+    const taken = (attending: number): Seat[] => [{ status: 'CONFIRMED', attending }];
+    const bothEvents = { 'ev:gala': 'CONFIRMED', 'evn:gala': '2', 'ev:tour': 'CONFIRMED', 'evn:tour': '2' };
+    type SeatScenario = { name: string; config: unknown; others: Seat[]; self?: Seat; form: Form; expected: Record<string, string> };
+    const seatScenarios: SeatScenario[] = [
+      { name: 'the party fits exactly', config: three, others: taken(1), form: { status: 'CONFIRMED', guestCount: '2' }, expected: { rsvp: 'saved' } },
+      { name: 'one seat left for a party of two, no list', config: three, others: taken(2), form: { status: 'CONFIRMED', guestCount: '2' }, expected: { rsvp: 'full', rsvpe: 'gala', rsvps: '1' } },
+      { name: 'no seat left, no list', config: three, others: taken(3), form: { status: 'CONFIRMED', guestCount: '1' }, expected: { rsvp: 'full', rsvpe: 'gala', rsvps: '0' } },
+      { name: 'a decline at a full event', config: three, others: taken(3), form: { status: 'DECLINED' }, expected: { rsvp: 'saved' } },
+      { name: 'the guest\u2019s own seats do not count against them', config: three, others: taken(1), self: { status: 'CONFIRMED', attending: 2 }, form: { status: 'CONFIRMED', guestCount: '2' }, expected: { rsvp: 'saved' } },
+      { name: 'more than their own seat and the room left', config: three, others: taken(1), self: { status: 'CONFIRMED', attending: 1 }, form: { status: 'CONFIRMED', guestCount: '3' }, expected: { rsvp: 'full', rsvpe: 'gala', rsvps: '2' } },
+      { name: 'a full event with a list, one answer', config: twoWithList, others: taken(2), form: { status: 'CONFIRMED', guestCount: '2' }, expected: { rsvp: 'waiting', rsvpe: 'gala' } },
+      { name: 'a waiting party replies again and keeps the time it joined', config: twoWithList, others: taken(2), self: { status: 'PENDING', attending: null, waiting: waitingFor(['gala', 1]) }, form: { status: 'CONFIRMED', guestCount: '2' }, expected: { rsvp: 'waiting', rsvpe: 'gala' } },
+      { name: 'a waiting party declines and the wait ends', config: twoWithList, others: taken(2), self: { status: 'PENDING', attending: null, waiting: waitingFor(['gala', 1]) }, form: { status: 'DECLINED' }, expected: { rsvp: 'saved' } },
+      {
+        name: 'per event: one event seats the party and the other puts it on its list',
+        config: { rsvp: { perEvent: true }, events: [{ ...GALA, capacity: 5 }, { ...TOUR, capacity: 1, whenFull: 'queue' }] },
+        others: [{ status: 'CONFIRMED', attending: 1, eventAnswers: attendingAt({ gala: 1, tour: 1 }) }],
+        form: bothEvents,
+        expected: { rsvp: 'waiting', rsvpe: 'tour' },
+      },
+      {
+        name: 'per event: one event refuses, so nothing is stored, also where another has a list',
+        config: { rsvp: { perEvent: true }, events: [{ ...GALA, capacity: 1 }, { ...TOUR, capacity: 1, whenFull: 'queue' }] },
+        others: [{ status: 'CONFIRMED', attending: 1, eventAnswers: attendingAt({ gala: 1, tour: 1 }) }],
+        form: bothEvents,
+        expected: { rsvp: 'full', rsvpe: 'gala', rsvps: '0' },
+      },
+    ];
+    // A party that joins now joins at each writer's own instant: only that it is one is compared. A kept time is exact.
+    const comparable = (stored: Record<string, unknown>) => {
+      const waiting = stored.rsvp_waiting as { joinedAt?: unknown; events?: unknown } | null;
+      if (!waiting) return stored;
+      const instant = typeof waiting.joinedAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(waiting.joinedAt);
+      return { ...stored, rsvp_waiting: { events: waiting.events, joinedAt: waiting.joinedAt === JOINED ? JOINED : instant ? 'an instant' : waiting.joinedAt } };
+    };
+    let seatParity = 0;
+    for (const [index, scenario] of seatScenarios.entries()) {
+      const outcomes: { notice: Record<string, string>; row: unknown; metas: unknown; keys: number }[] = [];
+      for (const backend of ['next', 'rust'] as const) {
+        const inv = await invitation(owner.id, `seats-${index}-${backend}`, scenario.config);
+        for (const [i, other] of scenario.others.entries()) await seat(await guest(inv, `s${index}-${backend}-o${i}`), other);
+        const self = await guest(inv, `s${index}-${backend}-self`);
+        if (scenario.self) await seat(self, scenario.self);
+        const url = await guestAction(self, scenario.form, backend);
+        outcomes.push({ notice: notice(url), row: comparable(await row(self.id)), metas: await metas(self.id), keys: (await keysOf(self.id)).length });
+      }
+      const [viaNext, viaRust] = outcomes;
+      const agree = same(viaNext.notice, scenario.expected) && same(viaRust.notice, scenario.expected) && same(viaNext.row, viaRust.row) && same(viaNext.metas, viaRust.metas) && viaNext.keys === viaRust.keys;
+      if (agree) seatParity++;
+      else check(`E.4 writers agree: ${scenario.name}`, false, `expected ${JSON.stringify(scenario.expected)} | next ${JSON.stringify(viaNext)} | rust ${JSON.stringify(viaRust)}`);
+    }
+    check(`E.4 both writers give the expected notice and the same guest row, analytics row and key in all ${seatScenarios.length} seat scenarios`, seatParity === seatScenarios.length, `${seatParity} / ${seatScenarios.length}`);
+
+    // The last seats under replies sent at the same time: exactly the capacity is seated, through each writer and
+    // through both at once (the two take the same first lock, `for no key update` on the invitation's row).
+    const seatsStored = async (invitationId: number) =>
+      Number((await sql`select coalesce(sum(attending_count), 0) as seats from guests where invitation_id = ${invitationId} and rsvp_status = 'CONFIRMED'`)[0].seats);
+    const lastSeats: string[] = [];
+    for (const backend of ['next', 'rust'] as const) {
+      const inv = await invitation(owner.id, `last-${backend}`, three);
+      const racers = await Promise.all(Array.from({ length: 8 }, (_, i) => guest(inv, `last-${backend}-${i}`)));
+      const kinds = (await Promise.all(racers.map((racer) => guestAction(racer, { status: 'CONFIRMED', guestCount: '1' }, backend)))).map((url) => notice(url).rsvp);
+      lastSeats.push(`${backend}: ${kinds.filter((kind) => kind === 'saved').length} saved, ${kinds.filter((kind) => kind === 'full').length} full, ${await seatsStored(inv.id)} seats`);
+    }
+    check('E.4 eight replies at once for three seats seat exactly three, through each writer', lastSeats.every((line) => line.endsWith(': 3 saved, 5 full, 3 seats')), lastSeats.join('; '));
+
+    const { rsvpSubmissionFromForm: submissionOf } = await import('../lib/invitation/rsvp-decision');
+    const sharedInv = await invitation(owner.id, 'last-both', { events: [{ ...GALA, capacity: 4 }] });
+    const sharedRacers = await Promise.all(Array.from({ length: 10 }, (_, i) => guest(sharedInv, `last-both-${i}`)));
+    const oneSeat = new FormData();
+    oneSeat.set('status', 'CONFIRMED');
+    oneSeat.set('guestCount', '1');
+    // The Rust calls go straight to the client, so they cannot race the action over `BACKEND_RSVP`.
+    const sharedKinds = await Promise.all(
+      sharedRacers.map((racer, i) =>
+        i % 2
+          ? writeGuestRsvpThroughApi({ slug: racer.slug, guestSlug: racer.segment, submission: submissionOf(oneSeat), flags: { maybe: true, perEvent: true, inviteOnlyEvents: true, questions: true }, idempotencyKey: randomUUID() }).then((outcome) => outcome.kind)
+          : guestAction(racer, { status: 'CONFIRMED', guestCount: '1' }, 'next').then((url) => notice(url).rsvp),
+      ),
+    );
+    const sharedSeats = await seatsStored(sharedInv.id);
+    check('E.4 ten replies at once for four seats, five through each writer on one invitation: four seated, six refused, no deadlock',
+      sharedKinds.filter((kind) => kind === 'saved').length === 4 && sharedKinds.filter((kind) => kind === 'full').length === 6 && sharedSeats === 4,
+      `${sharedKinds.join(',')} | ${sharedSeats} seats`);
 
     // Links: a guest with a token is reached by its token only (B-011); an unknown link is closed.
     const linkInv = await invitation(owner.id, 'links', {});
@@ -751,6 +850,31 @@ async function main() {
     const raced = await row(racing.id);
     check('concurrent overrides of two events of one guest lose neither answer (row lock)',
       raced.rsvp_event_answers?.akad?.status === 'CONFIRMED' && raced.rsvp_event_answers?.resepsi?.status === 'DECLINED', JSON.stringify(raced.rsvp_event_answers));
+
+    // Step E.4 (D-135): the host's override is the promotion. It is not asked the capacity, it seats a waiting party
+    // once, and it ends the wait: for the one event answered, then for the whole invitation.
+    const promoteInv = await invitation(owner.id, 'promote', { rsvp: { perEvent: true }, events: EVENTS.map((event) => ({ ...event, capacity: 1, whenFull: 'queue' })) });
+    const promotions: string[] = [];
+    const promotedRows: unknown[] = [];
+    for (const backend of ['next', 'rust'] as const) {
+      const holder = await guest(promoteInv, `promote-holder-${backend}`);
+      await seat(holder, { status: 'CONFIRMED', attending: 1, eventAnswers: attendingAt({ akad: 1, resepsi: 1 }) });
+      const party = await guest(promoteInv, `promote-${backend}`);
+      await seat(party, { status: 'PENDING', attending: null, waiting: waitingFor(['akad', 2], ['resepsi', 2]) });
+      await hostAction(party, 'event:akad:CONFIRMED', backend);
+      const afterOne = await row(party.id);
+      await hostAction(party, 'CONFIRMED', backend);
+      const afterAll = await row(party.id);
+      await hostAction(party, 'CONFIRMED', backend);
+      const again = await row(party.id);
+      const ok =
+        afterOne.rsvp_event_answers?.akad?.status === 'CONFIRMED' && same(afterOne.rsvp_waiting, waitingFor(['resepsi', 2])) &&
+        afterAll.rsvp_status === 'CONFIRMED' && afterAll.rsvp_waiting === null && again.rsvp_waiting === null && same(afterAll, again);
+      promotions.push(`${backend}: ${ok ? 'ok' : `${JSON.stringify(afterOne.rsvp_waiting)} then ${JSON.stringify(sorted(afterAll))}`}`);
+      promotedRows.push([afterOne, afterAll]);
+    }
+    check('E.4 the host\u2019s override seats a waiting party past the capacity and ends its wait, for one event and then for the invitation, the same through each writer',
+      promotions.every((line) => line.endsWith(': ok')) && same(promotedRows[0], promotedRows[1]), promotions.join('; '));
 
     const direct = async (target: Target, ownerToken: string) =>
       writeHostRsvpThroughApi({ invitationId: target.invitationId, guestId: target.id, status: 'CONFIRMED', flags: { perEvent: true, inviteOnlyEvents: true }, ownerToken }).then(

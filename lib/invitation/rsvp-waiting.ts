@@ -13,6 +13,7 @@
  * events keep theirs, and the overall answer is what the remaining answers amount to. A party that already waits keeps
  * the time it joined, so replying again never costs it its place.
  */
+import { z } from 'zod';
 import { CAPACITY_MAX, seatsTaken } from './rsvp-capacity';
 import { overallFromAskedAnswers, type AskedEvent, type EventAnswers, type HostRsvpStatus } from './rsvp-events';
 import type { RsvpStatus } from './rsvp-rules';
@@ -22,11 +23,18 @@ export type WaitingEvent = { id: string; party: number };
 /** `joinedAt` is an ISO instant: the order of the list, oldest first. */
 export type Waiting = { joinedAt: string; events: WaitingEvent[] };
 
-/** The column as stored. Each entry is read on its own, so a damaged one costs only itself; no entry left = not waiting. */
+/** The form both writers store the time joined in (`toISOString()`), and the only one either reads (D-135). */
+const INSTANT = z.string().datetime({ offset: true });
+
+/**
+ * The column as stored. Each entry is read on its own, so a damaged one costs only itself; no entry left = not waiting.
+ * The time joined is an ISO instant with an offset: a looser date would be read by this writer's `Date.parse` and not
+ * by the engine's, and the two must read one row alike (`waitingRead` of `contracts/vectors/rsvp-capacity.json`).
+ */
 export function readWaiting(raw: unknown): Waiting | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const { joinedAt, events } = raw as { joinedAt?: unknown; events?: unknown };
-  if (typeof joinedAt !== 'string' || Number.isNaN(Date.parse(joinedAt)) || !Array.isArray(events)) return null;
+  if (typeof joinedAt !== 'string' || !INSTANT.safeParse(joinedAt).success || Number.isNaN(Date.parse(joinedAt)) || !Array.isArray(events)) return null;
   const read: WaitingEvent[] = [];
   for (const entry of events) {
     if (!entry || typeof entry !== 'object') continue;

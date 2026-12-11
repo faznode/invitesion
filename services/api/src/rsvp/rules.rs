@@ -470,7 +470,7 @@ pub struct HostUpdate {
 
 /// `overallFromAskedAnswers`: like a guest's, but some events may be unset: "tidak hadir" only once every asked event is
 /// declined, else still "belum menjawab"; people unknown while any "hadir" has no count (E-033).
-fn overall_from_asked(asked: &[&EventItem], answers: &EventAnswers) -> (HostStatus, Option<i64>) {
+pub fn overall_from_asked(asked: &[&EventItem], answers: &EventAnswers) -> (HostStatus, Option<i64>) {
     let given: Vec<&EventAnswer> = asked.iter().filter_map(|event| answers.get(event.id.as_deref()?)).collect();
     let confirmed: Vec<&&EventAnswer> = given.iter().filter(|answer| answer.status == RsvpStatus::Confirmed).collect();
     if !confirmed.is_empty() {

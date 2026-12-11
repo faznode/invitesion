@@ -1,27 +1,27 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select guest_count, invited_event_ids, rsvp_event_answers from guests where id = $1 and invitation_id = $2 for update",
+  "query": "select rsvp_status, attending_count, rsvp_event_answers, invited_event_ids from guests where invitation_id = $1 and id <> $2",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "guest_count",
-        "type_info": "Int4",
+        "name": "rsvp_status",
+        "type_info": "Varchar",
         "origin": {
           "Table": {
             "table": "guests",
-            "name": "guest_count"
+            "name": "rsvp_status"
           }
         }
       },
       {
         "ordinal": 1,
-        "name": "invited_event_ids",
-        "type_info": "Jsonb",
+        "name": "attending_count",
+        "type_info": "Int4",
         "origin": {
           "Table": {
             "table": "guests",
-            "name": "invited_event_ids"
+            "name": "attending_count"
           }
         }
       },
@@ -35,6 +35,17 @@
             "name": "rsvp_event_answers"
           }
         }
+      },
+      {
+        "ordinal": 3,
+        "name": "invited_event_ids",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "invited_event_ids"
+          }
+        }
       }
     ],
     "parameters": {
@@ -46,8 +57,9 @@
     "nullable": [
       false,
       true,
+      true,
       true
     ]
   },
-  "hash": "a9038e653e10c803fe6cde4d23b46d1834893acdf1e4825c218e152b17a26407"
+  "hash": "c4bbbf9981c747c0d6ffb7cc38e5b3570735ccbebfbc58e8e93b5be03bc577c7"
 }

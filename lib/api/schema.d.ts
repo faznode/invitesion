@@ -622,8 +622,13 @@ export interface components {
             /** @description Stable machine code, `domain.reason`. */
             code: string;
             detail?: string | null;
-            /** @description The event a `rsvp.event_answer_missing` problem is about. */
+            /** @description The event a `rsvp.event_answer_missing` or `rsvp.event_full` problem is about. */
             eventId?: string | null;
+            /**
+             * Format: int64
+             * @description The seats the guest of a `rsvp.event_full` problem may still have at that event (step E.4); 0 when none.
+             */
+            seatsAvailable?: number | null;
             /** @description The question a `rsvp.answer_invalid` problem is about. */
             questionId?: string | null;
             /** @description The rule a `roster.row_invalid` problem broke: `name`, `phone`, `seats` or `category` (B-033). */
@@ -862,7 +867,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description RSVP is closed (`rsvp.closed`; detail `disabled`, `deadline` or `expired`) */
+            /** @description RSVP is closed (`rsvp.closed`; detail `disabled`, `deadline` or `expired`), or an event has no room for the party (`rsvp.event_full`, with `eventId` and `seatsAvailable`); nothing was written */
             409: {
                 headers: {
                     [name: string]: unknown;

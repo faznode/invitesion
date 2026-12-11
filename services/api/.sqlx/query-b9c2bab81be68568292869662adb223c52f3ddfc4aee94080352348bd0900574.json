@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select invited_event_ids, rsvp_event_answers, rsvp_status, attending_count from guests where id = $1 and invitation_id = $2 for update",
+  "query": "select invited_event_ids, rsvp_event_answers, rsvp_status, attending_count, rsvp_waiting from guests where id = $1 and invitation_id = $2 for update",
   "describe": {
     "columns": [
       {
@@ -46,6 +46,17 @@
             "name": "attending_count"
           }
         }
+      },
+      {
+        "ordinal": 4,
+        "name": "rsvp_waiting",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "guests",
+            "name": "rsvp_waiting"
+          }
+        }
       }
     ],
     "parameters": {
@@ -58,8 +69,9 @@
       true,
       true,
       false,
+      true,
       true
     ]
   },
-  "hash": "8f319c6a1893a45a6cc1a41c00eb1a7565a437c9b5a89368b4045eb96bccccfa"
+  "hash": "b9c2bab81be68568292869662adb223c52f3ddfc4aee94080352348bd0900574"
 }

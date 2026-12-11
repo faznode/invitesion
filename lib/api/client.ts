@@ -27,6 +27,8 @@ export type ApiProblemExtras = {
   questionId?: string;
   reason?: string;
   retryAfter?: number;
+  /** Step E.4: the seats the guest of a `rsvp.event_full` problem may still have at `eventId`. */
+  seatsAvailable?: number;
   /** B-035: the version a `content.version_conflict` found stored. */
   currentVersion?: number;
   /** B-035: the fields a `content.media_refused` or `content.theme_not_entitled` problem refused. */
@@ -127,6 +129,7 @@ async function send<T>(config: ApiConfig, method: 'GET' | 'POST', path: string, 
         eventId?: unknown;
         questionId?: unknown;
         reason?: unknown;
+        seatsAvailable?: unknown;
         currentVersion?: unknown;
         issues?: unknown;
       };
@@ -135,6 +138,9 @@ async function send<T>(config: ApiConfig, method: 'GET' | 'POST', path: string, 
       if (typeof problem.eventId === 'string') extras.eventId = problem.eventId;
       if (typeof problem.questionId === 'string') extras.questionId = problem.questionId;
       if (typeof problem.reason === 'string') extras.reason = problem.reason;
+      if (Number.isInteger(problem.seatsAvailable) && (problem.seatsAvailable as number) >= 0) {
+        extras.seatsAvailable = problem.seatsAvailable as number;
+      }
       if (Number.isInteger(problem.currentVersion) && (problem.currentVersion as number) >= 0) {
         extras.currentVersion = problem.currentVersion as number;
       }

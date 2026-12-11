@@ -1,8 +1,8 @@
 //! Step E.4, slice 3, part 1: how the seats of one event are counted from the guests' stored rows, and what a whole
 //! reply meets when it is asked of every event that has a capacity. The engine's port of
 //! `lib/invitation/rsvp-event-seats.ts`, in the same order, and the lists `eventSeats` and `writes` of
-//! `contracts/vectors/rsvp-capacity.json` decide whether the two agree (`tests/rsvp_capacity_vectors.rs`). No endpoint
-//! calls it yet: the count under the invitation's row lock is part 2.
+//! `contracts/vectors/rsvp-capacity.json` decide whether the two agree (`tests/rsvp_capacity_vectors.rs`). The guest's
+//! reply (`http.rs`, `guest_rsvp`) asks it on rows read under the invitation's row lock (part 2, D-135).
 //!
 //! The count: a guest holds seats at an event only while the event is for them. While the invitation asks one answer,
 //! that answer is the answer for every event the guest is invited to. While it asks an answer per event, only the

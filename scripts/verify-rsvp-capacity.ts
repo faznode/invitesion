@@ -11,8 +11,8 @@
  * follow-up list. (3) An answer per event: a party is seated at the event with room and waits for the other.
  * (4) The same key twice writes once. Temporary rows are removed at the end.
  *
- * Not covered here: the engine's writer (`guest_rsvp`), which does not count yet, and the host's override, which is a
- * server action (its pure rule, `waitingAfterHostAnswer`, is in `tests/e4-rsvp-waiting.test.ts`).
+ * Not covered here, and proven in `scripts/verify-rsvp-api.ts` through the real action and the real engine (D-135):
+ * the engine's writer (`guest_rsvp`), both writers on one invitation at the same time, and the host's override.
  */
 import Module from 'node:module';
 

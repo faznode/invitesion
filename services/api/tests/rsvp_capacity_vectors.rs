@@ -1,13 +1,16 @@
-//! Step E.4, slice 1 parity: the capacity vectors the TypeScript suite runs (`tests/e4-rsvp-capacity.test.ts`), run
-//! here against the engine's port (`src/rsvp/capacity.rs`). No endpoint calls the rule yet; both suites must pass this
-//! file before a reply writer does.
+//! Step E.4 parity: the capacity vectors the TypeScript suite runs (`tests/e4-rsvp-capacity.test.ts` and the two test
+//! files beside it), run here against the engine's ports (`src/rsvp/capacity.rs`, `seats.rs`, `waiting.rs`). The
+//! guest's reply and the host's override call them (`src/rsvp/http.rs`, D-135), so a change to a rule starts with the
+//! vectors and both suites must pass this file.
 
 use invitesion_api::rsvp::capacity::{
     CAPACITY_MAX, CapacityDecision, CapacityQuestion, CapacityStanding, WhenFull, capacity_standing, decide_capacity,
     read_capacity, read_when_full, seats_taken,
 };
 use invitesion_api::rsvp::content::{EventItem, read_rsvp_config};
+use invitesion_api::rsvp::rules::{Column, HostStatus, read_event_answers};
 use invitesion_api::rsvp::seats::{SeatMode, SeatRow, SeatsDecision, SeatsQuestion, decide_seats, seats_held_at};
+use invitesion_api::rsvp::waiting::{ReplyWrite, queued_reply, read_waiting, waiting_after_host_answer};
 use serde_json::{Value, json};
 
 fn vectors() -> Value {
@@ -199,5 +202,79 @@ fn every_write_of_the_vectors_is_accepted_refused_or_queued() {
             SeatsDecision::Queue(event_ids) => json!({ "kind": "queue", "eventIds": event_ids }),
         };
         assert_eq!(found, case["expected"], "{}", case["name"]);
+    }
+}
+
+/// Step E.4, slice 3, part 2 (D-135): the waiting list a row stores, as the engine reads it (`src/rsvp/waiting.rs`).
+/// The TypeScript read runs the same list (`tests/e4-rsvp-waiting.test.ts`).
+#[test]
+fn the_waiting_list_a_row_stores_is_read_entry_by_entry() {
+    let vectors = vectors();
+    let list = cases(&vectors, "waitingRead");
+    assert!(list.len() >= 18);
+    for case in list {
+        assert_eq!(json!(read_waiting(Some(&case["value"]))), case["expected"], "{}", case["name"]);
+    }
+    assert_eq!(read_waiting(None), None, "a column that is SQL NULL is no list");
+}
+
+/// The row a queued reply stores. A write without `rsvpEventAnswers` leaves that column, null clears it, and the
+/// same holds for what is expected.
+#[test]
+fn the_row_a_queued_reply_stores() {
+    let vectors = vectors();
+    let list = cases(&vectors, "queued");
+    assert!(list.len() >= 15);
+    for case in list {
+        let write = &case["write"];
+        let answers = match write.get("rsvpEventAnswers") {
+            None => Column::Keep,
+            Some(Value::Null) => Column::Clear,
+            Some(stored) => Column::Set(read_event_answers(Some(stored))),
+        };
+        let asked_ids = case["asked"].as_array().expect("asked is a list of event ids");
+        let asked_events = if asked_ids.is_empty() {
+            Vec::new()
+        } else {
+            seat_events(&Value::Array(asked_ids.iter().map(|id| json!({ "id": id, "title": id })).collect()))
+        };
+        let asked: Vec<&EventItem> = asked_events.iter().collect();
+        let event_ids: Vec<String> = case["eventIds"]
+            .as_array()
+            .expect("eventIds is a list")
+            .iter()
+            .map(|id| id.as_str().expect("an event id").to_string())
+            .collect();
+        let Some(HostStatus::Answer(status)) = HostStatus::parse(write["status"].as_str().expect("a status")) else {
+            panic!("a vector's write carries an answer: {}", case["name"]);
+        };
+        let reply = queued_reply(
+            &ReplyWrite { status, attending_count: write["attendingCount"].as_i64(), rsvp_event_answers: &answers },
+            &event_ids,
+            &asked,
+            Some(&case["storedWaiting"]),
+            case["now"].as_str().expect("now is an ISO instant"),
+        );
+        let mut found = json!({
+            "rsvpStatus": reply.rsvp_status.as_str(),
+            "attendingCount": reply.attending_count,
+            "rsvpWaiting": reply.rsvp_waiting,
+        });
+        if let Some(column) = reply.rsvp_event_answers.to_json() {
+            found["rsvpEventAnswers"] = column.unwrap_or(Value::Null);
+        }
+        assert_eq!(found, case["expected"], "{}", case["name"]);
+    }
+}
+
+/// What the host's answer does to the list: without `eventId` the answer is for the whole invitation.
+#[test]
+fn what_the_hosts_answer_does_to_the_waiting_list() {
+    let vectors = vectors();
+    let list = cases(&vectors, "hostAnswer");
+    assert!(list.len() >= 6);
+    for case in list {
+        let found = waiting_after_host_answer(Some(&case["stored"]), case.get("eventId").and_then(Value::as_str));
+        assert_eq!(json!(found), case["expected"], "{}", case["name"]);
     }
 }

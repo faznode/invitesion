@@ -2,11 +2,14 @@
 // the host's answer does to the list, and that the follow-up lists leave a waiting party out. The writer's transaction
 // itself is proven on a database by `scripts/verify-rsvp-capacity.ts`.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { analyticsTotals, followUpKind, followUpLists, type AnalyticsGuest } from '../lib/invitation/host-analytics';
 import { seatsHeldAt } from '../lib/invitation/rsvp-event-seats';
 import type { AskedEvent } from '../lib/invitation/rsvp-events';
-import { isWaiting, queuedReply, readWaiting, waitingAfterHostAnswer, waitingListOf } from '../lib/invitation/rsvp-waiting';
+import { isWaiting, queuedReply, readWaiting, waitingAfterHostAnswer, waitingListOf, type ReplyWrite } from '../lib/invitation/rsvp-waiting';
 
 const JOINED = '2026-12-10T08:00:00.000Z';
 const NOW = new Date('2026-12-10T09:30:00.000Z');
@@ -92,4 +95,48 @@ test('E.4: a waiting party is in neither follow-up list and gets no reminder, wh
   assert.deepEqual([lists.unanswered.map((row) => row.id), lists.unopened.map((row) => row.id)], [[1, 5], [3]]);
   const totals = analyticsTotals(rows);
   assert.deepEqual([totals.unanswered, totals.unopened, totals.rsvp.counts.PENDING], [2, 1, 5]);
+});
+
+// Step E.4, slice 3, part 2, the engine's half (D-135): the three lists both writers run. The engine's port runs the
+// same file in `services/api/tests/rsvp_capacity_vectors.rs`; `scripts/api/rsvp-waiting-vectors.ts` writes it.
+type WaitingVectors = {
+  waitingRead: { name: string; value: unknown; expected: unknown }[];
+  queued: { name: string; write: ReplyWrite; eventIds: string[]; asked: string[]; storedWaiting: unknown; now: string; expected: unknown }[];
+  hostAnswer: { name: string; stored: unknown; eventId?: string; expected: unknown }[];
+};
+const shared = JSON.parse(readFileSync(join(process.cwd(), 'contracts/vectors/rsvp-capacity.json'), 'utf8')) as WaitingVectors;
+const plain = (value: unknown) => JSON.parse(JSON.stringify(value ?? null));
+
+test('E.4 (D-135): the stored waiting list is read as the shared vectors say', () => {
+  assert.ok(shared.waitingRead.length >= 18);
+  for (const entry of shared.waitingRead) assert.deepEqual(plain(readWaiting(entry.value)), entry.expected, entry.name);
+  // A date `Date.parse` would take and the engine would not is no time joined for either writer.
+  assert.equal(readWaiting({ joinedAt: 'December 10, 2026 08:00:00', events: [{ id: 'gala', party: 1 }] }), null);
+  assert.equal(shared.waitingRead.filter((entry) => entry.expected !== null).length, 4);
+});
+
+test('E.4 (D-135): a queued reply stores the row the shared vectors say', () => {
+  assert.ok(shared.queued.length >= 15);
+  for (const entry of shared.queued) {
+    const stored = queuedReply({
+      write: entry.write,
+      eventIds: entry.eventIds,
+      asked: entry.asked.map((id) => ({ id, title: id })) as AskedEvent[],
+      storedWaiting: entry.storedWaiting,
+      now: new Date(entry.now),
+    });
+    assert.deepEqual(plain(stored), entry.expected, entry.name);
+  }
+  // Both ways of asking are in the list, and a queued reply never stores an attending answer for a queued event.
+  assert.ok(shared.queued.some((entry) => entry.asked.length === 0) && shared.queued.some((entry) => entry.asked.length > 0));
+});
+
+test('E.4 (D-135): the host\'s answer changes the waiting list as the shared vectors say', () => {
+  assert.ok(shared.hostAnswer.length >= 6);
+  for (const entry of shared.hostAnswer) assert.deepEqual(plain(waitingAfterHostAnswer(entry.stored, entry.eventId)), entry.expected, entry.name);
+});
+
+test('E.4 (D-135): the committed lists are the ones the rule writes', () => {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/api/rsvp-waiting-vectors.ts', '--check'], { cwd: process.cwd(), encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });

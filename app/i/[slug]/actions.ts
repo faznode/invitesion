@@ -120,6 +120,8 @@ function rsvpRefusalQuery(refusal: Exclude<GuestRsvpDecision, { kind: 'write' }>
   if (refusal.kind === 'events') return `rsvp=events&rsvpe=${encodeURIComponent(refusal.eventId)}`;
   if (refusal.kind === 'answers') return `rsvp=answers&rsvpq=${encodeURIComponent(refusal.questionId)}`;
   if (refusal.kind === 'busy') return refusal.retryAfter ? `rsvp=busy&rsvpr=${refusal.retryAfter}` : 'rsvp=busy';
+  // E.4 (D-135): the engine's refusal for an event without room, in the query the TypeScript writer's refusal gives.
+  if (refusal.kind === 'full') return `rsvp=full&rsvpe=${encodeURIComponent(refusal.eventId)}&rsvps=${refusal.seatsAvailable}`;
   // R-03 (D-043): the outcome is unknown, so the form comes back with the same key; sending it again writes at most once.
   if (refusal.kind === 'unconfirmed') return `rsvp=retry&rsvpk=${encodeURIComponent(refusal.key)}`;
   return refusal.kind === 'closed' ? 'rsvp=closed' : 'rsvp=invalid';
@@ -176,6 +178,10 @@ export async function submitRsvp(formData: FormData) {
       idempotencyKey: isRsvpFormKey(key) ? key : null,
     });
     if (outcome.kind !== 'saved') redirect(`${guestPath(slug, guestSlug)}?${rsvpRefusalQuery(outcome)}`);
+    // E.4 (D-135): the engine stores a waiting party as the TypeScript writer does, and its answer keeps one shape for
+    // both, so the notice is read from the row here too: a waiting party is told it waits, also on a replay.
+    const savedGuestId = await guestIdOfLink(slug, guestSlug);
+    if (savedGuestId !== null) await rsvpSaved(slug, guestSlug, savedGuestId);
     revalidatePath(guestPath(slug, guestSlug));
     redirect(`${guestPath(slug, guestSlug)}?rsvp=saved`);
   }
@@ -225,6 +231,16 @@ async function rsvpSaved(slug: string, guestSlug: string, guestId: number): Prom
   const waiting = readWaiting(row?.rsvpWaiting);
   revalidatePath(guestPath(slug, guestSlug));
   redirect(`${guestPath(slug, guestSlug)}?${waiting ? `rsvp=waiting&rsvpe=${encodeURIComponent(waiting.events[0].id)}` : 'rsvp=saved'}`);
+}
+
+/**
+ * The guest a personal link names, for the notice after the engine's write: the engine resolved the same link by the
+ * same rule (B-011), and only a live invitation is read (B-031). Null when the link no longer resolves.
+ */
+async function guestIdOfLink(slug: string, guestSlug: string): Promise<number | null> {
+  const [invitation] = await db.select({ id: invitations.id }).from(invitations).where(and(eq(invitations.slug, slug), liveInvitation)).limit(1);
+  const guest = invitation ? await findGuestByLinkSegment(invitation.id, guestSlug) : null;
+  return guest?.id ?? null;
 }
 
 /** The page's notice after a wish (`?wish=`; `wishr` the seconds until a limit's window ends, `wishk` the key to resend). */

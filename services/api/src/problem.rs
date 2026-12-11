@@ -21,9 +21,12 @@ pub struct Problem {
     pub code: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
-    /// The event a `rsvp.event_answer_missing` problem is about.
+    /// The event a `rsvp.event_answer_missing` or `rsvp.event_full` problem is about.
     #[serde(rename = "eventId", default, skip_serializing_if = "Option::is_none")]
     pub event_id: Option<String>,
+    /// The seats the guest of a `rsvp.event_full` problem may still have at that event (step E.4); 0 when none.
+    #[serde(rename = "seatsAvailable", default, skip_serializing_if = "Option::is_none")]
+    pub seats_available: Option<u64>,
     /// The question a `rsvp.answer_invalid` problem is about.
     #[serde(rename = "questionId", default, skip_serializing_if = "Option::is_none")]
     pub question_id: Option<String>,
@@ -71,6 +74,10 @@ pub enum ApiError {
     /// The resource's state refuses the request (`detail` names why, e.g. `deadline`).
     #[error("conflict ({0})")]
     Conflict(&'static str, Option<String>),
+    /// Step E.4: an event without room refuses a reply and nothing was written (`rsvp.event_full`). The first refusing
+    /// event in the invitation's order, and the seats this guest may still have there.
+    #[error("event full ({event_id})")]
+    EventFull { event_id: String, seats_available: u64 },
     /// The write was prepared from another version than the stored one, carried as `currentVersion` (B-035).
     #[error("stale version ({0})")]
     StaleVersion(&'static str, i32),
@@ -98,6 +105,7 @@ impl ApiError {
             ApiError::BadRequest(code, detail) => (StatusCode::BAD_REQUEST, "Bad request", code, Some(detail.clone())),
             ApiError::NotFound(code) => (StatusCode::NOT_FOUND, "Not found", code, None),
             ApiError::Conflict(code, detail) => (StatusCode::CONFLICT, "Conflict", code, detail.clone()),
+            ApiError::EventFull { .. } => (StatusCode::CONFLICT, "Conflict", "rsvp.event_full", None),
             ApiError::StaleVersion(code, _) => (StatusCode::CONFLICT, "Conflict", code, None),
             ApiError::Unprocessable(code, _) => (StatusCode::UNPROCESSABLE_ENTITY, "Unprocessable", code, None),
             ApiError::PayloadTooLarge => {
@@ -125,7 +133,12 @@ impl ApiError {
             ApiError::Unprocessable(_, Subject::Event(id)) => (Some(id.clone()), None, None),
             ApiError::Unprocessable(_, Subject::Question(id)) => (None, Some(id.clone()), None),
             ApiError::Unprocessable(_, Subject::Reason(reason)) => (None, None, Some((*reason).to_string())),
+            ApiError::EventFull { event_id, .. } => (Some(event_id.clone()), None, None),
             _ => (None, None, None),
+        };
+        let seats_available = match self {
+            ApiError::EventFull { seats_available, .. } => Some(*seats_available),
+            _ => None,
         };
         let issues = match self {
             ApiError::Unprocessable(_, Subject::Issues(issues)) => Some(issues.clone()),
@@ -142,6 +155,7 @@ impl ApiError {
             code: code.to_string(),
             detail,
             event_id,
+            seats_available,
             question_id,
             reason,
             current_version,

@@ -99,7 +99,7 @@
             }
           },
           "409": {
-            "description": "RSVP is closed (`rsvp.closed`; detail `disabled`, `deadline` or `expired`)",
+            "description": "RSVP is closed (`rsvp.closed`; detail `disabled`, `deadline` or `expired`), or an event has no room for the party (`rsvp.event_full`, with `eventId` and `seatsAvailable`); nothing was written",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3244,7 +3244,16 @@
               "string",
               "null"
             ],
-            "description": "The event a `rsvp.event_answer_missing` problem is about."
+            "description": "The event a `rsvp.event_answer_missing` or `rsvp.event_full` problem is about."
+          },
+          "seatsAvailable": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The seats the guest of a `rsvp.event_full` problem may still have at that event (step E.4); 0 when none.",
+            "minimum": 0
           },
           "questionId": {
             "type": [

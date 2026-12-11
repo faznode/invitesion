@@ -25,6 +25,8 @@ export type GuestRsvpOutcome =
   | { kind: 'invalid' }
   | { kind: 'events'; eventId: string }
   | { kind: 'answers'; questionId: string }
+  /** Step E.4: an event has no room for the party; nothing was written. The seats the guest may still have there. */
+  | { kind: 'full'; eventId: string; seatsAvailable: number }
   /** B-013: too many writes for this link or address; nothing was written. `retryAfter`: seconds to the window's end. */
   | { kind: 'busy'; retryAfter?: number }
   /**
@@ -65,6 +67,9 @@ function guestOutcome(error: ApiProblem, key: string): GuestRsvpOutcome {
       return error.extras.eventId ? { kind: 'events', eventId: error.extras.eventId } : { kind: 'invalid' };
     case 'rsvp.answer_invalid':
       return error.extras.questionId ? { kind: 'answers', questionId: error.extras.questionId } : { kind: 'invalid' };
+    case 'rsvp.event_full':
+      // Without the event the page cannot say which one is full: the form comes back as closed rather than as saved.
+      return error.extras.eventId ? { kind: 'full', eventId: error.extras.eventId, seatsAvailable: error.extras.seatsAvailable ?? 0 } : { kind: 'closed' };
     case 'rate_limit.exceeded':
       return error.extras.retryAfter ? { kind: 'busy', retryAfter: error.extras.retryAfter } : { kind: 'busy' };
   }

@@ -1,8 +1,13 @@
 //! R-03 endpoints. The guest's RSVP (`app/i/[slug]/actions.ts`) and the host's override (the dashboard guest actions)
 //! write through here when Next.js sets `BACKEND_RSVP=rust`; exactly one writer is live. Each write is one transaction:
-//! the guest row is locked (`for update`), the shared decision runs on the config read inside the transaction, and the
-//! status, headcount, answers and per-event answers are set by one UPDATE with the RSVP analytics row beside it (the
-//! TypeScript writer issues the same two statements without a transaction). Stored shapes are unchanged.
+//! the invitation's row is locked, then the guest's row (`for update`), the shared decision runs on the config read
+//! under that lock, and the status, headcount, answers, per-event answers and the waiting list are set by one UPDATE
+//! with the RSVP analytics row beside it, as the TypeScript writer does (`lib/invitation/rsvp-commit.ts`).
+//!
+//! Step E.4 (D-134 point 5, D-135): the invitation's lock is `for no key update`, never `for update`. Every insert of
+//! a row that names the invitation takes `for key share` on its row, which `for update` blocks, and that deadlocked the
+//! two writers once. Two guests of one invitation queue on that first lock, so the seats of an event are counted on
+//! rows no other reply can change, and two guests can never both take the last seat.
 
 use axum::Json;
 use axum::extract::rejection::{JsonRejection, PathRejection};
@@ -18,6 +23,9 @@ use super::content::read_rsvp_config;
 use super::decision::{
     GuestDecision, GuestState, HostGuestState, RsvpFlags, RsvpSubmission, decide_guest_rsvp, decide_host_rsvp,
 };
+use super::rules::per_event_rsvp_events;
+use super::seats::{SeatMode, SeatRow, SeatsDecision, SeatsQuestion, decide_seats};
+use super::waiting::{ReplyWrite, queued_reply, waiting_after_host_answer};
 use crate::app::AppState;
 use crate::guest_link::{self, LinkCodes, check_open};
 use crate::idempotency::{self, replay};
@@ -25,6 +33,7 @@ use crate::identity::resolve_owner;
 use crate::limits;
 use crate::members::{self, Capability};
 use crate::problem::{ApiError, Problem, Subject};
+use crate::roster::pass::iso_millis;
 use crate::views::utc_now;
 
 const RSVP_LINK: LinkCodes = LinkCodes { not_found: "rsvp.link_not_found", closed: "rsvp.closed" };
@@ -115,7 +124,7 @@ fn unix_ms(at: PrimitiveDateTime) -> i64 {
         (status = 400, description = "Malformed body or idempotency key", body = Problem, content_type = "application/problem+json"),
         (status = 401, description = "Missing or invalid service signature", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No published invitation, or no guest for this link (`rsvp.link_not_found`)", body = Problem, content_type = "application/problem+json"),
-        (status = 409, description = "RSVP is closed (`rsvp.closed`; detail `disabled`, `deadline` or `expired`)", body = Problem, content_type = "application/problem+json"),
+        (status = 409, description = "RSVP is closed (`rsvp.closed`; detail `disabled`, `deadline` or `expired`), or an event has no room for the party (`rsvp.event_full`, with `eventId` and `seatsAvailable`); nothing was written", body = Problem, content_type = "application/problem+json"),
         (status = 422, description = "Refused by the rules: `rsvp.status_invalid`, `rsvp.event_answer_missing` (`eventId`), `rsvp.answer_invalid` (`questionId`), or `idempotency.key_reused`", body = Problem, content_type = "application/problem+json"),
         (status = 429, description = "Too many RSVP writes for this link or address (`rate_limit.exceeded`); nothing was written", body = Problem, content_type = "application/problem+json",
             headers(("Retry-After" = u64, description = "Seconds until the limit's window ends"))),
@@ -147,9 +156,10 @@ pub async fn guest_rsvp(
         .await?;
 
     let mut tx = state.pool.begin().await.map_err(db("rsvp_begin"))?;
-    // B-031: re-read inside the transaction, so a deletion after the link resolved still refuses the write.
+    // B-031: re-read inside the transaction, so a deletion after the link resolved still refuses the write. E.4: the
+    // read is the first lock of every reply writer, and the config it returns is the one the seats are counted with.
     let invitation = sqlx::query!(
-        "select status, expires_at, config from invitations where id = $1 and deleted_at is null",
+        "select status, expires_at, config from invitations where id = $1 and deleted_at is null for no key update",
         invitation_id
     )
     .fetch_optional(&mut *tx)
@@ -158,8 +168,8 @@ pub async fn guest_rsvp(
     .ok_or(ApiError::NotFound(RSVP_LINK.not_found))?;
     check_open(&invitation.status, invitation.expires_at, now, RSVP_LINK)?;
     let guest = sqlx::query!(
-        "select guest_count, invited_event_ids, rsvp_event_answers from guests \
-         where id = $1 and invitation_id = $2 for update",
+        "select guest_count, invited_event_ids, rsvp_event_answers, rsvp_status, attending_count, rsvp_waiting \
+         from guests where id = $1 and invitation_id = $2 for update",
         guest_id,
         invitation_id
     )
@@ -186,8 +196,87 @@ pub async fn guest_rsvp(
         GuestDecision::Write(write) => write,
     };
 
-    let attending = write.attending_count.map(|count| count as i32);
-    let saved = RsvpSaved { status: write.status.as_str().into(), attending_count: attending };
+    // Step E.4 (D-133 point 7, D-135): each event with a capacity is asked on the other guests' rows, read after the
+    // invitation's lock. Without a capacity on any event those rows are not read: the reply costs what it cost before.
+    let listed = per_event_rsvp_events(
+        config.rsvp.as_ref().and_then(|rsvp| rsvp.per_event),
+        config.events.as_deref(),
+        request.flags.per_event,
+    );
+    let events = config.events.as_deref().unwrap_or_default();
+    let mut queued: Vec<String> = Vec::new();
+    if events.iter().any(|event| event.id.is_some() && event.capacity.is_some()) {
+        let other_rows = sqlx::query!(
+            "select rsvp_status, attending_count, rsvp_event_answers, invited_event_ids from guests \
+             where invitation_id = $1 and id <> $2",
+            invitation_id,
+            guest_id
+        )
+        .fetch_all(&mut *tx)
+        .await
+        .map_err(db("rsvp_seats"))?;
+        let others: Vec<SeatRow<'_>> = other_rows
+            .iter()
+            .map(|row| SeatRow {
+                rsvp_status: &row.rsvp_status,
+                attending_count: row.attending_count.map(i64::from),
+                rsvp_event_answers: row.rsvp_event_answers.as_ref(),
+                invited_event_ids: row.invited_event_ids.as_ref(),
+            })
+            .collect();
+        // The per-event answers as the write would leave them: kept, cleared or set.
+        let next_event_answers = match write.rsvp_event_answers.to_json() {
+            None => guest.rsvp_event_answers.clone(),
+            Some(set) => set,
+        };
+        let decision = decide_seats(&SeatsQuestion {
+            events,
+            mode: SeatMode { per_event: !listed.is_empty(), invite_only: request.flags.invite_only_events },
+            others: &others,
+            stored: SeatRow {
+                rsvp_status: &guest.rsvp_status,
+                attending_count: guest.attending_count.map(i64::from),
+                rsvp_event_answers: guest.rsvp_event_answers.as_ref(),
+                invited_event_ids: guest.invited_event_ids.as_ref(),
+            },
+            next: SeatRow {
+                rsvp_status: write.status.as_str(),
+                attending_count: write.attending_count,
+                rsvp_event_answers: next_event_answers.as_ref(),
+                invited_event_ids: guest.invited_event_ids.as_ref(),
+            },
+        });
+        match decision {
+            SeatsDecision::Accept => {}
+            // Nothing is written, not the key either: the same form sent again is asked again.
+            SeatsDecision::Full(refusing) => {
+                let first = refusing.into_iter().next().ok_or(ApiError::Internal)?;
+                return Err(ApiError::EventFull { event_id: first.event_id, seats_available: first.seats_available });
+            }
+            SeatsDecision::Queue(event_ids) => queued = event_ids,
+        }
+    }
+    // A queued reply stores what `queuedReply` stores (D-134): no fifth status, the waiting list in its own column.
+    let waiting = (!queued.is_empty()).then(|| {
+        queued_reply(
+            &ReplyWrite {
+                status: write.status,
+                attending_count: write.attending_count,
+                rsvp_event_answers: &write.rsvp_event_answers,
+            },
+            &queued,
+            &listed,
+            guest.rsvp_waiting.as_ref(),
+            &iso_millis(now),
+        )
+    });
+    let (status, attending_count, event_answers) = match &waiting {
+        Some(reply) => (reply.rsvp_status.as_str(), reply.attending_count, reply.rsvp_event_answers.to_json()),
+        None => (write.status.as_str(), write.attending_count, write.rsvp_event_answers.to_json()),
+    };
+
+    let attending = attending_count.map(|count| count as i32);
+    let saved = RsvpSaved { status: status.into(), attending_count: attending };
     let saved_json = serde_json::to_value(&saved).map_err(db_json)?;
     if let Some(key) = &key
         && !idempotency::record(&mut tx, &scope, key, &hash, 200, &saved_json, now)
@@ -199,25 +288,32 @@ pub async fn guest_rsvp(
     }
 
     let answers = write.rsvp_answers.to_json();
-    let event_answers = write.rsvp_event_answers.to_json();
+    // SQL NULL when the party does not wait: every stored reply that does not queue ends a wait.
+    let waiting_list =
+        waiting.as_ref().map(|reply| serde_json::to_value(&reply.rsvp_waiting)).transpose().map_err(db_json)?;
     sqlx::query!(
         "update guests set rsvp_status = $1, attending_count = $2, \
          rsvp_answers = case when $3 then $4 else rsvp_answers end, \
-         rsvp_event_answers = case when $5 then $6 else rsvp_event_answers end \
-         where id = $7",
-        write.status.as_str(),
+         rsvp_event_answers = case when $5 then $6 else rsvp_event_answers end, \
+         rsvp_waiting = $7 \
+         where id = $8",
+        status,
         attending,
         answers.is_some(),
         answers.flatten() as Option<Value>,
         event_answers.is_some(),
         event_answers.flatten() as Option<Value>,
+        waiting_list as Option<Value>,
         guest_id
     )
     .execute(&mut *tx)
     .await
     .map_err(db("rsvp_update"))?;
     // `guestCount` in RSVP event meta has always meant the people attending for this answer.
-    let meta = json!({ "status": write.status.as_str(), "guestCount": attending, "source": "public" });
+    let mut meta = json!({ "status": status, "guestCount": attending, "source": "public" });
+    if waiting.is_some() {
+        meta["waiting"] = json!(queued);
+    }
     sqlx::query!(
         "insert into analytics_events (invitation_id, guest_id, event_type, meta, created_at) values ($1, $2, 'RSVP', $3, $4)",
         invitation_id,
@@ -283,17 +379,29 @@ pub async fn host_rsvp_override(
     let mut tx = state.pool.begin().await.map_err(db("override_begin"))?;
     // G-044 (D-057): the owner, or a member whose role holds the guest list (a co-host), before any stored answer is
     // read, so a revoked member or another account never replays one.
-    let invitation_config = members::caller_may(&mut tx, owner.user_id, invitation_id, Capability::Guests)
+    members::caller_may(&mut tx, owner.user_id, invitation_id, Capability::Guests)
         .await
         .map_err(db("override_invitation"))?
         .ok_or(ApiError::NotFound("invitation_or_guest.not_found"))?;
+    // Step E.4 (D-134 point 5, D-135): the reply writers' first lock, taken once the caller may change the invitation
+    // and before the guest's row, so an override and a reply never wait on each other's second lock. The override is
+    // not asked the capacity: the host may seat a party past it, and that is how a waiting party is promoted.
+    let invitation_config = sqlx::query_scalar!(
+        "select config from invitations where id = $1 and deleted_at is null for no key update",
+        invitation_id
+    )
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(db("override_lock"))?
+    .ok_or(ApiError::NotFound("invitation_or_guest.not_found"))?
+    .unwrap_or(Value::Null);
     if let Some(key) = &key
         && let Some(response) = replay(&mut *tx, &scope, key, &hash).await?
     {
         return Ok(response);
     }
     let guest = sqlx::query!(
-        "select invited_event_ids, rsvp_event_answers, rsvp_status, attending_count from guests \
+        "select invited_event_ids, rsvp_event_answers, rsvp_status, attending_count, rsvp_waiting from guests \
          where id = $1 and invitation_id = $2 for update",
         guest_id,
         invitation_id
@@ -334,14 +442,22 @@ pub async fn host_rsvp_override(
     }
 
     let event_answers = update.event_answers.to_json();
+    // The host's answer ends the wait: for the whole invitation, or for the one event answered.
+    let waiting_list = waiting_after_host_answer(guest.rsvp_waiting.as_ref(), request.event_id.as_deref())
+        .as_ref()
+        .map(serde_json::to_value)
+        .transpose()
+        .map_err(db_json)?;
     sqlx::query!(
         "update guests set rsvp_status = $1, attending_count = $2, \
-         rsvp_event_answers = case when $3 then $4 else rsvp_event_answers end \
-         where id = $5 and invitation_id = $6",
+         rsvp_event_answers = case when $3 then $4 else rsvp_event_answers end, \
+         rsvp_waiting = $5 \
+         where id = $6 and invitation_id = $7",
         update.rsvp_status.as_str(),
         attending,
         event_answers.is_some(),
         event_answers.flatten() as Option<Value>,
+        waiting_list as Option<Value>,
         guest_id,
         invitation_id
     )
