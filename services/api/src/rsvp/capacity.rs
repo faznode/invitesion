@@ -1,8 +1,11 @@
-//! Step E.4, slice 1: the capacity rule of an event, the engine's port of `lib/invitation/rsvp-capacity.ts`. The
-//! functions sit in the same order as the TypeScript so a reviewer can read them side by side, and
-//! `contracts/vectors/rsvp-capacity.json` decides whether they agree (`tests/rsvp_capacity_vectors.rs`). No endpoint
-//! calls the rule yet: the content field, the count under the invitation's row lock and the host's promotion are the
-//! slices after it.
+//! Step E.4: the capacity rule of an event, the engine's port of `lib/invitation/rsvp-capacity.ts`. The functions sit
+//! in the same order as the TypeScript so a reviewer can read them side by side, and
+//! `contracts/vectors/rsvp-capacity.json` decides whether they agree (`tests/rsvp_capacity_vectors.rs`).
+//!
+//! Who calls it today (AR-86): `content.rs` reads the stored setting (`events[].capacity`, `events[].whenFull`);
+//! `seats.rs` asks the rule once per listed event, for the reply writer (`http.rs`, `guest_rsvp`, under the
+//! invitation's row lock since D-135) and for `promotion.rs`, which seats a party from the waiting list; `waiting.rs`
+//! uses its seat count. The editor offers the setting since D-136.
 //!
 //! The rule: an "attending" answer holds as many seats as people it brings, and it is accepted while the seats it asks
 //! for fit beside the seats the other guests hold. An answer that does not fit is refused, or the whole party waits on
