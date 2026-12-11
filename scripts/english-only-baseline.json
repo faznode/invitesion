@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 4920,
+  "lines": 4894,
   "files": {
     "AGENT_WORKFLOW.md": 14,
     "components/worlds/business/hero.tsx": 1,
@@ -163,7 +163,7 @@
     "tests/b029-programme.test.ts": 16,
     "tests/b032-memorial.test.ts": 61,
     "tests/b033-roster-rules.test.ts": 8,
-    "tests/b034-host-analytics.test.ts": 12,
+    "tests/b034-host-analytics.test.ts": 3,
     "tests/b035-autosave.test.ts": 9,
     "tests/b035-preview-parity.test.ts": 6,
     "tests/b036-theme-switch.test.ts": 1,
@@ -177,7 +177,6 @@
     "tests/d037-invite-only-events.test.ts": 1,
     "tests/d038-portraits.test.ts": 20,
     "tests/design-families.test.ts": 8,
-    "tests/e036-answer-summary.test.ts": 17,
     "tests/e047-child-photo-access.test.ts": 5,
     "tests/g016-theme-art.test.ts": 3,
     "tests/g018-guest-language.test.ts": 15,

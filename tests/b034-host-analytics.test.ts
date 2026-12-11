@@ -35,8 +35,8 @@ function guest(overrides: Partial<AnalyticsGuest> = {}): AnalyticsGuest {
   const id = nextId++;
   return {
     id,
-    name: `Tamu ${id}`,
-    slug: `tamu-${id}`,
+    name: `Guest ${id}`,
+    slug: `guest-${id}`,
     linkToken: null,
     phone: '0812-3456-7890',
     category: null,
@@ -53,16 +53,16 @@ const at = (iso: string) => new Date(iso);
 
 function fixture(): AnalyticsGuest[] {
   return [
-    guest({ name: 'Budi Hartono', category: 'Keluarga', rsvpStatus: 'CONFIRMED', attendingCount: 3, openedCount: 2, openedAt: at('2026-11-05T03:00:00Z') }),
-    guest({ name: 'Sari Wulandari', category: ' Keluarga ', rsvpStatus: 'CONFIRMED', attendingCount: null, openedCount: 1, openedAt: at('2026-11-04T03:00:00Z') }),
-    guest({ name: 'Dewi Lestari', category: 'Kantor', rsvpStatus: 'MAYBE', openedCount: 1, openedAt: at('2026-11-06T03:00:00Z') }),
-    guest({ name: 'Agus Salim', category: 'Kantor', rsvpStatus: 'DECLINED', attendingCount: 0, openedCount: 4, openedAt: at('2026-11-06T05:00:00Z') }),
-    guest({ name: 'Rina Kartika', category: 'Kantor', openedCount: 3, openedAt: at('2026-11-02T10:00:00Z'), sentAt: at('2026-11-01T02:00:00Z') }),
-    guest({ name: 'Joko Susilo', category: 'Teman', openedCount: 1, openedAt: at('2026-11-06T09:00:00Z'), sentAt: at('2026-11-01T02:00:00Z') }),
-    guest({ name: 'Wati Rahayu', category: 'Teman', sentAt: at('2026-11-03T02:00:00Z') }),
+    guest({ name: 'Budi Hartono', category: 'Family', rsvpStatus: 'CONFIRMED', attendingCount: 3, openedCount: 2, openedAt: at('2026-11-05T03:00:00Z') }),
+    guest({ name: 'Sari Wulandari', category: ' Family ', rsvpStatus: 'CONFIRMED', attendingCount: null, openedCount: 1, openedAt: at('2026-11-04T03:00:00Z') }),
+    guest({ name: 'Dewi Lestari', category: 'Colleagues', rsvpStatus: 'MAYBE', openedCount: 1, openedAt: at('2026-11-06T03:00:00Z') }),
+    guest({ name: 'Agus Salim', category: 'Colleagues', rsvpStatus: 'DECLINED', attendingCount: 0, openedCount: 4, openedAt: at('2026-11-06T05:00:00Z') }),
+    guest({ name: 'Rina Kartika', category: 'Colleagues', openedCount: 3, openedAt: at('2026-11-02T10:00:00Z'), sentAt: at('2026-11-01T02:00:00Z') }),
+    guest({ name: 'Joko Susilo', category: 'Friends', openedCount: 1, openedAt: at('2026-11-06T09:00:00Z'), sentAt: at('2026-11-01T02:00:00Z') }),
+    guest({ name: 'Wati Rahayu', category: 'Friends', sentAt: at('2026-11-03T02:00:00Z') }),
     guest({ name: 'Andi Pratama', category: '', sentAt: at('2026-11-01T02:00:00Z') }),
     guest({ name: 'Bayu Nugroho', category: null }),
-    guest({ name: 'Citra Ayu', category: 'Teman', rsvpStatus: 'ARCHIVED', openedCount: 0 }),
+    guest({ name: 'Citra Ayu', category: 'Friends', rsvpStatus: 'ARCHIVED', openedCount: 0 }),
   ];
 }
 
@@ -107,10 +107,10 @@ test('B-034: totals reconcile with the RSVP summary, and an unknown status is ne
 test('B-034: groups are the trimmed category, guests without one last; group totals add up to the invitation', () => {
   const rows = fixture();
   const groups = groupBreakdown(rows);
-  assert.deepEqual(groups.map((g) => g.group), ['Kantor', 'Keluarga', 'Teman', null]);
+  assert.deepEqual(groups.map((g) => g.group), ['Colleagues', 'Family', 'Friends', null]);
   assert.deepEqual(groups.map((g) => g.guests), [3, 2, 3, 2]);
-  const keluarga = groups.find((g) => g.group === 'Keluarga')!;
-  assert.deepEqual([keluarga.rsvp.counts.CONFIRMED, keluarga.rsvp.seats, keluarga.rsvp.seatsUnknown], [2, 3, 1]);
+  const family = groups.find((g) => g.group === 'Family')!;
+  assert.deepEqual([family.rsvp.counts.CONFIRMED, family.rsvp.seats, family.rsvp.seatsUnknown], [2, 3, 1]);
   const total = analyticsTotals(rows);
   for (const key of ['guests', 'opened', 'answered', 'unopened', 'unanswered'] as const) {
     assert.equal(groups.reduce((sum, g) => sum + g[key], 0), total[key], key);
@@ -183,7 +183,7 @@ test('B-034: each follow-up row carries the guest\u2019s personal link and the B
   const rows = [
     guest({ name: 'Rina Kartika', slug: 'rina-kartika', linkToken: TOKEN, phone: '+62 812 1111 2222' }),
     guest({ name: 'Joko Susilo', slug: 'joko-susilo', phone: '021 555 1234' }),
-    guest({ name: 'Wati Rahayu', slug: 'wati-rahayu', phone: null, category: ' Teman ' }),
+    guest({ name: 'Wati Rahayu', slug: 'wati-rahayu', phone: null, category: ' Friends ' }),
   ];
   const items = followUpItems(rows, { origin: ORIGIN, slug: 'budi-sari', template: 'Halo {nama}, mohon konfirmasi: {link}' });
   assert.equal(items[0].link, `${ORIGIN}/i/budi-sari/${TOKEN}`, 'a tokened guest is reached by the token (B-011)');
@@ -194,12 +194,12 @@ test('B-034: each follow-up row carries the guest\u2019s personal link and the B
   assert.equal(url.searchParams.get('text'), `Halo Rina Kartika, mohon konfirmasi: ${ORIGIN}/i/budi-sari/${TOKEN}`);
   assert.deepEqual(items[1].whatsApp, { hint: 'invalid' });
   assert.deepEqual(items[2].whatsApp, { hint: 'missing' });
-  assert.equal(items[2].category, 'Teman');
+  assert.equal(items[2].category, 'Friends');
 });
 
 test('B-034: a follow-up export is the owner\u2019s CSV with neutralised cells and the personal link', () => {
   const rows = [
-    guest({ name: '=HYPERLINK("https://evil.example","klik")', slug: 'x', phone: '+62 812 1111 2222', category: '@Teman', sentAt: at('2026-11-01T02:00:00Z') }),
+    guest({ name: '=HYPERLINK("https://evil.example","click")', slug: 'x', phone: '+62 812 1111 2222', category: '@Friends', sentAt: at('2026-11-01T02:00:00Z') }),
     guest({ name: 'Joko "JS" Susilo', slug: 'joko', openedCount: 2, openedAt: at('2026-11-06T09:00:00Z') }),
   ];
   const csv = followUpCsv(rows, followUpItems(rows, { origin: ORIGIN, slug: 'budi-sari' }));
@@ -207,7 +207,7 @@ test('B-034: a follow-up export is the owner\u2019s CSV with neutralised cells a
   assert.equal(lines[0], FOLLOW_UP_EXPORT_HEADER.join(','));
   assert.equal(lines.length, 3);
   // B-006 neutralises every leading formula trigger, a phone's `+` included, as the full guest export does.
-  assert.ok(lines[1].startsWith(`"'=HYPERLINK(""https://evil.example"",""klik"")","'+62 812 1111 2222","'@Teman","PENDING","2026-11-01T02:00:00.000Z","0","",`), lines[1]);
+  assert.ok(lines[1].startsWith(`"'=HYPERLINK(""https://evil.example"",""click"")","'+62 812 1111 2222","'@Friends","PENDING","2026-11-01T02:00:00.000Z","0","",`), lines[1]);
   assert.ok(lines[1].endsWith(`"${ORIGIN}/i/budi-sari/x"`));
   assert.ok(lines[2].includes('"Joko ""JS"" Susilo"') && lines[2].includes('"2026-11-06T09:00:00.000Z"'));
 });
@@ -249,7 +249,7 @@ test('B-034: the page shows the counts, both lists with one-tap reminders and th
   assert.ok(html.includes('Last opened 2 Nov, 17:00 WIB · opened 3×'), 'times in the host zone (10:00 UTC is 17:00 WIB)');
   assert.match(html, /12 visits in total: 10 from personal links, 2 from the general link\./);
   assert.match(html, /6 visits · 5 guests/);
-  assert.match(html, /<th scope="row"[^>]*>Kantor<\/th>/);
+  assert.match(html, /<th scope="row"[^>]*>Colleagues<\/th>/);
   assert.match(html, /<th scope="row"[^>]*>No group<\/th>/);
   assert.match(html, /<th scope="row"[^>]*>Akad Nikah<\/th><td[^>]*>10<\/td><td[^>]*>4 \(7\)<\/td>/);
   assert.ok(html.includes('RSVP summary · Budi &amp; Sari'));
