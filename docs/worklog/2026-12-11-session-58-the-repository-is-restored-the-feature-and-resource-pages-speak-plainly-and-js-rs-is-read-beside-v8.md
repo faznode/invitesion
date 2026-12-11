@@ -60,6 +60,15 @@ phases and their records; rewrite the feature and resource pages. A failed memor
   run on Node 24.16.0 before anything was written: both differ from V8. **AR-88, new and open.** No engine file
   changed.
 
+- **A wrong statement of this session, found and corrected by it.** The first version of AR-88, of the review's §7 and
+  the message of commit `12f4137` said that no reply reaches the difference in `date_parse_ms`. The search for callers
+  had looked for `date_parse_ms(`. Reading `rules.rs` lines 1 to 111 beside `rsvp-rules.ts` (the review's §8) showed
+  `rsvp_deadline_passed` passing the function without a bracket; a search for the name then found four callers, not
+  two. The RSVP deadline and an event's start and end are values a host writes. Run on Node 24.16.0: with the deadline
+  `2026-11-06T18:00:00.0999999999+07:00` the two reply writers disagree on "closed" for 900 ms. The register, the
+  review and `progress.md` are corrected; the commit message stands as it was written and is wrong on that point.
+- **`rules.rs` lines 1 to 111 beside `rsvp-rules.ts`:** they agree, apart from AR-88 (the review's §8).
+
 ## What this session learned
 1. **The tree id in the last message is the proof that survives.** A turn's commits can be gone five minutes later.
    The working files and one tree id in the conversation were enough to show that nothing was lost.
@@ -72,13 +81,15 @@ phases and their records; rewrite the feature and resource pages. A failed memor
    on is the one written down before the first edit.
 5. **A reviewer runs each doubt on the engine the specification runs on.** One `node -e` with `Date.parse` and
    `Number` settled both doubts about `js.rs` before a word went into the register.
+6. **Search for a function's name, not for its call.** `grep 'name('` misses every place that passes the function on
+   (`.and_then(name)`). "No caller reaches it" is a claim about all callers; this session made it on half of them.
 
 ## Not done
 - **Job `rust` whole had not ended when this worksheet was written** (it was in the engine's own test step at 14:34
   UTC). Without a PASS in `progress.md` §5 it is still owed.
 - **Job `app` whole on tree `e28b520`:** only its unit step ran on the new copy. Its production build and the leak
   sweep of the built pages did not, and it cannot run beside job `rust` (one copy folder, one machine).
-- **The review's §5, item 1, second half:** `rules.rs` beside `rsvp-events.ts` and `rsvp-rules.ts` was not read.
+- **The rest of the review's §5, item 1:** `rules.rs` lines 112 to 563 and `rsvp-events.ts` were not read.
 - **AR-88:** the engine's values are read from its source, not run, and where the engine's `now_iso` is built was not
   traced. Nothing was fixed.
 - **B.17's other remainder:** the English-only remainder in tests, scripts and documents (5,092 lines in 218 files at
