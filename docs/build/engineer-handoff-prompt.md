@@ -154,6 +154,8 @@ Nothing waits for Q-O23 (the owner's confirmation of the launch list): B.11 and 
 ## 8. Resume after a sandbox reset
 The hosting sandbox owns `.git` at the workspace root. It has returned four ways; nothing outside a pushed branch or a bundle is safe. Check which case you are in with `git log --oneline -3` and `git branch -a`.
 
+**Before the cases: is `develop` still there? (fifty-ninth session, 2026-12-11.)** `git branch -a -vv` can show the last session's `develop` whole beside the platform's `master`, with the checkout on `master`. Compare the two trees with `git rev-parse 'master^{tree}' 'develop^{tree}'`, and compare both with the tree id in the last session's final message. When all three are the same, nothing was lost: `git checkout develop` changes no file; then run `bash scripts/dev/commit-identity.sh` and `bash scripts/dev/commit-identity.sh --check`, and start PostgreSQL if a job needs it (`bash scripts/dev/local-stack.sh pg`). When the trees differ, or `develop` is missing, go on to the cases below.
+
 **Case 1: the history is there** (`git merge-base --is-ancestor 51706b3 HEAD` exits 0). Run the two proofs of section 1, check `git status --short`, and continue.
 
 **Case 2: the platform's snapshot** (branch `master`, one commit "Initial commit from v0", no remote; the project's files are present). Restore `develop` beside it without touching a file, then read the differences:
