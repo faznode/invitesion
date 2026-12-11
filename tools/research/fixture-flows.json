@@ -139,6 +139,33 @@
         { "do": "expectPath", "pattern": "^/create/sage-garden$" },
         { "do": "expect", "text": "See your invitation with your own names" }
       ]
+    },
+    {
+      "id": "FX-07",
+      "title": "A visitor names the event on the home page and reads the invitation with those names before any account",
+      "stages": ["creation before sign-in"],
+      "needs": "FLAG_CREATION_WIZARD=on. It is off by default, and then the home form's button reads \"Create a free draft\" and the third step stops the flow.",
+      "steps": [
+        { "actor": "visitor", "do": "goto", "path": "/" },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled; a press before that is a plain form post" },
+        { "do": "expect", "text": "See My Invitesion", "note": "the button's label is the owner's own (D-154, point 5)" },
+        { "do": "click", "target": { "css": "form[data-quick-start=\"wizard\"] button[type=\"submit\"]" }, "note": "the home page's way in (D-153): the form as it opens, a wedding with the line \"Sari & Raka\". The form is named because the hero has controls of its own" },
+        { "do": "expectPath", "pattern": "^/create/[a-z0-9-]+$", "note": "the wizard of that occasion's first design; no sign-up comes first" },
+        { "do": "expect", "text": "Your occasion: Wedding" },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled" },
+        { "do": "read", "as": "firstName", "target": { "css": "#trial-first" }, "pattern": "^(Sari)$", "note": "a form that asks for two people takes the two halves of the line (D-153, point 3)" },
+        { "do": "read", "as": "secondName", "target": { "css": "#trial-second" }, "pattern": "^(Raka)$" },
+        { "do": "expect", "text": "The preview shows what you typed.", "note": "the wizard sent the prefilled names once, so the preview and the visitor's cookie hold them" },
+        { "actor": "guest", "do": "goto", "path": "/", "note": "a second visitor with no cookie, so the first one's names cannot be the ones read" },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled" },
+        { "do": "click", "target": { "css": "form[data-quick-start=\"wizard\"] [role=\"group\"] button:nth-of-type(2)" }, "note": "the form's own \"Birthday\"; the hero has a button of the same name" },
+        { "do": "read", "as": "pressedKind", "target": { "css": "form[data-quick-start=\"wizard\"] [role=\"group\"] button[aria-pressed=\"true\"]" }, "pattern": "^(Birthday)$", "note": "the press reached the form and not the button below it" },
+        { "do": "click", "target": { "css": "form[data-quick-start=\"wizard\"] button[type=\"submit\"]" } },
+        { "do": "expectPath", "pattern": "^/create/[a-z0-9-]+$" },
+        { "do": "expect", "text": "Your occasion: Birthday" },
+        { "do": "wait", "ms": 4000, "note": "the dev server hydrates a page it has just compiled" },
+        { "do": "read", "as": "wholeLine", "target": { "css": "#trial-first" }, "pattern": "^(Sari & Raka)$", "note": "every form but a wedding's takes the line whole" }
+      ]
     }
   ]
 }

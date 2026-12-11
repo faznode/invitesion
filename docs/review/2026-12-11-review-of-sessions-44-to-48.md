@@ -69,3 +69,5 @@ Read by a session that wrote none of it. **Read whole, side by side:** `commitGu
 **Not read in this reading:** `js.rs` and `rules.rs` (item 1 of §5), `seat_waiting_in`, `decide_seats`, `queued_reply`, `host_rsvp_override`, the screens and the tests. Item 1 stays first for the next reviewer.
 
 **Item 3 is done.** AR-86 (c) is corrected (commit `4ad3429`) and job `rust`'s offline half passed on that file: toolchain, fmt, clippy, the engine's suite 172 of 172, the contract check. The end-to-end half was not run.
+
+**AR-87 after the owner's word (fifty-seventh session, 2026-12-11; D-154).** The owner accepted the window: the TypeScript writer is not fixed, and the window ends when the engine is the only reply writer. `tests/ar87-the-reply-window-is-pinned.test.ts` and scenario (7) of `scripts/verify-rsvp-capacity.ts` hold it to the size this section describes. Item 1 of §5 is still the first thing for the next reviewer.

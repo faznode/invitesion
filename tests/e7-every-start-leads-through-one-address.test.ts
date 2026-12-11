@@ -57,6 +57,8 @@ test('the quick start is handed the wizard only while the wizard is open', () =>
   assert.match(form, /from '@\/lib\/invitation\/quick-start';/);
   assert.doesNotMatch(form, /wizard-occasions|start-draft-href|isFlagOn|process\.env/);
   assert.match(form, /withQuickStartNames\(wizard\[kind\], name\)/, 'with the wizard, the typed line travels in the address');
+  // The owner's own label, letter for letter (D-154, point 5): the product's name is in the phrase.
+  assert.match(form, /\{wizard \? 'See My Invitesion' : 'Create a free draft'\}/, 'the button of each path');
   assert.match(form, /`\/sign-up\?event=\$\{encodeURIComponent\(kind\)\}&name=\$\{encodeURIComponent\(name\.trim\(\)\)\}`/, 'without it, the path before the wizard');
   assert.doesNotMatch(source('lib/invitation/quick-start.ts'), /^import /m, 'quick-start.ts imports nothing');
 });
