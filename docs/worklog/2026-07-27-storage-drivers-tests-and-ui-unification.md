@@ -1,128 +1,43 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 2026-07-27 (2) — Driver storage, test pertama, unifikasi UI panel
-> WHAT: B7 storage pluggable, 30 test pertama, tutup B1–B6, dan bereskan palet + dark mode.
-> STATUS: DONE (4 item terbuka di AUDIT-2026-07-27.md bagian B)
-> OWNER: Operator + Guardian
+# 2026-07-27 (2) — Storage drivers, first tests and consistent panel styles
+> WHAT: Separate storage drivers, add the first 30 tests and address the original B1–B6 findings and panel inconsistencies.
+> STATUS: DONE at this July checkpoint; four findings remained then
+> OWNER: Operator and Guardian
 > DEPS: docs/AUDIT-2026-07-27.md, docs/worklog/2026-07-27-audit-build-repair-and-publish-path.md
-> GREP: storage, s3, sigv4, driver, test, rate limit, brand, dark mode, palette, guestbook
-> UPDATED: 2026-07-27
+> GREP: storage, S3, SigV4, driver, tests, rate limit, brand, dark mode, palette, guestbook
+> UPDATED: 2026-12-11 (B.17 translation)
 
-## Kenapa sesi ini ada
+## Scope
+The second pass began with the original B7 finding, then reviewed the code and the customer and admin panels.
 
-Lanjutan langsung dari worklog pertama hari ini. Permintaan: selesaikan B7 lebih dulu, lalu audit
-dan perbaiki seluruh codebase, plus perbaiki UI/UX panel customer dan admin.
-
-## B7 — storage tidak lagi terikat disk instance
-
-`lib/storage/` sekarang berlapis:
-
-| File | Tanggung jawab |
+## Storage
+| File under `lib/storage/` | Responsibility |
 |---|---|
-| `driver.ts` | Interface + aturan keamanan key. **Bukan** `server-only` — murni, jadi bisa diuji |
-| `local-driver.ts` | Disk lokal, streaming, root selalu absolut |
-| `s3-driver.ts` | S3-compatible: AWS, R2, MinIO, B2 |
-| `sigv4.ts` | Penandatanganan SigV4, generik dan bebas detail S3 |
-| `index.ts` | Pemilihan driver + helper gambar level aplikasi |
+| `driver.ts` | Pure interface and key validation, directly testable. |
+| `local-driver.ts` | Streaming local files under an absolute root. |
+| `s3-driver.ts` | S3-compatible storage for AWS, R2, MinIO and B2. |
+| `sigv4.ts` | Generic SigV4 signing, independent of S3. |
+| `index.ts` | Driver selection and application-level image helpers. |
 
-Tiga keputusan yang perlu dicatat:
+Incomplete S3 configuration was an error, not a silent fallback to temporary disk. Single-object PUT, GET and DELETE were the required operations. The implementation avoided another SDK and matched AWS's `get-vanilla` vector. The S3-specific content-hash header moved to the S3 driver so the generic signer could be compared directly with the reference.
 
-- **Konfigurasi S3 setengah jadi adalah hard error.** Fallback diam-diam ke disk lokal akan
-  "berfungsi" tepat sampai deploy berikutnya menghapus semua foto customer. Itu mode kegagalan
-  terburuk yang tersedia, jadi lebih baik menolak boot.
-- **SigV4 ditulis sendiri, bukan menarik AWS SDK.** Yang dibutuhkan produk ini hanya PUT/GET/DELETE
-  satu objek; SDK terlalu besar untuk tiga verb. Biayanya seratus baris, dan biaya itu dibayar
-  dengan **vektor uji resmi AWS** — `get-vanilla` direproduksi persis.
-- **Header `x-amz-content-sha256` pindah ke driver S3.** Versi pertama menambahkannya di dalam
-  signer, yang membuat signer mustahil dibandingkan dengan vektor generik AWS. Signer sekarang
-  hanya menambahkan apa yang SigV4 sendiri wajibkan.
+## First test suite (old B8)
+The suite used `node --test` with `tsx` as a development dependency. Thirty tests covered the signing vector, month-end and leap-year boundaries for the active period, publication requirements per form, unique slugs, storage key checks and limiter behavior. The block period was measured from the first refused attempt, correcting an initial test expectation.
 
-## Test pertama (B8)
+`publish-rules.ts` separated pure decisions from data access in `publish.ts`. The original `rate-limiter.ts` similarly separated decisions from request handling. `slug.ts` and `driver.ts` did not need the server-only guard because they touched no credentials, filesystem or environment.
 
-`node --test` + `tsx`. Tanpa dependency runtime baru; `tsx` masuk sebagai devDependency.
+## Other repairs
+The original list covered sign-in limiting, bounded guestbook reads, non-blocking tracking, email uniqueness, deleted accounts, response headers and stale documents. See section A of `docs/AUDIT-2026-07-27.md`. During the work, the old password form was also corrected so errors no longer serialized passwords back to the client.
 
-30 test: vektor SigV4, jendela aktif 12 bulan termasuk clamping akhir bulan dan tahun kabisat,
-gerbang publish per tipe acara, anti-collision slug, penolakan traversal storage key, dan
-perilaku rate limiter.
+## Panel observations
+The old theme used 165 `orange-*` utilities and 53 literals for one rose brand. Missing overrides at 800 and 950 caused inconsistent navigation. They moved to `brand-*`, retaining deprecated aliases during the migration. The 65 partial dark variants were scoped to `.dark` and native controls used the light scheme. The published segment and legend of the administrator chart began sharing one constant. The sign-up form gained the name required later by profile editing.
 
-Dua modul dipecah agar bisa diuji, dan pemecahannya memperbaiki arsitekturnya juga:
-`publish-rules.ts` (murni) di bawah `publish.ts` (akses data), dan `rate-limiter.ts` (murni) di
-bawah `rate-limit.ts` (butuh request). `server-only` juga dilepas dari `slug.ts` dan `driver.ts`
-— keduanya tidak menyentuh secret, filesystem, maupun environment, jadi guard-nya hanya
-menghalangi pengujian.
+## Evidence at the time
+- Type check exited zero. All 30 tests passed. The production build compiled 130 of 130 static pages.
+- Against local PostgreSQL, a real PNG uploaded with HTTP 201. Three invalid or unsupported image cases returned 415. The saved image had the intended PNG type, length and restrictive headers. An invalid media path returned 404.
+- The historical sign-in check observed five normal errors followed by refusals on attempts six and seven. A new registration persisted its name.
+- The selected navigation background and text matched brand steps 50 and 700, and the status chart matched its legend.
+- The default upload root originally followed the workspace process directory rather than the project. The launch configuration was corrected, the root documented in `.env.example` and its location made visible at first use.
 
-Test menemukan satu bug di test-nya sendiri saat ditulis: boundary block diukur dari percobaan
-yang melanggar limit, bukan dari t=0.
-
-## Ditutup dari daftar terbuka
-
-B1 rate limit, B2 buku tamu tanpa batas, B3 tracking memblokir render, B4 keunikan email,
-B5 akun soft-deleted, B6 security header, B9 dokumen basi. Detail per item di bagian A
-`docs/AUDIT-2026-07-27.md`.
-
-Satu temuan baru muncul sambil mengerjakannya: **`updatePassword` mengembalikan ketiga password
-plaintext** di setiap state error-nya. Nilai kembalian server action diserialisasi ke respons dan
-diserahkan ke client, jadi password masuk ke payload halaman. Tidak ada yang perlu dipulihkan —
-password masih tertulis di form pengguna.
-
-## UI/UX — dua temuan yang hanya terlihat saat app dijalankan
-
-**Palet `orange-*` berbohong.** `globals.css` mendefinisikan ulang `orange-*` Tailwind menjadi
-rose, sehingga kelas bernama `orange-600` merender pink. 165 kelas `orange-*` + 53 literal hex
-merujuk warna brand yang sama lewat dua mekanisme. Lebih buruk: `orange-800` dan `orange-950`
-**tidak** ikut didefinisikan ulang, jadi item navigasi aktif merender oranye Tailwind asli —
-coklat-taupe di sebelah rose brand, terlihat jelas di screenshot dashboard.
-
-Semua dimigrasikan ke skala `brand-*`. Alias `orange-*` ditinggalkan sebagai deprecated agar
-tidak ada yang rusak di tengah migrasi; hapus setelah tidak ada `orange-*` yang tersisa.
-
-**Dark mode setengah jadi.** 65 varian `dark:` di shell panel dan primitif shadcn, tanpa satu pun
-tema dark: tanpa blok `prefers-color-scheme`, tanpa token dark, tanpa toggle. Dengan strategi
-media default Tailwind, varian itu aktif untuk **setiap** pengunjung yang OS-nya dark mode →
-sidebar dan input gelap di atas halaman terang. Varian di-scope ke ancestor `.dark`, jadi
-pekerjaan yang sudah ada menjadi inert alih-alih dibuang, plus `color-scheme: light`.
-
-**Donut admin membohongi legend-nya.** Segmen PUBLISHED `#f97316` (oranye asli) sementara swatch
-legend-nya rose. Sekarang keduanya dari satu konstanta.
-
-**Sign-up tidak meminta nama** padahal form profil mewajibkannya, jadi setiap akun baru langsung
-menemui error validasi. Action-nya sudah menerima `name` sejak awal; hanya input-nya yang hilang.
-
-## Verifikasi
-
-```
-npx tsc --noEmit                → exit 0
-npx tsx --test tests/*.test.ts  → 30 pass, 0 fail
-npx next build                  → Compiled successfully, 130/130 static pages
-```
-
-Runtime, terhadap PostgreSQL lokal:
-
-| Langkah | Hasil |
-|---|---|
-| Upload PNG asli | 201, `/media/1/<random>.png` |
-| Teks yang mengaku `image/png` | 415 — ditolak dari bytes, bukan dari tipe |
-| SVG dideklarasikan `image/svg+xml` | 415 |
-| **Payload `<script>` SVG dideklarasikan `image/png`** | **415** — percobaan stored-XSS gagal |
-| Serve file tersimpan | `image/png`, `nosniff`, `sandbox`, `content-length` benar |
-| Traversal `/media/../../etc/passwd` | 404 |
-| Sign-in gagal 1–5× | Error kredensial biasa |
-| Sign-in gagal ke-6 dan ke-7 | Diblokir, "coba lagi dalam 15 menit" |
-| Sign-up baru | `users.name` = "Dewi Lestari" tersimpan |
-| Item nav aktif | `rgb(255,240,245)` / `rgb(190,0,69)` = brand-50 / brand-700 |
-| Donut admin | rose, cocok dengan swatch legend-nya |
-
-Satu kejutan yang terungkap saat pengujian: file upload mendarat di **root workspace**, bukan di
-folder project, karena `UPLOAD_ROOT` default mengikuti `process.cwd()`. Sekarang di-log pada
-penggunaan pertama, didokumentasikan di `.env.example`, dan `launch.json` diperbaiki agar
-menjalankan dev server dengan cwd project.
-
-## Yang belum diverifikasi
-
-**Driver S3 belum pernah menyentuh bucket sungguhan.** Penandatanganan terverifikasi terhadap
-vektor AWS dan pembentukan URL sudah di-review, tetapi belum ada objek yang benar-benar di-PUT.
-Sebelum bergantung padanya di produksi: jalankan satu siklus upload → serve → delete terhadap
-bucket asli, lalu catat hasilnya di `docs/AUDIT-2026-07-27.md` B2.
-
-Server dev juga memancarkan `TimeoutNegativeWarning` dari sebuah dependency. Tidak ada
-`setTimeout` maupun `setInterval` di seluruh kode aplikasi dan satuan pool `postgres.js` sudah
-benar, jadi asalnya bukan dari sini — tetapi belum di-root-cause. Lihat B3.
+## Not verified
+The driver had not uploaded, served or deleted a real bucket object. A passing signer test did not substitute for that cycle. The development process also emitted `TimeoutNegativeWarning`. Application timers and pool units did not explain it at the time; the root cause remained unconfirmed (B3).

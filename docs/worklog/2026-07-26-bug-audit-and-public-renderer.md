@@ -1,94 +1,43 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# 2026-07-26 — Bug audit, invitation creation, public renderer
-> WHAT: Audit bug admin+customer, bikin jalur create invitation, bangun renderer publik /i/.
-> STATUS: DONE (2 keputusan produk masih terbuka)
+# 2026-07-26 — Bug audit, invitation creation and public renderer
+> WHAT: Review admin and customer bugs, implement invitation creation and build the public `/i/` renderer.
+> STATUS: DONE at the July checkpoint, with two open product decisions
 > OWNER: Operator
 > DEPS: docs/specs/REBUILD-HANDOFF-A-Z.md, docs/PROJECT_OVERVIEW.md, docs/systems/guest-management.md
 > GREP: bug, audit, renderer, /i/, guest slug, metrics, upload, locale, pricing
-> UPDATED: 2026-07-26
+> UPDATED: 2026-12-11 (B.17 translation of the 2026-07-26 record)
 
-## Kenapa sesi ini ada
+## Purpose and findings
+The request covered admin and customer panels and a usability review. The engineer ran the application rather than relying on type checking alone.
 
-Permintaan: perbaiki semua bug di panel admin dan customer, plus audit UI/UX. Semua perubahan
-diverifikasi dengan menjalankan app-nya (hard rule #1 di `AGENTS.md`), bukan hanya typecheck.
+There was no database-backed invitation creation. No code inserted an invitation, the catalog was empty, buttons lacked handlers, and the event blueprint only wrote to browser storage. Guests, RSVP, planning and analytics therefore had no invitation data. The public renderer was also missing, so shared links returned 404. Although the backend already generated unique guest slugs, `waUrl()` omitted the guest segment and sent everyone the same link.
 
-## Temuan paling penting
+## Changes
+| Area | July change |
+|---|---|
+| Creation | Added `lib/invitation/create.ts`, a catalog action and the template seed. |
+| Renderer | Added `app/i/[slug]/`, its `[guestSlug]` route and `components/invitation/public-renderer.tsx`. |
+| Guest URLs | `lib/invitation/public-url.ts` supplied the guest path and removed a fixed production domain. |
+| Admin overview | Replaced fixed growth figures (12.5, 8.2, 4.1 and 2.4 percent) and composition (35, 27 and 38 percent) with actual month-over-month queries and an explicit missing-baseline state. |
+| Pending orders | Replaced the length of a four-row query with a separate count. |
+| Avatars | Routed `saveAvatar()` through `UPLOAD_ROOT` and `/media` rather than writing to `public/` after startup. Resolved relative upload roots to absolute paths. |
+| View tracking | Added a 30-minute deduplication window. Previously five visits had counted as seven opens. |
+| Customer list | Restricted results to the `CUSTOMER` role. |
+| Theme catalog | Used a server-action form and distinguished an empty catalog from one where all choices had been used. |
+| Locale | `app/marketing-copy.ts` let the landing and pricing pages use the resolved locale. |
+| Cleanup | Removed the server-action form encoding override, a dead conditional, an invalid font class and unused expressions. Restored admin checks on two pages. |
 
-**Tidak ada jalur pembuatan undangan sama sekali.** `insert(invitations)` tidak ada di seluruh
-codebase. Katalog tema kosong, tombolnya tanpa handler, dan `/dashboard/event-blueprint` hanya
-menulis ke `localStorage`. Akibatnya database selamanya kosong dan seluruh fitur turunan
-(tamu, RSVP, planner, analytics) tidak pernah punya data.
+## Renderer checks reported then
+Drafts and unknown guest links returned 404. Expired invitations kept their content and guest data but closed RSVP and the guestbook. A general link showed the page without an RSVP form. A personal link resolved the guest identity from the roster. Guest names did not enter invitation config. This worksheet predates the publication repair in the July 27 audit.
 
-**Renderer publik `/i/` belum pernah dibuat**, sehingga setiap tautan WhatsApp menuju 404.
+## Open questions at the time
+1. The pricing page offered a free product while the catalog listed IDR 149,000 and 299,000. Prices were centralized in `lib/pricing.ts` pending the owner's decision. These are historical values only.
+2. The blueprint and the functional catalog created two divergent paths. Connect the blueprint to `createInvitation` or retire it.
 
-**URL unik per tamu putus di last mile.** Backend sudah membuat `guests.slug` dengan
-anti-collision yang benar, tetapi `waUrl()` membangun `/i/${slug}` tanpa guest slug. Semua tamu
-menerima tautan identik — pembeda utama produk hilang.
+The WhatsApp sender choice also remained open and blocked the proposed device table.
 
-## Yang diperbaiki
+## Usability observations
+An empty catalog and an exhausted selection need different explanations. Sign-up did not request the name that profile editing required. Long single-line JSX obscured a form issue. The panel and invitation surfaces used inconsistent color systems. Roughly 240 header strings were not localized; many were intentionally English product taxonomy.
 
-| Area | Masalah | Perbaikan |
-|---|---|---|
-| Create invitation | Tidak ada sama sekali | `lib/invitation/create.ts` + action katalog tema + `pnpm db:seed:templates` |
-| Public renderer | Route tidak ada | `app/i/[slug]/` + `app/i/[slug]/[guestSlug]/` + `components/invitation/public-renderer.tsx` |
-| Guest URL | Guest slug hilang, domain produksi di-hardcode | `lib/invitation/public-url.ts` |
-| Dashboard admin | Growth `12.5/8.2/4.1/2.4%` dan komposisi `35/27/38%` di-hardcode | Query month-over-month nyata; tampilkan "belum ada pembanding" bila tak ada baseline |
-| Pesanan menunggu | Memakai `.length` dari query ber-`limit(4)` | Query `count(*)` terpisah |
-| Upload avatar | Menulis ke `public/`, 404 di produksi setelah `next start` | `saveAvatar()` → `UPLOAD_ROOT` + route `/media` |
-| `UPLOAD_ROOT` | Nilai relatif membuat semua media 400 | Di-resolve absolut |
-| Open tracking | Tiap re-render dihitung; 5 kunjungan → 7 open | Dedupe 30 menit |
-| Admin customers | Menampilkan akun ADMIN juga | Filter `role = 'CUSTOMER'` |
-| Katalog tema | Tombol mati, empty state salah | Form server action; bedakan katalog kosong vs semua terpakai |
-| Locale | Marketing hardcode ID, app auto-detect | `app/marketing-copy.ts`; landing + pricing ikut locale |
-| Lain-lain | `encType` pada form server action, ternary mati di admin layout, class `bold` invalid, guard `assertAuthorizedAdmin` hilang di 2 halaman, `void` statements | Dibersihkan |
-
-## Aturan akses renderer (terverifikasi)
-
-- `DRAFT` → 404, tidak publik.
-- Guest slug tidak dikenal → 404.
-- Lewat `expiresAt` → read-only: konten tetap tampil, RSVP dan buku tamu ditutup, data tamu disimpan.
-- `/i/:slug` tanpa guest slug → tampil penuh tetapi tanpa form RSVP; identitas RSVP hanya berasal
-  dari tautan personal.
-- Nama tamu di-inject dari tabel `guests`, tidak pernah masuk config.
-
-## OPEN ITEMS — jangan ditebak
-
-1. **Harga bertabrakan.** `/pricing` mengiklankan "Rp0 / GRATIS", katalog tema menagih
-   Rp149.000 / Rp299.000, sementara keputusan terkunci menyebut one-time payment per undangan.
-   Literalnya sudah dipusatkan di `lib/pricing.ts` — ubah di satu tempat itu, jangan disebar lagi
-   ke komponen.
-2. **`/dashboard/event-blueprint` masih buntu.** Sekarang ada dua jalur membuat event: katalog tema
-   (berfungsi) dan blueprint (localStorage saja). Sambungkan ke `createInvitation` atau hapus;
-   membiarkan keduanya akan divergen.
-
-Masih terbuka dari sebelumnya: keputusan nomor pengirim WhatsApp (nomor platform tunggal vs
-customer connect sendiri), yang memblokir tabel `wa_devices`.
-
-## Catatan UI/UX
-
-- Empty state harus membedakan "belum ada" dan "sudah habis" — pola ini sempat salah di katalog.
-- Sign-up hanya meminta email + password, tetapi form profil mewajibkan nama, sehingga user baru
-  langsung menemui error validasi.
-- Beberapa page menaruh seluruh JSX dalam satu baris 400+ karakter. Ini yang menyembunyikan bug
-  `encType`; halaman yang disentuh sesi ini sudah dirapikan.
-- Dua sistem warna berjalan bersamaan: `orange-600` di sebagian besar panel, `#e80053` di halaman
-  undangan dan blueprint. Perlu diputuskan satu.
-- Header mega-menu (~240 string) belum dilokalisasi; isinya sebagian besar taksonomi produk
-  berbahasa Inggris yang memang disengaja.
-
-## Menjalankan setelah pindah mesin
-
-```bash
-pnpm install
-pnpm db:migrate
-pnpm db:seed:templates   # WAJIB — katalog kosong = tidak ada undangan yang bisa dibuat
-pnpm dev
-```
-
-Buat `.env` dari `.env.example`. Yang wajib diisi: `POSTGRES_URL`, `AUTH_SECRET`,
-`ADMIN_ENTRY_PATH`, `NEXT_PUBLIC_APP_URL`. Abaikan instruksi Stripe di `README.md` — tidak ada
-satu pun `STRIPE_*` yang dibaca kode lagi, dan `pnpm db:setup` akan memaksa meminta Stripe CLI
-serta Docker yang tidak dibutuhkan.
-
-Admin dibuat lewat `pnpm db:seed` dengan `ADMIN_SEED_EMAIL` dan `ADMIN_SEED_PASSWORD` dari
-environment; jangan menuliskan kredensial ke repo.
+## Historical setup notes
+The July machine required dependency installation, migration, template seeding and the development server. A missing seed left no usable invitations. Configuration came from the environment, not source control. The old starter's Stripe setup instructions were no longer applicable. The local password and account-seed instructions have since been replaced by Clerk. Use the current build guide for setup.

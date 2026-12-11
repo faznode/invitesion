@@ -1,27 +1,24 @@
-# Worklog — 2026-07-15 — Domain Rewrite (starter → B2C)
+<!-- SUMMARY (first 7 lines — greppable) -->
+# Worklog — 2026-07-15 — Domain rewrite from starter to consumer invitations
+> WHAT: Replace team subscriptions with customer-owned digital invitations and one-time purchases.
+> STATUS: Historical implementation and local checks.
+> OWNER: Engineering
+> DEPS: lib/db/schema.ts, DATABASE_SCHEMA.md, 2026-07-15-backend-foundation.md
+> GREP: B2C, Drizzle, domain rewrite, initial migration, account
+> UPDATED: 2026-12-11 (B.17 translation of the July record)
 
-## Ringkasan
-Rombak domain layer dari `nextjs/saas-starter` (teams + Stripe subscription) ke model bisnis kita (B2C undangan digital, one-time payment). Fondasi + auth sekarang boot bersih tanpa sisa konsep team/Stripe.
+## Work completed
+1. Replaced `lib/db/schema.ts` and generated migration `0000_*.sql`. The fresh development schema had 17 tables: users, templates, invitations, invitation_versions, guests, guest_messages, orders, payments, conversations, messages, customer_memory, customer_session_summary, intake_session, agent_tasks, wa_log, media_assets and analytics_events.
+2. Removed team and subscription assumptions from `actions.ts`, `middleware.ts` and `queries.ts`. The local flow supported sign-in, sign-up, password changes, soft deletion and account updates with `CUSTOMER` and `ADMIN` roles. The interface was localized at that time.
+3. Removed `app/api/stripe`, `app/api/team`, `app/(dashboard)/pricing` and `lib/payments` from the starter.
+4. Replaced the team settings, subscription and members panels with preliminary customer dashboard and activity pages. Navigation became Invitations, General, Activity and Security.
+5. The historical default seed credential was removed on July 16. No default credential belongs in the project.
 
-## Yang dikerjain
-1. **Schema Drizzle** — `lib/db/schema.ts` full replace ke domain B2C. Generate migration `0000_*.sql`, apply ke DB kosong (schema `public` di-reset dulu). **17 tabel** kebikin: users, templates, invitations, invitation_versions, guests, guest_messages, orders, payments, conversations, messages, customer_memory, customer_session_summary, intake_session, agent_tasks, wa_log, media_assets, analytics_events.
-2. **Auth dirombak** — buang teams/team_members/subscription. `actions.ts`, `middleware.ts`, `queries.ts` ditulis ulang: sign-in/up, updatePassword, deleteAccount (soft-delete), updateAccount. Role `CUSTOMER`/`ADMIN`. Copy UI di-Indonesia-in.
-3. **File Stripe/team dihapus** — `app/api/stripe`, `app/api/team`, `app/(dashboard)/pricing`, `lib/payments`. Payment nanti diganti Midtrans.
-4. **Dashboard di-stub** — `dashboard/page.tsx` + `activity/page.tsx` jadi placeholder customer (buang Team Settings/Subscription/Members). Nav diganti: Undangan/Umum/Aktivitas/Keamanan.
-5. **Seed** — historical default credential removed on 2026-07-16; use explicit environment credentials only.
+## Account response
+The starter's browser-facing `/api/user` response was corrected to exclude the legacy password hash before JSON serialization. The July check verified the field was absent.
 
-## Security fix
-- `/api/user` bawaan starter **membocorkan `passwordHash`** ke client (dipake SWR di browser). Ditambal: route buang `passwordHash` sebelum `Response.json`. Diverifikasi — hash gak lagi muncul di response.
+## Evidence
+The migration and local admin seed completed. Next 15.6 canary with Turbopack was ready in 579 ms. Home, sign-in and sign-up returned 200. An anonymous dashboard visit redirected to sign-in (307). `/api/user` returned 200 with null for an anonymous visitor and returned the user without the password hash for the local signed-in test. This predates Clerk.
 
-## Verifikasi (real)
-- `pnpm db:migrate` sukses, `\dt` = 17 tabel domain.
-- `pnpm db:seed` sukses, admin masuk DB.
-- Dev server Ready in 579ms (Next 15.6 canary + Turbopack).
-- Route: `/` 200, `/sign-in` 200, `/sign-up` 200, `/dashboard` 307 (redirect ke sign-in, bener), `/api/user` 200 (null tanpa session).
-- Session valid (JWT manual id=1) → `/api/user` 200 load user, `passwordHash` NOT leaked ✅.
-
-## Sisa / next
-- Cabut sisa dep Stripe di `package.json` (paket masih keinstall, tinggal buang).
-- Bangun Midtrans one-time payment (ganti `/pricing`).
-- Fitur inti: AI agent chat, template renderer (config→HTML), Fonnte WA, guest/RSVP/slug publik, customer-memory 3 lapis.
-- `.env` Stripe/auth masih dummy — auth secret real perlu di-set sebelum prod.
+## Remaining at the time
+Remove the unused starter payment dependency and replace subscription pricing with one-time checkout. Other work included agent chat, a configuration-driven renderer, messaging, public guest links, RSVP and three-layer customer memory. Only development settings existed. The later decisions on Clerk, Mayar and official messaging supersede the original proposed providers.

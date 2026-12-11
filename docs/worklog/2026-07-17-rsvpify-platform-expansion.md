@@ -1,48 +1,28 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# worklog — 2026-07-17 — RSVPify feature expansion
-> WHAT: Audit public RSVPify menus and implement Invitesion event-platform slices
-> STATUS: IN PROGRESS
+# Worklog — 2026-07-17 — RSVPify feature expansion
+> WHAT: Review public menu categories and plan invitation-scoped event operations.
+> STATUS: IN PROGRESS at the July checkpoint
 > OWNER: Architect
 > DEPS: PROJECT_OVERVIEW.md, DATABASE_SCHEMA.md, detail-config.ts
-> GREP: rsvpify, feature expansion, invitation-scoped
-> UPDATED: 2026-07-17
+> GREP: RSVPify, feature expansion, invitation-scoped
+> UPDATED: 2026-12-11 (B.17 translation)
 
-## Goal sesi
-Membaca inventaris fitur publik RSVPify secara legal, memetakan ke arsitektur Invitesion, dan membangun fitur yang dapat dipakai tanpa mengklaim fitur/integrasi yang belum tersedia.
+## Goal and plan
+Map the public feature inventory to Invitesion's own architecture. Do not claim that unavailable features or providers are active. The sequence was inventory, architecture, control center, core operations, advanced operations and review.
 
-## Fase / task
-Inventory → architecture → control center → core operations → advanced operations → review.
+Normalize the public menu and source URLs. Scope all customer operations to an explicit invitation ID, never an implicit latest invitation. Begin with an invitation-specific control center, then add one operation at a time with a real schema, endpoint and interface. Follow with a build, tests, live checks and Guardian review.
 
-## Rencana
-1. Normalisasi menu publik RSVPify dan sumber URL.
-2. Jaga semua operasi customer scoped ke invitation ID; jangan gunakan undangan terbaru secara implisit.
-3. Implement control center per undangan sebagai vertical slice pertama.
-4. Tambahkan operasi inti dengan schema/endpoint/UI nyata, satu slice per increment.
-5. Build, test, live QA, lalu Guardian review.
-
-## Progress log
-- [x] Audit baseline project, schema, existing invitation editor/planner/guests.
-- [x] Temukan bug scope global pada dashboard/guests (memakai invitation pertama/terbaru).
-- [ ] Finalisasi feature matrix dan arsitektur.
-- [ ] Implement control center.
-- [ ] Implement core operations.
+## Progress at that checkpoint
+- [x] Reviewed the project, schema, editor, planner and guest baseline.
+- [x] Found a scope problem on the global guests dashboard, which selected the first or most recent invitation.
+- [ ] Complete the feature matrix and architecture.
+- [ ] Build the control center.
+- [ ] Implement the core operations.
 - [ ] Implement advanced operations.
-- [ ] Build/deploy/live QA/review.
+- [ ] Build, deploy, check live behavior and obtain review.
 
-## File diubah
-- `docs/worklog/2026-07-17-rsvpify-platform-expansion.md` — worklog sesi.
+## Files and checks
+This worksheet recorded the work. The public search and index review and the project schema, editor and dashboard review were completed. No authenticated access was used. The public site could limit access.
 
-## Test dijalanin
-- Public RSVPify search/index crawl — completed.
-- Project schema/editor/dashboard audit — completed.
-
-## Blocker / catatan
-- RSVPify main domain can challenge public access; no bypass and no authentication material used.
-- Project decision is one-time payment, not subscription; ticketing/payment must respect this.
-- Existing global `/dashboard/guests` is not safe for multi-invitation scope and needs migration/redirect design.
-
-## Next action (buat penerus)
-- Write feature matrix/plan, then implement invitation-scoped control center.
-- Await public research subagent report before closing inventory.
-- Do not read or use uploaded cookie/session material.
-i
+## Next action at that checkpoint
+Write the feature matrix and plan, then implement the invitation-scoped control center. The global `/dashboard/guests` needed a migration or redirect for multi-invitation accounts. Keep one-time invitation purchases separate from any participant ticket payments.
