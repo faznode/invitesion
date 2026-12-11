@@ -8,6 +8,7 @@ import {
   perEventRsvpEvents,
   readEventAnswers,
   singleAnswerEventAnswers,
+  storableEventAnswers,
   type EventAnswers,
   type HostRsvpStatus,
   type HostRsvpUpdate,
@@ -126,7 +127,7 @@ export function decideGuestRsvp(input: {
     if (!parsed.ok) return { kind: 'events', eventId: parsed.eventId };
     status = parsed.status;
     attendingCount = parsed.attendingCount;
-    rsvpEventAnswers = mergeEventAnswers(storedEventAnswers, parsed.answers);
+    rsvpEventAnswers = storableEventAnswers(mergeEventAnswers(storedEventAnswers, parsed.answers));
   } else {
     const submitted = submission.status;
     // B-027: "maybe" is accepted only while its flag is on, so switching the flag off also refuses stale forms.

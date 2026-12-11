@@ -23,6 +23,7 @@ import {
   singleAnswerEventAnswers,
   type AskedEvent,
 } from '../lib/invitation/rsvp-events';
+import { plain } from './support/plain';
 import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
 const AKAD = { id: 'ev-1', title: 'Family-only Akad', startAt: '2027-01-04T09:00:00+08:00', inviteOnly: true };
@@ -82,7 +83,7 @@ test('a single answer: replaces per-event answers when per-event RSVP is off for
   const answer = { status: 'DECLINED' as const, attending: 0 };
   assert.equal(singleAnswerEventAnswers({ flagOn: false, listed: events, asked: [RESEPSI], stored, answer }), undefined, 'flag off: column untouched');
   assert.equal(singleAnswerEventAnswers({ flagOn: true, listed: [], asked: [], stored, answer }), null, 'D-036 kept');
-  assert.deepEqual(singleAnswerEventAnswers({ flagOn: true, listed: events, asked: [RESEPSI], stored, answer }), { ...stored, 'ev-2': answer });
+  assert.deepEqual(plain(singleAnswerEventAnswers({ flagOn: true, listed: events, asked: [RESEPSI], stored, answer })), { ...stored, 'ev-2': answer });
   assert.equal(singleAnswerEventAnswers({ flagOn: true, listed: events, asked: [], stored, answer }), undefined, 'no event to record it for');
 });
 
@@ -100,15 +101,15 @@ test('host override with per-event RSVP: every asked event or one event, and the
   const stored = { 'ev-1': { status: 'CONFIRMED' as const, attending: 2 }, 'ev-9': { status: 'DECLINED' as const, attending: 0 } };
   const previous = { rsvpStatus: 'CONFIRMED', attendingCount: 2 };
   const all = hostRsvpUpdate({ status: 'DECLINED', flagOn: true, listed: events, asked: events, stored, previous });
-  assert.deepEqual(all, { rsvpStatus: 'DECLINED', attendingCount: 0, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 }, 'ev-2': { status: 'DECLINED', attending: 0 }, 'ev-9': stored['ev-9'] } });
+  assert.deepEqual(plain(all), { rsvpStatus: 'DECLINED', attendingCount: 0, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 }, 'ev-2': { status: 'DECLINED', attending: 0 }, 'ev-9': stored['ev-9'] } });
   const confirmAll = hostRsvpUpdate({ status: 'CONFIRMED', flagOn: true, listed: events, asked: events, stored, previous });
   assert.deepEqual(confirmAll?.rsvpEventAnswers?.['ev-1'], { status: 'CONFIRMED', attending: 2 }, 'a count the guest gave is kept');
   assert.deepEqual(confirmAll?.rsvpEventAnswers?.['ev-2'], { status: 'CONFIRMED', attending: null }, 'never guessed');
   assert.equal(confirmAll?.attendingCount, null, 'one unknown "hadir" makes the people unknown');
   const one = hostRsvpUpdate({ status: 'DECLINED', eventId: 'ev-1', flagOn: true, listed: events, asked: events, stored: {}, previous });
-  assert.deepEqual(one, { rsvpStatus: 'PENDING', attendingCount: null, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 } } }, 'the other event is still unanswered');
+  assert.deepEqual(plain(one), { rsvpStatus: 'PENDING', attendingCount: null, rsvpEventAnswers: { 'ev-1': { status: 'DECLINED', attending: 0 } } }, 'the other event is still unanswered');
   const cleared = hostRsvpUpdate({ status: 'PENDING', eventId: 'ev-1', flagOn: true, listed: events, asked: events, stored, previous });
-  assert.deepEqual(cleared?.rsvpEventAnswers, { 'ev-9': stored['ev-9'] });
+  assert.deepEqual(plain(cleared?.rsvpEventAnswers), { 'ev-9': stored['ev-9'] });
   assert.equal(hostRsvpUpdate({ status: 'CONFIRMED', eventId: 'ev-1', flagOn: true, listed: events, asked: [RESEPSI], stored, previous }), null, 'an event the guest is not asked about is refused');
   assert.deepEqual(overallFromAskedAnswers(events, { 'ev-1': { status: 'MAYBE', attending: null } }), { rsvpStatus: 'MAYBE', attendingCount: null });
   assert.deepEqual(overallFromAskedAnswers(events, { 'ev-1': { status: 'CONFIRMED', attending: 2 }, 'ev-2': { status: 'CONFIRMED', attending: 4 } }), { rsvpStatus: 'CONFIRMED', attendingCount: 4 });

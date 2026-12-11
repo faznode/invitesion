@@ -150,6 +150,24 @@ const queuedCases: QueuedCase[] = [
     storedWaiting: list(one),
     now: NOW,
   },
+  // AR-89 (D-156): an event id is an entry of its own. These answers are JSON text on purpose: an object literal with
+  // the key `__proto__` would set a prototype and hold no entry.
+  {
+    name: 'per event (AR-89): the answer for an event named __proto__ is kept while the party waits for the other event',
+    write: { status: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: JSON.parse('{"__proto__":{"status":"CONFIRMED","attending":2},"tour":{"status":"CONFIRMED","attending":4}}') },
+    eventIds: ['tour'],
+    asked: ['__proto__', 'tour'],
+    storedWaiting: null,
+    now: NOW,
+  },
+  {
+    name: 'per event (AR-89): a party waits for the event named __proto__ with the seats it asked for there',
+    write: { status: 'CONFIRMED', attendingCount: 4, rsvpEventAnswers: JSON.parse('{"__proto__":{"status":"CONFIRMED","attending":2},"tour":{"status":"CONFIRMED","attending":4}}') },
+    eventIds: ['__proto__'],
+    asked: ['__proto__', 'tour'],
+    storedWaiting: null,
+    now: NOW,
+  },
 ];
 
 const hostCases: { name: string; stored: unknown; eventId?: string }[] = [

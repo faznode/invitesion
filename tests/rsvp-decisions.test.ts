@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import { normalizeStoredConfig } from '../lib/invitation/content-read';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import { decideGuestRsvp, decideHostRsvp, rsvpSubmissionFromForm, type RsvpFlags, type RsvpSubmission } from '../lib/invitation/rsvp-decision';
+import { plain } from './support/plain';
 
 type Json = unknown;
 type Vectors = {
@@ -62,7 +63,7 @@ test('R-03 vectors: guest decisions, from the stored config through the lenient 
       now: Date.parse(c.now ?? vectors.defaults.now),
     });
     kinds.add(decision.kind);
-    assert.deepEqual(decision, c.expect, c.name);
+    assert.deepEqual(plain(decision), c.expect, c.name);
   }
   assert.deepEqual([...kinds].sort(), ['answers', 'closed', 'events', 'invalid', 'write'], 'every outcome is covered');
 });
@@ -77,7 +78,7 @@ test('R-03 vectors: host overrides', () => {
       eventId: c.eventId,
       flags: { ...vectors.defaults.flags, ...c.flags },
     });
-    assert.deepEqual(update, c.expect, c.name);
+    assert.deepEqual(plain(update), c.expect, c.name);
   }
 });
 
