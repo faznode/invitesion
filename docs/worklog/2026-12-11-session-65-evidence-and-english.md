@@ -11,7 +11,8 @@
 At 21:55 UTC the clean working branch `develop` still held `213b1e0`, `6cfbb87`, `f665084` and `67b7239` (tree `6901c52`). The previous session stopped before lowering the baseline for its four final documents. Its ledger and register were unfinished.
 
 ## Plan and progress
-- [ ] Reconcile retained evidence and lower the stale baseline.
-- [ ] Review the previous session's rollback and offer logic. Do not activate real designs or checkout.
+- [x] `fa27655`: reconcile the stale baseline. `d8bad76`: translate the account, schema and July feature references, plus repeated historical labels (2,628 lines in 73 files). The labels in these notes are English descriptions, not verbatim UI transcripts. Original URLs, identifiers, numeric evidence and archive files are retained.
+- [x] Read the previous session's rollback and offer logic. Do not activate real designs or checkout. Added cases for free and empty defaults, removing duplicate placements, unsafe aggregate prices, manifest license and motion constraints, old and new community programmes and multiple current waits.
+- [ ] B.4 surfaced during reconciliation: the old pricing text is gone, the family piece is already covered by B.2 and B.9. Prove the missing dormant-copy criterion and update the two registers.
 - [ ] Continue B.17 with compatible reads and historical evidence intact.
 - [ ] Run release checks in local copies, then update the handoff, ledger and verification register.

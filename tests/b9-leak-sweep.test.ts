@@ -131,6 +131,13 @@ test('B.9: the sweep still searches the Indonesian names of the excluded categor
   assert.match(sweep, /section === 'templates' \|\| section === 'create' \|\| section === 'event-types'/);
 });
 
+test('B.4 (LK-04): even unused marketing copy cannot reintroduce the excluded family category', () => {
+  // Rendered-page checks alone cannot detect dormant strings in the pricing sheet module.
+  const copy = source('app/marketing-copy.ts');
+  assert.match(copy, /export const marketingCopy/);
+  assert.doesNotMatch(copy, /aqiqah/i);
+});
+
 // LK-01 and LK-05, closed with this step: a showcase piece of the public site portrays an occasion the catalog lists.
 // The sweep reads the rendered pages; this reads the hand-written pieces themselves, comments included, so a piece for
 // an excluded occasion fails before a server is started.

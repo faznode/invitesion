@@ -18,6 +18,12 @@ In an owner's versioned `template.manifest.json`, `assets` remains the source of
 - `resolveAssetDraft` returns all placements for preview without a paywall. Pass its result as `assetDraft` on a preview only. The renderer overlays a thin, non-interactive mark at 9% opacity when the selection includes premium assets. Guest links never use it. `quoteTemplateAssets` quotes each distinct selected premium asset once with its discount. No fines or charges for experiments or removed choices.
 - Configuration is not activation. The future editor needs the approved files, slot bindings and durable selections. Publication needs verified purchase rights for the exact saved design. See `payment.md` before switching any of that on. Tests use only fictional fixtures in `tests/template-asset-bank.test.ts`.
 
+### Review notes (session 65)
+
+An omitted selection restores the manifest default. An explicit null is valid only on a slot whose default is empty. Reusing the same paid choice on a second slot leaves the quote unchanged. Reverting the last paid placement removes both its surcharge and the preview mark. The discounted total and the original reference total must remain safe integers. Tests also check duplicate file IDs, whitespace-only license text and animation choices on a motion-free manifest. These are package and calculation tests, not proof of asset fulfillment.
+
+The stored form governs rollback. A new community event stored as `corporate` retains its programme when profiles are turned off. A legacy `tasyakuran` invitation shows a programme only when it resolves to an active community event and profiles are on. Changing the flag does not rewrite the stored configuration. Anniversary, graduation and retirement on their new forms keep a field for the stored milestone. `tests/e3-profile-rollback.test.ts` covers those cases separately from the creation matrix.
+
 ## Discovery and filters
 For a small catalog (initially 10–20 entries), use a gallery with filter chips and swatches. Do not introduce semantic search unless the catalog exceeds 500 items and customers need natural-language queries.
 

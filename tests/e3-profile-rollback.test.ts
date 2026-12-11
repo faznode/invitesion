@@ -61,6 +61,31 @@ test('rollback: a saved milestone still renders and has an input, but cannot cro
   }
 });
 
+test('community programmes follow the stored form across rollback and never appear on unrelated legacy pages', () => {
+  const previous = process.env.FLAG_OCCASION_PROFILES;
+  const config = { corporateProfile: { eventName: 'Market day', organizationName: 'Market group', agenda: [{ title: 'Welcome' }] } };
+  const view = (type: 'corporate' | 'tasyakuran', occasionId: string | null) =>
+    buildGuestView(trialPreviewProps(trialPreviewInvitation(type, config, { occasionId }), config));
+  try {
+    for (const mode of [on, off, on]) {
+      process.env.FLAG_OCCASION_PROFILES = mode.FLAG_OCCASION_PROFILES;
+      const modern = view('corporate', 'community-event');
+      assert.equal(modern.programme?.agenda[0]?.title, 'Welcome');
+      assert.equal(modern.organiser, 'Market group');
+      const legacy = view('tasyakuran', 'community-event');
+      assert.equal(legacy.programme?.agenda[0]?.title, mode === on ? 'Welcome' : undefined);
+      assert.equal(legacy.organiser, mode === on ? 'Market group' : undefined);
+      for (const other of [null, 'graduation', 'gender-reveal']) {
+        assert.equal(view('tasyakuran', other).programme, null);
+        assert.equal(view('tasyakuran', other).organiser, undefined);
+      }
+    }
+  } finally {
+    if (previous === undefined) delete process.env.FLAG_OCCASION_PROFILES;
+    else process.env.FLAG_OCCASION_PROFILES = previous;
+  }
+});
+
 test('legacy names: partial, oversized or independently edited headlines are not replaced', () => {
   const pair = { bride: { fullName: 'Alex' }, groom: { fullName: 'Sam' } };
   const reversed = { ...pair, displayOrder: 'groom-first' as const };

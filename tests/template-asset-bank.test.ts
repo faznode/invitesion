@@ -40,6 +40,32 @@ test('no opt-in or no premium selection: no surcharge, no mark; repeated placeme
   }
 });
 
+test('reverting a placement restores its original free or empty state without changing the package', () => {
+  const template = { tier: 'standard', assetBank: bank } as const;
+  const before = structuredClone(template);
+  const selections = [picks[0], picks[1], { slotId: 'photo', assetId: null }];
+  const first = resolveAssetDraft(bank, selections);
+  assert.equal(first.watermark, true);
+  assert.equal(first.premium.length, 1);
+  assert.equal(quoteTemplateAssets(template, selections.slice(1)).extrasIdr, 6000);
+  const reverted = resolveAssetDraft(bank, selections.slice(2));
+  assert.deepEqual(reverted, resolveAssetDraft(bank, []));
+  assert.equal(reverted.watermark, false);
+  assert.equal(quoteTemplateAssets(template, selections.slice(2)).extrasIdr, 0);
+  assert.throws(() => resolveAssetDraft(bank, [{ slotId: 'title', assetId: null }]));
+  assert.deepEqual(template, before);
+});
+
+test('the discounted total and the undiscounted reference total must both be exact integers', () => {
+  for (const bundledIdr of [1, Number.MAX_SAFE_INTEGER - 1]) {
+    const offers = bank.offers.map((item) => item.tier === 'premium'
+      ? { ...item, standaloneIdr: Number.MAX_SAFE_INTEGER, bundledIdr } : item);
+    const template = { tier: 'premium', assetBank: { ...bank, offers } } as const;
+    assert.throws(() => quoteTemplateAssets(template, picks), /Invalid asset total/);
+    assert.equal(quoteTemplateAssets(template, []).extrasIdr, 0);
+  }
+});
+
 test('invalid price, automatic upgrade, duplicate slot and foreign selection fail closed', () => {
   const bad = (entry: object) => ({ ...bank, offers: bank.offers.map((asset) => asset.id === 'script' ? { ...asset, ...entry } : asset) });
   for (const bundledIdr of [0, -1, 0.5, 10000, 10001, Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => assetBankSchema.parse(bad({ bundledIdr })));
@@ -70,6 +96,9 @@ test('a future manifest may offer only its own licensed files, never an unrelate
   const candidate = { ...fixture, assetBank: bank, motion: { ...fixture.motion, level: 1 } };
   assert.throws(() => manifestSchema.parse(candidate));
   const assets = bank.offers.map((offer) => ({ ...fixture.assets[0], id: offer.id, kind: offer.kind === 'font' ? 'font' : 'image' }));
-  assert.ok(manifestSchema.parse({ ...candidate, assets }).assetBank);
+  assert.deepEqual(manifestSchema.parse({ ...candidate, assets }).assetBank, bank);
+  assert.throws(() => manifestSchema.parse({ ...candidate, assets: [...assets, assets[0]] }));
+  assert.throws(() => manifestSchema.parse({ ...candidate, assets: [{ ...assets[0], license: ' ' }, ...assets.slice(1)] }));
+  assert.throws(() => manifestSchema.parse({ ...candidate, assets, motion: { ...candidate.motion, level: 0 } }));
   assert.throws(() => manifestSchema.parse({ ...candidate, assets: [{ ...assets[0], kind: 'image' }, ...assets.slice(1)] }));
 });

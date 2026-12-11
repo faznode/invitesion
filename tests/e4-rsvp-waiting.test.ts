@@ -218,8 +218,39 @@ type PromotionVector = { name: string; config: Record<string, unknown>; rows: Pr
 
 test('E.4 (D-139): the waiting list is seated oldest first and only whole parties, as the shared vectors say', () => {
   const list = (shared as unknown as { promotion: PromotionVector[] }).promotion;
-  assert.ok(list.length >= 23);
+  assert.ok(list.length >= 30);
   for (const entry of list) assert.deepEqual(plain(seatWaitingList({ config: normalizeStoredConfig(entry.config).config, rows: entry.rows, flags: entry.flags })), entry.expected, entry.name);
+});
+
+test('E.4: promotion is independent of row order and reaches a fixed point in a single pass', () => {
+  const list = (shared as unknown as { promotion: PromotionVector[] }).promotion;
+  for (const { name, config, rows, flags } of list) {
+    const run = (guests: PromotionRow[]) => seatWaitingList({ config: normalizeStoredConfig(config).config, rows: guests, flags });
+    const before = structuredClone(rows);
+    const changes = run(rows);
+    assert.deepEqual(run([...rows].reverse()), changes, name);
+    assert.deepEqual(rows, before, name);
+    const byGuest = new Map(changes.map((change) => [change.guestId, change]));
+    assert.equal(byGuest.size, changes.length, name);
+    const saved = rows.map((row) => {
+      const change = byGuest.get(row.id);
+      if (!change) return row;
+      const waiting = readWaiting(row.rsvpWaiting);
+      assert.ok(waiting, name);
+      assert.deepEqual(change.eventIds, waiting.events
+        .filter(({ id }) => !change.rsvpWaiting?.events.some((event) => event.id === id))
+        .map(({ id }) => id), name);
+      if (change.rsvpWaiting) assert.equal(change.rsvpWaiting.joinedAt, waiting.joinedAt, name);
+      return {
+        ...row,
+        rsvpStatus: change.rsvpStatus,
+        attendingCount: change.attendingCount,
+        rsvpWaiting: change.rsvpWaiting,
+        ...(change.rsvpEventAnswers !== undefined && { rsvpEventAnswers: change.rsvpEventAnswers }),
+      };
+    });
+    assert.deepEqual(run(saved), [], name);
+  }
 });
 
 test('E.4 (D-139): the owner\u2019s four sentences, typed out', () => {
