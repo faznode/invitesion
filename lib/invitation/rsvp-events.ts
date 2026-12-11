@@ -155,13 +155,22 @@ export function hostRsvpUpdate(input: {
   asked: readonly AskedEvent[];
   stored: EventAnswers;
   previous: { rsvpStatus: string; attendingCount: number | null };
+  /**
+   * Step E.4, slice 4 (D-137): the events this party waits for, with the seats it asked for there (the entries of
+   * `guests.rsvp_waiting`); absent or empty = it does not wait. "Attending" from the host seats the party, so the seats
+   * it asked for become its count: without them a party of three counted as one seat of unknown size.
+   */
+  waiting?: readonly { id: string; party: number }[];
 }): HostRsvpUpdate | null {
   const { status, stored } = input;
+  const waiting = input.waiting ?? [];
   if (input.eventId !== undefined && !input.asked.some((event) => event.id === input.eventId)) return null;
   if (!input.flagOn || input.asked.length === 0) {
     if (input.eventId !== undefined) return null;
     const keepCount = status === 'CONFIRMED' && input.previous.rsvpStatus === 'CONFIRMED' && (input.previous.attendingCount ?? 0) > 0;
-    const attendingCount = status === 'DECLINED' ? 0 : keepCount ? input.previous.attendingCount : null;
+    // One count for the invitation: a party that waits for several events brings the largest size it asked for.
+    const party = status === 'CONFIRMED' && waiting.length ? Math.max(...waiting.map((event) => event.party)) : null;
+    const attendingCount = status === 'DECLINED' ? 0 : keepCount ? input.previous.attendingCount : party;
     const eventAnswers = input.flagOn && input.listed.length === 0 ? null : undefined;
     return { rsvpStatus: status, attendingCount, ...(eventAnswers !== undefined && { rsvpEventAnswers: eventAnswers }) };
   }
@@ -169,7 +178,11 @@ export function hostRsvpUpdate(input: {
   const next: EventAnswers = { ...stored };
   for (const event of targets) {
     if (status === 'PENDING') delete next[event.id];
-    else if (status === 'CONFIRMED') next[event.id] = { status, attending: stored[event.id]?.status === 'CONFIRMED' ? stored[event.id].attending : null };
+    else if (status === 'CONFIRMED') {
+      // A count the guest gave for this event wins; else the seats the party waits for here; else unknown.
+      const kept = stored[event.id]?.status === 'CONFIRMED' ? stored[event.id].attending : null;
+      next[event.id] = { status, attending: kept ?? waiting.find((entry) => entry.id === event.id)?.party ?? null };
+    }
     else next[event.id] = { status, attending: status === 'DECLINED' ? 0 : null };
   }
   return { ...overallFromAskedAnswers(input.asked, next), rsvpEventAnswers: next };

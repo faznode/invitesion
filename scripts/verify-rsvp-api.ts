@@ -867,14 +867,44 @@ async function main() {
       const afterAll = await row(party.id);
       await hostAction(party, 'CONFIRMED', backend);
       const again = await row(party.id);
+      // Slice 4 (D-137): each event answered carries the two seats the party waited with, and so does the overall count.
       const ok =
         afterOne.rsvp_event_answers?.akad?.status === 'CONFIRMED' && same(afterOne.rsvp_waiting, waitingFor(['resepsi', 2])) &&
+        afterOne.rsvp_event_answers?.akad?.attending === 2 && afterOne.attending_count === 2 &&
+        afterAll.rsvp_event_answers?.akad?.attending === 2 && afterAll.rsvp_event_answers?.resepsi?.attending === 2 && afterAll.attending_count === 2 &&
         afterAll.rsvp_status === 'CONFIRMED' && afterAll.rsvp_waiting === null && again.rsvp_waiting === null && same(afterAll, again);
       promotions.push(`${backend}: ${ok ? 'ok' : `${JSON.stringify(afterOne.rsvp_waiting)} then ${JSON.stringify(sorted(afterAll))}`}`);
       promotedRows.push([afterOne, afterAll]);
     }
     check('E.4 the host\u2019s override seats a waiting party past the capacity and ends its wait, for one event and then for the invitation, the same through each writer',
       promotions.every((line) => line.endsWith(': ok')) && same(promotedRows[0], promotedRows[1]), promotions.join('; '));
+
+    // Step E.4, slice 4 (D-137): seating a waiting party keeps its size. One answer for the invitation, a party of
+    // three on the list: the host's "attending" stores three (before this it stored no count, and the row counted as one
+    // seat of unknown size), the wait ends, and a second click changes nothing. A decline of a waiting party brings
+    // nobody. The same rows through each writer.
+    const sizedInv = await invitation(owner.id, 'promote-sized', { rsvp: { enabled: true }, events: EVENTS.map((event) => ({ ...event, capacity: 1, whenFull: 'queue' })) });
+    const sized: string[] = [];
+    const sizedRows: unknown[] = [];
+    for (const backend of ['next', 'rust'] as const) {
+      const three = await guest(sizedInv, `promote-three-${backend}`);
+      await seat(three, { status: 'PENDING', attending: null, waiting: waitingFor(['akad', 3], ['resepsi', 3]) });
+      await hostAction(three, 'CONFIRMED', backend);
+      const seated = await row(three.id);
+      await hostAction(three, 'CONFIRMED', backend);
+      const seatedAgain = await row(three.id);
+      const leaving = await guest(sizedInv, `promote-leaving-${backend}`);
+      await seat(leaving, { status: 'PENDING', attending: null, waiting: waitingFor(['akad', 3]) });
+      await hostAction(leaving, 'DECLINED', backend);
+      const declined = await row(leaving.id);
+      const ok =
+        seated.rsvp_status === 'CONFIRMED' && seated.attending_count === 3 && seated.rsvp_waiting === null && same(seated, seatedAgain) &&
+        declined.rsvp_status === 'DECLINED' && declined.attending_count === 0 && declined.rsvp_waiting === null;
+      sized.push(`${backend}: ${ok ? 'ok' : `${seated.rsvp_status}/${seated.attending_count}/${JSON.stringify(seated.rsvp_waiting)} then ${seatedAgain.attending_count}; declined ${declined.rsvp_status}/${declined.attending_count}`}`);
+      sizedRows.push([seated, declined]);
+    }
+    check('E.4 (D-137) a waiting party of three the host confirms is stored with three seats and no longer waits, the same through each writer; a decline brings nobody',
+      sized.every((line) => line.endsWith(': ok')) && same(sizedRows[0], sizedRows[1]), sized.join('; '));
 
     const direct = async (target: Target, ownerToken: string) =>
       writeHostRsvpThroughApi({ invitationId: target.invitationId, guestId: target.id, status: 'CONFIRMED', flags: { perEvent: true, inviteOnlyEvents: true }, ownerToken }).then(

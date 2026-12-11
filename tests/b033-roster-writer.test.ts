@@ -336,7 +336,10 @@ test('guards: each facade write picks one writer with no fallback, and every cal
   const scoped = source('app/(customer)/dashboard/invitations/[id]/guests/actions.ts');
   // E.4 (D-134): that one write stores the decided answer together with what is left of the party's wait (`answer`).
   assert.deepEqual(scoped.match(/\.update\(guests\)\.set\(\w+\)/g), ['.update(guests).set(answer)']);
-  assert.match(scoped, /const answer = \{ \.\.\.update, rsvpWaiting: waitingAfterHostAnswer\(locked\?\.rsvpWaiting, eventId\) \};/);
+  // D-137: the answer stored is decided from the row locked for update, so a waiting party's size is read under the
+  // lock that ends its wait; the first decision, from the unlocked row, only refuses early.
+  assert.match(scoped, /const \[locked\] = await tx\.select\(\)\.from\(guests\)[^\n]*\.for\('update'\);\n\s*const seated = locked \? decideHostRsvp\(\{ config, guest: locked, status, eventId, flags \}\) : null;/);
+  assert.match(scoped, /const answer = \{ \.\.\.seated, rsvpWaiting: waitingAfterHostAnswer\(locked\.rsvpWaiting, eventId\) \};/);
   assert.match(scoped, /const update = decideHostRsvp\(/);
   assert.equal(existsSync(join(process.cwd(), 'app/(customer)/dashboard/guests/actions.ts')), false, 'the all-guests list is a chooser: its action file is gone');
 });

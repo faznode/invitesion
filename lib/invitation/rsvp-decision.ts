@@ -13,6 +13,7 @@ import {
   type HostRsvpUpdate,
 } from './rsvp-events';
 import { isRsvpStatus, requestedHeadcount, rsvpAttendance, rsvpClosedReason, type RsvpClosedReason, type RsvpStatus } from './rsvp-rules';
+import { readWaiting } from './rsvp-waiting';
 
 /**
  * R-03: the RSVP write decision as pure functions over plain data. The guest action, the host's dashboard and the Rust
@@ -163,7 +164,8 @@ export const isHostRsvpStatus = (value: string): value is HostRsvpStatus => (HOS
 /** A host sets one guest's answer (D-037, `hostRsvpUpdate`); null = refused (unknown status or an event not asked). */
 export function decideHostRsvp(input: {
   config: DetailConfig;
-  guest: { invitedEventIds: unknown; rsvpEventAnswers: unknown; rsvpStatus: string; attendingCount: number | null };
+  /** `rsvpWaiting` is the stored column; a party that waits and is set to "attending" is seated with its size (D-137). */
+  guest: { invitedEventIds: unknown; rsvpEventAnswers: unknown; rsvpStatus: string; attendingCount: number | null; rsvpWaiting?: unknown };
   status: string;
   eventId?: string;
   flags: Pick<RsvpFlags, 'perEvent' | 'inviteOnlyEvents'>;
@@ -180,5 +182,6 @@ export function decideHostRsvp(input: {
     asked,
     stored: readEventAnswers(guest.rsvpEventAnswers),
     previous: { rsvpStatus: guest.rsvpStatus, attendingCount: guest.attendingCount },
+    waiting: readWaiting(guest.rsvpWaiting)?.events,
   });
 }

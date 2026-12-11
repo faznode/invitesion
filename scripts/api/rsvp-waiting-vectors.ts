@@ -12,6 +12,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { normalizeStoredConfig } from '../../lib/invitation/content-read';
+import { decideHostRsvp } from '../../lib/invitation/rsvp-decision';
 import type { AskedEvent } from '../../lib/invitation/rsvp-events';
 import { queuedReply, readWaiting, waitingAfterHostAnswer, type ReplyWrite } from '../../lib/invitation/rsvp-waiting';
 
@@ -158,6 +160,64 @@ const hostCases: { name: string; stored: unknown; eventId?: string }[] = [
   { name: 'a damaged list is no list', stored: { joinedAt: 'soon', events: one }, eventId: 'tour' },
 ];
 
+/**
+ * Step E.4, slice 4 (D-137): the host seats a waiting party. Each case is the whole decision (`decideHostRsvp`, the
+ * engine's `decide_host_rsvp`) over a stored config and a guest's row, so both writers answer it from the same columns
+ * the override reads under its lock. `flags` are the two the override is sent.
+ */
+type HostSeatsCase = {
+  name: string;
+  config: Record<string, unknown>;
+  guest: { invitedEventIds: null; rsvpEventAnswers: unknown; rsvpStatus: string; attendingCount: number | null; rsvpWaiting: unknown };
+  status: string;
+  eventId?: string;
+  flags: { perEvent: boolean; inviteOnlyEvents: boolean };
+};
+const limitedGala = { id: 'gala', title: 'Gala', capacity: 2, whenFull: 'queue' };
+const oneAnswer = { rsvp: { enabled: true }, events: [limitedGala, { id: 'tour', title: 'Tour', capacity: 2, whenFull: 'queue' }] };
+const perEvent = { rsvp: { perEvent: true }, events: [limitedGala, { id: 'tour', title: 'Tour' }] };
+const unanswered = { invitedEventIds: null, rsvpEventAnswers: null, rsvpStatus: 'PENDING', attendingCount: null };
+const three = [{ id: 'gala', party: 3 }];
+const flagsOff = { perEvent: false, inviteOnlyEvents: false };
+const flagsOn = { perEvent: true, inviteOnlyEvents: true };
+
+const hostSeatsCases: HostSeatsCase[] = [
+  { name: 'one answer: a waiting party of three the host confirms brings three', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'CONFIRMED', flags: flagsOff },
+  { name: 'one answer, the per-event flag on: the same three, and answers per event are cleared', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'CONFIRMED', flags: flagsOn },
+  {
+    name: 'one answer: a party that waits for two events brings the larger size it asked for',
+    config: oneAnswer,
+    guest: { ...unanswered, rsvpWaiting: list([{ id: 'gala', party: 2 }, { id: 'tour', party: 4 }]) },
+    status: 'CONFIRMED',
+    flags: flagsOff,
+  },
+  { name: 'one answer: a decline brings nobody, whatever the party waited with', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'DECLINED', flags: flagsOff },
+  { name: 'one answer: "maybe" carries no size', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'MAYBE', flags: flagsOff },
+  { name: 'one answer: "no answer yet" carries no size', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'PENDING', flags: flagsOff },
+  { name: 'one answer: a guest who does not wait is confirmed with an unknown count, as before', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: null }, status: 'CONFIRMED', flags: flagsOff },
+  { name: 'one answer: a damaged list is no list, so no size', config: oneAnswer, guest: { ...unanswered, rsvpWaiting: { joinedAt: 'soon', events: three } }, status: 'CONFIRMED', flags: flagsOff },
+  { name: 'per event: the host confirms the event waited for, and its answer carries the party', config: perEvent, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'CONFIRMED', eventId: 'gala', flags: flagsOn },
+  { name: 'per event: the host confirms another event, and no size is carried to it', config: perEvent, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'CONFIRMED', eventId: 'tour', flags: flagsOn },
+  { name: 'per event: an answer for the whole invitation seats the party where it waits; the other event stays unknown', config: perEvent, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'CONFIRMED', flags: flagsOn },
+  {
+    name: 'per event: seated at one event with two and waiting at the other with three; the overall count is the larger',
+    config: perEvent,
+    guest: { invitedEventIds: null, rsvpEventAnswers: { tour: attending(2) }, rsvpStatus: 'CONFIRMED', attendingCount: 2, rsvpWaiting: list(three) },
+    status: 'CONFIRMED',
+    eventId: 'gala',
+    flags: flagsOn,
+  },
+  { name: 'per event: a decline of the event waited for brings nobody', config: perEvent, guest: { ...unanswered, rsvpWaiting: list(three) }, status: 'DECLINED', eventId: 'gala', flags: flagsOn },
+  {
+    name: 'per event: a count the guest gave for the event wins over the list',
+    config: perEvent,
+    guest: { invitedEventIds: null, rsvpEventAnswers: { gala: attending(5) }, rsvpStatus: 'CONFIRMED', attendingCount: 5, rsvpWaiting: list(three) },
+    status: 'CONFIRMED',
+    eventId: 'gala',
+    flags: flagsOn,
+  },
+];
+
 const askedEvents = (ids: string[]) => ids.map((id) => ({ id, title: id })) as AskedEvent[];
 
 const waitingRead = reads.map((entry) => ({ ...entry, expected: readWaiting(entry.value) }));
@@ -166,6 +226,10 @@ const queued = queuedCases.map((entry) => ({
   expected: queuedReply({ write: entry.write, eventIds: entry.eventIds, asked: askedEvents(entry.asked), storedWaiting: entry.storedWaiting, now: new Date(entry.now) }),
 }));
 const hostAnswer = hostCases.map((entry) => ({ ...entry, expected: waitingAfterHostAnswer(entry.stored, entry.eventId) }));
+const hostSeats = hostSeatsCases.map((entry) => ({
+  ...entry,
+  expected: decideHostRsvp({ config: normalizeStoredConfig(entry.config).config, guest: entry.guest, status: entry.status, eventId: entry.eventId, flags: entry.flags }),
+}));
 
 /** One case per line, in the style of the lists written by hand. */
 function inline(value: unknown): string {
@@ -184,7 +248,9 @@ const description =
 const current = readFileSync(FILE, 'utf8');
 const at = current.indexOf(MARKER);
 const head = at >= 0 ? current.slice(0, at) : current.replace(/\n\}\n?$/, '');
-const next = `${head}${MARKER}: ${JSON.stringify(description)},\n  "waitingRead": ${rows(waitingRead)},\n  "queued": ${rows(queued)},\n  "hostAnswer": ${rows(hostAnswer)}\n}\n`;
+const hostSeatsDescription =
+  'Step E.4, slice 4 (D-137): the host seats a waiting party (hostSeats). Each case is a stored config, a guest\u2019s row with its rsvpWaiting column, the status the host sets, the event it is set for (absent = the whole invitation) and the two flags the override is sent; expected is the row the override stores (rsvpStatus, attendingCount, and rsvpEventAnswers: absent leaves that column, null clears it). An "attending" answer carries the seats the party asked for into the count. Run through decideHostRsvp by tests/e4-rsvp-waiting.test.ts and through the engine\u2019s decide_host_rsvp by services/api/tests/rsvp_capacity_vectors.rs.';
+const next = `${head}${MARKER}: ${JSON.stringify(description)},\n  "waitingRead": ${rows(waitingRead)},\n  "queued": ${rows(queued)},\n  "hostAnswer": ${rows(hostAnswer)},\n  "hostSeatsDescription": ${JSON.stringify(hostSeatsDescription)},\n  "hostSeats": ${rows(hostSeats)}\n}\n`;
 JSON.parse(next);
 
 if (process.argv.includes('--check')) {
@@ -192,8 +258,8 @@ if (process.argv.includes('--check')) {
     console.error('rsvp-waiting-vectors: the committed lists differ from the rule; run `npx tsx scripts/api/rsvp-waiting-vectors.ts`');
     process.exit(1);
   }
-  console.log(`rsvp-waiting-vectors: current (${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers)`);
+  console.log(`rsvp-waiting-vectors: current (${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers, ${hostSeats.length} seated parties)`);
 } else {
   writeFileSync(FILE, next);
-  console.log(`rsvp-waiting-vectors: wrote ${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers`);
+  console.log(`rsvp-waiting-vectors: wrote ${waitingRead.length} reads, ${queued.length} queued replies, ${hostAnswer.length} host answers, ${hostSeats.length} seated parties`);
 }

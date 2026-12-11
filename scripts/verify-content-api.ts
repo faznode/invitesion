@@ -347,6 +347,44 @@ async function main() {
           && eventsOf(afterLifted).length === 1 && !('capacity' in eventsOf(afterLifted)[0]) && !('whenFull' in eventsOf(afterLifted)[0]),
         `saved ${seatsSaved.status} v${seatsSaved.body?.version}, stored ${JSON.stringify(eventsOf(afterSeats)[0])}, loaded ${loadedParty?.capacity}/${loadedParty?.whenFull}, refused ${noSeats.status}/${noRule.status}, lifted ${lifted.status} ${JSON.stringify(eventsOf(afterLifted)[0])}`);
 
+      // Step E.4, slice 4 (D-137): a capacity edit never touches the stored waiting list. Two parties wait for the
+      // event (three seats and one). Through the editor's real save the host then retypes the seat number, turns the
+      // waiting list off, empties the number (the save the editor sends while a number is being retyped, and the one
+      // that lifts the limit), types a number again and sends an event list without the event at all. After each save
+      // every column of both guests' rows is what it was before the first one, `rsvp_waiting` and `updated_at` included.
+      const limitedAgain = record(await call(backend, 'PATCH', scheduled, { events: [seatedParty], expectedVersion: 4 }));
+      const waitingOf = (party: number, joinedAt: string) => ({ joinedAt, events: [{ id: 'party', party }] });
+      const queuedParties = [waitingOf(3, '2026-12-10T08:00:00.000Z'), waitingOf(1, '2026-12-10T08:05:00.000Z')];
+      const queuedIds: number[] = [];
+      for (const [i, waiting] of queuedParties.entries()) {
+        const [row] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, rsvp_waiting)
+          values (${scheduled}, ${`Waiting party ${i + 1} (fictional)`}, ${`waiting-party-${i}-${backend}-${tag}`}, 'PENDING', ${JSON.stringify(waiting)}::text::jsonb) returning id`;
+        queuedIds.push(row.id);
+      }
+      const queuedRows = async () => (await sql`select to_jsonb(g) as stored from guests g where g.id = any(${queuedIds}::int[]) order by g.id`).map((row) => row.stored);
+      const queuedBefore = await queuedRows();
+      const capacityEdits: Array<[string, Array<Record<string, unknown>>]> = [
+        ['the number retyped', [{ ...seatedParty, capacity: 25 }]],
+        ['the waiting list turned off', [{ ...openParty, capacity: 25 }]],
+        ['the number emptied', [openParty]],
+        ['a number typed again, with the waiting list', [{ ...openParty, capacity: 3, whenFull: 'queue' }]],
+        ['a smaller number than the seats already asked for', [{ ...openParty, capacity: 1, whenFull: 'queue' }]],
+        ['the event removed from the list', [{ id: 'other', title: 'Other', startAt: partyStart, endAt: '2026-06-01T12:00:00+07:00' }]],
+      ];
+      const editOutcomes: string[] = [];
+      let editVersion = 5;
+      for (const [what, events] of capacityEdits) {
+        const saved = record(await call(backend, 'PATCH', scheduled, { events, expectedVersion: editVersion }));
+        const untouched = same(await queuedRows(), queuedBefore);
+        editOutcomes.push(`${what}: ${saved.status} v${saved.body?.version}${untouched ? '' : ' CHANGED THE WAITING LIST'}`);
+        if (saved.status === 200) editVersion += 1;
+      }
+      check(`${backend}: E.4 a capacity edit never touches the stored waiting list: retyped, turned off, emptied, typed again, lowered and the event removed, every waiting party's row stays as it was`,
+        limitedAgain.status === 200 && queuedBefore.length === 2
+          && same(queuedBefore.map((row) => row.rsvp_waiting), queuedParties) && queuedBefore.every((row) => row.rsvp_status === 'PENDING' && row.attending_count === null)
+          && editVersion === 5 + capacityEdits.length && editOutcomes.every((line) => !line.includes('CHANGED')),
+        editOutcomes.join('; '));
+
       // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
       // order, its font pairing or the palette is refused with 422 DESIGN_LOCKED naming the paths, before either writer
       // and before the writers' own theme rules, and writes nothing. `call` serialises the body as `sendDetailSave` does,

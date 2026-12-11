@@ -7,6 +7,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { analyticsTotals, followUpKind, followUpLists, type AnalyticsGuest } from '../lib/invitation/host-analytics';
+import { normalizeStoredConfig } from '../lib/invitation/content-read';
+import { seatsTaken } from '../lib/invitation/rsvp-capacity';
+import { decideHostRsvp } from '../lib/invitation/rsvp-decision';
 import { seatsHeldAt } from '../lib/invitation/rsvp-event-seats';
 import type { AskedEvent } from '../lib/invitation/rsvp-events';
 import { isWaiting, queuedReply, readWaiting, waitingAfterHostAnswer, waitingListOf, type ReplyWrite } from '../lib/invitation/rsvp-waiting';
@@ -134,6 +137,27 @@ test('E.4 (D-135): a queued reply stores the row the shared vectors say', () => 
 test('E.4 (D-135): the host\'s answer changes the waiting list as the shared vectors say', () => {
   assert.ok(shared.hostAnswer.length >= 6);
   for (const entry of shared.hostAnswer) assert.deepEqual(plain(waitingAfterHostAnswer(entry.stored, entry.eventId)), entry.expected, entry.name);
+});
+
+// Step E.4, slice 4 (D-137): seating a waiting party keeps its size. Before this the override stored "attending" with
+// no count, so a party of three counted as one seat of unknown size at its event.
+type HostSeatsVector = { name: string; config: Record<string, unknown>; guest: Parameters<typeof decideHostRsvp>[0]['guest']; status: string; eventId?: string; flags: { perEvent: boolean; inviteOnlyEvents: boolean }; expected: unknown };
+
+test('E.4 (D-137): the host seats a waiting party with the seats it asked for, as the shared vectors say', () => {
+  const list = (shared as unknown as { hostSeats: HostSeatsVector[] }).hostSeats;
+  assert.ok(list.length >= 14);
+  const decide = (entry: HostSeatsVector) => decideHostRsvp({ config: normalizeStoredConfig(entry.config).config, guest: entry.guest, status: entry.status, eventId: entry.eventId, flags: entry.flags });
+  for (const entry of list) assert.deepEqual(plain(decide(entry)), entry.expected, entry.name);
+
+  // The case the owner named, typed out: a waiting party of three, confirmed, holds three seats and no longer waits.
+  const party = list[0];
+  const seated = decide(party);
+  assert.deepEqual(seated, { rsvpStatus: 'CONFIRMED', attendingCount: 3 });
+  assert.equal(seatsTaken([{ rsvpStatus: seated!.rsvpStatus, attendingCount: seated!.attendingCount }]), 3);
+  assert.equal(waitingAfterHostAnswer(party.guest.rsvpWaiting, undefined), null);
+  // Every way of answering is in the list, and only "attending" ever carries a size.
+  assert.ok(list.some((entry) => entry.eventId !== undefined) && list.some((entry) => entry.eventId === undefined));
+  for (const entry of list.filter((entry) => entry.status !== 'CONFIRMED')) assert.ok([0, null].includes((entry.expected as { attendingCount: number | null }).attendingCount), entry.name);
 });
 
 test('E.4 (D-135): the committed lists are the ones the rule writes', () => {

@@ -417,6 +417,7 @@ pub async fn host_rsvp_override(
         rsvp_event_answers: guest.rsvp_event_answers.as_ref(),
         rsvp_status: &guest.rsvp_status,
         attending_count: guest.attending_count.map(i64::from),
+        rsvp_waiting: guest.rsvp_waiting.as_ref(),
     };
     let update = decide_host_rsvp(
         &config,

@@ -171,6 +171,7 @@ fn host_overrides_match_the_typescript_vectors() {
             rsvp_event_answers: guest.get("rsvpEventAnswers"),
             rsvp_status: guest["rsvpStatus"].as_str().unwrap(),
             attending_count: guest["attendingCount"].as_i64(),
+            rsvp_waiting: guest.get("rsvpWaiting"),
         };
         let update = decide_host_rsvp(
             &config,

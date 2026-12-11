@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { eventItemSchema } from '@/lib/invitation/detail-config';
-import { eventWithFullRule, eventWithSeats, seatsCannotBeSaved } from '@/lib/invitation/event-seats-field';
+import { eventWithFullRule, eventWithSeats, ruleShown, ruleToRemember, seatsCannotBeSaved } from '@/lib/invitation/event-seats-field';
 import { CAPACITY_MAX } from '@/lib/invitation/rsvp-capacity';
 import { eventStandings, replyStanding } from '@/lib/invitation/rsvp-standing';
 import { eventSeatsOffered, SEAT_LIMIT_PROFILES } from '@/lib/occasions/profiles';
@@ -23,6 +23,72 @@ test('the seats field stores a number, and an empty field lifts the limit and it
   assert.deepEqual(lifted, { ...party, inviteOnly: true });
   assert.equal('capacity' in lifted, false);
   assert.equal('whenFull' in lifted, false);
+});
+
+// Slice 4 (D-137): the host's choice for a full event outlives the number. What the field does on each keystroke is
+// these three functions in this order (`editor-event-seats.tsx`): remember, write, show.
+function typing(start: Record<string, unknown>, keystrokes: string[]) {
+  let event = start;
+  let remembered = ruleToRemember(start, 'refuse');
+  const shown: Array<string | null> = [];
+  for (const typed of keystrokes) {
+    remembered = ruleToRemember(event, remembered);
+    event = eventWithSeats(event, typed, remembered);
+    shown.push(ruleShown(event));
+  }
+  return { event, shown, remembered };
+}
+
+test('retyping the seat number keeps the waiting list, through an emptied field too (D-137)', () => {
+  const queued = { ...party, capacity: 40, whenFull: 'queue' };
+  // Select all and type: the field never passes through empty.
+  assert.deepEqual(typing(queued, ['2', '25']).event, { ...party, capacity: 25, whenFull: 'queue' });
+  // Backspace to nothing, then type: the stored event has no limit and no rule while empty, and the rule comes back.
+  const retyped = typing(queued, ['4', '', '2', '25']);
+  assert.deepEqual(retyped.event, { ...party, capacity: 25, whenFull: 'queue' });
+  assert.deepEqual(retyped.shown, ['queue', null, 'queue', 'queue'], 'no rule is shown while no rule applies');
+  const emptied = typing(queued, ['']);
+  assert.deepEqual(emptied.event, party);
+  assert.equal('whenFull' in emptied.event, false, 'an event without seats stores no rule');
+  assert.equal(emptied.remembered, 'queue');
+  // Emptied twice in a row (a stray key the number field reads as nothing) still keeps the choice.
+  assert.deepEqual(typing(queued, ['', '', '7']).event, { ...party, capacity: 7, whenFull: 'queue' });
+  // A number the schema refuses is on the way to a valid one: the choice survives it as well.
+  assert.deepEqual(typing(queued, ['0', '', '12']).event, { ...party, capacity: 12, whenFull: 'queue' });
+});
+
+test('refusing survives an emptied field as refusing, and a remembered choice never overrides the stored one (D-137)', () => {
+  const refusing = { ...party, capacity: 40 };
+  const retyped = typing(refusing, ['', '30']);
+  assert.deepEqual(retyped.event, { ...party, capacity: 30 });
+  assert.equal('whenFull' in retyped.event, false);
+  // The host switches the rule, then retypes: the latest choice is the one kept.
+  const switched = eventWithFullRule({ ...party, capacity: 40, whenFull: 'queue' }, 'refuse');
+  assert.deepEqual(typing(switched, ['', '30']).event, { ...party, capacity: 30 });
+  // While the event has seats the rule in force is its own, whatever was remembered before.
+  assert.equal(ruleToRemember(refusing, 'queue'), 'refuse');
+  assert.equal(ruleToRemember({ ...party, capacity: 40, whenFull: 'queue' }, 'refuse'), 'queue');
+  assert.equal(ruleToRemember(party, 'queue'), 'queue');
+  // Shown only beside seats, and only what the event stores: a stray stored rule without seats is not shown.
+  assert.equal(ruleShown({ ...party, whenFull: 'queue' }), null);
+  assert.equal(ruleShown(refusing), 'refuse');
+  assert.equal(ruleShown({ ...party, capacity: 40, whenFull: 'overbook' }), 'refuse');
+  // Every event the field can produce on the way is one the schema stores or one the field warns about.
+  for (const typed of ['', '5', '0']) {
+    const event = eventWithSeats({ ...party, capacity: 40, whenFull: 'queue' }, typed, 'queue');
+    assert.equal(eventItemSchema.safeParse(JSON.parse(JSON.stringify(event))).success, !seatsCannotBeSaved(event.capacity), `typed "${typed}"`);
+  }
+});
+
+test('the seats field never reads or writes a guest: the waiting list is not its to change (D-137)', () => {
+  for (const file of ['lib/invitation/event-seats-field.ts', 'app/(customer)/dashboard/invitations/[id]/edit/editor-event-seats.tsx']) {
+    const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    assert.doesNotMatch(code, /rsvpWaiting|rsvp_waiting|guests\b|@\/lib\/db|server-only|use server/, file);
+  }
+  const field = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/editor-event-seats.tsx', 'utf8');
+  assert.match(field, /value=\{queue \? 'queue' : 'refuse'\}/);
+  assert.match(field, /const queue = ruleShown\(event\) === 'queue'/, 'the select shows the stored rule, never the remembered one');
+  assert.match(field, /\{limited && \(\s*<label[^>]*-rule/, 'the select exists only beside seats');
 });
 
 test('the rule is stored only as a waiting list; refusing is the event without the key', () => {
@@ -54,7 +120,9 @@ test('the field is offered to the Organisation and Community profiles and to no 
 
 test('the editor draws the field for an offered profile and for any event that already stores a limit', () => {
   const editor = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx', 'utf8');
-  assert.match(editor, /\(eventSeats\|\|e\.capacity!==undefined\)&&<EventSeatsField /);
+  // Always mounted since D-137, so it keeps the host's choice; the field itself hides unless offered, limited or edited.
+  assert.match(editor, /<EventSeatsField offered=\{eventSeats\} event=\{e\} /);
+  assert.match(readFileSync('app/(customer)/dashboard/invitations/[id]/edit/editor-event-seats.tsx', 'utf8'), /if \(!offered && !limited && !edited\) return null;/);
   const page = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/page.tsx', 'utf8');
   assert.match(page, /eventSeats=\{eventSeatsOffered\(ownOccasion\)\}/);
 });

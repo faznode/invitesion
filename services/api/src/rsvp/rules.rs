@@ -487,6 +487,16 @@ pub fn overall_from_asked(asked: &[&EventItem], answers: &EventAnswers) -> (Host
     (HostStatus::Pending, None)
 }
 
+/// What the guest's row holds before the host's answer (`previous` and `waiting` of `hostRsvpUpdate`'s input): the
+/// overall answer with its count, and the events the party waits for with the seats it asked for there (the entries of
+/// `guests.rsvp_waiting`; empty = it does not wait).
+#[derive(Debug, Clone, Copy)]
+pub struct HostPrevious<'a> {
+    pub rsvp_status: &'a str,
+    pub attending_count: Option<i64>,
+    pub waiting: &'a [super::waiting::WaitingEvent],
+}
+
 /// `hostRsvpUpdate` (D-037). None = refused (an event id that is not asked, or one without per-event RSVP).
 pub fn host_rsvp_update(
     status: HostStatus,
@@ -495,8 +505,13 @@ pub fn host_rsvp_update(
     listed: &[&EventItem],
     asked: &[&EventItem],
     stored: &EventAnswers,
-    previous: (&str, Option<i64>),
+    previous: HostPrevious<'_>,
 ) -> Option<HostUpdate> {
+    // Step E.4, slice 4 (D-137): an "attending" from the host seats a waiting party, so the seats it asked for become
+    // its count. Without them a party of three counted as one seat of unknown size.
+    let waiting = previous.waiting;
+    let party_at =
+        |id: &str| waiting.iter().find(|event| event.id == id).and_then(|event| i64::try_from(event.party).ok());
     if let Some(id) = event_id
         && !asked.iter().any(|event| event.id.as_deref() == Some(id))
     {
@@ -507,11 +522,15 @@ pub fn host_rsvp_update(
             return None;
         }
         let confirmed = HostStatus::Answer(RsvpStatus::Confirmed);
-        let keep_count = status == confirmed && previous.0 == "CONFIRMED" && previous.1.unwrap_or(0) > 0;
+        let keep_count =
+            status == confirmed && previous.rsvp_status == "CONFIRMED" && previous.attending_count.unwrap_or(0) > 0;
+        // One count for the invitation: a party that waits for several events brings the largest size it asked for.
+        let party =
+            waiting.iter().filter_map(|event| i64::try_from(event.party).ok()).max().filter(|_| status == confirmed);
         let attending_count = match status {
             HostStatus::Answer(RsvpStatus::Declined) => Some(0),
-            _ if keep_count => previous.1,
-            _ => None,
+            _ if keep_count => previous.attending_count,
+            _ => party,
         };
         let event_answers = if flag_on && listed.is_empty() { Column::Clear } else { Column::Keep };
         return Some(HostUpdate { rsvp_status: status, attending_count, event_answers });
@@ -529,7 +548,9 @@ pub fn host_rsvp_update(
             HostStatus::Answer(RsvpStatus::Confirmed) => {
                 let kept =
                     stored.get(id).filter(|answer| answer.status == RsvpStatus::Confirmed).and_then(|a| a.attending);
-                next.insert(id.to_string(), EventAnswer { status: RsvpStatus::Confirmed, attending: kept });
+                // A count the guest gave for this event wins; else the seats the party waits for here; else unknown.
+                let attending = kept.or_else(|| party_at(id));
+                next.insert(id.to_string(), EventAnswer { status: RsvpStatus::Confirmed, attending });
             }
             HostStatus::Answer(answer) => {
                 let attending = if answer == RsvpStatus::Declined { Some(0) } else { None };

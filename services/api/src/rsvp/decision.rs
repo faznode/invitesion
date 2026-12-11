@@ -9,10 +9,10 @@ use utoipa::ToSchema;
 
 use super::content::RsvpConfig;
 use super::rules::{
-    Audience, ClosedReason, Column, EventAnswer, EventAnswers, EventFieldsRef, HostStatus, HostUpdate, RsvpAnswers,
-    RsvpStatus, host_rsvp_update, merge_event_answers, parse_event_answers, parse_rsvp_answers, parse_rsvp_status,
-    per_event_rsvp_events, read_event_answers, read_invited_event_ids, requested_headcount, rsvp_attendance,
-    section_closed_reason, single_answer_event_answers, visible_events,
+    Audience, ClosedReason, Column, EventAnswer, EventAnswers, EventFieldsRef, HostPrevious, HostStatus, HostUpdate,
+    RsvpAnswers, RsvpStatus, host_rsvp_update, merge_event_answers, parse_event_answers, parse_rsvp_answers,
+    parse_rsvp_status, per_event_rsvp_events, read_event_answers, read_invited_event_ids, requested_headcount,
+    rsvp_attendance, section_closed_reason, single_answer_event_answers, visible_events,
 };
 
 /// The switches the guest page was rendered with (`lib/flags.ts`); Next.js sends the values it renders with.
@@ -147,6 +147,8 @@ pub struct HostGuestState<'a> {
     pub rsvp_event_answers: Option<&'a Value>,
     pub rsvp_status: &'a str,
     pub attending_count: Option<i64>,
+    /// The stored `rsvp_waiting`: a party that waits and is set to "attending" is seated with its size (D-137).
+    pub rsvp_waiting: Option<&'a Value>,
 }
 
 /// `decideHostRsvp`: None = refused (an unknown status, or an event that is not asked of this guest).
@@ -163,6 +165,7 @@ pub fn decide_host_rsvp(
     let listed = per_event_rsvp_events(rsvp.and_then(|r| r.per_event), config.events.as_deref(), per_event);
     let audience = Audience::Guest(read_invited_event_ids(guest.invited_event_ids));
     let asked = visible_events(&listed, &audience, invite_only_events);
+    let waiting = super::waiting::read_waiting(guest.rsvp_waiting).map(|waiting| waiting.events).unwrap_or_default();
     host_rsvp_update(
         status,
         event_id,
@@ -170,6 +173,6 @@ pub fn decide_host_rsvp(
         &listed,
         &asked,
         &read_event_answers(guest.rsvp_event_answers),
-        (guest.rsvp_status, guest.attending_count),
+        HostPrevious { rsvp_status: guest.rsvp_status, attending_count: guest.attending_count, waiting: &waiting },
     )
 }

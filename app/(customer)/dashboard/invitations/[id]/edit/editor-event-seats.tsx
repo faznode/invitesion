@@ -1,8 +1,8 @@
 'use client';
 
-import { useId } from 'react';
-import { eventWithFullRule, eventWithSeats, seatsCannotBeSaved } from '@/lib/invitation/event-seats-field';
-import { CAPACITY_MAX, readWhenFull } from '@/lib/invitation/rsvp-capacity';
+import { useId, useState } from 'react';
+import { eventWithFullRule, eventWithSeats, ruleShown, ruleToRemember, seatsCannotBeSaved } from '@/lib/invitation/event-seats-field';
+import { CAPACITY_MAX, readWhenFull, type WhenFull } from '@/lib/invitation/rsvp-capacity';
 
 type EventFields = Record<string, unknown>;
 
@@ -10,14 +10,39 @@ const FIELD = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text
 
 /**
  * Step E.4, slice 3, part 3: the seats of one event and what a reply meets once they are taken. The rule is shown only
- * beside a number, since it decides nothing without one. What each choice writes is `event-seats-field.ts`.
+ * beside a number, since it decides nothing without one, and it is always the rule the event stores (`ruleShown`).
+ * What each choice writes is `event-seats-field.ts`.
+ *
+ * Slice 4 (D-137): the choice for a full event is remembered here while the host edits, never in the stored event, so
+ * deleting the number and typing another keeps a waiting list a waiting list. The card is keyed by the event's id
+ * (`editor.tsx`), so what is remembered stays with its event through moves and removals.
+ *
+ * `offered` is the occasion's profile (`eventSeatsOffered`). A stored limit is shown whatever the profile, so it can be
+ * read and lifted; once the host has typed in the field it stays for this visit, so an emptied number can be typed
+ * again instead of the field vanishing under the cursor.
  */
-export function EventSeatsField({ event, onChange }: { event: EventFields; onChange: (next: EventFields) => void }) {
+export function EventSeatsField({ event, offered, onChange }: { event: EventFields; offered: boolean; onChange: (next: EventFields) => void }) {
   const id = useId();
+  const [remembered, setRemembered] = useState<WhenFull>(() => readWhenFull(event.whenFull));
+  const [edited, setEdited] = useState(false);
   const limited = event.capacity !== undefined;
+  if (!offered && !limited && !edited) return null;
+
   const invalid = seatsCannotBeSaved(event.capacity);
-  const queue = readWhenFull(event.whenFull) === 'queue';
+  const queue = ruleShown(event) === 'queue';
   const shown = typeof event.capacity === 'number' && Number.isFinite(event.capacity) ? event.capacity : '';
+
+  const typeSeats = (typed: string) => {
+    const rule = ruleToRemember(event, remembered);
+    setRemembered(rule);
+    setEdited(true);
+    onChange(eventWithSeats(event, typed, rule));
+  };
+  const chooseRule = (rule: string) => {
+    setRemembered(readWhenFull(rule));
+    setEdited(true);
+    onChange(eventWithFullRule(event, rule));
+  };
 
   return (
     <fieldset className="mt-3 rounded-lg border border-slate-200 p-3">
@@ -36,14 +61,14 @@ export function EventSeatsField({ event, onChange }: { event: EventFields; onCha
             value={shown}
             aria-invalid={invalid || undefined}
             aria-describedby={`${id}-help`}
-            onChange={(e) => onChange(eventWithSeats(event, e.target.value))}
+            onChange={(e) => typeSeats(e.target.value)}
             className={FIELD}
           />
         </label>
         {limited && (
           <label className="block space-y-1.5" htmlFor={`${id}-rule`}>
             <span className="text-xs font-semibold text-slate-700">When every seat is taken</span>
-            <select id={`${id}-rule`} value={queue ? 'queue' : 'refuse'} onChange={(e) => onChange(eventWithFullRule(event, e.target.value))} className={FIELD}>
+            <select id={`${id}-rule`} value={queue ? 'queue' : 'refuse'} onChange={(e) => chooseRule(e.target.value)} className={FIELD}>
               <option value="refuse">New replies are refused</option>
               <option value="queue">Guests join a waiting list</option>
             </select>
@@ -57,6 +82,11 @@ export function EventSeatsField({ event, onChange }: { event: EventFields; onCha
             ? 'Each reply that says yes takes one seat per guest it brings. A party that no longer fits waits on a list, and you seat it from the Guests page.'
             : 'Each reply that says yes takes one seat per guest it brings. A reply that no longer fits is not saved, and the guest is told how many seats are left.'}
       </p>
+      {limited && (
+        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+          Changing the number changes only what new replies meet: guests already on the waiting list stay on it until you seat them from the Guests page. Seat or answer them before you clear the number, because the Guests page lists who waits only for an event with a limit.
+        </p>
+      )}
       {invalid && (
         <p role="alert" className="mt-2 text-xs leading-relaxed text-rose-700">
           Seats are a whole number from 1 to {CAPACITY_MAX.toLocaleString('en-US')}, so this schedule is not saved. Change the number or clear the field.

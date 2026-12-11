@@ -8,6 +8,7 @@ use invitesion_api::rsvp::capacity::{
     read_capacity, read_when_full, seats_taken,
 };
 use invitesion_api::rsvp::content::{EventItem, read_rsvp_config};
+use invitesion_api::rsvp::decision::{HostGuestState, decide_host_rsvp};
 use invitesion_api::rsvp::rules::{Column, HostStatus, read_event_answers};
 use invitesion_api::rsvp::seats::{SeatMode, SeatRow, SeatsDecision, SeatsQuestion, decide_seats, seats_held_at};
 use invitesion_api::rsvp::waiting::{ReplyWrite, queued_reply, read_waiting, waiting_after_host_answer};
@@ -277,4 +278,49 @@ fn what_the_hosts_answer_does_to_the_waiting_list() {
         let found = waiting_after_host_answer(Some(&case["stored"]), case.get("eventId").and_then(Value::as_str));
         assert_eq!(json!(found), case["expected"], "{}", case["name"]);
     }
+}
+
+/// Step E.4, slice 4 (D-137): the host seats a waiting party, and the seats it asked for become its count. The whole
+/// decision over the columns the override reads under its lock, as `decideHostRsvp` answers it.
+#[test]
+fn the_host_seats_a_waiting_party_with_the_seats_it_asked_for() {
+    let vectors = vectors();
+    let list = cases(&vectors, "hostSeats");
+    assert!(list.len() >= 14);
+    let mut carried = 0;
+    for case in list {
+        let config = read_rsvp_config(&case["config"]);
+        let guest = &case["guest"];
+        let state = HostGuestState {
+            invited_event_ids: guest.get("invitedEventIds"),
+            rsvp_event_answers: guest.get("rsvpEventAnswers"),
+            rsvp_status: guest["rsvpStatus"].as_str().expect("a status"),
+            attending_count: guest["attendingCount"].as_i64(),
+            rsvp_waiting: guest.get("rsvpWaiting"),
+        };
+        let update = decide_host_rsvp(
+            &config,
+            state,
+            case["status"].as_str().expect("the host's status"),
+            case.get("eventId").and_then(Value::as_str),
+            case["flags"]["perEvent"].as_bool().expect("a flag"),
+            case["flags"]["inviteOnlyEvents"].as_bool().expect("a flag"),
+        );
+        let actual = match update {
+            None => Value::Null,
+            Some(update) => {
+                let mut object =
+                    json!({ "rsvpStatus": update.rsvp_status.as_str(), "attendingCount": update.attending_count });
+                if let Some(value) = update.event_answers.to_json() {
+                    object["rsvpEventAnswers"] = value.unwrap_or(Value::Null);
+                }
+                object
+            }
+        };
+        assert_eq!(actual, case["expected"], "{}", case["name"]);
+        carried += usize::from(actual["attendingCount"].as_i64().is_some_and(|count| count >= 2));
+    }
+    // The list is not vacuous: several cases end with a party's size as the count.
+    assert!(carried >= 5);
+    assert_eq!(list[0]["expected"], json!({ "rsvpStatus": "CONFIRMED", "attendingCount": 3 }));
 }
