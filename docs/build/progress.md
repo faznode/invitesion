@@ -5,7 +5,7 @@
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
-> UPDATED: 2026-12-09
+> UPDATED: 2026-12-11 (forty-seventh session: step E.4, slice 4, D-137; the line above and §5 carry the detail)
 
 ## 0. How this page is kept
 - **When a task starts:** write it into §2 with the UTC time, the files it will touch and its checklist, and set its row in §3 to IN FLIGHT. Commit that with the first change, or alone.
