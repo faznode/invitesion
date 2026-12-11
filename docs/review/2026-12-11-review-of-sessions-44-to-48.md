@@ -71,3 +71,34 @@ Read by a session that wrote none of it. **Read whole, side by side:** `commitGu
 **Item 3 is done.** AR-86 (c) is corrected (commit `4ad3429`) and job `rust`'s offline half passed on that file: toolchain, fmt, clippy, the engine's suite 172 of 172, the contract check. The end-to-end half was not run.
 
 **AR-87 after the owner's word (fifty-seventh session, 2026-12-11; D-154).** The owner accepted the window: the TypeScript writer is not fixed, and the window ends when the engine is the only reply writer. `tests/ar87-the-reply-window-is-pinned.test.ts` and scenario (7) of `scripts/verify-rsvp-capacity.ts` hold it to the size this section describes. Item 1 of §5 is still the first thing for the next reviewer.
+
+## 7. Third reading (fifty-eighth session, 2026-12-11)
+Read by a session that wrote none of it. **Read whole:** `services/api/src/rsvp/js.rs` (307 lines) beside the ECMAScript rules and zod 3.24.4's pattern it ports. Each doubt was run on Node 24.16.0 (V8 13.6), the engine the TypeScript writer runs on. This is the first half of item 1 of §5. **Not read: `rules.rs` beside `rsvp-events.ts` and `rsvp-rules.ts`.** That half is still the first thing for the next reviewer.
+
+**What agrees.**
+1. `is_js_whitespace` is the set `trim()` removes: tab, vertical tab, form feed, U+FEFF, the space separators (U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000) and the four line terminators (U+000A, U+000D, U+2028, U+2029). U+0085 and U+200B are outside it, as in ECMAScript.
+2. `utf16_len` counts UTF-16 code units, which is what `string.length` and zod's `.max(n)` count.
+3. `js_number` on every decimal form: an empty or whitespace-only string is 0; a sign is allowed before a decimal literal and before `Infinity` and nowhere else (`-0x10`, `+-3` and `+` are NaN); `3.`, `.5`, `5.e3` and `1e400` read as V8 reads them; `-0` keeps its sign; a digit that is not ASCII is NaN. Rust's `f64` parser only sees strings `is_decimal_literal` let through, so its own `inf` and `nan` spellings are never reached.
+4. `json_integer` judges the value, as `Number.isInteger` does: `7.0` is an integer, a string and a boolean are not.
+5. `datetime_parts` is zod's pattern: four digits of year, real calendar days, the leap rule (zod's five alternatives for 29 February are the Gregorian rule for the years 0000 to 9999, which is `is_leap_year`), an upper-case `T`, hours to 23, minutes and seconds to 59, seconds optional, a fraction only after seconds and of one digit or more, then `Z` or a signed offset of two and two digits with an optional colon, and nothing after it. No index passes the end of the input.
+6. `days_from_civil` is Hinnant's algorithm unchanged. `date_parse_ms` subtracts the offset with the right sign and answers None for an offset hour above 23 or a minute above 59, where V8 answers NaN.
+
+**What differs: AR-88, new and open.**
+1. **A fraction of seconds of ten digits or more that begins with a zero.** `datetime_parts` keeps the first three digits of the fraction (line 158; the comment above it says V8 does the same). V8 does not. Measured on Node 24.16.0 as `Date.parse('2026-11-06T18:00:00.<fraction>Z')` minus the same instant without a fraction:
+
+| Fraction | Digits | V8, ms | `js.rs`, ms |
+|---|---|---|---|
+| `.0123456` | 7 | 12 | 12 |
+| `.012345678` | 9 | 12 | 12 |
+| `.0123456789` | 10 | 123 | 12 |
+| `.0012345678` | 10 | 12 | 1 |
+| `.0001234567` | 10 | 1 | 0 |
+| `.09999999999` | 11 | 999 | 99 |
+| `.1234567891` | 10 | 123 | 123 |
+| `.000000000001` | 12 | 0 | 0 |
+
+   zod 3.24.4 accepts each of these strings (checked for `.0123456789`). **The engine's column is read from the source, not run:** the engine's own test table has `.000000000001` and `.123456`, and no row that tells the two rules apart. Every measured row fits this rule for V8, which is stated from knowledge of its date parser and was not read in its source in this session: drop the fraction's leading zeros, keep nine digits of what is left, and divide by ten to the power of the fraction's length minus three, the length capped at nine. Up to nine digits the two rules give the same value.
+   **Where it can matter.** `date_parse_ms` reads a waiting party's `joinedAt` (`promotion.rs` line 76, `waiting.rs` line 37), which orders the waiting list. Both writers keep a stored `joinedAt` as it is. The TypeScript writer stores `now.toISOString()`, three digits. The engine stores its `now_iso`; where that string is built was not traced in this reading. So a fraction of ten digits is in a row only when something other than the TypeScript writer put it there; no reply written through that writer reaches the difference.
+2. **`Number()` of a hexadecimal, octal or binary literal above 2^53.** `js_number` adds digit after digit in an `f64` (lines 75 to 82), which rounds at each step; V8 rounds the whole literal once. `Number('0x200000000000011')` is 2^57 + 32 in V8 and 2^57 by the engine's arithmetic (the same additions run in JavaScript, not the engine itself). The only caller is `requested_headcount`, and `rsvp_attendance` clamps the result to 1…allowance, so both values store the same headcount. No decision differs.
+
+Neither was changed in this session. An engine change ends with job `rust`, and which side moves is not an engineer's to choose: `js.rs` follows V8's arithmetic, with shared vectors for the rows above, or both suites refuse a fraction longer than nine digits, which changes what both accept.
