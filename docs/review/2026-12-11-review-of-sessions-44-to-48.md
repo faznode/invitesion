@@ -118,3 +118,38 @@ Neither was changed in this session. An engine change ends with job `rust`, and 
 **Not ported, and no engine caller found by a search for their names:** `rsvpCounts`, `rsvpSummary`, `rsvpDefaultCount`, `RSVP_ANSWER_TEXT`. They serve the host's dashboards and the form.
 
 **What this reading changed.** It found the two callers of `date_parse_ms` that §7's first version had missed, and with them AR-88's reach (§7, the corrected paragraph).
+
+## 9. Fourth reading (fifty-ninth session, 2026-12-11)
+Read by a session that wrote none of it. Two things: AR-88 run on the engine itself, which §7 left open, and the next part of item 1 of §5: `services/api/src/rsvp/rules.rs` lines 135 to 228 beside `lib/invitation/rsvp-events.ts` lines 1 to 110. **Not read: `rules.rs` lines 229 to 563 and `rsvp-events.ts` lines 111 to 248.** They are the first thing for the next reviewer.
+
+**AR-88, run, then fixed.** §7 gave the engine's column from its source. A test with 20 rows measured on Node 24.16.0 (`fraction_of_seconds_follows_v8` in `js.rs`) ran on the unchanged engine and failed on six:
+
+| Fraction | Digits | V8, ms | The engine before the fix, ms |
+|---|---|---|---|
+| `.0123456789` | 10 | 123 | 12 |
+| `.0012345678` | 10 | 12 | 1 |
+| `.0001234567` | 10 | 1 | 0 |
+| `.0999999999` | 10 | 999 | 99 |
+| `.09999999999` | 11 | 999 | 99 |
+| `.00000000012345678912` | 20 | 123 | 0 |
+
+The first five are §7's rows, now run. The sixth is new: after nine or more zeros V8 still reads the digits that follow, which the rule of §7 already said. The other fourteen rows agreed, among them every fraction of up to nine digits. Five shared cases on an RSVP deadline (`contracts/vectors/rsvp-rules.json`, list `closed`) showed the same as a decision: the TypeScript rule passed them, and the unchanged engine answered "deadline" half a second early on the first. The owner's word was to fix it (D-155). `v8_fraction_millis` now reads the fraction as V8 does (commit `75d49ee`, tree `eedaada`); the 20 rows and the shared cases pass, and job `rust` whole passes on that tree. AR-88's second finding, a non-decimal literal above 2^53, is as §7 left it.
+
+**What agrees in `rules.rs` lines 135 to 228.**
+1. `per_event_rsvp_events` and `perEventRsvpEvents`: nothing is asked one by one unless the flag is on, the host's switch is exactly `true`, and at least two events carry an id.
+2. `read_event_answers` and `readEventAnswers`: anything that is not an object reads as no answers; an entry counts only when its key fits the id pattern (1 to 80 of `a-z`, `A-Z`, `0-9`, `_`, `-`; the engine counts bytes, which for these characters are the characters) and its value has exactly the two keys `status` and `attending`, a status of the three stored words, and an attendance that is null or an integer from 0 to 100,000 judged by value (`7.0` counts, `"7"` does not). A malformed entry costs only itself on both sides.
+3. `overall_from_events` and `overallFromEvents`: attending if any event is, with the largest count and 1 where a count is missing; else maybe with no count; else declined with 0. No answers at all is declined with 0 on both sides.
+4. `parse_event_answers` and `parseEventAnswers`: every asked event needs a valid status, the refusal names the first that has none, attendance follows the single RSVP's rule, and the overall answer is taken from all of them. `merge_event_answers` and `mergeEventAnswers`: fresh answers over stored ones, and answers to events no longer listed stay.
+
+**What differs: AR-89, new and open.** The id pattern accepts `__proto__`. The TypeScript rules keep answers in a plain object and assign under the event's id (`rsvp-events.ts` lines 45 and 84), and an assignment to that name changes the object's prototype; it stores nothing. Run on Node 24.16.0 with the project's own functions:
+
+| Asked | The TypeScript rules answer |
+|---|---|
+| `eventsWithIds` and `perEventRsvpEvents` for two events named `__proto__` and `b` | both are kept and both are asked |
+| `parseEventAnswers`: attending with 2 people for `__proto__`, declined for `b`, allowance 4 | ok; the answers hold `b` alone; overall declined, 0 people |
+| `readEventAnswers` of a stored object with both entries | `b` alone |
+| the answer of an unanswered event named `constructor`, read from an empty result | a function, not nothing |
+
+The engine keeps answers in a `BTreeMap` (`rules.rs` line 160) and inserts under the id (line 217), so by its source it keeps both answers and gives attending with 2 people. **The engine's side is read, not run.** Where it can matter: the editor mints `ev-` plus ten characters and never writes such an id; `assignIds` keeps the first holder of any id the pattern accepts, so a host's hand-made save could name an event of that host's own invitation so. Whether the save route passes a caller's id through was not run. Then that one event's answers are lost under the TypeScript writer, and the two writers store different overall answers. No other invitation is touched, and the assignment changes one local object's prototype, never `Object`'s. Nothing was changed: which side moves is not an engineer's to choose (the row AR-89 names the two fixes).
+
+**Not traced.** The engine keeps the events that have an id; the TypeScript side gives every event an id first (`eventsWithIds`). They agree when every caller of `per_event_rsvp_events` hands it events that went through `key_stored_events`. The callers were not read.
