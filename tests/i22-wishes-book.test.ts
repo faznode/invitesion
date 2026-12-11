@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { PDFDocument, StandardFonts, type PDFFont } from 'pdf-lib';
 import type { DrawOp } from '../lib/invitation/wishes-book';
+import { bookContainsFixturePhone, bookFixturePhones } from '../scripts/wishes-book-privacy';
 
 const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
@@ -195,6 +196,25 @@ test('layout: an empty book is a readable cover; a capped or budgeted book says 
   assert.ok(hugeTitle[2].text.endsWith('…') && hugeTitle[2].size === 17);
   const header = huge.pages[1][0] as { text: string };
   assert.ok(header.text.endsWith('…'), 'the running title is cut to the measure');
+});
+
+test('AR-92: a PDF timestamp is not a phone, but fixture phones in text, bytes or headers fail the privacy check', async () => {
+  const { renderWishesBook } = renderer();
+  const result = await renderWishesBook({ title: 'Fixture', dateLine: null, wishes: [], total: 0, generatedAt: at('2026-12-11T22:08:12Z') });
+  const raw = Buffer.from(result.bytes).toString('latin1');
+  const text = extract(result.bytes).flatMap((page) => page.map((op) => op.text));
+  const headers = 'attachment; filename="wishes-book-fixture-0812.pdf"';
+  assert.match(raw, /\/CreationDate \(D:20261211220812Z\)/);
+  assert.equal(bookContainsFixturePhone(text, raw, headers), false);
+  assert.equal(bookContainsFixturePhone([...text, '0812'], raw, headers), true);
+  for (const fixture of bookFixturePhones) {
+    const digits = fixture.replaceAll('-', '');
+    for (const phone of [fixture, digits, `+62${digits.slice(1)}`, fixture.replaceAll('-', ' ')]) {
+      assert.equal(bookContainsFixturePhone([...text, phone], raw, headers), true);
+      assert.equal(bookContainsFixturePhone(text, `${raw} ${phone}`, headers), true);
+      assert.equal(bookContainsFixturePhone(text, raw, `${headers} ${phone}`), true);
+    }
+  }
 });
 
 test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in order with nothing invented', async () => {

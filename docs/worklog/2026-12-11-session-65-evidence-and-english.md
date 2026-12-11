@@ -16,3 +16,8 @@ At 21:55 UTC the clean working branch `develop` still held `213b1e0`, `6cfbb87`,
 - [ ] B.4 surfaced during reconciliation: the old pricing text is gone, the family piece is already covered by B.2 and B.9. Prove the missing dormant-copy criterion and update the two registers.
 - [ ] Continue B.17 with compatible reads and historical evidence intact.
 - [ ] Run release checks in local copies, then update the handoff, ledger and verification register.
+
+## Evidence and recovery
+- Product gates, unfiltered, 19/19 in 610 seconds on `fa27655` (tree `ddeb53b`), no research archive. All app, engine and harness files are unchanged since `6cfbb87`. The initial 50 focused checks passed on the changes committed as `a71a076` (tree `b1a5ac1`).
+- The first new database run on `a71a076` failed after 14 green steps. The I-22 endpoint passed its access controls, but the raw PDF matched a four-digit phone prefix. An empty PDF generated at 22:08:11, 22:08:12 and 22:08:13 UTC on 2026-12-11 reproduced a match only at the middle instant. The timestamp, not a phone, was sufficient. AR-92 keeps prefix detection in extracted text and checks actual seeded numbers and variants across all three surfaces. Its focused regression passed, including the real renderer and planted positive controls. No change to the PDF or its access policy.
+- F.6 remains a staging-sequence task after F.3 in `phases.md`. The `config.seatingPlan` import still exists. Do not infer retirement from the Manage Center hiding its placeholder.

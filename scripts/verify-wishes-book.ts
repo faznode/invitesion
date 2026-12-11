@@ -20,6 +20,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import Module from 'node:module';
 import { nextFontStub } from './next-font-stub';
+import { bookContainsFixturePhone, bookFixturePhones } from './wishes-book-privacy';
 import { inflateSync } from 'node:zlib';
 
 class Redirect extends Error {
@@ -187,9 +188,9 @@ async function main() {
       guestbook: { enabled: true, moderation: true, visibility: 'public' },
     };
     const mine = await invitation(owner, 'mine', config);
-    const theirs = await invitation(outsider, 'theirs', { couple: { bride: { nickName: 'Lain' } } });
-    const budiGuest = await guest(mine.id, 'Budi Hartono', '0812-5555-0101');
-    await guest(theirs.id, 'Other Guest', '0812-9999-0202');
+    const theirs = await invitation(outsider, 'theirs', { couple: { bride: { nickName: 'Other' } } });
+    const budiGuest = await guest(mine.id, 'Budi Hartono', bookFixturePhones[0]);
+    await guest(theirs.id, 'Other Guest', bookFixturePhones[1]);
     await grant(mine.id, cohost, 'cohost');
     await grant(mine.id, usher, 'usher');
     const formerHash = await grant(mine.id, former, 'cohost', true);
@@ -199,9 +200,9 @@ async function main() {
     await wishRow(mine.id, { name: 'Dewi Lestari', message: 'Oldest-Wish VIS-GAMMA', at: '2026-11-20 05:00:00' });
     await wishRow(mine.id, { name: 'Budi Hartono', message: 'Best wishes! VIS-ALPHA', at: T0, reply: 'Thank you REPLY-ALPHA', guestId: budiGuest.id });
     await wishRow(mine.id, { name: 'Sari Wulandari', message: 'Wishing you joy VIS-BETA', at: T0 });
-    await wishRow(mine.id, { name: 'Penunggu', message: 'PENDING-SECRET', at: '2026-11-21 06:00:00', state: 'pending' });
-    await wishRow(mine.id, { name: 'Tersembunyi', message: 'HIDDEN-SECRET', at: '2026-11-21 07:00:00', state: 'hidden', reply: 'HIDDEN-REPLY' });
-    const deleted = await wishRow(mine.id, { name: 'Terhapus', message: 'DELETED-SECRET', at: '2026-11-21 08:00:00' });
+    await wishRow(mine.id, { name: 'Awaiting review', message: 'PENDING-SECRET', at: '2026-11-21 06:00:00', state: 'pending' });
+    await wishRow(mine.id, { name: 'Hidden', message: 'HIDDEN-SECRET', at: '2026-11-21 07:00:00', state: 'hidden', reply: 'HIDDEN-REPLY' });
+    const deleted = await wishRow(mine.id, { name: 'Deleted', message: 'DELETED-SECRET', at: '2026-11-21 08:00:00' });
     await sql`delete from guest_messages where id = ${deleted}`;
     await wishRow(theirs.id, { name: 'Other Person', message: 'OTHER-INVITATION-SECRET', at: T0 });
 
@@ -222,9 +223,10 @@ async function main() {
       inOrder(all, ['Dewi Lestari', 'Oldest-Wish VIS-GAMMA', 'Budi Hartono', 'Best wishes! VIS-ALPHA', 'Reply from the host', 'Thank you REPLY-ALPHA', 'Sari Wulandari', 'Wishing you joy VIS-BETA']), all.join(' | '));
     const raw = Buffer.from(bytes).toString('latin1');
     const headers = [...response.headers].join(' ');
-    const secrets = ['PENDING-SECRET', 'HIDDEN-SECRET', 'HIDDEN-REPLY', 'DELETED-SECRET', 'OTHER-INVITATION-SECRET', '0812', budiGuest.slug, owner.email, owner.clerk, '9988776655', 'Private-Account', 'Private-Settings-Title', formerHash];
-    const found = secrets.filter((secret) => all.some((text) => text.includes(secret)) || raw.includes(secret) || headers.includes(secret));
-    check('pending, hidden and deleted wishes, phones, emails, links, the account, config values and the other invitation are nowhere in the file or headers', found.length === 0, found.join(', '));
+    const secrets = ['PENDING-SECRET', 'HIDDEN-SECRET', 'HIDDEN-REPLY', 'DELETED-SECRET', 'OTHER-INVITATION-SECRET', budiGuest.slug, owner.email, owner.clerk, '9988776655', 'Private-Account', 'Private-Settings-Title', formerHash];
+    const found = secrets.some((secret) => all.some((text) => text.includes(secret)) || raw.includes(secret) || headers.includes(secret));
+    const phoneFound = bookContainsFixturePhone(all, raw, headers);
+    check('pending, hidden and deleted wishes, phones, emails, links, the account, config values and the other invitation are nowhere in the file or headers', !found && !phoneFound, phoneFound ? 'phone marker' : 'private fixture marker');
     check('a download writes nothing', (await snapshot([mine.id, theirs.id])) === before);
 
     // ── 2. The inclusion policy: the moderation state, not the guestbook's current settings ───────────────────────────
