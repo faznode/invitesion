@@ -41,7 +41,8 @@ The owner's word: continue where the forty-fifth session stopped and finish what
 - Job `app` whole, from the files of `1610d9a` (tree `a773708`), the preview's server stopped: PASS, 8 of 8 steps, 312 s; the unit suite 1403 of 1403 on both clocks, the production build free of warnings, the leak sweep.
 - Job `database` whole: PASS, 16 of 16 steps, 25 s.
 - Job `rust`, the end-to-end steps with `CI_ONLY`: 18 of 18 ok, none failed. A first start was red because the session's filter left out the step `jobs binary` (`verify-retention` refused at its guard); the second start names it.
-- Not run: the first half of job `rust` (nothing it reads changed since the restore commit); job `product-gates`.
+- Job `rust` whole and unfiltered, on the record commit `dd93b4d` (tree `06475b6`; documents only beyond the code commit): PASS, 23 of 23 steps, none skipped, 187 s (04:12:48 to 04:15:55 UTC).
+- Not run: job `product-gates`.
 - The preview's server was started again with `pnpm run dev` and answers.
 
 ## A rough edge of the field, known and left
