@@ -35,6 +35,8 @@ The owner's two instructions, in the owner's words:
 - The whole unit suite on `4706eff`: 1408 of 1408 (05:05:44 to 05:06:56 UTC).
 - The field on a profile that is not offered it, in the preview's browser (the wedding `sari-and-raka`, a limit of 30 with a waiting list written by SQL and removed afterwards): the field stays when the number is emptied, and 12 brings the waiting list back.
 - In the preview's browser, with real keystrokes: the select survives Backspace to an empty field and back; an emptied save and a retyped save left a waiting party's row byte for byte the same (`progress.md` §5 has each step).
+- The seated party in the preview's browser (the TypeScript override): the seats panel went from 14 to 17 seats taken on the host's "Confirmed" of a waiting party of three, "Nobody is waiting.", and the row reads `CONFIRMED`, 3, no waiting list.
+- The whole unit suite on `44f3360`: 1408 of 1408 (05:08:48 to 05:09:56 UTC).
 
 ## Found, not fixed
 - **The waiting list of an event whose limit was lifted is out of sight.** `eventStandings` skips an event without a capacity, so its waiting parties are not listed on the guests page. They are still stored, still counted under "Waiting for a seat" on both dashboards, and still left out of "No reply yet". The host can seat each from the guest's own row. The editor now says so beside the number. Whether lifting a limit should seat the list, or the page should list it, is the owner's (D-137, point 6).
