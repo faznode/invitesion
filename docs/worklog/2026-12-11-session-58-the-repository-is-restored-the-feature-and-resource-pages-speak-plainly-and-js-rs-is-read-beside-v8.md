@@ -1,6 +1,6 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-11 — session 58: the repository is restored after the platform's snapshot, the feature and resource pages speak plainly, and `js.rs` is read beside V8
-> WHAT: Worksheet of the fifty-eighth session. The platform replaced the repository between two turns; `develop` is restored as one commit that holds the fifty-seventh session whole. Step B.17's feature and resource pages in the voice of ADR-O34. The first half of the review's §5, item 1 (`js.rs`), with AR-88 new and open. Job `rust` whole started on the restored files.
+> WHAT: Worksheet of the fifty-eighth session. The platform replaced the repository between two turns; `develop` is restored as one commit that holds the fifty-seventh session whole. Step B.17's feature and resource pages in the voice of ADR-O34. The first half of the review's §5, item 1 (`js.rs`), with AR-88 new and open, and `rules.rs` lines 1 to 111. Job `rust` whole passes on the restored files.
 > STATUS: DONE (handed off; what is left is in "Not done" below and in `docs/build/progress.md` §4)
 > OWNER: Operator (the engineer session)
 > DEPS: docs/build/progress.md, docs/build/phases.md (B.17), docs/build/audit-register.md (AR-88), docs/review/2026-12-11-review-of-sessions-44-to-48.md (§7), docs/build/engineer-handoff-prompt.md (§8, case 2), docs/build/decisions.md (ADR-O34)
@@ -31,8 +31,7 @@ phases and their records; rewrite the feature and resource pages. A failed memor
   put back from `7bc85d1`, `bash scripts/dev/commit-identity.sh` was run, and the files went onto `7bc85d1` as one
   commit. `HEAD` stays on the platform's `master`; every commit of this session is made through a separate index.
 - **Job `rust` whole, started 14:27:06 UTC on the files of tree `9f9be07`,** before any edit, as one background command
-  (`CI_OUT=$WORK/ci-out-s58-rust bash scripts/ci/local.sh rust`). The build was cold. Its verdict is in "Not done"
-  below and in `progress.md` §5.
+  (`CI_OUT=$WORK/ci-out-s58-rust bash scripts/ci/local.sh rust`). The build was cold. Its verdict is further down this log.
 - **B.17, the feature and resource pages (commit `3f49bbc`, tree `e28b520`).** A script of exact replacements
   (`$WORK/s58/b17-features-resources.mjs`, outside the repository) that writes nothing unless every old text is found
   the expected number of times: 113 replacements in 116 places, 83 lines of `app/marketing-registry.ts`, all between
@@ -68,6 +67,10 @@ phases and their records; rewrite the feature and resource pages. A failed memor
   `2026-11-06T18:00:00.0999999999+07:00` the two reply writers disagree on "closed" for 900 ms. The register, the
   review and `progress.md` are corrected; the commit message stands as it was written and is wrong on that point.
 - **`rules.rs` lines 1 to 111 beside `rsvp-rules.ts`:** they agree, apart from AR-88 (the review's §8).
+- **Job `rust` whole on the files of tree `9f9be07`: PASS, 23 of 23 steps, 660 s, 14:27:06 to 14:38:06 UTC, cold, both
+  halves in one run.** The migration, the pinned toolchain, fmt, clippy (121 s), the engine's suite (172 of 172;
+  362 s), the contract check (57 s); the engine's binary and the end-to-end steps through both writers; the jobs
+  binary, retention, payment, receipts and coupons; the feasibility crate's tests. It left no process running.
 
 ## What this session learned
 1. **The tree id in the last message is the proof that survives.** A turn's commits can be gone five minutes later.
@@ -85,8 +88,8 @@ phases and their records; rewrite the feature and resource pages. A failed memor
    (`.and_then(name)`). "No caller reaches it" is a claim about all callers; this session made it on half of them.
 
 ## Not done
-- **Job `rust` whole had not ended when this worksheet was written** (it was in the engine's own test step at 14:34
-  UTC). Without a PASS in `progress.md` §5 it is still owed.
+- Job `rust` is done: see the progress log's last lines. It is owed again only after an engine file, a migration or
+  an end-to-end script changes.
 - **Job `app` whole on tree `e28b520`:** only its unit step ran on the new copy. Its production build and the leak
   sweep of the built pages did not, and it cannot run beside job `rust` (one copy folder, one machine).
 - **The rest of the review's §5, item 1:** `rules.rs` lines 112 to 563 and `rsvp-events.ts` were not read.
