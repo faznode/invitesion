@@ -453,6 +453,49 @@ async function main() {
           && same(afterLift[1], afterRaise[1]) && same(seatedAfterLift, [passIds[1], passIds[0]]),
         `limited ${galaLimited.status}; raised ${raisedThroughEngine.status} [${standingOf(afterRaise)}] seated ${JSON.stringify(seatedAfterRaise)}; second pass ${JSON.stringify(secondPass)} [${standingOf(afterSecondPass)}]; lifted ${liftedThroughEngine.status} [${standingOf(afterLift)}] seated ${JSON.stringify(seatedAfterLift)} of parties ${JSON.stringify(passIds)}`);
 
+      // D-142 (the owner's condition on D-141, point 2): the pass takes no guest, no status and no seat count from its
+      // caller, and applies the stored rule alone. A party waits again for the event, which stores no limit now, so
+      // any pass the engine accepted would seat it. Each signed body that names one thing more is refused with 400 and
+      // seats nobody; an unsigned call answers 401; then the body the facade sends seats the party, with the size its
+      // own row asked for. Sent to the engine directly: none of it is an answer of a content writer.
+      const [late] = await sql`insert into guests (invitation_id, name, slug, rsvp_status, rsvp_waiting)
+        values (${passInvitation}, 'Late party (fictional)', ${`pass-late-${backend}-${tag}`}, 'PENDING', ${JSON.stringify({ joinedAt: '2026-12-10T09:00:00.000Z', events: [{ id: 'gala', party: 2 }] })}::text::jsonb) returning id`;
+      const lateRow = async () => (await sql`select to_jsonb(g) as stored from guests g where g.id = ${late.id}`)[0].stored;
+      const lateBefore = await lateRow();
+      const { SIGNATURE_HEADER, signServiceRequest } = await import('../lib/api/signature');
+      const passPath = `/v1/invitations/${passInvitation}/waiting-list/seat`;
+      const sendPass = async (body: unknown, signed = true) => {
+        const text = JSON.stringify(body);
+        const headers: Record<string, string> = { 'content-type': 'application/json' };
+        if (signed) headers[SIGNATURE_HEADER] = signServiceRequest(SECRET, Math.floor(Date.now() / 1000), 'POST', passPath, text);
+        const answer = await fetch(`${API}${passPath}`, { method: 'POST', headers, body: text });
+        return { status: answer.status, body: await answer.json().catch(() => null) };
+      };
+      const passFlags = { perEvent: false, inviteOnlyEvents: false };
+      const chosenByCaller: Array<[string, unknown]> = [
+        ['a guest id', { flags: passFlags, guestId: late.id }],
+        ['a status', { flags: passFlags, status: 'CONFIRMED' }],
+        ['a seat count', { flags: passFlags, attendingCount: 2 }],
+        ['seats', { flags: passFlags, seats: 2 }],
+        ['an event', { flags: passFlags, eventId: 'gala' }],
+        ['a guest inside the flags', { flags: { ...passFlags, guestId: late.id } }],
+        ['no flags', {}],
+      ];
+      const refusals: string[] = [];
+      for (const [what, body] of chosenByCaller) {
+        const answer = await sendPass(body);
+        refusals.push(`${what}: ${answer.status}${same(await lateRow(), lateBefore) ? '' : ' ROW CHANGED'}`);
+      }
+      const unsignedPass = await sendPass({ flags: passFlags }, false);
+      const untouched = same(await lateRow(), lateBefore);
+      const acceptedPass = await sendPass({ flags: passFlags });
+      const lateAfter = await lateRow();
+      check(`${backend}: E.4 (D-142) the pass takes nothing of a guest from its caller: a signed body naming a guest, a status, a seat count or an event is refused with 400 and seats nobody, an unsigned call answers 401, and the two flags alone seat the waiting party from the stored schedule`,
+        refusals.every((line) => line.endsWith(': 400')) && unsignedPass.status === 401 && untouched
+          && acceptedPass.status === 200 && same(acceptedPass.body, { seated: [late.id] })
+          && lateAfter.rsvp_status === 'CONFIRMED' && lateAfter.attending_count === 2 && lateAfter.rsvp_waiting === null,
+        `${refusals.join('; ')}; unsigned ${unsignedPass.status}; the two flags ${acceptedPass.status} ${JSON.stringify(acceptedPass.body)} [${lateAfter.rsvp_status} ${lateAfter.attending_count} ${lateAfter.rsvp_waiting === null ? 'seated' : 'waits'}]`);
+
       // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
       // order, its font pairing or the palette is refused with 422 DESIGN_LOCKED naming the paths, before either writer
       // and before the writers' own theme rules, and writes nothing. `call` serialises the body as `sendDetailSave` does,

@@ -17,6 +17,9 @@ const FIELD = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text
  * deleting the number and typing another keeps a waiting list a waiting list. The card is keyed by the event's id
  * (`editor.tsx`), so what is remembered stays with its event through moves and removals.
  *
+ * The two notes say what a saved number does to the waiting list since D-139 and D-141: the pass after the save seats
+ * the parties that fit. The field itself still reads and writes no guest; the pass is the content facade's.
+ *
  * `offered` is the occasion's profile (`eventSeatsOffered`). A stored limit is shown whatever the profile, so it can be
  * read and lifted; once the host has typed in the field it stays for this visit, so an emptied number can be typed
  * again instead of the field vanishing under the cursor.
@@ -79,12 +82,12 @@ export function EventSeatsField({ event, offered, onChange }: { event: EventFiel
         {!limited
           ? 'Leave this empty for an event without a limit.'
           : queue
-            ? 'Each reply that says yes takes one seat per guest it brings. A party that no longer fits waits on a list, and you seat it from the Guests page.'
+            ? 'Each reply that says yes takes one seat per guest it brings. A party that no longer fits waits on a list. Seats that become free go to the list in the order it was joined, and a party is seated together once it fits.'
             : 'Each reply that says yes takes one seat per guest it brings. A reply that no longer fits is not saved, and the guest is told how many seats are left.'}
       </p>
       {limited && (
-        <p className="mt-2 text-xs leading-relaxed text-slate-600">
-          Changing the number changes only what new replies meet: guests already on the waiting list stay on it until you seat them from the Guests page. That holds when you clear the number too: the Guests page keeps listing them, and nobody is seated by itself.
+        <p data-seats-edit-note className="mt-2 text-xs leading-relaxed text-slate-600">
+          Saving a larger number seats the waiting parties that now fit, in the order they joined. Clearing the number seats the whole list. A smaller number unseats nobody: it changes only what new replies meet.
         </p>
       )}
       {invalid && (
