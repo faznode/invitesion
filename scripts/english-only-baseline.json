@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 4870,
+  "lines": 4857,
   "files": {
     "components/worlds/business/hero.tsx": 1,
     "contracts/vectors/creation-rules.json": 9,
@@ -13,7 +13,7 @@
     "contracts/vectors/wish-decisions.json": 7,
     "docs/AUDIT-2026-07-27.md": 259,
     "docs/DATABASE_SCHEMA.md": 122,
-    "docs/INDEX.md": 22,
+    "docs/INDEX.md": 9,
     "docs/PROJECT_OVERVIEW.md": 36,
     "docs/RSVPIFY_FEATURE_MATRIX.md": 30,
     "docs/build/audit-register.md": 6,

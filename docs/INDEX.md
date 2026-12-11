@@ -1,10 +1,10 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# INDEX.md — Peta Semua Docs
-> WHAT: Daftar isi semua dokumentasi project. Cari doc dari sini.
+# INDEX.md — The map of every document
+> WHAT: The table of contents of all the project's documentation. Find a document from here.
 > STATUS: LIVE
 > OWNER: Architect
-> DEPS: semua doc
-> GREP: index, toc, daftar, docs, map
+> DEPS: every document
+> GREP: index, toc, list, docs, map
 > UPDATED: 2026-12-06 (Session 13 review: audit mendalam Joy 4-track 27/27 REA 6.8.0 + HAR 5.464 di `account-deep-2026-12-06-s13-joy.json`, rekonsiliasi bukti RSVPify/Paperless Post/Evite, audit overlap `marketing-registry.ts` & 5 defect kode baru `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101`, dan worklog review sesi 13)
 
 ## Build guide (start here)
@@ -33,33 +33,33 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 | `tools/research/` | The flow tracers (`flow-trace`, `account-deep-s10/s11/s12/s13`, `account-deep-s13-joy`, `fixture-flow`), their plans, the evidence export, and the REA HAR smoke |
 
 ## Root
-- `README.md` — ringkasan repo: produk, stack, cara menjalankan, peta folder
-- `AGENTS.md` — router utama (baca pertama)
-- `AGENT_WORKFLOW.md` — alur kerja baku tiap sesi
-- `archive/README.md` — file pensiun (README starter template, tokens brand lama); tidak dipakai kode
+- `README.md` — the repository in short: product, stack, how to run it, the folder map
+- `AGENTS.md` — the main router (read it first)
+- `AGENT_WORKFLOW.md` — the standard workflow of every session
+- `archive/README.md` — retired files (the starter template's README, the old brand tokens); no code uses them
 
 ## Docs inti
 - `docs/PROJECT_OVERVIEW.md` — keputusan terkunci + OPEN ITEMS + arsitektur 3 panel
 - `docs/DATABASE_SCHEMA.md` — skema DB (Drizzle; ORM decision 2026-07-15)
 - `docs/AUDIT-2026-07-27.md` — audit keamanan/performa/deployment, severity + skenario serangan
 - `docs/specs/REBUILD-HANDOFF-A-Z.md` — spesifikasi rebuild A–Z (dipindah dari root, 2026-10-29)
-- `docs/specs/invitation-detail-backend-v1.md` — spesifikasi backend detail undangan v1
+- `docs/specs/invitation-detail-backend-v1.md` — the specification of the invitation detail backend, v1
 
-## Sistem (baca sesuai task)
+## Systems (read the one your task needs)
 - `docs/systems/payment.md` — rail QRIS dan Stripe yang ada di kode, webhook idempotent, gate bayar. **Untuk launch: Mayar QRIS** (keputusan owner; rencana di `docs/build/phases.md` Fase D); gateway lain ditunda. Midtrans dibatalkan 2026-07-27
 - `docs/systems/wa-delivery.md` — pengiriman WhatsApp. Yang berlaku: tautan `wa.me` yang dikirim host sendiri; pengiriman otomatis menunggu keputusan owner (Q-O18) dan hanya lewat platform resmi
 - `docs/systems/ai-agents.md` — Design Agent + Revisi Agent, tool-calling, versioning
-- `docs/systems/design-agent.md` — spec lengkap Design Agent (intake+assembler, slot-filling, schema per acara)
+- `docs/systems/design-agent.md` — the full specification of the Design Agent (intake and assembler, slot filling, a schema per event)
 - `docs/systems/template-catalog.md` — katalog & filter template (customer-driven)
 - `docs/systems/customer-memory.md` — memori per-customer (rolling summary), fondasi after-sales
 - `docs/systems/guest-management.md` — guest, slug anti-collision, RSVP, import CSV
-- `docs/systems/auth.md` — **Clerk** + identitas lokal, JIT provisioning, role tetap di database
+- `docs/systems/auth.md` — **Clerk** + a local identity, JIT provisioning, roles stay in the database
 - `docs/systems/announcements.md` — Announcements the admin console manages (English): the header strip and the modal pop-up, on the public site and in the dashboard, the table, the rule, the console's page, the public read (ADR-O38, ADR-O40, D-126, D-127)
 
 ## Review & proses
 - `docs/review/review-personas.md` — persona review Guardian
 - `docs/review/2026-12-11-review-of-sessions-44-to-48.md` — Review of sessions 44 to 48 by the fifty-fifth session (English): the capacity rule, the waiting list's column, the seat count and the seating pass read line by line, TypeScript beside the engine; what was not read; AR-86
-- `docs/worklog/_TEMPLATE.md` — template worksheet sesi
+- `docs/worklog/_TEMPLATE.md` — the template of a session's worksheet
 - `docs/worklog/2026-12-07-session-16-progress-ledger-b7-b3-a10-records.md` — Session 16 of 2026-12-07 (English): the third implementation session. The live progress ledger `docs/build/progress.md` (written when a task starts and when it ends, so a next session starts from a page and not from a transcript); steps B.7, B.3 and A.10, whose code session 15 left without a record, verified on the merged tree and recorded.
 - `docs/worklog/2026-12-07-session-17-b5-robots-sitemap.md` — Session 17 of 2026-12-07 (English): the fourth implementation session. Step B.5, first part: `/robots.txt` and `/sitemap.xml` generated from the registries the pages are built from (`app/public-pages.ts`); in its later turns the catalog cards' server-rendered links (B.5 DONE), step B.14 (the first-run path and the readiness strip) and steps A.14 and A.15.
 - `docs/worklog/2026-12-10-session-41-product-gates-whole-and-the-wizards-optional-date.md` — Session 41 of 2026-12-10 (English): job `product-gates` passes whole on tree `5a838fb`, which closes step A.7; step E.7's "Skip for now" and the attendance mode (D-130); the wordmark's face on a production build; AR-76 and AR-77.
