@@ -125,7 +125,7 @@ test('E.4: the count agrees with the host\'s per-event summary wherever every at
   }
 });
 
-test('E.4, slice 3, part 2: the count has one caller, the reply writer\'s transaction, and no page calls it', () => {
+test('E.4, slice 3, part 2 and slice 4: the decision has one caller, the reply writer\'s transaction; the host\'s standing only counts', () => {
   const callers: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -136,8 +136,13 @@ test('E.4, slice 3, part 2: the count has one caller, the reply writer\'s transa
   };
   for (const root of ['app', 'components', 'lib']) walk(root);
   // Part 2 (D-134): `commitGuestRsvp` asks the count under the invitation's lock; its proof on a database is
-  // `scripts/verify-rsvp-capacity.ts`. A second caller would be a count outside that lock.
-  assert.deepEqual(callers, [join('lib', 'invitation', 'rsvp-commit.ts')]);
+  // `scripts/verify-rsvp-capacity.ts`. A second caller of the decision would be a decision outside that lock.
+  // Slice 4 adds one reader: the host's standing (`rsvp-standing.ts`) counts each row's seats with `seatsHeldAt`, so the
+  // number the host reads is the number a reply is held to. It shows; it never decides whether a reply fits.
+  assert.deepEqual(callers, [join('lib', 'invitation', 'rsvp-commit.ts'), join('lib', 'invitation', 'rsvp-standing.ts')]);
+  const standing = readFileSync(join('lib', 'invitation', 'rsvp-standing.ts'), 'utf8');
+  assert.match(standing, /import \{ seatsHeldAt, type SeatEvent, type SeatMode, type SeatRow \} from '\.\/rsvp-event-seats';/);
+  assert.doesNotMatch(standing, /decideSeats|decideCapacity/, 'the standing decides nothing');
   const writer = readFileSync(join('app', 'i', '[slug]', 'actions.ts'), 'utf8');
   assert.match(writer, /commitGuestRsvp\(db, /, 'the public reply action writes through the locked transaction');
   assert.doesNotMatch(writer, /tx\.update\(guests\)/, 'and holds no reply write of its own');

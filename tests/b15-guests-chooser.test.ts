@@ -69,8 +69,10 @@ test('the chooser decides with the rule, links with it, and neither writes nor l
   assert.equal(existsSync(join(process.cwd(), 'app/(customer)/dashboard/guests/actions.ts')), false, 'the retired list\u2019s action file is gone');
   assert.deepEqual(readdirSync(join(process.cwd(), 'app/(customer)/dashboard/guests')), ['page.tsx'], 'the chooser is one page');
   assert.doesNotMatch(page, /guestWhatsApp|guestPath|guestLinkSegment|GuestWhatsAppAction|GuestFilters/, 'no guest row, no personal link');
-  // Counts only: the four columns they need, never a whole guest row (names and phones stay in the roster).
-  assert.match(page, /\.select\(\{ invitationId: guests\.invitationId, rsvpStatus: guests\.rsvpStatus, attendingCount: guests\.attendingCount, sentAt: guests\.sentAt \}\)/);
+  // Counts only: the five columns they need, never a whole guest row (names and phones stay in the roster). The fifth
+  // is step E.4's slice 4: a waiting party has answered, so "No reply yet" reads the wait; it holds event ids, party
+  // sizes and a time, and nothing that names or reaches a guest.
+  assert.match(page, /\.select\(\{ invitationId: guests\.invitationId, rsvpStatus: guests\.rsvpStatus, attendingCount: guests\.attendingCount, sentAt: guests\.sentAt, rsvpWaiting: guests\.rsvpWaiting \}\)/);
   assert.doesNotMatch(page, /\.select\(\)\s*\.from\(guests\)/);
   assert.doesNotMatch(page, /guests\.(name|phone|slug|linkToken)\b/);
   // The host's own invitations only, and none that is deleted: the scope the list had.

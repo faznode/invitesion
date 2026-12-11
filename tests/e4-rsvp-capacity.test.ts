@@ -83,7 +83,7 @@ test('E.4: an accepted answer never takes a seat that is not there, and no guest
   }
 });
 
-test('E.4, slices 1 and 2: the schema reads the rule\'s two constants; no reply writer and no page calls the rule yet', () => {
+test('E.4: who reads the rule: the schema, the reply writer\'s count and list, the editor\'s field and the host\'s standing', () => {
   const callers: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -95,10 +95,27 @@ test('E.4, slices 1 and 2: the schema reads the rule\'s two constants; no reply 
   for (const root of ['app', 'components', 'lib']) walk(root);
   // Slice 3, part 1 adds the count over the guests' rows, which asks the rule. Part 2 (D-134) adds the reply writer's
   // transaction (it asks whether any event has a capacity before it reads the other guests) and the waiting list (the
-  // seats a queued party asked for); `tests/e4-event-seats.test.ts` holds that the transaction is the count's one caller.
+  // seats a queued party asked for); `tests/e4-event-seats.test.ts` holds that the transaction is the decision's one caller.
+  // Slice 3's part 3 adds the editor's field (the limits and the two lenient readers) and slice 4 the host's standing
+  // (the stored setting and `capacityStanding`); their proof is `tests/e4-seats-field-and-standing.test.ts`.
+  const readers = [
+    join('app', '(customer)', 'dashboard', 'invitations', '[id]', 'edit', 'editor-event-seats.tsx'),
+    join('lib', 'invitation', 'event-seats-field.ts'),
+    join('lib', 'invitation', 'rsvp-standing.ts'),
+  ];
   assert.deepEqual(
     callers,
-    [join('lib', 'invitation', 'detail-config.ts'), join('lib', 'invitation', 'rsvp-commit.ts'), join('lib', 'invitation', 'rsvp-event-seats.ts'), join('lib', 'invitation', 'rsvp-waiting.ts')],
+    [
+      readers[0],
+      join('lib', 'invitation', 'detail-config.ts'),
+      readers[1],
+      join('lib', 'invitation', 'rsvp-commit.ts'),
+      join('lib', 'invitation', 'rsvp-event-seats.ts'),
+      readers[2],
+      join('lib', 'invitation', 'rsvp-waiting.ts'),
+    ],
     'the slice that wires the rule into a writer changes this expectation and adds its own proof',
   );
+  // What the screens read decides nothing: whether a reply fits is asked in the reply writer's transaction alone.
+  for (const path of readers) assert.doesNotMatch(readFileSync(path, 'utf8'), /decideCapacity|decideSeats/, path);
 });

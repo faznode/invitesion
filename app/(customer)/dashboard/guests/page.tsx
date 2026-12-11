@@ -11,6 +11,7 @@ import { guestsEntry, rosterHref } from '@/lib/invitation/guests-chooser';
 import { invitationDisplayName } from '@/lib/invitation/headline';
 import { manageLifecycle, type ManageLifecycle } from '@/lib/invitation/manage-panel';
 import { rsvpSummary } from '@/lib/invitation/rsvp-rules';
+import { replyStanding } from '@/lib/invitation/rsvp-standing';
 import { getLocale } from '@/lib/locale-server';
 
 export const dynamic = 'force-dynamic';
@@ -47,7 +48,7 @@ export default async function CustomerGuests({ searchParams }: { searchParams: P
   // Counts only: the four columns they need, so no guest's name or number is loaded for a page that shows neither.
   const counted = entry.kind === 'choose'
     ? await db
-        .select({ invitationId: guests.invitationId, rsvpStatus: guests.rsvpStatus, attendingCount: guests.attendingCount, sentAt: guests.sentAt })
+        .select({ invitationId: guests.invitationId, rsvpStatus: guests.rsvpStatus, attendingCount: guests.attendingCount, sentAt: guests.sentAt, rsvpWaiting: guests.rsvpWaiting })
         .from(guests)
         .where(inArray(guests.invitationId, invites.map((inv) => inv.id)))
     : [];
@@ -84,6 +85,7 @@ export default async function CustomerGuests({ searchParams }: { searchParams: P
             {invites.map((inv) => {
               const rows = byInvitation.get(inv.id) ?? [];
               const summary = rsvpSummary(rows);
+              const standing = replyStanding(rows);
               const sent = rows.reduce((count, row) => count + (row.sentAt ? 1 : 0), 0);
               const people = `${summary.seats} ${summary.seats === 1 ? 'person' : 'people'}`;
               const seatsHint = summary.seatsUnknown ? `${people} · ${summary.seatsUnknown} ${'without a count'}` : people;
@@ -91,7 +93,9 @@ export default async function CustomerGuests({ searchParams }: { searchParams: P
                 ['Total guests', summary.total],
                 ['Confirmed', summary.counts.CONFIRMED, summary.counts.CONFIRMED ? seatsHint : undefined],
                 ['Maybe', summary.counts.MAYBE],
-                ['No reply yet', summary.counts.PENDING],
+                // Step E.4, slice 4: a waiting party has answered; it is counted on its own, and only where one waits.
+                ['No reply yet', standing.noReply],
+                ...(standing.waiting > 0 ? [['Waiting for a seat', standing.waiting] as [string, number]] : []),
                 ['Sent', sent],
               ];
               const badge = LIFECYCLE_BADGE[manageLifecycle(inv, now)];

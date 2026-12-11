@@ -20,7 +20,7 @@ import { siteAddressOrNull } from '@/lib/invitation/link-preview';
 import { loadPublishedInvitationSummary } from '@/lib/invitation/public';
 import { getPublicOrigin } from '@/lib/invitation/public-url';
 import { editorWordingFor } from '@/lib/occasions/editor-wording';
-import { occasionOfInvitation } from '@/lib/occasions/profiles';
+import { eventSeatsOffered, occasionOfInvitation } from '@/lib/occasions/profiles';
 import { InvitationEditor } from './editor';
 import type { PaletteOption } from './editor-appearance';
 import type { EditorLink } from './editor-link-preview';
@@ -109,6 +109,7 @@ export default async function EditInvitationPage({
       embedPreviewHref={`${ownerPreviewPath(id)}?embed=1`}
       eventType={invitation.eventType}
       wording={wording}
+      eventSeats={eventSeatsOffered(ownOccasion)}
       locale={locale}
       initialConfig={config}
       initialVersion={invitation.version}

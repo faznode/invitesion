@@ -29,6 +29,9 @@ import { undoGuestImport } from './import/actions';
 import { registrationDecisionAction, registrationLinkAction } from './registration-actions';
 import { AnswerOverview, GuestAnswers } from './answer-summary';
 import { AddGuestInvites, GuestEventAnswers, GuestInvites, InviteOnlyPanel } from './event-access';
+import { SeatsPanel } from './event-seats';
+import { eventsWithIds } from '@/lib/invitation/event-ids';
+import { eventStandings } from '@/lib/invitation/rsvp-standing';
 export const dynamic='force-dynamic';
 type Query={added?:string;error?:string;invites?:string;imported?:string;skipped?:string;batch?:string;undone?:string;kept?:string;registration?:string;approved?:string;rejected?:string;q?:string;rsvp?:string;sent?:string};
 export default async function Page({params,searchParams}:{params:Promise<{id:string}>,searchParams:Promise<Query>}){
@@ -54,6 +57,8 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
  const invitees=new Map(inviteeCounts(config.events,rows).map(x=>[x.id,x.invited]));const inviteOnly=inviteOnlyOn?inviteOnlyEvents(config.events).map(e=>({id:e.id,title:e.title,invited:invitees.get(e.id)??0})):[];
  const categories=[...new Set(rows.flatMap(r=>r.category?.trim()?[r.category.trim()]:[]))].sort((a,b)=>a.localeCompare(b,'id'));
  const questionSummary=questionSummaries(rows,questions);const eventSummary=eventRsvpSummary(rows,answerEvents,inviteOnlyOn);
+ // Step E.4, slice 4: each event with a seat limit, counted with the mode the reply writers build (`commitGuestRsvp`), and who waits for it.
+ const standings=eventStandings(eventsWithIds(config.events),rows,{perEvent:listed.length>0,inviteOnly:inviteOnlyOn});
  // B.15 (D-098): the Sent tile came here with the retired all-guests list; it counts what "Mark as sent" below stamps.
  const metrics=[['Total guests',rows.length],['Confirmed',rsvp.CONFIRMED],['Maybe',rsvp.MAYBE],['Sent',rows.filter(x=>x.sentAt).length],['Checked in',rows.filter(x=>x.checkedInAt).length],['Invitation opens',rows.reduce((n,x)=>n+x.openedCount,0)]];
  // B.16 (D-098): the owner's stored config and its version from one statement (B-035), so the template editor's save is checked against the version of exactly the template it shows. A co-host gets none: the detail route saves for the owner.
@@ -65,6 +70,7 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{metrics.map(([l,v])=><div key={l} className="rounded-xl border bg-white p-4"><p className="text-xs text-slate-500">{l}</p><p className="mt-2 text-2xl font-bold">{v}</p></div>)}</div>
  <AnswerOverview questions={questionSummary} events={eventSummary}/>
  <InviteOnlyPanel invitationId={id} events={inviteOnly} categories={categories}/>
+ <SeatsPanel standings={standings}/>
  {registrationOn&&<RegistrationPanel invitationId={id} url={registrationLink?`${origin}/register/${registrationLink.token}`:null} pending={pendingRegistrations} linkAction={registrationLinkAction} decisionAction={registrationDecisionAction}/>}
  {/* B.16 (D-098): the owner edits the message where it is sent from; a co-host sees the list without the editor. */}
  {content&&<WhatsAppTemplateEditor invitationId={id} initialTemplate={normalizeStoredConfig(content.config).config.whatsappTemplate??''} initialVersion={content.version} sample={sample}/>}

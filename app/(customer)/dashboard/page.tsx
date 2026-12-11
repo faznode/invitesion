@@ -11,6 +11,7 @@ import { invitationStatusLabel } from '@/lib/i18n';
 import { sharedInvitations } from '@/lib/invitation/members-db';
 import { detailsReady } from '@/lib/invitation/readiness';
 import { rsvpSummary } from '@/lib/invitation/rsvp-rules';
+import { replyStanding } from '@/lib/invitation/rsvp-standing';
 import { getLocale } from '@/lib/locale-server';
 
 const statusTone = { DRAFT: 'bg-amber-50 text-amber-700 ring-amber-200', PUBLISHED: 'bg-emerald-50 text-emerald-700 ring-emerald-200', EXPIRED: 'bg-slate-100 text-slate-600 ring-slate-200' } as const;
@@ -47,6 +48,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
   const guestRows = current ? await db.select().from(guests).where(eq(guests.invitationId, current.id)) : [];
   const opened = guestRows.reduce((total, guest) => total + guest.openedCount, 0);
   const summary = rsvpSummary(guestRows);
+  const standing = replyStanding(guestRows);
   const people = `${summary.seats} ${summary.seats === 1 ? 'person' : 'people'}`;
   const seatsHint = summary.seatsUnknown ? `${people} · ${summary.seatsUnknown} ${'without a count'}` : people;
 
@@ -136,14 +138,25 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
           </ol>
 
           {hasGuests ? (
-            <div className="grid grid-cols-2 gap-px border-t bg-slate-100 sm:grid-cols-3">
-              <Metric value={summary.total} label={'Total guests'} />
-              <Metric value={summary.counts.CONFIRMED} label={'Confirmed'} hint={seatsHint} />
-              <Metric value={summary.counts.MAYBE} label={'Maybe'} />
-              <Metric value={summary.counts.DECLINED} label={'Declined'} />
-              <Metric value={summary.counts.PENDING} label={'No reply yet'} />
-              <Metric value={opened} label={'Times opened'} />
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-px border-t bg-slate-100 sm:grid-cols-3">
+                <Metric value={summary.total} label={'Total guests'} />
+                <Metric value={summary.counts.CONFIRMED} label={'Confirmed'} hint={seatsHint} />
+                <Metric value={summary.counts.MAYBE} label={'Maybe'} />
+                <Metric value={summary.counts.DECLINED} label={'Declined'} />
+                {/* Step E.4, slice 4: a waiting party has answered, so it is not counted here (`replyStanding`). */}
+                <Metric value={standing.noReply} label={'No reply yet'} />
+                <Metric value={opened} label={'Times opened'} />
+              </div>
+              {standing.waiting > 0 && (
+                <p className="border-t px-5 py-3 text-sm text-slate-700 sm:px-6">
+                  {standing.waiting === 1 ? '1 party is waiting for a seat.' : `${standing.waiting} parties are waiting for a seat.`}{' '}
+                  <Link href={`/dashboard/invitations/${id}/guests`} className="font-semibold text-brand-700 underline underline-offset-2">
+                    See the waiting list
+                  </Link>
+                </p>
+              )}
+            </>
           ) : (
             <p className="border-t px-5 py-4 text-sm text-slate-500 sm:px-6">
               Replies show up here once your guests start answering.

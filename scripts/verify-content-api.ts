@@ -322,6 +322,31 @@ async function main() {
           && same(afterEndsEarly, beforeSchedule) && endsLater.status === 200 && endsLater.body.version === 2,
         `${endsEarly.status} ${endsEarly.body?.error?.code} ${JSON.stringify(endsEarly.body?.error?.details)}, then ${endsLater.status} v${endsLater.body?.version}`);
 
+      // Step E.4, slice 3, part 3: the trace of an event's seats through the editor's real save. The engine's content
+      // rules name no field of an event, so this is what proves the selected writer stores `capacity` and `whenFull` as
+      // the schema validated them, hands them back to the editor, refuses what the schema refuses with nothing written,
+      // and lifts the limit when a save sends the event without them (an event is replaced whole, not merged).
+      const openParty = { id: 'party', title: 'Party', startAt: partyStart, endAt: '2026-06-01T12:00:00+07:00' };
+      const seatedParty = { ...openParty, capacity: 40, whenFull: 'queue' };
+      const eventsOf = (s: State) => (s.config as { events?: Array<Record<string, unknown>> }).events ?? [];
+      const seatsSaved = record(await call(backend, 'PATCH', scheduled, { events: [seatedParty], expectedVersion: 2 }));
+      const seatsLoaded = record(await call(backend, 'GET', scheduled));
+      const afterSeats = await state(scheduled);
+      const noSeats = record(await call(backend, 'PATCH', scheduled, { events: [{ ...seatedParty, capacity: 0 }], expectedVersion: 3 }));
+      const noRule = record(await call(backend, 'PATCH', scheduled, { events: [{ ...seatedParty, whenFull: 'overbook' }], expectedVersion: 3 }));
+      const afterRefused = await state(scheduled);
+      const lifted = record(await call(backend, 'PATCH', scheduled, { events: [openParty], expectedVersion: 3 }));
+      const afterLifted = await state(scheduled);
+      const loadedParty = seatsLoaded.body?.data?.events?.[0];
+      check(`${backend}: E.4 an event's seats and its full-event rule are stored as sent and loaded back; no seats and an unknown rule are refused with nothing written; a save without them lifts the limit`,
+        seatsSaved.status === 200 && seatsSaved.body.version === 3 && coherent(afterSeats)
+          && eventsOf(afterSeats)[0]?.capacity === 40 && eventsOf(afterSeats)[0]?.whenFull === 'queue'
+          && loadedParty?.capacity === 40 && loadedParty?.whenFull === 'queue'
+          && noSeats.status === 422 && noRule.status === 422 && same(afterRefused, afterSeats)
+          && lifted.status === 200 && lifted.body.version === 4 && coherent(afterLifted)
+          && eventsOf(afterLifted).length === 1 && !('capacity' in eventsOf(afterLifted)[0]) && !('whenFull' in eventsOf(afterLifted)[0]),
+        `saved ${seatsSaved.status} v${seatsSaved.body?.version}, stored ${JSON.stringify(eventsOf(afterSeats)[0])}, loaded ${loadedParty?.capacity}/${loadedParty?.whenFull}, refused ${noSeats.status}/${noRule.status}, lifted ${lifted.status} ${JSON.stringify(eventsOf(afterLifted)[0])}`);
+
       // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
       // order, its font pairing or the palette is refused with 422 DESIGN_LOCKED naming the paths, before either writer
       // and before the writers' own theme rules, and writes nothing. `call` serialises the body as `sendDetailSave` does,

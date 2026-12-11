@@ -177,6 +177,19 @@ export function nicheProfileOf(occasion: Pick<Occasion, 'nicheProfile'>): NicheP
 }
 
 /**
+ * Step E.4, slice 3, part 3: the profiles whose editor offers a seat limit per event (`events[].capacity`,
+ * `events[].whenFull`), as the plan names them. The offer reads the registry's profile of the occasion and not
+ * `FLAG_OCCASION_PROFILES`: the flag decides wording and modules, while both reply writers follow a stored limit
+ * whatever the flag says. An invitation without an occasion, or of another profile, is not offered the field; a limit
+ * it already stores is still shown by the editor.
+ */
+export const SEAT_LIMIT_PROFILES: readonly NicheProfileId[] = ['organisation', 'community'];
+
+export function eventSeatsOffered(occasion: Pick<Occasion, 'nicheProfile'> | null): boolean {
+  return occasion?.nicheProfile != null && SEAT_LIMIT_PROFILES.includes(occasion.nicheProfile);
+}
+
+/**
  * The occasion of a stored invitation (step E.2). Its stored occasion id when that names an occasion; otherwise the
  * category of its template, as before the step; otherwise nothing, and the invitation is known by its event type alone.
  * An excluded occasion is still found, so a stored invitation of one keeps rendering as it does; it has no profile.
