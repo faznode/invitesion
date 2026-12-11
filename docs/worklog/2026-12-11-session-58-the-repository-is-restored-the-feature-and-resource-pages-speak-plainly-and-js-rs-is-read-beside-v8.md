@@ -75,6 +75,11 @@ phases and their records; rewrite the feature and resource pages. A failed memor
   halves in one run.** The migration, the pinned toolchain, fmt, clippy (121 s), the engine's suite (172 of 172;
   362 s), the contract check (57 s); the engine's binary and the end-to-end steps through both writers; the jobs
   binary, retention, payment, receipts and coupons; the feasibility crate's tests. It left no process running.
+- **Job `app` whole on this session's code and copy, the preview stopped: PASS, 8 of 8 steps, 434 s, 14:39:26 to
+  14:46:40 UTC.** The type check; the unit suite on the real clock and on the skewed one, 1482 of 1482 each; both
+  manifest checks; the production build with the proxy, free of warnings; the refused start without object storage;
+  the leak sweep, the five counted classes 0, 169 pages crawled in each language. The copy was taken at 14:39 UTC and
+  held the registry of commit `3f49bbc` byte for byte. The preview's server was started again at 14:47 UTC.
 
 ## What this session learned
 1. **The tree id in the last message is the proof that survives.** A turn's commits can be gone five minutes later.
@@ -94,8 +99,7 @@ phases and their records; rewrite the feature and resource pages. A failed memor
 ## Not done
 - Job `rust` is done: see the progress log's last lines. It is owed again only after an engine file, a migration or
   an end-to-end script changes.
-- **Job `app` whole on tree `e28b520`:** only its unit step ran on the new copy. Its production build and the leak
-  sweep of the built pages did not, and it cannot run beside job `rust` (one copy folder, one machine).
+- Job `app` is done: see the progress log's last line. It is owed again after the next change to code or copy.
 - **The rest of the review's §5, item 1:** `rules.rs` lines 135 to 563 and `rsvp-events.ts` were not read.
 - **AR-88:** the engine's values are read from its source, not run. Nothing was fixed. Traced late in the session: the
   engine stores `joinedAt` with three digits (`rsvp/http.rs` line 271), and the editor's pickers write no fraction
