@@ -30,7 +30,9 @@ The owner's two instructions, in the owner's words:
 - The whole unit suite on `9e09e7f`: 1407 of 1407 (04:58:07 to 04:59:34 UTC). `tsc --noEmit` exit 0. Two earlier runs were red on one test each, both of this session's making (a fixture guest named in Indonesian; the new guard matching the word "guests" in the field's copy).
 - Job `rust` whole: PASS, 23 of 23 steps, 272 s (04:55:45 to 05:00:17 UTC), on the working files of that minute (the code of `7fa6a98` less one sentence of help text). A first start was red at clippy (an eighth argument). In it, through each writer: a waiting party of three confirmed is stored with 3; a capacity edit leaves both waiting rows as they were over six saves.
 - Job `database` whole: PASS, 16 of 16 steps, 34 s, on `9e09e7f`.
-- Job `app`: see `docs/build/progress.md` §5, the last line of this session.
+- Job `app` whole, from the files of `f732874` (code tree `cd251bc`), the preview's server stopped: PASS, 8 of 8 steps, 257 s (05:01:03 to 05:05:20 UTC).
+- After the jobs: commit `4706eff` (tree `b76f172`), one standing guard in `tests/e4-rsvp-waiting.test.ts` (who may set `rsvp_waiting`; what a content save writes). It ran alone, 13 of 13, with `tsc --noEmit` exit 0; job `app` did not run again on it.
+- Not seen in a browser: the field on a profile that is not offered it (a stored limit emptied there); that path is held by reading and by one source guard.
 - In the preview's browser, with real keystrokes: the select survives Backspace to an empty field and back; an emptied save and a retyped save left a waiting party's row byte for byte the same (`progress.md` §5 has each step).
 
 ## Found, not fixed
