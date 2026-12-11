@@ -384,11 +384,19 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
             {occasionLabel ? `Your occasion: ${occasionLabel}. ` : null}
             Planning another kind of event?{' '}
             <Link
+              href="/create"
+              className="font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Pick another occasion
+            </Link>
+            {' or '}
+            <Link
               href="/templates"
               className="font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              Browse every design
+              browse every design
             </Link>
+            .
           </p>
           {fieldError('slug')}
         </fieldset>

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import {
   audienceOccasionPages,
   EVENT_TYPE_CATEGORY,
@@ -176,7 +177,7 @@ export function RegistryDetail({ page }: { page: MarketingPage }) {
         aside={<Image src={intro.sticker} alt="" width={200} height={200} className={s.sticker} style={{ position: 'static' }} />}
       >
         {offersSignUp ? (
-          <Link href="/sign-up" className={s.btn}>
+          <Link href={startDraftHref()} className={s.btn}>
             Start a free draft <ArrowRight aria-hidden="true" />
           </Link>
         ) : (
