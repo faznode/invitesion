@@ -43,6 +43,8 @@ The service signature alone, on the owner's condition. Held in three places by `
 ## Step E.5, slice 1 (commit `80ba126`, tree `142abca`; D-143)
 The feature existed (B-033, behind `SELF_REGISTRATION`), and the registry of step E.1 already named it "on" for the Community profile; nothing read that row. `selfRegistrationEntry` (`lib/occasions/profiles.ts`) reads it through `moduleStateFor`, so a flag only closes. Where it answers `lead`, the guests page draws the registration panel first, under the heading "How guests arrive: self-registration"; every other case keeps the page as it was. Nothing is opened for the host: an open link is a public form, so it stays the host's act, and each request still waits for the host's approval. The chain followed is Luma's guest record (`docs/build/competitor-workflows.md` §7.2: `pending_approval` until the host approves; a waiting-list state on a full event); where it differs is in D-143, point 4. `tests/e5-self-registration-entry.test.ts`, 4 of 4.
 
+**One addition, found by reading the public page's rule (09:48 UTC; D-143, point 6).** A draft's registration link answers not found, and the panel that now leads a Community draft's page invited the host to share it. The panel reads `registrationOpen` and says to share the link once the invitation is published and active. The test file has a fifth case; the whole suite was not run again after it and the note was not read in a browser.
+
 ## Decisions and findings
 D-142 (the owner's word on D-141, point 2; how the instruction on competitor flows is read). D-143 (step E.5, slice 1). AR-82 and AR-83, found and closed. AR-84, found and open.
 

@@ -11,6 +11,7 @@ import { accessFor } from '@/lib/invitation/members-db';
 import { rosterErrorMessage } from '@/lib/invitation/roster-notices';
 import { isFlagOn } from '@/lib/flags';
 import { occasionOfInvitation, selfRegistrationEntry } from '@/lib/occasions/profiles';
+import { registrationOpen } from '@/lib/invitation/roster-rules';
 import { guestAnswerLines, questionSummaries } from '@/lib/invitation/answer-summary';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { loadContentState } from '@/lib/invitation/content';
@@ -49,7 +50,7 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
  // E.5 (D-143): an invitation whose profile switches self-registration on (Community) leads with the link; every other keeps the panel where it was.
  const [template]=registrationOn&&inv.templateId?await db.select({category:templates.category}).from(templates).where(eq(templates.id,inv.templateId)).limit(1):[];
  const registrationLeads=registrationOn&&selfRegistrationEntry(occasionOfInvitation({occasionId:inv.occasionId??null,templateCategory:template?.category??null}))==='lead';
- const registrationPanel=()=><RegistrationPanel invitationId={id} url={registrationLink?`${origin}/register/${registrationLink.token}`:null} pending={pendingRegistrations} linkAction={registrationLinkAction} decisionAction={registrationDecisionAction} lead={registrationLeads}/>;
+ const registrationPanel=()=><RegistrationPanel invitationId={id} url={registrationLink?`${origin}/register/${registrationLink.token}`:null} pending={pendingRegistrations} linkAction={registrationLinkAction} decisionAction={registrationDecisionAction} lead={registrationLeads} live={registrationOpen(inv,new Date())}/>;
  const rsvp=rsvpCounts(rows);
  // B.16 (D-098): `sent` narrows to "Not sent yet" or "Sent" by the stamp `sentAt`, beside the answer and the search.
  const {rsvp:rsvpFilter,needle,sent:sentFilter}=readGuestFilter(q);const visible=filterGuests(rows,rsvpFilter,needle,sentFilter);

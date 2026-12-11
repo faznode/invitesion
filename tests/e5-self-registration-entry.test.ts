@@ -53,6 +53,15 @@ test('E.5: the panel that leads says how guests arrive; the host still opens the
   assert.match(offered, /Share the registration link so guests can sign up themselves\./);
 });
 
+test('E.5: the panel tells the host when the link takes no registration yet, since a draft\'s link answers not found', () => {
+  const draft = renderToStaticMarkup(createElement(RegistrationPanel, { invitationId: 7, url: null, pending: [], linkAction: action, decisionAction: action, lead: true, live: false }));
+  assert.match(draft, /data-registration-not-live/);
+  assert.match(draft, /This invitation is not live right now, so the registration link takes no registrations\. Share the link once the invitation is published and active\./);
+  assert.doesNotMatch(panel(true), /data-registration-not-live/, 'a live invitation reads no such note');
+  const page = readFileSync('app/(customer)/dashboard/invitations/[id]/guests/page.tsx', 'utf8');
+  assert.match(page, /live=\{registrationOpen\(inv,new Date\(\)\)\}/, 'the rule the public page and both writers use');
+});
+
 test('E.5: the guests page draws the panel once: first for a profile that leads with it, in its old place otherwise', () => {
   const page = readFileSync('app/(customer)/dashboard/invitations/[id]/guests/page.tsx', 'utf8');
   assert.match(page, /const registrationLeads=registrationOn&&selfRegistrationEntry\(occasionOfInvitation\(\{occasionId:inv\.occasionId\?\?null,templateCategory:template\?\.category\?\?null\}\)\)==='lead';/);

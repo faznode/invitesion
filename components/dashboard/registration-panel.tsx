@@ -14,6 +14,7 @@ export function RegistrationPanel({
   linkAction,
   decisionAction,
   lead = false,
+  live = true,
 }: {
   invitationId: number;
   /** The open link (the self-registration page's address with its token), or null while registration is closed. */
@@ -23,6 +24,8 @@ export function RegistrationPanel({
   decisionAction: Action;
   /** Step E.5: the occasion's profile makes self-registration the way guests arrive (`selfRegistrationEntry`). */
   lead?: boolean;
+  /** False while the invitation is a draft or past its active period: the public page then takes no registration (`registrationOpen`). */
+  live?: boolean;
 }) {
   return (
     <section id="registration" aria-labelledby="registration-title" data-registration-lead={lead || undefined} className="rounded-xl border bg-white p-5">
@@ -35,6 +38,11 @@ export function RegistrationPanel({
           ? 'Guests of an event like this one usually sign themselves up. Share the registration link where you announce the event. Each request waits for your approval: an approved one joins the guest list, a rejected one is deleted. You can still add a guest by hand below.'
           : 'Share the registration link so guests can sign up themselves. Each request waits for your approval: an approved one joins the guest list, a rejected one is deleted.'}
       </p>
+      {!live && (
+        <p data-registration-not-live className="mt-3 max-w-2xl rounded-md bg-amber-50 p-2 text-sm leading-relaxed text-amber-900">
+          This invitation is not live right now, so the registration link takes no registrations. Share the link once the invitation is published and active.
+        </p>
+      )}
       {url ? (
         <div className="mt-4 flex flex-col gap-3">
           <label className="block text-xs font-semibold text-slate-700">
