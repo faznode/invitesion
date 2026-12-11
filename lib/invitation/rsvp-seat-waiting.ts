@@ -83,7 +83,8 @@ export async function seatWaitingListOf(database: PostgresJsDatabase<typeof sche
 
 /**
  * The pass as the content facade calls it. The save is already stored when it runs, so a pass that fails does not fail
- * the save: the next reply, override or save seats the same parties. Only the error's class is logged, never a row.
+ * the save: the next save or host's override seats the same parties, and so does the next reply while an event still
+ * stores a limit (a reply reads the other rows only then; AR-80). Only the error's class is logged, never a row.
  */
 export async function seatWaitingAfterSave(database: PostgresJsDatabase<typeof schema>, input: { invitationId: number; flags: PromotionFlags }): Promise<void> {
   try {
