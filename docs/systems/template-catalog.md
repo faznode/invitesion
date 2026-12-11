@@ -129,3 +129,5 @@ The owner's rule: a design is **fully customizable in its content**, every text 
 
 ## Sumber (tervalidasi)
 - NN/G filter categories & mobile faceted tray, Prefixbox faceted filtering, Minted/Greenvelope/Canva taksonomi (occasion+style+color), Redis semantic-vs-keyword.
+
+**Audience pages (step E.6, D-146, fifty-fourth session).** The 16 pages under `/event-types` that name who invites (`enterprise` to `media-and-publishing`) are no occasions and own no design. `AUDIENCE_OCCASIONS` in `app/marketing-registry.ts` attaches each to one to four active occasions; the page lists their pages under "Start from your event" and offers the designs of the first one's group. `eventTypePlacementIssues` is the route's build rule: an address is an occasion's own page, one kind of an active occasion, or an attached audience page, exactly one of the three, or the registry throws when it is loaded. `tests/e6-audience-pages-attached.test.ts`.

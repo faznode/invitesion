@@ -655,8 +655,8 @@ function resolvePage(category: MarketingCategory, title: string, env: Record<str
  * exist; no page is built for them (step B.12).
  *
  * A title that was only another name for an occasion has left the list of titles above: it is an alias in the registry
- * and builds no page. A title without a category here is not an occasion: an audience page (step E.6), or one kind
- * of an active occasion (`EVENT_TYPE_KIND_OF` below).
+ * and builds no page. A title without a category here is not an occasion: an audience page attached to occasions
+ * (`AUDIENCE_OCCASIONS` below, step E.6), or one kind of an active occasion (`EVENT_TYPE_KIND_OF` below).
  */
 export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = Object.fromEntries(
   OCCASIONS.map((occasion) => [occasion.pages.eventType, occasion.id]),
@@ -668,6 +668,75 @@ export const EVENT_TYPE_CATEGORY: Readonly<Record<string, TemplateCategory>> = O
  * excluded `holiday-gathering`, and its copy names no holiday of any faith.
  */
 export const EVENT_TYPE_KIND_OF: Readonly<Record<string, TemplateCategory>> = { 'holiday-parties': 'corporate' };
+
+/**
+ * Step E.6 (LK-31, AR-49; D-146): the audience pages. Such a page says who invites ("Healthcare", "Higher education"),
+ * not what is celebrated, so it is no occasion, owns no design and never becomes a category. It is attached to the
+ * active occasions such a host most often invites to, the main one first, and its page leads to each of them. The
+ * occasion's niche profile is what backs the page: every one named here is active and has one.
+ *
+ * Which occasions a page names is a reading, one line per page, and the owner's to change. A page nobody can attach
+ * leaves this table and the list of titles together; the rule below refuses a title that is in neither place.
+ * `religious-organizations` stays public (ADR-O36): it names the community event and no family rite.
+ */
+export const AUDIENCE_OCCASIONS: Readonly<Record<string, readonly TemplateCategory[]>> = {
+  enterprise: ['conference', 'sales-kickoff', 'employee-appreciation', 'team-building'],
+  businesses: ['corporate', 'client-vip', 'product-launch', 'networking'],
+  'financial-services': ['investor-meeting', 'client-vip', 'conference'],
+  agencies: ['product-launch', 'client-vip', 'tradeshow'],
+  'nonprofits-and-foundations': ['gala', 'community-event', 'networking'],
+  healthcare: ['conference', 'workshop', 'employee-appreciation'],
+  'associations-and-membership': ['conference', 'networking', 'gala'],
+  'government-and-ngo': ['conference', 'workshop', 'community-event'],
+  'higher-education': ['graduation', 'conference', 'reunion'],
+  'k-12-schools': ['graduation', 'community-event', 'workshop'],
+  'independent-schools': ['graduation', 'reunion', 'gala'],
+  'religious-organizations': ['community-event'],
+  'hospitality-and-venues': ['client-vip', 'gala', 'shows'],
+  'bars-and-restaurants': ['shows', 'networking', 'community-event'],
+  'real-estate': ['client-vip', 'product-launch', 'networking'],
+  'media-and-publishing': ['product-launch', 'shows', 'conference'],
+};
+
+/**
+ * The build rule of steps B.2 and E.6 for this route: every address under `/event-types` is an occasion's own page, one
+ * kind of an active occasion, or an audience page attached to active occasions, and exactly one of the three. Answers
+ * what is wrong, in words; nothing when the tables agree. The registry throws on any answer when it is loaded (below),
+ * so a page attached to an excluded or unknown occasion, or to none, fails the build instead of reaching a visitor.
+ */
+export function eventTypePlacementIssues(
+  slugs: readonly string[] = eventTypesTitles.map(slugifyMarketingTitle),
+  audience: Readonly<Record<string, readonly TemplateCategory[]>> = AUDIENCE_OCCASIONS,
+): string[] {
+  const issues: string[] = [];
+  const occasionOf = new Map<string, (typeof OCCASIONS)[number]>(OCCASIONS.map((occasion) => [occasion.id, occasion]));
+  for (const slug of slugs) {
+    const places = [EVENT_TYPE_CATEGORY, EVENT_TYPE_KIND_OF, audience].filter((table) => Object.hasOwn(table, slug)).length;
+    if (places === 0) issues.push(`/event-types/${slug} belongs to no occasion: give it an occasion, or attach it in AUDIENCE_OCCASIONS`);
+    if (places > 1) issues.push(`/event-types/${slug} is placed in more than one way`);
+  }
+  for (const [slug, kind] of Object.entries(EVENT_TYPE_KIND_OF)) {
+    if (isExcludedCategory(kind)) issues.push(`/event-types/${slug} is a kind of ${kind}, which is excluded`);
+  }
+  for (const [slug, attached] of Object.entries(audience)) {
+    if (!slugs.includes(slug)) issues.push(`AUDIENCE_OCCASIONS names ${slug}, which is no title of the route`);
+    if (attached.length === 0) issues.push(`/event-types/${slug} is attached to no occasion`);
+    if (new Set(attached).size !== attached.length) issues.push(`/event-types/${slug} names an occasion twice`);
+    for (const id of attached) {
+      const occasion = occasionOf.get(id);
+      if (!occasion) issues.push(`/event-types/${slug} is attached to ${id}, which is not an occasion`);
+      else if (occasion.status !== 'active') issues.push(`/event-types/${slug} is attached to ${id}, which is excluded`);
+      else if (occasion.nicheProfile === null) issues.push(`/event-types/${slug} is attached to ${id}, which has no niche profile`);
+    }
+  }
+  return issues;
+}
+
+/** The pages of the occasions an audience page is attached to, in the table's order; none for any other page. */
+export function audienceOccasionPages(slug: string, pages: readonly MarketingPage[]): MarketingPage[] {
+  const attached = Object.hasOwn(AUDIENCE_OCCASIONS, slug) ? AUDIENCE_OCCASIONS[slug] : [];
+  return attached.flatMap((id) => pages.filter((page) => EVENT_TYPE_CATEGORY[page.slug] === id));
+}
 
 /** True for the address of an event-type title whose category is excluded: such a title has no page (B.12). */
 export function isExcludedEventType(slug: string): boolean {
@@ -690,6 +759,9 @@ export function buildMarketingPages(env: Record<string, string | undefined> = pr
     resources: resourcesTitles.map((title) => resolvePage('resources', title, env)),
   };
 }
+
+const placementIssues = eventTypePlacementIssues();
+if (placementIssues.length > 0) throw new Error(`B.2 / E.6: ${placementIssues.join('; ')}`);
 
 export const marketingPages = buildMarketingPages();
 export function getMarketingPage(category: MarketingCategory, slug: string) { return marketingPages[category].find(page => page.slug === slug); }
