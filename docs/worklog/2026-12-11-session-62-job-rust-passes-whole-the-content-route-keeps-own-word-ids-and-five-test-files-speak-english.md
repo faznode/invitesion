@@ -92,7 +92,7 @@ Listed and not translated in this session:
   (`newQuestionId` in `lib/invitation/question-authoring.ts`) and has no field for one, so such an id arrives only
   through a hand-made save. The reading therefore starts with that save through the signed-in preview (the route
   takes it: this session's scenario), and only then opens the guest page.
-- **B.17's remainder: 4,870 lines in 192 files** (documents are most of it). `docs/INDEX.md` was listed (23 flagged lines) and not translated: several of its lines are long, and each has to be read whole first.
+- **B.17's remainder: 4,857 lines in 192 files** (documents are most of it). Of `docs/INDEX.md` 13 short lines are translated (commit `a1e17ea`, the session's last change; `node scripts/check-docs-links.mjs` on the changed page: 0 unresolved); 9 flagged lines are left, the long ones, and each has to be read whole first.
 - **Phase E:** no step was built. E.3 (a) is on hold on the owner's word (ADR-O45). Of E.7: what a real sign-up
   proves needs staging (F.4), the flag's launch value is the owner's (C4, F.5), and the home page's weight needs a
   budget before any job can judge it (above). Job `product-gates` was not run.
