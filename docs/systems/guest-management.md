@@ -341,6 +341,15 @@ An event stores its own setting: `events[].capacity`, a whole number from 1 to 1
 
 **Not built:** the promotion as an outbox event.
 
+### Seating a waiting party, and editing an event's seats (step E.4, slice 4; 2026-12-11, D-137)
+**The host's "attending" seats a waiting party with its size.** The override reads the guest's `rsvp_waiting` under the lock that ends the wait. One answer for the invitation: `attending_count` becomes the size the party asked for (the largest, when it waits for several events). An answer per event: each event answered "attending" stores the size the party waits with there, and the overall count follows from the events. A count the guest gave earlier wins; "maybe", "no answer yet" and a decline carry no size. The rule is `hostRsvpUpdate` (`lib/invitation/rsvp-events.ts`) and the engine's `host_rsvp_update`; the list `hostSeats` of `contracts/vectors/rsvp-capacity.json` holds the two equal.
+
+**Editing the seats never changes who waits.** A save of the events writes `invitations.config` and its version; no content writer names the `guests` table, so a waiting party's row is what it was after the number is retyped, emptied, lowered or the event removed (`scripts/verify-content-api.ts`). The number and the rule decide only what the next reply meets.
+
+**The field keeps the host's choice.** Deleting the number to type another passes through an empty field. The stored event has no limit and no rule while it is empty; the field remembers "waiting list" or "refused" for the visit and stores it again with the next number (`lib/invitation/event-seats-field.ts`). The choice is shown only beside seats.
+
+**Known gap, the owner's to decide.** An event whose limit was lifted has no row in the seats panel, so the parties that waited for it are not listed there. They stay stored, stay under "Waiting for a seat", and are seated from the guest's own row. Raising a limit seats nobody.
+
 ### How an event's seats are counted (step E.4, slice 3, part 1 of 3; 2026-12-10)
 **Since the forty-fourth session (D-134) the TypeScript reply writer calls the count:** `commitGuestRsvp` (`lib/invitation/rsvp-commit.ts`) asks it under the invitation's lock (`for no key update`), a party without a seat at an event with a waiting list is stored in `guests.rsvp_waiting` (`lib/invitation/rsvp-waiting.ts`) with its status unchanged in kind (no fifth status), the follow-up lists and reminders leave a waiting party out, and the host's override ends a wait. **Since the forty-fifth session (D-135) the engine's reply writer and its override do the same** (`services/api/src/rsvp/http.rs`, `services/api/src/rsvp/waiting.rs`): the same first lock, the same count, the same stored row, and a refusal as the problem `rsvp.event_full` with the event and the seats left. `scripts/verify-rsvp-api.ts` holds the two writers equal on a database, replies sent at the same time included. No screen offers a capacity yet: the editor's field is slice 3's part 3. The sentence below describes part 1.
 
