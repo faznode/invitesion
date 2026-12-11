@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Session 65 — finish interrupted evidence and continue the English conversion
 > WHAT: Verify session 64, check the full product gates and reduce the B.17 remainder.
-> STATUS: IN PROGRESS
+> STATUS: HANDED OFF. B.4 closed, AR-92 corrected, B.17 remains open.
 > OWNER: Operator
 > DEPS: docs/build/progress.md, docs/build/verification-register.md, scripts/check-english-only.mjs
 > GREP: session 65, B.17, E.3, rollback, ADR-O46, product gates
@@ -20,4 +20,6 @@ At 21:55 UTC the clean working branch `develop` still held `213b1e0`, `6cfbb87`,
 ## Evidence and recovery
 - Product gates, unfiltered, 19/19 in 610 seconds on `fa27655` (tree `ddeb53b`), no research archive. All app, engine and harness files are unchanged since `6cfbb87`. The initial 50 focused checks passed on the changes committed as `a71a076` (tree `b1a5ac1`).
 - The first new database run on `a71a076` failed after 14 green steps. The I-22 endpoint passed its access controls, but the raw PDF matched a four-digit phone prefix. An empty PDF generated at 22:08:11, 22:08:12 and 22:08:13 UTC on 2026-12-11 reproduced a match only at the middle instant. The timestamp, not a phone, was sufficient. AR-92 keeps prefix detection in extracted text and checks actual seeded numbers and variants across all three surfaces. Its focused regression passed, including the real renderer and planted positive controls. No change to the PDF or its access policy.
+- The fresh database job passed all 16 steps in 31 seconds, including payment, view deduplication and 34/34 I-22 checks on `d7b9287`. The first app job on `b1a5ac1` passed 8/8 in 295 seconds, with 1,522 tests on each clock. Rust on `3d2a033`: all 23 applicable steps logged `ok`, including 175 engine tests, 62 original creation checks and 98 profile checks, then the archive-absent notice (A.6). The raw runner receipt did not supply a reliable exit status for that background task. Evidence is the retained job log; no claim for the separate archived experiment.
+- Reviewed the remaining capacity groups: 194 records across 13 lists. A separate calculation using only the checked JSON and assertions matched all 89 basic capacity, seat and write decisions. Stored settings, host overrides, promotions and waiting groups are covered in `docs/review/2026-12-11-review-of-sessions-44-to-48.md` §3. This does not count as an independent review of this session's new tests.
 - F.6 remains a staging-sequence task after F.3 in `phases.md`. The `config.seatingPlan` import still exists. Do not infer retirement from the Manage Center hiding its placeholder.
