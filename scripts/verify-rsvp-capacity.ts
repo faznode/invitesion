@@ -9,7 +9,9 @@
  * writes no answer, no key and no analytics row. (2) An event with a waiting list: the parties without a seat are
  * stored as waiting, read `PENDING`, hold no seat, keep their place when they reply again, and are in neither
  * follow-up list. (3) An answer per event: a party is seated at the event with room and waits for the other.
- * (4) The same key twice writes once. Temporary rows are removed at the end.
+ * (4) The same key twice writes once. (7) AR-87, the window the owner accepted (D-154): of a host's change committed
+ * after the reply was decided, the commit applies what it reads under its lock (a lowered capacity, a deletion) and
+ * not what only the decision read (the invitation unpublished). Temporary rows are removed at the end.
  *
  * Not covered here, and proven in `scripts/verify-rsvp-api.ts` through the real action and the real engine (D-135):
  * the engine's writer (`guest_rsvp`), both writers on one invitation at the same time, and the host's override.
@@ -227,6 +229,40 @@ async function main() {
       if (!raceOk) raceDetail = `round ${round}: ${JSON.stringify(tally(outcomes))}, waiter ${waiterRow.rsvpStatus}, late ${lateRow.rsvpStatus}, ${await seated(race.id)} seats`;
     }
     check('promotion: a decline and a new reply at one moment, 8 rounds: the freed seat is always the waiting party\u2019s', raceOk, raceDetail);
+
+    // (7) AR-87, the window the owner accepted (D-154). `submitRsvp` decides a reply on rows it read before this
+    // transaction, so each reply below stands for one decided ("attending") before the host's change and committed
+    // after it. What the commit reads under its lock is applied to that reply; what only the decision read is not.
+    const windowOf = await invitationWith('window', { events: [event({ id: 'gala', capacity: 5 })] }, 3);
+    const [afterLowering, afterUnpublishing, afterDeleting] = windowOf.guestIds;
+    await db
+      .update(invitations)
+      .set({ config: { settings: { title: 'E4 window' }, events: [event({ id: 'gala', capacity: 1 })] } })
+      .where(eq(invitations.id, windowOf.id));
+    const lowered = await reply(windowOf.id, afterLowering, attending(2));
+    check(
+      'window (AR-87): a capacity the host lowered before the lock is applied, and the reply is refused',
+      lowered.kind === 'full' && lowered.events[0]?.seatsAvailable === 1 && (await rowOf(afterLowering)).rsvpStatus === 'PENDING',
+      JSON.stringify(lowered),
+    );
+    await db.update(invitations).set({ status: 'DRAFT' }).where(eq(invitations.id, windowOf.id));
+    const unpublished = await reply(windowOf.id, afterUnpublishing, attending(1));
+    check(
+      'window (AR-87): an invitation unpublished after the decision still stores the reply (accepted; the engine asks `check_open` under its lock)',
+      unpublished.kind === 'saved' && (await rowOf(afterUnpublishing)).rsvpStatus === 'CONFIRMED',
+      JSON.stringify(unpublished),
+    );
+    const deletedAt = new Date();
+    await db
+      .update(invitations)
+      .set({ deletedAt, purgeAfter: new Date(deletedAt.getTime() + 30 * 86_400_000) })
+      .where(eq(invitations.id, windowOf.id));
+    const deleted = await reply(windowOf.id, afterDeleting, attending(1));
+    check(
+      'window (AR-87): an invitation the host deleted before the lock stores nothing',
+      deleted.kind === 'gone' && (await rowOf(afterDeleting)).rsvpStatus === 'PENDING',
+      JSON.stringify(deleted),
+    );
   } finally {
     if (createdInvitations.length) {
       await db.delete(analyticsEvents).where(inArray(analyticsEvents.invitationId, createdInvitations));

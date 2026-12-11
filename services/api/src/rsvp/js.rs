@@ -130,6 +130,21 @@ fn days_in_month(year: i64, month: u32) -> u32 {
     }
 }
 
+/// A fraction of a second in milliseconds, as V8's date parser reads it (AR-88). V8 reads the fraction as one number:
+/// it skips the leading zeros, keeps at most nine digits after them, and scales by the fraction's whole length, zeros
+/// included, which counts as nine when it is longer. Nothing is rounded. Up to nine digits that is the first three
+/// digits; from ten digits on it is not (`.0123456789` is 123 ms, not 12). `fraction` is ASCII digits, one or more.
+fn v8_fraction_millis(fraction: &[u8]) -> u32 {
+    const MAX_SIGNIFICANT: usize = 9;
+    let significant = fraction.iter().skip_while(|digit| **digit == b'0').take(MAX_SIGNIFICANT);
+    let number = significant.fold(0u32, |acc, digit| acc * 10 + u32::from(digit - b'0'));
+    match fraction.len().min(MAX_SIGNIFICANT) {
+        1 => number * 100,
+        2 => number * 10,
+        length => (3..length).fold(number, |acc, _| acc / 10),
+    }
+}
+
 /// zod 3.24.4 `datetimeRegex({ offset: true })`: `YYYY-MM-DDTHH:MM[:SS[.f+]](Z|±HH[:]MM)` with real calendar dates
 /// (29 February only in Gregorian leap years), hours 00–23, minutes and seconds 00–59, an upper-case `T` and `Z`.
 fn datetime_parts(value: &str) -> Option<DateTimeParts> {
@@ -154,8 +169,7 @@ fn datetime_parts(value: &str) -> Option<DateTimeParts> {
             if digits == 0 {
                 return None;
             }
-            // V8 keeps milliseconds: the first three fraction digits, truncated, never rounded.
-            millis = (0..3).fold(0, |acc, k| acc * 10 + if k < digits { digit(start + k).unwrap_or(0) } else { 0 });
+            millis = v8_fraction_millis(&bytes[start..start + digits]);
             at = start + digits;
         }
     }
@@ -294,6 +308,45 @@ mod tests {
         for input in ["2026-11-06T24:00:00Z", "2026-13-01T00:00:00Z", "2026-04-31T00:00:00Z", "2026-11-06T18:60:00Z"] {
             assert!(!is_zod_datetime(input), "{input:?}");
         }
+    }
+
+    /// AR-88. Each row is `Date.parse` on Node 24.16.0 (V8 13.6) minus the same instant without a fraction: measured,
+    /// not derived. The rows of ten digits and more are the ones "the first three digits" gets wrong.
+    #[test]
+    fn fraction_of_seconds_follows_v8() {
+        const BASE: i64 = 1_793_988_000_000;
+        let measured: [(&str, i64); 20] = [
+            ("1", 100),
+            ("05", 50),
+            ("01", 10),
+            ("001", 1),
+            ("0001", 0),
+            ("0123456", 12),
+            ("012345678", 12),
+            ("999999999", 999),
+            ("0123456789", 123),
+            ("0012345678", 12),
+            ("0001234567", 1),
+            ("0999999999", 999),
+            ("1234567891", 123),
+            ("9999999999", 999),
+            ("0000000001", 0),
+            ("09999999999", 999),
+            ("000000000001", 0),
+            ("000000000999", 0),
+            ("0000000009999", 0),
+            ("00000000012345678912", 123),
+        ];
+        let differing: Vec<String> = measured
+            .iter()
+            .filter_map(|(fraction, millis)| {
+                let input = format!("2026-11-06T18:00:00.{fraction}Z");
+                let engine = date_parse_ms(&input).map(|ms| ms - BASE);
+                (!is_zod_datetime(&input) || engine != Some(*millis))
+                    .then(|| format!(".{fraction}: V8 {millis} ms, engine {engine:?}"))
+            })
+            .collect();
+        assert!(differing.is_empty(), "{differing:#?}");
     }
 
     #[test]

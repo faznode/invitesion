@@ -148,6 +148,7 @@ test('B.9: no hand-written showcase piece names an excluded occasion', () => {
   const anniversary = /anniversary: \[\n\s+\{ title: '([^']+)'/.exec(source('app/templates/[slug]/preview-client.tsx'))?.[1];
   assert.equal(anniversary, 'Anniversary Dinner');
   const summary = /'wedding-anniversaries': \{[\s\S]*?summary: '([^']+)'/.exec(source('app/marketing-registry.ts'))?.[1] ?? '';
-  assert.ok(summary.startsWith('Celebrate your years together'), 'the summary is English');
+  // The page's words since step B.17 gave it the voice of ADR-O34 (fifty-seventh session); before: "Celebrate your years together".
+  assert.ok(summary.startsWith('Marking another year together?'), 'the summary is English');
   assert.equal(pattern.test(summary), false, 'and uses no word of an excluded category');
 });

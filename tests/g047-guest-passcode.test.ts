@@ -36,7 +36,7 @@ function filesUnder(dir: string, pattern = /\.(ts|tsx)$/): string[] {
 }
 
 const CONFIG = {
-  settings: { title: 'Pernikahan Laras & Dimas (fiktif)', openingCopy: 'Dengan memohon rahmat (fiktif)' },
+  settings: { title: 'The wedding of Laras & Dimas (fictional)', openingCopy: 'With a prayer for grace (fictional)' },
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
   events: [{ id: 'ev-akad', title: 'Akad Rahasia (fiktif)', venueName: 'Gedung Melati (fiktif)', startAt: '2027-05-01T09:00:00+07:00' }],
   quote: { enabled: true, text: 'Kutipan tersembunyi (fiktif)' },
@@ -102,7 +102,7 @@ test('G-047: a protected invitation\'s link preview is its cover: label and name
   assert.equal(cover.name, full.name);
   const open = invitationShareMetadata({ slug: 'laras-dimas', eventType: 'wedding' }, CONFIG);
   const locked = invitationShareMetadata({ slug: 'laras-dimas', eventType: 'wedding' }, CONFIG, { coverOnly: true });
-  assert.equal(open.description, 'Dengan memohon rahmat (fiktif)');
+  assert.equal(open.description, 'With a prayer for grace (fictional)');
   assert.equal(locked.description, undefined);
   assert.notEqual(open.openGraph.images[0].url, locked.openGraph.images[0].url, 'a different card, so a cached full card is never reused');
 });
@@ -116,7 +116,7 @@ test('G-047: the gate renders the cover and the form, and nothing else of the in
   assert.match(field, /minLength="6"/);
   assert.match(html, /role="alert"/);
   assert.match(html, /aria-invalid="true"/);
-  for (const secret of ['Akad Rahasia', 'Gedung Melati', 'Kutipan tersembunyi', '9876543210', 'Dengan memohon rahmat', '2027']) assert.ok(!html.includes(secret), secret);
+  for (const secret of ['Akad Rahasia', 'Gedung Melati', 'Kutipan tersembunyi', '9876543210', 'With a prayer for grace', '2027']) assert.ok(!html.includes(secret), secret);
   const english = renderToStaticMarkup(createElement(PasscodeGate, { cover: passcodeCover('wedding', { ...(CONFIG as object), settings: { language: 'en' }, theme: { familyId: 'gapura' } } as never), slug: 'x', notice: { kind: 'wait', minutes: 4 } }));
   assert.match(english, /Too many attempts\. Try again in 4 minutes\./);
 });

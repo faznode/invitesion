@@ -80,7 +80,7 @@ test('the zone is the one the invitation names, and Asia/Jakarta when it names n
   assert.equal(pickerZone('  Asia/Jayapura '), 'Asia/Jayapura', 'the Settings field is free text');
   assert.equal(pickerZone('America/New_York'), 'America/New_York', 'an event abroad keeps its own zone');
   assert.deepEqual(['WIB', 'wita', ' Wit '].map(pickerZone), ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'], 'the three names hosts write');
-  for (const none of [undefined, null, '', '   ', 'Mars/Olympus', 'waktu setempat']) {
+  for (const none of [undefined, null, '', '   ', 'Mars/Olympus', 'local time']) {
     assert.equal(pickerZone(none), 'Asia/Jakarta', JSON.stringify(none));
   }
   assert.equal(fromDateTimeLocal('2027-06-12T10:00'), '2027-06-12T10:00:00+07:00', 'no zone given');
@@ -90,10 +90,10 @@ test('the zone is the one the invitation names, and Asia/Jakarta when it names n
 });
 
 test('an empty or unreadable value never becomes a wrong time', () => {
-  for (const nothing of [undefined, null, '', 'besok pagi', '2027-13-40T99:99:00+07:00']) {
+  for (const nothing of [undefined, null, '', 'tomorrow morning', '2027-13-40T99:99:00+07:00']) {
     assert.equal(toDateTimeLocal(nothing, 'Asia/Jakarta'), '', JSON.stringify(nothing));
   }
-  for (const nothing of [undefined, null, '', 'besok pagi', '2027-06-12', '10:00', '2027-02-30T10:00', '2027-13-01T10:00', '2027-06-12T24:00', '2027-06-12T10:60', '2027-06-12T10:00:00+07:00']) {
+  for (const nothing of [undefined, null, '', 'tomorrow morning', '2027-06-12', '10:00', '2027-02-30T10:00', '2027-13-01T10:00', '2027-06-12T24:00', '2027-06-12T10:60', '2027-06-12T10:00:00+07:00']) {
     assert.equal(fromDateTimeLocal(nothing, 'Asia/Jakarta'), undefined, JSON.stringify(nothing));
   }
 });

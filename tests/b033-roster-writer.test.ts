@@ -79,7 +79,7 @@ async function quietly<T>(run: () => Promise<T>): Promise<{ value: T; logged: st
 const addInput = () => ({
   ownerToken: OWNER,
   invitationId: 7,
-  row: { name: 'Budi & Sari', phone: '', category: 'Keluarga', guestCount: '' },
+  row: { name: 'Budi & Sari', phone: '', category: 'Family', guestCount: '' },
   invitedEventIds: ['akad'],
   flags: FLAGS,
 });
@@ -92,7 +92,7 @@ test('add: one signed request under a fresh key with the owner token; empty fiel
   assert.equal(sent[0].url, 'http://api.test/v1/invitations/7/guests');
   assert.equal(sent[0].headers.authorization, `Bearer ${OWNER}`);
   assert.match(sent[0].headers['idempotency-key'], UUID);
-  assert.deepEqual(JSON.parse(sent[0].body), { guest: { name: 'Budi & Sari', category: 'Keluarga' }, invitedEventIds: ['akad'], flags: FLAGS });
+  assert.deepEqual(JSON.parse(sent[0].body), { guest: { name: 'Budi & Sari', category: 'Family' }, invitedEventIds: ['akad'], flags: FLAGS });
   assertSigned(sent[0], '/v1/invitations/7/guests');
 });
 
@@ -126,7 +126,7 @@ test('an unknown outcome is sent exactly once more under the same key, then repo
   assert.equal(sent[1].headers['idempotency-key'], sent[0].headers['idempotency-key']);
   assert.notEqual(sent[0].headers['idempotency-key'], earlierKey, 'a new submission is a new key');
   assert.equal(logged.length, 1);
-  assert.doesNotMatch(logged[0], /Budi|Sari|Keluarga|budi-sari|akad/);
+  assert.doesNotMatch(logged[0], /Budi|Sari|Family|budi-sari|akad/);
 });
 
 const verdicts = [{ status: 'ok', slug: 'budi' }, { status: 'invalid', reason: 'phone' }, { status: 'duplicate', of: 'file' }];
@@ -181,9 +181,9 @@ test('operations, invite-only events, category invitations, the link and decisio
   assert.deepEqual(await writer().setInvitedEventsThroughApi({ ...owner, guestId: 3, ticked: [], flags: FLAGS }, ENV), { kind: 'invalid' });
 
   sent = scriptApi({ status: 200, body: { changed: 4 } });
-  const category = { ...owner, eventId: 'akad', category: 'Keluarga', mode: 'remove' as const, flags: FLAGS };
+  const category = { ...owner, eventId: 'akad', category: 'Family', mode: 'remove' as const, flags: FLAGS };
   assert.deepEqual(await writer().setCategoryInvitationThroughApi(category, ENV), { kind: 'saved', changed: 4 });
-  assert.deepEqual(JSON.parse(sent[0].body), { eventId: 'akad', category: 'Keluarga', mode: 'REMOVE', flags: FLAGS });
+  assert.deepEqual(JSON.parse(sent[0].body), { eventId: 'akad', category: 'Family', mode: 'REMOVE', flags: FLAGS });
 
   sent = scriptApi({ status: 200, body: { token: LINK } }, { status: 200, body: { token: null } });
   assert.deepEqual(await writer().registrationLinkThroughApi({ ...owner, action: 'rotate' }, ENV), { kind: 'saved', token: LINK });

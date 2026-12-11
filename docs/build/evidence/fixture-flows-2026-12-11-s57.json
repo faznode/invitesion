@@ -1,0 +1,976 @@
+{
+ "tool": "fixture-flow.mjs",
+ "target": "own preview, fixture mode, fictional data",
+ "tracedAt": "2026-12-11T14:03:57.674Z",
+ "flows": [
+  {
+   "id": "FX-05",
+   "title": "A visitor registers, the host approves, the personal link opens (Community)",
+   "stages": [
+    "guest journey",
+    "host follow-up"
+   ],
+   "tracedAt": "2026-12-11T14:02:16.452Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/guests",
+     "ok": true,
+     "note": "the fixture host's published Community invitation (riverside-clean-up-day), seeded with no guest",
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "host",
+     "action": "expect \"How guests arrive: self-registration\" on screen",
+     "ok": true,
+     "note": "step E.5 (D-143): the Community profile leads the page with self-registration. A plain \"Self-registration\" heading means OCCASION_PROFILES is off",
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "host",
+     "action": "press button \"^Open registration$\"",
+     "ok": true,
+     "note": "the host publishes the public form by their own act; nothing opened it when the invitation was created",
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/api/announcements",
+       "status": 200,
+       "kind": "api"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "actor": "host",
+     "action": "read registerPath from #registration input[readonly]",
+     "ok": true,
+     "note": "the link as the host copies it. The token is fictional; redact it before the evidence is committed",
+     "read": {
+      "registerPath": "/register/Zsr9W5K3g9v1qQsqYfJ_vg"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_invitationId",
+        "_1_action",
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "actor": "visitor",
+     "action": "open /{registerPath}",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+      "title": "Guest registration · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "actor": "visitor",
+     "action": "type into input[name=\"name\"]",
+     "ok": true,
+     "screen": {
+      "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+      "title": "Guest registration · Invitesion"
+     }
+    },
+    {
+     "n": 7,
+     "actor": "visitor",
+     "action": "type into input[name=\"phone\"]",
+     "ok": true,
+     "note": "a fictional number, so the guest list offers the WhatsApp link that carries the personal link",
+     "screen": {
+      "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+      "title": "Guest registration · Invitesion"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "visitor",
+     "action": "press button \"^Send registration$\"",
+     "ok": true,
+     "screen": {
+      "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+      "title": "Guest registration · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_token",
+        "_1_key",
+        "_1_name",
+        "_1_phone",
+        "_1_guestCount",
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "visitor",
+     "action": "expect \"we have received your registration\" on screen",
+     "ok": true,
+     "note": "the visitor is told the host will review it; no personal link exists yet",
+     "screen": {
+      "path": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+      "title": "Guest registration · Invitesion"
+     }
+    },
+    {
+     "n": 10,
+     "actor": "host",
+     "action": "open /dashboard/invitations/:n/guests",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/announcements",
+       "status": 200,
+       "kind": "api"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "actor": "host",
+     "action": "expect \"Waiting for approval \\(1\\)\" on screen",
+     "ok": true,
+     "note": "the host sees the request",
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 12,
+     "actor": "host",
+     "action": "press button \"^Approve$\"",
+     "ok": true,
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_invitationId",
+        "_1_registrationId",
+        "_1_decision",
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "actor": "host",
+     "action": "expect \"Waiting for approval \\(0\\)\" on screen",
+     "ok": true,
+     "note": "the approved request left the queue and became a guest",
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 14,
+     "actor": "host",
+     "action": "read guestSlug from a[href*=\"wa.me\"]",
+     "ok": true,
+     "note": "the new guest's personal link, read from the message the WhatsApp link carries",
+     "read": {
+      "guestSlug": "budi-hartono"
+     },
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     }
+    },
+    {
+     "n": 15,
+     "actor": "host",
+     "action": "press button \"^Close registration$\"",
+     "ok": true,
+     "note": "the host closes the form by their own act too, and the flow can run again on the same preview",
+     "screen": {
+      "path": "/dashboard/invitations/:n/guests",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/dashboard/invitations/:n/guests",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "_1_invitationId",
+        "_1_action",
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "actor": "guest",
+     "action": "open /i/riverside-clean-up-day/{guestSlug}",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/i/riverside-clean-up-day/budi-hartono",
+      "title": "Digital Invitation · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/i/riverside-clean-up-day/budi-hartono",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "actor": "guest",
+     "action": "expect \"Budi Hartono\" on screen",
+     "ok": true,
+     "note": "the personal link opens and names the guest",
+     "screen": {
+      "path": "/i/riverside-clean-up-day/budi-hartono",
+      "title": "Digital Invitation · Invitesion"
+     }
+    }
+   ],
+   "observed": {
+    "registerPath": "/register/Zsr9W5K3g9v1qQsqYfJ_vg",
+    "guestSlug": "budi-hartono"
+   },
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_855b0cb2ce1329bc…"
+   }
+  },
+  {
+   "id": "FX-06",
+   "title": "A visitor with no account starts at the occasion, picks a design, types a name and is asked to sign in only at the save",
+   "stages": [
+    "creation before sign-in"
+   ],
+   "tracedAt": "2026-12-11T14:02:41.427Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "visitor",
+     "action": "open /pricing",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/pricing",
+      "title": "Pricing: pay once per invitation · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/pricing",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/announcements",
+       "status": 200,
+       "kind": "api"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "visitor",
+     "action": "press link \"^Start a free draft\"",
+     "ok": true,
+     "note": "step E.7: with the wizard open, the pricing page's own create control starts a draft before sign-in",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     },
+     "rscRefreshes": 1
+    },
+    {
+     "n": 3,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create$",
+     "ok": true,
+     "note": "the occasion comes before the design (D-149)",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "visitor",
+     "action": "expect \"What are you inviting people to?\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 5,
+     "actor": "visitor",
+     "action": "press a[data-occasion=\"birthday\"]",
+     "ok": true,
+     "note": "the visitor says why people gather; nothing else is asked",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 6,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create/[a-z0-9-]+$",
+     "ok": true,
+     "note": "the wizard of a design of that occasion",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "rscRefreshes": 1
+    },
+    {
+     "n": 7,
+     "actor": "visitor",
+     "action": "expect \"Your occasion: Birthday.\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "actor": "visitor",
+     "action": "type into #trial-first",
+     "ok": true,
+     "note": "a fictional name; it is kept in the visitor's own cookie and nowhere else",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 10,
+     "actor": "visitor",
+     "action": "wait 2500 ms",
+     "ok": true,
+     "note": "the preview follows the typing after a short pause",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/create/confetti-pop",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "slug",
+        "first",
+        "second",
+        "date",
+        "time",
+        "zone"
+       ]
+      },
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "actor": "visitor",
+     "action": "expect \"The preview shows what you typed.\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 12,
+     "actor": "visitor",
+     "action": "press link \"^Pick another occasion$\"",
+     "ok": true,
+     "note": "the way back to the first step",
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     },
+     "rscRefreshes": 1
+    },
+    {
+     "n": 13,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create$",
+     "ok": true,
+     "screen": {
+      "path": "/create",
+      "title": "What are you inviting people to? · Invitesion"
+     }
+    },
+    {
+     "n": 14,
+     "actor": "visitor",
+     "action": "press a[data-occasion=\"birthday\"]",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      }
+     ],
+     "rscRefreshes": 1
+    },
+    {
+     "n": 15,
+     "actor": "visitor",
+     "action": "wait 2500 ms",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 16,
+     "actor": "visitor",
+     "action": "press button \"^Sign in & save the draft$\"",
+     "ok": true,
+     "note": "no account yet: the save keeps the typed content and asks the visitor to sign in",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 17,
+     "actor": "visitor",
+     "action": "expect the address to match ^/(sign-in|sign-up|preview-access)",
+     "ok": true,
+     "note": "the first screen that asks who the visitor is; no draft exists before it",
+     "screen": {
+      "path": "/sign-in",
+      "title": ""
+     },
+     "requests": [
+      {
+       "method": "POST",
+       "path": "/create/confetti-pop",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "slug",
+        "first",
+        "second",
+        "date",
+        "time",
+        "zone"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "actor": "visitor",
+     "action": "open /templates/sage-garden",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/templates/sage-garden",
+       "status": 200,
+       "kind": "document"
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/templates/sage-garden",
+      "title": "Sage Garden, a design preview · Invitesion"
+     }
+    },
+    {
+     "n": 20,
+     "actor": "visitor",
+     "action": "press link \"Use this theme\"",
+     "ok": true,
+     "note": "the catalog's way in: a design first, for the visitor who came for one",
+     "screen": {
+      "path": "/create/sage-garden",
+      "title": ""
+     },
+     "rscRefreshes": 1
+    },
+    {
+     "n": 21,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create/sage-garden$",
+     "ok": true,
+     "screen": {
+      "path": "/create/sage-garden",
+      "title": "Try Sage Garden with your names · Invitesion"
+     }
+    },
+    {
+     "n": 22,
+     "actor": "visitor",
+     "action": "expect \"See your invitation with your own names\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/sage-garden",
+      "title": "Try Sage Garden with your names · Invitesion"
+     }
+    }
+   ],
+   "observed": {},
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_40957069515c101f…"
+   }
+  },
+  {
+   "id": "FX-07",
+   "title": "A visitor names the event on the home page and reads the invitation with those names before any account",
+   "stages": [
+    "creation before sign-in"
+   ],
+   "tracedAt": "2026-12-11T14:03:16.861Z",
+   "steps": [
+    {
+     "n": 1,
+     "actor": "visitor",
+     "action": "open /",
+     "ok": true,
+     "document": 200,
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/announcements",
+       "status": 200,
+       "kind": "api"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled; a press before that is a plain form post",
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     }
+    },
+    {
+     "n": 3,
+     "actor": "visitor",
+     "action": "expect \"See My Invitesion\" on screen",
+     "ok": true,
+     "note": "the button's label is the owner's own (D-154, point 5)",
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     }
+    },
+    {
+     "n": 4,
+     "actor": "visitor",
+     "action": "press form[data-quick-start=\"wizard\"] button[type=\"submit\"]",
+     "ok": true,
+     "note": "the home page's way in (D-153): the form as it opens, a wedding with the line \"Sari & Raka\". The form is named because the hero has controls of its own",
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/eternal-ivory",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/create/eternal-ivory",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "slug",
+        "first",
+        "second",
+        "date",
+        "time",
+        "zone"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "actor": "visitor",
+     "action": "expect the address to match ^/create/[a-z0-9-]+$",
+     "ok": true,
+     "note": "the wizard of that occasion's first design; no sign-up comes first",
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     }
+    },
+    {
+     "n": 6,
+     "actor": "visitor",
+     "action": "expect \"Your occasion: Wedding\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     }
+    },
+    {
+     "n": 7,
+     "actor": "visitor",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     }
+    },
+    {
+     "n": 8,
+     "actor": "visitor",
+     "action": "read firstName from #trial-first",
+     "ok": true,
+     "note": "a form that asks for two people takes the two halves of the line (D-153, point 3)",
+     "read": {
+      "firstName": "Sari"
+     },
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     }
+    },
+    {
+     "n": 9,
+     "actor": "visitor",
+     "action": "read secondName from #trial-second",
+     "ok": true,
+     "read": {
+      "secondName": "Raka"
+     },
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     }
+    },
+    {
+     "n": 10,
+     "actor": "visitor",
+     "action": "expect \"The preview shows what you typed.\" on screen",
+     "ok": true,
+     "note": "the wizard sent the prefilled names once, so the preview and the visitor's cookie hold them",
+     "screen": {
+      "path": "/create/eternal-ivory",
+      "title": "Try Eternal Ivory with your names · Invitesion"
+     }
+    },
+    {
+     "n": 11,
+     "actor": "guest",
+     "action": "open /",
+     "ok": true,
+     "note": "a second visitor with no cookie, so the first one's names cannot be the ones read",
+     "document": 200,
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/api/announcements",
+       "status": 200,
+       "kind": "api"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "actor": "guest",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     }
+    },
+    {
+     "n": 13,
+     "actor": "guest",
+     "action": "press form[data-quick-start=\"wizard\"] [role=\"group\"] button:nth-of-type(2)",
+     "ok": true,
+     "note": "the form's own \"Birthday\"; the hero has a button of the same name",
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     }
+    },
+    {
+     "n": 14,
+     "actor": "guest",
+     "action": "read pressedKind from form[data-quick-start=\"wizard\"] [role=\"group\"] button[aria-pressed=\"true\"]",
+     "ok": true,
+     "note": "the press reached the form and not the button below it",
+     "read": {
+      "pressedKind": "Birthday"
+     },
+     "screen": {
+      "path": "/",
+      "title": "Invitesion — Digital invitations, RSVP and guest lists for every event"
+     }
+    },
+    {
+     "n": 15,
+     "actor": "guest",
+     "action": "press form[data-quick-start=\"wizard\"] button[type=\"submit\"]",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     },
+     "requests": [
+      {
+       "method": "GET",
+       "path": "/create/confetti-pop",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "GET",
+       "path": "/create/preview",
+       "status": 200,
+       "kind": "document"
+      },
+      {
+       "method": "POST",
+       "path": "/create/confetti-pop",
+       "status": 200,
+       "kind": "server-action",
+       "bodyFields": [
+        "slug",
+        "first",
+        "second",
+        "date",
+        "time",
+        "zone"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "actor": "guest",
+     "action": "expect the address to match ^/create/[a-z0-9-]+$",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 17,
+     "actor": "guest",
+     "action": "expect \"Your occasion: Birthday\" on screen",
+     "ok": true,
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 18,
+     "actor": "guest",
+     "action": "wait 4000 ms",
+     "ok": true,
+     "note": "the dev server hydrates a page it has just compiled",
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    },
+    {
+     "n": 19,
+     "actor": "guest",
+     "action": "read wholeLine from #trial-first",
+     "ok": true,
+     "note": "every form but a wedding's takes the line whole",
+     "read": {
+      "wholeLine": "Sari & Raka"
+     },
+     "screen": {
+      "path": "/create/confetti-pop",
+      "title": "Try Confetti Pop with your names · Invitesion"
+     }
+    }
+   ],
+   "observed": {
+    "firstName": "Sari",
+    "secondName": "Raka",
+    "pressedKind": "Birthday",
+    "wholeLine": "Sari & Raka"
+   },
+   "stoppedBy": "end of plan",
+   "rea": {
+    "ran": true,
+    "exit": 0,
+    "evidence": "ev_6ca3df915c59b830…"
+   }
+  }
+ ]
+}

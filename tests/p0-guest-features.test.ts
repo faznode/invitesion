@@ -44,7 +44,7 @@ test('flags: defaults hold and FLAG_<NAME> overrides them', () => {
 const fixtureEvents = [
   { title: 'Akad Nikah', startAt: '2026-12-20T08:00:00+07:00', endAt: '2026-12-20T09:30:00+07:00', venueName: 'Masjid Raya', address: 'Jl. Merdeka 1, Bandung' },
   { title: 'Resepsi', startAt: '2026-12-27T19:00:00+08:00', venueName: 'Gedung Makassar' },
-  { title: 'Tanpa waktu' },
+  { title: 'No time' },
 ];
 
 test('B-008: DTSTART is the UTC instant of the event-local time (WIB and WITA)', () => {
@@ -274,7 +274,7 @@ test('B-011: every layout posts the link identity from both forms (the token, or
 const weddingConfig = {
   couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
   events: [{ title: 'Resepsi', startAt: '2026-12-27T19:00:00+08:00' }],
-  settings: { openingCopy: 'Kami mengundang Anda.' },
+  settings: { openingCopy: 'We invite you.' },
   theme: { paletteId: 'sage' },
 } as Parameters<typeof previewImageModel>[1];
 
@@ -313,7 +313,7 @@ test('B-010: share metadata points at the 1200×630 image and the opening copy, 
   assert.match(image.url, /^\/i\/budi-sari\/og\.png\?v=[0-9a-z]+$/);
   assert.equal(image.width, 1200);
   assert.equal(image.height, 630);
-  assert.equal(meta.openGraph.description, 'Kami mengundang Anda.');
+  assert.equal(meta.openGraph.description, 'We invite you.');
   assert.equal(meta.openGraph.locale, 'en_GB');
   assert.equal(meta.twitter.card, 'summary_large_image');
   // G-047 (D-069): a passcode-protected invitation's preview is its cover for everyone (`coverOnly`), still per invitation.

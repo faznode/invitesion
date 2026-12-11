@@ -26,7 +26,7 @@ const NOW = Date.parse('2026-11-11T00:00:00Z');
 const wedding = {
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
   events: [{ title: 'Akad Nikah', startAt: '2027-01-10T09:00:00+08:00' }],
-  settings: { openingCopy: 'Dengan penuh rasa syukur (fiktif).' },
+  settings: { openingCopy: 'With a grateful heart (fictional).' },
   theme: { paletteId: 'sage', familyId: 'gapura' },
 } as DetailConfig;
 const published = (overrides: Parameters<typeof fixtureInvitation>[0] = {}) => fixtureInvitation({ slug: 'laras-dimas', eventType: 'wedding', ...overrides });
@@ -71,7 +71,7 @@ test('G-035: the share is the invitation link and its public title, never a gues
   assert.equal(share.storyFileName, 'laras-dimas-story.png');
   assert.equal(share.title, invitationShareMetadata(published(), wedding).openGraph.title, 'the title the link preview shows');
   assert.equal(share.title, 'Wedding Invitation Laras & Dimas');
-  assert.equal(inviteShareOf(published(), { ...wedding, settings: { ...wedding.settings, title: 'Pernikahan Laras (fiktif)' } }, NOW, ON)?.title, 'Pernikahan Laras (fiktif)');
+  assert.equal(inviteShareOf(published(), { ...wedding, settings: { ...wedding.settings, title: 'The wedding of Laras (fictional)' } }, NOW, ON)?.title, 'The wedding of Laras (fictional)');
   // The address is encoded like every invitation path; nothing of a guest can reach the model, which takes none.
   assert.equal(inviteShareOf(published({ slug: 'laras dimas' }), wedding, NOW, ON)?.path, '/i/laras%20dimas');
   const guest = fixtureGuest();

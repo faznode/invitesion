@@ -25,8 +25,8 @@ import {
 } from '../lib/invitation/rsvp-events';
 import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
 
-const AKAD = { id: 'ev-1', title: 'Akad Khusus Keluarga', startAt: '2027-01-04T09:00:00+08:00', inviteOnly: true };
-const RESEPSI = { id: 'ev-2', title: 'Resepsi Umum', startAt: '2027-01-05T19:00:00+08:00' };
+const AKAD = { id: 'ev-1', title: 'Family-only Akad', startAt: '2027-01-04T09:00:00+08:00', inviteOnly: true };
+const RESEPSI = { id: 'ev-2', title: 'Open Reception', startAt: '2027-01-05T19:00:00+08:00' };
 const events: AskedEvent[] = [AKAD, RESEPSI];
 const config: DetailConfig = { couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } }, events, rsvp: { enabled: true, perEvent: true } };
 const form = (fields: Record<string, string>) => ({ get: (name: string) => fields[name] ?? null });
@@ -130,7 +130,7 @@ test('export: one invited column per invite-only event, only when one exists; li
   const guest = { ...fixtureGuest({ invitedEventIds: ['ev-1'] }), name: '=HYPERLINK("x")' };
   const csv = guestExportCsv([guest, fixtureGuest({ id: 8 })], [], [], inviteOnlyEvents(events));
   const [header, first, second] = csv.split('\n');
-  assert.ok(header.endsWith(',"Akad Khusus Keluarga - invited"'), header);
+  assert.ok(header.endsWith(',"Family-only Akad - invited"'), header);
   assert.ok(first.endsWith(',"yes"') && first.startsWith(`"'=`), 'still neutralised');
   assert.ok(second.endsWith(',"no"'));
   assert.equal(guestExportCsv([guest]).split('\n')[0].includes('invited'), false, 'no invite-only event, no new column');

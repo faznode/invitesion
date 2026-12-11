@@ -14,10 +14,10 @@ const NAMES = ['calendar-days', 'calendar-plus', 'clock', 'gift', 'map-pin', 'qu
 
 const config: DetailConfig = {
   couple: { bride: { nickName: 'Laras' }, groom: { nickName: 'Dimas' } },
-  quote: { enabled: true, text: 'Kalimat contoh yang fiktif.' },
-  events: [{ title: 'Resepsi', startAt: '2027-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+  quote: { enabled: true, text: 'A made-up sample sentence.' },
+  events: [{ title: 'Resepsi', startAt: '2027-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Example Street' }],
   liveStream: { enabled: true, url: 'https://example.test/live' },
-  gifts: { enabled: true, accounts: [{ bank: 'Bank Contoh', accountNumber: '0000000000', accountName: 'Laras' }] },
+  gifts: { enabled: true, accounts: [{ bank: 'Example Bank', accountNumber: '0000000000', accountName: 'Laras' }] },
 } as DetailConfig;
 
 test('E-046: no layout renders an inline <svg> icon; every icon is a decorative masked element', () => {

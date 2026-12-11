@@ -74,7 +74,7 @@ test('F-02: every catalog template starts a valid invitation on a family', () =>
 test('F-02: a new invitation of each type renders its family, not the legacy layout', () => {
   const content: DetailConfig = {
     couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-    events: [{ title: 'Acara', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Aula Contoh', address: 'Jalan Contoh 1' }],
+    events: [{ title: 'Event', startAt: '2026-01-05T19:00:00+08:00', venueName: 'Example Hall', address: '1 Example Street' }],
   };
   for (const eventType of EVENT_TYPES) {
     const config = detailConfigSchema.parse({ ...content, ...newInvitationConfig({ theme: { paletteId: 'ivory' } }, eventType, ON) });

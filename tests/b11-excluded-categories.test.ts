@@ -128,7 +128,7 @@ test('the mapping stays, and a stored invitation of an excluded category still s
   for (const template of excludedTemplates) {
     const eventType = templateEventTypes[template.category];
     const stored = initialDraftConfig(catalogDefaultConfig(template), eventType, null, {}).config;
-    const edited = { ...stored, ceremonyProfile: { ...stored.ceremonyProfile, nickName: 'Keluarga Hartono' } };
+    const edited = { ...stored, ceremonyProfile: { ...stored.ceremonyProfile, nickName: 'The Hartono Family' } };
     const decision = contentDecision({ invitationId: 41, eventType, storedConfig: stored, config: edited, touchedSections: ['ceremonyProfile'], baseVersion: 1, currentVersion: 1 }, 'standard');
     assert.deepEqual(decision, { kind: 'write', nextVersion: 2 }, template.slug);
   }

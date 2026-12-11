@@ -69,3 +69,89 @@ Read by a session that wrote none of it. **Read whole, side by side:** `commitGu
 **Not read in this reading:** `js.rs` and `rules.rs` (item 1 of §5), `seat_waiting_in`, `decide_seats`, `queued_reply`, `host_rsvp_override`, the screens and the tests. Item 1 stays first for the next reviewer.
 
 **Item 3 is done.** AR-86 (c) is corrected (commit `4ad3429`) and job `rust`'s offline half passed on that file: toolchain, fmt, clippy, the engine's suite 172 of 172, the contract check. The end-to-end half was not run.
+
+**AR-87 after the owner's word (fifty-seventh session, 2026-12-11; D-154).** The owner accepted the window: the TypeScript writer is not fixed, and the window ends when the engine is the only reply writer. `tests/ar87-the-reply-window-is-pinned.test.ts` and scenario (7) of `scripts/verify-rsvp-capacity.ts` hold it to the size this section describes. Item 1 of §5 is still the first thing for the next reviewer.
+
+## 7. Third reading (fifty-eighth session, 2026-12-11)
+Read by a session that wrote none of it. **Read whole:** `services/api/src/rsvp/js.rs` (307 lines) beside the ECMAScript rules and zod 3.24.4's pattern it ports. Each doubt was run on Node 24.16.0 (V8 13.6), the engine the TypeScript writer runs on. This is the first half of item 1 of §5. Of the second half, §8 below has `rules.rs` lines 1 to 111 beside `rsvp-rules.ts`. **Not read: `rules.rs` lines 135 to 563, and `rsvp-events.ts`.** They are still the first thing for the next reviewer.
+
+**What agrees.**
+1. `is_js_whitespace` is the set `trim()` removes: tab, vertical tab, form feed, U+FEFF, the space separators (U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000) and the four line terminators (U+000A, U+000D, U+2028, U+2029). U+0085 and U+200B are outside it, as in ECMAScript.
+2. `utf16_len` counts UTF-16 code units, which is what `string.length` and zod's `.max(n)` count.
+3. `js_number` on every decimal form: an empty or whitespace-only string is 0; a sign is allowed before a decimal literal and before `Infinity` and nowhere else (`-0x10`, `+-3` and `+` are NaN); `3.`, `.5`, `5.e3` and `1e400` read as V8 reads them; `-0` keeps its sign; a digit that is not ASCII is NaN. Rust's `f64` parser only sees strings `is_decimal_literal` let through, so its own `inf` and `nan` spellings are never reached.
+4. `json_integer` judges the value, as `Number.isInteger` does: `7.0` is an integer, a string and a boolean are not.
+5. `datetime_parts` is zod's pattern: four digits of year, real calendar days, the leap rule (zod's five alternatives for 29 February are the Gregorian rule for the years 0000 to 9999, which is `is_leap_year`), an upper-case `T`, hours to 23, minutes and seconds to 59, seconds optional, a fraction only after seconds and of one digit or more, then `Z` or a signed offset of two and two digits with an optional colon, and nothing after it. No index passes the end of the input.
+6. `days_from_civil` is Hinnant's algorithm unchanged. `date_parse_ms` subtracts the offset with the right sign and answers None for an offset hour above 23 or a minute above 59, where V8 answers NaN.
+
+**What differs: AR-88, new and open.**
+1. **A fraction of seconds of ten digits or more that begins with a zero.** `datetime_parts` keeps the first three digits of the fraction (line 158; the comment above it says V8 does the same). V8 does not. Measured on Node 24.16.0 as `Date.parse('2026-11-06T18:00:00.<fraction>Z')` minus the same instant without a fraction:
+
+| Fraction | Digits | V8, ms | `js.rs`, ms |
+|---|---|---|---|
+| `.0123456` | 7 | 12 | 12 |
+| `.012345678` | 9 | 12 | 12 |
+| `.0123456789` | 10 | 123 | 12 |
+| `.0012345678` | 10 | 12 | 1 |
+| `.0001234567` | 10 | 1 | 0 |
+| `.09999999999` | 11 | 999 | 99 |
+| `.1234567891` | 10 | 123 | 123 |
+| `.000000000001` | 12 | 0 | 0 |
+
+   zod 3.24.4 accepts each of these strings (checked for `.0123456789`). **The engine's column is read from the source, not run:** the engine's own test table has `.000000000001` and `.123456`, and no row that tells the two rules apart. Every measured row fits this rule for V8, which is stated from knowledge of its date parser and was not read in its source in this session: drop the fraction's leading zeros, keep nine digits of what is left, and divide by ten to the power of the fraction's length minus three, the length capped at nine. Up to nine digits the two rules give the same value.
+   **Where it can matter.** `date_parse_ms` reads a waiting party's `joinedAt` (`promotion.rs` line 76, `waiting.rs` line 37), which orders the waiting list. Both writers keep a stored `joinedAt` as it is. The TypeScript writer stores `now.toISOString()`, three digits. The engine stores `iso_millis(now)`, three digits as well (`rsvp/http.rs` line 271; traced later in the same session). So for `joinedAt` a fraction of ten digits is in a row only when something other than the TypeScript writer put it there.
+   **Corrected in the same session: `date_parse_ms` has four callers, not two, and the other two read what a host writes.** The first version of this paragraph ended "no reply written through that writer reaches the difference". That was wrong. The search for callers had looked for `date_parse_ms(`, and two places pass the function without a bracket: `rsvp_deadline_passed` (`rsvp/rules.rs` line 94), the RSVP deadline, and the content rule on an event's start and end (`content/rules.rs` line 514). The schema accepts a fraction of any length for both (`z.string().datetime({ offset: true })`), so a host can store such a value with a hand-made request. The editor's own pickers cannot: `fromDateTimeLocal` (`lib/invitation/datetime-local.ts` line 115) writes seconds and an offset and no fraction. Run on Node 24.16.0: zod accepts the deadline `2026-11-06T18:00:00.0999999999+07:00`, and V8 reads it 900 ms later than its first three digits give. For those 900 ms the TypeScript writer still takes a reply that the engine, by its rule, refuses as past the deadline. The window is under one second and needs a value no picker writes; it is a difference between the two writers all the same.
+2. **`Number()` of a hexadecimal, octal or binary literal above 2^53.** `js_number` adds digit after digit in an `f64` (lines 75 to 82), which rounds at each step; V8 rounds the whole literal once. `Number('0x200000000000011')` is 2^57 + 32 in V8 and 2^57 by the engine's arithmetic (the same additions run in JavaScript, not the engine itself). The only caller is `requested_headcount`, and `rsvp_attendance` clamps the result to 1…allowance, so both values store the same headcount. No decision differs.
+
+Neither was changed in this session. An engine change ends with job `rust`, and which side moves is not an engineer's to choose: `js.rs` follows V8's arithmetic, with shared vectors for the rows above, or both suites refuse a fraction longer than nine digits, which changes what both accept.
+
+## 8. Third reading, continued: `rules.rs` lines 1 to 111 beside `rsvp-rules.ts` (fifty-eighth session, 2026-12-11)
+**Read whole, side by side:** `lib/invitation/rsvp-rules.ts` (94 lines) and `services/api/src/rsvp/rules.rs` lines 1 to 111. Added later in the same session: `rules.rs` lines 113 to 134 beside `lib/invitation/event-eligibility.ts` lines 18 to 49 (item 6 below). **Not read:** `rules.rs` lines 135 to 563 (everything ported from `rsvp-events.ts` and `rsvp-questions.ts`), `rsvp-events.ts`, and `event-eligibility.ts` from line 50 on.
+
+**What agrees.**
+1. `isRsvpStatus` and `parse_rsvp_status`: the three stored words, compared exactly, and `MAYBE` only while the caller says its flag is on.
+2. `requestedHeadcount` and `requested_headcount`: a missing field and an empty one are 1; any other string goes through `Number` (`js_number`), so a string of spaces is 0 and `0` is 0 in both.
+3. `rsvpAttendance` and `rsvp_attendance`: 0 on a decline, nothing for "maybe", otherwise the request truncated and held to 1…allowance; a request that is not finite is 1; an allowance of 0 or less is 1. The TypeScript also treats an allowance that is not an integer as 1; the engine's allowance is an `i64`, so it cannot be one.
+4. `rsvpClosedReason`, `rsvp_closed_reason` and `section_closed_reason`: "disabled" only when `enabled` is false, then the deadline. The engine's section holds a plain `bool`; `content.rs` line 232 reads a missing `enabled` as true, which is what `enabled === false` asks.
+5. `rsvpDeadlinePassed` and `rsvp_deadline_passed`: an empty or missing deadline never closes; closed from the deadline's instant on; a deadline V8 reads as NaN never closes. **They differ where AR-88 says** (a fraction of ten digits or more that begins with a zero), and nowhere else that this reading found.
+6. The invited events (`rules.rs` lines 113 to 134, `event-eligibility.ts` lines 18 to 49). `readInvitedEventIds` and `read_invited_event_ids` keep the stored strings that are usable event ids and nothing else; anything that is not an array gives none. `is_event_id` (`content.rs` lines 185 to 187) is `EVENT_ID_PATTERN` (`/^[a-zA-Z0-9_-]{1,80}$/`, no flag): every character it allows is ASCII, so the engine's count of bytes is the pattern's count of characters. `eventVisibleTo` and `event_visible_to`: open when the flag is off, when the event is not invite-only, and to the owner; otherwise only to a guest whose stored ids hold the event's id. An event without an id is hidden from a guest in both.
+
+**Not ported, and no engine caller found by a search for their names:** `rsvpCounts`, `rsvpSummary`, `rsvpDefaultCount`, `RSVP_ANSWER_TEXT`. They serve the host's dashboards and the form.
+
+**What this reading changed.** It found the two callers of `date_parse_ms` that §7's first version had missed, and with them AR-88's reach (§7, the corrected paragraph).
+
+## 9. Fourth reading (fifty-ninth session, 2026-12-11)
+Read by a session that wrote none of it. Two things: AR-88 run on the engine itself, which §7 left open, and the next part of item 1 of §5: `services/api/src/rsvp/rules.rs` lines 135 to 228 beside `lib/invitation/rsvp-events.ts` lines 1 to 110. **Not read: `rules.rs` lines 229 to 563 and `rsvp-events.ts` lines 111 to 248.** They are the first thing for the next reviewer.
+
+**AR-88, run, then fixed.** §7 gave the engine's column from its source. A test with 20 rows measured on Node 24.16.0 (`fraction_of_seconds_follows_v8` in `js.rs`) ran on the unchanged engine and failed on six:
+
+| Fraction | Digits | V8, ms | The engine before the fix, ms |
+|---|---|---|---|
+| `.0123456789` | 10 | 123 | 12 |
+| `.0012345678` | 10 | 12 | 1 |
+| `.0001234567` | 10 | 1 | 0 |
+| `.0999999999` | 10 | 999 | 99 |
+| `.09999999999` | 11 | 999 | 99 |
+| `.00000000012345678912` | 20 | 123 | 0 |
+
+The first five are §7's rows, now run. The sixth is new: after nine or more zeros V8 still reads the digits that follow, which the rule of §7 already said. The other fourteen rows agreed, among them every fraction of up to nine digits. Five shared cases on an RSVP deadline (`contracts/vectors/rsvp-rules.json`, list `closed`) showed the same as a decision: the TypeScript rule passed them, and the unchanged engine answered "deadline" half a second early on the first. The owner's word was to fix it (D-155). `v8_fraction_millis` now reads the fraction as V8 does (commit `75d49ee`, tree `eedaada`); the 20 rows and the shared cases pass, and job `rust` whole passes on that tree. Two shared cases for the schedule rule followed (commit `eb2548e`): by V8's reading an end at 500 ms is not after a start of `.0999999999`, and the engine as it was before the fix stored that save, which the TypeScript writer refuses. AR-88's second finding, a non-decimal literal above 2^53, is as §7 left it.
+
+**What agrees in `rules.rs` lines 135 to 228.**
+1. `per_event_rsvp_events` and `perEventRsvpEvents`: nothing is asked one by one unless the flag is on, the host's switch is exactly `true`, and at least two events carry an id.
+2. `read_event_answers` and `readEventAnswers`: anything that is not an object reads as no answers; an entry counts only when its key fits the id pattern (1 to 80 of `a-z`, `A-Z`, `0-9`, `_`, `-`; the engine counts bytes, which for these characters are the characters) and its value has exactly the two keys `status` and `attending`, a status of the three stored words, and an attendance that is null or an integer from 0 to 100,000 judged by value (`7.0` counts, `"7"` does not). A malformed entry costs only itself on both sides.
+3. `overall_from_events` and `overallFromEvents`: attending if any event is, with the largest count and 1 where a count is missing; else maybe with no count; else declined with 0. No answers at all is declined with 0 on both sides.
+4. `parse_event_answers` and `parseEventAnswers`: every asked event needs a valid status, the refusal names the first that has none, attendance follows the single RSVP's rule, and the overall answer is taken from all of them. `merge_event_answers` and `mergeEventAnswers`: fresh answers over stored ones, and answers to events no longer listed stay.
+
+**What differs: AR-89, new and open.** The id pattern accepts `__proto__`. The TypeScript rules keep answers in a plain object and assign under the event's id (`rsvp-events.ts` lines 45 and 84), and an assignment to that name changes the object's prototype; it stores nothing. Run on Node 24.16.0 with the project's own functions:
+
+| Asked | The TypeScript rules answer |
+|---|---|
+| `eventsWithIds` and `perEventRsvpEvents` for two events named `__proto__` and `b` | both are kept and both are asked |
+| `parseEventAnswers`: attending with 2 people for `__proto__`, declined for `b`, allowance 4 | ok; the answers hold `b` alone; overall declined, 0 people |
+| `readEventAnswers` of a stored object with both entries | `b` alone |
+| the answer of an unanswered event named `constructor`, read from an empty result | a function, not nothing |
+
+The engine keeps answers in a `BTreeMap` (`rules.rs` line 160) and inserts under the id (line 217), so by its source it keeps both answers and gives attending with 2 people. **The engine's side is read, not run.** Where it can matter: the editor mints `ev-` plus ten characters and never writes such an id; `assignIds` keeps the first holder of any id the pattern accepts, so a host's hand-made save could name an event of that host's own invitation so. The content schema accepts the id and keeps it (`detailConfigSchema.safeParse`, run on Node 24.16.0); the save route itself was not called. Then that one event's answers are lost under the TypeScript writer, and the two writers store different overall answers. No other invitation is touched, and the assignment changes one local object's prototype, never `Object`'s. Nothing was changed: which side moves is not an engineer's to choose (the row AR-89 names the two fixes).
+
+**One pair further, not counted in the bounds above.** `single_answer_event_answers` (`rules.rs` lines 250 to 271) beside `singleAnswerEventAnswers` (`rsvp-events.ts` lines 105 to 117). The outcomes agree: with the flag off the column is left alone; with nothing listed it is cleared; with exactly one asked event that event's answer is merged over the stored ones; in every other case it is left alone. The engine also leaves it alone when the one asked event has no id, which the TypeScript type rules out. For AR-89 this path behaves differently from the per-event path, run on Node: with the one asked event named `__proto__` the function returns `{"__proto__":{"status":"CONFIRMED","attending":2}}` (a computed key defines the name instead of assigning to it), so the TypeScript writer stores the entry, and `readEventAnswers` of that stored text gives `{}`. The lines between and after (229 to 249, and from 272) are not read.
+
+**Not traced.** The engine keeps the events that have an id; the TypeScript side gives every event an id first (`eventsWithIds`). They agree when every caller of `per_event_rsvp_events` hands it events that went through `key_stored_events`. The callers were not read.

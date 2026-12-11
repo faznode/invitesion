@@ -164,9 +164,9 @@ test('B-030: a section the family does not draw degrades to the shared block, ne
   const { buildGuestView } = require('../components/invitation/guest-view') as typeof import('../components/invitation/guest-view');
   const config: DetailConfig = {
     couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-    quote: { enabled: true, text: 'Kutipan contoh untuk uji', author: 'Penulis Contoh' },
-    streaming: { enabled: true, url: 'https://siaran.contoh.example/langsung' },
-    events: [{ title: 'Resepsi', startAt: '2099-12-27T19:00:00+08:00', venueName: 'Gedung Contoh' }],
+    quote: { enabled: true, text: 'A sample quote for the test', author: 'Example Author' },
+    streaming: { enabled: true, url: 'https://stream.sample.example/live' },
+    events: [{ title: 'Resepsi', startAt: '2099-12-27T19:00:00+08:00', venueName: 'Example Hall' }],
   };
   const props = { config, invitation: fixtureInvitation(), guest: fixtureGuest(), media: [], messages: [], readOnly: false, status: {}, preview: false };
   const view = buildGuestView(props);
@@ -175,7 +175,7 @@ test('B-030: a section the family does not draw degrades to the shared block, ne
   const html = renderToStaticMarkup(createElement(Fragment, null, ...composeSections(lean, own, sharedSections(props, view))));
   // A recognised guest on a published invitation also gets the shared RSVP and guestbook forms.
   assert.deepEqual(markers(html), ['cover', 'quote', 'events', 'streaming', 'rsvp', 'guestbook', 'footer']);
-  assert.ok(html.includes('Kutipan contoh untuk uji') && html.includes('https://siaran.contoh.example/langsung'), 'the shared quote and streaming blocks carry the content');
+  assert.ok(html.includes('A sample quote for the test') && html.includes('https://stream.sample.example/live'), 'the shared quote and streaming blocks carry the content');
   assert.equal(html.match(/<form\b/g)?.length, 2, 'the shared RSVP and guestbook forms');
   const empty = renderToStaticMarkup(createElement(Fragment, null, ...composeSections(lean, own, sharedSections({ ...props, config: { events: config.events } }, buildGuestView({ ...props, config: { events: config.events } })))));
   assert.deepEqual(markers(empty), ['cover', 'events', 'rsvp', 'guestbook', 'footer'], 'a fallback section without content renders nothing');

@@ -56,13 +56,13 @@ test('the gift export names the family, empty when unattributed', () => {
   const labels = sideLabels({ couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } } });
   const lines = giftsCsv(
     [
-      { id: 2, guestId: null, giverName: 'Keluarga Pak RT', kind: 'envelope', amount: 300_000, note: null, receivedAt: at, side: 'groom' },
+      { id: 2, guestId: null, giverName: 'The Hartono family', kind: 'envelope', amount: 300_000, note: null, receivedAt: at, side: 'groom' },
       { id: 1, guestId: 5, giverName: 'Dewi', kind: 'transfer', amount: null, note: null, receivedAt: at, side: null },
     ],
     labels,
   ).split('\n');
   assert.equal(lines[0].split(',')[1], '"Side"');
-  assert.equal(lines[1], '"Keluarga Pak RT","Family of Budi (groom)","No","Envelope","300000","","2026-12-12 19:30"');
+  assert.equal(lines[1], '"The Hartono family","Family of Budi (groom)","No","Envelope","300000","","2026-12-12 19:30"');
   assert.equal(lines[2], '"Dewi","","Yes","Transfer","","","2026-12-12 19:30"');
 });
 

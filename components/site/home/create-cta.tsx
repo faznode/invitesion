@@ -86,7 +86,7 @@ export function CreateCta({ wizard = null }: { wizard?: QuickStartTargets | null
               {wizard ? null : <input type="hidden" name="event" value={kind} />}
             </div>
             <button type="submit" className={`${s.btn} ${s.btnLg} w-full`}>
-              {wizard ? 'See my invitation' : 'Create a free draft'} <ArrowRight aria-hidden="true" />
+              {wizard ? 'See My Invitesion' : 'Create a free draft'} <ArrowRight aria-hidden="true" />
             </button>
           </form>
         </div>

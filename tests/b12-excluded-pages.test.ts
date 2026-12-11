@@ -153,7 +153,7 @@ test('unchanged: a published invitation of an excluded category still renders on
   for (const template of excludedTemplates) {
     const eventType = templateEventTypes[template.category];
     const config = initialDraftConfig(catalogDefaultConfig(template), eventType, null, {}).config as DetailConfig;
-    const html = renderGuestPage({ config, invitation: fixtureInvitation({ slug: 'keluarga-hartono', eventType, status: 'PUBLISHED' }) });
+    const html = renderGuestPage({ config, invitation: fixtureInvitation({ slug: 'hartono-family', eventType, status: 'PUBLISHED' }) });
     assert.match(html, /<main\b/, `${template.slug} renders a page`);
     assert.ok(html.length > 2000, `${template.slug} renders its content`);
   }

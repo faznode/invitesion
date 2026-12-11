@@ -119,7 +119,7 @@ test('B-016: cover text over a photo keeps AA whatever the photo shows: names in
     assert.ok(paletteIds.some((id) => worstContrastOverImage(paletteHex(id).accent, paletteHex(id).bg, opacity) < WCAG_AA.text), label);
   }
   const startAt = '2099-12-27T19:00:00+08:00';
-  const cover = { headline: 'Pernikahan', imageUrl: 'https://example.test/cover.jpg' };
+  const cover = { headline: 'Our Big Day', imageUrl: 'https://example.test/cover.jpg' };
   const config: DetailConfig = { couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } }, theme: { cover }, events: [{ title: 'Resepsi', startAt }] };
   const classOf = (page: string, text: string) => new RegExp(`<p class="([^"]*)">${text}</p>`).exec(page)?.[1];
   for (const familyId of [undefined] as const) {
@@ -141,16 +141,16 @@ test('S16-X1 (s17): Gapura frames the cover photo at full strength above the tex
   const startAt = '2099-12-27T19:00:00+08:00';
   const config: DetailConfig = {
     couple: { bride: { nickName: 'Sari' }, groom: { nickName: 'Budi' } },
-    theme: { familyId: 'gapura', cover: { headline: 'Pernikahan', imageUrl: 'https://example.test/cover.jpg' } },
+    theme: { familyId: 'gapura', cover: { headline: 'Our Big Day', imageUrl: 'https://example.test/cover.jpg' } },
     events: [{ title: 'Resepsi', startAt }],
   };
   const page = renderGuestPage({ config });
   const img = /<img src="https:\/\/example\.test\/cover\.jpg"[^>]*>/.exec(page)?.[0] ?? '';
   assert.match(img, /\bw-full object-cover\b/, 'the photo fills the gate window (4:3 on a phone, S18-G2 height from 640 px)');
   assert.doesNotMatch(img, /\b(?:absolute|opacity-\d+)\b/, 'in the flow and at full strength, not a backdrop');
-  assert.ok(page.indexOf(img) < page.indexOf('>Pernikahan<') && page.indexOf(img) < page.indexOf('>Sari<'), 'the photo precedes every line of cover text');
+  assert.ok(page.indexOf(img) < page.indexOf('>Our Big Day<') && page.indexOf(img) < page.indexOf('>Sari<'), 'the photo precedes every line of cover text');
   const classOf = (text: string) => new RegExp(`<p class="([^"]*)">${text}</p>`).exec(page)?.[1] ?? 'missing';
-  for (const text of ['Pernikahan', formatEventDate(startAt) ?? '']) assert.doesNotMatch(classOf(text), /bg-\(--inv-bg\)|w-fit|missing/, `"${text}" needs no chip`);
+  for (const text of ['Our Big Day', formatEventDate(startAt) ?? '']) assert.doesNotMatch(classOf(text), /bg-\(--inv-bg\)|w-fit|missing/, `"${text}" needs no chip`);
 });
 
 test('B-016: fixed colours live only in the shared blocks, as self-contained status and action pairs', () => {

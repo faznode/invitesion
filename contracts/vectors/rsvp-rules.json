@@ -35,7 +35,12 @@
     { "rsvp": { "enabled": true, "deadline": "2026-11-06T18:00:00+08:00" }, "now": "2026-11-06T10:00:00Z", "reason": "deadline" },
     { "rsvp": { "deadline": "2026-11-06T17:00:00+07:00" }, "now": "2026-11-06T10:00:01Z", "reason": "deadline" },
     { "rsvp": { "deadline": "not a date" }, "now": "2026-11-06T10:00:00Z", "reason": null },
-    { "rsvp": { "deadline": "" }, "now": "2026-11-06T10:00:00Z", "reason": null }
+    { "rsvp": { "deadline": "" }, "now": "2026-11-06T10:00:00Z", "reason": null },
+    { "rsvp": { "deadline": "2026-11-06T17:00:00.0999999999+07:00" }, "now": "2026-11-06T10:00:00.500Z", "reason": null },
+    { "rsvp": { "deadline": "2026-11-06T17:00:00.0999999999+07:00" }, "now": "2026-11-06T10:00:00.998Z", "reason": null },
+    { "rsvp": { "deadline": "2026-11-06T17:00:00.0999999999+07:00" }, "now": "2026-11-06T10:00:00.999Z", "reason": "deadline" },
+    { "rsvp": { "deadline": "2026-11-06T17:00:00.0123456789+07:00" }, "now": "2026-11-06T10:00:00.122Z", "reason": null },
+    { "rsvp": { "deadline": "2026-11-06T17:00:00.0123456789+07:00" }, "now": "2026-11-06T10:00:00.123Z", "reason": "deadline" }
   ],
   "eligibility": {
     "events": [

@@ -151,6 +151,9 @@ const cases: Case[] = [
   { name: 'schedule: the short forms the schema accepts name the same instant', input: events([{ title: 'Call', startAt: at('10:00', '+0700'), endAt: at('03:00', 'Z') }]) },
   { name: 'schedule: times closer than a millisecond are one instant', input: events([{ title: 'Call', startAt: at('10:00:00.0001'), endAt: at('10:00:00.0009') }]) },
   { name: 'schedule: one millisecond later is after', input: events([{ title: 'Call', startAt: at('10:00:00.000'), endAt: at('10:00:00.001') }]) },
+  // AR-88: V8 reads a fraction of ten digits as one number, not by its first three digits (`.0999999999` is 999 ms).
+  { name: 'schedule: a ten-digit fraction is read as V8 reads it: an end at 500 ms is not after a start at 999 ms', input: events([{ title: 'Call', startAt: at('10:00:00.0999999999'), endAt: at('10:00:00.5') }]) },
+  { name: 'schedule: a ten-digit fraction is read as V8 reads it: an end at 123 ms is after a start at 100 ms', input: events([{ title: 'Call', startAt: at('10:00:00.1'), endAt: at('10:00:00.0123456789') }]) },
   { name: 'schedule: an event without an end is saved', input: events([{ title: 'Ceremony', startAt: at('10:00:00') }]) },
   { name: 'schedule: an end without a start is not judged', input: events([{ title: 'Ceremony', endAt: at('10:00:00') }]) },
   { name: 'schedule: a time the schema refuses names no instant and is not judged here', input: events([{ title: 'A', startAt: at('10:00:00'), endAt: '2026-06-01 09:00' }, { title: 'B', startAt: at('10:00:00'), endAt: '2026-06-01T09:00:00' }, { title: 'C', startAt: '2026-02-30T10:00:00Z', endAt: '2026-02-01T10:00:00Z' }]) },
