@@ -347,11 +347,11 @@ async function main() {
           && eventsOf(afterLifted).length === 1 && !('capacity' in eventsOf(afterLifted)[0]) && !('whenFull' in eventsOf(afterLifted)[0]),
         `saved ${seatsSaved.status} v${seatsSaved.body?.version}, stored ${JSON.stringify(eventsOf(afterSeats)[0])}, loaded ${loadedParty?.capacity}/${loadedParty?.whenFull}, refused ${noSeats.status}/${noRule.status}, lifted ${lifted.status} ${JSON.stringify(eventsOf(afterLifted)[0])}`);
 
-      // Step E.4, slice 4 (D-137): a capacity edit never touches the stored waiting list. Two parties wait for the
-      // event (three seats and one). Through the editor's real save the host then retypes the seat number, turns the
-      // waiting list off, empties the number (the save the editor sends while a number is being retyped, and the one
-      // that lifts the limit), types a number again and sends an event list without the event at all. After each save
-      // every column of both guests' rows is what it was before the first one, `rsvp_waiting` and `updated_at` included.
+      // Step E.4, slice 5 (D-139; the owner's answer to Q-O28, which replaces D-137's point 5): a capacity edit seats the
+      // waiting parties that fit. Two parties wait for the event (three seats and one). Through the editor's real save
+      // the host retypes the seat number to 25: the content writer stores the schedule and writes no guest, and the pass
+      // after the save seats both parties whole, with their sizes. Every later edit (the list turned off, the number
+      // emptied, typed again, lowered below the seats held, the event removed) leaves them seated: no edit unseats.
       const limitedAgain = record(await call(backend, 'PATCH', scheduled, { events: [seatedParty], expectedVersion: 4 }));
       const waitingOf = (party: number, joinedAt: string) => ({ joinedAt, events: [{ id: 'party', party }] });
       const queuedParties = [waitingOf(3, '2026-12-10T08:00:00.000Z'), waitingOf(1, '2026-12-10T08:05:00.000Z')];
@@ -375,14 +375,14 @@ async function main() {
       let editVersion = 5;
       for (const [what, events] of capacityEdits) {
         const saved = record(await call(backend, 'PATCH', scheduled, { events, expectedVersion: editVersion }));
-        const untouched = same(await queuedRows(), queuedBefore);
-        editOutcomes.push(`${what}: ${saved.status} v${saved.body?.version}${untouched ? '' : ' CHANGED THE WAITING LIST'}`);
+        const standing = (await queuedRows()).map((row) => `${row.rsvp_status} ${row.attending_count} ${row.rsvp_waiting === null ? 'seated' : 'waits'}`).join(', ');
+        editOutcomes.push(`${what}: ${saved.status} v${saved.body?.version} [${standing}]`);
         if (saved.status === 200) editVersion += 1;
       }
-      check(`${backend}: E.4 a capacity edit never touches the stored waiting list: retyped, turned off, emptied, typed again, lowered and the event removed, every waiting party's row stays as it was`,
+      check(`${backend}: E.4 (D-139) a raised limit seats both waiting parties whole in the pass after the save, and no later edit unseats them: turned off, emptied, typed again, lowered and the event removed`,
         limitedAgain.status === 200 && queuedBefore.length === 2
           && same(queuedBefore.map((row) => row.rsvp_waiting), queuedParties) && queuedBefore.every((row) => row.rsvp_status === 'PENDING' && row.attending_count === null)
-          && editVersion === 5 + capacityEdits.length && editOutcomes.every((line) => !line.includes('CHANGED')),
+          && editVersion === 5 + capacityEdits.length && editOutcomes.every((line) => line.endsWith('[CONFIRMED 3 seated, CONFIRMED 1 seated]')),
         editOutcomes.join('; '));
 
       // G-041 under the design lock (ADR-O16), through the editor's real save: every change to the family, its section
@@ -981,6 +981,8 @@ async function main() {
   } finally {
     const ids = created.invitations;
     await sql`delete from guest_messages where invitation_id = any(${ids}::int[])`;
+    // D-139: a party the pass seated has an analytics row, which names its guest.
+    await sql`delete from analytics_events where guest_id in (select id from guests where invitation_id = any(${ids}::int[]))`;
     await sql`delete from guests where invitation_id = any(${ids}::int[])`;
     await sql`delete from payments where order_id = any(${created.orders}::int[])`;
     await sql`delete from orders where id = any(${created.orders}::int[])`;
