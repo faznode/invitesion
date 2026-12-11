@@ -1,84 +1,33 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# worklog — 2026-12-04 — pass 7: a working reply card per world, envelope auto-scroll fix, phone garden
-> WHAT: Worksheet sesi kerja. Kalau agent gagal di tengah, agent lain nerusin dari sini.
-> STATUS: DONE
+# Worklog — 2026-12-04 — Pass 7: reply cards, envelope focus and mobile flowers
+> WHAT: Record the five interactive samples and distinguish the original observations from product availability.
+> STATUS: DONE at the pass 7 checkpoint
 > OWNER: v0
 > DEPS: docs/worklog/2026-12-04-pass-6-hero-motion-and-rails.md, components/worlds/shared/reply.module.css, lib/catalog/dna.ts
-> GREP: worklog, reply card, rsvp, greeting card, guest pass, sign-up sheet, gifts focus, bloom density
-> UPDATED: 2026-12-04
+> GREP: worklog, reply card, RSVP, greeting card, guest pass, sign-up sheet, gifts focus, bloom density
+> UPDATED: 2026-12-11 (B.17 translation of the December 4 record)
 
-## Goal sesi
-Owner minta elemen undangan digital yang "semirip mungkin dengan aslinya" per kategori (RSVP form, kartu ucapan,
-banner, placeholder) tanpa elemen yang berulang di dalam satu kategori, plus lanjutan dari pass 6 (header mobile,
-kepadatan bunga di hero wedding).
+## Goal and plan
+The owner asked for representative invitation interactions by category without repeating the same element within a category. Carry over the mobile header investigation and wedding flower density work from pass 6. The short reference review covered SatuMomen and Katsudoto for custom replies, envelopes, wishes, galleries, countdowns and QR check-in; Evite and RSVPify for attendance and party sizes; and SignUpGenius for sign-up slots. These were original interactive examples, clearly labeled as samples that did not send anything.
 
-## Fase / task
-Pass 7 lanjutan dari pass 6. Riset kompetitor singkat: Satu Momen dan Katsudoto (RSVP kustom, amplop digital,
-ucapan/doa, galeri, countdown, QR check-in), Evite/RSVPify (Yes/Maybe/No + jumlah tamu), SignUpGenius (slot sign-up).
+## Progress at that checkpoint
+- [x] Weddings: an arched attendance card, personal greeting, live countdown to June 12, 2027, three attendance choices, a guest limit and a local wish wall. The couple matched the Sari and Raka sample.
+- [x] Birthdays: a tear-off party ticket with a stamped response, child and adult counts and allergy notes, plus a group greeting card with signed messages.
+- [x] Community: a Kampung Fest volunteer clipboard with selectable slots and a fill indicator.
+- [x] Family: a folding greeting with an arched photo and a messaging-style response. The original religious-event example was later replaced by an active birth announcement (LK-01). This record is historical, not an instruction to restore it.
+- [x] Business: a sample pass with live name and company, a deliberately non-scannable code and a perforated edge. The simulated door scan moved the hero count from 87 to 88 of 112. Dates matched the hero.
+- [x] Fixed the roughly 16,000-pixel automatic scroll to the envelope on `/weddings`. In Strict Mode a second mount effect bypassed the first-render guard, focused the seal and triggered smooth scrolling. Focus now moves only after a visitor toggles the card, with `preventScroll`. This also explained the reported mobile header mismatch: the capture was taken after a scroll.
+- [x] Portrait phones used a minimum bloom unit of 0.62 instead of 0.42 and one additional companion flower per cluster.
+- [x] `statusWord(...)` in `lib/marketing/capabilities.ts` supplied honest status lines. The final community sample did not enforce a registration capacity that was unavailable. The business pass omitted unsupported seat assignment and marked the pass and scan as limited trials behind `GUEST_PASS`. Automated WhatsApp responses were planned, not active. `maxGuests` did support a per-invitation limit.
 
-## Rencana
-1. Satu kartu balasan per world, masing-masing dalam "alat tulis" yang sudah dikenal tamunya, semua interaktif dan
-   jujur ("sample, nothing is sent").
-2. Telusuri laporan header mobile yang kontrasnya salah.
-3. Kepadatan bunga hero wedding di HP.
+## Files changed
+`components/worlds/shared/reply.module.css` supplied common fields and category styling. The new pieces were `weddings/reply.tsx`, `birthdays/reply.tsx`, `birthdays/group-card.tsx`, `community/signup.tsx`, `family/greeting.tsx` and `business/pass.tsx` under `components/worlds/`. Their five public pages placed the pieces inside `Story`. `weddings/gifts.tsx` addressed focus and `components/ambient/painters/bloom.ts` adjusted portrait density.
 
-## Progress log
-- [x] Weddings: kartu "Konfirmasi Kehadiran" berbentuk lengkung (Kepada Yth., countdown live ke akad 12 Juni 2027,
-      hadir / tidak hadir / masih ragu, jumlah tamu dibatasi undangan, ucapan & doa yang langsung masuk ke dinding).
-- [x] Birthdays: tiket pesta Yes / Maybe / Can't come dengan hitungan anak + dewasa dan catatan alergi; sobekan tiket
-      lepas dengan stempel. Plus kartu ucapan bersama ("Sign the card") dengan pesan bermiringan.
-- [x] Community: papan klip "bring & help" Kampung Fest dengan slot yang bisa diklaim dan bar keterisian.
-- [x] Family: kartu ucapan aqiqah yang terlipat, foto dalam bingkai lengkung, terbuka ke balasan gaya WhatsApp.
-- [x] Business: e-ticket tamu (nama + perusahaan live, kode bergaya QR dengan tiga finder, garis sobek berlubang),
-      tombol "Scan at the door" menaikkan hitungan ruangan 87 -> 88 dari 112 kursi di hero. Tanggal ikut hero.
-- [x] Bug: `/weddings` auto-scroll ~16.000px ke amplop saat load. Penyebab: efek fokus di `gifts.tsx` dijaga dengan
-      ref "first render"; Strict Mode menjalankan efek mount dua kali, run kedua memfokus tombol segel, Lenis
-      menganimasikan scroll ke sana. Sekarang fokus hanya pindah setelah toggle oleh pengunjung, dengan
-      `preventScroll`. Ini juga akar laporan header mobile pass 6 (halaman sudah bergeser saat diambil).
-- [x] Bloom painter: HP potret dapat lantai unit 0.62 (sebelumnya 0.42 dari `unitOf`) dan satu bunga pendamping
-      tambahan per kelompok.
-- [x] Nama pasangan wedding diselaraskan ke sampel DNA ("Sari & Raka").
-- [x] Kejujuran klaim (`lib/marketing/capabilities.ts`): tiap kartu dapat baris status `statusWord(...)` seperti
-      section lain. Koreksi: slot community tidak lagi terkunci saat penuh (`registrationCapacity` = not available),
-      pass bisnis tidak menampilkan kursi (`seatingChartEditor` = not available) dan dilabeli limited trial
-      (`guestPass`/`checkInScanner` di belakang flag `GUEST_PASS`), balasan WhatsApp di kartu family dilabeli planned
-      (`whatsappAutomation`). Batas tamu per undangan jujur (`maxGuests` ada di config RSVP).
+## Checks recorded on December 4
+- The type check exited zero after each slice. The suite passed 919 tests. The claims test ran again after the last status-line change. ESLint was not installed; `verify` comprised types, tests and build.
+- The design lint went from 20 findings to 16 failures and four warnings after removing decorative rules and a clip gradient. Remaining findings included paper shadows, ticket perforation masks, ruled paper, date ornaments, input borders and padded countdown times. The existing world and story styles had 21 failures. This advisory lint was not a release gate.
+- At 820 pixels none of the five pages overflowed horizontally. The community catalog had offscreen content inside its intentionally scrolling rail.
+- The browser checks at 1280 and 390 pixels exercised the wedding seal and wish wall, party ticket and signature, volunteer response, greeting and simulated business scan. The initial volunteer sample locked a full slot before the claims correction above. No page overflow appeared at 390. On a fresh wedding page, `scrollY` stayed zero with no initial focus transfer. The capture showed the maroon header with cream wordmark and control.
 
-## File diubah
-- `components/worlds/shared/reply.module.css` — baru; dasar field bersama + shell per world (wed*, bd*, gc*, cm*, fam*, bz*).
-- `components/worlds/weddings/reply.tsx` — baru; `WeddingReplyCard`.
-- `components/worlds/birthdays/reply.tsx` — baru; `BirthdayReplyTicket`.
-- `components/worlds/birthdays/group-card.tsx` — baru; `BirthdayGroupCard`.
-- `components/worlds/community/signup.tsx` — baru; `CommunitySignupSheet`.
-- `components/worlds/family/greeting.tsx` — baru; `FamilyGreetingCard`.
-- `components/worlds/business/pass.tsx` — baru; `BusinessGuestPass`.
-- `app/{weddings,birthdays,community,family,business}/page.tsx` — kartu dipasang di dalam `Story`.
-- `components/worlds/weddings/gifts.tsx` — fokus hanya setelah toggle.
-- `components/ambient/painters/bloom.ts` — kepadatan potret.
-
-## Test dijalanin
-- `pnpm exec tsc --noEmit -p .` — exit 0 (setelah tiap slice).
-- `pnpm test` — 919 pass, 0 fail; `tests/b022-claims.test.ts` diulang setelah baris status final.
-- ESLint tidak terpasang di repo ini (`pnpm exec eslint` -> command not found); `verify` = typecheck + test + build.
-- Taste Skill lint (`node .agents/skills/design-taste-frontend/scripts/lint.mjs <files>`) pada file baru: 20 -> 16 FAIL,
-  4 WARN setelah membuang hairline dekoratif dan gradien penjepit. Sisanya disengaja (bayangan kertas pada fragmen UI,
-  mask lubang sobekan tiket, kertas bergaris, ornamen garis tanggal wedding, border field form; zero-padding = jam
-  countdown). Baseline: `worlds.module.css` + `stories.module.css` yang sudah ada = 21 FAIL, jadi lint ini bukan gate.
-- Sapuan 820 px (lima world): tanpa overflow horizontal halaman; satu-satunya elemen di luar layar adalah poster di
-  dalam rail katalog community (memang scroll horizontal).
-- Browser (agent-browser) 1280 dan 390: tiap kartu diisi dan dikirim; wedding (seal + ucapan di atas dinding),
-  birthday (sobek + stempel GOING, tanda tangan baru muncul), community (klaim slot, bar terisi, slot penuh terkunci),
-  family (kartu terbuka, balasan cepat + jawaban), business (scan -> centang, 88/112). Tanpa overflow horizontal di 390.
-- Probe scroll load `/weddings`: tanpa fokus, `scrollY` tetap 0; header di atas: maroon, wordmark krem, pill krem.
-
-## Blocker / catatan
-- `.git` direset v0 di awal sesi (lagi); riwayat disambung ulang dari clone `21bb36a`, kerja pass 6 di-commit ulang.
-  Commit lokal, belum di-push (belum ada izin push).
-- Log dev masih menampilkan modul hilang lama (`zod`, `drizzle-orm`, `@clerk/nextjs`) dari `instrumentation.ts` /
-  `proxy.ts`; bukan dari pass ini.
-- Kode di pass bisnis sengaja tidak bisa dipindai (catatan di halaman mengatakannya).
-
-## Next action (buat penerus)
-- Push branch `invitesion-design` begitu owner mengizinkan, supaya commit tidak hilang saat `.git` direset lagi.
-- Jalankan lint Hallmark + checker Taste Skill + cek 820 px yang belum sempat di pass 6/7.
-- Kandidat berikut: galeri foto + "love story" untuk wedding, peta lokasi dengan tombol "Buka di Maps" per world.
+## Limitations and historical follow-up
+The local repository was restored from `21bb36a` and pass 6 recommitted after a platform reset. No push was recorded. Older missing-module messages for Zod, Drizzle and Clerk belonged to earlier startup logs. The business code was intentionally not scannable. The worksheet proposed additional visual checks, a wedding gallery and story and venue links. Any push remains the owner's responsibility, and these examples are not production templates.
