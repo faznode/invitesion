@@ -70,6 +70,13 @@ to do here.
   `rules.rs` lines 135 to 228 beside `rsvp-events.ts` lines 1 to 110. Four things agree. **AR-89 is new and open:**
   an event may be named `__proto__`, and the TypeScript rules then lose that event's answer, while the engine, by its
   source, keeps it. Run on Node with the project's own functions; the engine's side is read, not run.
+- [x] **Two shared cases for an event's start and end (commit `eb2548e`, tree `d0ce342`), after the first records.**
+  The schedule rule reads the same parser. `scripts/api/content-vectors.ts` has two more cases, and
+  `contracts/vectors/content-rules.json` is generated again from the TypeScript writer's answers (100 decisions). With
+  `js.rs` as it was before the fix, the engine's `content_vectors` test failed on the first case: the engine stored a
+  save whose end is before its start by V8's reading, which the TypeScript writer refuses (15:40:57 to 15:41:18 UTC;
+  `js.rs` was put back with `git checkout`, and no engine file differs from commit `75d49ee`). With the fixed engine
+  9 of 9; the three TypeScript test files that read the vector file 24 of 24; the type check clean on that tree.
 
 ## What the two B.17 slices changed, and what they left
 Only values a test made up for itself: venue and event names, a family name, an opening line, a prayer, a quote, a
@@ -120,8 +127,6 @@ Left as they are, on purpose:
 - **AR-88's second finding:** a hexadecimal, octal or binary literal above 2^53 in `js_number`. It reaches no
   decision. Open at P3.
 - **AR-89:** open. The choice between its two fixes is the owner's or the architect's.
-- **A shared vector for an event's start and end with a long fraction.** The schedule rule reads the same parser, so
-  the fix covers it, and the 20 rows pin the parser. No case in `contracts/vectors/content-rules.json` names it yet.
 - **B.17's remainder: 5,024 lines in 197 files.** By area at the session's start: documents 3,853 lines in 79 files,
   tests 547 in 69 (now 479 in 48), scripts 464 in 30, contracts 53 in 8, the supervisor folder 53 in 3, the engine 42
   in 11, templates 33 in 5, `lib` 23 in 6.
