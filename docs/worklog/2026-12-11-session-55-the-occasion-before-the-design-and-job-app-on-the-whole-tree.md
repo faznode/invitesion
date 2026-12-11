@@ -50,7 +50,7 @@ fifty-fourth session's last tree exactly. It replaces that session's seven local
 
 ## Not done
 - **Jobs `database`, `rust` and `product-gates` were not run.** No engine file, no migration and no guest-page design changed.
-- **FX-01 to FX-05 were not run again** on this session's code. FX-01's optional press on "Use this theme" should now land (AR-85); nobody has watched it do so in that flow.
+- **FX-05 was not run again** on this session's code (it needs its two flags). FX-01 to FX-04 ran at default flags after the records were first committed (11:46:03 to 11:47:43 UTC): FX-01 14 of 15 with the press on "Use this theme" landing (AR-85), FX-02 9 of 9, FX-03 13 of 13, FX-04 17 of 18. FX-01's one absent step was the plan's own pattern ("start a draft" never matched "Start a free draft" on the pricing page); corrected, FX-01 ran 15 of 15 (11:47:57 to 11:48:20 UTC).
 - **Of step E.7:** the header, the footer and the home page's own controls (`components/site/site-header.tsx` lines 214 and 316, `site-footer.tsx` line 46, `home/hero.tsx` line 126, `home/sections.tsx` line 237, and the home quick-start `home/create-cta.tsx`) still lead to `/sign-up` with the wizard open. "After sign-up the draft holds the chosen design and the typed fields" is not read in a browser: fixture mode has no sign-up, so FX-06 ends at the sign-in screen. The launch value of `CREATION_WIZARD` waits for C4 and F.5.
 - **Of step B.17:** the event-type pages written before ADR-O34 are still correct and stiff; the remainder in tests, scripts and documents is unchanged.
 - **Of the review:** the writers, `js.rs`, the screens and the tests are not read (the review's §3). AR-86 (c) is open.

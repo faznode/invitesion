@@ -17,7 +17,7 @@
         { "actor": "visitor", "do": "goto", "path": "/dashboard/templates/use?template=sage-garden", "note": "the address behind \"Use this theme\"" },
         { "do": "expectPath", "pattern": "^/(sign-up|sign-in|preview-access|dashboard)", "note": "from a template page a visitor is asked to identify before a draft exists" },
         { "actor": "visitor", "do": "goto", "path": "/pricing" },
-        { "do": "click", "target": { "role": "link", "name": "create|start a draft|use this" }, "optional": true, "note": "absence is the finding: the pricing page offers no create control of its own" },
+        { "do": "click", "target": { "role": "link", "name": "^Start a free draft" }, "optional": true, "note": "the pricing page's own create control. Until the fifty-fifth session this step looked for \"start a draft\" and never matched \"Start a free draft\", so its absence was the pattern's, not the page's. At default flags it leads to sign-up; with the wizard open it leads to /create (FX-06)" },
         { "actor": "visitor", "do": "goto", "path": "/create/sage-garden", "note": "the wizard before sign-in (CREATION_WIZARD); a 404 means the flag is off in the preview" },
         { "actor": "host", "do": "goto", "path": "/dashboard/templates" },
         { "do": "click", "target": { "role": "button", "name": "Use theme" } },
