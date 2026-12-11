@@ -93,8 +93,9 @@ phases and their records; rewrite the feature and resource pages. A failed memor
 - **Job `app` whole on tree `e28b520`:** only its unit step ran on the new copy. Its production build and the leak
   sweep of the built pages did not, and it cannot run beside job `rust` (one copy folder, one machine).
 - **The rest of the review's §5, item 1:** `rules.rs` lines 112 to 563 and `rsvp-events.ts` were not read.
-- **AR-88:** the engine's values are read from its source, not run, and where the engine's `now_iso` is built was not
-  traced. Nothing was fixed.
+- **AR-88:** the engine's values are read from its source, not run. Nothing was fixed. Traced late in the session: the
+  engine stores `joinedAt` with three digits (`rsvp/http.rs` line 271), and the editor's pickers write no fraction
+  (`datetime-local.ts` line 115), so only a hand-made request stores the value that splits the two writers.
 - **B.17's other remainder:** the English-only remainder in tests, scripts and documents (5,092 lines in 218 files at
   the fifty-seventh session's count; not counted again).
 - Jobs `database` and `product-gates` and the fixture flows: not run. No migration, no writer and no flow's control
