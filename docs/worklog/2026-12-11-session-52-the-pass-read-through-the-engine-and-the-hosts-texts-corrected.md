@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # worklog — 2026-12-11 — session 52: the pass read in a browser through the engine, the owner's word on its guard, and the host's texts corrected
 > WHAT: Worksheet of the fifty-second session. The owner confirmed D-141's point 2 on one condition (D-142). The three proofs the fifty-first session left open were run: the seating pass after a content save read in a rendered browser through the engine, with its control; job `product-gates`; and a reading of the host's screens by a session that did not write them, which found AR-82 and AR-83, both closed.
-> STATUS: DONE for what it names. Open: the line-by-line review of sessions 44 to 48 by another session, step E.5 (its starting notes are in `progress.md` §2), E.6, the remainder of E.7 and of B.17, and the owner's Q-O29.
+> STATUS: DONE for what it names. Step E.5's slice 1 is built (D-143). Open: the line-by-line review of sessions 44 to 48 by another session, the rest of step E.5 (notes in `progress.md` §2), E.6, the remainder of E.7 and of B.17, and the owner's Q-O29.
 > OWNER: The engineer of the fifty-second session
 > DEPS: docs/build/progress.md, docs/build/decisions.md (D-139, D-141, D-142), docs/build/audit-register.md (AR-82, AR-83), docs/systems/guest-management.md, docs/build/competitor-workflows.md
 > GREP: worklog, session 52, waiting list, seating pass, engine in a browser, BACKEND_RSVP, service signature, D-142, AR-82, AR-83, product-gates, host copy, guests page, self-registration, E.5
@@ -40,14 +40,17 @@ The service signature alone, on the owner's condition. Held in three places by `
 | The whole unit suite and `tsc --noEmit` | `f00aec4` | [[UNIT]] |
 | The corrected texts and the guest's row, in a rendered browser on the preview | `f00aec4` | [[BROWSER]] |
 
+## Step E.5, slice 1 (commit `80ba126`, tree `142abca`; D-143)
+The feature existed (B-033, behind `SELF_REGISTRATION`), and the registry of step E.1 already named it "on" for the Community profile; nothing read that row. `selfRegistrationEntry` (`lib/occasions/profiles.ts`) reads it through `moduleStateFor`, so a flag only closes. Where it answers `lead`, the guests page draws the registration panel first, under the heading "How guests arrive: self-registration"; every other case keeps the page as it was. Nothing is opened for the host: an open link is a public form, so it stays the host's act, and each request still waits for the host's approval. The chain followed is Luma's guest record (`docs/build/competitor-workflows.md` §7.2: `pending_approval` until the host approves; a waiting-list state on a full event); where it differs is in D-143, point 4. `tests/e5-self-registration-entry.test.ts`, 4 of 4.
+
 ## Decisions and findings
-D-142 (the owner's word on D-141, point 2; how the instruction on competitor flows is read). AR-82 and AR-83, found and closed.
+D-142 (the owner's word on D-141, point 2; how the instruction on competitor flows is read). D-143 (step E.5, slice 1). AR-82 and AR-83, found and closed.
 
 ## Not done
 - The line-by-line review of sessions 44 to 48 by another session. Read in this session: the host's two screens of sessions 46 to 48 and the fifty-first session's route. Not read: the rest.
-- Step E.5. Nothing of it is built; `progress.md` §2 has what exists and where to start.
+- The rest of step E.5: the flow of its Verify column in `tools/research/fixture-flows.json` (a visitor registers, the host accepts, the personal link opens) and a Community draft's first-run steps naming the link. `progress.md` §2 has the notes.
 - One sentence of `docs/systems/guest-management.md` ("That answer stores no party size", D-136) reads older than D-137 and was not checked against the code.
 - Nothing is pushed by the agent.
 
 ## Next
-E.5 from its notes, then E.6 and the remainder of E.7 and of B.17. The owner's: Q-O29; E.3 (a) stays on hold; Phases C and D wait for the owner's account.
+The rest of E.5 from its notes, then E.6 and the remainder of E.7 and of B.17. The owner's: Q-O29; E.3 (a) stays on hold; Phases C and D wait for the owner's account.
