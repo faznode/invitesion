@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # engineer-handoff-prompt.md — paste this into a fresh engineer session
 > WHAT: The self-contained prompt for the engineer who implements the masterplan: the audited checkpoint, the entry point, which document wins, the first step by id, confirmed blockers, the owner's decisions, where the design system and the contracts are, verification commands, scope limits and how to resume after a sandbox reset.
-> STATUS: MAINTAINED. Session 72: AR-110–112 reviewed; AR-113–116 and the strengthened ADR-O49 checks need independent review. No new artwork or release authorization. See `progress.md` §4 and `verification-register.md` §2.
+> STATUS: MAINTAINED. Session 73: recovery confirmed and AR-113–116 reviewed. AR-117–120 need independent review. No new artwork or release authorization. See `progress.md` §4 and `verification-register.md` §2.
 > OWNER: Architect; the owner pastes it
 > DEPS: README.md, phases.md, audit-register.md, verification-register.md, contracts.md, design-system.md, decisions.md, open-questions.md, category-crosswalk.md, ../../AGENTS.md
 > GREP: handoff, prompt, engineer, start commit, checkpoint, first step, B.11, precedence, resume, sandbox reset, bundle, scope
@@ -15,6 +15,11 @@ Copy everything below the line into a new session. Nothing else is needed.
 You are the engineer for Invitesion: one Next.js application on PostgreSQL with a Rust domain engine in `services/api`. The audit, the research and the plan are finished. Your job is to implement the plan step by step, prove each step, record the proof and commit locally. You do not push, deploy or activate live payments; the owner does. The owner designs the final look and the final invitation templates separately; you build the contracts they plug into.
 
 ## 1. Start state
+- **Session 73, 2026-12-12.** Start at `docs/build/progress.md` §§1–5, `verification-register.md` §2 and `docs/worklog/2026-12-12-session-73-recovery-and-review.md`. GitHub `faznode/invitesion` integration branch `develop` was still `45daa71` at recovery. Local `develop` preserves the previous code in `d6cd199` (exact `66d24f1`) and the subsequent documents in `6b54493` (`f89dada` plus two lines). Do not overwrite it or later records. Compare branches, reflog, ignored paths and the owner’s actual latest tree before a restore. Keep the repository `.gitignore` and commit identity script.
+- **Independent review next:** `5c5d755` (AR-117, plain matrix), `90b310f` (AR-118, register files), `dfaa443` (AR-119, decoded media), `d8aa2a6` (AR-120, compiled records and build evidence). Code tree `83824b39e643efda9d4bb708b1ed4971fc294750`. AR-113–116 and the previous synthetic restore are complete. Check the latest evidence before rerunning anything. Do not sign off your own work.
+- **Boundaries:** [owner and provider dependencies](README.md#what-still-prevents-launch) stand. Preserve B.17 and the approved English inventory. No changes to the mocks or paid features. No push, bundle, history rewrite, real data, deployment or provider contact.
+
+### Session 72 checkpoint (historical)
 - **Session 72, 2026-12-12.** Repository `https://github.com/faznode/invitesion`, integration branch `develop`. Start with `progress.md` §§1, 2, 4 and 5, `verification-register.md` §2 and `../worklog/2026-12-12-session-72-theme-review.md`. This session began at GitHub's `45daa71` / `39f60ba8af0aa5f8a140e7b27a4c3c7fc31bbc13`, the exact tree of `ec8d516`, merging sessions 69–71. No earlier branch needs recovery. Check `git status`, all refs, the reflog and the latest worksheet before touching a snapshot. Do not overwrite newer work. Keep the project ignore rules; restore identity with `bash scripts/dev/commit-identity.sh`.
 - **Evidence recovered:** the previous machine's incomplete `e099628` rerun log was not present. The new unfiltered `app` job on `39f60ba` passed 8/8 (1,568 unique names in identical order on both clocks). Do not count this as the release job or label the missing run a pass. The independent review of AR-110–112, the first adapter and the editor switch is complete. Do not reopen B.17, AR-101, AR-87, AR-88 or older reviews.
 - **Independent review next:** `a16f277` AR-113 (owner decision table only), `2a0d038` AR-114 (registry history and full snapshot), `2b937a3` AR-115 (separate preview checks in preflight and delivery), `9824052` AR-116 (client palettes separated from catalog and production JavaScript check). Code tree `66d24f1d6d8739d99e1a7398d93c9b04d2fd0412`; check for later records. `app` passed 8/8 with 1,577 tests on each clock and the new compiled check across 84 scripts. `database` passed 16/16 on that same code tree. No full Rust or unfiltered product job on that tree. Read the job results in the verification register, not earlier failures. An author cannot independently sign off their own work.
@@ -114,7 +119,7 @@ Measured on 2026-12-10 on a machine two minutes old: Postgres and the pinned too
 Rules that cost earlier sessions their work:
 - Never run `pnpm build` in the project folder while the preview runs. Every job builds in a disposable copy (`scripts/ci/local.sh`). Stop the dev server before job `app` or `product-gates`, and before a browser trace of heavy pages: the sandbox has 4 GB and the kernel stops the largest process. **This happened: on 2026-12-07 (seventeenth session, third turn) job `app` ran beside the preview and the kernel stopped the preview's server during the production build (AR-54); two earlier turns had done the same without loss, which proves nothing. Since step A.15 `scripts/ci/local.sh` refuses jobs `app` and `product-gates` with exit 3 while a server listens on port 3000 (`scripts/ci/preview-guard.sh`); `CI_BESIDE_PREVIEW=1` overrides the refusal and accepts that the preview goes down. Do not reach for the override to save a minute.** The platform's supervisor does not start the preview's server again by itself. What is known to bring it back: `pnpm run dev` as a background command (ready in seconds; it seeds the fixture database anew, so drafts made in the preview are gone). Whether a server started that way outlives the turn is not known.
 - **Job `app` ends with the leak sweep since the twenty-eighth session (step B.9), and that step starts a second development server** (`scripts/ci/leak-sweep.sh`; about 1.7 GB by itself). Run it with the preview's server stopped and nothing else beside it: no type check, no test run, no browser. Never set `CI_BESIDE_PREVIEW=1` for it. On 2026-12-09 that mistake stopped the preview's server and stalled every command for about six minutes. To stop a stray process, kill it by its number: `pkill -f <pattern>` also matches the shell that runs it.
-- A background command in the hosting sandbox ends after ten minutes. Run the jobs one per command. A cold job `rust` can exceed the limit: split it into the two halves given in `phases.md` A.5.
+- Run one job per command and check the retained job log for its final verdict. A background task status alone is not proof of a pass or failure. Long jobs can exceed the sandbox command window. A split or filtered run is only PARTIAL, not a full F.10 receipt.
 - Each job copies the working files when it starts. To run several jobs on one tree while you keep editing, export the commit once and run the jobs from the export: `mkdir "$WORK/baseline-src" && git archive HEAD | tar -x -C "$WORK/baseline-src"`, then `CI_WITHOUT_RESEARCH=1 bash "$WORK/baseline-src/scripts/ci/local.sh" app` (then `database`, then `rust`). Record `git rev-parse 'HEAD^{tree}'` beside the results.
 - A command that contains `rm -rf` may be refused by the sandbox. The job scripts clean up after themselves.
 - A turn can end without warning. Commit after every step, and write the worklog as you go, not at the end.
@@ -132,7 +137,7 @@ Rules that cost earlier sessions their work:
 
 ## 4. First steps
 
-**Session 72: use `progress.md` §4.** Verify the most recent transfer before restoring anything. Check for new owner decisions. The independent review queue is AR-113–116, not AR-110–112. Keep the signed local checkpoint and all newer work. Use `contracts.md` §10 and the updated `../systems/template-catalog.md` for any real owner design. Do not create new artwork, enroll mocks, charge customers or deploy. The lists below are historical.
+**Session 73: use `progress.md` §4.** Verify the most recent transfer before restoring anything. Check for new owner decisions. The independent review queue is AR-117–120, not AR-113–116. Keep the signed local checkpoint and all newer work. Use `contracts.md` §10 and the updated `../systems/template-catalog.md` for any real owner design. Do not create new artwork, enroll mocks, charge customers or deploy. The lists below are historical.
 
 ### Earlier instructions
 
@@ -192,7 +197,25 @@ Nothing waits for Q-O23 (the owner's confirmation of the launch list): B.11 and 
 7. Take the next eligible step. Stop only when every remaining step is blocked by an owner or provider dependency, and say which.
 
 ## 8. Resume after a sandbox reset
-The hosting sandbox owns `.git` at the workspace root. It has returned four ways; nothing outside a pushed branch or a bundle is safe. Check which case you are in with `git log --oneline -3` and `git branch -a`.
+**Current rule, session 73 — supersedes older recovery examples below.** The hosting sandbox may replace Git history while keeping newer files, change only `.gitignore`, or restore old files while the latest objects still exist. Never assume a fresh branch has the newest work. No agent push, bundle, blanket staging or history rewrite. Older reset commands and bundle procedures are historical, not instructions. Do not restore over local changes.
+
+1. Record `git status -sb`, `git branch -avv`, `git reflog -10`, `git rev-parse HEAD 'HEAD^{tree}'`, the latest worksheet and the exact tree reported to the owner. Preserve all existing refs. Compare a fresh read of the integration branch before relying on it. Stop on unexpected changes, including untracked files that may represent work. Do not print private contents.
+2. If the sandbox committed a file snapshot, compare it with the last known tree **without changing the working directory or real index**. Only when the project ignore rules were replaced and the last trusted ignore blob is confirmed, try the following in a subshell. Use the trusted ref in place of `origin/develop` if the branch is older than a deliberate ignore change.
+
+```bash
+(
+  set -eu
+  export GIT_INDEX_FILE="$(mktemp -d)/index"
+  git read-tree HEAD
+  git restore --source=origin/develop --staged -- .gitignore
+  git write-tree
+)
+```
+
+3. An exact tree match establishes tracked file bytes and modes, **not** commit identity, signatures or history. If it differs, compare the changed paths against later worksheet entries and the last session's edits. A retained job copy may corroborate individual source blobs; never stage its generated files, runtime settings, temporary proxy filename or missing archive as repository changes. Session 73 reconstructed `66d24f1` from the application copy's 15 earlier document versions and matched `f89dada` by accounting for two later measurement lines. The newest recorded files, not either older version, were preserved.
+4. Keep a recovered checkpoint separate until verified. Run the repository identity helper and check the three copies of the ignore rules, the live path gate and the applicable archive guard before transfer. A missing history choice (LK-41) is still the owner's. See [the review worksheet](../worklog/2026-12-12-session-73-recovery-and-review.md).
+
+**Historical cases and observations follow.**
 
 **Before the cases: is `develop` still there? (fifty-ninth session, 2026-12-11.)** `git branch -a -vv` can show the last session's `develop` whole beside the platform's `master`, with the checkout on `master`. Compare the two trees with `git rev-parse 'master^{tree}' 'develop^{tree}'`, and compare both with the tree id in the last session's final message. When all three are the same, nothing was lost: `git checkout develop` changes no file; then run `bash scripts/dev/commit-identity.sh` and `bash scripts/dev/commit-identity.sh --check`, and start PostgreSQL if a job needs it (`bash scripts/dev/local-stack.sh pg`). When the trees differ, or `develop` is missing, go on to the cases below.
 

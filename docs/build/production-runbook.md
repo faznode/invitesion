@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # production-runbook.md — one executable path from a clean machine to production
 > WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
-> STATUS: MAINTAINED. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
+> STATUS: MAINTAINED. Session 73: require a visible flag matrix and retain the client inspection count in the production build step. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
 > OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
 > DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
 > GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
