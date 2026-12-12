@@ -212,7 +212,7 @@ test('G-035: the Status / Story image is the link preview model on a 1080 x 1920
 });
 
 test('G-035: the editor offers the switch beside the guest language, saves an explicit boolean and names the classic exception', () => {
-  const render = (value?: boolean, familyId?: string) => renderToStaticMarkup(createElement(GuestShareChoice, { value, familyId, onChange: () => {} }));
+  const render = (value?: boolean, familyId?: string) => renderToStaticMarkup(createElement(GuestShareChoice, { value, classic: !familyId, onChange: () => {} }));
   assert.match(render(undefined, 'gapura'), /type="checkbox"[^>]*checked=""/, 'unset reads as shown');
   assert.doesNotMatch(render(false, 'gapura'), /checked=""/, 'hidden');
   assert.match(render(true, 'kartu'), /the general link of the invitation, never their personal link/);

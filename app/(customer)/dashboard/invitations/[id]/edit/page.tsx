@@ -11,10 +11,9 @@ import { normalizeStoredConfig } from '@/lib/invitation/content-read';
 import { loadPasscodeState } from '@/lib/invitation/guest-passcode-db';
 import { occasionOf } from '@/lib/invitation/occasion';
 import { GUEST_PHOTO_TYPE } from '@/lib/invitation/post-event';
-import { paletteHex, paletteIds } from '@/lib/invitation/palettes';
+import { currentAppearance, publicEditorConfig, publicThemeOption } from '@/lib/invitation/theme-presentation';
 import { approvedCorpusOptions } from '@/lib/invitation/religious-text';
 import { ownerPreviewPath } from '@/lib/invitation/public-path';
-import { paletteTier } from '@/lib/invitation/theme-entitlement';
 import { themeSwitchOptions } from '@/lib/invitation/theme-switch';
 import { siteAddressOrNull } from '@/lib/invitation/link-preview';
 import { loadPublishedInvitationSummary } from '@/lib/invitation/public';
@@ -22,14 +21,7 @@ import { getPublicOrigin } from '@/lib/invitation/public-url';
 import { editorWordingFor } from '@/lib/occasions/editor-wording';
 import { eventSeatsOffered, occasionOfInvitation } from '@/lib/occasions/profiles';
 import { InvitationEditor } from './editor';
-import type { PaletteOption } from './editor-appearance';
 import type { EditorLink } from './editor-link-preview';
-
-/** G-041: the colour choice, judged like the writers do (`paletteTier`); every registered palette is known. */
-const PALETTE_OPTIONS: PaletteOption[] = paletteIds.map((id) => {
-  const tokens = paletteHex(id);
-  return { id, tier: paletteTier(id) ?? 'standard', bg: tokens.bg, accent: tokens.accent, ink: tokens.ink };
-});
 
 export const dynamic = 'force-dynamic';
 
@@ -111,12 +103,12 @@ export default async function EditInvitationPage({
       wording={wording}
       eventSeats={eventSeatsOffered(ownOccasion)}
       locale={locale}
-      initialConfig={config}
+      initialConfig={publicEditorConfig(config)}
       initialVersion={invitation.version}
       autosave={isFlagOn('EDITOR_AUTOSAVE')}
-      themeOptions={themeOptions}
+      themeOptions={themeOptions.map(publicThemeOption)}
       themeTier={themeTier}
-      paletteOptions={PALETTE_OPTIONS}
+      appearance={currentAppearance(config)}
       corpusOptions={approvedCorpusOptions()}
       guestLanguage={isFlagOn('GUEST_LANGUAGE')}
       guestShare={isFlagOn('GUEST_SHARE')}

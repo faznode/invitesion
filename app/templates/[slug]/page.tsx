@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { activeTemplateBySlug } from '@/lib/catalog/discovery';
 import { isFlagOn } from '@/lib/flags';
+import { getThemeArt } from '@/lib/invitation/theme-art';
+import { catalogPreview } from '@/lib/invitation/theme-presentation';
 import PreviewClient from './preview-client';
 
 /**
@@ -38,7 +40,8 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
 
   return (
     <PreviewClient
-      template={template}
+      template={catalogPreview(template)}
+      artwork={getThemeArt(template)}
       guestName={guestName}
       wizard={isFlagOn('CREATION_WIZARD')}
     />

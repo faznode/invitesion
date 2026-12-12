@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useId } from 'react';
 import { Check, Lock } from 'lucide-react';
-import type { ThemeSwitchOption } from '@/lib/invitation/theme-switch';
+import type { PublicThemeOption } from '@/lib/invitation/theme-presentation';
 import type { Tier } from '@/lib/pricing';
 
 /**
@@ -14,25 +14,23 @@ import type { Tier } from '@/lib/pricing';
 export function ThemeSwitch({
   options,
   tier,
-  templateId,
-  paletteId,
+  design,
   onPick,
 }: {
-  options: ThemeSwitchOption[];
+  options: PublicThemeOption[];
   tier: Tier;
-  templateId?: number;
-  paletteId?: string;
-  onPick: (option: ThemeSwitchOption) => void;
+  design?: string | null;
+  onPick: (option: PublicThemeOption) => void;
 }) {
   const group = useId();
   if (!options.length) return <p className="text-sm text-slate-500">There is no catalog theme for this kind of event yet.</p>;
 
-  const current = options.find((option) => option.id === templateId);
+  const current = options.find((option) => option.name === design);
   const someLocked = tier !== 'premium' && options.some((option) => option.tier === 'premium');
   const summary = current
     ? `In use: ${current.name}`
-    : templateId
-      ? `Theme #${templateId} is not in the catalog.`
+    : design !== undefined
+      ? 'Your current design is no longer in the catalog.'
       : 'No catalog theme is in use yet.';
 
   return (
@@ -41,7 +39,7 @@ export function ThemeSwitch({
       <div className="grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
         {options.map((option) => {
           const locked = option.tier === 'premium' && tier !== 'premium';
-          const chosen = option.id === templateId;
+          const chosen = option.name === design;
           // The app shell pins `bg-white` and `border-slate-200` with unlayered rules (globals.css), so the chosen card
           // carries neither: state variants on the same element could never win against them.
           const tone = chosen
@@ -51,13 +49,13 @@ export function ThemeSwitch({
               : 'cursor-pointer border-slate-200 bg-white hover:shadow-sm';
           return (
             <label
-              key={option.id}
+              key={option.name}
               className={`flex items-center gap-3 rounded-lg border p-3 transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-brand-100 ${tone}`}
             >
               <input
                 type="radio"
                 name={group}
-                value={option.id}
+                value={option.name}
                 checked={chosen}
                 disabled={locked}
                 onChange={() => onPick(option)}
@@ -85,7 +83,7 @@ export function ThemeSwitch({
         })}
       </div>
       <p className="text-xs leading-5 text-pretty text-slate-500">
-        {summary} · Palette: {paletteId ?? 'default'}.{someLocked ? ' Premium themes open after the plan is upgraded.' : ''}
+        {summary}{current ? '.' : ''}{someLocked ? ' Premium themes open after the plan is upgraded.' : ''}
       </p>
       {/* ADR-O37: the switch lists this invitation's own occasion; every other occasion's themes are in the theme list. */}
       <p className="text-xs leading-5 text-pretty text-slate-500">

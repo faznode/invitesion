@@ -16,6 +16,7 @@ import { resolveEventType } from '../lib/invitation/template-event-types';
 import { invitationTemplates } from '../lib/invitation/templates';
 import { CATALOG_THEME_TIERS, catalogThemeTier } from '../lib/invitation/theme-entitlement';
 import { themeSwitchOptions } from '../lib/invitation/theme-switch';
+import { catalogPreview, currentAppearance, editorThemePatch, publicEditorConfig, publicThemeOption } from '../lib/invitation/theme-presentation';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const EVENT_TYPES = ['wedding', 'birthday', 'aqiqah', 'tasyakuran', 'khitanan', 'corporate'] as const;
@@ -85,13 +86,14 @@ test('the picker shows locked Premium themes as unavailable and the chosen theme
   const free = options.find((o) => o.tier === 'standard')!;
   const paid = options.find((o) => o.tier === 'premium')!;
   const render = (tier: 'standard' | 'premium') =>
-    renderToStaticMarkup(createElement(ThemeSwitch, { options, tier, templateId: free.id, paletteId: free.paletteId, onPick: () => {} }));
+    renderToStaticMarkup(createElement(ThemeSwitch, { options: options.map(publicThemeOption), tier, design: free.name, onPick: () => {} }));
   const standard = render('standard');
   const radios = standard.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
   assert.equal(radios.length, options.length);
   assert.equal(radios.filter((tag) => /\sdisabled=""/.test(tag)).length, options.filter((o) => o.tier === 'premium').length);
-  assert.ok(radios.some((tag) => tag.includes(`value="${free.id}"`) && /\schecked=""/.test(tag)), 'the used theme is checked');
-  assert.ok(radios.some((tag) => tag.includes(`value="${paid.id}"`) && /\sdisabled=""/.test(tag)), 'a Premium theme is locked');
+  assert.ok(radios.some((tag) => tag.includes(`value="${free.name}"`) && /\schecked=""/.test(tag)), 'the used theme is checked');
+  assert.ok(radios.some((tag) => tag.includes(`value="${paid.name}"`) && /\sdisabled=""/.test(tag)), 'a Premium theme is locked');
+  assert.doesNotMatch(standard, /Theme #|value="\d+"|templateId|paletteId/);
   assert.match(standard, /<legend[^>]*>Catalog theme<\/legend>/);
   assert.match(standard, /needs an upgrade/);
   assert.match(standard, /Premium themes open after the plan is upgraded\./);
@@ -111,10 +113,29 @@ test('a switch writes the config only: neither writer touches invitations.templa
   assert.match(source('app/(customer)/dashboard/invitations/[id]/checkout/actions.ts'), /hasPaidOrder\(invitationId, invitation\.templateId\)/);
 });
 
-test('the editor offers the switch and sends the catalog id with its palette, keeping the rest of the theme', () => {
+test('the editor and public preview omit stored identities but preserve the selected design and cover', () => {
+  assert.equal(new Set(invitationTemplates.map(({ name }) => name)).size, invitationTemplates.length);
+  for (const template of invitationTemplates) {
+    const current = { theme: { ...template.preset.theme, templateId: template.id, paletteId: 'private-color', cover: { headline: 'Hi' } } };
+    const config = publicEditorConfig(current);
+    assert.deepEqual(JSON.parse(JSON.stringify(config)), { theme: { design: template.name, cover: { headline: 'Hi' } } });
+    const browser = JSON.stringify([catalogPreview(template), config, currentAppearance(current)]);
+    assert.doesNotMatch(browser, /"(?:id|templateId|paletteId|familyId|sectionOrder|fontPairing)"|private-color/);
+    assert.deepEqual(editorThemePatch({ theme: { design: template.name } }, current), { theme: {} });
+    assert.deepEqual(editorThemePatch({ theme: { design: template.name } }, {}), { theme: { templateId: template.id, paletteId: template.paletteId } });
+  }
+  assert.deepEqual(publicEditorConfig({ theme: { templateId: 999999 } }), { theme: { design: null } });
+  for (const input of [{ design: 1 }, { design: 'Not registered' }, { design: 'Sage Garden', templateId: 103 }, { design: 'Sage Garden', paletteId: 'ivory' }]) {
+    assert.equal(editorThemePatch({ theme: input }, {}), null);
+  }
+});
+
+test('the editor sends only the design name and the server resolves its owned palette', () => {
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(editor, /<ThemeSwitch options=\{themes\.options\} tier=\{themes\.tier\}/);
-  assert.match(editor, /onPick=\{\(o\)=>patch\('theme',\{\.\.\.v,templateId:o\.id,paletteId:o\.paletteId\}\)\}/);
+  assert.match(editor, /onPick=\{\(o\)=>patch\('theme',\{\.\.\.v,design:o\.name\}\)\}/);
+  assert.doesNotMatch(source('app/(customer)/dashboard/templates/page.tsx'), /name="templateId"|key=\{template\.id\}/);
+  assert.match(source('app/api/invitations/[id]/detail/route.ts'), /editorThemePatch\(sections, current\.config\)/);
   assert.doesNotMatch(editor, /theme switching (?:is )?coming soon/i, 'the old coming soon note is gone');
   const page = source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx');
   assert.match(page, /loadThemeTier\(id, user\.id\)/);

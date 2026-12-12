@@ -282,14 +282,18 @@ async function main() {
         `${premium.status} ${premium.body?.error?.code}`);
 
       // B-036 (D-054): catalog ids (103 Sage Garden is free; 102 Rose Gold Romance is premium on a Standard palette).
-      const switched = record(await call(backend, 'PATCH', id, { theme: { templateId: 103, paletteId: 'sage' }, expectedVersion: 4 }));
+      const switched = record(await call(backend, 'PATCH', id, { theme: { design: 'Sage Garden' }, expectedVersion: 4 }));
       const afterSwitch = await state(id);
       const [purchased] = await sql`select template_id from invitations where id = ${id}`;
       const switchedConfig = afterSwitch.config as { theme?: { templateId?: number; paletteId?: string }; quote?: { text?: string } };
       check(`${backend}: a switch to a Standard catalog theme is stored, the content kept and the purchased theme untouched (B-036)`,
         switched.status === 200 && switched.body.version === 5 && switchedConfig.theme?.templateId === 103 && switchedConfig.theme?.paletteId === 'sage'
-          && switchedConfig.quote?.text === 'No version' && purchased.template_id === null && coherent(afterSwitch),
+          && switchedConfig.quote?.text === 'No version' && purchased.template_id === null && coherent(afterSwitch)
+          && switched.body.data.theme.design === 'Sage Garden' && !('templateId' in switched.body.data.theme),
         `${switched.status} v${switched.body?.version}`);
+      const privateSwitch = record(await call(backend, 'PATCH', id, { theme: { design: 'Rose Gold Romance' }, expectedVersion: 5 }));
+      check(`${backend}: a public-name switch cannot buy a premium design or expose the private identifier`,
+        privateSwitch.status === 403 && privateSwitch.body.error.code === 'THEME_NOT_ENTITLED' && !privateSwitch.body.error.details && same(await state(id), afterSwitch));
       const upgrade = record(await call(backend, 'PATCH', id, { theme: { templateId: 102, paletteId: 'rose-gold' }, expectedVersion: 5 }));
       check(`${backend}: a Premium catalog theme on a Standard invitation needs an upgrade and writes nothing (B-036)`,
         upgrade.status === 403 && upgrade.body.error.code === 'THEME_NOT_ENTITLED' && same(upgrade.body.error.details, [{ path: 'theme.templateId', reason: 'premium-template' }]) && (await state(id)).versions.length === 5);

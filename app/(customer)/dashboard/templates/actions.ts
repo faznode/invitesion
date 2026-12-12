@@ -31,13 +31,14 @@ export async function useTemplate(formData: FormData) {
   const user = await getUser();
   if (!user || user.role === 'ADMIN') redirect('/sign-in');
 
-  const templateId = Number(formData.get('templateId'));
-  if (!Number.isInteger(templateId) || templateId <= 0) {
+  const names = formData.getAll('design');
+  const name = names[0];
+  if (names.length !== 1 || typeof name !== 'string' || !name.trim() || name.length > 120 || name.includes('\0')) {
     redirect('/dashboard/templates?error=invalid');
   }
 
-  const [template] = await db.select().from(templates).where(eq(templates.id, templateId)).limit(1);
-  if (!template) redirect('/dashboard/templates?error=notfound');
+  const [template, duplicate] = await db.select().from(templates).where(eq(templates.name, name)).limit(2);
+  if (!template || duplicate) redirect('/dashboard/templates?error=notfound');
 
   // B.11 (ADR-O22; docs/build/contracts.md §9): a row of an excluded category is refused before the wizard is offered
   // and before any writer runs. The stored row stays: a row is not an offer.
