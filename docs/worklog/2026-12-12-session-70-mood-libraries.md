@@ -27,5 +27,19 @@ B.17, F.5, F.10, F.13–14 and LK-41 review; ADR-O46 owner packages.
 - [x] `pnpm harness moods tools/template-harness/fixtures/royal-garden/register.json tools/template-harness/fixtures/royal-garden`: 10 pinned masters. Asset and harness checks with B.10 passed 31/31. Both PNG tile pairs had matching opposite edges and all four cutouts had transparent pixels. Two six-second VP9 alpha tracks (24 and 30 fps). Source: original generated landscapes and individual cutouts, processed and keyed locally; procedural patterns and motion. Test fixture, not a claim of commercial clearance.
 - [x] Browser, 1297×802 and 390×844, `/theme-studio`: included motion playing with no surcharge, premium backdrop and motion, mark only on premium selection, IDR 38,000 in sample extras, motion pause, review, reset and matching revision import. Independent visual and license approval still required.
 
+## Files changed
+- `scripts/verify-launch-flags.ts`, `scripts/ci/verify-receipts.ts`, `scripts/dev/recovery-links.ts` and their targeted tests: review fixes in `fb691bc`.
+- `lib/invitation/`, `tools/template-harness/`, `tests/mood-assets.test.ts`, `tests/b10-authorization-coverage.test.ts`, `app/theme-studio/`, `components/theme-studio/`: design review work in `8c538ec`. The fixture has five included and five premium masters plus reduced previews; the price examples are not a rate card.
+- `docs/build/`, `docs/systems/`, router and index: evidence, ownership and next work.
+
+## Tests run
+- `8c538ec` / `a54066b52c8401b456ab3fb8c3aca6b323ef982c`: job database PASS 16/16, 56 s. Receipt parsed successfully. Matched 2,199 regular files to each of the app and database inputs. Both runs use `CI_WITHOUT_RESEARCH=1` and `CI_TREE`.
+- The transfer guard also refused one empty synthetic deployment settings file at three separate points: working copy, index and committed-only. Its message did not print the name. Offline `research` job passed 11/11 in 9 s, exit 0.
+- Decoded both VP9 masters and derivatives with libvpx: every frame contained transparent and visible pixels. 144 included frames, 180 premium. Alpha changes at the loop boundary were below the largest within-loop step for each file. This is technical evidence, not visual approval.
+- Job `app` initially caught the new development route missing from B.5 classification. Explicitly disallow the studio prefix for crawlers and link fetchers as well as retaining `noindex` and production 404.
+
 ## Blockers and notes
-No external approval, staging, real design enrollment, live pricing or payment is implied.
+No external approval, staging, real design enrollment, live pricing or payment is implied. Current mocks and archive unchanged. C and D remain on hold. Do not infer F.10 from two jobs or from earlier jobs on other trees.
+
+## Next action for the next engineer
+Review AR-107–109 independently, then the package boundary, register, generated file quality and preview-only design. See `../build/progress.md` §4 for the owner and provider queue.

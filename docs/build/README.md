@@ -6,7 +6,11 @@
 > DEPS: phases.md, audit-register.md, verification-register.md, acceptance-gates.md, contracts.md, production-runbook.md, decisions.md, open-questions.md, leak-register.md, competitor-workflows.md, category-crosswalk.md, comparison-matrix.md, navigation-map.md, design-system.md, engineer-handoff-prompt.md, progress.md
 > GREP: build guide, masterplan, start here, phases, source of truth, entry point, next step, launch, category crosswalk, RSVPify, Joy, D-100, D-101
 
-## Current starting point — session 69, 2026-12-12 UTC
+## Current starting point — session 70, 2026-12-12 UTC
+
+Start with [the latest worksheet](../worklog/2026-12-12-session-70-mood-libraries.md), the [ledger](progress.md) and [verification records](verification-register.md). AR-102–106 reviewed; AR-107–109 need independent confirmation after their corrections. `/theme-studio` in the development preview demonstrates [the scoped asset rules](../systems/template-catalog.md#scoped-mood-libraries-adr-o48) on generated art. No current catalog design has been enrolled, and there is no live asset sale. All release dependencies in the table below remain.
+
+### Previous checkpoint — session 69, 2026-12-12 UTC
 
 **B.17 is closed.** The [owner's answer to Q-O30](open-questions.md#d-english-only-exit-and-compatibility) accepts the exact [reviewed inventory](../worklog/2026-12-11-session-66-research-english.md#residual-inventory-by-purpose), not a target of zero matches. Keep all 133 occurrences in their 35 files. New writing is English. Do not exempt whole folders or add markers.
 

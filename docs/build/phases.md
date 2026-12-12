@@ -6,6 +6,12 @@
 > DEPS: README.md, verification-register.md, acceptance-gates.md, contracts.md, open-questions.md, leak-register.md, decisions.md, competitor-workflows.md, category-crosswalk.md, production-runbook.md
 > GREP: phase a, phase b, phase c, phase d, phase e, phase f, build sequence, A.2, A.3, B.1, C0, M1, E.1, F.9, exit, rollback, prerequisites
 
+## Current checkpoint — session 70, 2026-12-12
+
+AR-102–106 reviewed. New controls `fb691bc` cover F.5 status cells, F.10 clock membership and F.14 enabled form ownership. F.5 still requires **30 decisions**, not just values. B.17 remains closed. No new staging evidence. F.3, F.7–8 and F.13–15 are open **on the target**, not locally actionable rollout instructions. Respect the staging order below, including F.3 before F.6. C0 and D remain on hold. See [progress](progress.md) §4 for the current queue.
+
+The separate owner design track now has a development-only [mood library proof](../systems/template-catalog.md#scoped-mood-libraries-adr-o48), `8c538ec`. The sample is not an approved template or a change to the launch gate. Keep asset sales off until verified rights are enforced on the saved selection and both writers agree on pricing and publication.
+
 ## How to use this file
 - Work top to bottom. A phase starts when the one before meets its gate (`acceptance-gates.md` §3). Steps inside a phase can run in parallel unless a prerequisite says otherwise.
 - **Shortest safe path to launch:** A → B → C → D → F, with E.4 beside D; the rest of E before the affected occasions are promoted.

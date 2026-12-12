@@ -105,6 +105,8 @@ Each pattern names its backend contract. Statuses and field names come from `con
 | OWNER | the card, the group pages' showcase pieces, the sample content of a template page |
 
 ### 8.2 Invitation editor and creation
+
+**Development study, session 70.** `/theme-studio` uses the existing wordmark, paper, ink, mist and yellow action tokens. It shows a single template's asset layers next to a portrait preview, stacked on narrower screens. Accordion headings expand native radio groups. A premium choice adds the visible sample price and a decorative, pointer-transparent mark. The mark is absent when only included choices remain. Motion respects the initial reduced-motion preference and can be paused; enlarging the preview makes the other controls inert until exit. A reopened file locks the asset fieldsets while permitting text edits. Review is a modal dialog. No host layout, purchase control or published guest page changes.
 | | |
 |---|---|
 | Contract | creation: one draft per creation key through `createDraftInvitation` (`contracts.md` §9). Saving: `PATCH /api/invitations/[id]/detail`, version-checked. The design lock: content is editable, design is not (`contracts.md` §5, §10) |
