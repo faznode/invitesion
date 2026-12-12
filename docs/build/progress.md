@@ -1,11 +1,11 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # progress.md — the live progress ledger: done, in flight, next
 > WHAT: The one page that answers "where do I start?" without reading a session transcript: the checkpoint, the task in flight with what is finished and what is left of it, every step of the build order with its state and its proof, and the next eligible steps. The running session updates it when a task STARTS and when it ENDS, in the same commit as the work.
-> STATUS: LIVE. Session 73, 2026-12-12 UTC. Session 72 transfer verified; synthetic restore complete. AR-113–116 reviewed; AR-117–120 corrected on `83824b3`. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
+> STATUS: LIVE. Session 74, 2026-12-12 UTC. Session 73 interaction reports confirmed. AR-117–120 reviewed; AR-121–124 corrected on `c03c126`. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
-> UPDATED: 2026-12-12 UTC (session 73: confirmed both prior trees, repeated the fixture restoration, reviewed AR-113–116 and tightened local evidence checks. Earlier checkpoints are in §§1–5.)
+> UPDATED: 2026-12-12 UTC (session 74: checked the remaining browser reports, reviewed AR-117–120 and corrected package and build evidence. Earlier checkpoints are in §§1–5.)
 
 ## 0. How this page is kept
 - **When a task starts:** write it into §2 with the UTC time, the files it will touch and its checklist, and set its row in §3 to IN FLIGHT. Commit that with the first change, or alone.
@@ -16,6 +16,8 @@
 - State words: DONE (verified on a named tree), IN FLIGHT (started; §2 says what is left), OPEN (buildable now), OWNER (needs an owner answer; work continues around it with the stated default), PROVIDER (needs an external account), BLOCKED (needs an earlier step).
 
 ## 1. Checkpoint
+**Session 74, 2026-12-12 UTC.** `develop` retained the signed session 73 commits through `e7d7f99` / `f204a14`, ahead of GitHub `45daa71`. `9e87bd8` records the prior interaction reports. Reviewed AR-117–120. Four corrections: `c9c8632`, `ceeefa3`, `ea7ccd3` and `d7c9114` / `c03c126253a3c839c05f414e76010f5b99871a70`. See [the worksheet](../worklog/2026-12-12-session-74-validation-review.md) and [job evidence](verification-register.md#2-checks-since-2026-12-05-newest-first). Keep later documentation commits. No launch approval, production change or push.
+
 **Session 73, 2026-12-12 UTC.** GitHub `develop` at `45daa71` still lacked session 72. Reconstructed its exact code tree `66d24f1` in `d6cd199` and matched the subsequent `f89dada` plus two measurement lines in `6b54493`. `66cf666` documents the fresh recovery proof. Independently reviewed AR-113–116. Four focused corrections: `5c5d755`, `90b310f`, `dfaa443`, `d8aa2a6` / `83824b39e643efda9d4bb708b1ed4971fc294750`. [Worksheet](../worklog/2026-12-12-session-73-recovery-and-review.md) and [job evidence](verification-register.md#2-checks-since-2026-12-05-newest-first). No production, owner approval or remote change.
 
 **Session 72, 2026-12-12 UTC.** GitHub `develop` at `45daa71` / `39f60ba8af0aa5f8a140e7b27a4c3c7fc31bbc13` contains sessions 69–71, including session 71's documentation in `ec8d516`. The fresh unfiltered application job passed there, not on the missing prior machine. New code commits on local `develop`: `a16f277` (AR-113), `2a0d038` (AR-114), `2b937a3` (AR-115) and `9824052` (AR-116). Code tree `66d24f1d6d8739d99e1a7398d93c9b04d2fd0412`. [Worksheet](../worklog/2026-12-12-session-72-theme-review.md). Verify subsequent record commits too. No remote or launch change.
@@ -176,7 +178,9 @@
 **Session 74, 2026-12-12, 18:10 UTC. IN FLIGHT.** Local `develop` at `e7d7f99`, tree `f204a147a2da449d230f21e4be956d2938e043ae`, includes all eleven commits above GitHub `45daa71`. See the [worksheet](../worklog/2026-12-12-session-74-validation-review.md).
 - [x] Confirmed four interaction reports from the session 72 build, closed the previous worksheet and verified the running development preview.
 - [x] Reviewed AR-117–120. The original 22 checks passed. Five new failure cases reproduced before corrections for escaped separators and plain-ID conflicts, duplicate package fields, raster master completeness and grouped or escaped browser literals. No approval or application changed.
-- [ ] Run the local checks on the resulting tree. Update the handoff, audit and verification registers and system notes. No change to release authority.
+- [x] `d7c9114` / `c03c126`: database 16/16, 44 focused tests across three groups. Confirmed 2,216 regular source files in each isolated app and database copy. The ten intact image and motion pairs passed both file checks. Both refused 16 corrupt master inputs and 15 ambiguous manifests.
+- [x] Full application job 8/8 on `c03c126`, 542 s. Both clocks passed 1,586/1,586. The production inspection counted all 84 emitted scripts. The five discovery counts were zero. App and database receipts verified.
+- [ ] Complete the unfiltered engine job in `s74-rust` on the same input (all 2,216 regular blobs matched). Restore the preview and close the records after checking the result. No change to release authority.
 
 **Session 73, 2026-12-12, 17:41 UTC. Historical checklist.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records.
 - [x] Confirm the recovery exit, preview and transfer in both worksheets and the verification register. The full code tree `66d24f1` and pre-measurement record tree `f89dada` matched. See [session 73](../worklog/2026-12-12-session-73-recovery-and-review.md).
@@ -1604,7 +1608,13 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | F.3, F.6 to F.8, F.13 to F.15 | BLOCKED by release order and staging prerequisites | `1aad2cf` and `aa12497` rehearse old rows and both stores, compare the file bytes across the upgrade from 0031 to 0035, and check personal form ownership in both profile modes. This is not staging. F.8, F.13–15 and F.3 need staging, drills, migration, restore and scheduling evidence. F.6 follows F.3 in the release-candidate sequence: the legacy `config.seatingPlan` import is still present in `/logs`, even though B.15 hid the redundant placeholder. F.7 needs M7 and an operator walk-through. |
 
 ## 4. Next eligible steps, in order
-**Session 73. Use this queue, not earlier lists.**
+**Session 74. Use this queue, not earlier lists.**
+1. Check the actual tracked tree, local branches and latest reported commit against the [worksheet](../worklog/2026-12-12-session-74-validation-review.md). Preserve work newer than the implementation `d7c9114`. Do not discard the repository ignore file. No push, history rewrite or bundle. The session 73 interaction reports are accounted for.
+2. Review [AR-121–124](audit-register.md#1-how-to-read-this) in a different session. Focus on the four corrections only. Compare what a reviewer sees in both decision tables, both file paths for the same package, the original and reduced raster bytes, and compiled literals without combining unrelated objects. No changes to owner decisions, budgets or the study. Close the review if the evidence holds.
+3. Follow [the owner review groups](open-questions.md#f5-owner-review--30-settings-still-undecided) for F.5 when decisions arrive. A licensed design, its files and a reviewed register unlock the [package procedure](../systems/template-catalog.md#dynamic-owner-packages-adr-o49), not automatic sale. No new mock or commercial enrollment.
+4. See [release prerequisites](README.md#what-still-prevents-launch): C0 (Q-O15/17/26), D (Q-O14/20), real staging accounts for E.7 and F.4, policy for F.1–2, staging, restore and scheduling proof, and the transfer decision. F.10 still needs the actual candidate, all four complete jobs on its tree and operator sign-off. Preserve Q-O29. Do not combine older launch evidence or reopen completed Phase A or B work.
+
+**Session 73. Historical list.**
 1. Compare the owner’s latest `develop`, local refs and actual tracked tree with [the worksheet](../worklog/2026-12-12-session-73-recovery-and-review.md). Preserve later work. The recovered session 72 `66d24f1` and `f89dada` matched; its restore and AR-113–116 review are finished. Do not replace these files with `45daa71` or the platform ignore file. No push, history rewrite or bundle.
 2. Independent review: verify AR-117–120 only, starting with the [audit rows](audit-register.md#1-how-to-read-this) and [receipts](verification-register.md#2-checks-since-2026-12-05-newest-first). These are local validation changes, not new launch gates. Do not treat the review as authority to change the matrix or design.
 3. When a licensed package and its prior register arrive, follow [ADR-O49](../systems/template-catalog.md#dynamic-owner-packages-adr-o49). No new fixtures, commercial activation, customer saves, clean delivery or changes to the 64 mocks.

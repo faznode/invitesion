@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # production-runbook.md — one executable path from a clean machine to production
 > WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
-> STATUS: MAINTAINED. Session 73: require a visible flag matrix and retain the client inspection count in the production build step. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
+> STATUS: MAINTAINED. Session 74: unique decision IDs, explicit status cells and compiled literal checks. Session 73: require a visible flag matrix and retain the client inspection count in the production build step. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
 > OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
 > DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
 > GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
@@ -30,7 +30,9 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 **Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
 
 ## 2. Fixture and database verification
-Session 73: keep both the launch matrix and the owner register in plain Markdown: exact headings, unindented tables, no HTML wrappers, block comments or fenced examples. The file summary may be a single standalone comment. A hidden example is not a decision. Keep the original application log, including the single nonzero ADR-O49 script count within the production build step. A result pasted into another step is not build evidence.
+**Decision evidence (F.5).** Keep the launch matrix and owner register in plain Markdown: exact headings, unindented tables, no HTML wrappers, block comments or fenced examples. The file summary may be a single standalone comment. Use ordinary, unescaped cell separators. Keep IDs unique across plain and bold entries. Only bold owner IDs with explicit bindings in the status cell can approve a flag. Do not change a pending decision to make a check pass.
+
+**Build evidence (ADR-O49).** Keep the original application log, including the single nonzero client script count within the production build step. A result pasted into another step is not build evidence. When the script check fails, trace the compiled file back to its import or serialized data. Parentheses and character escapes do not make private references public.
 
 Session 72: the `app` build step also checks the emitted client scripts. If that check reports a private catalog record, inspect runtime imports, including modules that export design tokens. Removing fields from page props does not stop a shared module from pulling an entire catalog into the browser. This check does not replace the discovery sweep or a browser review.
 

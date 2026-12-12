@@ -24,11 +24,49 @@ F.5, ADR-O49, F.10. Local evidence only.
 - [x] Review of `5c5d755`, `90b310f`, `dfaa443`, `d8aa2a6`: 22/22 baseline checks passed. Five added regressions failed before correction: escaped status delimiter and plain-ID conflict; duplicate fields in package data; repinned image headers; missing decoded master check; grouped or escaped literals. Preserved the production receipt format.
 - [ ] Run the committed-tree jobs, record their evidence and complete the handoff.
 
+## Review of session 73
+**CHANGES NEEDED on the previous implementation, not a release block added to the product.** The examples in AR-117–120 remain covered. Review the four changes below in another session, not as a continuation of this verdict.
+
+| Lens | Evidence and assessment |
+|---|---|
+| Maintainability | Minor, AR-122: one original-key check was isolated to register parsing. Reuse it for the full manifest and bank rather than writing another parser. |
+| Code quality | Major for preflight, AR-123: the scanner decoded the derivative but read only the original image header. A valid preview could accompany a broken original. |
+| Privacy | Major for the build check, AR-124: semantically identical literal catalog records could be missed. This is a test limitation. The 84 retained production scripts did not contain a matching record. |
+| Performance | Raster decoding runs only in the offline check. No new runtime import, delivery subprocess, request or application dependency. |
+| Evidence quality | Major for preflight, AR-121: a Markdown delimiter could be part of the preceding field, and a second owner row in older notation could be ignored. Do not infer consent from a default. |
+| Domain | No changes to prices, paid access, tiers, invitation content, registered codes, flags or owner decisions. A successful bank comparison is not an approval of rights. |
+
 ## Files changed
-- Session worksheet and progress ledger at start.
+- `c9c8632` — `scripts/verify-launch-flags.ts` and `tests/f5-launch-flags.test.ts`.
+- `ceeefa3` — `tools/template-harness/package-json.ts`, `gates.ts`, `mood-library.ts` and `tests/theme-register.test.ts`.
+- `ea7ccd3` — `tools/template-harness/mood-files.ts` and `tests/theme-derivatives.test.ts`.
+- `d7c9114` — `scripts/ci/check-client-catalog.ts` and `tests/theme-client-output.test.ts`; tree `c03c126253a3c839c05f414e76010f5b99871a70`.
+- Session 73 closure and session 74 worksheet, overview, index, catalog contract, build guide, registers, runbook and handoff records. No generated inputs or raw reports added to the repository.
 
 ## Tests run
 - Development `/theme-studio`, dark mode at 950 × 776: selected the premium background, all eleven image elements had decoded widths and the video had a 240 px frame, ready state 4. Pause switched the button to Play motion.
+
+### Focused checks on the implementation
+- `pnpm exec tsx --test` in three groups: `tests/f5-launch-flags.test.ts` 9/9; `tests/theme-register.test.ts`, `tests/theme-client-output.test.ts` and `tests/f10-receipts.test.ts` 12/12; `tests/theme-derivatives.test.ts`, `tests/mood-assets.test.ts` and `tests/template-harness.test.ts` 23/23. The live wording update also passed all nine decision tests.
+- `scripts/verify-launch-flags.ts`: expected BLOCKED, exit 1, 32 rows, 30 pending, zero discrepancies. The seven workflow groups match the pending set exactly. In memory only: two fully decided matrices matched, then changing one setting at a time reported exactly that disagreement in all 64 cases.
+- `pnpm harness moods` with the original study and a separate register from the prior app copy passed, 10 choices, review only. Repeated the full-manifest exercise on a temporary copy of the existing Basic sample and the study. On each pass the individual file gate and whole-library check accepted the original ten pairs. The Basic budget still failed: 357.7 KiB premium background against 200 KiB; motion 2 against 1. No changes to those criteria.
+- On that copy, adjusted bytes and hashes in the manifest and the candidate register together, omitting the history check for these negative cases so a changed digest alone could not explain a refusal. Two WebP headers, six partial PNGs, six PNGs with unreadable pixel data but intact dimensions and end chunks, and two partial WebM streams failed both paths. Both readers refused 15 duplicate fields with escaped spelling. The original copy passed both file checks again. No study or catalog file changed in the checkout.
+- Direct client check: for every catalog entry, five grouped or escaped ID/slug variants rejected and five separate or public controls accepted. The ten permanent references in escaped strings and templates were refused, and their ten public codes accepted, with both hexadecimal and Unicode escapes. Total 360 negative and 340 positive controls. Prior build: all 84 real scripts passed. The session 73 app receipt on `83824b3` passed with the proof in place. Missing proof, five malformed counts and moving it to each of the other seven steps failed.
+
+### Application test inventory
+- The primary suite passed 1,586/1,586 in 169 seconds; the skewed suite passed the same 1,586 in 133 seconds. No skipped, failed, cancelled or future cases. Relative to session 73, all 1,581 previous case names remain in order and five were added. The SHA-256 of each ordered name list (LF separator, no trailing newline) is `5e3dc9dca41e313f005d4985da45b4fd9af04ac3e1c547fedaf8372b5347f445`.
+- Compared `66d24f1` and `c03c126` over `app`, `lib`, `components`, `services/api`, `templates`, `contracts` and the four product job definitions. No changes. This comparison explains the scope, not a reason to assign a receipt to another tree.
+
+### Local jobs
+Pinned input `CI_TREE=c03c126253a3c839c05f414e76010f5b99871a70 CI_WITHOUT_RESEARCH=1 WORK=<separate directory> bash scripts/ci/local.sh <job>`. No filter or preview override. Verified each of the 2,216 regular blobs in the application and database exports against the Git tree. Paths below are disposable, outside the project; only the summaries belong here.
+
+| Job | Evidence | SHA-256 of retained log (not a signature) |
+|---|---|---|
+| `app` | `s74-app`, unfiltered 8/8 in 542 s, exit 0. Typecheck 46 s, two suites 169 and 133 s, manifests 3 and 1 s, production build 83 s, storage refusal 1 s, discovery sweep 100 s. Verified receipt and 84-script count against disk. | `b6225d487543ad0a2b90b2c251cd32ba2b54108463d579d626403b79e3e97048` |
+| `database` | `s74-db`, PostgreSQL fixture `invitesion_ci_s74_checks`, 16/16, 81 s, exit 0. Payment and view dedupe included; receipt verified. | `cd40ba0a84576a97da5232d7e21fe064a6d96a42026225df38e5bfe5ce8bc41f` |
+
+- The build output had 84 nonempty JavaScript files under `.next/static/chunks`, exactly the printed count. This is not an assertion of identical builds: 72 of the 84 files had matching SHA-256 digests in the previous output. Discovery sweep: all five counted classes zero; other word matches on the reviewed list. Removing each result in turn invalidated the relevant receipt in all 24 cases across the app and database logs.
+- Engine job: the earlier session 71 writer exercise was filtered. To check the full chain on the current input, installed the pinned Rust 1.100.1 toolchain outside the checkout, including Clippy and rustfmt, and confirmed the local locked dependency metadata. `WORK=/vercel/share/work/s74-rust`, `CI_DB=invitesion_ci_s74_engine`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_PROFILE_TEST_DEBUG=0`, `CARGO_BUILD_JOBS=2`. All 2,216 engine export blobs matched. The preview remained stopped during the heavy jobs.
 
 ## Blockers and notes
 Owner settings, rights review, deployment prerequisites, provider access and real staging remain separate. No push, bundle, live data or flag changes.
