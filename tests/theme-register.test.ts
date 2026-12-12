@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkMoodLibrary } from '../tools/template-harness/mood-library';
+import { runChecks } from '../tools/template-harness/gates';
 import { assertRegisterContinuity, indexMoodLibraries, type AssetRegister } from '../lib/invitation/mood-catalog';
 import { createThemeAdapter } from '../lib/invitation/theme-adapter';
 import sample from '../tools/template-harness/fixtures/royal-garden/bank.json';
@@ -34,6 +35,25 @@ test('history comparison needs an independent, populated and unambiguous prior f
   assert.throws(() => compare(previous), /bank.json/);
   writeFileSync(candidate, JSON.stringify(register).replace('"publicCode":', '"public\\u0043ode":"INV-JVTest-99","publicCode":'));
   assert.throws(() => compare(previous), /duplicate/i);
+});
+
+test('both package gates reject duplicate JSON keys before using the last value', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'package-review-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const candidate = join(folder, 'candidate.json');
+  writeFileSync(candidate, JSON.stringify(register));
+  const check = () => checkMoodLibrary(candidate, [folder]);
+  const ambiguous = JSON.stringify(sample).replace('"offers":', '"o\\u0066fers":[],"offers":');
+  writeFileSync(join(folder, 'bank.json'), ambiguous);
+  assert.throws(check, /duplicate.*offers/i);
+  const file = join(folder, 'template.manifest.json');
+  for (const content of [`{"assetBank":${ambiguous}}`, '{"assets":[],"assets":[]}']) {
+    writeFileSync(file, content);
+    assert.throws(check, /duplicate/i);
+    const result = runChecks(folder);
+    assert.equal(result.manifest, null);
+    assert.match(result.gates[0].problems.join(' '), /duplicate/i);
+  }
 });
 
 test('a complete package cannot quietly retire an unrelated active register entry', () => {

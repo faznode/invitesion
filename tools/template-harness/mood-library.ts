@@ -1,28 +1,14 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import ts from 'typescript';
+import { parsePackageJson } from './package-json';
 import { assertRegisterContinuity, checkedMoodSnapshot, parseMoodBank, registerSchema } from '../../lib/invitation/mood-catalog';
 import { manifestSchema } from './schema';
 import { checkMoodFiles, readMoodFile } from './mood-files';
 import { LICENSE_ALLOWLIST } from './policy';
 
 function readRegister(path: string) {
-  const source = readFileSync(path, 'utf8');
-  const rows = registerSchema.parse(JSON.parse(source));
+  const rows = registerSchema.parse(parsePackageJson(readFileSync(path, 'utf8')));
   if (!Object.keys(rows).length) throw new Error('An empty register is not a reviewed baseline. Omit --previous for the initial review.');
-  // JSON.parse keeps just the last occurrence. Check the original keys, including escaped spellings, before comparing.
-  function visit(node: ts.Node) {
-    if (ts.isObjectLiteralExpression(node)) {
-      const seen = new Set<string>();
-      for (const entry of node.properties) {
-        if (!entry.name || !ts.isStringLiteral(entry.name)) throw new Error('Expected a JSON register key.');
-        if (seen.has(entry.name.text)) throw new Error(`Duplicate register key: ${entry.name.text}`);
-        seen.add(entry.name.text);
-      }
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(ts.parseJsonText('register.json', source));
   return rows;
 }
 
@@ -38,10 +24,10 @@ export function checkMoodLibrary(registerPath: string, folders: string[], previo
   }
   const packages = folders.map((folder) => {
     const root = realpathSync(folder);
-    const read = (name: string) => readMoodFile(root, name);
+    const read = (name: string) => parsePackageJson(readMoodFile(root, name).toString('utf8'));
     const manifest = existsSync(join(root, 'template.manifest.json'))
-      ? manifestSchema.parse(JSON.parse(read('template.manifest.json').toString())) : null;
-    const bank = parseMoodBank(manifest ? manifest.assetBank : JSON.parse(read('bank.json').toString()));
+      ? manifestSchema.parse(read('template.manifest.json')) : null;
+    const bank = parseMoodBank(manifest ? manifest.assetBank : read('bank.json'));
     for (const { id, metadata } of bank.offers) {
       const file = manifest?.assets.find((item) => item.id === id);
       if (manifest && (!file || !LICENSE_ALLOWLIST.includes(file.license))) throw new Error(`Missing approved license: ${id}`);
