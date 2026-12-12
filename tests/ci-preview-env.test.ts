@@ -50,6 +50,66 @@ test('the local runner keeps its final verdict and exit code even when the termi
   }
 });
 
+test('a refused build replaces a stale success without touching previous job output', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'ci-refusal-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const scripts = join(root, 'scripts/ci');
+  mkdirSync(scripts, { recursive: true });
+  mkdirSync(join(root, 'logs'));
+  mkdirSync(join(root, 'ci-out/app'), { recursive: true });
+  const marker = join(root, 'ci-out/app/previous');
+  writeFileSync(marker, 'preserved');
+  copyFileSync('scripts/ci/local.sh', join(scripts, 'local.sh'));
+  writeFileSync(join(scripts, 'preview-guard.sh'), 'echo "ci: refused: preview active" >&2\nexit 3\n');
+  const log = join(root, 'logs/ci-app.log');
+  writeFileSync(log, 'job app PASS exit=0\n');
+  const result = spawnSync('bash', ['scripts/ci/local.sh', 'app'], {
+    cwd: root, encoding: 'utf8', env: { NODE_ENV: 'test', PATH: process.env.PATH, WORK: root },
+  });
+  assert.equal(result.status, 3);
+  assert.match(result.stderr, /preview active/);
+  assert.equal(readFileSync(marker, 'utf8'), 'preserved');
+  const saved = readFileSync(log, 'utf8');
+  assert.doesNotMatch(saved, /PASS/);
+  assert.match(saved, /job app +REFUSED.*exit=3/);
+});
+
+test('a failed scratch database setup cannot reach the job or produce a green receipt', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'ci-setup-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const project = join(root, 'project');
+  const scripts = join(project, 'scripts/ci');
+  mkdirSync(scripts, { recursive: true });
+  for (const file of ['local.sh', 'preview-guard.sh']) copyFileSync(join('scripts/ci', file), join(scripts, file));
+  writeFileSync(join(root, 'pnpm'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });
+  writeFileSync(join(root, 'psql'), '#!/bin/sh\nexit 8\n', { mode: 0o700 });
+  writeFileSync(join(scripts, 'database.sh'), 'echo "ci: should not run"\n');
+  const result = spawnSync('bash', ['scripts/ci/local.sh', 'database'], {
+    cwd: project, encoding: 'utf8', env: { NODE_ENV: 'test', PATH: `${root}:${process.env.PATH}`, WORK: root },
+  });
+  const saved = readFileSync(join(root, 'logs/ci-database.log'), 'utf8');
+  assert.doesNotMatch(saved, /should not run|PASS/);
+  assert.equal(result.status, 8, result.stderr);
+  assert.match(saved, /job database +FAIL.*exit=8/);
+  for (const option of [{ CI_TREE: 'not-a-full-tree' }, { CI_DB: 'not_a_scratch_name' }]) {
+    const refused = spawnSync('bash', ['scripts/ci/local.sh', 'database'], {
+      cwd: project, encoding: 'utf8', env: { NODE_ENV: 'test', PATH: `${root}:${process.env.PATH}`, WORK: root, ...option },
+    });
+    assert.equal(refused.status, 2);
+    assert.match(readFileSync(join(root, 'logs/ci-database.log'), 'utf8'), /job database +FAIL.*exit=2/);
+  }
+});
+
+test('skipping the research archive is retirement, not a passing research run', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'ci-retired-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const result = spawnSync('bash', ['scripts/ci/local.sh', 'research'], {
+    encoding: 'utf8', env: { NODE_ENV: 'test', PATH: process.env.PATH, WORK: root, CI_WITHOUT_RESEARCH: '1' },
+  });
+  assert.equal(result.status, 0);
+  assert.match(readFileSync(join(root, 'logs/ci-research.log'), 'utf8'), /job research +RETIRED.*exit=0/);
+});
+
 test('AR-66: the reader of assigned names takes a name at a line start and nothing else', () => {
   assert.deepEqual(assignedNames('# NOTE=1\nFIRST=1\n  SECOND=2\nconst third = 3;\nFOURTH_5=x'), ['FIRST', 'FOURTH_5']);
 });

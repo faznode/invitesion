@@ -59,7 +59,7 @@ test('jobs that do not build, and a caller who accepts the risk, are not refused
 test('local.sh asks the guard first: before it removes an output folder, copies the project or drops a database', () => {
   const local = readFileSync(join(process.cwd(), 'scripts/ci/local.sh'), 'utf8');
   const runJob = local.slice(local.indexOf('run_job() {'));
-  const ask = runJob.indexOf('bash "$PROJECT/scripts/ci/preview-guard.sh" "$job" || return $?');
+  const ask = runJob.indexOf('bash "$PROJECT/scripts/ci/preview-guard.sh" "$job"');
   assert.notEqual(ask, -1, 'run_job asks the guard and passes its code on');
   for (const later of ['rm -rf "${CI_OUT:?}/$job"', 'sync_copy &&', 'fresh_db &&']) {
     const at = runJob.indexOf(later);
