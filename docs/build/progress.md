@@ -171,12 +171,17 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Session 72, 2026-12-12, 17:09 UTC. IN FLIGHT.** `develop` at `45daa71` includes session 71's code and records. See [worksheet](../worklog/2026-12-12-session-72-theme-review.md).
+**Session 73, 2026-12-12, 17:41 UTC. IN FLIGHT.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records. Session 72's ledger row stays in flight until the rehearsal result is confirmed.
+- [x] Confirm the recovery exit, preview and transfer in both worksheets and the verification register. The full code tree `66d24f1` and pre-measurement record tree `f89dada` matched. See [session 73](../worklog/2026-12-12-session-73-recovery-and-review.md).
+- [ ] Review AR-113–114 in the launch verifier, register, library and tests.
+- [ ] Review AR-115–116 from both file gates to the route and compiled script check. Exercise any corrections, then update the system notes, audit, phase and handoff records.
+
+**Session 72, 2026-12-12, 17:09 UTC. DONE; transfer confirmed in session 73.** `develop` at `45daa71` includes session 71's code and records. See [worksheet](../worklog/2026-12-12-session-72-theme-review.md).
 - [x] The new application run on the owner merge `39f60ba` passed 8/8, 547 s, exit 0. Both clocks 1,568/1,568. Receipt verified against that job definition. The missing session 71 retry is not claimed as a pass.
 - [x] Reviewed AR-110–112, adapter, scene, register, file action, media route, web projections and switch in both directions, including the four moved tests. AR-113–116 are new, distinct review work. The build's previous checks missed 64 private numeric template identities carried by a client import.
 - [x] `66d24f1`: database 16/16, 1,577/1,577 on each clock. Production build checked all 84 emitted scripts. The old catalog pairs no longer appear. No release approval.
 - [x] Corrected application receipt: 8/8 in 507 s, exit 0, `66d24f1`. All original test names retained, nine new names. Both clocks identical. All five counted discovery classes zero.
-- [ ] Record the focused site measurement and synthetic HTTP rehearsal; restore the development preview, then finish the transfer checks.
+- [x] Session 73 verified the focused site measurement records, matched the transferred trees, repeated the synthetic HTTP rehearsal and exercised the development preview. The previous process's exit remains unknown.
 
 **Session 71, 2026-12-12, 16:07 UTC. Interrupted; resumed in session 72.** Recovered the exact session 70 endpoint `babaf19` on `session-71-theme-config` without changing the snapshot branch. See [worksheet](../worklog/2026-12-12-session-71-theme-adapter.md).
 - [x] Review AR-107–109 in the three verifiers and against the retained application log. Corrected adjacent AR-110–112.
@@ -1523,7 +1528,9 @@ No file of the engine changed in the step and the shared creation vectors are cu
 **Found beside the step and fixed in the same turn: AR-52 (step A.13). As it was found:** `tests/b019-image-variants.test.ts` ("generation is flagged and best-effort") depends on the machine. `tests/support/render-guest-page.ts` sets its unreachable `POSTGRES_URL` only when none is set (`??=`); when the shell exports a database that answers (seen on the lost machine with the preview's fixture database, `127.0.0.1:54329`), the enqueue reaches it and the test fails: 11 of 12, and 12 of 12 with `env -u POSTGRES_URL`, on the same files. On the third turn's machine no shell held a `POSTGRES_URL`; the failure was reproduced there by naming the address `.env.development.local` holds, and step A.13 removed it.
 
 ## 3. Ledger
-**Session 72: session 71 application verdict, AR-110–112 and ADR-O49 review — IN FLIGHT.** See §2. No change to release status.
+**Session 73: restore confirmation and independent AR-113–116 review — IN FLIGHT.** See §2. No change to release status.
+
+**Session 72: session 71 application verdict, AR-110–112 and ADR-O49 review — DONE on `66d24f1`.** Session 73 verified the transfer and completed the interrupted recovery evidence.
 
 The owner's order inside Phase B is D-093. Rows are in the order of work, not of their ids.
 

@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Worklog — 2026-12-12 — Session 72, configuration review
 > WHAT: Complete interrupted application verification and independently review the session 71 changes.
-> STATUS: IN PROGRESS
+> STATUS: DONE. Session 73 confirmed the transfer and ran the outstanding rehearsal afresh on the verified measurement copy.
 > OWNER: Session 72
 > DEPS: ../build/progress.md, ../build/verification-register.md, ../systems/template-catalog.md
 > GREP: worklog, AR-110, AR-111, AR-112, ADR-O49, theme adapter
@@ -27,7 +27,7 @@ F.5, F.10, F.14 evidence only; §10 template contract, ADR-O48/49. No new releas
 - [x] AR-114 commit `2a0d038` / `2dbde67aee5455b484020f8c598df5c876bc68a3`. AR-115 `2b937a3` / `ff8d69551d1ab4bbb8f0b1f2d56c7a49b6a61256` pins the ten existing files. A disposable copy without the preview directory passed the old checker and failed the new one. No media, ID or existing field changed. One negative test initially passed the same object’s PNG as its preview; that reached the earlier digest refusal, so the format test now uses a different PNG. Derivative controls 3/3, mood and B.10 14/14, including real handler and action calls in three environments and a substituted master. `pnpm harness moods` checked all ten previews and masters with ffprobe for both video pairs.
 - [x] AR-116: on `39f60ba`, 1/85 client scripts (`33pft677-rcrf.js`) embedded 64 numeric ID and slug pairs despite the correct page projections. The five interactive scenes import `WORLD_DNA`; that module had runtime catalog imports. After separation on `66d24f1`, the comparison found zero pairs in 84 scripts. Aggregate emitted JS was 3,046,650 vs 3,014,217 bytes. This is the set of all compiled scripts, not the transfer size of any one page.
 - [x] Verified the complete `app` and `database` checks on `66d24f1`. Compared the two clock sequences with each other and their test inventory against the owner merge: nine additional names, zero removed.
-- [ ] Finish the focused production measurement, synthetic restore and development preview handoff.
+- [x] Measurement recorded below. [Session 73](2026-12-12-session-73-recovery-and-review.md) verified both transferred trees and the two subsequent measurement lines, checked the development preview and completed a fresh rehearsal including 100 HTTP checks and both database validators. The interrupted process itself is not counted.
 
 ## Files changed
 - Approval table scope: `scripts/verify-launch-flags.ts`, `tests/f5-launch-flags.test.ts`, `docs/build/production-runbook.md`.
