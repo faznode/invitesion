@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { releaseJobs, verifyReceipt } from '../scripts/ci/verify-receipts';
+
+const tree = '1'.repeat(40);
+const suite = ['ℹ tests 42', 'ℹ suites 0', 'ℹ pass 42', 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0'];
+const header = `ci: input tree=${tree} (committed source; research excluded=1)`;
+
+for (const job of releaseJobs) {
+  const source = readFileSync(`scripts/ci/${job}.sh`, 'utf8');
+  const lines = source.split('\n').filter((line) => line.trimStart().startsWith('step ') && !line.includes('$EXPERIMENT'));
+  const steps = lines.map((line) => `ci: ${line.split('"')[1].replace('$SERVICE', 'services/api').replace('$APP_PORT', '3100')}   ok (1s)`);
+  const extras = job === 'app' ? [...suite, ...suite] : job === 'rust' ? ['ci: research archive absent; the frozen s26 experiment is skipped (A.6)'] : [];
+  const verdict = `job ${job}  PASS in 8s (log /tmp/example) exit=0`;
+  const full = [header, ...steps, ...extras, verdict].join('\n');
+  const check = (text: string) => verifyReceipt(job, tree, source, text);
+
+  test(`F.10: ${job} needs one complete, ordered receipt from the selected tree`, () => {
+    assert.deepEqual(check(full.replaceAll('\n', '\r\n')), { job, steps: steps.length, seconds: 8 });
+    for (const invalid of [
+      full.replace(header, ''), full.replace(tree, '2'.repeat(40)), full.replace('excluded=1', 'excluded=0'),
+      full.replace(steps[0], steps[1]), full.replace(steps[0], ''), full.replace('ok (1s)', 'skipped (CI_ONLY)'),
+      full.replace('ok (1s)', 'FAILED, exit 1 (1s)'), full.replace(verdict, ''), `${full}\n${full}`,
+      full.replace('PASS', 'PARTIAL'), full.replace('PASS', 'REFUSED'), full.replace('PASS', 'RETIRED'),
+      full.replace('exit=0', 'exit=2'), full.replace(`job ${job}`, 'job other'), `${full}\nci: interrupted`,
+    ]) assert.throws(() => check(invalid));
+    if (job === 'app') {
+      assert.throws(() => check(full.replace('ℹ pass 42', 'ℹ pass 41')), /test clocks/);
+      assert.throws(() => check(full.replace('ℹ skipped 0', 'ℹ skipped 1')), /test clocks/);
+      assert.throws(() => check(full.replace(suite.join('\n'), '')), /test clocks/);
+    }
+  });
+}

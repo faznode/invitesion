@@ -21,7 +21,8 @@ function run(tool: string, args: string[], options: { cwd?: string; db?: string;
   });
   if (result.error || result.status !== 0) {
     const diagnostic = result.stderr?.toString().match(/(?:ERROR:|FATAL:|error:|Error:).*/)?.[0]?.split(':')[0];
-    throw new Error(`${tool} failed (${result.error?.name ?? result.status}${diagnostic ? `, ${diagnostic}` : ''})`);
+    const operation = tool === 'pnpm' ? (args[0] === 'exec' ? args[2] : args[0]) : tool;
+    throw new Error(`${operation} failed (${result.error?.name ?? result.status}${diagnostic ? `, ${diagnostic}` : ''})`);
   }
   return result.stdout;
 }
@@ -84,6 +85,20 @@ function verifyUpgrade(before: Snapshot, after: Snapshot) {
 }
 
 function seedFiles(db: string, root: string): RecoveryLink[] {
+  // Never pass an empty or reduced drill just because both sides of the comparison lost the same case.
+  const covered = query(db, `SELECT
+      count(*) = 10 AND count(DISTINCT (t.category, i.expires_at < now())) = 10
+      AND bool_and(t.category IN ('wedding','aqiqah-khitanan','holiday-gathering','tahlilan','syukuran'))
+      AND bool_and(i.status = 'PUBLISHED' AND i.expires_at IS NOT NULL)
+      AND bool_and(i.config #>> '{gift,accounts,0,number}' IS NOT DISTINCT FROM '0000000000')
+      AND bool_and(i.config #> '{gift,personalOnly}' IS NULL)
+      AND bool_and(EXISTS (SELECT 1 FROM guests g WHERE g.invitation_id=i.id AND g.link_token IS NULL AND g.slug='legacy'))
+      AND bool_and(EXISTS (SELECT 1 FROM invitation_versions v WHERE v.invitation_id=i.id AND NOT v.is_live AND NOT (v.config ? 'theme')))
+      AND bool_and(EXISTS (SELECT 1 FROM invitation_versions v WHERE v.invitation_id=i.id AND v.is_live AND v.config=i.config))
+      AND (SELECT count(*) FROM orders WHERE status='PAID') = 5
+      AND (SELECT count(*) FROM orders WHERE status='PENDING') = 5
+    FROM invitations i JOIN templates t ON t.id=i.template_id`);
+  if (covered !== 't') throw new Error('Missing legacy invitation, link, version, gift or order coverage');
   const links: RecoveryLink[] = JSON.parse(query(db, `SELECT json_agg(json_build_object(
       'slug', i.slug, 'token', g.link_token, 'expired', i.expires_at < now(), 'photo', m.url))
     FROM invitations i JOIN guests g ON g.invitation_id = i.id AND g.link_token IS NOT NULL
