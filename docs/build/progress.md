@@ -1,11 +1,11 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # progress.md — the live progress ledger: done, in flight, next
 > WHAT: The one page that answers "where do I start?" without reading a session transcript: the checkpoint, the task in flight with what is finished and what is left of it, every step of the build order with its state and its proof, and the next eligible steps. The running session updates it when a task STARTS and when it ENDS, in the same commit as the work.
-> STATUS: LIVE. Session 69, 2026-12-12 UTC. B.17 closed (Q-O30, ADR-O47): 133 exact occurrences in 35 files; no flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
+> STATUS: LIVE. Session 70, 2026-12-12 UTC. AR-102–106 reviewed. ADR-O48: mood assets, isolated studio and offer checks. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
-> UPDATED: 2026-12-12 UTC (session 69: owner inventory decision, full browser gate, recovery and release review. Earlier checkpoints are in §§1–5.)
+> UPDATED: 2026-12-12 UTC (session 70: AR-102–106 review, scoped asset libraries, inventory and evidence. Earlier checkpoints are in §§1–5.)
 
 ## 0. How this page is kept
 - **When a task starts:** write it into §2 with the UTC time, the files it will touch and its checklist, and set its row in §3 to IN FLIGHT. Commit that with the first change, or alone.
@@ -16,7 +16,7 @@
 - State words: DONE (verified on a named tree), IN FLIGHT (started; §2 says what is left), OPEN (buildable now), OWNER (needs an owner answer; work continues around it with the stated default), PROVIDER (needs an external account), BLOCKED (needs an earlier step).
 
 ## 1. Checkpoint
-**Session 70, 2026-12-12 UTC.** GitHub develop at `edb7f9c` lacked the session 69 work. Restored the real ignore rules after the path tests correctly failed; kept session 69's changes in `ae8d791`. Reviewed AR-102–106 and corrected three further evidence gaps on `fb691bc`. `8c538ec` / `a54066b` adds ADR-O48, a scoped asset bank, package preflight and `/theme-studio` development study. Pricing is illustrative, no commercial use. [Worksheet](../worklog/2026-12-12-session-70-mood-libraries.md). No changes to production settings, provider calls, existing catalog designs or real data. See §4 for next work.
+**Session 70, 2026-12-12 UTC.** GitHub develop at `edb7f9c` lacked the session 69 work. Restored the real ignore rules after the path tests correctly failed; kept session 69's changes in `ae8d791`. Reviewed AR-102–106 and corrected three further evidence gaps on `fb691bc`. `8c538ec` / `a54066b` adds ADR-O48, a scoped asset bank, package preflight and `/theme-studio` development study. `9a635d9` / `4e5328c` adds the B.5 crawler exclusion. Both clocks passed the same 1,561 tests; database passed 16/16. Pricing is illustrative, no commercial use. [Worksheet](../worklog/2026-12-12-session-70-mood-libraries.md). No changes to production settings, provider calls, existing catalog designs or real data. See §4 for next work.
 
 **Session 69, 2026-12-12 UTC.** The GitHub merge `edb7f9c` / `d9ad49e` exactly matches `9e7437e`. B.17 closed by Q-O30 / ADR-O47 (`a08ac6e`). After independent review of session 68, `f02f6bb` tightens F.5 decision parsing, `becbd9e` ties CI totals to their steps, `aa12497` checks the original media across migration and identifies restored form owners, `e8223dc` covers snapshot-ready files, and `feadcd3` locks the approved baseline even if a checkout is incomplete. One whole 19-step product run passed on `7276835` (AR-101). See the [worksheet](../worklog/2026-12-12-session-69-inventory-and-gates.md). No product writer, flag, design, archive or provider changed.
 
@@ -167,10 +167,10 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Session 70, 2026-12-12, 15:21 UTC. IN FLIGHT.** Recovered local `develop` (`ae8d791`) with session 69 atop GitHub's older `edb7f9c`. See [worksheet](../worklog/2026-12-12-session-70-mood-libraries.md).
+**Session 70, 2026-12-12, 15:21–15:45 UTC. HANDED OFF.** Recovered local `develop` (`ae8d791`) with session 69 atop GitHub's older `edb7f9c`. See [worksheet](../worklog/2026-12-12-session-70-mood-libraries.md).
 - [x] Review AR-102–106 in the scripts and tests; run eligible phase checks. AR-107–109 corrected, 27/27 local controls.
 - [x] Extend the asset bank and template harness with mood-owned libraries, selection, preview and pricing controls. Generated one independent review kit only. Mocks and live payments remain off.
-- [ ] Record evidence and outstanding release dependencies.
+- [x] Record evidence and outstanding release dependencies. `9a635d9` / `4e5328c`: app PASS 8/8 (444 s), database PASS 16/16 (59 s). Offline research PASS 11/11. No other local job in flight. No F.10 sign-off.
 
 **Session 69, 2026-12-12, 14:46–15:09 UTC. HANDED OFF.** Nothing left running except the local preview and its supporting database. [Worksheet](../worklog/2026-12-12-session-69-inventory-and-gates.md). Started from session 68's exact tree:
 - [x] B.17: ADR-O47 recorded; unchanged inventory and strengthened checks verified (9/9 after the incomplete-copy control). The previous literal-zero exit no longer applies.
@@ -1621,6 +1621,7 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 4. After Phase B: **E.1 to E.3**, and what is left of **M1 → M8 → M2** as code (M2 and part of M8 were built ahead of this order in the twentieth session's third turn, on the owner's instruction; M1 and M8's shared vectors are open). As this line read before: **M1 → M8 → M2** as code, and **E.1 to E.3** (E.1 adds the five profiles and each occasion's `defaults` to the registry as data).
 
 ## 5. Update log (newest first)
+- **Session 70, 2026-12-12 UTC.** Restored previous work on `ae8d791`, reviewed AR-102–106 and fixed additional evidence cases on `fb691bc`. `8c538ec` implements ADR-O48 as an isolated two-tier review study. `9a635d9` covers the studio in B.5. See the [worksheet](../worklog/2026-12-12-session-70-mood-libraries.md) for the exact files, receipts and next review scope. Release is not authorized.
 - **Session 69, 2026-12-12 UTC.** GitHub's `edb7f9c` has session 68's complete tree. ADR-O47 closes B.17 (Q-O30), original inventory unchanged, 9/9 focused checks. AR-101 closed by the complete 19/19 product job on `7276835`, exit 0. Session 68 review led to AR-102–106. The updated local restore checked both profile settings. `verification-register.md` §2 has the exact inputs and limitations. Release sign-offs remain outstanding.
 - **2026-12-12 UTC, session 68, from 01:06.** AR-94–97 reviewed; AR-98–100 fixed. `e000552`: app 8/8, database 16/16, Rust 23/23, product 18/19. `1aad2cf`, `2a6183d`: upgraded synthetic data, verified all 30 restored URLs, ten missing links and ten media responses in each profile mode. Receipt comparison rejected the incomplete set. `4de6fd6`: 253/253 on the focused gallery retry. AR-101 full run outstanding. No release approval.
 - **2026-12-12 UTC, session 67, from 00:22.** Recovered `5b70e72` intact. `d5f30b5`/`dbecbfe`: independent review plus AR-94/95; original exact 133 entries remain. `b00a145`/`619b329`: F.5 default matrix and pending-decision guard. Local engine 23/23 with exit 0 (175 tests), database 16/16 on `dbecbfe` and `e2fe80b`, archive job 11/11 on `82276f4`. Local photo and database recovery rehearsed; release holds unchanged. `8ca25d6` / `319187e`: 1,532 tests passed per clock. `0e7534a` / `99c8204`: unfiltered optional research job 11/11 with a retained exit 0. All 11 pre-deployment sign-offs remain open. Evidence by tree in `verification-register.md` §2.

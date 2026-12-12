@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Worklog — 2026-12-12 — Session 70, mood libraries and phase review
 > WHAT: Review the session 69 controls and extend the owner design contract.
-> STATUS: IN PROGRESS
+> STATUS: HANDED OFF. `9a635d9` app 8/8 (444 s) and database 16/16 (59 s) verified locally. No release approval.
 > OWNER: Session 70
 > DEPS: ../build/phases.md, ../build/progress.md, ../systems/template-catalog.md
 > GREP: worklog, AR-102, AR-103, AR-104, AR-105, AR-106, mood, asset bank
@@ -36,7 +36,12 @@ B.17, F.5, F.10, F.13–14 and LK-41 review; ADR-O46 owner packages.
 - `8c538ec` / `a54066b52c8401b456ab3fb8c3aca6b323ef982c`: job database PASS 16/16, 56 s. Receipt parsed successfully. Matched 2,199 regular files to each of the app and database inputs. Both runs use `CI_WITHOUT_RESEARCH=1` and `CI_TREE`.
 - The transfer guard also refused one empty synthetic deployment settings file at three separate points: working copy, index and committed-only. Its message did not print the name. Offline `research` job passed 11/11 in 9 s, exit 0.
 - Decoded both VP9 masters and derivatives with libvpx: every frame contained transparent and visible pixels. 144 included frames, 180 premium. Alpha changes at the loop boundary were below the largest within-loop step for each file. This is technical evidence, not visual approval.
-- Job `app` initially caught the new development route missing from B.5 classification. Explicitly disallow the studio prefix for crawlers and link fetchers as well as retaining `noindex` and production 404.
+- Job `app` initially caught the new development route missing from B.5 classification: 1,560/1,561 tests on `a54066b`. `9a635d9` disallows the studio prefix for crawlers and link fetchers, retaining `noindex` and production 404. B.5 passed 7/7. Database on the corrected tree `4e5328c73f84efdbd90d1665262b22f9a75aa1ba` passed 16/16 in 59 s, exit 0 and verified receipt. Both corrected jobs had 2,199 matching inputs each.
+- Reconciled `phase-c-readiness.md` with the recorded ADR-O30 decision: one Linux server and Cloudflare. Q-O26 is still open, and no infrastructure changed. All 25 deployment kit and preflight tests passed after the documentation changes.
+- Called the studio media handler for all 10 IDs and 3 invalid names in development, test and production. Development returned only the matching reduced derivatives; they differ from every corresponding master. Test and production refused all of them. This was a local handler check, not a production rollout. None of 337 files in `public` and the local production build's static output matched any of the 20 master or derivative hashes; neither studio file trace referenced a master.
+- Compared the 1,561 passing normal-clock test names with session 69. All 1,554 remain, plus seven mood cases; none dropped. All 1,561 passed on the skewed clock, too. Ordered name digest with one LF between names: `bbe96b9b3fc1a21e42279e68ba3f33da6da7ca38770d9a25c7f0fc6f6423e1ad` for both clocks.
+
+- The corrected application job typechecked, both manifest steps passed, the production build completed without compiler warnings (102 static pages), and the missing-storage startup check passed. The studio remains a development-only route. F.5: the two decision ID/flag/value tuples and entire 32-row matrix match the recovered originals; the historical prose-in-status syntax is no longer a valid approval form.
 
 ## Blockers and notes
 No external approval, staging, real design enrollment, live pricing or payment is implied. Current mocks and archive unchanged. C and D remain on hold. Do not infer F.10 from two jobs or from earlier jobs on other trees.
