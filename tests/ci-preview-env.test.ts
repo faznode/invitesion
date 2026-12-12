@@ -39,7 +39,7 @@ test('the local runner keeps its final verdict and exit code even when the termi
   for (const [filter, code, verdict] of [['', 0, 'PASS'], ['one', 0, 'PARTIAL'], ['', 7, 'FAIL']] as const) {
     writeFileSync(join(scripts, 'research.sh'), `echo 'ci: synthetic step'\nexit ${code}\n`);
     const result = spawnSync('bash', ['scripts/ci/local.sh', 'research'], {
-      cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH, WORK: root, CI_ONLY: filter },
+      cwd: root, encoding: 'utf8', env: { NODE_ENV: 'test', PATH: process.env.PATH, WORK: root, CI_ONLY: filter },
     });
     assert.equal(result.status, code, result.stderr);
     const saved = readFileSync(log, 'utf8').trim().split('\n');
