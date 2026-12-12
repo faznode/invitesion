@@ -14,7 +14,15 @@ export function checkMoodFiles(dir: string, id: string, master: string, meta: As
   const root = realpathSync(dir);
   checkMoodMaster(readMoodFile(root, master), meta);
   const preview = moodPreviewFile(id, meta);
-  checkMoodPreview(readMoodFile(root, join('preview', preview.name)), meta);
+  const bytes = readMoodFile(root, join('preview', preview.name));
+  checkMoodPreview(bytes, meta);
+  if (preview.type === 'image/webp') {
+    const { track } = probeFrames(bytes, 'webp_pipe');
+    const { width, height } = imageInfo(bytes);
+    if (Number(track.nb_read_frames) !== 1 || track.width !== width || track.height !== height) {
+      throw new Error('Decoded WebP frame does not match the preview header.');
+    }
+  }
 }
 
 /** Never execute a Lottie expression or resolve an external resource while inspecting a package. */
@@ -42,28 +50,54 @@ export function checkMoodMaster(bytes: Buffer, meta: AssetMetadata) {
   }
 }
 
-function checkTrack(bytes: Buffer, meta: AssetMetadata): { width: number; height: number } {
-  const result = spawnSync('ffprobe', ['-v', 'error', '-protocol_whitelist', 'pipe', '-f', 'webm', '-show_entries',
-    'stream=codec_type,width,height,avg_frame_rate:stream_tags=alpha_mode:format=duration', '-of', 'json', 'pipe:0'],
+function probeFrames(bytes: Buffer, format: 'webm' | 'webp_pipe') {
+  const result = spawnSync('ffprobe', ['-v', 'error', '-protocol_whitelist', 'pipe', '-f', format, '-count_frames', '-show_entries',
+    'stream=codec_type,width,height,avg_frame_rate,nb_read_frames:stream_tags=alpha_mode:format=duration', '-of', 'json', 'pipe:0'],
   { input: bytes, timeout: 10000, maxBuffer: 65536 });
-  if (result.status !== 0) throw new Error('WebM proof requires ffprobe and a readable video.');
+  if (result.status !== 0 || result.stderr.length) throw new Error('WebP and WebM proof requires ffprobe and readable media.');
   const { streams, format: info } = JSON.parse(result.stdout.toString());
-  const [track] = streams;
-  const [n, d] = String(track?.avg_frame_rate).split('/').map(Number);
-  if (streams.length !== 1 || track.codec_type !== 'video' || (track.tags?.alpha_mode ?? track.tags?.ALPHA_MODE) !== '1' ||
-      n / d !== meta.fps || Math.round(Number(info?.duration) * 1000) !== meta.durationMs) {
-    throw new Error('Expected one transparent WebM video matching the motion row.');
+  if (streams.length !== 1 || streams[0].codec_type !== 'video' || !(Number(streams[0].nb_read_frames) > 0)) {
+    throw new Error('Expected a single decodable WebP or WebM stream.');
+  }
+  return { track: streams[0], duration: Number(info?.duration) };
+}
+
+function checkTrack(bytes: Buffer, meta: AssetMetadata): { width: number; height: number } {
+  const { track, duration } = probeFrames(bytes, 'webm');
+  const [n, d] = String(track.avg_frame_rate).split('/').map(Number);
+  if ((track.tags?.alpha_mode ?? track.tags?.ALPHA_MODE) !== '1' || n / d !== meta.fps ||
+      Math.round(duration * 1000) !== meta.durationMs || Number(track.nb_read_frames) !== Math.round(duration * meta.fps)) {
+    throw new Error('Expected one complete transparent WebM video matching the motion row.');
   }
   return { width: track.width, height: track.height };
+}
+
+// A VP8X canvas header describes a size but carries no pixels of its own.
+function checkStillChunks(bytes: Buffer) {
+  let images = 0;
+  let offset = 12;
+  while (offset + 8 <= bytes.length) {
+    const tag = bytes.toString('latin1', offset, offset + 4);
+    const length = bytes.readUInt32LE(offset + 4);
+    if (tag === 'ANIM' || tag === 'ANMF' || (tag === 'VP8X' && (offset !== 12 || length !== 10 || (bytes[20] & 2)))) {
+      throw new Error('Expected a static WebP preview.');
+    }
+    if (tag === 'VP8 ' || tag === 'VP8L') {
+      if (length <= (tag === 'VP8 ' ? 10 : 5)) throw new Error('Missing WebP pixels.');
+      images++;
+    }
+    offset += 8 + length + (length % 2);
+  }
+  if (offset !== bytes.length || images !== 1) throw new Error('Expected one complete WebP image.');
 }
 
 export function checkMoodPreview(bytes: Buffer, meta: AssetMetadata) {
   if (meta.previewSha256 === meta.sha256 || sha256(bytes) !== meta.previewSha256) throw new Error('Preview fingerprint mismatch.');
   const motion = meta.format === 'json' || meta.format === 'webm';
   const info = motion ? checkTrack(bytes, meta) : imageInfo(bytes);
-  if ('format' in info && (info.format !== 'webp' || bytes.readUInt32LE(4) + 8 !== bytes.length ||
-      (bytes.toString('ascii', 12, 16) === 'VP8X' && (bytes[20] & 2) !== 0))) {
-    throw new Error('Expected a static WebP preview.');
+  if ('format' in info) {
+    if (info.format !== 'webp' || bytes.readUInt32LE(4) + 8 !== bytes.length) throw new Error('Expected a static WebP preview.');
+    checkStillChunks(bytes);
   }
   const { width, height } = info;
   // Allow one pixel of rounding when the owner scales an odd-sized master.

@@ -38,12 +38,37 @@ test('a missing digest or a master disguised as a preview cannot compile', () =>
   }
 });
 
+test('a motion container must decode the declared loop, not just report its duration', (t) => {
+  const motion = bank.offers.find((offer) => offer.kind === 'motion')!;
+  const meta = motion.metadata;
+  const bytes = readFileSync(`${root}/preview/${motion.id}.webm`);
+  const expected = Math.round(meta.fps! * meta.durationMs! / 1000);
+  let decoded = expected;
+  t.mock.method(require('node:child_process'), 'spawnSync', (_binary: string, args: string[]) => {
+    assert.ok(args.includes('-count_frames'));
+    const stream = { codec_type: 'video', width: meta.width, height: meta.height, tags: { alpha_mode: '1' },
+      avg_frame_rate: `${meta.fps}/1`, nb_read_frames: String(decoded) };
+    return { status: 0, stderr: Buffer.alloc(0), stdout: Buffer.from(JSON.stringify({
+      streams: [stream], format: { duration: meta.durationMs! / 1000 },
+    })) };
+  });
+  checkMoodPreview(bytes, meta);
+  for (decoded of [0, expected - 1, expected + 1]) assert.throws(() => checkMoodPreview(bytes, meta), /WebM/);
+});
+
 test('a matching hash alone cannot substitute an animated, oversized or unrelated image for the derivative', () => {
   const meta = bank.offers[2].metadata;
   const bytes = readFileSync(`${root}/preview/${bank.offers[2].id}.webp`);
   const animated = Buffer.from(bytes);
   assert.equal(animated.toString('ascii', 12, 16), 'VP8X');
   animated[20] |= 2;
+  const headerOnly = Buffer.from(bytes.subarray(0, 30));
+  headerOnly.writeUInt32LE(headerOnly.length - 8, 4);
+  const missingPixels = Buffer.from(bytes);
+  missingPixels.write('EXIF', bytes.indexOf('VP8 '), 'ascii');
+  for (const invalid of [headerOnly, missingPixels]) {
+    assert.throws(() => checkMoodPreview(invalid, { ...meta, previewSha256: sha256(invalid) }), /WebP/);
+  }
   const other = readFileSync(`${root}/preview/${bank.offers[0].id}.webp`);
   const png = readFileSync(`${root}/${bank.offers[3].id}.png`);
   for (const invalid of [animated, other, png, bytes.subarray(0, 30)]) {
