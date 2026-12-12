@@ -5,7 +5,7 @@
 > OWNER: Architect role; the product owner for every ADR-O row
 > DEPS: invitation-research/09-masterplan/_archive/v1-2026-12-04/12-decision-log.md, invitation-research/_progress.md, open-questions.md, category-crosswalk.md, reference/06-backlog.md, leak-register.md
 > GREP: decision, ADR, ADR-O18, ADR-O19, ADR-O20, ADR-O21, ADR-O22, ADR-O23, ADR-O24, ADR-A2, in force, superseded, proposed, D-080, D-081, D-093, D-097, D-098, D-099, D-100, excluded, launch list, active period, mocks
-> UPDATED: 2026-12-12 UTC (session 68: indexed the existing F.5 holds in ADR-O26 and ADR-O33, no new decision). Previous: 2026-12-11 (fifty-fifth session: D-149 to D-152).
+> UPDATED: 2026-12-12 UTC (session 71: ADR-O49, public choice codes and motion configuration. Session 70: ADR-O48, scoped media. Session 69: ADR-O47, language inventory. Session 68: indexed the existing F.5 holds in ADR-O26 and ADR-O33). Previous: 2026-12-11 (fifty-fifth session: D-149 to D-152).
 > CARRIED 2026-12-05 from `invitation-research/09-masterplan/12-decision-log.md`, which is frozen. **This copy is the maintained one.** A path that starts with `invitation-research/` points into the research archive; the owner may remove that folder, and such a path is then history, not a dependency.
 
 ## 1. Rules of this log

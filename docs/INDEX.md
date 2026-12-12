@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: every document
 > GREP: index, toc, list, docs, map
-> UPDATED: 2026-12-12 (session 70: worksheets 58–70 in order). Previously 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
+> UPDATED: 2026-12-12 (session 71: worksheets 58–71 in order). Previously 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
 
 ## Build guide (start here)
 The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
@@ -143,3 +143,4 @@ For the current queue, use [the progress ledger](build/progress.md). The workshe
 | 68 | [Independent review, pinned jobs and synthetic recovery](worklog/2026-12-12-session-68-review-and-recovery.md) |
 | 69 | [Owner decision Q-O30, AR-101 and release verification](worklog/2026-12-12-session-69-inventory-and-gates.md) |
 | 70 | [Mood libraries, development studio and AR-102–106 review](worklog/2026-12-12-session-70-mood-libraries.md) |
+| 71 | [Dynamic theme adapter, public asset codes and AR-107–109 review](worklog/2026-12-12-session-71-theme-adapter.md) |

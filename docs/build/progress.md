@@ -1,11 +1,11 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # progress.md — the live progress ledger: done, in flight, next
 > WHAT: The one page that answers "where do I start?" without reading a session transcript: the checkpoint, the task in flight with what is finished and what is left of it, every step of the build order with its state and its proof, and the next eligible steps. The running session updates it when a task STARTS and when it ENDS, in the same commit as the work.
-> STATUS: LIVE. Session 70, 2026-12-12 UTC. AR-102–106 reviewed. ADR-O48: mood assets, isolated studio and offer checks. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
+> STATUS: LIVE. Session 71, 2026-12-12 UTC. AR-107–109 reviewed; AR-110–112 corrected. ADR-O49: private theme configuration and compact public asset codes. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
-> UPDATED: 2026-12-12 UTC (session 70: AR-102–106 review, scoped asset libraries, inventory and evidence. Earlier checkpoints are in §§1–5.)
+> UPDATED: 2026-12-12 UTC (session 71: reviewed evidence, adapter, catalog and dashboard projections. Earlier checkpoints are in §§1–5.)
 
 ## 0. How this page is kept
 - **When a task starts:** write it into §2 with the UTC time, the files it will touch and its checklist, and set its row in §3 to IN FLIGHT. Commit that with the first change, or alone.
@@ -16,6 +16,8 @@
 - State words: DONE (verified on a named tree), IN FLIGHT (started; §2 says what is left), OPEN (buildable now), OWNER (needs an owner answer; work continues around it with the stated default), PROVIDER (needs an external account), BLOCKED (needs an earlier step).
 
 ## 1. Checkpoint
+**Session 71, 2026-12-12 UTC.** `session-71-theme-config` branches from the exact previous `babaf19` recovered in the reflog. The platform's `develop` was the old `ad5e7f3` snapshot. Do not switch back to it as a restore. `fb2ff7f` fixes three evidence gaps after reviewing AR-107–109. `c067317` compiles owner-authored layers with public codes in the studio; `3965492` / `3fb66c145f48f91c9839b313542b5619e3db5e50` keeps internal template references out of customer previews and editor responses. [Worksheet](../worklog/2026-12-12-session-71-theme-adapter.md). No art or live design added, no database migration of customer data, no provider or deployment change, no push.
+
 **Session 70, 2026-12-12 UTC.** GitHub develop at `edb7f9c` lacked the session 69 work. Restored the real ignore rules after the path tests correctly failed; kept session 69's changes in `ae8d791`. Reviewed AR-102–106 and corrected three further evidence gaps on `fb691bc`. `8c538ec` / `a54066b` adds ADR-O48, a scoped asset bank, package preflight and `/theme-studio` development study. `9a635d9` / `4e5328c` adds the B.5 crawler exclusion. Both clocks passed the same 1,561 tests; database passed 16/16. Pricing is illustrative, no commercial use. [Worksheet](../worklog/2026-12-12-session-70-mood-libraries.md). No changes to production settings, provider calls, existing catalog designs or real data. See §4 for next work.
 
 **Session 69, 2026-12-12 UTC.** The GitHub merge `edb7f9c` / `d9ad49e` exactly matches `9e7437e`. B.17 closed by Q-O30 / ADR-O47 (`a08ac6e`). After independent review of session 68, `f02f6bb` tightens F.5 decision parsing, `becbd9e` ties CI totals to their steps, `aa12497` checks the original media across migration and identifies restored form owners, `e8223dc` covers snapshot-ready files, and `feadcd3` locks the approved baseline even if a checkout is incomplete. One whole 19-step product run passed on `7276835` (AR-101). See the [worksheet](../worklog/2026-12-12-session-69-inventory-and-gates.md). No product writer, flag, design, archive or provider changed.
@@ -169,8 +171,10 @@
 ## 2. In flight
 **Session 71, 2026-12-12, 16:07 UTC. IN FLIGHT.** Recovered the exact session 70 endpoint `babaf19` on `session-71-theme-config` without changing the snapshot branch. See [worksheet](../worklog/2026-12-12-session-71-theme-adapter.md).
 - [x] Review AR-107–109 in the three verifiers and against the retained application log. Corrected adjacent AR-110–112.
-- [x] Adapt owner configuration to private template and asset identities, short public codes and moving layers. No new assets, sales or mock enrollment. Existing studio checked locally. Next: close legacy theme presentation paths.
-- [ ] Check the rendering and revision boundaries, run the local gates and refresh the engineer handoff.
+- [x] Adapt owner configuration to private template and asset identities, short public codes and moving layers. No new assets, sales or mock enrollment. Existing studio and legacy catalog, chooser and theme editor checked locally.
+- [x] Verify display, revision and pricing boundaries. `database` passed 16/16 on `3fb66c1`. Confirmed 2,207 source files per archive-free check copy against the committed blobs.
+- [x] The targeted Rust job passed 125/125 content checks in both writers (PARTIAL job, not release evidence). Original `app` failed four old presentation assertions on the first clock. `e099628` / `0c2be806ee1976a3c3ecc01e9bb77876f1d23310` changed those tests only. All four focused tests now pass.
+- [ ] Finish the unfiltered application retry (`/vercel/share/work/ci71-app-public/logs/ci-app.log`), restart the development preview, refresh the proof and close this handoff.
 
 **Session 70, 2026-12-12, 15:21–15:45 UTC. HANDED OFF.** Recovered local `develop` (`ae8d791`) with session 69 atop GitHub's older `edb7f9c`. See [worksheet](../worklog/2026-12-12-session-70-mood-libraries.md).
 - [x] Review AR-102–106 in the scripts and tests; run eligible phase checks. AR-107–109 corrected, 27/27 local controls.
@@ -1571,7 +1575,13 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | F.3, F.6 to F.8, F.13 to F.15 | BLOCKED by release order and staging prerequisites | `1aad2cf` and `aa12497` rehearse old rows and both stores, compare the file bytes across the upgrade from 0031 to 0035, and check personal form ownership in both profile modes. This is not staging. F.8, F.13–15 and F.3 need staging, drills, migration, restore and scheduling evidence. F.6 follows F.3 in the release-candidate sequence: the legacy `config.seatingPlan` import is still present in `/logs`, even though B.15 hid the redundant placeholder. F.7 needs M7 and an operator walk-through. |
 
 ## 4. Next eligible steps, in order
-**Session 70. Use this queue, not earlier lists.**
+**Session 71. Use this queue, not earlier lists.**
+1. Check the latest worksheet, working tree, branch and reflog. The active local branch is `session-71-theme-config`; confirm the transfer against its final tree. No rewrite, remote push or bundle. Keep the exact English inventory, B.17 closed.
+2. Independently review AR-110–112, the `publicCode` register and scene validator, the development file action, and both directions of the existing editor switch. Preserve archived sources and public links. See [the engineer handoff](engineer-handoff-prompt.md). Do not repeat the completed AR-107–109 review or replace fixture art.
+3. When owner packages arrive, run both package gates and verify rights, code stability and motion on real devices. Use [the adapter contract](../systems/template-catalog.md#dynamic-owner-packages-adr-o49). Production persistence, immutable order items, verified entitlements, clean publication and rollback across writers must precede any sale. The isolated studio is not a purchase system.
+4. The [external checklist](README.md#what-still-prevents-launch) remains. 30 F.5 choices pending. C and D stay on hold. Real accounts, provider results and the actual staging target are required. No F.10 from different trees or filtered jobs.
+
+**Session 70. Historical list.**
 1. Verify the latest tree and pending receipts in `verification-register.md` §2. The sandbox can replace `.gitignore`; compare the project version and keep all newer sessions intact. Do not reset to `edb7f9c`. B.17 and AR-101 are closed. Keep the 133 exact occurrences intact.
 2. Independently review `fb691bc` (AR-107–109, including both real clock logs), `8c538ec` (ADR-O48, package binding, media identity, charge deduplication, revision locks and development-only boundary) and the adjacent documentation. Review AR-102–106 is complete. Verify quality and rights with the owner before considering real packages. Do not promote the proof kit or catalog mocks.
 3. External prerequisites remain in [the release table](README.md#what-still-prevents-launch). Real assets, placement, server persistence, locked orders and rights verification across both writers precede sales. The owner still has 30 F.5 choices, the C and D holds and the history choice. E.7 and F still need the actual stack. F.6 follows F.3. Approval and all four unfiltered jobs on one RC are required for F.10. No agent push, deployment or real payment.

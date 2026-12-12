@@ -106,6 +106,8 @@ Each pattern names its backend contract. Statuses and field names come from `con
 
 ### 8.2 Invitation editor and creation
 
+**Dynamic configuration, session 71 (ADR-O49).** Keep public references such as `INV-JVFlower-01` at normal control size, not display type. Show them beside choices and in review, not on invitation artwork. Never show private IDs or media diagnostics as a fallback. Only decorative layers may move. Configured frames scale with the section; text, names and controls stay still. Pause and the initial reduced-motion setting suppress both the track and transforms. See the [studio proof](../worklog/2026-12-12-session-71-theme-adapter.md) for viewports and the scope of the browser checks.
+
 **Development study, session 70.** `/theme-studio` uses the existing wordmark, paper, ink, mist and yellow action tokens. It shows a single template's asset layers next to a portrait preview, stacked on narrower screens. Accordion headings expand native radio groups. A premium choice adds the visible sample price and a decorative, pointer-transparent mark. The mark is absent when only included choices remain. Motion respects the initial reduced-motion preference and can be paused; enlarging the preview makes the other controls inert until exit. A reopened file locks the asset fieldsets while permitting text edits. Review is a modal dialog. No host layout, purchase control or published guest page changes.
 | | |
 |---|---|
