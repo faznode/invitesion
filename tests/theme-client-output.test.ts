@@ -44,6 +44,22 @@ test('literal browser records keep their meaning through parentheses and string 
   }
 });
 
+test('a literal can contain a character escape or line continuation without a hex escape', () => {
+  const { id, slug } = invitationTemplates[0];
+  const split = '\\' + '\n';
+  for (const source of [
+    `emit({"i\\d":(${id}),"s\\lug":"${slug}"})`,
+    `emit({"i${split}d":${id},"s${split}lug":"${slug}"})`,
+    'const file="WED\\-JV-F-BG-9001.webp"',
+    `const file="WED-${split}JV-F-BG-9001.webp"`,
+  ]) assert.throws(() => checkClientCatalog(source), /private/, source);
+  for (const source of [
+    `emit({"i\\d":${id}},{"s\\lug":"${slug}"})`,
+    `emit({"i${split}d":${id},child:{"s${split}lug":"${slug}"}})`,
+    `const code="INV-${split}JVFlower-01"`,
+  ]) assert.doesNotThrow(() => checkClientCatalog(source));
+});
+
 test('the client scene palette has no catalog runtime import and production checks emitted scripts', () => {
   const dna = readFileSync('lib/catalog/dna.ts', 'utf8');
   assert.doesNotMatch(dna, /^(?:import|export) (?!type )[^;]*?from ['"][^'"]*(?:templates|worlds|discovery|occasion-index)['"]/m);
