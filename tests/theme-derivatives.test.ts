@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseMoodBank } from '../lib/invitation/mood-catalog';
 import { createThemeAdapter } from '../lib/invitation/theme-adapter';
-import { sha256 } from '../tools/template-harness/files';
-import { checkMoodPreview } from '../tools/template-harness/mood-files';
+import { imageInfo, sha256 } from '../tools/template-harness/files';
+import { checkMoodFiles, checkMoodMaster, checkMoodPreview } from '../tools/template-harness/mood-files';
 import sample from '../tools/template-harness/fixtures/royal-garden/bank.json';
 import register from '../tools/template-harness/fixtures/royal-garden/register.json';
 
@@ -35,6 +35,39 @@ test('a missing digest or a master disguised as a preview cannot compile', () =>
     const altered = structuredClone(bank);
     altered.offers[0].metadata.previewSha256 = value;
     assert.throws(() => compile(altered), /preview/i);
+  }
+});
+
+test('a newly fingerprinted image header is not a usable master', () => {
+  for (const { id, metadata: meta } of bank.offers) {
+    if (meta.format !== 'png' && meta.format !== 'webp') continue;
+    const bytes = readFileSync(`${root}/${id}.${meta.format}`).subarray(0, meta.format === 'png' ? 26 : 30);
+    assert.throws(() => checkMoodMaster(bytes, { ...meta, bytes: bytes.length, sha256: sha256(bytes) }), /PNG|WebP/);
+  }
+});
+
+test('a package must decode the master and preview as distinct, single, correctly sized images', (t) => {
+  const formats: string[] = [];
+  let broken = -1;
+  t.mock.method(require('node:child_process'), 'spawnSync', (_binary: string, args: string[], { input }: { input: Buffer }) => {
+    const format = args[args.indexOf('-f') + 1];
+    const index = formats.push(format) - 1;
+    const { width, height } = imageInfo(input);
+    assert.ok(width && height);
+    const stream = { codec_type: 'video', width: index === broken ? width + 1 : width, height, nb_read_frames: '1' };
+    return { status: 0, stderr: Buffer.alloc(0), stdout: Buffer.from(JSON.stringify({ streams: [stream] })) };
+  });
+  for (const format of ['png', 'webp']) {
+    const { id, metadata } = bank.offers.find((offer) => offer.metadata.format === format)!;
+    const check = () => checkMoodFiles(root, id, `${id}.${format}`, metadata);
+    formats.length = 0;
+    broken = -1;
+    check();
+    assert.deepEqual(formats, [`${format}_pipe`, 'webp_pipe']);
+    for (broken of [0, 1]) {
+      formats.length = 0;
+      assert.throws(check, /Decoded/);
+    }
   }
 });
 
