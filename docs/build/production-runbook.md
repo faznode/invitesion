@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # production-runbook.md — one executable path from a clean machine to production
 > WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
-> STATUS: MAINTAINED. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
+> STATUS: MAINTAINED. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
 > OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
 > DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
 > GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
@@ -30,6 +30,8 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 **Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
 
 ## 2. Fixture and database verification
+Session 72: the `app` build step also checks the emitted client scripts. If that check reports a private catalog record, inspect runtime imports, including modules that export design tokens. Removing fields from page props does not stop a shared module from pulling an entire catalog into the browser. This check does not replace the discovery sweep or a browser review.
+
 Session 71: keep test names unique. Both clock logs must list each passing test once in the same order. The local recovery fixture must show an enabled confirmation button and a separate writable wish with an enabled submit. This checks markup, not actual writes. Keep approvals in the single uninterrupted table immediately below the owner heading in `decisions.md` §2. A blank line ends that table; proposals and copies elsewhere cannot approve flags. Use plain rows, without multiline comments, code fences or indented approvals.
 
 For a recorded run, set `CI_TREE` to the full result of `git rev-parse 'HEAD^{tree}'`. The four product jobs then copy that committed tree, not uncommitted work, and record its ID. Use `CI_WITHOUT_RESEARCH=1` for the archive-free product checks (A.6). Keep each job log before another invocation overwrites it. Only an unfiltered PASS with exit 0 and the expected steps counts. REFUSED, RETIRED, PARTIAL, a missing final line and a different input tree are not evidence. The research job always checks the working directory. Use the default scratch database `invitesion_ci` or a dedicated `CI_DB` starting with `invitesion_ci_` (lowercase letters, digits and underscores). Its contents are replaced on each run. Never point it at an application database.

@@ -37,6 +37,7 @@ All run from the repository root. "Disposable" means a throwaway copy with a fre
 | Fixture receipts (F.10) | `pnpm exec tsx scripts/ci/verify-receipts.ts TREE APP_LOG DATABASE_LOG RUST_LOG PRODUCT_GATES_LOG` | All four jobs run with `CI_TREE` set to the same full tree hash and `CI_WITHOUT_RESEARCH=1`. See `production-runbook.md` §2. | FIXTURE |
 | Recovery preparation (F.8, F.13–14) | `pnpm exec tsx scripts/verify-existing-data.ts --local-fixtures` | Local PostgreSQL 16 on 5433, `097aa89` in local history. Optional link walk on a disposable measurement build only. This does not close a staging requirement. | FIXTURE |
 | Payment vectors | `npx tsx scripts/verify-payment.ts` | Postgres | FIXTURE |
+| Client catalog (AR-116) | `scripts/ci/check-client-catalog.ts` inside the production build step of `app`; reject the paired catalog identities and private mood references in emitted JavaScript | compiled application | FIXTURE |
 | Leak sweep | the discovery leak sweep (since step B.9 the last step of job `app`: `scripts/ci/leak-sweep.sh`) | running app | FIXTURE |
 | Own-fixture flows | the command in the header of `tools/research/fixture-flow.mjs`, with the plan `tools/research/fixture-flows.json` | the preview **started fresh** in fixture mode (the flows write to its in-memory database); the browser tools of A.4 | FIXTURE |
 
