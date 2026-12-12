@@ -8,7 +8,7 @@
 
 ## Current checkpoint — session 77, 2026-12-12
 
-[Independent review and fixes](../worklog/2026-12-12-session-77-venue-review.md). Both final session 76 receipts for `317565a` are verified. AR-129 was reviewed along with the expiry and F.2 inventory changes. B.15/E.7: `b6ae70e` and `4aeb082` align legacy venue labels and reject ambiguous fallback interpretation. `276d91a` addresses Manage Center actions and interrupted saves. `cb69828` pins the [crosswalk](coverage.md) to each reviewed local exit. No step was promoted: 39 local exits, 20 steps held in C/D, E.7 and F.1–15 open. The [verification register](verification-register.md#2-checks-since-2026-12-05-newest-first) separates the input trees and launch evidence.
+[Independent review and fixes](../worklog/2026-12-12-session-77-venue-review.md). Both final session 76 receipts for `317565a` are verified. AR-129 was reviewed along with the expiry and F.2 inventory changes. B.15/E.7: `b6ae70e` and `4aeb082` align legacy venue labels and reject ambiguous fallback interpretation. `276d91a` addresses Manage Center actions and interrupted saves. `cb69828` pins the [crosswalk](coverage.md) to each reviewed local exit. `9e5d6a0` adds an operator-only venue clock diagnostic after that web input. AR-133 is open for the target runtimes. No step was promoted: 39 local exits, 20 steps held in C/D, E.7 and F.1–15 open. The [verification register](verification-register.md#2-checks-since-2026-12-05-newest-first) separates the input trees and launch evidence.
 
 ### Previous checkpoint — session 76, 2026-12-12
 

@@ -8,7 +8,7 @@
 
 ## Current starting point — session 77, 2026-12-12 UTC
 
-Start with [the queue](progress.md#4-next-eligible-steps-in-order), [coverage](coverage.md) and [session 77 worksheet](../worklog/2026-12-12-session-77-venue-review.md). The interrupted session 76 record is closed with verified application and database receipts. Review through AR-129 is complete. Independent review of AR-130–132 is next: old venue settings, the step checker and Manage Center save recovery. Keep the [release blockers](#what-still-prevents-launch) in force. No authorization for provider access, deployment or commercial enrollment. E.7 and all 15 F steps still lack their exits, separately from the 20 held steps.
+Start with [the queue](progress.md#4-next-eligible-steps-in-order), [coverage](coverage.md) and [session 77 worksheet](../worklog/2026-12-12-session-77-venue-review.md). The interrupted session 76 record is closed with verified application and database receipts. Review through AR-129 is complete. Independent review of AR-130–132 is next: old venue settings, the step checker and Manage Center save recovery. [AR-133](../worklog/2026-12-12-session-77-venue-review.md#clock-preflight) is open: even newer local time data disagreed for Havana. Keep the [release blockers](#what-still-prevents-launch) in force. No authorization for provider access, deployment or commercial enrollment. E.7 and all 15 F steps still lack their exits, separately from the 20 held steps.
 
 ### Previous checkpoint — session 76, 2026-12-12 UTC
 

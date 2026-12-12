@@ -5,7 +5,7 @@
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
-> UPDATED: 2026-12-12 UTC (session 76: verified recovery, AR-126–128, international scheduling and an aggregate gift policy dry run. Earlier checkpoints are in §§1–5.)
+> UPDATED: 2026-12-12 UTC (session 77: final session 76 receipts, AR-129 review, venue aliases, disposition checks, panel recovery and clock preflight through 9e5d6a0. Earlier checkpoints are in §§1–5.)
 
 ## 0. How this page is kept
 - **When a task starts:** write it into §2 with the UTC time, the files it will touch and its checklist, and set its row in §3 to IN FLIGHT. Commit that with the first change, or alone.
@@ -181,11 +181,12 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Session 77, 2026-12-12, started 22:17 UTC. IN FLIGHT.** [Worksheet](../worklog/2026-12-12-session-77-venue-review.md). Review scheduling, host analytics, expiry, the F.2 query and the coverage guard. Preserve the holds and use fictional data only.
+**Session 77, 2026-12-12, started 22:17 UTC. DONE locally.** [Worksheet](../worklog/2026-12-12-session-77-venue-review.md). Review scheduling, host analytics, expiry, the F.2 query and the coverage guard. Preserve the holds and use fictional data only.
 - [x] Confirmed the preview and both session 76 receipts for `317565a`: app 8/8 and database 16/16.
 - [x] Checked time boundaries, round trips and expiry text. `b6ae70e` fixes legacy zone alignment, AR-130. The product checks have the isolated input `84bfcc5`.
 - [x] `cb69828` adds real command tests and pins the ledger by ID, AR-131. Verified the read-only gift inventory with more version shapes. Improved DS-02/03 and settings recovery (AR-132), tested host flows with fictional inputs and controlled responses.
-- [ ] Run the applicable jobs, restore preview and record results in the handoff and registers.
+- [x] Confirmed database 16/16, browser 19/19 on the earlier venue input and separate offline archive 11/11. `9e5d6a0` adds an operations-only clock check. Staging clock alignment remains open (AR-133); web flags still blocked by 30 undecided rows.
+- [x] Verified the `4aeb082` app receipt, restored the default preview and used the fictional host UI. Four Manage Center header actions measured 44 px at 360 px, Pontianak (WIB) persisted after reload, zero horizontal overflow. The shared shell menu and profile targets are still 40 and 36 px; start the next DS-03 pass there. No task running except the preview. See §4 for review and owner dependencies.
 
 **Session 76, 2026-12-12 UTC.** [Worksheet](../worklog/2026-12-12-session-76-coverage.md) and [current step ledger](coverage.md#step-ledger).
 - [x] Restored exact prior content, reviewed AR-126–128, reconciled all plan and journey IDs, and recorded DS-01–13.
@@ -1742,6 +1743,7 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 4. After Phase B: **E.1 to E.3**, and what is left of **M1 → M8 → M2** as code (M2 and part of M8 were built ahead of this order in the twentieth session's third turn, on the owner's instruction; M1 and M8's shared vectors are open). As this line read before: **M1 → M8 → M2** as code, and **E.1 to E.3** (E.1 adds the five profiles and each occasion's `defaults` to the registry as data).
 
 ## 5. Update log (newest first)
+- **Session 77, 2026-12-12 UTC.** Verified session 76 on `40eb97b`. Reviewed AR-129, expiry text, historical gift inventory and the step guard. Legacy clocks `b6ae70e` and `4aeb082`, disposition evidence `cb69828`, host controls `276d91a`. Product gates passed 19/19 on `84bfcc5`, application 8/8 (1,599 per clock) and database 16/16 on `28410d5`, offline research 11/11 separately. `9e5d6a0` introduces the read-only operational diagnostic. [AR-133](../worklog/2026-12-12-session-77-venue-review.md#clock-preflight) remains open: sampled clock drift persists even with newer runtime data. [Job evidence](verification-register.md#2-checks-since-2026-12-05-newest-first). No hold, decision, provider or remote change.
 - **Session 76, 2026-12-12 UTC.** Recovered `ef16a3e`, independently reviewed AR-126–128, reconciled [coverage](coverage.md), extended scheduling and built the read-only gift inventory (`5c39a87`). Venue grouping now follows the app's own clock (`317565a`). The staging and operator worksheets do not release C or D, approve any launch flag or close Phase F. See [exact inputs](verification-register.md#2-checks-since-2026-12-05-newest-first).
 - **Session 75, 2026-12-12 UTC.** Confirmed `8ab6c85` is session 74's exact tree. Reviewed AR-121–125 and corrected AR-126–128. `03457cd` / `7b5bd77`: full application 8/8 (1,589 per clock) and database 16/16. `3f73a9e` records both. [Fixture picker](../worklog/2026-12-12-session-75-review.md#fixture-picker-checks-ar-125): 53 names on each viewport, both malformed forms refused, successful guided and direct paths. Separate live archive check 11/11. Default preview restored. No release sign-off, remote change or new design.
 - **Session 74, 2026-12-12 UTC.** `9e87bd8` reconciled session 73's last reports. Reviewed AR-117–120 and added four corrections on `c03c126`. App 8/8 with 1,586 tests on both clocks; database 16/16. `3769416` records those results and the archive job passed 11/11 on that working tree. The unfiltered engine check revealed AR-125. `144b18d` / `1066b53` corrects the scenario without changing the product. See the [worksheet](../worklog/2026-12-12-session-74-validation-review.md) and §2 for the distinct job inputs. No push, provider call, new design or approval.
