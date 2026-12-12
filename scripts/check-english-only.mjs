@@ -180,10 +180,12 @@ function writeBaseline(found) {
   const before = readBaseline();
   const added = Object.keys(found.counts).filter((file) => !(file in before.files));
   const raised = Object.keys(found.counts).filter((file) => file in before.files && found.counts[file] > before.files[file]);
+  const addedPaths = found.paths.filter((path) => !before.paths.includes(path));
   const firstWrite = !existsSync(join(ROOT, BASELINE));
-  if (!firstWrite && (added.length > 0 || raised.length > 0) && !process.argv.includes('--allow-growth')) {
-    console.error('english-only: --write only lowers the remainder. These files would add to it; translate them instead:');
+  if (!firstWrite && (added.length || raised.length || addedPaths.length) && !process.argv.includes('--allow-growth')) {
+    console.error('english-only: --write only lowers the remainder. Translate these files or names first:');
     for (const file of [...added, ...raised]) console.error(`  ${file}: ${found.counts[file]} (recorded: ${before.files[file] ?? 0})`);
+    for (const path of addedPaths) console.error(`  ${path}: a folder or file name carries an Indonesian word`);
     process.exit(1);
   }
   const body = {

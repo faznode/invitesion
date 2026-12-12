@@ -6,9 +6,11 @@
 > DEPS: phases.md, audit-register.md, verification-register.md, acceptance-gates.md, contracts.md, production-runbook.md, decisions.md, open-questions.md, leak-register.md, competitor-workflows.md, category-crosswalk.md, comparison-matrix.md, navigation-map.md, design-system.md, engineer-handoff-prompt.md, progress.md
 > GREP: build guide, masterplan, start here, phases, source of truth, entry point, next step, launch, category crosswalk, RSVPify, Joy, D-100, D-101
 
-## Current starting point (2026-12-11, session 65)
+## Current starting point (2026-12-11, session 66)
 
-Read `progress.md` §§1–5 and the newest entries of `verification-register.md` §2 before using the historical tables below. B.4 is verified, B.17 remains open, E.3 includes rollback coverage and all 19 product gates passed together on `ddeb53b`. E.7 still needs real-account staging. The owner supplies actual designs and prices: ADR-O46 is optional package configuration, not an enabled asset store. The owner and staging holds still apply. The original tables below are snapshots, not current work instructions.
+Read `progress.md` §§1–5 and the newest entries of `verification-register.md` §2 before using the historical tables below. The nine research translations are done. For the 133 remaining matches in 35 files, read the purpose-by-purpose inventory in [the session 66 worksheet](../worklog/2026-12-11-session-66-research-english.md). The RSVP writer review is recorded in §3 of the [review log](../review/2026-12-11-review-of-sessions-44-to-48.md). A normal baseline write no longer accepts new flagged paths (AR-93).
+
+B.4 is verified, B.17 remains open pending Q-O30, E.3 includes rollback coverage and all 19 product gates passed together on `ddeb53b`. E.7 still needs real-account staging. The owner supplies actual designs and prices: ADR-O46 is optional package configuration, not an enabled asset store. The owner and staging holds still apply. The original tables below are snapshots, not current work instructions.
 
 ## 1. Where the product is (verified 2026-12-05)
 Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit for 12 months. The feature surface is close to complete; it is **not launched**.

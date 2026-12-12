@@ -1,303 +1,303 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# Riset Direction Undangan Digital — Wedding & Birthday
-> WHAT: 16 archetype visual mobile-first (8 wedding, 8 birthday), matriks pembeda, kompatibilitas field, dan shortlist MVP.
-> STATUS: RESEARCH COMPLETE — perlu validasi visual/prototipe dan lisensi aset per implementasi.
+# Digital invitation studies — weddings and birthdays
+> WHAT: Eight wedding and eight birthday concepts, comparison matrices, field compatibility and a proposed shortlist.
+> STATUS: Historical research. Each implementation still needs visual testing, a prototype and asset rights.
 > OWNER: Oracle / Design Research
 > DEPS: app/(customer)/dashboard/invitations/[id]/edit/editor.tsx
-> UPDATED: 2026-07-18
+> UPDATED: 2026-12-11 (English edition of the 2026-07-18 study)
 
-## 1. Tujuan dan batas riset
+## 1. Purpose and evidence limits
 
-Dokumen ini adalah **bahan kreatif untuk dikembangkan**, bukan desain final atau instruksi meniru kompetitor. Nama konsep, sistem komposisi, palette roles, dan kombinasi elemen di bawah merupakan sintesis original. URL dipakai untuk mempelajari kategori, pola interaksi, tipografi, atau bahasa visual—**jangan menyalin layout, copy, ilustrasi, foto, maupun aset**. Brand marketing Vienne boleh light/pink; halaman undangan customer harus bebas memiliki identitas tema sendiri.
+This is **creative research**, not a final design or an instruction to imitate competitors. The concepts combine original compositions, palette roles and motifs. Learn from broad categories, interactions and typography. Do not copy layouts, words, illustrations, photographs or other assets. The original pink, light Vienne marketing brief did not dictate the appearance of a guest invitation. These English concept titles are not changes to product or template IDs.
 
-Metode: audit editor lokal, maksimal lima `web_search` (tepat 5 dipakai), lalu percobaan `web_extract` atas 5 URL. Ekstraksi gagal karena backend lingkungan hanya mendukung search; temuan web karenanya dibatasi pada metadata/snippet hasil pencarian dan URL nyata, bukan audit halaman penuh. Semua rekomendasi perlu visual QA saat implementasi.
+The study examined the local editor, used exactly five `web_search` queries and attempted `web_extract` on five URLs. Extraction failed because only search was available. Evidence comes from result metadata, snippets and actual addresses, not a full visual review. Test the proposals before use.
 
-### Legenda kebutuhan aset
-- **NF — no-photo feasible:** lengkap tanpa foto; upload foto boleh menjadi enhancement.
-- **PF — photo-forward:** kualitas konsep bergantung pada foto customer.
-- **CI — custom illustration:** perlu paket ilustrasi original/custom atau aset berlisensi yang cukup fleksibel.
+### Asset requirements
+- **NF — no-photo feasible:** complete without pictures, with an optional upload.
+- **PF — photo-forward:** depends on the quality of the customer’s photographs.
+- **CI — custom illustration:** needs an original illustration kit or suitable licensed materials.
 
-## 2. Audit kompatibilitas struktur Vienne
+## 2. Vienne compatibility in the July snapshot
 
-Sumber kode: `/root/.hermes/profiles/operator/projects/invitation-platform/app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`.
+Historical source path: `/root/.hermes/profiles/operator/projects/invitation-platform/app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`.
 
-### Field/modul yang tersedia
-- **Wedding:** `couple` (bride/groom: fullName, nickName, parents, order, Instagram, photoUrl); `theme` (templateId, paletteId, cover image/headline, hanya editable bila add-on); array `events` (title, venueName, startAt, mapUrl); music; greetings; gift/accounts; RSVP (enabled, deadline, maxGuests); gallery/media; guestbook; streaming; story/items (title/body); Instagram Story (hashtag/filter); quote; WhatsApp template.
-- **Birthday:** `birthdayPerson` (fullName, nickName, birthDate, age, parents, Instagram, photoUrl), message; events; quote; music; greetings; gallery; RSVP; guestbook; streaming; WhatsApp. **Story, Instagram Story, dan gift disembunyikan.**
-- Galeri mempertahankan urutan upload. Cover mendukung satu `imageUrl` dan headline. Event saat ini belum memiliki alamat panjang, end time, dress code, atau timezone field eksplisit.
-- Musik memiliki autoplay, tetapi browser/mobile dapat memblokirnya; desain harus selalu punya kontrol eksplisit dan tetap utuh tanpa audio.
+### Fields and modules reported at the time
+- **Wedding:** `couple` (bride/groom: fullName, nickName, parents, order, Instagram, photoUrl); `theme` (templateId, paletteId, cover image/headline, editable only with the add-on); array `events` (title, venueName, startAt, mapUrl); music; greetings; gift/accounts; RSVP (enabled, deadline, maxGuests); gallery/media; guestbook; streaming; story/items (title/body); Instagram Story (hashtag/filter); quote; WhatsApp template.
+- **Birthday:** `birthdayPerson` (fullName, nickName, birthDate, age, parents, Instagram, photoUrl), message; events; quote; music; greetings; gallery; RSVP; guestbook; streaming; WhatsApp. **Story, Instagram Story and gifts were hidden.**
+- Galleries followed upload order. The cover supported one `imageUrl` and headline. The editor did not expose a full address, end time, dress code or explicit time zone.
+- Music supported autoplay but browsers could block it. Offer explicit controls and make the invitation work without sound.
 
-### Konsekuensi desain
-1. Semua direction memakai urutan inti yang dapat dipetakan ke field kini: **cover/hero → profil → quote/pesan → event(s) → media opsional → RSVP → ucapan/guestbook → utilitas (map/stream/music) → penutup**.
-2. Wedding boleh memakai `story`, gift, dan Instagram Story sebagai section modular. Birthday tidak boleh bergantung pada ketiganya.
-3. Dress code, FAQ, menu, registry hadiah birthday, countdown, dan tema pesta belum field native: jadikan copy dalam headline/message/quote sementara, atau backlog schema—jangan hard-code data palsu.
-4. Direction NF harus punya fallback saat `photoUrl`, cover, atau gallery kosong. PF harus memvalidasi crop/focal point; editor saat ini belum menyimpan focal point/alt text.
-5. Satu renderer sebaiknya memakai tokens/variant schema, bukan 16 halaman terpisah; tetapi struktur birthday wajib terasa event-specific, bukan wedding skin.
+### Implications for the proposals
+1. Map each concept to **cover → profile → quote or message → events → optional media → RSVP → wishes and guestbook → map, stream or music → closing**.
+2. Wedding layouts may include `story`, gifts and Instagram Story. Birthday layouts must not depend on them.
+3. Dress code, FAQ, menu, birthday registry, countdown and party theme lacked dedicated controls. Use approved headline, message or quote text if appropriate, or record a future schema need. Never invent details.
+4. NF needs fallbacks for missing `photoUrl`, cover and gallery. PF needs crop and focal point checks. The editor did not yet store focal points or alt text.
+5. The proposal favors one renderer with tokens and variants over 16 pages. Birthday layouts should be distinct from weddings.
 
 ---
 
-# 3. WEDDING — 8 direction
+# 3. Wedding — eight directions
 
-## W1 — **Arsip Senja** `[PF]`
-- **Mood/target:** intim, dokumenter, dewasa; pasangan urban yang punya foto candid/prewedding sinematik.
-- **Visual DNA:** photobook analog, caption editorial, grain halus, nomor frame, whitespace; bukan scrapbook ramai.
-- **Palette roles:** paper hangat (canvas), charcoal (teks), umber (aksi), muted amber (highlight), fog gray (divider).
-- **Tipografi:** **Fraunces** (display) + **Manrope** (UI/body), keduanya Google Fonts/OFL; sediakan system fallback.
-- **Composition signature:** alur seperti contact sheet; foto full-bleed diselingi spread teks sempit, metadata kecil sejajar grid.
-- **Struktur:** cover → profil pasangan → quote → event cards → story sebagai chapter → gallery contact sheet → RSVP → gift/stream → guestbook → closing frame.
-- **Hero:** satu foto landscape/portrait dengan crop adaptif, nama besar di safe area, tanggal sebagai timestamp; tanpa intro gate.
-- **Motif/media:** candid, motion blur terkontrol, grain CSS/overlay sangat ringan; hindari preset film berhak cipta.
-- **Motion:** crossfade saat elemen masuk, scrub-free; grain statis; tombol musik opt-in. Hormati `prefers-reduced-motion`.
-- **Mobile:** hero 75–90svh; `object-position` per breakpoint (sementara center); contact sheet menjadi 2 kolom; CTA RSVP sticky hanya setelah event.
-- **Pitfall aksesibilitas:** teks di foto, grain menurunkan kontras, caption terlalu kecil, crop wajah. Gunakan scrim, min 16px body, alt text/fallback nama.
-- **Checklist aset:** 1 hero 4:5 + 16:9; 8–16 foto konsisten; thumbnail WebP/AVIF; logo/monogram opsional SVG; izin model/fotografer; focal-point QA; fallback gradient.
-- **Referensi:** [contoh wedding digital editorial](https://www.thedigitalyes.com/blog/ejemplos-invitaciones-boda-digitales) · [Bliss & Bone example](https://maggieanddanny.net/) · [Awwwards](https://www.awwwards.com/).
+## W1 — **Twilight Archive** `[PF]`
+- **Audience:** An intimate documentary for city couples with candid or cinematic portraits.
+- **Visual language:** Analog photo book with editorial captions, fine grain, frame numbers and open space rather than a busy scrapbook.
+- **Palette roles:** Warm paper canvas, charcoal type, umber actions, muted amber highlights and fog-gray dividers.
+- **Typography:** **Fraunces** display and **Manrope** UI and body, both Google Fonts/OFL. Provide system fallbacks.
+- **Composition:** Alternate full-width photographs with narrow text spreads. Align captions and metadata to a contact-sheet grid.
+- **Sequence:** Cover → couple → quote → event cards → story chapters → gallery contact sheet → RSVP → gifts and stream → guestbook → closing frame.
+- **Opening:** One adaptable image, names in a safe area and the date as a timestamp. No entry gate.
+- **Motif:** Candids, controlled blur and faint CSS grain. No proprietary film presets.
+- **Motion:** Crossfade on entry, no scroll scrubbing, static grain and opt-in music. Honor `prefers-reduced-motion`.
+- **Mobile:** 75–90svh opening, responsive `object-position` initially centered, two-column sheet and persistent RSVP only after details.
+- **Risks:** Check face crops, contrast, grain and captions. Use a scrim, body text ≥16 px, alt text and a name fallback.
+- **Checklist:** One main image at 4:5 and 16:9, 8–16 consistent photos, WebP or AVIF thumbnails, optional SVG monogram, model and photographer rights, focal checks and gradient fallback.
+- **References:** [editorial wedding example](https://www.thedigitalyes.com/blog/ejemplos-invitaciones-boda-digitales) · [Bliss & Bone example](https://maggieanddanny.net/) · [Awwwards](https://www.awwwards.com/).
 
-## W2 — **Janji Beraksara** `[NF]`
-- **Mood/target:** literer, tenang, sophisticated; pasangan yang minim foto dan menonjolkan kata-kata.
-- **Visual DNA:** buku puisi kontemporer, folio number, marginalia, drop cap, garis hairline.
+## W2 — **Written Vows** `[NF]`
+- **Audience:** Quiet and literary, for couples with few photos who want to lead with words.
+- **Visual language:** Contemporary poetry book with folios, marginal notes, drop caps and fine rules.
 - **Palette roles:** ivory canvas, ink navy, vermilion accent, parchment panel, graphite muted text.
-- **Tipografi:** **Cormorant Garamond** + **Source Sans 3** (Google Fonts/OFL).
-- **Composition signature:** kolom baca sempit dengan running header; nama menjadi tipografi display, bukan kaligrafi dekoratif.
-- **Struktur:** title page → profil → quote → event as table of contents → story chapters → RSVP “reply card” → gift → guestbook/colophon.
-- **Hero:** halaman judul tanpa foto; headline, nama, tanggal, rule line, monogram teks.
-- **Motif:** tanda baca, nomor bab, ligature; tidak perlu ilustrasi.
-- **Motion:** page markers muncul sederhana; progress reading; tanpa page-flip gimmick.
-- **Mobile:** satu kolom 38–65 karakter/baris; marginalia pindah inline; event TOC jadi cards bertumpuk.
-- **Pitfall:** display serif terlalu tipis, italic panjang, justified text membentuk rivers. Batasi italic, font weight ≥400, align-left body.
-- **Checklist:** subset font legal; type scale; rules SVG/CSS; 3 fallback cover states; copy-length stress test; glyph bahasa Indonesia/Arab bila diperlukan.
-- **Referensi:** [Cormorant—Google Fonts](https://fonts.google.com/specimen/Cormorant) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts) · [Paperless Post](https://www.paperlesspost.com/).
+- **Typography:** **Cormorant Garamond** + **Source Sans 3** (Google Fonts/OFL).
+- **Composition:** Narrow reading column and running header. Treat names as display type, not decorative script.
+- **Sequence:** Title page → profile → quote → event contents → story chapters → reply-card RSVP → gifts → guestbook and colophon.
+- **Opening:** Photo-free title page with headline, names, date, rule and typeset monogram.
+- **Motif:** Punctuation, chapter numbers and ligatures instead of illustrations.
+- **Motion:** Simple page markers and reading progress without simulated page turns.
+- **Mobile:** One column of 38–65 characters per line. Move margin notes inline and stack event cards.
+- **Risks:** Avoid hairline serifs, long italics and justified text. Use weights ≥400 and left-aligned body text.
+- **Checklist:** Licensed font subsets, type scale, SVG or CSS rules, three fallback covers, text-length tests and relevant Indonesian or Arabic glyph checks.
+- **References:** [Cormorant—Google Fonts](https://fonts.google.com/specimen/Cormorant) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts) · [Paperless Post](https://www.paperlesspost.com/).
 
-## W3 — **Paviliun Tropika** `[CI]`
-- **Mood/target:** hangat, lokal-modern, destination/garden wedding; pasangan yang ingin botanical tanpa “floral watercolor template” generik.
-- **Visual DNA:** arsitektur paviliun, bayangan kisi, flora tropis geometris, negative space.
+## W3 — **Tropical Pavilion** `[CI]`
+- **Audience:** Warm modern local character for garden or destination weddings without stock watercolor flowers.
+- **Visual language:** Pavilion architecture, lattice shadows, geometric tropical plants and open space.
 - **Palette roles:** limestone base, leaf deep, terracotta action, sunlight yellow accent, pool blue micro-accent.
-- **Tipografi:** **Newsreader** + **DM Sans** (Google Fonts/OFL).
-- **Composition signature:** section dibingkai portal/arch abstrak; bayangan daun melintas area kosong, event cards seperti signage venue.
-- **Struktur:** portal hero → couple → quote → schedule/venue → story path → illustrated gallery frames → RSVP → gift/stream → wishes.
-- **Hero:** siluet paviliun custom dan nama di tengah; foto opsional dalam arch, bukan wajib.
-- **Motif:** 6–10 botanical vector original (pisang, palem, heliconia) + pattern kisi; hindari meniru flora suite tertentu.
-- **Motion:** parallax maksimal 4–8px, leaf shadow drift lambat; reduced-motion menjadi statis.
-- **Mobile:** portal disederhanakan; dekorasi tidak menutupi copy; map CTA full-width; illustration lazy-load.
-- **Pitfall:** hijau/merah sebagai satu-satunya status, detail daun mengganggu teks, SVG berat. Status RSVP wajib ikon+label.
-- **Checklist:** master SVG ber-layer; 3 density crop; poster fallback; contrast map; kompresi; lisensi/kontrak ilustrator; photo mask opsional.
-- **Referensi:** [Greenvelope](https://www.greenvelope.com/) · [Greetings Island wedding](https://www.greetingsisland.com/invitations/wedding) · [Paperless Post](https://www.paperlesspost.com/).
+- **Typography:** **Newsreader** + **DM Sans** (Google Fonts/OFL).
+- **Composition:** Frame sections with abstract arches. Keep shadows in empty areas and treat event cards like venue signs.
+- **Sequence:** portal hero → couple → quote → schedule/venue → story path → illustrated gallery frames → RSVP → gift/stream → wishes.
+- **Opening:** Original pavilion silhouette around centered names. The portrait inside the arch is optional.
+- **Motif:** Six to ten original botanical vectors such as banana, palm and heliconia plus lattice motifs. Don’t imitate an existing suite.
+- **Motion:** Limit parallax to 4–8 px and drift shadows slowly. Keep reduced-motion mode static.
+- **Mobile:** Simplify the portal, clear decorations from type, use a full-width map action and defer illustrations.
+- **Risks:** No color-only statuses, busy leaves behind text or heavy SVGs. Pair RSVP icons with labels.
+- **Checklist:** Layered master SVG, three crop densities, poster, contrast map, compression, illustrator contract or license and optional photo mask.
+- **References:** [Greenvelope](https://www.greenvelope.com/) · [Greetings Island wedding](https://www.greetingsisland.com/invitations/wedding) · [Paperless Post](https://www.paperlesspost.com/).
 
-## W4 — **Sumbu Upacara** `[NF]`
-- **Mood/target:** formal, sakral, lintas budaya; keluarga besar dan rangkaian akad/resepsi.
-- **Visual DNA:** simetri arsitektural, grid aksial, seal abstrak, ruang napas; mewah lewat proporsi, bukan efek emas palsu.
+## W4 — **Ceremonial Axis** `[NF]`
+- **Audience:** Formal and cross-cultural, for extended families with a ceremony and reception.
+- **Visual language:** Axial symmetry, abstract seal and generous space. Use proportion rather than fake gold effects.
 - **Palette roles:** bone, ceremonial black, oxblood action, antique-gold accent (flat color), stone separators.
-- **Tipografi:** **Bodoni Moda** + **Noto Sans** (Google Fonts/OFL; Noto kuat untuk glyph luas).
-- **Composition signature:** center axis konsisten; dua event tampil sebagai panel ritual berpasangan; ornaments tipis di empat sudut.
-- **Struktur:** formal cover → couple/family → quote/prayer → paired ceremonies → protocol/maps → story opsional → RSVP → gift → guestbook.
-- **Hero:** crest generatif dari inisial (bukan lambang adat/agama tanpa izin), nama dan tanggal centered.
-- **Motif:** garis ukir geometris original; motif budaya hanya setelah review makna dan hak penggunaan.
-- **Motion:** line draw 400–600ms, reveal simetris; tidak ada confetti.
-- **Mobile:** axis tetap; paired event menjadi sequence dengan label jelas; ornamen dikurangi 60%.
-- **Pitfall:** teks uppercase panjang, simbol budaya keliru, gold contrast rendah. Gunakan label normal case dan gold hanya dekoratif.
-- **Checklist:** monogram generator; corner SVG; glyph tests; contoh 1/2/3 event; prayer long-copy test; checklist cultural review.
-- **Referensi:** [Greenvelope](https://www.greenvelope.com/) · [Greetings Island wedding](https://www.greetingsisland.com/invitations/wedding) · [Paperless Post](https://www.paperlesspost.com/).
+- **Typography:** **Bodoni Moda** and **Noto Sans** (Google Fonts/OFL). Noto offers broad glyph coverage.
+- **Composition:** A continuous center line joins paired ceremony panels and light corner ornament.
+- **Sequence:** Formal cover → couple and family → quote or prayer → paired ceremonies → protocol and maps → optional story → RSVP → gifts → guestbook.
+- **Opening:** Initial-based crest, centered names and date. Never assume rights to traditional or sacred symbols.
+- **Motif:** Original geometric engraving. Review the meaning and rights of any cultural motif.
+- **Motion:** Draw the lines in 400–600 ms with a symmetric reveal. No confetti.
+- **Mobile:** Keep the axis, stack labeled ceremonies in sequence and reduce ornament by 60%.
+- **Risks:** Avoid long capitals, incorrect symbols and low-contrast gold. Use sentence case and reserve gold for decoration.
+- **Checklist:** Monogram generator, corner SVG, glyph tests, one to three event examples, long prayer test and cultural review checklist.
+- **References:** [Greenvelope](https://www.greenvelope.com/) · [Greetings Island wedding](https://www.greetingsisland.com/invitations/wedding) · [Paperless Post](https://www.paperlesspost.com/).
 
-## W5 — **Kota Setelah Hujan** `[PF]`
-- **Mood/target:** cinematic malam, modern, non-tradisional; pasangan kota, venue rooftop/industrial.
-- **Visual DNA:** wet asphalt reflection, panoramic crop, condensed labels, itinerary wayfinding.
+## W5 — **City After Rain** `[PF]`
+- **Audience:** Nontraditional nighttime weddings in rooftop or industrial spaces.
+- **Visual language:** wet asphalt reflection, panoramic crop, condensed labels, itinerary wayfinding.
 - **Palette roles:** near-black canvas, cloud white text, electric cobalt action, sodium amber accent, steel gray surfaces.
-- **Tipografi:** **Oswald** + **Inter** (Google Fonts/OFL).
-- **Composition signature:** horizontal bands dan koordinat visual; event sebagai transit stops; foto wide dengan hard crop.
-- **Struktur:** night hero → couple credits → quote → itinerary → venue/maps → story “scenes” → gallery → RSVP → stream/gift → closing credits.
-- **Hero:** foto kota/venue malam; headline condensed besar, overlay dengan scrim solid.
-- **Motif:** garis rute dan titik koordinat dekoratif (jangan tampilkan koordinat palsu sebagai informasi).
+- **Typography:** **Oswald** + **Inter** (Google Fonts/OFL).
+- **Composition:** Horizontal bands with coordinate motifs, events as transit stops and tightly cropped panoramas.
+- **Sequence:** night hero → couple credits → quote → itinerary → venue/maps → story “scenes” → gallery → RSVP → stream/gift → closing credits.
+- **Opening:** Night skyline or venue, large condensed headline and solid scrim.
+- **Motif:** Decorative route lines and points, never invented coordinates presented as real.
 - **Motion:** light sweep subtle, itinerary line progress; no flashing/neon pulse.
-- **Mobile:** panorama memakai art-directed portrait; route vertikal; dark theme tetap contrast tinggi dan form field terang.
-- **Pitfall:** halo neon, teks tipis di hitam, motion memicu vestibular, foto malam noisy. Batasi glow dan sediakan reduced-motion.
+- **Mobile:** Use a portrait alternative and vertical route. Maintain high contrast and light form fields.
+- **Risks:** Avoid neon halos, thin type on black, noisy images and disorienting motion. Limit glow and offer reduced motion.
 - **Checklist:** hero night 4:5; noise cleanup; route SVG; dark form states; image scrim presets; favicon/OG crop.
-- **Referensi:** [contoh digital wedding](https://www.thedigitalyes.com/blog/ejemplos-invitaciones-boda-digitales) · [Awwwards](https://www.awwwards.com/) · [Bliss & Bone example](https://maggieanddanny.net/).
+- **References:** [digital wedding example](https://www.thedigitalyes.com/blog/ejemplos-invitaciones-boda-digitales) · [Awwwards](https://www.awwwards.com/) · [Bliss & Bone example](https://maggieanddanny.net/).
 
-## W6 — **Bauhaus Berdua** `[NF]`
-- **Mood/target:** playful-intellectual, art/design crowd, micro wedding.
-- **Visual DNA:** primary geometry, modular grid, giant initials, asymmetric blocks; tegas dan anti-romantic cliché.
+## W6 — **Bauhaus for Two** `[NF]`
+- **Audience:** Playful small weddings for art and design enthusiasts.
+- **Visual language:** Basic shapes, modular grid, giant initials and asymmetry without romantic clichés.
 - **Palette roles:** warm white, black text, primary red action, cobalt panel, butter yellow accent.
-- **Tipografi:** **Space Grotesk** + **IBM Plex Mono** (Google Fonts/OFL).
-- **Composition signature:** tiap section menjadi komposisi shape berbeda dalam grid 12; informasi tetap linear secara DOM.
-- **Struktur:** typographic hero → couple cards → event grid → quote poster → story timeline → RSVP form → gift/utilities → guestbook.
-- **Hero:** inisial sebagai circles/rectangles CSS; tanggal menjadi elemen skala besar.
-- **Motif:** bentuk geometri CSS/SVG original, panah, angka; foto opsional duotone dalam kotak.
-- **Motion:** shape snap/translate singkat; jangan drag interaction untuk informasi utama.
-- **Mobile:** grid menjadi 4 kolom; overlap dihapus; shapes `aria-hidden`; CTA tetap berlabel.
-- **Pitfall:** urutan visual beda dari DOM, kombinasi primer menyilaukan, mono untuk body. Audit keyboard/screen-reader; mono hanya metadata.
+- **Typography:** **Space Grotesk** + **IBM Plex Mono** (Google Fonts/OFL).
+- **Composition:** Give each section its own arrangement on a 12-column grid while keeping the DOM order linear.
+- **Sequence:** typographic hero → couple cards → event grid → quote poster → story timeline → RSVP form → gift/utilities → guestbook.
+- **Opening:** Build initials from CSS circles and rectangles and enlarge the date.
+- **Motif:** Original CSS or SVG shapes, arrows and numbers with optional square duotone portraits.
+- **Motion:** Brief snaps and translations. Never require dragging to get key details.
+- **Mobile:** Four columns without overlap. Mark shapes `aria-hidden` and keep action labels.
+- **Risks:** Check DOM order against keyboard and screen reader behavior, limit bright combinations and reserve monospace for metadata.
 - **Checklist:** token grid; shape library; contrast combinations; DOM-order test; long-name stress; reduced-motion states.
-- **Referensi:** [Awwwards](https://www.awwwards.com/) · [Space Grotesk files/info](https://gwfh.mranftl.com/fonts/space-grotesk?subsets=latin) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts).
+- **References:** [Awwwards](https://www.awwwards.com/) · [Space Grotesk files/info](https://gwfh.mranftl.com/fonts/space-grotesk?subsets=latin) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts).
 
-## W7 — **Embun Herbarium** `[CI]`
-- **Mood/target:** natural, delicate, daytime garden; pasangan romantis yang tidak ingin foto dominan.
-- **Visual DNA:** specimen botanical, label museum, pressed leaf silhouette, paper texture rendah.
+## W7 — **Herbarium Dew** `[CI]`
+- **Audience:** Delicate daytime garden treatment for couples who prefer illustration to photographs.
+- **Visual language:** Botanical specimens, museum labels, pressed leaf silhouettes and faint paper texture.
 - **Palette roles:** mist cream, botanical ink, sage panel, berry action, clay accent.
-- **Tipografi:** **Lora** + **Work Sans** (Google Fonts/OFL).
-- **Composition signature:** tanaman “dikoleksi” per chapter; label Latin-style hanya dekoratif dan harus benar bila menyebut spesies.
-- **Struktur:** herbarium cover → couple → blessing → event specimens → story leaves → gallery opsional → RSVP label → gift → guestbook.
-- **Hero:** komposisi satu tangkai custom mengitari nama, banyak negative space.
-- **Motif:** scans tanaman sendiri atau ilustrasi vector original; hindari mengunduh scan museum tanpa cek lisensi.
-- **Motion:** dew drop opacity dan specimen reveal; tidak ada falling leaves terus-menerus.
-- **Mobile:** satu specimen per viewport chunk; tekstur diturunkan; konten tak pernah berada di balik daun.
-- **Pitfall:** teks sage rendah kontras, decorative labels dibaca screen reader, spesies/simbol bermakna salah. Set dekorasi `aria-hidden`.
-- **Checklist:** 8 botanical assets; rights log; texture tile; edge crops; alt-text policy; print/OG adaptation.
-- **Referensi:** [Greenvelope](https://www.greenvelope.com/) · [Greetings Island wedding](https://www.greetingsisland.com/invitations/wedding) · [Canva invitation maker](https://www.canva.com/create/email-invitations/).
+- **Typography:** **Lora** + **Work Sans** (Google Fonts/OFL).
+- **Composition:** Collect a plant per chapter. Decorative Latin-style labels must be accurate if naming a species.
+- **Sequence:** Herbarium cover → couple → blessing → event specimens → story leaves → optional gallery → RSVP label → gift → guestbook.
+- **Opening:** A single original stem wraps around the names with generous clear space.
+- **Motif:** Use original scans or vectors. Check rights before using museum scans.
+- **Motion:** Fade in droplets and reveal specimens without continuously falling leaves.
+- **Mobile:** One specimen per screen area, reduced texture and no foliage over content.
+- **Risks:** Check sage contrast and species symbolism. Mark decoration `aria-hidden` so screen readers skip it.
+- **Checklist:** Eight plant assets, rights record, texture tile, edge crops, alt text policy, print and social adaptations.
+- **References:** [Greenvelope](https://www.greenvelope.com/) · [Greetings Island wedding](https://www.greetingsisland.com/invitations/wedding) · [Canva invitation maker](https://www.canva.com/create/email-invitations/).
 
-## W8 — **Gelombang Nazar** `[NF]`
-- **Mood/target:** coastal minimal, spiritual tetapi universal; beach/destination wedding.
-- **Visual DNA:** contour lines, tide chart abstraction, horizon bands, airy typography; bukan seashell cliché.
+## W8 — **Tides of Promise** `[NF]`
+- **Audience:** Spare coastal treatment for beach or destination weddings, reflective and inclusive.
+- **Visual language:** Contours, abstract tide charts, horizon bands and open typography without seashell clichés.
 - **Palette roles:** salt white, deep ocean text, sea-glass panel, coral action, sand neutral.
-- **Tipografi:** **DM Serif Display** + **Atkinson Hyperlegible** (free/OFL; Atkinson fokus keterbacaan).
-- **Composition signature:** garis horizon menghubungkan section; jadwal berupa tide-like stepped timeline.
-- **Struktur:** horizon hero → pair profile → quote → event tide chart → travel/map → story → RSVP → streaming/gift → wishes.
-- **Hero:** animated gradient sangat lambat + contour SVG; tanpa foto.
-- **Motif:** peta kontur abstrak original, bukan data navigasi; foto venue opsional.
-- **Motion:** gradient shift dan line drift kecil; statis pada reduced motion/data saver.
-- **Mobile:** horizon horizontal menjadi vertical guide; event timezone harus tertulis dalam `startAt` display; map link eksplisit.
-- **Pitfall:** pastel contrast, gradient banding, timeline ambigu. Tambahkan tanggal/waktu dalam teks biasa dan fallback solid.
+- **Typography:** **DM Serif Display** and **Atkinson Hyperlegible** (free/OFL), the latter for readability.
+- **Composition:** Connect sections along the horizon and step the timeline like a tide chart.
+- **Sequence:** horizon hero → pair profile → quote → event tide chart → travel/map → story → RSVP → streaming/gift → wishes.
+- **Opening:** Slow gradient and contour SVG, no photo required.
+- **Motif:** Original abstract contours, not navigational data. Optional venue photos.
+- **Motion:** Minimal drift. Static for reduced motion or data saving.
+- **Mobile:** Turn the horizon into a vertical guide. Show the time zone with `startAt` and provide an explicit map link.
+- **Risks:** Check contrast, gradient banding and timeline clarity. Give plain-text dates and times with a solid fallback.
 - **Checklist:** contour SVG; gradient fallbacks; 1–3 event states; timezone formatting QA; low-end device test.
-- **Referensi:** [Paperless Post](https://www.paperlesspost.com/) · [Greenvelope](https://www.greenvelope.com/) · [digital wedding examples](https://www.thedigitalyes.com/blog/ejemplos-invitaciones-boda-digitales).
+- **References:** [Paperless Post](https://www.paperlesspost.com/) · [Greenvelope](https://www.greenvelope.com/) · [digital wedding examples](https://www.thedigitalyes.com/blog/ejemplos-invitaciones-boda-digitales).
 
-### Matriks pembeda Wedding
+### Wedding comparison
 
-| ID | Aset | Metafora | Grid | Hero | Dominan | Energi | Risiko produksi |
+| ID | Assets | Metaphor | Grid | Opening | Emphasis | Mood | Production risk |
 |---|---|---|---|---|---|---|---|
-| W1 | PF | photobook | editorial mixed | candid photo | imagery | intim | medium |
-| W2 | NF | poetry book | narrow column | typography | copy | hening | low |
-| W3 | CI | tropical pavilion | framed portal | illustration/photo | botanical | hangat | high |
+| W1 | PF | photobook | editorial mixed | candid photo | imagery | intimate | medium |
+| W2 | NF | poetry book | narrow column | typography | copy | quiet | low |
+| W3 | CI | tropical pavilion | framed portal | illustration/photo | botanical | warm | high |
 | W4 | NF | ceremony axis | strict symmetric | crest/type | ritual structure | formal | low-medium |
-| W5 | PF | night itinerary | horizontal bands | city photo | cinematic | intens | medium-high |
+| W5 | PF | night itinerary | horizontal bands | city photo | cinematic | intense | medium-high |
 | W6 | NF | Bauhaus poster | asymmetric modular | geometry | type/shape | playful | medium |
-| W7 | CI | herbarium | specimen chapters | botanical | illustration | lembut | high |
-| W8 | NF | tide/horizon | flowing guide | abstract SVG | atmosphere | lapang | medium |
+| W7 | CI | herbarium | specimen chapters | botanical | illustration | gentle | high |
+| W8 | NF | tide/horizon | flowing guide | abstract SVG | atmosphere | airy | medium |
 
 ---
 
-# 4. BIRTHDAY — 8 direction
+# 4. Birthday — eight directions
 
-## B1 — **Orbit Satu Tahun Lagi** `[CI]`
-- **Mood/target:** curious, science-play; anak 5–12 atau adult space fan tanpa karakter franchise.
-- **Visual DNA:** mission patch original, orbit diagram, star coordinates abstrak, age as “mission number”.
+## B1 — **Another Orbit** `[CI]`
+- **Audience:** Playful science for ages 5–12 and adult space fans, without franchise characters.
+- **Visual language:** Original mission patch, orbits and abstract stars. Age becomes the mission number.
 - **Palette roles:** midnight canvas, off-white text, ultraviolet panel, comet orange action, cyan accent.
-- **Tipografi:** **Space Grotesk** + **Atkinson Hyperlegible** (free/OFL).
-- **Composition signature:** section mengorbit satu spine; event card seperti mission control panel.
-- **Struktur:** launch hero → celebrant profile/message → event mission → map/stream → gallery log → RSVP crew manifest → wishes → landing.
-- **Hero:** ilustrasi planet custom + usia besar; foto opsional dalam astronaut viewport, tanpa meniru IP.
-- **Motif:** planets, trajectory, badges custom; no NASA marks/film characters tanpa lisensi.
-- **Motion:** orbit lambat satu putaran >20 detik, star twinkle terbatas; reduced-motion statis.
-- **Mobile:** orbit dekoratif disederhanakan; informasi tetap satu kolom; tombol 44px+.
-- **Pitfall:** stars berkedip, panel sci-fi sulit dibaca, anak sebagai subjek foto. No flash >3/sec; privacy/parent consent.
+- **Typography:** **Space Grotesk** + **Atkinson Hyperlegible** (free/OFL).
+- **Composition:** Arrange sections around a common spine with details in a mission control panel.
+- **Sequence:** launch hero → celebrant profile/message → event mission → map/stream → gallery log → RSVP crew manifest → wishes → landing.
+- **Opening:** Original planet and large age. Optional portrait in a spacecraft window.
+- **Motif:** Original planets, trajectories and badges. No unlicensed agency marks or film characters.
+- **Motion:** At most one slow revolution over more than 20 seconds. Limit twinkling and offer a static version.
+- **Mobile:** Simplify decorative orbits. Keep one information column and buttons at least 44 px across.
+- **Risks:** Avoid illegible panels and rapid flashes, never more than three per second. Protect child privacy and require parental consent.
 - **Checklist:** planet SVG kit; badge generator age/name; dark contrast states; portrait fallback; parental rights check; OG art.
-- **Referensi:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/) · [Paperless Post](https://www.paperlesspost.com/).
+- **References:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/) · [Paperless Post](https://www.paperlesspost.com/).
 
-## B2 — **Klub Konfeti Modular** `[NF]`
-- **Mood/target:** all-ages, ceria, cepat dipersonalisasi; MVP mass-market.
-- **Visual DNA:** chunky modules, confetti punctuation, sticker-like labels tetapi tanpa scrapbook wedding.
+## B2 — **Modular Confetti Club** `[NF]`
+- **Audience:** Cheerful, quick to personalize and suitable for many ages. An initial broad-audience candidate.
+- **Visual language:** Large modules, confetti punctuation and sticker labels rather than a wedding scrapbook.
 - **Palette roles:** clean cream, dark plum text, raspberry action, tangerine highlight, mint/sky supporting blocks.
-- **Tipografi:** **Fredoka** + **Nunito Sans** (Google Fonts/OFL).
-- **Composition signature:** bento stack, blok warna berbeda per fungsi; age menjadi anchor, bukan foto.
-- **Struktur:** age/name hero → message → when/where blocks → RSVP → gallery optional → music/stream → wishes.
-- **Hero:** angka usia super-scale, confetti CSS/SVG, headline pendek.
-- **Motif:** 12 bentuk confetti original yang dapat recolor.
-- **Motion:** burst satu kali setelah load/interaction, bukan loop; tombol punya press feedback.
-- **Mobile:** semua bento menjadi stack dengan variasi edge-to-edge/inset; RSVP muncul segera setelah detail.
-- **Pitfall:** terlalu banyak warna, confetti sebagai button cue, animation distraction. Satu action color konsisten dan dekorasi `aria-hidden`.
-- **Checklist:** confetti SVG; 6 palette preset; long-age/name tests; empty-photo state; reduced motion; color-blind QA.
-- **Referensi:** [Evite](https://www.evite.com/) · [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Paperless Post](https://www.paperlesspost.com/).
+- **Typography:** **Fredoka** + **Nunito Sans** (Google Fonts/OFL).
+- **Composition:** Stack blocks by function with age rather than a photograph as the anchor.
+- **Sequence:** age/name hero → message → when/where blocks → RSVP → gallery optional → music/stream → wishes.
+- **Opening:** Oversized age, CSS or SVG confetti and a short headline.
+- **Motif:** Twelve original recolorable shapes.
+- **Motion:** One burst after loading or interaction. No loop. Provide press feedback.
+- **Mobile:** Alternate full-width and inset blocks, with RSVP immediately after details.
+- **Risks:** Avoid competing colors or making confetti look interactive. Use one action color and mark decoration `aria-hidden`.
+- **Checklist:** Confetti SVG, six palettes, long name and age tests, empty-photo state, reduced motion and color vision checks.
+- **References:** [Evite](https://www.evite.com/) · [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Paperless Post](https://www.paperlesspost.com/).
 
-## B3 — **Album Kilas Balik** `[PF]`
-- **Mood/target:** nostalgic milestone 18/30/40/50/60; keluarga/teman yang punya arsip foto.
-- **Visual DNA:** decade timeline, date stamps, photo captions, era accents tanpa meniru brand/majalah tertentu.
+## B3 — **Looking Back** `[PF]`
+- **Audience:** Milestones such as 18, 30, 40, 50 and 60, for families and friends with photographs.
+- **Visual language:** Decade timeline, date stamps, captions and era accents without imitating a magazine or brand.
 - **Palette roles:** photo-paper base, espresso text, decade-specific accent, red date stamp action, faded gray.
-- **Tipografi:** **Libre Baskerville** + **Libre Franklin** (Google Fonts/OFL).
-- **Composition signature:** timeline vertikal kronologis dari birthDate hingga event; gallery upload-order menjadi alur cerita visual.
-- **Struktur:** current portrait hero → profile/message → milestones gallery → party details → map → RSVP → wishes.
-- **Hero:** before/now split atau current portrait; jangan memalsukan foto lama.
-- **Motif:** date stamps dan photo corners CSS; no fake aging yang merusak wajah.
-- **Motion:** photo reveal/caption; optional before-now slider hanya jika accessible, bukan kebutuhan inti.
-- **Mobile:** timeline single spine; photo aspect ratio stabil; captions selalu terlihat tanpa hover.
-- **Pitfall:** privacy foto anak/keluarga, urutan galeri bukan tanggal aktual, teks pada foto. Minta persetujuan dan label urutan manual sebagai backlog.
+- **Typography:** **Libre Baskerville** + **Libre Franklin** (Google Fonts/OFL).
+- **Composition:** Use a single timeline from birthDate to the event, following gallery upload order.
+- **Sequence:** current portrait hero → profile/message → milestones gallery → party details → map → RSVP → wishes.
+- **Opening:** Then and now or a current portrait. Do not fabricate old photographs.
+- **Motif:** CSS date stamps and photo corners. No aging effects that obscure faces.
+- **Motion:** Reveal photos and captions. An accessible comparison slider is optional.
+- **Mobile:** Keep a single line, stable aspect ratios and captions visible without hover.
+- **Risks:** Get consent for family images. Upload order is not a verified chronology. Manual ordering is a future need. Keep text legible.
 - **Checklist:** 1 current portrait; 8–20 archive photos; rights/consent; scans cleaned; caption/alt backlog; crop QA; compression.
-- **Referensi:** [Paperless Post](https://www.paperlesspost.com/) · [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/).
+- **References:** [Paperless Post](https://www.paperlesspost.com/) · [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/).
 
-## B4 — **Piksel Naik Level** `[CI]`
-- **Mood/target:** gamer kids/teens/adults; energetic tetapi tidak memakai game franchise.
-- **Visual DNA:** original pixel icons, level map, stat cards, 8-bit borders dengan body tetap modern.
+## B4 — **Pixel Level Up** `[CI]`
+- **Audience:** Energetic, original game theme for children, teenagers and adults.
+- **Visual language:** Custom pixel icons, level map, statistics and 8-bit edges with modern reading type.
 - **Palette roles:** deep navy, near-white text, lime action, magenta accent, cyan panels.
-- **Tipografi:** **Pixelify Sans** (display) + **Inter** (body/UI), Google Fonts/OFL.
-- **Composition signature:** event sebagai next-level card, RSVP sebagai party roster; progress bar dekoratif.
-- **Struktur:** “Level [age]” hero → player profile/message → quest details → map → RSVP roster → gallery achievements → guestbook high scores.
-- **Hero:** pixel avatar custom atau monogram sprite; foto opsional pixel-frame, bukan filter wajah wajib.
-- **Motif:** cake/controller/star icons original; no trademarked sprites/UI sound.
-- **Motion:** sprite 4–6 frames saat CTA; audio selalu opt-in; reduced motion frame pertama.
-- **Mobile:** pixel edges tetap tajam; body non-pixel; roster/form native and readable.
-- **Pitfall:** pixel font unreadable, seizure-like animation, copyright game assets. Pixel font hanya heading; no rapid flash.
-- **Checklist:** sprite sheet custom; icon rights; nearest-neighbor export; sound license optional; form contrast; low-end FPS test.
-- **Referensi:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/) · [Awwwards](https://www.awwwards.com/).
+- **Typography:** **Pixelify Sans** (display) + **Inter** (body/UI), Google Fonts/OFL.
+- **Composition:** Treat details as the next level, the RSVP as a roster and progress as decorative.
+- **Sequence:** “Level [age]” hero → player profile/message → quest details → map → RSVP roster → gallery achievements → guestbook high scores.
+- **Opening:** Original avatar or monogram sprite. Optional portrait frame, no required face filter.
+- **Motif:** Original cake, controller and star icons. No trademarked sprites or sound effects.
+- **Motion:** Four to six frames on action, opt-in audio and a static first frame for reduced motion.
+- **Mobile:** Crisp pixel edges, non-pixel body type and native readable forms.
+- **Risks:** Use pixel type only for headings, avoid rapid flashes and use original assets.
+- **Checklist:** Original sprite sheet, icon rights, nearest-neighbor export, optional sound license, form contrast and frame-rate tests on basic devices.
+- **References:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/) · [Awwwards](https://www.awwwards.com/).
 
-## B5 — **Jamuan Monokrom** `[NF]`
-- **Mood/target:** adult milestone, dinner/cocktail, refined dan anti-kekanak-kanakan.
-- **Visual DNA:** menu card, reservation ledger, oversized numeral, thin rules; bukan wedding serif/floral.
+## B5 — **Monochrome Dinner** `[NF]`
+- **Audience:** Refined adult milestone dinner or cocktails.
+- **Visual language:** Menu card, reservation ledger, oversized number and fine rules without bridal flowers or type.
 - **Palette roles:** warm white, carbon text, burgundy action, champagne beige panel, olive micro-accent.
-- **Tipografi:** **Instrument Serif** + **Instrument Sans** (OFL/free; verifikasi file distribusi saat bundling).
-- **Composition signature:** layout seperti menu prix fixe; details sebagai “reservation”; umur sebagai numeral crop.
-- **Struktur:** numeral hero → host message → dinner details/dress note (message fallback) → map → RSVP reservation → music → gallery optional → guestbook toast.
-- **Hero:** angka usia + nama, tanpa foto dan tanpa pasangan/couple framing.
+- **Typography:** **Instrument Serif** and **Instrument Sans** (free/OFL). Verify distribution files before packaging.
+- **Composition:** Compose a fixed menu with details as a reservation and the age as a cropped numeral.
+- **Sequence:** numeral hero → host message → dinner details/dress note (message fallback) → map → RSVP reservation → music → gallery optional → guestbook toast.
+- **Opening:** Age and name without a photo or couple framing.
 - **Motif:** rule, table number, small star; no floral crest.
-- **Motion:** underline draw dan number count sekali (jangan membuat pembaca menunggu).
-- **Mobile:** menu satu kolom, RSVP dekat detail; action buttons high contrast.
-- **Pitfall:** serif tipis, dress code belum field, wording ambigu siapa host. Gunakan message/quote sementara; backlog dedicated field.
+- **Motion:** Draw an underline and count once without delaying the reader.
+- **Mobile:** One-column menu, RSVP near the details and high-contrast buttons.
+- **Risks:** Avoid thin type and ambiguous host labels. Dress code lacked a field; use message or quote until supported.
 - **Checklist:** numeral range 1–100; menu rule kit; long venue test; formal palette contrast; no-photo OG cover.
-- **Referensi:** [Paperless Post](https://www.paperlesspost.com/) · [Greenvelope](https://www.greenvelope.com/) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts).
+- **References:** [Paperless Post](https://www.paperlesspost.com/) · [Greenvelope](https://www.greenvelope.com/) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts).
 
-## B6 — **Kebun Makhluk Mini** `[CI]`
-- **Mood/target:** toddler/anak 1–7; whimsical, gender-neutral, parent-led.
-- **Visual DNA:** miniature garden world, friendly non-franchise creatures, cut-paper depth, rounded labels.
+## B6 — **Miniature Garden** `[CI]`
+- **Audience:** Playful, gender-neutral, parent-led invitation for ages 1–7.
+- **Visual language:** miniature garden world, friendly non-franchise creatures, cut-paper depth, rounded labels.
 - **Palette roles:** oat base, forest text, tomato action, marigold highlight, pond blue/lilac supports.
-- **Tipografi:** **Baloo 2** + **Noto Sans** (Google Fonts/OFL).
-- **Composition signature:** perjalanan melalui garden zones; section sebagai clearing, bukan wedding scroll dengan bunga.
-- **Struktur:** illustrated welcome → child profile/parents/message → party clearing → map → RSVP → gallery optional → wishes.
-- **Hero:** nama/usia dan 3–5 karakter custom; foto anak opsional dalam flower frame.
-- **Motif:** snails, beetles, mushrooms, leaves custom; hindari stereotip gender dan karakter IP.
-- **Motion:** creature peek saat scroll, maksimal satu per section; no autoplay sound.
-- **Mobile:** decorative layers dipangkas; tap targets besar; section pendek untuk orang tua yang membaca cepat.
-- **Pitfall:** decorative overload, child privacy, teks mirip tulisan anak sulit dibaca. Body Noto Sans; consent/fallback illustration.
+- **Typography:** **Baloo 2** + **Noto Sans** (Google Fonts/OFL).
+- **Composition:** Explore garden zones with sections as clearings rather than a floral wedding page.
+- **Sequence:** illustrated welcome → child profile/parents/message → party clearing → map → RSVP → gallery optional → wishes.
+- **Opening:** Name, age and three to five original characters. Optional photo in a flower frame.
+- **Motif:** Original snails, beetles, mushrooms and leaves. No gender stereotypes or licensed characters without permission.
+- **Motion:** One creature may peek out per section on scroll. No automatic sound.
+- **Mobile:** Trim decorative layers, enlarge targets and keep sections brief for busy parents.
+- **Risks:** Avoid clutter and childlike handwriting in the body. Use Noto Sans, parental consent and an illustrated fallback.
 - **Checklist:** character bible; 10 poses; layered SVG/WebP; responsive crop; parental consent; alt policy; asset budget.
-- **Referensi:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Greetings Island wedding/template ecosystem](https://www.greetingsisland.com/invitations/wedding) · [Paperless Post](https://www.paperlesspost.com/).
+- **References:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Greetings Island wedding/template ecosystem](https://www.greetingsisland.com/invitations/wedding) · [Paperless Post](https://www.paperlesspost.com/).
 
-## B7 — **Poster Tur Berumur** `[PF]`
-- **Mood/target:** music lovers teens–40s, house party/live band; bold dan sosial.
-- **Visual DNA:** gig poster, halftone photo, lineup typography, ticket stub modules; artwork original.
+## B7 — **Birthday Tour Poster** `[PF]`
+- **Audience:** Bold house parties and live music for teenagers through adults in their forties.
+- **Visual language:** Original gig art with halftone portrait, lineup type and ticket stubs.
 - **Palette roles:** ink black, paper white, acid yellow action, hot red accent, violet secondary.
-- **Tipografi:** **Archivo Black** + **Archivo** (Google Fonts/OFL).
-- **Composition signature:** date/venue sebagai billing utama, celebrant seperti headliner; guest actions seperti ticket booth.
-- **Struktur:** tour-poster hero → message → date/venue “show info” → map/stream → RSVP guest list → gallery backstage → music control → wishes.
-- **Hero:** high-contrast portrait cutout/duotone + name; photo wajib kualitas cukup.
-- **Motif:** halftone, torn-edge mask original, ticket numbers; jangan pakai logo venue/band tanpa izin.
-- **Motion:** marquee pendek yang bisa pause; poster layers settle; no continuous aggressive jitter.
-- **Mobile:** billing hierarchy disusun ulang; marquee punya pause; portrait crop aman; CTA “RSVP” eksplisit, bukan hanya “tickets”.
-- **Pitfall:** flashing/jitter, distressed text, istilah ticket membingungkan bila gratis. Body bersih dan label semantik.
+- **Typography:** **Archivo Black** + **Archivo** (Google Fonts/OFL).
+- **Composition:** Give date and venue top billing, style the celebrant as headliner and group actions at a ticket booth.
+- **Sequence:** tour-poster hero → message → date/venue “show info” → map/stream → RSVP guest list → gallery backstage → music control → wishes.
+- **Opening:** High-contrast portrait cutout or duotone with name. Requires a suitable photo.
+- **Motif:** Original torn edges, halftones and ticket numbers. Get permission for venue and band logos.
+- **Motion:** Short pausable marquee and settling layers, never constant jitter.
+- **Mobile:** Reorder the billing, protect faces, offer pause and say “RSVP” rather than just “tickets”.
+- **Risks:** Avoid flashing, distressed body text and ticket language that implies a charge. Keep labels explicit.
 - **Checklist:** portrait cutout; duotone presets; halftone export; venue/logo permissions; motion pause; long-lineup test.
-- **Referensi:** [Awwwards](https://www.awwwards.com/) · [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Paperless Post](https://www.paperlesspost.com/).
+- **References:** [Awwwards](https://www.awwwards.com/) · [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Paperless Post](https://www.paperlesspost.com/).
 
-## B8 — **Piknik Riso** `[NF]`
-- **Mood/target:** casual outdoor, Gen Z/young families, handmade tetapi modern.
-- **Visual DNA:** risograph misregistration, picnic map doodles, paper-cut blocks, two/three-ink aesthetic.
+## B8 — **Riso Picnic** `[NF]`
+- **Audience:** Modern handmade style for casual outdoor events, young adults and families.
+- **Visual language:** risograph misregistration, picnic map doodles, paper-cut blocks, two/three-ink aesthetic.
 - **Palette roles:** recycled cream, navy text, tomato action, grass green, fluorescent peach accent.
-- **Tipografi:** **Bricolage Grotesque** + **Source Sans 3** (Google Fonts/OFL).
-- **Composition signature:** asymmetric printed panels; event/map menjadi fold-out-style panel tetapi DOM tetap linear.
-- **Struktur:** riso poster hero → birthday message → picnic details → illustrated location cues + Maps CTA → RSVP → gallery optional → wishes.
-- **Hero:** type + simple picnic objects, tanpa foto; usia sebagai stamped circle.
-- **Motif:** blanket grid, fruit, cup, kite doodles custom; tidak memakai clipart marketplace tanpa lisensi.
+- **Typography:** **Bricolage Grotesque** + **Source Sans 3** (Google Fonts/OFL).
+- **Composition:** Asymmetric printed panels and a foldout-style location section with linear DOM order.
+- **Sequence:** riso poster hero → birthday message → picnic details → illustrated location cues + Maps CTA → RSVP → gallery optional → wishes.
+- **Opening:** Type and picnic objects, no photograph. Stamp the age in a circle.
+- **Motif:** Original blanket grid, fruit, cup and kite drawings. No unlicensed clip art.
 - **Motion:** registration layers align once; doodle wiggle on button hover/focus only.
-- **Mobile:** faux-fold tidak menyembunyikan konten; map cue hanya dekoratif, Maps link tetap teks; texture ringan.
-- **Pitfall:** misregistration mengurangi keterbacaan, map doodle dianggap peta akurat, fluorescent contrast. Efek hanya dekorasi; teks memakai solid ink.
-- **Checklist:** 10 doodle SVG; 3 ink separations; seamless texture; no-photo fallback; print-like QA; map disclaimer; compression.
-- **Referensi:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts).
+- **Mobile:** Keep all content visible despite folds. Retain a text map link distinct from decoration and keep texture light.
+- **Risks:** Limit simulated print misalignment to decoration. Use solid ink, distinguish doodles from directions and check bright color contrast.
+- **Checklist:** Ten SVG drawings, three ink separations, seamless texture, no-photo fallback, print checks, map disclaimer and compression.
+- **References:** [Canva party invitations](https://www.canva.com/create/cards/party-invitations/) · [Evite](https://www.evite.com/) · [Typewolf Google Fonts](https://www.typewolf.com/google-fonts).
 
-### Matriks pembeda Birthday
+### Birthday comparison
 
-| ID | Aset | Audience | Metafora | Grid | Hero | Energi | Risiko produksi |
+| ID | Assets | Audience | Metaphor | Grid | Opening | Mood | Production risk |
 |---|---|---|---|---|---|---|---|
 | B1 | CI | kids/adult fan | space mission | orbital spine | illustrated planet | curious | high |
 | B2 | NF | all ages | modular party kit | bento | giant age | cheerful | low |
@@ -308,57 +308,57 @@ Sumber kode: `/root/.hermes/profiles/operator/projects/invitation-platform/app/(
 | B7 | PF | teens/adults | concert tour | poster billing | portrait | loud | medium-high |
 | B8 | NF | casual outdoor | riso picnic print | asymmetric print | type/doodles | handmade | medium |
 
-## 5. Kelompok produksi lintas tipe
+## 5. Production groups across occasions
 
-| Kelompok | Direction | Catatan |
+| Group | Concepts | Notes |
 |---|---|---|
-| **Tanpa foto feasible (NF)** | W2, W4, W6, W8, B2, B5, B8 | Paling aman untuk onboarding dan data kosong; buat OG image generatif dari nama/tanggal/usia. |
-| **Memakai foto / photo-forward (PF)** | W1, W5, B3, B7 | Perlu focal point, crop per rasio, izin foto, alt text, kompresi, dan fallback saat kosong. |
-| **Butuh ilustrasi custom (CI)** | W3, W7, B1, B4, B6 | Diferensiasi tinggi tetapi butuh art direction, kontrak lisensi, responsive asset kit, dan budget lebih besar. |
+| **No photo needed (NF)** | W2, W4, W6, W8, B2, B5, B8 | Works with minimal data. Generate a social preview from permitted names, dates or ages. |
+| **Photo-forward (PF)** | W1, W5, B3, B7 | Needs focal points, crops by ratio, consent, alt text, compression and an empty state. |
+| **Custom illustration (CI)** | W3, W7, B1, B4, B6 | Distinctive but requires art direction, licenses, responsive assets and a larger budget. |
 
-## 6. Rekomendasi 3 direction terbaik untuk MVP Vienne
+## 6. Three proposed starting points
 
-### 1) **B2 Klub Konfeti Modular** — prioritas birthday
-Alasan: benar-benar birthday-native; NF; mudah membuat banyak palette tanpa mengubah archetype; memetakan langsung ke `birthdayPerson`, events, RSVP, gallery, music, guestbook; kuat dalam keadaan data minimal. Produksi rendah dan cocok mobile-first. **MVP scope:** 6 palette, giant-age hero, bento event, RSVP, wishes; confetti one-shot/reduced-motion.
+### 1) **B2 Modular Confetti Club** — birthday first
+A birthday-specific, photo-free concept that maps to `birthdayPerson`, events, RSVP, gallery, music and guestbook. It works with little data, supports multiple colors and has low production cost. **Proposed scope:** six palettes, large age, modular details, RSVP, wishes and a single optional confetti burst with reduced motion.
 
-### 2) **W2 Janji Beraksara** — prioritas wedding no-photo
-Alasan: mengurangi ketergantungan pada kualitas foto customer, terlihat premium lewat typography, dan semua wedding module panjang (story, dua event, gift) dapat ditampung. Tidak bergantung pada pink Vienne. **MVP scope:** title hero, event TOC, chapter story, reply-card RSVP, gift/guestbook; type scale/glyph QA ketat.
+### 2) **W2 Written Vows** — wedding without photos
+Typography carries the design without relying on photography or the old marketing palette. Chapters support long stories, two events and gifts. **Proposed scope:** title, event contents, story chapters, reply-card RSVP, gifts and guestbook. Check type scales and glyphs carefully.
 
-### 3) **W1 Arsip Senja** — prioritas wedding photo
-Alasan: memberi opsi emosional/photo-forward yang kontras dengan W2; memanfaatkan gallery upload order dan story; pola editorial terbukti umum pada wedding digital menurut snippet sumber, tetapi sintesis layout harus original. **MVP scope:** satu hero, contact sheet, chapter story, event cards, RSVP; jangan membangun parallax/cinematic intro dahulu.
+### 3) **W1 Twilight Archive** — wedding with photos
+A more photographic alternative to W2 using gallery upload order and story chapters. Search snippets suggested editorial approaches, not a layout to copy. **Proposed scope:** one opening image, contact sheet, story, events and RSVP. Defer parallax and cinematic introductions.
 
-**Mengapa bukan tiga wedding:** MVP perlu membuktikan bahwa birthday bukan skin wedding. B2 harus hadir pada gelombang pertama. Kombinasi W2/W1 menguji dua jalur aset utama (no-photo vs photo) sebelum investasi CI.
+**Why not three weddings?** B2 tests whether birthdays can have their own structure. W2 and W1 exercise both photo modes before investing in illustration.
 
-## 7. Guardrails sistem desain dan aksesibilitas
+## 7. Design and accessibility constraints
 
-- Target WCAG AA: rasio minimal **4.5:1 untuk teks normal**, 3:1 untuk teks besar/komponen grafis penting; selalu uji kombinasi token aktual.
-- Struktur DOM mengikuti urutan baca, meski layout desktop asimetris. Satu `h1`; heading berjenjang; skip link; landmark `main/nav/footer`.
-- Semua CTA memakai kata kerja dan label (“Konfirmasi kehadiran”, “Buka Google Maps”), bukan ikon saja.
-- Target sentuh minimal 44×44 CSS px; focus visible; form labels persisten; error tidak hanya warna; deadline RSVP tampil sebagai teks.
-- Semua motion punya `prefers-reduced-motion`; hindari flash, scroll-jacking, intro gate, dan autoplay audio. Musik harus opt-in meski field `autoplay` ada.
-- Gambar dekoratif `alt=""`; foto bermakna perlu alt yang dapat diedit (gap schema). Jangan mengarang deskripsi orang.
-- Gunakan `svh/dvh` dengan fallback, safe-area padding, ukuran body ≥16px, dan hindari text overlay foto tanpa scrim.
-- Lazy-load media di bawah fold; preload hanya hero; responsive `srcset`; target budget awal ~1–1.5 MB first load pada jaringan seluler.
-- RSVP harus tetap bisa dipakai keyboard/screen reader; jangan menyembunyikan detail penting di hover, carousel, drag, atau animasi.
+- Target WCAG AA with at least **4.5:1 for normal text** and 3:1 for large text and essential graphics. Test actual token combinations.
+- Match DOM order to reading order even in asymmetric desktop layouts. Use one `h1`, nested headings, a skip link and `main/nav/footer` landmarks.
+- Use labeled actions such as “Confirm attendance” and “Open Google Maps”, not just icons.
+- Targets at least 44×44 CSS px, visible focus, persistent field labels, errors not conveyed by color alone and a written reply deadline.
+- Respect `prefers-reduced-motion`. Avoid flashes, scroll hijacking, entry gates and automatic sound. Music requires consent even with an `autoplay` field.
+- Use `alt=""` for decorative imagery. Meaningful photographs need editable descriptions, a gap in this snapshot. Never invent personal details.
+- Use `svh/dvh` with fallbacks, safe-area padding, body type ≥16 px and a scrim behind text on photographs.
+- Defer media below the fold, preload only the opening and use responsive `srcset`. The historical proposal targeted about 1–1.5 MB on mobile. Current product gates take precedence.
+- Support keyboard and screen reader replies. Never hide important details behind hover, carousels, dragging or animation.
 
-## 8. Gap produk/schema sebelum produksi skala penuh
+## 8. Product and schema gaps reported in July
 
-1. **Alt text dan focal point gambar belum ada** untuk cover/profile/gallery; PF belum dapat aman sepenuhnya tanpa ini.
-2. **Birthday menyembunyikan story/gift/Instagram Story**; direction sudah mematuhinya, tetapi birthday milestone timeline B3 hanya bisa memanfaatkan urutan gallery, belum caption/tahun per foto.
-3. **Gallery tidak punya caption, crop, focal point, tanggal, atau reorder manual** selain upload order.
-4. **Event minim:** belum ada `endAt`, alamat lengkap, timezone, dress code, note, virtual/hybrid flag, atau calendar download. `startAt` diminta sebagai ISO manual—raw input rawan error.
-5. **RSVP minim:** belum terlihat field diet, aksesibilitas, nama per anggota, pilihan sesi/menu, custom question, dan attendance status pada editor.
-6. **Theme tokens terbatas** pada templateId/paletteId + satu cover image/headline; belum ada variant density, font selection, texture/illustration pack, image focal point.
-7. **Age vs birthDate** bisa tidak konsisten; perlu derivation/validation dan opsi menyembunyikan usia.
-8. **Music autoplay** tidak reliabel dan berisiko aksesibilitas; renderer perlu explicit play state dan kebijakan browser-safe.
-9. **Localization:** locale ada, tetapi belum tampak field copy per bahasa/timezone; typeface perlu glyph test untuk Arabic/Javanese bila kelak didukung.
-10. **Privacy/right management** belum tampak: consent foto anak, photographer credit/license, moderation/retention.
-11. **No-photo OG generator** belum terkonfirmasi; NF membutuhkan share preview berbasis nama/tanggal/usia.
-12. **Template capability metadata** perlu menyatakan `assetMode`, supported modules, ideal photo count/aspect ratios, illustration pack, motion level, and fallback quality agar katalog tidak menjanjikan layout yang field-nya tak ada.
+1. Cover, profile and gallery images lacked alt text and focal points, making PF crops risky.
+2. Birthdays hid story, gifts and Instagram Story. B3 could rely on upload order but not captions or years per image.
+3. Galleries lacked captions, crop, focal point, date and manual reordering.
+4. Event controls lacked `endAt`, full address, time zone, dress, notes, virtual or hybrid mode and calendar downloads. The manual ISO `startAt` field invited mistakes.
+5. RSVP controls for meals, access needs, household names, session choices, custom questions and attendance status were not visible in the editor.
+6. Theme controls offered templateId, paletteId, a cover and headline but not density, type choice, texture kits, illustrations or image focus.
+7. Age could disagree with birthDate. Derive or validate it and support hiding it.
+8. Automatic music was unreliable and raised accessibility concerns. Provide an explicit playback state.
+9. A locale existed but per-language and time-zone fields were not apparent. Check Arabic or Javanese glyphs before any future support.
+10. Child photo consent, photographer rights and credits, moderation and retention controls were not apparent.
+11. No-photo social preview generation was unconfirmed. NF needs a preview based on permitted names, dates or ages.
+12. Proposed catalog metadata should describe `assetMode`, supported modules, ideal photo count and ratios, illustration pack, motion and fallback quality. Never promise a layout without the fields to support it.
 
-## 9. Sumber dan batasan
+## 9. Sources and limits
 
-### URL referensi unik (15)
+### Unique reference URLs (15)
 1. https://www.paperlesspost.com/
 2. https://www.greenvelope.com/
 3. https://www.evite.com/
@@ -375,12 +375,12 @@ Alasan: memberi opsi emosional/photo-forward yang kontras dengan W2; memanfaatka
 14. https://www.utterlyprintable.com/help-and-support/uncategorised/rsvp-options-engagement-party-invitations-email-qr-code-or-website/
 15. https://www.surveymonkey.com/learn/forms/rsvp-forms/
 
-### Catatan evidensi
-- Lima pencarian web dilakukan: wedding platform/template; birthday platform/template; wedding editorial/Awwwards; free font references; accessibility/RSVP.
-- Snippet pencarian mendukung keberadaan kategori/template editor, contoh gaya editorial/cinematic, ketersediaan beberapa Google Fonts, prinsip contrast 4.5:1, dan kebutuhan RSVP terkait attendance/accessibility/diet. Snippet bukan pengganti audit UI lengkap.
-- `web_extract` dicoba pada Paperless Post, Greenvelope, The Digital Yes, Greetings Island, dan Canva, tetapi gagal dengan pesan bahwa backend yang aktif **search-only (DuckDuckGo/ddgs)**. Karena itu dokumen tidak mengklaim inspeksi detail halaman tersebut.
-- Lisensi font/aset harus diverifikasi lagi dari repository/upstream saat bundling; label free/OFL di atas adalah rekomendasi kerja, bukan legal opinion.
+### Evidence notes
+- Five searches covered wedding platforms, birthday platforms, editorial weddings and Awwwards, free typefaces, and accessibility and RSVP.
+- Snippets supported broad observations about template editors, editorial and cinematic styles, Google Fonts, 4.5:1 contrast, attendance, accessibility and dietary needs. They did not constitute a complete interface audit.
+- `web_extract` failed for Paperless Post, Greenvelope, The Digital Yes, Greetings Island and Canva because the backend was **search-only (DuckDuckGo/ddgs)**. No detailed inspection is claimed.
+- Verify font and asset rights against the actual upstream files. Free and OFL labels are working recommendations, not legal advice.
 
-## 10. Definition of done tahap berikutnya
+## 10. Proposed checks for a later design phase
 
-Sebelum direction menjadi template produksi: buat wireframe 390px untuk semua; prototype MVP W2/W1/B2 dengan data kosong, pendek, dan ekstrem; audit contrast/keyboard/reduced motion; uji 360/390/430px serta desktop; lakukan 5-user comprehension test (tanggal, lokasi, RSVP ditemukan <10 detik); baru finalisasi art kit dan tokens. Jangan mengambil aset atau copy dari URL referensi.
+Before production, prepare 390 px wireframes for all concepts. Prototype W2/W1/B2 with empty, short and extreme content. Check contrast, keyboard and reduced motion at 360/390/430 px and on desktop. Ask five people to find the date, venue and RSVP in under ten seconds before settling artwork and tokens. Never import assets or wording from the reference links.

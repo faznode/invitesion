@@ -217,6 +217,19 @@ test('AR-92: a PDF timestamp is not a phone, but fixture phones in text, bytes o
   }
 });
 
+test('AR-92: grouping and PDF line breaks cannot hide either fixture phone', () => {
+  for (const fixture of bookFixturePhones) {
+    const [prefix, middle, end] = fixture.slice(1).split('-');
+    const grouped = `+62 ${prefix} ${middle} ${end}`;
+    assert.equal(bookContainsFixturePhone([grouped], '', ''), true);
+    assert.equal(bookContainsFixturePhone([`+62 ${prefix}`, `${middle}-${end}`], '', ''), true);
+    assert.equal(bookContainsFixturePhone([], `(${prefix}) ${middle}-${end}`, ''), true);
+    assert.equal(bookContainsFixturePhone([], '', `attachment; filename="${grouped}.pdf"`), true);
+    assert.equal(bookContainsFixturePhone([], `${prefix} guests, ${middle} seats, ${end} replies`, ''), false);
+    assert.equal(bookContainsFixturePhone([`+62 ${prefix}`], middle, end), false);
+  }
+});
+
 test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in order with nothing invented', async () => {
   const { renderWishesBook } = renderer();
   const wishes = [
