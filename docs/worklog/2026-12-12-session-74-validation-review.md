@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Worklog — 2026-12-12 — Session 74, validation review
 > WHAT: Reconcile session 73's last browser evidence and independently review AR-117–120.
-> STATUS: IN PROGRESS
+> STATUS: DONE. AR-117–120 independently reviewed. Five follow-up corrections, including the stale creation verification. Local work only.
 > OWNER: Session 74
 > DEPS: ../build/progress.md, ../build/verification-register.md, ../systems/template-catalog.md
 > GREP: worklog, launch matrix, register comparison, media, compiled scripts, interaction reports
@@ -23,7 +23,8 @@ F.5, ADR-O49, F.10. Local evidence only.
 - [x] On the retained `66d24f1` build, checked all 15 mobile Lighthouse reports against the two summary files (9 + 6), including the measured URL and contrast score. Checked 69 cover and music assertions and 253 gallery assertions and the distinct page counts in the two interaction reports. Closed the session 73 worksheet. The three filtered runs remain separate. No rerun was needed.
 - [x] Review of `5c5d755`, `90b310f`, `dfaa443`, `d8aa2a6`: 22/22 baseline checks passed. Five added regressions failed before correction: escaped status delimiter and plain-ID conflict; duplicate fields in package data; repinned image headers; missing decoded master check; grouped or escaped literals. Preserved the production receipt format.
 - [x] Application and database passed. `3769416` preserved those records. Engine job `s74-rust` on `c03c126` failed step 16 in 406 s, exit 1. The creation verifier still sent the previous numeric picker field, so the named-design category refusal was never exercised. Two failures in 62 checks, wizard on and off. Log SHA-256 `103b038565a8a28defdff86f1c64f7d88af8d15a756f5fdacfe52ed81940c77b`. The receipt checker correctly refused that log.
-- [ ] AR-125: verify the corrected picker scenario through the complete engine job. Keep the numeric submission as a separate negative control alongside duplicate names. Finish the handoff.
+- [x] `144b18d` retains the previous numeric submission as a separate negative control alongside duplicate names. Targeted B.11 and B-037 unit files: 13/13. `pnpm typecheck` passed. The corrected job ran the same 175 distinct Rust source/test pairs. `d36b5e4` preserved the failure and corrected scenario.
+- [x] `1066b53` passed all 64 creation checks, including the four explicit picker results, and all 125 content checks. After restarting the development preview, `/`, `/templates`, `/pricing`, `/rsvp` and `/theme-studio` each returned 200 with a main element.
 
 ## Review of session 73
 **CHANGES NEEDED on the previous implementation, not a release block added to the product.** The examples in AR-117–120 remain covered. The full engine job also identified a stale wizard assertion outside those four checks. Review the five changes below in another session, not as a continuation of this verdict.
@@ -67,6 +68,8 @@ Pinned input `CI_TREE=c03c126253a3c839c05f414e76010f5b99871a70 CI_WITHOUT_RESEAR
 | `app` | `s74-app`, unfiltered 8/8 in 542 s, exit 0. Typecheck 46 s, two suites 169 and 133 s, manifests 3 and 1 s, production build 83 s, storage refusal 1 s, discovery sweep 100 s. Verified receipt and 84-script count against disk. | `b6225d487543ad0a2b90b2c251cd32ba2b54108463d579d626403b79e3e97048` |
 | `database` | `s74-db`, PostgreSQL fixture `invitesion_ci_s74_checks`, 16/16, 81 s, exit 0. Payment and view dedupe included; receipt verified. | `cd40ba0a84576a97da5232d7e21fe064a6d96a42026225df38e5bfe5ce8bc41f` |
 
+**Corrected input `1066b53`, not the two jobs above:** the complete `rust` job passed 23/23 in 216 seconds, exit 0, including 98 profile checks through both writers. The receipt matched its definition and removing each step individually caused rejection in all 23 cases. SHA-256 `28a932dc9982223b5a25e5bd6e6074a47b09c6ebf76c69e8ecca935af0687d31`.
+
 - The separate live `research` job on `3769416` / `76e3898` passed 11/11 in 29 s, exit 0. It checked frozen references against their audited revision, current links, reproducible outputs, the commit guard and the archive test sets. Log SHA-256 `cfa05e87cf16a86814e3fa23a33f5d27eb657c28ab2e52bda17119e30f15df0e`. It is not one of the four F.10 jobs.
 - All 175 Rust tests passed across 32 summaries including empty targets. The two tests named `the_shared_vectors_hold_in_rust` belong to different executables: `invitation_purge` and `media_variants`. No skipped, ignored or filtered tests. All 106 generated contract and SQL metadata files matched the application input after the engine contract check.
 - The build output had 84 nonempty JavaScript files under `.next/static/chunks`, exactly the printed count. This is not an assertion of identical builds: 72 of the 84 files had matching SHA-256 digests in the previous output. Discovery sweep: all five counted classes zero; other word matches on the reviewed list. Removing each result in turn invalidated the relevant receipt in all 24 cases across the app and database logs.
@@ -78,4 +81,4 @@ Pinned input `CI_TREE=c03c126253a3c839c05f414e76010f5b99871a70 CI_WITHOUT_RESEAR
 Owner settings, rights review, deployment prerequisites, provider access and real staging remain separate. No push, bundle, live data or flag changes. No new `product-gates` receipt on `c03c126`: the recovered browser assertions are from the earlier `66d24f1` build. A full run on the real release candidate is still required. Do not combine the reports into F.10.
 
 ## Next action for the next engineer
-If interrupted, resume the unchecked items in `progress.md` §2 and preserve later commits.
+Start with [the live queue](../build/progress.md#4-next-eligible-steps-in-order) and [verification register](../build/verification-register.md#2-checks-since-2026-12-05-newest-first). Preserve `144b18d` and all record commits. AR-117–120 and session 73's browser transfer are finished. Independently review only AR-121–125. For the picker, compare the actual hidden name field in `app/(customer)/dashboard/templates/page.tsx`, `actions.ts` and `scripts/verify-creation-api.ts`; do not change the application to accept an ID. If the five controls hold, close the review. Release still depends on the owner, staging, the provider and complete same-tree evidence.

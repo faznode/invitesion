@@ -8,7 +8,7 @@
 
 ## Current checkpoint — session 74, 2026-12-12
 
-[Session 74](../worklog/2026-12-12-session-74-validation-review.md) closed the missing session 73 browser record and reviewed AR-117–120. The local changes on `d7c9114` / `c03c126` cover F.5 evidence and ADR-O49 preflight (AR-121–124). `144b18d` / `1066b53` aligns B.11's verification input with the dashboard form (AR-125). Both a category refusal and an invalid form must write nothing. B.11 product policy remains unchanged. See [verification by tree](verification-register.md#2-checks-since-2026-12-05-newest-first). No new masterplan gate or production sign-off. The [current queue](progress.md#4-next-eligible-steps-in-order) distinguishes the limited follow-up review from owner and staging work.
+[Session 74](../worklog/2026-12-12-session-74-validation-review.md) closed the missing session 73 browser record and reviewed AR-117–120. The local changes on `d7c9114` / `c03c126` cover F.5 evidence and ADR-O49 preflight (AR-121–124). `144b18d` / `1066b53` aligns B.11's verification input with the dashboard form (AR-125). Both a category refusal and an invalid form must write nothing. The corrected full engine job passed 23/23 on `1066b53`. B.11 product policy remains unchanged. See [verification by tree](verification-register.md#2-checks-since-2026-12-05-newest-first). No new masterplan gate or production sign-off. The [current queue](progress.md#4-next-eligible-steps-in-order) distinguishes the limited follow-up review from owner and staging work.
 
 ### Previous checkpoint — session 73, 2026-12-12
 
