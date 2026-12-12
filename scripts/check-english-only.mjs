@@ -6,20 +6,15 @@
  * screen shows. The owner's translation system produces every other language from that source, so a second language
  * written by hand in the tree is a second source that drifts.
  *
- * What the check does. It reads every text file of the tree, counts the lines that carry Indonesian words, and compares
- * each file's count with `scripts/english-only-baseline.json`: the remainder that was still to translate when the rule
- * arrived. The remainder only shrinks:
- *   - a file that is not listed must have no such line, so new work is English;
- *   - each remaining line must match a recorded occurrence in that file, so replacements cannot hide behind equal counts;
- *     fingerprints ignore line numbers and CRLF vs LF, but not changes to the text;
- *   - a listed file with fewer lines than its entry fails as well until the entry is lowered with `--write`, so the list
- *     always states the true remainder.
- * Folder and file names are held the same way, under `paths`.
+ * ADR-O47 closes B.17 with the 133 retained inputs, evidence, names and assertions in the approved inventory.
+ * File, exact text and number of occurrences matter, not line numbers or CRLF vs LF. The test suite also pins the
+ * whole inventory, so a matching change in source and baseline is not approval. Preserve it until a reviewed migration.
+ * Historical captures and existing inline markers have separate integrity checks. New writing is English everywhere.
  *
  * Usage:
  *   node scripts/check-english-only.mjs               check; exit 1 names each file that broke the rule
- *   node scripts/check-english-only.mjs --write       lower the remainder after translating (it never grows by hand)
- *   node scripts/check-english-only.mjs --report      the remainder by area, and the largest files
+ *   node scripts/check-english-only.mjs --write       verify the locked inventory; only pre-approval fixtures may shrink
+ *   node scripts/check-english-only.mjs --report      the retained inventory by area and file
  *   node scripts/check-english-only.mjs --lines FILE  every flagged line of one file, with the words that flagged it
  *   node scripts/check-english-only.mjs --scan-stdin  the flagged words of each line of standard input, as JSON
  *
@@ -37,17 +32,24 @@ const SELF = 'scripts/check-english-only.mjs';
 /** A line that carries this marker is not read. It is for one case only: a value stored before the rule that code must still accept. */
 const ALLOW_MARK = 'english-only-allow';
 
-/** Build output, dependencies and tool folders: nothing in them is written here. */
-const SKIPPED_FOLDER_NAMES = new Set(['node_modules', '.next', '.git', '.agents', '.claude', '.vercel', '.turbo', '.hallmark', '.taste-skill', 'target', 'dist', 'coverage', '_private']);
+/** Only dependencies, local tools, generated output and private material are outside the source walk. */
+const GENERATED = new Set([
+  '.git', '.next', '.vercel', '.turbo', 'coverage', 'services/api/target',
+  'invitation-research/08-backend-rust-plan/feasibility-s26/target',
+  'invitation-research/_private', 'invitation-research/_handoff/briefs', 'invitation-research/_handoff/logs',
+]);
 
-/** Whole areas left out, each with its reason. */
-const SKIPPED_AREAS = [
-  'archive', // the frozen archive: nothing reads it
-  'invitation-research', // the frozen research archive: the owner removes it by hand
-  'public', // images, fonts and sound
-  'tools/research', // labels and selectors of external sites, kept exactly as those sites show them
-  'docs/build/evidence', // captures of external sites
-];
+// ADR-O47: walk the formerly excluded collections too. Pin only their historical matches, never a directory
+// permission. Each hash covers the sorted per-file line digests (including repeats) in the session 68 tree.
+// The owner can still retire the frozen research archive; neither a checkout nor CI needs it to be present.
+const HISTORICAL = new Map([
+  ['.agents/skills', '7be53cb462f8f7f17403c2b9ffc138377dc1817b9af098f195f255168b91c0ef'],
+  ['archive', '64252d6cece56adc2d783d57b5034020449d3bbae3c4b0fac58c46ae9fa464e0'],
+  ['invitation-research', '7d508d90ddf829c0bae16d8133418a5dfa548860bc17eca24c5532c3591482f5'],
+  ['tools/research', 'fe03d18dbb8d5e675f707b2af77810bc07a4c07a3214e695910134cc5821f351'],
+  ['docs/build/evidence', '47dc798bc64ee2afd40a89cfc9af60531c4f6ebd3c03bb89d3a129e50ae28b0f'],
+]);
+const LEGACY_MARKERS = '7bc10aba2134c52bbfbfb41f3959f567e8d22b705f2180ef8c0c64c81c77e7f3';
 
 const SKIPPED_FILES = new Set([BASELINE, SELF, 'pnpm-lock.yaml', 'skills-lock.json', 'tsconfig.tsbuildinfo', 'next-env.d.ts']);
 
@@ -117,15 +119,23 @@ export function flaggedWords(line) {
   return weak.size >= 2 ? [...weak] : [];
 }
 
-function isSkippedArea(path) {
-  return SKIPPED_AREAS.some((area) => path === area || path.startsWith(`${area}/`));
+function hash(text) {
+  return createHash('sha256').update(text).digest('hex');
+}
+
+function assertOriginal(label, matches, expected) {
+  for (const lines of Object.values(matches)) lines.sort();
+  if (hash(JSON.stringify(sorted(matches))) !== expected) {
+    console.error(`english-only: ${label} differs from the reviewed evidence. No additions or substitutions are permitted.`);
+    process.exit(1);
+  }
 }
 
 function walk(folder, files, paths, flaggedParent = false) {
   for (const entry of readdirSync(join(ROOT, folder), { withFileTypes: true })) {
     const path = folder ? `${folder}/${entry.name}` : entry.name;
     if (entry.isSymbolicLink()) continue;
-    if (entry.isDirectory() && (SKIPPED_FOLDER_NAMES.has(entry.name) || isSkippedArea(path))) continue;
+    if (entry.isDirectory() && (entry.name === 'node_modules' || GENERATED.has(path))) continue;
     if (entry.isFile() && (SKIPPED_FILES.has(path) || /^\.env.*\.local$/.test(entry.name))) continue;
 
     // Check the entire name, including middle segments of dotted names, without reading binary files as text.
@@ -142,15 +152,25 @@ function scanTree() {
   walk('', files, paths);
   const counts = {};
   const matches = {};
+  const markers = {};
+  const historical = new Map();
   for (const file of files) {
+    const area = [...HISTORICAL.keys()].find((folder) => file.startsWith(`${folder}/`));
     const lines = readFileSync(join(ROOT, file), 'utf8').split(/\r?\n/);
     for (const [index, line] of lines.entries()) {
+      if (line.includes(ALLOW_MARK)) (markers[file] ??= []).push(hash(line));
       if (flaggedWords(line).length === 0) continue;
-      const digest = createHash('sha256').update(line).digest('hex');
-      (matches[file] ??= []).push({ digest, line: index + 1 });
+      if (area) {
+        if (!historical.has(area)) historical.set(area, {});
+        (historical.get(area)[file] ??= []).push(hash(line));
+      } else {
+        (matches[file] ??= []).push({ digest: hash(line), line: index + 1 });
+      }
     }
     if (matches[file]) counts[file] = matches[file].length;
   }
+  for (const [area, recorded] of historical) assertOriginal(area, recorded, HISTORICAL.get(area));
+  if (Object.keys(markers).length) assertOriginal('legacy markers', markers, LEGACY_MARKERS);
   return { counts, matches, paths: paths.sort() };
 }
 
@@ -190,10 +210,16 @@ function additions(found, before) {
   return problems;
 }
 
+// A partial export can look like a completed translation. Once the reviewed inventory is reached,
+// --write is verification only. Older translation fixtures can still exercise the downward-only rule.
+export const APPROVED_INVENTORY = 'd2530ae996853632420d87670133270431918f447d46ab2e68eacf6514029e19';
+
 function writeBaseline(found) {
-  const problems = additions(found, readBaseline());
+  const before = readBaseline();
+  if (hash(JSON.stringify(sorted(before.fingerprints))) === APPROVED_INVENTORY) return check(found);
+  const problems = additions(found, before);
   const firstWrite = !existsSync(join(ROOT, BASELINE));
-  if (!firstWrite && problems.length && !process.argv.includes('--allow-growth')) {
+  if (process.argv.includes('--allow-growth') || (!firstWrite && problems.length)) {
     console.error('english-only: --write only lowers the remainder. Translate these lines or names first:');
     for (const problem of problems) console.error(`  ${problem}`);
     process.exit(1);
@@ -244,11 +270,11 @@ function check(found) {
     console.error('See the lines with: node scripts/check-english-only.mjs --lines <file>');
   }
   if (stale.length > 0) {
-    console.error('english-only: the recorded remainder is higher than the tree. Lower it with: node scripts/check-english-only.mjs --write');
+    console.error('english-only: recorded entries are missing. Restore the original inputs; ADR-O47 requires an exact inventory.');
     for (const entry of stale) console.error(`  ${entry}`);
   }
   if (problems.length > 0 || stale.length > 0) process.exit(1);
-  console.log(`english-only: OK. Remainder still to translate: ${total(found.counts)} lines in ${Object.keys(found.counts).length} files, ${found.paths.length} names.`);
+  console.log(`english-only: OK. Retained inventory: ${total(found.counts)} lines in ${Object.keys(found.counts).length} files, ${found.paths.length} names.`);
 }
 
 function main() {

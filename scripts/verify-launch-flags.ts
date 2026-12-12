@@ -21,11 +21,25 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
   const approvals = new Map<string, { id: string; launch: string }>();
   const ids = new Set<string>();
   for (const row of decisions.split(/\r?\n/)) {
-    const id = /^\| \*\*(ADR-O\d+)\*\* \|/.exec(row.trim())?.[1];
+    const cells = row.trim().split('|').map((cell) => cell.trim());
+    const id = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
     if (!id) continue;
     if (ids.has(id)) throw new Error(`Duplicate owner decision: ${id}`);
     ids.add(id);
-    for (const [, key, launch] of row.matchAll(/F\.5: `FLAG_([A-Z_0-9]+)=(on|off)`/g)) {
+    if (!row.includes('F.5:')) continue;
+    const [, , decision, status] = cells;
+    if (cells.length !== 5 || cells[0] || cells[4] || !decision || decision.includes('F.5:')) {
+      throw new Error(`Invalid F.5 decision row: ${id}`);
+    }
+    // Only a standalone declaration at the end of the status cell is an approval, never a quoted example.
+    const first = status.indexOf('F.5:');
+    if (first < 0 || (first > 0 && !/\.\s+$/.test(status.slice(0, first)))) {
+      throw new Error(`Invalid F.5 binding in ${id}`);
+    }
+    for (const text of status.slice(first).split(';')) {
+      const binding = /^F\.5: `FLAG_([A-Z_0-9]+)=(on|off)`$/.exec(text.trim());
+      if (!binding) throw new Error(`Invalid F.5 binding in ${id}`);
+      const [, key, launch] = binding;
       if (!flagNames.some((name) => name === key)) throw new Error(`Unknown flag in ${id}: ${key}`);
       if (approvals.has(key)) throw new Error(`Duplicate owner decision for ${key}`);
       approvals.set(key, { id, launch });

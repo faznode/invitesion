@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: AGENT_WORKFLOW.md, docs/INDEX.md, docs/build/README.md
 > GREP: router, agents, roles, rules, workflow, stack, git, skills, research, harness, english
-> UPDATED: 2026-12-11 (fiftieth session: Git, the committer is the platform's signer so that GitHub verifies a commit, D-140. Before: 2026-12-09, twenty-seventh session: the owner's rule ADR-O31, content is the host's and the design is the design's. Before: the nineteenth session, 2026-12-08: this file is English, and the English-only rule ADR-O25 is hard rule 7. Before: the fifth session's owner decisions ADR-O22 to ADR-O24, no hidden categories; the design system's router row; the build guide moved to docs/build/; invitation-research/ frozen; the research router points to docs/build/competitor-workflows.md and tools/research/)
+> UPDATED: 2026-12-12 (session 69: owner's Q-O30 decision, ADR-O47, hard rule 7). Previously: 2026-12-11 (fiftieth session: Git, the committer is the platform's signer so that GitHub verifies a commit, D-140. Before: 2026-12-09, twenty-seventh session: the owner's rule ADR-O31, content is the host's and the design is the design's. Before: the nineteenth session, 2026-12-08: this file is English, and the English-only rule ADR-O25 is hard rule 7. Before: the fifth session's owner decisions ADR-O22 to ADR-O24, no hidden categories; the design system's router row; the build guide moved to docs/build/; invitation-research/ frozen; the research router points to docs/build/competitor-workflows.md and tools/research/)
 
 ## What this is
 A SaaS platform for digital invitations in Indonesia, for every kind of event (weddings, birthdays, family events, business, community), with an ecosystem of AI agents. One-time payment, not a subscription. The decisions in detail: `docs/PROJECT_OVERVIEW.md`.
@@ -43,7 +43,7 @@ The standard flow is in `AGENT_WORKFLOW.md`. Coordination across agents goes thr
 | Code review | `docs/review/review-personas.md` |
 | **Build order, decisions, gates, runbook (start here)** | `docs/build/README.md` |
 | **Live progress (read first when resuming): done, in flight, next. Update it when a task starts and when it ends** | `docs/build/progress.md` |
-| **English only: the check, and the remainder still to translate** | `scripts/check-english-only.mjs`, `scripts/english-only-baseline.json` |
+| **English only: source check and exact retained inventory (ADR-O47)** | `scripts/check-english-only.mjs`, `scripts/english-only-baseline.json` |
 | Index of every document | `docs/INDEX.md` |
 | Competitor research / reverse engineering | `docs/build/competitor-workflows.md` (method, matrix, findings) + `tools/research/` (flow tracer, REA) |
 | A new template / harness / QA gates | `tools/template-harness/` + skill `invitesion-template-harness` |
@@ -56,7 +56,7 @@ The standard flow is in `AGENT_WORKFLOW.md`. Coordination across agents goes thr
 4. **Commit the worklog.** Every implementation session fills a worksheet from `docs/worklog/_TEMPLATE.md` and commits it with the work. If a session fails halfway, another agent continues from the worksheet.
 5. **Targeted tests during implementation**, committed with the code. Not afterwards.
 6. When you meet a decision that is not final, check **OPEN ITEMS** in `docs/PROJECT_OVERVIEW.md`; do not guess.
-7. **English only (owner, 2026-12-08; ADR-O25).** English is the source language of the repository: file names, identifiers, comments, documents and every text a screen shows. Write nothing in another language; the owner's translation system produces Indonesian from the English source. Translate what your work passes, then lower the recorded remainder with `node scripts/check-english-only.mjs --write`. The check runs in `pnpm test`.
+7. **English only (ADR-O25, ADR-O33; Q-O30 answered by the owner on 2026-12-12, ADR-O47).** English is the source language of the repository: file names, identifiers, comments, documents and every text a screen shows. All new writing must be English. Keep the 133 reviewed occurrences in their 35 files and the [reasons for retaining them](docs/worklog/2026-12-11-session-66-research-english.md#residual-inventory-by-purpose). They are not a translation queue. Do not add, replace, rename or remove these matches, skip folders or add exemptions. Run `node scripts/check-english-only.mjs` after the last edit. The suite also checks the exact inventory.
 
 ## Stack
 **Installed today** (verified against `package.json` and `services/api/Cargo.toml`, 2026-11-06):

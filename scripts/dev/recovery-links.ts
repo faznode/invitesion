@@ -4,17 +4,33 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { parse, type HTMLElement } from 'node-html-parser';
 import { digest } from './recovery-snapshot';
 
 export type RecoveryLink = { slug: string; token: string; expired: boolean; photo: string };
+type PersonalLink = { slug: string; guest: string };
 
-export function verifyGuestPage(html: string, expired: boolean, personal: boolean) {
-  const page = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-  const closed = page.includes('This invitation has passed its active period.');
-  const forms = page.match(/<form\b/gi)?.length ?? 0;
-  const liveControls = forms >= 2 && page.includes('name="status"') && page.includes('name="message"');
-  if (!page.includes('Recovery reception') || closed !== expired || (expired && forms !== 0) || (!expired && personal && !liveControls)) {
-    throw new Error(`Unexpected ${expired ? 'expired' : 'active'} guest response: ${forms} form(s), notice=${closed}`);
+function belongsTo(form: HTMLElement, link: PersonalLink) {
+  return [['slug', link.slug], ['guestSlug', link.guest]].every(([name, value]) => {
+    const inputs = form.querySelectorAll(`input[name="${name}"]`);
+    return inputs.length === 1 && inputs[0].getAttribute('type') === 'hidden' && !inputs[0].hasAttribute('disabled') &&
+      inputs[0].getAttribute('value') === value;
+  });
+}
+
+export function verifyGuestPage(html: string, expired: boolean, personal: PersonalLink | null) {
+  const page = parse(html);
+  for (const node of page.querySelectorAll('script, style, template')) node.remove();
+  const text = page.text;
+  const closed = text.includes('This invitation has passed its active period.');
+  const forms = page.querySelectorAll('form');
+  const reply = forms.filter((form) => form.querySelector('button[name="status"]:not([disabled])'));
+  const wish = forms.filter((form) => form.querySelector('textarea[name="message"]:not([disabled])'));
+  const valid = expired ? forms.length === 0 : personal
+    ? reply.length === 1 && wish.length === 1 && reply[0] !== wish[0] && belongsTo(reply[0], personal) && belongsTo(wish[0], personal)
+    : reply.length === 0 && wish.length === 0 && !page.querySelector('input[name="guestSlug"]');
+  if (!text.includes('Recovery reception') || closed !== expired || !valid) {
+    throw new Error(`Unexpected ${expired ? 'expired' : 'active'} guest response: ${forms.length} form(s), notice=${closed}`);
   }
 }
 
@@ -52,7 +68,7 @@ export async function checkRestoredLinks(databaseUrl: string, uploads: string, l
       for (const suffix of ['', '/legacy', `/${link.token}`]) {
         const page = await get(address + suffix);
         if (page.status !== 200) throw new Error(`Issued fixture link returned ${page.status}`);
-        verifyGuestPage(await page.text(), link.expired, Boolean(suffix));
+        verifyGuestPage(await page.text(), link.expired, suffix ? { slug: link.slug, guest: suffix.slice(1) } : null);
         checked++;
       }
       const missing = await get(address + '/not-issued');

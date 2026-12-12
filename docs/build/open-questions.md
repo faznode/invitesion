@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # open-questions.md — decisions taken autonomously + questions for the owner
 > WHAT: R9 log. Every judgment call made without asking, and every item only the owner can answer.
-> STATUS: ACTIVE. Session 68: Q-O15 aligned with Q-O25. Q-O30 explained in §D; no change to the exit without approval. The F.5 matrix in `../PROJECT_OVERVIEW.md` distinguishes default values and actual decisions.
+> STATUS: ACTIVE. Session 69: Q-O30 answered (ADR-O47, §D). Q-O15 aligned with Q-O25. The F.5 matrix in `../PROJECT_OVERVIEW.md` distinguishes default values and actual decisions.
 > OWNER: Oracle (research agent)
 > DEPS: invitation-research/_progress.md
 > GREP: open questions, decision, owner, blocked, assumption
@@ -74,11 +74,4 @@
 
 **Q-O30 in plain language.** Imagine an English notebook with a page showing how a name used to be spelled. Changing that example would teach the wrong spelling. The checker sees 133 lines like that, not 133 unfinished translations. For example, a spreadsheet importer must still recognize an old column name, and its test must use the original spelling.
 
-- **Recommended: keep exact evidence.** Require English for all new writing and separately track these exact lines with their reasons. A changed or added match still fails. The session 67 review compared each file with the restored tree and added a fingerprint for every occurrence in the same baseline. There are no new exceptions. This option would require an explicit change to B.17's exit and a separate review of that change.
-- **Keep literal zero.** Leave B.17 open until the original values can be retired or migrated with proof. Do not break old links, silently change parsers or discard test cases to get there.
-
-Neither option has been selected. The fingerprint check is a stricter no-growth rule under **both** options, not permission to ignore a single match.
-
-| ID | Question | Why it is needed | Default pending the answer |
-|---|---|---|---|
-| Q-O30 | **Open, session 66, 2026-12-11.** Should B.17 stay open until its literal zero-line target can be met, or may the exit distinguish untranslated prose from an exact, independently reviewed inventory of compatibility inputs, original evidence and proper names? | The detector reports 133 lines in 35 files, zero paths. They include stored addresses, historical source and query spellings, legacy parser input, negative assertions and names. Removing these outright would lose evidence or change behavior. See `../worklog/2026-12-11-session-66-research-english.md`. | Keep B.17 open under the written exit. Preserve these values and the current detector. A changed exit needs explicit owner agreement. No broad exception, directory skip or silent renaming. |
+**Q-O30 · CLOSED by the owner, 2026-12-12 (ADR-O47).** Use the exact inventory, not literal zero. B.17 is complete with 133 retained lines in 35 files and no flagged paths. Keep each compatibility input, original record, negative assertion and name with its [reason](../worklog/2026-12-11-session-66-research-english.md#residual-inventory-by-purpose). New writing stays English. The checker must still reject additions, edits and substitutions, even when totals fall. No broad exceptions or skipped folders. This is not a launch or translation-system approval.

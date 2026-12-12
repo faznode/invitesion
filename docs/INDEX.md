@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: every document
 > GREP: index, toc, list, docs, map
-> UPDATED: 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
+> UPDATED: 2026-12-12 (session 69: worksheets 58–69 in order). Previously 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
 
 ## Build guide (start here)
 The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
@@ -59,7 +59,7 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 
 ## Review and process
 - `docs/review/review-personas.md` — Guardian review roles
-- `docs/worklog/2026-12-11-session-63-profile-forms-and-home-page-weight.md` — session 63: E.3 profile forms, E.7 site budget and the English index.
+- [Sessions 58 to 69](#sessions-58-to-69) — reply parity, profile forms, asset policy, English-only closure and the latest local release checks.
 - `docs/review/2026-12-11-review-of-sessions-44-to-48.md` — Review of sessions 44 to 48 by the fifty-fifth session (English): the capacity rule, the waiting list's column, the seat count and the seating pass read line by line, TypeScript beside the engine; what was not read; AR-86
 - `docs/worklog/_TEMPLATE.md` — the template of a session's worksheet
 - `docs/worklog/2026-12-07-session-16-progress-ledger-b7-b3-a10-records.md` — Session 16 of 2026-12-07 (English): the third implementation session. The live progress ledger `docs/build/progress.md` (written when a task starts and when it ends, so a next session starts from a page and not from a transcript); steps B.7, B.3 and A.10, whose code session 15 left without a record, verified on the merged tree and recorded.
@@ -123,3 +123,22 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 - `docs/worklog/2026-12-11-session-55-the-occasion-before-the-design-and-job-app-on-the-whole-tree.md` — Session 55 of 2026-12-11 (English): job `app` passes whole (E.6's condition, D-152); step E.7's fourth slice, the occasion before the design, the wizard reached before sign-in, the test that a trial writes no row and fixture flow FX-06 (D-149); AR-85; the 16 audience pages' own copy (D-150); the world pieces declare their occasion and B.2 is done (D-151); the review of sessions 44 to 48 and AR-86
 - `docs/worklog/2026-12-11-session-56-every-start-leads-to-the-wizard-and-both-reply-writers-read-side-by-side.md` — Session 56 of 2026-12-11 (English): what was left of step E.7 (every control that starts a draft asks one address, and the home quick start leads into the wizard with the typed line; D-153), AR-86 closed with job `rust`'s offline half, both reply writers' transactions read side by side (AR-87), job `app` whole. (Listed here by the fifty-seventh session.)
 - `docs/worklog/2026-12-11-session-57-the-reply-window-is-accepted-and-pinned-and-the-event-type-pages-speak-plainly.md` — Session 57 of 2026-12-11 (English): the owner's word on AR-87 (accepted, not fixed, held to its size by a test and a database scenario; D-154) and on D-153 (the button reads "See My Invitesion"); fixture flows FX-05, FX-06 and the new FX-07 on that code (`docs/build/evidence/fixture-flows-2026-12-11-s57.json`); step B.17's 16 older event-type pages in the voice of ADR-O34.
+
+### Sessions 58 to 69
+
+For the current queue, use [the progress ledger](build/progress.md). The worksheets below describe their own checkpoints in sequence.
+
+| Session | Worksheet and scope |
+|---|---|
+| 58 | [Feature and resource copy; JavaScript and engine comparisons](worklog/2026-12-11-session-58-the-repository-is-restored-the-feature-and-resource-pages-speak-plainly-and-js-rs-is-read-beside-v8.md) |
+| 59 | [AR-88 engine work, test translations and the first AR-89 finding](worklog/2026-12-11-session-59-ar-88-is-fixed-on-the-engine-28-test-files-say-their-data-in-english-and-ar-89-is-found.md) |
+| 60 | [AR-89 and shared identifier cases](worklog/2026-12-11-session-60-ar-89-is-fixed-on-the-typescript-side-and-both-writers-are-run-on-the-same-ids.md) |
+| 61 | [AR-90 and answer entries](worklog/2026-12-11-session-61-ar-90-is-fixed-and-both-answer-objects-are-made-from-entries.md) |
+| 62 | [Content route and engine evidence](worklog/2026-12-11-session-62-job-rust-passes-whole-the-content-route-keeps-own-word-ids-and-five-test-files-speak-english.md) |
+| 63 | [Profile forms and home page weight](worklog/2026-12-11-session-63-profile-forms-and-home-page-weight.md) |
+| 64 | [Rollback and the optional asset policy](worklog/2026-12-11-session-64-rollback-and-asset-policy.md) |
+| 65 | [English records and export evidence](worklog/2026-12-11-session-65-evidence-and-english.md) |
+| 66 | [Research translations and reasons for each retained group](worklog/2026-12-11-session-66-research-english.md) |
+| 67 | [Verifier controls, individual fingerprints and launch settings](worklog/2026-12-12-session-67-verifiers-and-launch.md) |
+| 68 | [Independent review, pinned jobs and synthetic recovery](worklog/2026-12-12-session-68-review-and-recovery.md) |
+| 69 | [Owner decision Q-O30, AR-101 and release verification](worklog/2026-12-12-session-69-inventory-and-gates.md) |

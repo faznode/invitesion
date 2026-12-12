@@ -50,6 +50,21 @@ test('F.5: an unrelated, swapped, contradictory or duplicate decision is not con
   assert.throws(() => review(overview.replace(row, `${row}\n${row.slice(1)}`)), /Invalid F.5 row/);
 });
 
+test('F.5: a draft, malformed binding or compact duplicate in the decision register stops approval', () => {
+  const binding = 'F.5: `FLAG_CARD_RAIL=off`';
+  assert.ok(decisions.includes(binding));
+  for (const replacement of [
+    `DRAFT-${binding}`, `Not approved: ${binding}`, `${binding} (proposed)`,
+    `${binding}; F.5: \`FLAG_CARD_RAIL=ON\``, `${binding}; F.5: \`FLAG_STALE=off\``,
+    `${binding} |\n|**ADR-O26**|Changed|F.5: \`FLAG_CARD_RAIL=on\``,
+    `${binding} |\n| **ADR-O901** | ${binding} | Draft`,
+  ]) {
+    assert.throws(() => reviewLaunchFlags(overview, decisions.replace(binding, replacement), {}), /decision|binding|Unknown flag/);
+  }
+  const compact = decisions.replace('| **ADR-O26** |', '|**ADR-O26**|');
+  assert.deepEqual(reviewLaunchFlags(overview, compact, {}), review());
+});
+
 test('F.5: an isolated, fully decided matrix matches only when all runtime values agree', () => {
   const inputs = flagNames.map((name) => `| ${name} | ${isFlagOn(name, {}) ? 'on' : 'off'} | off | ADR-O999 | Test |`);
   const document = ['## Launch flag matrix (F.5)', '| Flag | Default | Launch | Decision | What to verify before relying on the setting |', '|---|---|---|---|---|', ...inputs].join('\r\n');
