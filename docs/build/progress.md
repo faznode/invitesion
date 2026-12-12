@@ -161,6 +161,8 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Session 68, 2026-12-12, started 01:06 UTC. IN FLIGHT.** Clean `23595c9` / `fcec30f`. Review the session 67 verifiers, F.5 matrix and runner receipts against callers and control cases. Correct demonstrated failures with tests, rehearse recovery on fixtures only, run the required checks, update the evidence and handoff. Scope: `scripts/`, `tests/`, the build guide and [worksheet](../worklog/2026-12-12-session-68-review-and-recovery.md). No change to the owner holds or release order.
+
 **Session 67, 2026-12-12, started 00:22 UTC.** On restored `293f1e6` / `5b70e72`. `d5f30b5`: reviewed AR-92 and AR-93; corrected newly observed gaps. ADR-O46 verified as configuration, no change. `b00a145` prepares F.5; no owner decision or staging proof implied. 00:38 UTC: the optional research job failed on nine historical references and passed 11/11 after `33941cf`. 00:40 UTC: retained the wrapper verdict in `2ef356a`; `8ca25d6` corrects the test environment. Rust 23/23 with a saved exit 0. Final application job `319187e` 8/8, 354 s, saved exit 0. Preview restored. Nothing in flight; owner decisions and independent review are in §4.
 
 **Session 66, 2026-12-11, started 23:10 UTC.** The research and review tasks are complete. B.17 remains open under Q-O30; next work is in §4.
@@ -1538,7 +1540,7 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | C0 | **OWNER, on hold; PREPARED** (twenty-second session, tree `92c03ff`): the deployment kit and the preflight check are built and tested in the sandbox; nothing is deployed and the step is not done | The owner's server (ADR-O28; Q-O15 for which one and what it hosts). `phase-c-readiness.md` is the page for that day. AR-58 is closed in code (second turn: the engine's `BIND_ADDRESS`; the kit names loopback). The owner's answers of the second turn are ADR-O29. The content network is Cloudflare (ADR-O30, third turn) and the kit holds its ranges; AR-59 is open, and Q-O26 is the owner's choice that closes it |
 | C1 to C7 | OWNER | C0, then Q-O17 (the order of the domains, and what the preview runs). Each of C1 to C5 is one line of the web application's settings and its checks |
 | F.1, F.2, F.4, F.9 to F.12 | OWNER | legal texts, real accounts, the go decision, the deployment |
-| F.5 | PREPARED, OWNER and STAGING | `b00a145`: 32 rows, 16 defaults each way, two explicit off decisions and 30 pending. `scripts/verify-launch-flags.ts` deliberately blocks until decisions are recorded and effective values match. No change to defaults. |
+| F.5 | IN FLIGHT: session 68 review only; OWNER and STAGING | `b00a145`: 32 rows, 16 defaults each way, two explicit off decisions and 30 pending. `scripts/verify-launch-flags.ts` deliberately blocks until decisions are recorded and effective values match. No change to defaults. |
 | F.3, F.6 to F.8, F.13 to F.15 | BLOCKED by release order and staging prerequisites | Scratch restore is not staging. F.8, F.13–15 and F.3 need staging, drills, migration, restore and scheduling evidence. F.6 follows F.3 in the release-candidate sequence: the legacy `config.seatingPlan` import is still present in `/logs`, even though B.15 hid the redundant placeholder. F.7 needs M7 and an operator walk-through. |
 
 ## 4. Next eligible steps, in order
