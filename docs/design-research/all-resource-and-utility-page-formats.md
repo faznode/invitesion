@@ -1,36 +1,36 @@
-<!-- SUMMARY (7 baris — greppable)
-WHAT: Audit lengkap format halaman untuk seluruh destination Resource dan utility marketing header.
-STATUS: RESEARCH COMPLETE — coverage expected 21/21, gap 0.
-SOURCE OF TRUTH: app/marketing-header.tsx + app/marketing-registry.ts.
-SCOPE: 14 Resource, 3 index, Harga, Masuk, Coba gratis, Beranda.
-RESEARCH: 4 web_search (batas terpenuhi); direct extraction dicoba dan gagal karena backend search-only.
-OUTPUT: Format IA/UX berbasis pola referensi; bukan desain final atau copy.
+<!-- SUMMARY (first 7 lines — greppable)
+WHAT: Page format study for every resource and utility destination in the historical marketing header.
+STATUS: Research complete, 21/21 expected destinations, no gaps.
+DEPS: app/marketing-header.tsx and app/marketing-registry.ts.
+SCOPE: 14 resources, three indexes, pricing, sign-in, free sign-up and home.
+RESEARCH: Four searches. Direct extraction failed on the search-only backend.
+OUTPUT: Navigation and interaction proposals, not final designs or copy.
 -->
 
-# Format Seluruh Halaman Resource & Utility
+# Resource and utility page formats
 
-Tanggal audit: 18 Juli 2026  
-Bahasa/market: Indonesia; platform undangan/acara; pembayaran satu kali (bukan subscription).  
-Dokumen ini menentukan **format**, bukan visual final, wireframe final, atau copy pemasaran.
+Audit: 18 July 2026. English edition: 11 December 2026.
+Market: Indonesia. Invitations and events with one-time payment, not a subscription.
+This study proposes **formats**, not final visuals, wireframes or marketing copy. The links, provider names and brand refer to the original snapshot, not current offers or launch decisions.
 
-## 1. Metode, sumber otoritatif, dan batas riset
+## 1. Method, sources and limits
 
-- Source authoritative diaudit: `app/marketing-header.tsx` (menu, top-level, CTA, callout, utility) dan `app/marketing-registry.ts` (slug serta destination aktual).
-- Registry menang atas `_legacyHref`: helper `link()` membuang legacy href dan menghasilkan destination dari `marketingHref()`. Karena itu `Contact` aktual adalah `mailto:hello@vienne.id`, sedangkan item Resource lain menjadi `/resources/<slug>`.
-- Empat pencarian web dijalankan (batas maksimum terpenuhi): pola resource SaaS; platform event/case study/ROI; support/company; pricing/auth/trust. Referensi di bawah hanya memakai URL yang ditemukan oleh hasil pencarian tersebut atau URL produk yang muncul sebagai destination/canonical example dalam hasilnya.
-- Ekstraksi URL langsung dicoba, tetapi backend yang tersedia adalah DuckDuckGo **search-only** dan menolak ekstraksi. Tidak dilakukan retry berulang di luar diagnosis tersebut. Maka observasi spesifik dibatasi pada judul/deskripsi hasil pencarian: misalnya resource hub mengelompokkan artikel/guides/case studies/webinars/reports/templates; Help Center mengutamakan self-service; contact hub memisahkan support/sales/help; Cvent menonjolkan case study dan event/attendee insight; TrustRadius menampilkan review terverifikasi, rating, pro/kontra; Paddle menghubungkan security portal, privacy, status, dan pricing; Notion pricing menampilkan kapabilitas per paket.
-- **Aturan adaptasi global:** gunakan sistem visual Vienne dan konteks acara Indonesia; jangan menyalin struktur pixel, klaim, angka, badge, testimoni, sertifikasi, uptime, lowongan, atau logo partner tanpa data nyata.
+- The audit read `app/marketing-header.tsx` for the menu, main links, actions, callouts and utilities, and `app/marketing-registry.ts` for the actual destinations and slugs.
+- `link()` ignored `_legacyHref` and used `marketingHref()`. Contact opened `mailto:hello@vienne.id`; other resources followed `/resources/<slug>`.
+- The four permitted searches covered SaaS resources, event platforms and case studies or ROI, support and company pages, and pricing, accounts and trust. References are limited to results and product URLs identified there.
+- DuckDuckGo supported search only. Direct extraction failed and was not repeatedly retried. Titles and descriptions suggested hubs for articles, guides, cases, webinars, reports and templates; self-service help; and distinct general, support and sales contacts. Cvent highlighted case studies and attendee insights. TrustRadius showed verified reviews, ratings, pros and cons. Paddle linked security, privacy, status and pricing. Notion listed features by plan.
+- **Adaptation rule:** the original Vienne brief emphasized Indonesian events. Do not copy pixel layouts or use claims, numbers, badges, quotes, certifications, uptime, jobs or partner logos without evidence and permission.
 
-## 2. Inventaris dan coverage
+## 2. Inventory and coverage
 
-### Destination expected dari source (unik)
+### Unique click destinations at the time of the audit
 
-| # | Label/sumber klik | Destination aktual | Kategori |
+| # | Label or entry point | Destination | Category |
 |---:|---|---|---|
 | 1 | Logo `vienne.` | `/` | company/home |
-| 2 | Lihat semua jenis acara | `/event-types` | index |
-| 3 | Lihat semua fitur + semua callout event/feature | `/features` | index |
-| 4 | Buka pusat resource + semua callout Resource | `/resources` | editorial index |
+| 2 | See all event types | `/event-types` | index |
+| 3 | See all features and all event or feature callouts | `/features` | index |
+| 4 | Open the resource center and all resource callouts | `/resources` | editorial index |
 | 5 | Case studies | `/resources/case-studies` | editorial/proof |
 | 6 | Event spotlights | `/resources/event-spotlights` | editorial |
 | 7 | Reviews | `/resources/reviews` | trust/proof |
@@ -45,275 +45,275 @@ Dokumen ini menentukan **format**, bukan visual final, wireframe final, atau cop
 | 16 | App status | `/resources/app-status` | trust/operations |
 | 17 | Careers | `/resources/careers` | company |
 | 18 | Affiliates | `/resources/affiliates` | company/partner |
-| 19 | Harga | `/pricing` | pricing |
-| 20 | Masuk | `/sign-in` | auth |
-| 21 | Coba gratis / Buat event / feature personal | `/sign-up` | auth |
+| 19 | Pricing | `/pricing` | pricing |
+| 20 | Sign in | `/sign-in` | auth |
+| 21 | Try free / Create event / personal event feature | `/sign-up` | auth |
 
-**Expected 21; researched 21; gap 0.** Duplikasi klik tidak menambah destination: enam callout Fitur dan dua callout Jenis Acara menuju `/features`; empat callout Resource menuju `/resources`; utility CTA dan personal-event feature menuju `/sign-up`. Tombol tab, menu, backdrop, dan mobile toggle bukan destination halaman.
+**Expected 21, reviewed 21, missing 0.** Six feature and two event callouts pointed to `/features`, four resource callouts to `/resources`, and the utility and personal-event actions to `/sign-up`. Repeated clicks do not add destinations. Tabs, menu controls, backdrops and mobile toggles are not pages.
 
-## 3. Format per destination
+## 3. Formats by destination
 
-### 1 — Beranda (`/`)
-- **Tujuan:** orientasi brand, menjelaskan nilai end-to-end, mengarahkan ke sign-up atau eksplorasi use case.
+### 1 — Home (`/`)
+- **Purpose:** Introduce the brand and the complete workflow, then offer sign-up or exploration by use case.
 - **Archetype:** company/product marketing home.
-- **Section order:** hero + CTA → trust signal terverifikasi → problem/value → ringkasan workflow → use-case entry → feature proof → pricing teaser → FAQ ringkas → CTA/footer.
-- **Komponen:** nav, hero demo invitation, cards, workflow visual, testimonial/logo hanya bila tersedia, CTA.
-- **States:** tanpa form; fallback visual jika demo asset gagal; jangan tampilkan logo/testimoni kosong.
-- **Asset/data:** screenshot produk nyata, event-type taxonomy, capability status, harga aktual.
-- **Mobile:** satu kolom, CTA sticky opsional, demo dipotong aman, cards horizontal snap hanya jika affordance jelas.
-- **Referensi:** https://www.cvent.com/ · https://www.bizzabo.com/event-management-software · https://www.sitebuilderreport.com/inspiration/saas-websites
-- **Adapt / avoid:** adapt narasi workflow dan entry berbasis kebutuhan; hindari enterprise jargon serta statistik pelanggan rekaan.
+- **Section order:** Main action → verified trust signals → problem and value → workflow summary → use cases → feature evidence → pricing preview → short FAQ → footer action.
+- **Components:** Navigation, invitation demo, cards, workflow illustration, approved testimonials or logos when available, and main action.
+- **States:** No form. Provide a fallback if the demo fails. Omit empty logo or testimonial areas.
+- **Inputs:** Actual screenshots, event taxonomy, feature status and current prices.
+- **Mobile:** One column, optional persistent action, safe cropping and horizontal scrolling only when clearly signaled.
+- **Sources:** https://www.cvent.com/ · https://www.bizzabo.com/event-management-software · https://www.sitebuilderreport.com/inspiration/saas-websites
+- **Adapt / avoid:** Organize by user needs. Avoid enterprise jargon and invented customer numbers.
 
-### 2 — Index Jenis Acara (`/event-types`)
-- **Tujuan:** membantu user menemukan format acara paling relevan dari 51 child page registry.
+### 2 — Event Types index (`/event-types`)
+- **Purpose:** Help visitors find the right event format. The original text said 51 child pages, but the event registry and audit agree on 50.
 - **Archetype:** solution/use-case directory.
-- **Section order:** intro → search/filter → kategori Event Type/Industry/Personal → featured/common types → guidance memilih → CTA.
-- **Komponen:** filter chips, search, cards dengan ringkasan hasil/fitur relevan, breadcrumb.
-- **States:** no-result dengan reset filter dan saran; loading skeleton bila data dinamis.
-- **Asset/data:** 51 title/slug authoritative, group mega-menu, thumbnail yang representatif dan berizin.
-- **Mobile:** search sticky, filter bottom sheet, satu kolom, jumlah hasil diumumkan untuk aksesibilitas.
-- **Referensi:** https://www.cvent.com/ · https://www.bizzabo.com/event-management-software · https://www.vfairs.com/blog/best-event-registration-platforms/
-- **Adapt / avoid:** adapt pengelompokan berbasis intent; hindari 51 card tanpa navigasi atau klaim fitur yang belum tersedia.
+- **Section order:** Introduction → search and filters → event, industry and personal groups → common types → selection help → action.
+- **Components:** Filter chips, search, outcome and feature summaries on cards, breadcrumbs.
+- **States:** Suggest alternatives or reset when empty. Show a loading skeleton for dynamic data.
+- **Inputs:** The 50 audited titles and slugs, menu groups and licensed representative images.
+- **Mobile:** Keep search visible, put filters in a bottom sheet, use one column and announce result counts.
+- **Sources:** https://www.cvent.com/ · https://www.bizzabo.com/event-management-software · https://www.vfairs.com/blog/best-event-registration-platforms/
+- **Adapt / avoid:** Group by intent. Avoid a long unfiltered list or unsupported feature claims.
 
-### 3 — Index Fitur (`/features`)
-- **Tujuan:** menjadi peta 28 fitur/integrasi dan menghubungkan capability ke outcome acara.
+### 3 — Features index (`/features`)
+- **Purpose:** Connect the 28 historical features and integrations to event outcomes.
 - **Archetype:** product capability index.
-- **Section order:** overview → category jump-nav → enam kelompok fitur → integrasi → workflow lintas fitur → availability legend → CTA.
-- **Komponen:** anchor nav, feature cards, status badge (tersedia/beta/rencana), diagram data flow, comparison ringan.
-- **States:** integrasi unavailable/waitlist harus eksplisit; empty filter dan fallback asset.
-- **Asset/data:** 28 registry entries, status implementasi nyata, screenshot per capability, integration marks dengan izin.
-- **Mobile:** accordion per kategori, anchor dropdown, screenshot swipe dengan label.
-- **Referensi:** https://www.bizzabo.com/event-management-software · https://www.cvent.com/ · https://www.notion.com/pricing
-- **Adapt / avoid:** adapt grouping capability dan keterkaitan workflow; hindari menyamakan roadmap dengan fitur live.
+- **Section order:** Overview → section links → six groups → integrations → shared workflows → availability key → action.
+- **Components:** Anchors, feature cards, available/beta/planned badges, data flow diagram and short comparison.
+- **States:** Mark unavailable integrations and waitlists, handle empty filters and provide fallback images.
+- **Inputs:** 28 registry entries, verified status, screenshots by capability and approved integration marks.
+- **Mobile:** Expandable categories, section picker and labeled screenshots with swipe controls.
+- **Sources:** https://www.bizzabo.com/event-management-software · https://www.cvent.com/ · https://www.notion.com/pricing
+- **Adapt / avoid:** Group related tasks. Never present roadmap work as live.
 
-### 4 — Index Resource (`/resources`)
-- **Tujuan:** satu hub untuk belajar, bukti, dukungan, trust, dan company.
+### 4 — Resources index (`/resources`)
+- **Purpose:** Bring learning, evidence, help, trust and company information together.
 - **Archetype:** editorial/resource directory.
-- **Section order:** hero + search → featured guide → empat kelompok registry → latest/featured content → support shortcuts → trust/company links → CTA.
-- **Komponen:** global resource search, type/topic filter, featured card, card metadata, popular links.
-- **States:** zero-result dengan spelling/reset; empty category disembunyikan; skeleton; error retry.
-- **Asset/data:** taxonomy, author/date/read time, thumbnails, 14 destination registry.
-- **Mobile:** search di atas, filter sheet, cards satu kolom, kategori sebagai accordion.
-- **Referensi:** https://www.poweredbysearch.com/learn/best-saas-resource-pages/ · https://www.webstacks.com/blog/resource-page · https://razegrowth.com/blog/build-saas-resource-center
-- **Adapt / avoid:** adapt hub yang mengelompokkan format dan kebutuhan; hindari grid homogen tanpa search/metadata atau gated content berlebihan.
+- **Section order:** Search → featured guide → four registry groups → recent and featured material → support shortcuts → company and trust links → action.
+- **Components:** Resource search, format and topic filters, featured card, metadata and popular links.
+- **States:** Offer spelling help and reset, omit empty categories, show loading and allow retry after errors.
+- **Inputs:** Taxonomy, author, date, reading time, thumbnails and 14 resource destinations.
+- **Mobile:** Search first, filter sheet, single column and expandable categories.
+- **Sources:** https://www.poweredbysearch.com/learn/best-saas-resource-pages/ · https://www.webstacks.com/blog/resource-page · https://razegrowth.com/blog/build-saas-resource-center
+- **Adapt / avoid:** Use format and reader needs. Avoid uniform grids without search or metadata and excessive access gates.
 
 ### 5 — Case studies (`/resources/case-studies`)
-- **Tujuan:** membuktikan outcome penggunaan Vienne melalui kisah pelanggan yang dapat diverifikasi.
+- **Purpose:** Show results through verifiable customer accounts.
 - **Archetype:** editorial proof library.
-- **Section order:** hero → featured case → filter event/industry/outcome → case grid → aggregate proof (jika valid) → CTA.
-- **Komponen:** cards dengan customer, challenge, solution, outcome; detail-link; quote attribution.
-- **States:** tanpa case: honest coming-soon + ajakan menjadi pilot, bukan dummy logo; no-result reset.
-- **Asset/data:** izin customer, logo, foto, baseline/metrik/metode, quote approval.
-- **Mobile:** filter sheet; metrik ringkas; cards satu kolom.
-- **Referensi:** https://www.cvent.com/en/success-stories · https://www.bizzabo.com/event-management-software · https://devsquad.com/blog/saas-case-studies
-- **Adapt / avoid:** adapt challenge→intervention→hasil; hindari angka tanpa baseline, quote anonim, atau “customer” sintetis.
+- **Section order:** Introduction → featured case → event, industry or outcome filter → cases → verified aggregate evidence → action.
+- **Components:** Customer, problem, solution, outcome, details link and attributed quote.
+- **States:** If no stories are available, say so and invite pilots instead of inventing logos. Allow filter reset.
+- **Inputs:** Customer permission, logos, photographs, baseline, metrics, methodology and quote approval.
+- **Mobile:** Filter sheet, brief metrics and single-column cards.
+- **Sources:** https://www.cvent.com/en/success-stories · https://www.bizzabo.com/event-management-software · https://devsquad.com/blog/saas-case-studies
+- **Adapt / avoid:** Link each challenge to what changed and the outcome. Avoid unsupported numbers, anonymous quotes and fabricated customers.
 
 ### 6 — Event spotlights (`/resources/event-spotlights`)
-- **Tujuan:** inspirasi editorial lewat breakdown acara nyata, bukan semata testimonial produk.
+- **Purpose:** Explain how real events worked rather than just publishing endorsements.
 - **Archetype:** editorial showcase.
-- **Section order:** featured story → latest spotlights → filter jenis/gaya/skala → gallery/story cards → submission CTA.
-- **Komponen:** visual-led cards, event facts, timeline, “yang bisa dipelajari”, credits.
-- **States:** empty dengan editorial calendar/submission; image fallback + credit.
-- **Asset/data:** foto berizin, tanggal/lokasi yang disetujui, vendor credits, accessibility alt.
-- **Mobile:** rasio gambar konsisten, facts jadi chips, gallery swipe dengan counter.
-- **Referensi:** https://www.cvent.com/en/success-stories · https://www.eventbrite.com/blog/ · https://www.poweredbysearch.com/learn/best-saas-resource-pages/
-- **Adapt / avoid:** adapt storytelling dan takeaways; hindari mengekspos data tamu/pribadi atau foto tanpa consent.
+- **Section order:** Featured story → latest spotlights → type, style or scale filter → galleries and stories → submission.
+- **Components:** Visual cards, event facts, timeline, lessons and credits.
+- **States:** Offer the editorial schedule or a submission route when empty. Retain credits on image fallback.
+- **Inputs:** Licensed photos, approved date and location, vendor credits and alternative text.
+- **Mobile:** Consistent image ratios, concise fact labels and a gallery with a position indicator.
+- **Sources:** https://www.cvent.com/en/success-stories · https://www.eventbrite.com/blog/ · https://www.poweredbysearch.com/learn/best-saas-resource-pages/
+- **Adapt / avoid:** Draw out lessons without revealing guest data or using unapproved photographs.
 
 ### 7 — Reviews (`/resources/reviews`)
-- **Tujuan:** menyajikan social proof transparan dan jalur ke review pihak ketiga.
+- **Purpose:** Show transparent evidence and link to independent reviews.
 - **Archetype:** trust/proof.
-- **Section order:** rating summary → source/method disclosure → review cards/filter → pros/cons/themes → external profiles → submit-review CTA.
-- **Komponen:** rating distribution, verified/source badge hanya bila sah, date, use case, moderation disclosure.
-- **States:** belum ada review: nyatakan belum tersedia dan minta feedback; filter no-result; report-review flow.
-- **Asset/data:** review consent, source URL, timestamp, verification/moderation policy.
-- **Mobile:** distribution ringkas, filter drawer, expandable long reviews.
-- **Referensi:** https://www.trustradius.com/compare-products/bizzabo-vs-splash-event-platform · https://www.capterra.com/ · https://www.g2.com/
-- **Adapt / avoid:** adapt rating + pro/kontra + provenance; hindari badge “verified”, skor, atau volume palsu.
+- **Section order:** Rating summary → sources and method → reviews and filters → strengths, drawbacks and themes → external profiles → submit review.
+- **Components:** Rating distribution, valid source or verification marks, dates, use cases and moderation disclosure.
+- **States:** Acknowledge missing reviews and invite feedback. Handle empty filters and review reports.
+- **Inputs:** Consent, source URL, timestamp and verification and moderation policy.
+- **Mobile:** Compact distribution, filter drawer and expandable reviews.
+- **Sources:** https://www.trustradius.com/compare-products/bizzabo-vs-splash-event-platform · https://www.capterra.com/ · https://www.g2.com/
+- **Adapt / avoid:** Include provenance and balanced feedback. Never manufacture badges, scores or volume.
 
 ### 8 — Privacy & security (`/resources/privacy-and-security`)
-- **Tujuan:** menjawab bagaimana data acara/tamu diproses dan menyediakan dokumen legal/trust yang dapat diaudit.
+- **Purpose:** Explain how event and guest data are handled and supply auditable policy documents.
 - **Archetype:** trust/legal center.
-- **Section order:** trust overview → data lifecycle → controls/roles → infrastructure & incident handling → privacy rights → subprocessor/legal docs → security contact → status link.
-- **Komponen:** plain-language summary, legal-document links/version dates, data-flow diagram, security FAQ, disclosure channel.
-- **States:** dokumen unavailable diberi status/tanggal target; request-data form success/error; incident banner bila relevan.
-- **Asset/data:** kebijakan nyata, retention, lokasi pemrosesan, subprocessors, DPO/contact, sertifikasi hanya jika dimiliki.
-- **Mobile:** TOC collapsible, tabel subprocessor menjadi cards, legal PDF tetap dapat diunduh.
-- **Referensi:** https://www.cloudflare.com/trust-hub/ · https://www.paddle.com/ · https://www.notion.com/security
-- **Adapt / avoid:** adapt trust hub + transparent data controls; hindari SOC/ISO/encryption claims yang belum dibuktikan atau legalese sebagai satu-satunya penjelasan.
+- **Section order:** Overview → data lifecycle → controls and roles → infrastructure and incidents → privacy rights → subprocessors and legal documents → security contact → status.
+- **Components:** Plain summary, links and version dates, data flow diagram, FAQ and disclosure channel.
+- **States:** Show missing document status and target date, request success or error, and an incident notice when relevant.
+- **Inputs:** Real policies, retention, processing locations, subprocessors, privacy contact and actual certifications only.
+- **Mobile:** Collapsible contents, subprocessor cards and downloadable legal PDFs.
+- **Sources:** https://www.cloudflare.com/trust-hub/ · https://www.paddle.com/ · https://www.notion.com/security
+- **Adapt / avoid:** Explain controls transparently. Avoid unverified SOC, ISO or encryption claims and legal text without explanation.
 
 ### 9 — Event ROI calculator (`/resources/event-roi-calculator`)
-- **Tujuan:** mengestimasi nilai/biaya acara dengan asumsi transparan, bukan menjanjikan hasil.
+- **Purpose:** Estimate event costs and benefits using explicit assumptions, not promises.
 - **Archetype:** interactive calculator.
-- **Section order:** scope/disclaimer → input bertahap → hasil summary → breakdown & assumptions → sensitivity/scenario → methodology → save/share/contact.
-- **Komponen:** currency IDR, input attendance/revenue/cost/time, validation, formula disclosure, chart, reset/export.
-- **States:** initial example berlabel; invalid/missing inline; divide-by-zero; zero/negative result netral; loading/error untuk save; privacy consent bila email.
-- **Asset/data:** rumus tervalidasi, default benchmark bersumber dan bertanggal, exchange-free IDR assumptions, methodology owner.
-- **Mobile:** satu pertanyaan per blok, numeric keyboard, sticky result, chart accessible table fallback.
-- **Referensi:** https://www.cvent.com/ · https://www.nxcode.io/de/tools/saas-pricing-calculator · https://invitedesk.com/en-gb/blog/bizzabo-vs-cvent/
-- **Adapt / avoid:** adapt input→breakdown→assumption; hindari angka benchmark tak bersumber, lead gate sebelum hasil, presisi semu.
+- **Section order:** Scope and disclaimer → staged inputs → result → breakdown and assumptions → scenarios → method → save, share or contact.
+- **Components:** IDR inputs for attendance, revenue, costs and time, validation, formula, chart, reset and export.
+- **States:** Label sample values, mark invalid or missing inputs and handle division by zero. Treat zero and negative results neutrally. Show save progress and errors. Ask permission before email.
+- **Inputs:** Validated formula, dated benchmark sources, IDR assumptions without conversion and a method owner.
+- **Mobile:** One question per block, numeric keyboard, persistent result and accessible table alternative.
+- **Sources:** https://www.cvent.com/ · https://www.nxcode.io/de/tools/saas-pricing-calculator · https://invitedesk.com/en-gb/blog/bizzabo-vs-cvent/
+- **Adapt / avoid:** Explain the calculation. No unsourced benchmarks, lead form before results or false precision.
 
 ### 10 — Sales (`/resources/sales`)
-- **Tujuan:** merutekan kebutuhan komersial kompleks ke manusia dengan konteks cukup.
+- **Purpose:** Route complex sales inquiries to a person with enough context.
 - **Archetype:** sales lead form.
-- **Section order:** expectation/value → fit indicators → form → what happens next/SLA nyata → alternative support → privacy note.
-- **Komponen:** name/email/org, event type/date/guest scale, kebutuhan, preferred contact; progressive fields; calendar hanya jika operasional.
-- **States:** inline validation, submit loading, success receipt + reference, server error + retry/email fallback, spam protection accessible.
-- **Asset/data:** routing rules, owner/SLA, consent text, CRM fields, country/timezone.
-- **Mobile:** single column, correct keyboards, no oversized textarea, preserve draft.
-- **Referensi:** https://www.cvent.com/en/contact-sales · https://herothemes.com/blog/contact-us-page-examples/ · https://saaslandingpage.com/articles/15-beautiful-examples-of-help-center-support-pages/
-- **Adapt / avoid:** adapt support-vs-sales routing dan clear next step; hindari form panjang tanpa alasan atau SLA palsu.
+- **Section order:** Expectations → fit → form → next step and actual response commitment → alternative support → privacy.
+- **Components:** Name, email, organization, event type, date, size, needs and preferred contact. Reveal fields as needed and offer scheduling only when operational.
+- **States:** Inline validation, pending state, receipt and reference, retry or email fallback and accessible spam controls.
+- **Inputs:** Routing rules, responsible team, service commitment, consent, CRM fields, country and time zone.
+- **Mobile:** One column, suitable keyboards, compact text area and saved draft.
+- **Sources:** https://www.cvent.com/en/contact-sales · https://herothemes.com/blog/contact-us-page-examples/ · https://saaslandingpage.com/articles/15-beautiful-examples-of-help-center-support-pages/
+- **Adapt / avoid:** Separate sales from support. Don’t ask unnecessary questions or invent a response deadline.
 
 ### 11 — Help Center (`/resources/help-center`)
-- **Tujuan:** self-service troubleshooting dan onboarding produk.
+- **Purpose:** Help people get started and solve problems themselves.
 - **Archetype:** support knowledge base.
-- **Section order:** prominent search → popular tasks → categories → recent/known issues → contact escalation → feedback.
-- **Komponen:** autocomplete, breadcrumbs, article metadata/version, related articles, “membantu?” feedback.
-- **States:** no-result dengan query suggestions/contact; stale article badge; error/retry; signed-out context-safe.
-- **Asset/data:** article corpus, product/version taxonomy, search analytics, ownership/review date.
-- **Mobile:** search sticky, categories accordion, readable article TOC, tap-friendly steps.
-- **Referensi:** https://userpilot.com/blog/help-center-designs/ · https://help-desk-migration.com/saas-customer-support/ · https://saaslandingpage.com/articles/15-beautiful-examples-of-help-center-support-pages/
-- **Adapt / avoid:** adapt self-service search + escalation; hindari dead-end article atau search yang hanya mencocokkan judul.
+- **Section order:** Search → popular tasks → categories → known issues → escalation → feedback.
+- **Components:** Suggestions, breadcrumbs, article version, related reading and a helpfulness question.
+- **States:** Suggest queries and contacts for empty results, mark stale advice, allow retry and protect signed-out context.
+- **Inputs:** Articles, product and version taxonomy, search analytics, ownership and review date.
+- **Mobile:** Persistent search, expandable categories, clear contents and easy-to-tap steps.
+- **Sources:** https://userpilot.com/blog/help-center-designs/ · https://help-desk-migration.com/saas-customer-support/ · https://saaslandingpage.com/articles/15-beautiful-examples-of-help-center-support-pages/
+- **Adapt / avoid:** Connect search to human help. Avoid dead ends and title-only matching.
 
 ### 12 — Community forum (`/resources/community-forum`)
-- **Tujuan:** Q&A pengguna, berbagi praktik, dan discovery solusi edge-case.
+- **Purpose:** Let users exchange practices and find answers to unusual questions.
 - **Archetype:** support/community.
-- **Section order:** search → categories → featured/solved → recent unanswered → guidelines → ask question/join.
-- **Komponen:** tags, solved badge, votes, author role, moderation/report, duplicate suggestion composer.
-- **States:** empty community dengan seeded official guides (jelas authored); no result; locked/deleted; auth-required composer; moderation pending.
-- **Asset/data:** community policy, moderators, taxonomy, profile/privacy controls.
-- **Mobile:** feed satu kolom, composer full-screen, filters bottom sheet, compact metadata.
-- **Referensi:** https://community.hubspot.com/ · https://bettermode.com/blog/saas-customer-support · https://help-desk-migration.com/saas-customer-support/
-- **Adapt / avoid:** adapt solved/unanswered dan staff attribution; hindari forum kosong palsu atau jawaban AI tanpa label.
+- **Section order:** Search → categories → featured and solved → recent unanswered → guidelines → ask or join.
+- **Components:** Tags, solved status, votes, author roles, reports, moderation and duplicate suggestions while composing.
+- **States:** Start an empty forum with clearly attributed official guides. Handle no results, locked or deleted topics, sign-in and moderation pending.
+- **Inputs:** Community policy, moderators, taxonomy, profiles and privacy controls.
+- **Mobile:** One-column feed, full-screen composer, filter sheet and compact metadata.
+- **Sources:** https://community.hubspot.com/ · https://bettermode.com/blog/saas-customer-support · https://help-desk-migration.com/saas-customer-support/
+- **Adapt / avoid:** Differentiate staff replies and solved topics. Don’t fabricate participation or leave AI responses unlabeled.
 
 ### 13 — Press & Blog (`/resources/press-and-blog`)
-- **Tujuan:** memisahkan berita perusahaan/press assets dari editorial tips acara sambil tetap mudah ditemukan.
+- **Purpose:** Make company news and event advice easy to find but clearly distinct.
 - **Archetype:** editorial + newsroom hybrid.
-- **Section order:** featured → topic/type filters → latest grid → press releases → media kit/company facts → newsletter.
-- **Komponen:** article cards dengan type/date/author, search, RSS, media download, pagination.
-- **States:** no-result; empty press section disembunyikan; newsletter validation/success/error; broken image fallback.
-- **Asset/data:** CMS, author bios, dates, canonical URLs, OG images, approved boilerplate/logo kit.
-- **Mobile:** featured tidak terlalu tinggi, filter sheet, pagination/load-more accessible.
-- **Referensi:** https://www.eventbrite.com/blog/ · https://razegrowth.com/blog/build-saas-resource-center · https://www.poweredbysearch.com/learn/best-saas-resource-pages/
-- **Adapt / avoid:** adapt metadata dan pemisahan content type; hindari mencampur press release dengan panduan tanpa label atau tanggal tersembunyi.
+- **Section order:** Featured → topic and type filters → latest articles → releases → media kit and company facts → newsletter.
+- **Components:** Cards with type, date and author, search, RSS, media downloads and pagination.
+- **States:** No results, hidden empty press section, newsletter validation, success or failure and image fallback.
+- **Inputs:** CMS, biographies, dates, canonical links, social images and approved company text and logos.
+- **Mobile:** Compact feature area, filter sheet and accessible pagination or load more.
+- **Sources:** https://www.eventbrite.com/blog/ · https://razegrowth.com/blog/build-saas-resource-center · https://www.poweredbysearch.com/learn/best-saas-resource-pages/
+- **Adapt / avoid:** Label releases and guides separately. Never hide dates.
 
 ### 14 — FAQ (`/resources/faq`)
-- **Tujuan:** jawaban cepat lintas pre-sales, produk, pembayaran, privasi, dan support.
+- **Purpose:** Answer common questions about purchase, product, payments, privacy and support.
 - **Archetype:** support FAQ.
-- **Section order:** search → topic jump → top questions → grouped accordions → unresolved escalation → related resources.
-- **Komponen:** accordion deep-linkable, expand/collapse all secukupnya, last-updated, feedback.
-- **States:** no-result suggestions; unanswered route to Help/Sales; stale answer flag internal.
-- **Asset/data:** approved answers, owner per topic, review cadence, structured FAQ schema hanya bila sesuai kebijakan search engine.
-- **Mobile:** single-open accordion opsional, anchor offset, large tap targets.
-- **Referensi:** https://www.poweredbysearch.com/learn/best-saas-faq-pages/ · https://help-desk-migration.com/saas-customer-support/ · https://www.zendesk.com/blog/customer-service/support/saas-customer-support/
-- **Adapt / avoid:** adapt hub→KB/community/support pathways; hindari ratusan accordion satu halaman atau jawaban legal ambigu.
+- **Section order:** Search → topics → frequent questions → grouped answers → escalation → related material.
+- **Components:** Linkable expandable answers, open or close all where useful, update date and feedback.
+- **States:** Suggest alternatives, route unresolved questions to Help or Sales and flag stale answers internally.
+- **Inputs:** Approved answers, topic owners, review schedule and FAQ schema only where search policy permits.
+- **Mobile:** Optional single-open behavior, anchor offsets and large targets.
+- **Sources:** https://www.poweredbysearch.com/learn/best-saas-faq-pages/ · https://help-desk-migration.com/saas-customer-support/ · https://www.zendesk.com/blog/customer-service/support/saas-customer-support/
+- **Adapt / avoid:** Route to articles, community or support. Avoid hundreds of panels on one page or ambiguous legal answers.
 
 ### 15 — Contact (`mailto:hello@vienne.id`)
-- **Tujuan:** membuka composer email langsung untuk kontak umum.
-- **Archetype:** company/contact action, **bukan halaman web** menurut registry.
-- **Section order:** tidak berlaku; pengalaman adalah mail client → recipient terisi → user menulis → kirim.
-- **Komponen:** link `mailto`, label alamat yang terlihat, fallback copy-to-clipboard di UI sumber bila memungkinkan.
-- **States:** perangkat tanpa mail client harus tetap memperlihatkan `hello@vienne.id`; jangan mengklaim email terkirim; fokus/keyboard state link.
-- **Asset/data:** inbox aktif, routing/auto-reply/SLA nyata, anti-spam operational.
-- **Mobile:** mail app chooser; target sentuh cukup; alamat mudah disalin.
-- **Referensi:** https://herothemes.com/blog/contact-us-page-examples/ · https://saaspo.com/page-types/saas-contact-page-examples · https://www.cvent.com/en/contact-sales
-- **Adapt / avoid:** adapt routing jelas (general vs sales/support); hindari mailto tanpa fallback atau menganggap composer-open sebagai conversion sukses.
+- **Purpose:** Open a mail composer for general inquiries.
+- **Archetype:** company contact action, **not a web page** in the registry.
+- **Section order:** No web page: open email client → fill recipient → user writes → user sends.
+- **Components:** `mailto` link, visible address and copy fallback where available.
+- **States:** Keep `hello@vienne.id` visible without a mail client. Support focus and keyboard access. Opening the composer does not mean a message was sent.
+- **Inputs:** Active inbox, working routing, actual reply policy and spam controls.
+- **Mobile:** Allow mail app selection, sufficient tap area and easy address copying.
+- **Sources:** https://herothemes.com/blog/contact-us-page-examples/ · https://saaspo.com/page-types/saas-contact-page-examples · https://www.cvent.com/en/contact-sales
+- **Adapt / avoid:** Distinguish general inquiries, sales and support. Provide fallback and don’t count opening as a successful delivery.
 
 ### 16 — App status (`/resources/app-status`)
-- **Tujuan:** transparansi kesehatan layanan dan histori insiden.
+- **Purpose:** Report service health and past incidents transparently.
 - **Archetype:** trust/operations status.
-- **Section order:** overall status → komponen layanan → active incident → uptime/history → maintenance → subscribe → incident archive.
-- **Komponen:** status legend dengan teks+warna, timestamp/timezone, incident timeline, RSS/email subscription.
-- **States:** all operational, degraded, outage, maintenance, unknown/data stale; subscription success/error.
-- **Asset/data:** monitoring nyata, component map, incident updates/postmortem, uptime calculation policy.
-- **Mobile:** status summary pertama, table jadi stacked rows, incident updates chronological.
-- **Referensi:** https://www.githubstatus.com/ · https://www.paddle.com/ · https://www.cloudflarestatus.com/
-- **Adapt / avoid:** adapt component transparency + timestamp; hindari hard-coded “operational”, warna tanpa teks, atau uptime rekaan.
+- **Section order:** Overall status → service components → current incident → uptime and history → maintenance → subscribe → archive.
+- **Components:** Text and color key, timestamp and zone, incident timeline, RSS and email subscription.
+- **States:** Operational, degraded, outage, maintenance, unknown or stale. Show subscription success or error.
+- **Inputs:** Real monitoring, component mapping, updates, postmortems and uptime methodology.
+- **Mobile:** Summary first, stacked rows and chronological incident updates.
+- **Sources:** https://www.githubstatus.com/ · https://www.paddle.com/ · https://www.cloudflarestatus.com/
+- **Adapt / avoid:** Timestamp each component. Never hard-code a healthy state, use color alone or invent uptime.
 
 ### 17 — Careers (`/resources/careers`)
-- **Tujuan:** menjelaskan kerja di Vienne dan mengubah kandidat relevan menjadi aplikasi yang informed.
+- **Purpose:** Help candidates understand the workplace and decide whether to apply.
 - **Archetype:** company/recruiting.
-- **Section order:** mission/work → values dengan evidence → team/ways of working → benefits factual → open roles/filter → hiring process → FAQ/contact.
-- **Komponen:** role cards, location/type, job detail, accessible application form atau ATS link.
-- **States:** zero openings dengan talent alert jujur; filter no-result; application upload/validation/success/error; closed role.
-- **Asset/data:** approved roles, salary/location where policy allows, team imagery consent, hiring timeline/privacy retention.
-- **Mobile:** role filters sheet, compact cards, resume upload cloud/file options, preserve application draft.
-- **Referensi:** https://www.atlassian.com/company/careers · https://www.notion.com/careers · https://www.paddle.com/careers
-- **Adapt / avoid:** adapt transparent process dan no-openings state; hindari stock “culture” tanpa bukti atau lowongan kedaluwarsa.
+- **Section order:** Mission → values with examples → team practices → actual benefits → roles and filters → hiring process → FAQ and contact.
+- **Components:** Role cards, location, type, details and accessible application form or recruiting link.
+- **States:** No openings and an honest alert option, empty filters, upload, validation, success, failure and closed positions.
+- **Inputs:** Approved roles, permitted salary and location details, staff photo consent, timeline and data retention.
+- **Mobile:** Filter sheet, compact cards, cloud or file résumé upload and saved draft.
+- **Sources:** https://www.atlassian.com/company/careers · https://www.notion.com/careers · https://www.paddle.com/careers
+- **Adapt / avoid:** Explain the process even with no vacancies. Avoid stale jobs and generic culture claims.
 
 ### 18 — Affiliates (`/resources/affiliates`)
-- **Tujuan:** menjelaskan program referral/partner dan menerima aplikasi berkualitas.
+- **Purpose:** Explain the referral program and gather qualified applications.
 - **Archetype:** company/partner acquisition.
-- **Section order:** fit/value → how it works → eligibility → commission/terms (faktual) → assets/support → application → FAQ/legal.
-- **Komponen:** stepper, eligibility checklist, disclosure requirements, application form, partner login bila ada.
-- **States:** program belum buka/waitlist; validation; application received/pending/approved/rejected; region ineligible.
-- **Asset/data:** commission rules, attribution window, prohibited promotion, payout/tax policy Indonesia, brand kit.
-- **Mobile:** terms summary + full legal link, one-column form, status readable tanpa table lebar.
-- **Referensi:** https://www.hubspot.com/partners/affiliates · https://www.shopify.com/affiliates · https://www.paddle.com/partners
-- **Adapt / avoid:** adapt eligibility→terms→apply; hindari menyembunyikan payout/attribution atau menjanjikan pendapatan.
+- **Section order:** Fit → process → eligibility → actual commission terms → resources and support → application → FAQ and legal.
+- **Components:** Steps, eligibility checklist, disclosure rules, application and partner login if offered.
+- **States:** Closed or waitlisted, validation, application received, pending, approved or rejected, and regional ineligibility.
+- **Inputs:** Commission rules, attribution window, prohibited promotions, Indonesian payout and tax policy and brand kit.
+- **Mobile:** Summarize terms with a full legal link, use one column and avoid wide status tables.
+- **Sources:** https://www.hubspot.com/partners/affiliates · https://www.shopify.com/affiliates · https://www.paddle.com/partners
+- **Adapt / avoid:** Explain eligibility and terms before applying. Don’t hide payment or attribution rules or promise earnings.
 
-### 19 — Harga (`/pricing`)
-- **Tujuan:** menjelaskan model one-time Vienne, apa yang termasuk, biaya tambahan, dan jalur pembelian tanpa ambiguitas.
+### 19 — Pricing (`/pricing`)
+- **Purpose:** Explain the one-time purchase, inclusions, extras and purchase path.
 - **Archetype:** pricing/commerce.
-- **Section order:** pricing premise → paket/opsi → inclusions & limits → comparison → add-on/fee/payment → guarantee/refund factual → FAQ → CTA/support.
-- **Komponen:** IDR price cards, event/guest limits, feature status, comparison table, cost summary; toggle hanya jika benar-benar ada dimensi harga.
-- **States:** package unavailable/sold out; promo expired; loading/error checkout; no hidden fee disclosure; contact sales fallback.
-- **Asset/data:** price/version/effective date, tax/fee, Midtrans methods, limits, refund terms, capability availability.
-- **Mobile:** cards stack, comparison sebagai row cards/column selector, sticky selected-plan CTA, total selalu terlihat.
-- **Referensi:** https://www.notion.com/pricing · https://www.paddle.com/ · https://getperspective.ai/blog/event-registration-platforms-in-2026-12-options-ranked-by-attendee-experience
-- **Adapt / avoid:** adapt transparent feature inclusion dan comparison; hindari pola subscription karena produk one-time, harga silang palsu, atau fitur roadmap sebagai included-live.
+- **Section order:** Pricing model → options → inclusions and limits → comparison → extras, fees and payment → actual guarantees and refunds → FAQ → action or support.
+- **Components:** IDR cards, event and guest limits, availability, comparison and total. Offer a toggle only for real price variations.
+- **States:** Unavailable or sold out, expired promotion, pending or failed checkout, full fee disclosure and a sales fallback.
+- **Inputs:** Price version and effective date, taxes, fees, limits, refunds and feature status. Midtrans was named in the original proposal, not the current launch plan.
+- **Mobile:** Stack cards, compare by row or selected column, keep the selected action and total visible.
+- **Sources:** https://www.notion.com/pricing · https://www.paddle.com/ · https://getperspective.ai/blog/event-registration-platforms-in-2026-12-options-ranked-by-attendee-experience
+- **Adapt / avoid:** Explain the total without subscription framing, fake crossed-out prices or planned features presented as included.
 
-### 20 — Masuk (`/sign-in`)
-- **Tujuan:** mengautentikasi user kembali dengan friksi rendah dan recovery aman.
+### 20 — Sign in (`/sign-in`)
+- **Purpose:** Let returning users sign in and recover access safely.
 - **Archetype:** auth/sign-in.
-- **Section order:** brand/context → email/password (atau metode yang benar-benar didukung) → submit → forgot-password → sign-up switch → trust/help links.
-- **Komponen:** labelled fields, show password, password manager/autocomplete, redirect preservation, error summary.
-- **States:** empty/invalid, pending, wrong credential generik, rate limited, locked/unverified, server/network error, success redirect; jangan bocorkan keberadaan akun.
-- **Asset/data:** auth methods nyata, support/recovery routes, privacy/terms, redirect allowlist.
-- **Mobile:** keyboard types, full-width CTA, no visual yang mendorong form below fold, viewport aman saat keyboard muncul.
-- **Referensi:** https://slack.com/signin · https://login1.edupage.org/ · https://make.powerapps.com/
-- **Adapt / avoid:** adapt single-task form + recovery; hindari testimonial distraction, password rules tersembunyi, atau redirect terbuka.
+- **Section order:** Brand and context → email and password or supported method → submit → recovery → sign-up → trust and help.
+- **Components:** Labeled fields, show password, autofill, password manager support, safe return path and error summary.
+- **States:** Missing or invalid fields, pending, generic credential failure, rate limit, locked or unverified, server or network error and successful return. Avoid revealing account existence.
+- **Inputs:** Supported methods, help and recovery routes, privacy, terms and allowed redirects.
+- **Mobile:** Suitable keyboards, full-width action and visible form even when the keyboard opens.
+- **Sources:** https://slack.com/signin · https://login1.edupage.org/ · https://make.powerapps.com/
+- **Adapt / avoid:** Focus on sign-in and recovery. Avoid distracting testimonials, hidden rules and open redirects.
 
-### 21 — Coba gratis / Buat event (`/sign-up`)
-- **Tujuan:** membuat akun dan membawa user ke activation pertama tanpa kartu kredit bila klaim tersebut benar.
+### 21 — Try free / Create event (`/sign-up`)
+- **Purpose:** Create an account and start a first event. Mention no card requirement only if true.
 - **Archetype:** auth/sign-up/onboarding entry.
-- **Section order:** value/expectation → minimal account form → terms/consent → submit → verification (jika ada) → first-event handoff → sign-in switch.
-- **Komponen:** email/password/name hanya bila perlu, password requirements live, show password, progress hanya untuk langkah nyata, preserve `priceId`/`inviteId`/redirect secara aman.
-- **States:** duplicate email (arahkan masuk/recovery tanpa bocor berlebihan), invalid/weak password, pending, verification sent/resend cooldown, network/server error, success/redirect.
-- **Asset/data:** terms/privacy current, email delivery, onboarding destination, analytics consent, entitlement gratis aktual.
-- **Mobile:** satu kolom, requirement dekat field, keyboard-safe, CTA tidak tertutup, resume setelah email verification.
-- **Referensi:** https://www.notion.so/signup · https://make.powerapps.com/ · https://www.notion.com/pricing
-- **Adapt / avoid:** adapt minimal friction + clear next step; hindari credit-card surprise, form panjang sebelum value, atau klaim “gratis” dengan batas tersembunyi.
+- **Section order:** Expectations → minimal form → terms and consent → submit → verification if required → first event → sign-in alternative.
+- **Components:** Request email, password and name only as needed. Show password requirements and visibility controls. Report actual progress and preserve `priceId`/`inviteId`/redirect safely.
+- **States:** Offer sign-in or recovery without excess disclosure, handle weak passwords, pending requests, verification and resend delay, network and server errors and successful redirect.
+- **Inputs:** Current terms and privacy notice, email delivery, onboarding target, analytics consent and real free entitlement.
+- **Mobile:** One column, field-level requirements, keyboard-safe actions and resume after email verification.
+- **Sources:** https://www.notion.so/signup · https://make.powerapps.com/ · https://www.notion.com/pricing
+- **Adapt / avoid:** Make the next step clear. Avoid surprise card requests, long forms and hidden limits on free use.
 
-## 4. Matriks pembedaan archetype (guardrail lintas halaman)
+## 4. Differences between page types
 
-| Archetype | Destination | Fokus utama | Guardrail khas |
+| Format | Destinations | Main purpose | Specific limits |
 |---|---|---|---|
-| Editorial | Resource index, Case studies, Event spotlights, Press & Blog | discoverability, provenance, freshness | author/date/source/consent; empty state jujur |
-| Trust/legal | Reviews, Privacy & security, App status | verifiability, transparency | tidak ada badge, rating, sertifikasi, uptime rekaan |
-| Calculator | Event ROI calculator | input, formula, assumption, sensitivity | disclaimer dan methodology sebelum lead capture |
-| Support/community | Help Center, Community forum, FAQ | self-service lalu escalation | no-result tidak boleh dead end; moderation/versioning |
-| Company | Beranda, Contact action, Careers, Affiliates | identity, relationship, recruitment/partner | data operasional nyata dan consent |
-| Directory/index | Jenis Acara, Fitur | wayfinding menuju child pages | search/filter/no-result; status capability |
-| Pricing | Harga | total cost dan inclusion | one-time model, tax/fee/limit jelas |
-| Auth | Masuk, Coba gratis | task completion dan account safety | recovery, validation, redirect safety, minimal distraction |
-| Sales/form | Sales | qualified routing | SLA nyata, success receipt, fallback |
+| Editorial | Resources, cases, spotlights, press and blog | Discovery, origin, freshness | Author, date, source, permission and honest empty states |
+| Trust and legal | Reviews, privacy and security, status | Verifiability and transparency | No invented marks, ratings, certifications or uptime |
+| Calculator | Event ROI | Inputs, formula, assumptions, sensitivity | Explain limitations and method before collecting contact details |
+| Support and community | Help Center, forum, FAQ | Self-service then escalation | Alternatives for missing answers, moderation and versions |
+| Company | Home, contact, careers, affiliates | Identity, relationships and recruitment | Real operational data and consent |
+| Directory | Event types and features | Find detail pages | Search, filters, no results and feature status |
+| Pricing | Pricing | Inclusions and total cost | One-time model with explicit taxes, fees and limits |
+| Account | Sign in and try free | Complete the task safely | Recovery, validation, safe redirects and minimal distraction |
+| Sales | Sales | Send qualified inquiries to the right team | Real service commitments, receipt and fallback |
 
-## 5. Checklist handoff desain (bukan desain final)
+## 5. Design handoff checklist, not a final design
 
-1. Pakai destination aktual di tabel coverage; jangan memakai `_legacyHref` yang sudah diabaikan helper.
-2. Sebelum wireframe, product owner harus menyediakan data wajib yang disebut per halaman; jika belum ada, gunakan empty state yang eksplisit—bukan placeholder seolah nyata.
-3. Seluruh form wajib punya label, inline + summary error, pending, success, server failure, retry/fallback, consent, dan draft preservation sesuai risiko.
-4. Semua statistik, testimoni, rating, review, customer logo, sertifikasi, uptime, benchmark ROI, harga, SLA, dan lowongan memerlukan provenance serta tanggal berlaku.
-5. Mobile bukan desktop yang diperkecil: ubah table menjadi cards/selector, filter menjadi sheet, jaga keyboard dan CTA, dan pertahankan aksesibilitas teks selain warna.
-6. Child pages Jenis Acara dan Fitur tidak termasuk permintaan format **setiap child**; semuanya tetap terinventaris melalui index dan registry (51 event types, 28 features). Scope detail per-destination dalam audit ini mencakup seluruh 14 Resource dan seluruh destination top-level/action/utility unik.
+1. Trace the destination from the inventory, not the ignored `_legacyHref`. Check current availability before any implementation.
+2. The owner supplies the inputs listed for each page before wireframing. When information is missing, say so instead of simulating evidence.
+3. Forms need labels, inline and summary errors, pending, success, failure, retry, fallback, consent and draft preservation appropriate to the risk.
+4. Record source and effective date for statistics, testimonials, ratings, reviews, logos, certifications, uptime, ROI benchmarks, prices, service commitments and job listings.
+5. On phones, replace wide tables with cards or selectors, use filter sheets, keep actions clear of keyboards and pair color with text.
+6. The two directory indexes account for child pages without individually describing them. The original text said 51 event types and 28 features; the separate studies reconcile this to 50 and 28. This study covers all 14 resources and each distinct top-level, action and utility destination.
 
-## 6. Rekap akhir
+## 6. Final counts
 
-- Resource menu item: **14/14**.
-- Resource index/callout: **1/1**.
-- Index Jenis Acara + Fitur: **2/2**.
-- Harga, Masuk, Coba gratis: **3/3**.
-- Destination utility/callout unik tambahan: **Beranda 1/1**; destination callout lain sudah terdeduplikasi ke Fitur, Resource, atau Sign-up.
-- **Total unique expected: 21. Total researched/formatted: 21. Gap: 0.**
-- Setiap destination memiliki tujuan, archetype, urutan section, komponen, states yang relevan, asset/data, mobile adaptation, 2–3 URL referensi, serta adapt/avoid.
-- Keterbatasan: direct web extraction tidak tersedia pada backend sesi; URL dan insight tidak diperlakukan sebagai hasil inspeksi halaman penuh, hanya sebagai referensi riset yang ditemukan lewat empat hasil pencarian web.
+- Resource items: **14/14**.
+- Resources index and callouts: **1/1**.
+- Event Types and Features indexes: **2/2**.
+- Pricing, sign-in and free sign-up: **3/3**.
+- Home: **1/1**. Other callouts repeat Features, Resources or sign-up.
+- **Expected 21, reviewed 21, missing 0.**
+- Each destination includes purpose, format, section order, components, relevant states, inputs, mobile adaptations, two or three reference URLs and what to adapt or avoid.
+- The four searches yielded references, not full-page inspections. Direct page extraction was unavailable.

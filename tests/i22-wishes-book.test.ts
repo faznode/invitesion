@@ -217,6 +217,42 @@ test('AR-92: a PDF timestamp is not a phone, but fixture phones in text, bytes o
   }
 });
 
+test('AR-92: grouping and PDF line breaks cannot hide either fixture phone', () => {
+  for (const fixture of bookFixturePhones) {
+    const [prefix, middle, end] = fixture.slice(1).split('-');
+    const grouped = `+62 ${prefix} ${middle} ${end}`;
+    assert.equal(bookContainsFixturePhone([grouped], '', ''), true);
+    assert.equal(bookContainsFixturePhone([`+62 ${prefix}`, `${middle}-${end}`], '', ''), true);
+    assert.equal(bookContainsFixturePhone([], `(${prefix}) ${middle}-${end}`, ''), true);
+    assert.equal(bookContainsFixturePhone([], '', `attachment; filename="${grouped}.pdf"`), true);
+    assert.equal(bookContainsFixturePhone([], `${prefix} guests, ${middle} seats, ${end} replies`, ''), false);
+    assert.equal(bookContainsFixturePhone([`+62 ${prefix}`], middle, end), false);
+  }
+});
+
+test('AR-92: the privacy verifier recognizes international groups with dashes the PDF actually prints', async () => {
+  const { renderWishesBook } = renderer();
+  for (const fixture of bookFixturePhones) {
+    const markers = ['–', '—'].map((separator) => `+62 ${fixture.slice(1).replaceAll('-', separator)}`);
+    const result = await renderWishesBook({
+      title: 'Fixture', dateLine: null, total: markers.length, generatedAt: at('2026-12-11T22:08:12Z'),
+      wishes: markers.map((marker) => wish('Test', marker)),
+    });
+    const lines = extract(result.bytes).flatMap((page) => page.map((op) => op.text));
+    for (const marker of markers) {
+      assert.ok(lines.includes(marker));
+      assert.equal(bookContainsFixturePhone([marker], '', ''), true);
+      assert.equal(bookContainsFixturePhone([], marker, ''), true);
+      assert.equal(bookContainsFixturePhone([], '', marker), true);
+    }
+    for (const dash of ['\x96', '\x97']) {
+      assert.ok(bookContainsFixturePhone([], fixture.slice(1).replaceAll('-', dash), ''));
+    }
+    const wrongEnding = markers[0].slice(0, -1) + '8';
+    assert.equal(bookContainsFixturePhone([wrongEnding], wrongEnding, wrongEnding), false);
+  }
+});
+
 test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in order with nothing invented', async () => {
   const { renderWishesBook } = renderer();
   const wishes = [

@@ -1,16 +1,16 @@
-<!-- SUMMARY (7 baris; greppable) -->
+<!-- SUMMARY (first 7 lines — greppable) -->
 # Knowledge Taxonomy & Classifier — Personal/Family Events
-> WHAT: Taxonomy dan aturan klasifikasi bahasa bebas untuk seluruh destination PERSONAL/FAMILY Vienne.
-> STATUS: RESEARCH COMPLETE — classifier policy, intake contract, redirect policy.
+> WHAT: Classify free-text requests across all 14 historical Vienne personal and family destinations.
+> STATUS: July research on classification, intake and redirects, not implementation or permission to offer excluded categories.
 > OWNER: Architect / Design Research
-> SOURCE OF TRUTH: app/marketing-header.tsx + app/marketing-registry.ts + docs/design-research/*.md
-> COVERAGE: expected 14 destination; researched 14; gap 0.
-> GUARDRAIL: agent tidak boleh memindahkan kategori diam-diam; wrong_category wajib menjelaskan alasan dan menawarkan redirect hidup.
-> UPDATED: 2026-07-18
+> DEPS: app/marketing-header.tsx, app/marketing-registry.ts, docs/design-research/*.md
+> GREP: classifier, family, personal events, 14 expected and reviewed, no gaps
+> GUARDRAIL: Never switch a category silently. Explain `wrong_category` and offer only a verified live route.
+> UPDATED: 2026-12-11 (English edition of the 2026-07-18 study)
 
-## 1. Scope, counts, dan source audit
+## 1. Scope, counts and source audit
 
-Menu kanonik `Personal Events` pada `marketing-header.tsx` memiliki 14 item, dan `eventTypesTitles` pada `marketing-registry.ts` menghasilkan slug berikut. Parameter `_legacyHref` tidak mengubah destination; `marketingHref()` tetap menghasilkan `/event-types/{slug}`.
+The original `Personal Events` menu in `marketing-header.tsx` contained 14 entries. `eventTypesTitles` in `marketing-registry.ts` supplied their slugs. `_legacyHref` did not affect the destination: `marketingHref()` returned `/event-types/{slug}`. These are historical links, not the current launch list. ADR-O22 and the active registry take precedence. In particular, do not offer P08, P09 or P12 for new invitations.
 
 | Group | Expected | Researched | Gap |
 |---|---:|---:|---:|
@@ -38,10 +38,10 @@ Menu kanonik `Personal Events` pada `marketing-header.tsx` memiliki 14 item, dan
 
 Existing research audited: `all-event-menu-page-formats.md`, `invitation-directions-wedding-birthday.md`, `invitation-directions-islamic-family-events.md`, `invitation-directions-corporate-and-template-taxonomy.md`, and `marketing-menu-ip-and-competitor-similarity-audit.md`. Existing research validates all 14 menu items and provides event-specific section orders, modules, child-safety, cultural, accessibility, and privacy constraints. This document turns those findings into classifier knowledge; it does not copy competitor design or copy.
 
-## 2. Ontology: event utama, cultural context, modules
+## 2. Ontology: primary event, cultural context and modules
 
-### 2.1 Event utama
-An **event utama** is the social purpose that determines the invitation journey and primary CTA. Exactly one primary event destination must be selected for a single-intent wizard. Dates, venue, hosts, and RSVP are attributes/modules, not event categories.
+### 2.1 Primary event
+An **primary event** is the social purpose that determines the invitation journey and primary CTA. Exactly one primary event destination must be selected for a single-intent wizard. Dates, venue, hosts, and RSVP are attributes/modules, not event categories.
 
 ### 2.2 Cultural context
 Cultural context may qualify an event but must not silently replace it:
@@ -74,229 +74,229 @@ Module policy: `required` means needed to produce a valid invitation; `allowed` 
 4. Contradiction signals subtract confidence; explicit contradiction wins over weak positive keywords.
 5. If top two scores are within the configured confidence margin, return `ambiguous`; do not guess.
 6. If two explicit event purposes occur, return `mixed_intent`, except when one is clearly a sub-event (e.g. “graduation ceremony and dinner” remains `graduations`).
-7. A module word alone never classifies: “butuh RSVP”, “pakai foto”, “ada map”, or “kirim WhatsApp” is insufficient.
+7. A module alone cannot classify an event. “I need RSVPs”, “use a photo”, “include a map” and “send via WhatsApp” are insufficient.
 8. Do not infer religion, gender, pregnancy, age, marital status, or bereavement from names, colors, photos, pronouns, or venue.
-9. “Syukuran” is a valid umbrella only when no more specific event purpose is explicit. If the user says “syukuran ulang tahun”, classify `birthdays` and retain `syukuran` as context.
-10. Canonical URL in redirects must be one of the live paths listed in section 2; no fabricated route.
+9. Use the umbrella `syukuran` only when there is no more specific purpose. For a birthday thanksgiving, classify `birthdays` and keep `syukuran` as context.
+10. Use only a verified live route from the inventory in §1. Never invent a destination.
 
 ### 3.3 Minimal universal clarifiers
-Ask at most one question per turn, in Indonesian by default, with English labels available:
-- “Acara utamanya untuk apa: pernikahan, ulang tahun, kelulusan, atau perayaan lain?”
-- “Siapa yang menjadi pusat acara: pasangan, satu orang, bayi, anak, lulusan, kelompok, atau orang yang dikenang?”
-- “Apakah ini acara inti atau acara pendamping, misalnya shower sebelum pernikahan atau pesta setelah wisuda?”
-- “Apakah konteksnya aqiqah, khitanan, atau syukuran umum?”
+Ask at most one question per turn. The July proposal assumed Indonesian with English labels. These prompts are English under ADR-O33:
+- “What’s the main occasion: a wedding, birthday, graduation or something else?”
+- “Who’s at the center of it: a couple, one person, a baby, a child, a graduate, a group or someone you’re remembering?”
+- “Is this the main event or a related gathering, like a shower before a wedding or a dinner after graduation?”
+- “Is this an aqiqah, a khitanan or a general gathering to give thanks?”
 
 ## 4. Destination rules
 
-The following compact records are normative. `ID` and `EN` signals are intentionally short, literal, and machine-translatable.
+These rules describe the historical proposal. Examples and intent signals are English paraphrases, not exact multilingual test inputs. Cultural names identify distinct traditions. Each redirect below records the original destination; verify availability and get permission before suggesting a change.
 
 ### P01 — `weddings`
-- **Definition/purpose:** perayaan dan undangan resmi pernikahan pasangan; primary CTA RSVP/lihat rangkaian acara.
-- **Audience:** pasangan, keluarga, tamu undangan, household/plus-one.
-- **Positive ID:** “menikah”, “akad”, “resepsi”, “ijab kabul”, “undangan pernikahan”, “calon pengantin”, “dua keluarga”. **Positive EN:** “getting married”, “wedding”, “ceremony and reception”, “bride and groom”, “wedding invitation”.
-- **Contradiction:** “sudah menikah bertahun-tahun/ulang tahun pernikahan” → anniversary; “sebelum menikah, acara untuk calon pengantin” → bridal shower; “wisuda/ulang tahun/aqiqah” → respective destination.
+- **Definition/purpose:** Invite guests to a couple’s wedding and direct them to RSVP or view the schedule.
+- **Audience:** couple, families, invited guests, households and companions.
+- **Positive signals:** Getting married, a marriage contract, exchanging vows, a reception, a wedding invitation, the couple or their two families.
+- **Contradiction:** years of marriage or a wedding anniversary → anniversary; a gathering for the couple before the wedding → bridal shower; graduation, birthday or aqiqah → the corresponding destination.
 - **Neighbors/boundary:** `wedding-anniversaries` requires existing marriage milestone; `bridal-showers` is pre-wedding honouree gathering; `anniversary-parties` is non-specific relationship/organization milestone.
-- **Minimum questions:** “Apakah ini acara pernikahan sekarang, bukan perayaan ulang tahun pernikahan?”
+- **Minimum question:** “Is this the wedding itself rather than a wedding anniversary?”
 - **Intake required:** couple names, wedding date/event date, at least one event fact, venue/location, host/contact, RSVP mode. **Optional:** parents, story, quote/prayer, gallery, gift, music, streaming, guestbook, dress code copy.
 - **Modules:** required `identity_profile,event_facts,venue_map,rsvp`; allowed `schedule_multi_event,household_plus_one,dietary_menu,story_timeline,gallery,gift_registry,music,streaming,guestbook_wishes,reminders_whatsapp,calendar_link,privacy_consent`; forbidden: child/baby modules, prediction poll, medical details.
 - **Section order:** cover/hero → couple/family → quote or welcome → ceremony/event cards → venue/map/travel → story (optional) → gallery (optional) → RSVP → gift/stream (optional) → wishes → closing.
 - **Design directions:** `ceremonial`, `intimate`, `editorial`, `spiritual`; NF/PF/CI allowed; never make photo mandatory.
-- **Examples:** valid ID “Kami mau undangan akad dan resepsi Rani–Dimas.” EN “We are inviting guests to our wedding ceremony and reception.” Ambiguous ID “mau acara setelah menikah” / EN “a marriage celebration.” Wrong-category “Saya pilih birthday, padahal ini akad.” Unsupported “buat legal marriage certificate.” Mixed “wedding dan ulang tahun anak dalam satu link” — ask primary.
+- **Examples:** Valid “A wedding ceremony and reception for Rani and Dimas.” / “We’re inviting guests to our ceremony and reception.” Ambiguous “A marriage celebration after getting married.” Wrong category “I chose birthday but this is a marriage ceremony.” Unsupported “Issue a legal marriage certificate.” Mixed: A wedding and a child’s birthday on one link. Ask which is primary.
 - **Redirect:** `/event-types/weddings`. **Transfer:** names, date, events, venue/map, hosts, RSVP, guest list, gallery, quote.
 - **Next:** confirm couple names → event sequence → guest/RSVP rules.
 
 ### P02 — `wedding-anniversaries`
-- **Definition/purpose:** merayakan lamanya pernikahan pasangan yang sudah menikah.
-- **Audience:** pasangan, keluarga lintas generasi, teman dekat.
-- **Positive ID:** “ulang tahun pernikahan”, “anniversary pernikahan ke-25”, “silver/golden anniversary”. **EN:** “wedding anniversary”, “25th anniversary”, “years married”.
-- **Contradiction:** “akan menikah/akad” → weddings; “shower untuk bride” → bridal showers; “anniversary kantor/brand” → anniversary-parties.
+- **Definition/purpose:** Mark the number of years a couple has been married.
+- **Audience:** couple, extended family across generations and close friends.
+- **Positive signals:** Years married, a 25th wedding anniversary, silver or golden anniversary.
+- **Contradiction:** upcoming ceremony → weddings; shower for the bride → bridal showers; company or brand anniversary → anniversary-parties.
 - **Neighbors:** `anniversary-parties` when relationship/type is unspecified; boundary is explicit marriage history.
-- **Minimum question:** “Apakah pasangan sudah menikah dan ini merayakan tahun pernikahan tertentu?”
+- **Minimum question:** “Is this a milestone for a couple who are already married?”
 - **Required:** couple/honouree names, anniversary milestone/date, event facts, venue/host. **Optional:** then-now story, archival gallery, tributes, RSVP, map, stream, music, gift.
 - **Modules:** required `identity_profile,event_facts`; allowed `story_timeline,gallery,tribute_memory,rsvp,household_plus_one,venue_map,travel_access,guestbook_wishes,streaming,music,reminders_whatsapp,privacy_consent,moderation`; forbidden wedding-planning-only fields (vendor selection, bridal party), baby/pregnancy modules.
 - **Order:** milestone hero → then/now story → photo timeline → celebration details → RSVP → tribute/messages → access/map → closing.
 - **Directions:** `commemorative`, `editorial`, `intimate`, `documentary`; photo optional.
-- **Examples:** valid “Perayaan 25 tahun pernikahan orang tua.” / “A party for our 50th wedding anniversary.” Ambiguous “anniversary keluarga.” Wrong “anniversary kantor, bukan pernikahan.” Unsupported “renewal legal registration.” Mixed “anniversary dan wedding baru.”
+- **Examples:** Valid “My parents’ 25th wedding anniversary.” / “A party for our 50th wedding anniversary.” Ambiguous “A family anniversary.” Wrong category “A work anniversary, not a wedding anniversary.” Unsupported “Register a legal renewal.” Mixed: An anniversary and a new wedding.
 - **Redirect:** `/event-types/wedding-anniversaries`. **Transfer:** couple, milestone, dates, venue, story/photos, RSVP, messages.
 - **Next:** milestone + preferred memory/story collection.
 
 ### P03 — `bridal-showers`
-- **Definition/purpose:** acara sebelum pernikahan untuk merayakan/mendukung calon pengantin, biasanya hosted gathering.
+- **Definition/purpose:** Bring people together before the wedding to celebrate and support the person getting married.
 - **Audience:** bride/groom honouree, friends, family, hosts.
-- **Positive ID:** “bridal shower”, “siraman calon pengantin” only if purpose is pre-wedding shower, “acara sebelum wedding untuk calon pengantin”, “host shower”. **EN:** “bridal shower”, “pre-wedding shower”, “shower for the bride”.
-- **Contradiction:** actual akad/reception → weddings; baby honouree → baby-showers; generic birthday → birthdays.
+- **Positive signals:** A bridal shower or a gathering for the bride before the wedding. A ritual bath counts only when the stated purpose is a shower.
+- **Contradiction:** actual wedding ceremony or reception → weddings; baby honouree → baby-showers; generic birthday → birthdays.
 - **Neighbors:** `weddings` boundary is ceremony of marriage vs pre-wedding party; `baby-showers` boundary is baby/pregnancy.
-- **Minimum question:** “Apakah tamu berkumpul sebelum pernikahan untuk merayakan calon pengantin?”
+- **Minimum question:** “Are guests gathering before the wedding to celebrate someone about to get married?”
 - **Required:** honouree, host, date, venue, RSVP/contact. **Optional:** activities, dietary, registry, gallery, map, reminders.
-- **Modules:** required `identity_profile,event_facts,rsvp`; allowed `host_note,activity_poll,dietary_menu,venue_map,gallery,gift_registry,guestbook_wishes,reminders_whatsapp,privacy_consent`; forbidden ceremony schedule/akad, baby prediction, medical/pregnancy details.
+- **Modules:** required `identity_profile,event_facts,rsvp`; allowed `host_note,activity_poll,dietary_menu,venue_map,gallery,gift_registry,guestbook_wishes,reminders_whatsapp,privacy_consent`; forbidden wedding ceremony schedule, baby prediction, medical/pregnancy details.
 - **Order:** honouree hero → host note → activities/theme → details → RSVP → menu/diet → optional registry → map/FAQ → closing.
 - **Directions:** `joyful`, `playful`, `intimate`, `editorial`; no gender stereotype required.
-- **Examples:** valid “Bridal shower untuk Nisa sebelum akad.” / “A shower celebrating the bride-to-be.” Ambiguous “shower keluarga.” Wrong “baby shower, bukan bridal.” Unsupported “jual paket bridal shower.” Mixed “bridal shower sekaligus resepsi.”
+- **Examples:** Valid “A bridal shower for Nisa before the ceremony.” / “A shower celebrating the bride-to-be.” Ambiguous “A family shower.” Wrong category “A baby shower, not a bridal shower.” Unsupported “Sell bridal shower packages.” Mixed: A bridal shower and reception together.
 - **Redirect:** `/event-types/bridal-showers`. **Transfer:** honouree, host, date, venue, activities, RSVP, dietary, registry.
 - **Next:** honouree/host → activity → guest response.
 
 ### P04 — `birthdays`
-- **Definition/purpose:** perayaan ulang tahun satu orang, anak atau dewasa.
+- **Definition/purpose:** Celebrate one person’s birthday, whether a child or an adult.
 - **Audience:** celebrant, parents/guardian if minor, friends/family.
-- **Positive ID:** “ulang tahun”, “ultah”, “anniversary usia”, “turning 7/30”. **EN:** “birthday”, “turning 7”, “40th birthday”.
-- **Contradiction:** “baby shower sebelum lahir” → baby-showers; “aqiqah” → aqiqah-and-khitanan; “wedding anniversary” → wedding-anniversaries.
+- **Positive signals:** Birthday, informal birthday shorthand, turning 7 or 30, a 40th birthday.
+- **Contradiction:** “baby shower before birth” → baby-showers; “aqiqah” → aqiqah-and-khitanan; “wedding anniversary” → wedding-anniversaries.
 - **Neighbors:** `baby-showers` is pre-birth parent event; `holiday-gatherings` centers tradition/season; `anniversary-parties` centers relationship milestone.
-- **Minimum question:** “Apakah acara utamanya ulang tahun seseorang, bukan baby shower atau anniversary?”
+- **Minimum question:** “Is this someone’s birthday rather than a baby shower or anniversary?”
 - **Required:** celebrant name, date, event facts/venue, host, RSVP choice. **Optional:** age, parents/guardian, theme, photo/gallery, music, stream, guestbook, map, plus-one.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `venue_map,household_plus_one,gallery,music,streaming,guestbook_wishes,reminders_whatsapp,calendar_link,privacy_consent,activity_poll`; forbidden wedding story/gift assumption, public minor location/age, pregnancy data.
 - **Order:** celebrant/age hero → message → when/where → activities/theme → RSVP → map/access → gallery/music/stream → wishes → closing.
 - **Directions:** `joyful`, `playful`, `editorial`, `photo-forward`; age/photo optional.
-- **Examples:** valid “Ulang tahun ke-10 Dafa.” / “An invitation for Maya’s 30th birthday.” Ambiguous “perayaan anak.” Wrong “ini aqiqah, bukan ultah.” Unsupported “buatkan animasi game berlisensi.” Mixed “ulang tahun dan graduation party.”
+- **Examples:** Valid “Dafa’s tenth birthday.” / “Maya’s 30th birthday.” Ambiguous “A celebration for a child.” Wrong category “An aqiqah, not a birthday.” Unsupported “Create a licensed game animation.” Mixed: A birthday and graduation party.
 - **Redirect:** `/event-types/birthdays`. **Transfer:** celebrant, age/birth date if chosen, parents, date, venue, activity, RSVP, gallery.
 - **Next:** age/privacy → date/location → RSVP.
 
 ### P05 — `anniversary-parties`
-- **Definition/purpose:** perayaan milestone hubungan, organisasi, usaha, atau pencapaian yang disebut anniversary tetapi bukan khusus pernikahan.
+- **Definition/purpose:** Mark a relationship, organization, business or achievement anniversary that is not specifically a wedding anniversary.
 - **Audience:** honouree/organization, members, family/friends, customers.
-- **Positive ID:** “anniversary perusahaan”, “ulang tahun komunitas/usaha”, “anniversary hubungan” tanpa wedding. **EN:** “company anniversary”, “brand anniversary”, “relationship anniversary” (non-wedding).
+- **Positive signals:** A company, brand, community, business or relationship anniversary without a marriage milestone.
 - **Contradiction:** explicit wedding anniversary → wedding-anniversaries; birthday of person → birthdays; retirement → retirement-parties.
 - **Neighbors:** boundary is what is being commemorated; ask whether marriage, person’s birth, or organization/relationship.
-- **Minimum question:** “Yang dirayakan ulang tahun pernikahan, ulang tahun seseorang, atau anniversary organisasi/hubungan lain?”
+- **Minimum question:** “Are you celebrating a marriage, a birthday, an organization or another relationship?”
 - **Required:** honouree/organization, milestone label, date, host, venue/event facts. **Optional:** story, gallery, program, RSVP, tributes, map, food.
 - **Modules:** required `identity_profile,event_facts`; allowed `story_timeline,gallery,tribute_memory,rsvp,household_plus_one,venue_map,dietary_menu,guestbook_wishes,reminders_whatsapp,privacy_consent`; forbidden automatic wedding/baby ritual modules.
 - **Order:** milestone hero → story → program/details → RSVP → tribute/gallery → food/access → FAQ.
 - **Directions:** `editorial`, `celebratory`, `commemorative`, `professional` where organization-led.
-- **Examples:** valid “Anniversary komunitas lari ke-5.” / “Our studio’s tenth anniversary party.” Ambiguous “anniversary party.” Wrong “ulang tahun anak.” Unsupported “annual subscription renewal.” Mixed “company anniversary + wedding reception.”
+- **Examples:** Valid “Five years of our running group.” / “Our studio’s tenth anniversary party.” Ambiguous “Anniversary party.” Wrong category “A child’s birthday.” Unsupported “Annual subscription renewal.” Mixed: Company anniversary and wedding reception.
 - **Redirect:** `/event-types/anniversary-parties`. **Transfer:** honouree/org, milestone, story, date, venue, program, RSVP.
 - **Next:** identify commemorated entity and milestone.
 
 ### P06 — `reunions`
-- **Definition/purpose:** mempertemukan kembali cohort/keluarga/teman yang pernah memiliki hubungan atau periode bersama.
+- **Definition/purpose:** Bring together people who share a past, such as family, classmates or old friends.
 - **Audience:** alumni, extended family, former classmates/coworkers, friends.
-- **Positive ID:** “reuni sekolah”, “reuni keluarga”, “angkatan”, “ketemu lagi teman lama”. **EN:** “class reunion”, “family reunion”, “reconnect with our cohort”.
+- **Positive signals:** A school or family reunion, class year, meeting old friends or reconnecting with a cohort.
 - **Contradiction:** graduation ceremony now → graduations; generic community festival → holiday-gatherings/community unsupported; memorial → celebrations-of-life.
 - **Neighbors:** `graduations` is achievement ceremony; reunion is return gathering after separation/time.
-- **Minimum question:** “Apakah fokusnya berkumpul kembali dengan kelompok lama, bukan upacara kelulusan?”
+- **Minimum question:** “Are you bringing an old group back together rather than holding a graduation ceremony?”
 - **Required:** group/cohort identity, host, date, venue/itinerary, RSVP. **Optional:** household/travel, attendee opt-in, archive gallery, updates, map, dietary.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `household_plus_one,schedule_multi_event,travel_access,venue_map,gallery,guestbook_wishes,reminders_whatsapp,dietary_menu,privacy_consent,moderation`; forbidden public attendee directory/facial tagging without consent.
 - **Order:** group/year hero → reason to gather → itinerary → attendance opt-in → RSVP → travel/stay → memory archive → updates/contact.
 - **Directions:** `community`, `nostalgic`, `documentary`, `warm editorial`.
-- **Examples:** valid “Reuni alumni SMA 2006.” / “A family reunion after ten years apart.” Ambiguous “gathering teman.” Wrong “acara wisuda angkatan.” Unsupported “find every classmate’s phone number.” Mixed “reuni sekaligus wedding.”
+- **Examples:** Valid “Our high school class of 2006 reunion.” / “A family reunion after ten years apart.” Ambiguous “A gathering of friends.” Wrong category “Our class graduation ceremony.” Unsupported “Find every classmate’s phone number.” Mixed: A reunion and a wedding.
 - **Redirect:** `/event-types/reunions`. **Transfer:** cohort, date, itinerary, venue, travel, RSVP, photos, privacy choices.
 - **Next:** define group/cohort → itinerary → attendance visibility.
 
 ### P07 — `graduations`
-- **Definition/purpose:** merayakan kelulusan atau pencapaian pendidikan, dengan ceremony, party, atau keduanya.
+- **Definition/purpose:** Celebrate an educational achievement with a ceremony, a party or both.
 - **Audience:** graduate, family, school/community, invited guests.
-- **Positive ID:** “wisuda”, “kelulusan”, “lulus sekolah/kuliah”, “graduation ceremony”. **EN:** “graduation”, “commencement”, “graduation party”, “graduate”.
-- **Contradiction:** “reuni alumni setelah lulus” → reunions; promotion/new business thanksgiving → syukuran; retirement → retirement.
+- **Positive signals:** Graduating from school or college, commencement, graduate, graduation ceremony or party.
+- **Contradiction:** “alumni reunion after graduation” → reunions; promotion/new business thanksgiving → syukuran; retirement → retirement.
 - **Neighbors:** `reunions` boundary is time-of-achievement ceremony vs later reconnection; `syukuran` if event is explicitly thanksgiving and education is context.
-- **Minimum question:** “Apakah undangan untuk acara kelulusan/wisuda atau pesta syukuran setelahnya?” If latter, keep `graduations` when graduate remains center; use `syukuran` only when thanksgiving is dominant.
+- **Minimum question:** “Is it for the graduation ceremony or a gathering to give thanks afterwards?” Keep `graduations` if the graduate is central; use `syukuran` only if gratitude is the main purpose.
 - **Required:** graduate, achievement, date, event facts, venue/access, RSVP or ticket allocation. **Optional:** separate ceremony/party events, gallery, messages, gift, map, parking.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `schedule_multi_event,venue_map,travel_access,gallery,guestbook_wishes,gift_registry,reminders_whatsapp,calendar_link,privacy_consent`; forbidden school claims/trademarks without approval, public student data.
 - **Order:** graduate hero → achievement story → ceremony vs party → schedule/access/tickets → RSVP → venue/parking → gallery/messages → optional gift → FAQ.
 - **Directions:** `ceremonial`, `editorial`, `joyful`, `family milestone`.
-- **Examples:** valid “Undangan wisuda S1 dan makan bersama.” / “Invitation to our daughter’s graduation ceremony.” Ambiguous “syukuran lulus.” Wrong “reuni alumni, bukan wisuda.” Unsupported “issue accredited diploma.” Mixed “graduation and birthday” — ask primary.
+- **Examples:** Valid “A bachelor’s graduation followed by dinner.” / “An invitation to our daughter’s graduation.” Ambiguous “Giving thanks for graduating.” Wrong category “An alumni reunion, not graduation.” Unsupported “Issue an accredited diploma.” Mixed: Graduation and birthday. Ask which is primary.
 - **Redirect:** `/event-types/graduations`. **Transfer:** graduate, degree/achievement, ceremony/party dates, venue, ticket/RSVP, gallery.
 - **Next:** distinguish ceremony vs post-graduation gathering, then configure attendance.
 
 ### P08 — `aqiqah-and-khitanan`
 - **Definition/purpose:** canonical destination for family Islamic celebration whose specific subcontext is aqiqah or khitanan; internal subtype is mandatory.
 - **Audience:** baby/child and parents/family, invited household.
-- **Positive ID aqiqah:** “aqiqah”, “syukuran kelahiran”, “potong kambing untuk bayi”, “arti nama bayi”. **EN:** “aqiqah”, “Islamic birth celebration”, “celebration for our newborn”. Positive ID khitanan: “khitan”, “sunatan”, “tasyakuran khitan”, “anak selesai disunat”. **EN:** “khitanan”, “circumcision celebration”, “sunat celebration”.
-- **Contradiction:** generic birthday/baby shower without aqiqah/khitan → respective destination; syukuran rumah/usaha → syukuran; medical appointment → unsupported.
-- **Neighbors/boundary:** aqiqah = birth/child naming context; khitanan = circumcision celebration; `baby-showers` occurs before birth; `birthdays` centers birth date/age. Do not classify by “anak” alone.
-- **Minimum questions:** “Apakah ini aqiqah atau khitanan?” and “Apakah acara syukuran keluarga, bukan layanan medis?”
-- **Required:** subtype, child name/call name, parent/host, event date, venue/location, RSVP. **Optional:** birth details/name meaning/prayer for aqiqah; age/school/date of procedure/doa for khitanan; photo, gallery, map, guestbook, music, gift, streaming.
+- **Positive signals:** **Aqiqah:** thanksgiving for a birth, the customary animal offering for a newborn, a naming story or an Islamic birth celebration. **Khitanan:** circumcision celebration or family thanksgiving after the rite.
+- **Contradiction:** birthday or baby shower with no rite specified → the respective destination; thanksgiving for a new home or business → syukuran; medical appointment → unsupported.
+- **Neighbors/boundary:** aqiqah = birth/child naming context; khitanan = circumcision celebration; `baby-showers` occurs before birth; `birthdays` centers birth date/age. Do not classify by “child” alone.
+- **Minimum question:** “Is it an aqiqah or a khitanan?” Then ask: “Is this a family celebration rather than a medical service?”
+- **Required:** subtype, child name/call name, parent/host, event date, venue/location, RSVP. **Optional:** birth details/name meaning/prayer for aqiqah; age/school/date of procedure/prayer for khitanan; photo, gallery, map, guestbook, music, gift, streaming.
 - **Modules:** required `identity_profile,event_facts,venue_map,rsvp`; allowed `host_note,privacy_consent,gallery,guestbook_wishes,music,streaming,reminders_whatsapp,calendar_link`; `gift_registry` optional only if family requests; forbidden medical/anatomy/procedure imagery, story/Instagram Story default, public child data without consent.
-- **Order:** salam/opening → child/profile → meaning/birth or supportive recovery note → parent prayer → event/date → map → RSVP/ucapan → gallery optional → closing.
+- **Order:** opening greeting → child/profile → meaning/birth or supportive recovery note → parent prayer → event/date → map → RSVP and wishes → gallery optional → closing.
 - **Directions:** `spiritual`, `gentle`, `family`, `editorial`, `illustrated`; verified Arabic only, no generic mosque/green-gold assumption.
-- **Examples:** valid “Aqiqah putra kami, Faris.” / “A khitanan thanksgiving for our son.” Ambiguous “syukuran anak.” Wrong “baby shower, belum lahir.” Unsupported “book a circumcision procedure.” Mixed “aqiqah dan ulang tahun pertama” — ask primary; if aqiqah primary retain birthday context.
-- **Redirect:** same live canonical `/event-types/aqiqah-and-khitanan`; explain subtype choice, not a silent move. **Transfer:** subtype, child, parents, date, venue, prayer, gallery, RSVP, privacy.
+- **Examples:** Valid “An aqiqah for our son Faris.” / “A khitanan thanksgiving for our son.” Ambiguous “Giving thanks for a child.” Wrong category “A baby shower before birth.” Unsupported “Book a circumcision procedure.” Mixed: Aqiqah and first birthday. Ask which is primary; retain birthday context if secondary.
+- **Redirect:** historical combined route `/event-types/aqiqah-and-khitanan`; explain subtype choice, not a silent move. **Transfer:** subtype, child, parents, date, venue, prayer, gallery, RSVP, privacy.
 - **Next:** choose aqiqah/khitanan → confirm wording/privacy → schedule RSVP.
 
 ### P09 — `syukuran`
 - **Definition/purpose:** flexible gathering to express gratitude for a stated achievement, transition, or blessing when no more specific destination dominates.
 - **Audience:** host/family/community and invited guests.
-- **Positive ID:** “syukuran rumah baru”, “syukuran naik jabatan”, “syukuran usaha baru”, “syukuran haji/umrah”, “tasyakuran”. **EN:** “thanksgiving gathering”, “housewarming thanksgiving”, “celebration of a new business/promotion/return from pilgrimage”.
+- **Positive signals:** Giving thanks for a new home, promotion, new business or return from Hajj or Umrah; the general term `tasyakuran`.
 - **Contradiction:** explicit birthday/wedding/baby shower/aqiqah/khitanan/graduation primary → those destinations; generic religious service may be unsupported/religious organization.
 - **Neighbors/boundary:** use the most specific event when explicit; use `syukuran` for reason-of-gratitude as dominant umbrella. Subcontexts: `new_home`, `promotion_or_graduation`, `new_business`, `hajj_umrah_return`, `general_other`.
-- **Minimum question:** “Syukuran untuk apa?”
+- **Minimum question:** “What are you giving thanks for?”
 - **Required:** thanksgiving reason/category, host, title, date, event facts, venue, RSVP. **Optional:** achievement, photo, gallery, prayer, map, wishes, music, streaming.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `host_note,venue_map,gallery,guestbook_wishes,music,streaming,reminders_whatsapp,privacy_consent,calendar_link`; forbidden automatic baby profile, gift promotion, medical content, assumptions about ritual/faith.
-- **Order:** opening → reason/context → host/achievement → message/prayer → schedule → venue/map → RSVP/ucapan → gallery optional → closing.
+- **Order:** opening → reason/context → host/achievement → message/prayer → schedule → venue/map → RSVP and wishes → gallery optional → closing.
 - **Directions:** `spiritual`, `intimate`, `minimal`, `cultural`, `editorial`; context-specific motifs only.
-- **Examples:** valid “Syukuran rumah baru keluarga kami.” / “A thanksgiving gathering for returning from Umrah.” Ambiguous “acara syukuran.” Wrong “syukuran ulang tahun” if user clearly wants birthday → birthdays. Unsupported “legal proof of achievement.” Mixed “syukuran kelulusan” ask whether graduation remains primary.
+- **Examples:** Valid “A thanksgiving for our new home.” / “A gathering to give thanks for returning from Umrah.” Ambiguous “A thanksgiving gathering.” Wrong category “Birthday thanksgiving when the birthday is primary.” Unsupported “Legal proof of an achievement.” Mixed: Giving thanks for graduation. Ask whether graduation is primary.
 - **Redirect:** `/event-types/syukuran`. **Transfer:** reason/category, host, achievement, date, venue, message, RSVP, modules.
 - **Next:** select reason → validate wording/cultural context → details.
 
 ### P10 — `baby-showers`
 - **Definition/purpose:** pre-birth gathering celebrating expecting parent(s) and welcoming a baby; not a birth rite.
 - **Audience:** expecting parent(s), host, family/friends.
-- **Positive ID:** “baby shower”, “acara sebelum bayi lahir”, “merayakan calon ibu/orang tua”, “hadiah untuk bayi”. **EN:** “baby shower”, “celebrating the parents-to-be”, “before the baby arrives”.
+- **Positive signals:** Baby shower, celebrating expectant parents before birth or gifts for the baby.
 - **Contradiction:** baby already born + aqiqah → aqiqah; birthday → birthdays; reveal-only event → gender-reveals.
 - **Neighbors/boundary:** `gender-reveals` primary purpose is reveal/prediction; baby shower is support/celebration for parents before birth.
-- **Minimum question:** “Fokusnya baby shower untuk orang tua atau reveal jenis kelamin?”
+- **Minimum question:** “Is the focus supporting the parents or holding a reveal?”
 - **Required:** parent(s)/honouree or host, date, venue, RSVP. **Optional:** activities, dietary, registry, map, privacy/photo rules, reminders.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `host_note,activity_poll,dietary_menu,gift_registry,venue_map,gallery,guestbook_wishes,reminders_whatsapp,privacy_consent`; forbidden medical/pregnancy details, gender assumptions, child public identity.
 - **Order:** parent(s) hero → host note → theme/activities → details → RSVP → dietary/access → optional registry → privacy/map → closing.
 - **Directions:** `intimate`, `joyful`, `gentle`, `gender-neutral`; no pink/blue requirement.
-- **Examples:** valid “Baby shower untuk calon bayi dan orang tuanya.” / “A gathering for the parents-to-be.” Ambiguous “acara calon bayi.” Wrong “gender reveal, bukan shower.” Unsupported “predict medical sex.” Mixed “baby shower dan gender reveal” ask primary; one may be activity.
+- **Examples:** Valid “A baby shower for the baby and parents.” / “A gathering for the parents-to-be.” Ambiguous “An event for a baby on the way.” Wrong category “A reveal, not a shower.” Unsupported “Predict medical sex.” Mixed: Baby shower and reveal. Ask which is primary and whether the other is an activity.
 - **Redirect:** `/event-types/baby-showers`. **Transfer:** parent/host, date, venue, activities, RSVP, dietary, registry, privacy.
 - **Next:** choose shower vs reveal → host/guest rules.
 
 ### P11 — `gender-reveals`
 - **Definition/purpose:** gathering whose central activity is revealing or predicting a pregnancy-related sex/gender label chosen by family.
 - **Audience:** expecting parent(s), invited family/friends.
-- **Positive ID:** “gender reveal”, “tebak warna”, “reveal bayi”, “pengumuman jenis kelamin bayi”. **EN:** “gender reveal”, “sex reveal”, “prediction reveal”.
+- **Positive signals:** Gender reveal, guessing colors, a prediction game or an announcement in the family’s own words.
 - **Contradiction:** no reveal, only parent support/registry → baby-showers; after birth naming/aqiqah → aqiqah; medical diagnosis → unsupported.
 - **Neighbors/boundary:** reveal activity is primary; baby shower support is primary. Use family’s preferred terminology; do not correct or infer identity.
-- **Minimum question:** “Apakah reveal/prediksi adalah tujuan utama acara?”
+- **Minimum question:** “Is the reveal or prediction the main reason for gathering?”
 - **Required:** host/parent(s), reveal format or safe activity, date, venue, RSVP, privacy/safety note. **Optional:** prediction poll, countdown, dietary, map, gallery, reminders.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `prediction_poll,activity_poll,venue_map,dietary_menu,gallery,guestbook_wishes,reminders_whatsapp,privacy_consent,moderation`; forbidden pyrotechnic/unsafe activity encouragement, medical data, forced binary wording.
 - **Order:** teaser hero → host note → safe activity plan → schedule → RSVP → location → food/access → privacy/photo rules → closing.
 - **Directions:** `playful`, `suspenseful`, `gentle`, `minimal`; motion must be optional/reduced.
-- **Examples:** valid “Acara reveal bayi dengan voting warna.” / “A safe gender reveal with a prediction poll.” Ambiguous “baby celebration before birth.” Wrong “baby shower only.” Unsupported “determine sex medically.” Mixed “reveal dan baby shower” ask dominant or treat shower as secondary activity.
+- **Examples:** Valid “A reveal with a color vote.” / “A safe gender reveal with a prediction poll.” Ambiguous “Baby celebration before birth.” Wrong category “Baby shower only.” Unsupported “Determine sex medically.” Mixed: Reveal and shower. Ask which is primary or whether the shower is secondary.
 - **Redirect:** `/event-types/gender-reveals`. **Transfer:** parent/host, date, venue, reveal format, prediction choices, RSVP, safety/privacy.
 - **Next:** confirm safe reveal plan and family-approved terms.
 
 ### P12 — `holiday-gatherings`
 - **Definition/purpose:** seasonal or traditional gathering centered on a holiday/custom, not a single honouree milestone.
 - **Audience:** family, friends, community, households.
-- **Positive ID:** “kumpul Lebaran/Natal/Tahun Baru/Imlek”, “holiday gathering”, “open house hari raya”, “potluck liburan”. **EN:** “holiday gathering”, “Christmas/New Year/Lunar New Year gathering”, “holiday potluck”.
+- **Positive signals:** A family holiday gathering, open house or potluck for Eid, Christmas, New Year or Lunar New Year.
 - **Contradiction:** birthday/wedding/retirement/memorial is central → specific destination; religious worship/service may be unsupported or organization event.
 - **Neighbors/boundary:** seasonal tradition is the anchor; ask exact holiday and whether it is private family gathering vs public community event.
-- **Minimum question:** “Tradisi/liburan apa yang menjadi pusat acara, dan ini gathering privat atau acara komunitas terbuka?”
+- **Minimum question:** “Which holiday or tradition is the focus?” Then ask: “Is it private or open to the community?”
 - **Required:** holiday/tradition, host, date, venue, RSVP/household rules. **Optional:** potluck, travel/stay, dietary, accessibility, activities, map, gallery.
 - **Modules:** required `event_facts,rsvp`; allowed `identity_profile,household_plus_one,dietary_menu,activity_poll,venue_map,travel_access,gallery,guestbook_wishes,reminders_whatsapp,privacy_consent`; forbidden default religious symbolism, public access assumptions.
 - **Order:** holiday-neutral hero → host note → details → activities/traditions → household RSVP → potluck/menu → travel/access → FAQ.
 - **Directions:** `warm`, `seasonal`, `inclusive`, `minimal`; use host-selected cultural context only.
-- **Examples:** valid “Kumpul keluarga Idul Fitri di rumah nenek.” / “A private New Year family gathering.” Ambiguous “acara akhir tahun.” Wrong “holiday party kantor” (corporate; out of personal destination). Unsupported public city festival → community event.
+- **Examples:** Valid “Eid with family at Grandma’s house.” / “A private New Year family gathering.” Ambiguous “An end-of-year event.” Wrong category “A company holiday party belongs under business.” Unsupported “Public city festival, outside this family group.”
 - **Redirect:** `/event-types/holiday-gatherings`. **Transfer:** holiday, tradition, host, date, venue, household, menu, access.
 - **Next:** exact tradition → private/public boundary → RSVP.
 
 ### P13 — `retirement-parties`
 - **Definition/purpose:** tribute and farewell gathering honoring someone leaving work after retirement.
 - **Audience:** honouree, colleagues, family, friends, host/organization.
-- **Positive ID:** “pensiun”, “purnabakti”, “farewell retirement”, “melepas rekan yang pensiun”. **EN:** “retirement party”, “retirement farewell”, “honoring a retiree”.
+- **Positive signals:** Retirement, honoring a retiree or a farewell for a retiring colleague.
 - **Contradiction:** resignation/job farewell without retirement → unsupported or community/private celebration; work anniversary → anniversary-parties; memorial → celebrations-of-life.
 - **Neighbors/boundary:** retirement transition is explicit; ask if person is retiring, not merely changing jobs.
-- **Minimum question:** “Apakah orang yang dirayakan resmi memasuki masa pensiun?”
+- **Minimum question:** “Is the person officially retiring?”
 - **Required:** honouree, host, date, venue, program, RSVP. **Optional:** career timeline, tribute submissions, gallery/video, food, map, gift guidance, moderation.
 - **Modules:** required `identity_profile,event_facts,rsvp`; allowed `story_timeline,tribute_memory,gallery,dietary_menu,venue_map,guestbook_wishes,reminders_whatsapp,privacy_consent,moderation`; forbidden age jokes, confidential work history, public uploads without moderation.
 - **Order:** honouree hero → career story → host/program → details → RSVP → tribute submissions → venue/access → optional gift guidance.
 - **Directions:** `warm`, `commemorative`, `editorial`, `professional`.
-- **Examples:** valid “Pesta purnabakti Bu Sari.” / “A retirement farewell for our colleague.” Ambiguous “farewell party.” Wrong “perpisahan pindah kerja, bukan pensiun.” Unsupported “HR termination notice.” Mixed “retirement and birthday” ask primary.
+- **Examples:** Valid “A retirement party for Ms Sari.” / “A retirement farewell for our colleague.” Ambiguous “A farewell party.” Wrong category “Changing jobs, not retiring.” Unsupported “An HR termination notice.” Mixed: Retirement and birthday. Ask which is primary.
 - **Redirect:** `/event-types/retirement-parties`. **Transfer:** honouree, career facts, host, program, date, venue, RSVP, tributes.
 - **Next:** verify retirement context → collect honouree consent and tribute rules.
 
 ### P14 — `celebrations-of-life`
 - **Definition/purpose:** memorial/celebration of life honoring a deceased person, communicating service logistics and collecting memories sensitively.
 - **Audience:** bereaved family, invited mourners, friends/community.
-- **Positive ID:** “mengenang almarhum/almarhumah”, “memorial”, “celebration of life”, “acara mengenang”, “takziah” when invitation logistics are central. **EN:** “celebration of life”, “memorial service”, “remembering [name]”.
+- **Positive signals:** Remembering a deceased person, a memorial service, celebration of life or condolence gathering with invitation details.
 - **Contradiction:** retirement/farewell for living honouree → retirement; wedding/birthday → respective; religious organization service without deceased honouree → unsupported/organization.
 - **Neighbors/boundary:** deceased person and remembrance purpose are required. If explicit funeral service rather than celebration/invitation capability, explain supported memorial scope and ask if this destination fits.
-- **Minimum question:** “Apakah acara ini mengenang orang yang telah wafat, dan apakah keluarga menyetujui pengumpulan RSVP/kenangan?”
+- **Minimum question:** “Is this gathering in memory of someone who has died?” Then ask: “Has the family agreed to collect replies and memories?”
 - **Required:** family-approved honouree name, service/event facts, date/location or stream, family contact, privacy setting. **Optional:** portrait, obituary/legacy, RSVP, memory submission, flower/donation guidance, accessibility.
 - **Modules:** required `identity_profile,event_facts,privacy_consent`; allowed `venue_map,streaming,rsvp,tribute_memory,guestbook_wishes,gallery,moderation,reminders_whatsapp,travel_access`; forbidden celebratory confetti/gamification, urgency/scarcity, auto-public memories, aggressive gift/monetization, unapproved obituary.
 - **Order:** quiet hero → family note → service/program → location/stream → RSVP optional → legacy → memory submission → flowers/donation guidance → access/support → closing.
 - **Directions:** `restrained`, `quiet editorial`, `spiritual` only if family chooses; no forced photo.
-- **Examples:** valid “Halaman mengenang almarhum ayah dan info doa bersama.” / “A private memorial invitation and memory wall.” Ambiguous “acara mengenang” (ask whether deceased and event logistics). Wrong “retirement party, orangnya masih hidup.” Unsupported “publish obituary to everyone.” Mixed “memorial dan birthday” ask primary and privacy.
+- **Examples:** Valid “A page remembering my late father with details of a shared prayer.” / “A private memorial invitation and memory wall.” Ambiguous “A remembrance. Ask about the person and event details.” Wrong category “A retirement party for someone still living.” Unsupported “Publish an obituary to everyone.” Mixed: Memorial and birthday. Ask about the primary event and privacy.
 - **Redirect:** `/event-types/celebrations-of-life`. **Transfer:** approved name, family note, service details, stream/map, privacy, RSVP, memories, moderation.
 - **Next:** confirm family consent/privacy before collecting any guest data.
 
@@ -307,65 +307,65 @@ Legend: `P` = primary destination; `C` = cultural context/secondary; `Q` = clari
 ### 5.1 Wedding vs anniversary
 | Signal | Weddings | Wedding anniversaries | Anniversary parties | Bridal showers |
 |---|---|---|---|---|
-| “akad/resepsi/akan menikah” | P | R | R | R |
-| “25 tahun menikah” | R | P | R | R |
-| “anniversary perusahaan/komunitas” | R | R | P | R |
-| “sebelum wedding untuk calon pengantin” | R | R | R | P |
+| Wedding ceremony, reception or getting married | P | R | R | R |
+| Married for 25 years | R | P | R | R |
+| Company or community anniversary | R | R | P | R |
+| A party for the bride before the wedding | R | R | R | P |
 | “anniversary” only | Q entity + married? | Q | Q | Q |
 
 ### 5.2 Birthday vs baby shower
 | Signal | Birthdays | Baby showers | Gender reveals |
 |---|---|---|---|
-| celebrant already born, age/ultah | P | R | R |
+| Already born, celebrating age or birthday | P | R | R |
 | expecting parents, support/registry | R | P | Q/R |
 | reveal/prediction is central | R | R or C | P |
-| “bayi” only | Q born or expected? | Q | Q |
+| “Baby” alone | Q born or expected? | Q | Q |
 
 ### 5.3 Aqiqah vs khitanan vs syukuran
 | Signal | Aqiqah | Khitanan | Syukuran |
 |---|---|---|---|
 | birth/name/newborn/aqiqah | P subtype | R | C only if generic wording |
-| circumcision/sunat/khitan | R | P subtype | C only |
+| Circumcision celebration | R | P subtype | C only |
 | new home/promotion/business/hajj return | R | R | P |
-| “syukuran anak” | Q birth or circumcision? | Q | Q |
-| “syukuran ulang tahun” | R | R | R → birthdays |
+| Giving thanks for a child | Q birth or circumcision? | Q | Q |
+| Birthday thanksgiving | R | R | R → birthdays |
 
 ### 5.4 Reunion vs graduation
 | Signal | Reunions | Graduations | Syukuran |
 |---|---|---|---|
 | cohort/alumni meet again | P | R | R |
 | ceremony/diploma/graduate | R | P | C if thanksgiving secondary |
-| “syukuran lulus” | Q graduate remains center? | P if yes | P if gratitude gathering dominates |
+| Giving thanks for graduation | Q graduate remains center? | P if yes | P if gratitude gathering dominates |
 | group/year only | Q ceremony or reconnect? | Q | R |
 
 ### 5.5 Private celebration vs community
-There is no `private-celebration` canonical destination. Map private occasions to the specific event above. `community-events` is not in PERSONAL/FAMILY and is not a silent redirect target unless a live product route exists and the user confirms public/community intent.
+There is no `private-celebration` destination. Use the most specific personal event. `community-events` is outside this group. Offer a handoff only if a live route exists and the user confirms public or community intent; never redirect silently.
 
 | Signal | Personal destination | Community/public interpretation |
 |---|---|---|
 | named honouree/family, invite-only | specific P01–P14 | R from generic community |
 | open public event, residents/members, volunteer/public program | Q; likely unsupported in this taxonomy | do not force-fit; offer only a verified live route |
-| “holiday gathering keluarga” | P12 | community only if public stated |
-| “reuni alumni” | P06 | community context may be secondary |
+| Family holiday gathering | P12 | community only if public stated |
+| Alumni reunion | P06 | community context may be secondary |
 | “community anniversary” | P05 or unsupported community | Q audience/access |
 
 ## 6. Redirect and mixed-intent policy
 
 ### 6.1 Wrong category response
 Template, machine-translatable:
-> `Kategori saat ini tidak cocok karena tujuan utama yang Anda sebut adalah [reason]. Pilih [label destination] untuk alur yang sesuai: [live URL]. Kami akan membawa data yang sudah Anda isi: [fields].`
+> “You described [reason], which doesn’t fit this category. Would you like to switch to [destination label] at [live URL]? We can carry over [fields].”
 
-Never say “we changed your category” without confirmation. Show two actions: `Pilih [destination]` and `Tetap di kategori ini`. If the destination is not live/verified, use `unsupported` and do not fabricate a link.
+Never announce a change without confirmation. Offer `Choose [destination]` and `Stay in this category`. If the destination is not verified and live, return `unsupported` instead of making up a link.
 
 ### 6.2 Transferable fields
 Always carry only fields already supplied and permitted: `language, host_name, honouree_or_couple_names, date/time, timezone if supplied, event title, venue/address/map URL, event list, RSVP deadline/mode, guest count, plus_one/household rule, dietary/access notes, gallery references, message/quote, privacy choice`. Do not transfer inferred religion, gender, pregnancy status, medical information, child age/location, or public visibility defaults.
 
 ### 6.3 Mixed intent
 Examples:
-- “wedding dan ulang tahun anak” → ask which is primary; recommend two invitations if both require separate guest journeys.
-- “baby shower dan gender reveal” → one may be primary and the other an activity/module; ask.
-- “graduation ceremony dan dinner” → one `graduations` event with `schedule_multi_event`, no ambiguity if dinner is clearly secondary.
-- “aqiqah dan ulang tahun pertama” → ask primary; subtype/secondary context may be retained.
+- “A wedding and a child’s birthday” → ask which is primary; recommend two invitations if both require separate guest journeys.
+- “Baby shower and gender reveal” → one may be primary and the other an activity/module; ask.
+- “Graduation ceremony and dinner” → one `graduations` event with `schedule_multi_event`, no ambiguity if dinner is clearly secondary.
+- “Aqiqah and first birthday” → ask primary; subtype/secondary context may be retained.
 
 ## 7. Intake field contract by family
 
@@ -398,7 +398,7 @@ Examples:
 
 ## 9. Classifier test set summary
 
-Minimum acceptance set: each of 14 destinations has at least one valid Indonesian utterance, one valid English utterance, one ambiguous example, one wrong-category example, one unsupported example, and one mixed-intent example in section 4. Boundary tests must include all five matrices in section 5 and explicit negative tests for keyword-only classification (“RSVP”, “foto”, “WhatsApp”, “tema hijau”).
+The proposed benchmark needs one valid Indonesian and one valid English utterance per destination, plus ambiguous, wrong-category, unsupported and mixed cases. This English edition is a guide to those intents, not proof of bilingual coverage. P12 still needs a separate mixed-intent example. Include all five matrices in §5 and negative controls for module or style words alone (“RSVP”, “photo”, “WhatsApp”, “green theme”).
 
 ## 10. Research status and gaps
 

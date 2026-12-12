@@ -1,287 +1,338 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
-# invitation-directions-islamic-family-events.md — Art direction acara keluarga Islam
-> WHAT: 18 arah visual mobile-first untuk aqiqah, tasyakuran, dan khitanan
-> STATUS: RESEARCH / CATALOG INPUT
+# Art direction research for Islamic family events
+> WHAT: 18 mobile-first directions for aqiqah, tasyakuran and khitanan.
+> STATUS: Historical research, not an active catalog or permission to offer excluded categories.
 > OWNER: Oracle
 > DEPS: detail-config.ts, editor.tsx, design-agent.md, template-catalog.md
 > GREP: aqiqah, tasyakuran, khitanan, archetype, visual, MVP, font
-> UPDATED: 2026-07-18
+> UPDATED: 2026-12-11 (English edition of the 2026-07-18 study)
 
-## Ringkasan keputusan
-Dokumen ini adalah **peta inspirasi, bukan kumpulan template untuk disalin**. Setiap arah menggabungkan prinsip tipografi, warna, tekstil/alam/ilustrasi, dan pola layout menjadi komposisi orisinal. Islam hadir melalui adab, doa, rasa syukur, dan ketenangan—bukan kewajiban memakai hijau-emas, kubah, bulan sabit, atau lentera.
+## How to use this study
+These are **ideas, not templates to copy**. Each combines type, color, textile, nature or illustration references and layout principles. Respect, prayer, gratitude and calm matter more than default green and gold, domes, crescents or lanterns. Direction names below are English glosses, not changes to stored template names. Current exclusions and the owner’s design and quotation rules supersede these proposals.
 
-**Legenda media:** `[TF]` tanpa foto · `[FP]` dengan foto · `[IC]` ilustrasi custom. Semua arah tetap harus berfungsi bila galeri, RSVP, hadiah, musik, streaming, atau buku tamu dimatikan.
+**Media key:** `[TF]` no photograph, `[FP]` photograph, `[IC]` original illustration. All directions should work without a gallery, RSVP, gifts, music, streaming or guestbook.
 
-### Aturan bersama
-- Mobile-first 360–430 px; hero memberi nama/tujuan acara, tanggal, dan CTA “Buka undangan”/“Lihat lokasi” tanpa mengandalkan hover. Isi utama satu kolom; target sentuh ≥44×44 px.
-- Body minimum 16 px, line-height 1,5; teks normal menargetkan kontras WCAG AA 4,5:1, teks besar 3:1. Ornamen tidak boleh menurunkan keterbacaan. Jangan menaruh detail acara sebagai teks di dalam gambar.
-- Motion 150–500 ms, transform/opacity saja; tanpa parallax agresif, autoplay audio, confetti tak berakhir, atau kilatan. Hormati `prefers-reduced-motion`; kontrol musik selalu terlihat.
-- Kutipan Arab hanya bila teks dan sumber diverifikasi keluarga/ahli; set `lang="ar" dir="rtl"`, jangan line-break manual, jangan jadikan kaligrafi dekoratif tanpa makna. Terjemahan Indonesia berdampingan. **Amiri/Amiri Quran** (OFL, Arabic) hanya untuk teks Arab; font Latin tetap terpisah.
-- Foto anak bersifat opsional: persetujuan orang tua, jangan meminta pose rentan/medis, sediakan crop aman, alt deskriptif singkat, dan fallback ilustrasi/monogram. Hindari stereotip warna gender sebagai satu-satunya pembeda.
-- Motif daerah dipakai sebagai inspirasi beratribusi, bukan klaim “motif autentik” tanpa riset/perizinan. Jangan mencampur simbol adat lintas daerah secara acak.
+### Shared constraints
+- Start at 360–430 px. Give the name or purpose, date and “Open invitation” or “View location” without relying on hover. Use one main column and touch targets ≥44×44 px.
+- Body type at least 16 px, line height 1.5. Target WCAG AA contrast of 4.5:1 for regular text and 3:1 for large text. Keep ornaments clear of text and event details out of images.
+- Limit motion to 150–500 ms transforms and opacity. Avoid strong parallax, automatic sound, endless confetti and flashes. Respect `prefers-reduced-motion` and keep music controls visible.
+- Only consider Arabic text with verified wording and provenance reviewed by family and experts. Use `lang="ar" dir="rtl"`, no manual breaks or meaningless decorative script. The original study proposed an adjacent Indonesian translation and **Amiri/Amiri Quran** (OFL, Arabic) separate from Latin type. Omit unavailable or unapproved quotations.
+- Child photographs are optional. Obtain parental consent, avoid vulnerable or medical poses, crop safely, describe briefly and offer an illustration or monogram instead. Never rely on gendered colors.
+- Credit regional inspiration. Never claim authenticity without evidence and permission or combine unrelated traditional symbols arbitrarily.
 
-## Audit kompatibilitas produk (repo, 2026-07-18)
-Path yang diminta, `app/editor.tsx`, **tidak ada**. Implementasi aktual ada di `app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`; kontrak validasi ada di `lib/invitation/detail-config.ts`.
+## Product compatibility in the July 18 snapshot
+The requested `app/editor.tsx` did **not exist**. The actual editor was `app/(customer)/dashboard/invitations/[id]/edit/editor.tsx`; validation lived in `lib/invitation/detail-config.ts`.
 
-| Area | Dukungan aktual | Implikasi desain |
+| Area | Support at the time | Design implication |
 |---|---|---|
-| Enum tipe | `aqiqah`, `tasyakuran`, `khitanan` sudah dikenali | Direction dapat ditag `occasion` sesuai katalog. |
-| Profil bersama | `ceremonyProfile` superset | Renderer harus memilih subset berdasarkan `eventType`, jangan membocorkan field tipe lain. |
-| Aqiqah | `honoureeName`, `nameMeaning`, `gender`, `childOrder`, ayah/ibu, lahir (tanggal/tempat/berat/panjang), `photoUrl`, `prayer` | Semua 6 struktur di bawah dapat dirender; `birthTime` ada di schema tetapi belum ada kontrol editor. |
-| Tasyakuran | kategori rumah baru/promosi/wisuda/usaha baru/haji-umrah/lainnya, judul, tuan rumah, achievement, foto, `ceremonyNote` | Hero/label perlu bercabang per kategori; jangan selalu memvisualkan bayi. |
-| Khitanan | nama/panggilan/usia/sekolah, ayah/ibu, tanggal khitan, foto, doa, catatan pemulihan | Hindari visual medis; `circumcisionDate` berbeda dari jadwal resepsi di `events[]`. |
-| Acara | `events[]`: title, start/end ISO, venue, address, map URL, note; editor baru mengekspos title/start/venue/maps | Signature layout dapat memakai multi-event, tetapi alamat/end/note perlu editor tambahan agar terisi. |
-| Modul publik | quote, music, greetings, gift, RSVP, gallery, guestbook, streaming, WhatsApp | Aqiqah/khitanan menyembunyikan story & Instagram Story; tasyakuran juga menyembunyikan gift. Theme hanya editable dengan add-on. |
-| Gap terminologi | Editor kartu acara masih berdeskripsi “Tambah akad, resepsi…” untuk semua tipe | Ganti helper copy per tipe sebelum produksi tema. |
-| Gap spesifikasi lama | `design-agent.md` menggabungkan AQIQAH/TASYAKURAN dan enum intake eksplisit belum memuat TASYAKURAN/KHITANAN | Sinkronkan intake enum dengan schema/editor aktual. |
-| Gap renderer | Riset tidak menemukan kontrak renderer visual/section order yang kanonik | Buat registry template yang memetakan field yang sudah ada; jangan menambah field desain ke config konten. |
+| Type enum | `aqiqah`, `tasyakuran`, `khitanan` recognized | The proposal tagged directions by `occasion`. |
+| Shared profile | `ceremonyProfile` superset | Select only fields that belong to `eventType`. |
+| Aqiqah | `honoureeName`, `nameMeaning`, `gender`, `childOrder`, parents, birth date, place, weight and length, `photoUrl`, `prayer` | All six layouts could use these fields. `birthTime` lacked an editor control. |
+| Tasyakuran | New home, promotion, graduation, new business, pilgrimage or other; title, host, achievement, photo and `ceremonyNote` | Change the opening and labels by reason. Do not default to a baby profile. |
+| Khitanan | Name, nickname, age, school, parents, date, photo, prayer and recovery note | No medical imagery. `circumcisionDate` is distinct from the gathering in `events[]`. |
+| Events | `events[]`: title, ISO start/end, venue, address, map URL and note. The editor offered title, start, venue and map. | Multiple events were possible. Address, end and notes needed additional controls. |
+| Public modules | Quote, music, greetings, gift, RSVP, gallery, guestbook, streaming, WhatsApp | Aqiqah and khitanan hid story and Instagram Story. Tasyakuran also hid gifts. Theme editing required an add-on. |
+| Terminology | All event cards used wedding-specific ceremony and reception hints | Use type-specific help before producing themes. |
+| Earlier specification | `design-agent.md` grouped AQIQAH/TASYAKURAN and omitted explicit TASYAKURAN/KHITANAN intake values | Align proposed intake with supported types. |
+| Renderer | No canonical visual or section order contract was found | Map existing fields in a template registry rather than adding design fields to content. |
 
 ---
 
-# AQIQAH — 6 arah
-Struktur terminologi dasar: pembuka/basmalah → profil bayi → arti nama & doa → detail **acara aqiqah** → lokasi → RSVP/ucapan → galeri opsional → penutup keluarga. Hadiah opsional dan tidak dipromosikan sebagai “amplop”.
+# AQIQAH — six directions
+Opening or invocation → baby profile → meaning of the name and prayer → **aqiqah gathering** → place → RSVP and wishes → optional gallery → family closing. Keep gifts optional and avoid promoting a cash envelope.
 
-## A1. Embun Nama `[TF][IC]` — **MVP**
-- **Mood/audience:** teduh, intim, keluarga muda yang menjaga privasi foto. **DNA:** editorial putih-lapang, tetes embun, daun muda line-art, kartu data kelahiran.
-- **Palette roles:** kertas `#FAF8F2`; tinta `#25332D`; sage sekunder `#9AAA91`; aprikot CTA `#C96F4A`; biru kabut dekor `#DDE8E8`.
-- **Font:** Lora 600 + Nunito Sans 400/700 (Google Fonts, SIL OFL; Latin Indonesia). Amiri opsional untuk Arab (OFL; Arabic).
-- **Signature/layout:** garis “batang” vertikal menghubungkan nama, arti, doa, lalu waktu. **Hero:** nama besar + arti nama pada label botani; tanpa foto.
-- **Section:** pembuka → nama/arti → fakta lahir ringkas → orang tua → doa → jadwal/lokasi → RSVP & ucapan → penutup.
-- **Motif/media:** 4–6 ilustrasi daun/tetes custom SVG, tanpa simbol gender. **Motion:** embun fade 300 ms, progress-line tumbuh; reduced-motion statis.
-- **Mobile:** fakta lahir 2×2, arti nama tidak dipotong; CTA Maps sticky hanya setelah hero. **A11y/pitfall:** garis bukan satu-satunya penanda urutan; jangan mengklaim tanaman tertentu sunnah.
-- **Asset:** hero SVG, 2 divider, 6 icon fakta, texture paper AVIF, fallback monogram, OG 1200×630.
-- **Referensi prinsip:** [Lora](https://fonts.google.com/specimen/Lora) · [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+## A1. Dew on a Name `[TF][IC]` — **MVP**
+- **Mood and audience:** Calm and intimate for families who prefer not to share a photo. Airy editorial layout, dew, young leaves and a birth card.
+- **Palette roles:** paper `#FAF8F2`; ink `#25332D`; secondary sage `#9AAA91`; apricot CTA `#C96F4A`; decorative mist blue `#DDE8E8`.
+- **Font:** Lora 600 + Nunito Sans 400/700 (Google Fonts, SIL OFL; Indonesian Latin). Amiri optional for Arabic (OFL; Arabic).
+- **Layout:** A vertical stem links name, meaning, prayer and time. Set the name and its meaning on a botanical label without a photo.
+- **Order:** Opening → name and meaning → birth facts → parents → prayer → time and location → RSVP and wishes → closing.
+- **Art and motion:** Four to six original leaf and droplet SVGs without gender symbols. Fade dew in 300 ms and extend the progress line, or keep it static for reduced motion.
+- **Mobile:** Birth facts in a 2×2 grid, uncut name meaning and persistent map link only after the opening.
+- **Accessibility:** Use more than the line to show sequence. Don’t claim a specific plant is a religious prescription.
+- **Assets:** Opening SVG, two dividers, six fact icons, AVIF paper texture, monogram fallback and 1200×630 social image.
+- **Design references:** [Lora](https://fonts.google.com/specimen/Lora) · [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## A2. Album Pagi `[FP]` — **MVP**
-- **Mood/audience:** hangat, dokumenter, orang tua yang ingin satu foto utama. **DNA:** album keluarga modern, frame Polaroid subtil, cap tanggal, tekstur linen.
-- **Palette:** oat `#F3EBDD` latar; espresso `#3A2E29` teks; terracotta `#B85C44` CTA; sky `#B9D5DF` info; putih frame.
-- **Font:** Fraunces + Atkinson Hyperlegible (OFL; Latin; font kedua mengutamakan keterbacaan). Amiri untuk Arab.
-- **Layout/hero:** foto rasio 4:5 dengan safe crop, nama menumpang pada kartu bawah (bukan di foto). Section: pembuka → foto/nama → arti & lahir → doa orang tua → event/map → galeri → RSVP/ucapan → penutup.
-- **Art/motion:** cap tanggal dan pita kertas ilustratif; foto asli satu hero + galeri. Frame masuk bergantian 200 ms, tanpa rotasi ekstrem.
-- **Mobile:** foto tidak full-bleed agar wajah aman; `object-position` dapat diatur. **A11y/pitfall:** alt bukan “image”; jangan tampilkan berat/panjang bila keluarga tak nyaman; jangan paksa galeri.
-- **Asset:** hero WebP/AVIF 2 ukuran, crop focal point, linen tile, tape SVG, photo placeholders, OG.
-- **Referensi:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) · [Amiri](https://fonts.google.com/specimen/Amiri) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
+## A2. Morning Album `[FP]` — **MVP**
+- **Mood and audience:** Warm family documentary with one main photo, understated instant-film frames, date stamp and linen.
+- **Palette:** oat `#F3EBDD` background; espresso `#3A2E29` text; terracotta `#B85C44` CTA; sky `#B9D5DF` info; white frame.
+- **Font:** Fraunces + Atkinson Hyperlegible (OFL; Latin; the second face prioritizes legibility). Amiri for Arabic.
+- **Layout:** Safe 4:5 crop with the name on a card below, never over the face.
+- **Order:** Opening → photo and name → meaning and birth → parents’ prayer → event and map → gallery → RSVP and wishes → closing.
+- **Art and motion:** Illustrated stamp and paper tape, one original portrait and optional gallery. Stagger frames by 200 ms without extreme rotation.
+- **Mobile:** Inset the portrait to protect faces. Allow adjustable `object-position`.
+- **Accessibility:** Describe the photo, not “image”. Omit measurements at the family’s request and never require a gallery.
+- **Assets:** Two WebP or AVIF sizes, focal point, linen tile, tape SVG, photo fallbacks and social image.
+- **References:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) · [Amiri](https://fonts.google.com/specimen/Amiri) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
-## A3. Langit Seusai Hujan `[TF][IC]`
-- **Mood/audience:** puitis, netral gender, ceria lembut. **DNA:** awan berlapis ala cut-paper, pelangi sangat abstrak, bintang titik—tanpa masjid generik.
-- **Palette:** cloud `#F7F5EF`; dusk `#39445A`; cornflower `#718DB7`; coral `#D98573`; mustard `#C49A4A` aksen terbatas.
-- **Font:** DM Serif Display + DM Sans (OFL; Latin); Noto Naskh Arabic (OFL; Arabic) bila diperlukan.
-- **Layout/hero:** nama berada di “celah awan”; kartu event seperti horizon. Struktur: salam → hero → makna nama → doa → fakta lahir → orang tua → event/map → RSVP → ucapan.
-- **Art/motion:** ilustrasi cut-paper custom, awan bergeser 6 px saat load; no infinite drift. **Mobile:** maksimal 3 layer awan agar ringan; nama panjang auto-scale sampai minimum 36 px.
-- **A11y/pitfall:** jangan gunakan biru/merah muda untuk menandai gender; bintang tak boleh menyerupai teks. **Asset:** 5 layer SVG, 4 ikon, poster reduced-motion, OG.
-- **Referensi:** [Noto Naskh Arabic](https://fonts.google.com/specimen/Noto+Naskh+Arabic) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) · [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran)
+## A3. Sky After Rain `[TF][IC]`
+- **Mood and audience:** Gentle, poetic and gender-neutral. Layered paper clouds, abstract rainbow and tiny stars rather than generic mosque imagery.
+- **Palette:** cloud `#F7F5EF`; dusk `#39445A`; cornflower `#718DB7`; coral `#D98573`; mustard `#C49A4A` for small accents.
+- **Font:** DM Serif Display + DM Sans (OFL; Latin); Noto Naskh Arabic (OFL; Arabic) if needed.
+- **Layout:** Name in an opening between clouds, event cards along the horizon.
+- **Order:** Greeting → opening → name meaning → prayer → birth facts → parents → gathering and map → RSVP → wishes.
+- **Art and motion:** Original paper art. Clouds move 6 px on load, never continuously.
+- **Mobile:** Three cloud layers at most. Scale long names no smaller than 36 px.
+- **Accessibility:** Avoid blue and pink gender coding. Stars must not look like letters.
+- **Assets:** Five SVG layers, four icons, reduced-motion poster and social image.
+- **References:** [Noto Naskh Arabic](https://fonts.google.com/specimen/Noto+Naskh+Arabic) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) · [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran)
 
-## A4. Cap Kecil Nusantara `[TF][IC]`
-- **Mood/audience:** craft, lokal, keluarga lintas generasi. **DNA:** blok cap geometris terinspirasi ritme tekstil Indonesia—bukan reproduksi batik sakral; tepi tinta imperfect.
-- **Palette:** kapas `#F5EBD8`; indigo `#243B53`; bata `#A64B3C`; kunyit `#C79A35`; hitam lunak `#252525`.
-- **Font:** Noto Serif + Noto Sans (OFL; Latin luas); Noto Sans Arabic bila Arab.
-- **Layout/hero:** nama di tengah kisi cap asimetris; data lahir berupa label katalog. Section: salam → nama/arti → keluarga → doa → event → peta → RSVP/ucapan → footer kredit motif.
-- **Art/motion:** 8 cap custom yang dapat diacak deterministik; “stamp-in” sekali. **Mobile:** motif hanya margin 24 px, konten tidak terkurung border rumit.
-- **A11y/pitfall:** beri label dekoratif `aria-hidden`; jangan menyebut “batik X autentik” tanpa asal/izin; hindari motif duka/keraton khusus. **Asset:** cap SVG, noise mask, pattern tile, icon set, provenance note.
-- **Referensi:** [Google Arts & Culture—Batik](https://artsandculture.google.com/entity/indonesian-batik/m0h4j8) · [UNESCO Indonesian Batik](https://ich.unesco.org/en/RL/indonesian-batik-00170) · [Noto Serif](https://fonts.google.com/specimen/Noto+Serif)
+## A4. Little Archipelago Stamps `[TF][IC]`
+- **Mood and audience:** Local craft across generations. Irregular ink and geometric stamps draw on Indonesian textile rhythms without reproducing sacred batik.
+- **Palette:** cotton `#F5EBD8`; indigo `#243B53`; brick `#A64B3C`; turmeric `#C79A35`; soft black `#252525`.
+- **Font:** Noto Serif + Noto Sans (OFL; broad Latin coverage); Noto Sans Arabic for Arabic.
+- **Layout:** Name centered in an asymmetric stamp grid, birth facts as catalog labels.
+- **Order:** Greeting → name and meaning → family → prayer → gathering → map → RSVP and wishes → motif credits.
+- **Art and motion:** Eight custom stamps arranged with a repeatable seed, stamped once.
+- **Mobile:** Use motifs in the 24 px margin rather than a complex border.
+- **Accessibility:** Mark decoration `aria-hidden`. Do not claim a batik origin without permission and evidence. Avoid reserved mourning and court motifs.
+- **Assets:** Stamp SVG, noise mask, pattern tile, icon set and provenance notes.
+- **References:** [Google Arts & Culture—Batik](https://artsandculture.google.com/entity/indonesian-batik/m0h4j8) · [UNESCO Indonesian Batik](https://ich.unesco.org/en/RL/indonesian-batik-00170) · [Noto Serif](https://fonts.google.com/specimen/Noto+Serif)
 
-## A5. Surat untuk Ananda `[TF]`
-- **Mood/audience:** emosional namun sopan, copy-led. **DNA:** surat editorial, margin notes, garis lipatan, tanda tangan orang tua (teks, bukan scan wajib).
+## A5. Letter to Our Child `[TF]`
+- **Mood and audience:** Respectful and personal. A letter with margin notes, fold marks and a typeset parental signature, not a required scan.
 - **Palette:** ivory `#FFFDF7`; ink `#252A34`; plum `#68445F`; blush `#E8C9C3`; brass matte `#9A7A42`.
-- **Font:** Cormorant Garamond + Source Sans 3 (OFL; Latin); Amiri hanya untuk kutipan Arab.
-- **Layout/hero:** sapaan “Untuk [nama]” dan kutipan doa pendek; fakta acara menjadi postscript card. Struktur: basmalah → surat/doa → nama & arti → data lahir → orang tua → undangan acara → maps/RSVP → ucapan.
-- **Art/motion:** tanpa foto; garis pena custom, fold shadow CSS; teks muncul per blok, tidak typewriter. **Mobile:** surat satu kolom, margin 20 px, kutipan Arab tidak justified.
-- **A11y/pitfall:** jangan membuat doa karangan seolah ayat/hadis; sumber eksplisit atau label “doa keluarga”. **Asset:** paper texture, pen flourish SVG, divider, Arabic QA copy, OG.
-- **Referensi:** [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [Amiri](https://fonts.google.com/specimen/Amiri) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **Font:** Cormorant Garamond + Source Sans 3 (OFL; Latin); Amiri only for Arabic quotations.
+- **Layout:** Address the child by name, include a short approved prayer and set the details as a postscript.
+- **Order:** Invocation → letter and prayer → name and meaning → birth facts → parents → invitation → map and RSVP → wishes.
+- **Art and motion:** No photo. Custom pen strokes and CSS fold shadows. Reveal blocks rather than typing out text.
+- **Mobile:** One column, 20 px margins and no justified Arabic.
+- **Accessibility:** Never imply a family prayer is scripture. Identify its source or label it a family prayer.
+- **Assets:** Paper texture, pen flourish SVG, divider, reviewed Arabic sample and social image.
+- **References:** [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [Amiri](https://fonts.google.com/specimen/Amiri) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## A6. Orbit Tujuh Hari `[IC]`
-- **Mood/audience:** modern-geometrik, keluarga urban. **DNA:** tujuh titik/orbit sebagai ritme visual (bukan klaim jadwal wajib), lingkaran data, tipografi grotesk.
-- **Palette:** midnight `#172A3A`; pearl `#F5F1E8`; aqua `#4FA9A1`; persimmon `#E07A5F`; lemon `#E5C95A` fokus.
-- **Font:** Space Grotesk + Noto Sans (OFL; Latin); Noto Sans Arabic untuk bilingual.
-- **Layout/hero:** nama di pusat orbit; event dan maps muncul sebagai panel bawah. Struktur: hero → makna nama → lahir/orang tua → doa → jadwal → RSVP → ucapan/gallery opsional.
-- **Art/motion:** orbital SVG custom; titik menyusun sekali ≤450 ms, tidak berputar terus. **Mobile:** orbit dipotong aman di sisi, konten tetap DOM text.
-- **A11y/pitfall:** “tujuh” hanya metafora desain; jangan menyatakan aqiqah selalu tepat hari ketujuh; fokus keyboard jelas di latar gelap. **Asset:** orbit SVG, icon circles, dark/light OG, poster.
-- **Referensi:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) · [Noto Sans Arabic](https://fonts.google.com/specimen/Noto+Sans+Arabic) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
+## A6. Seven-Day Orbit `[IC]`
+- **Mood and audience:** Modern geometry for urban families. Seven points, circular data labels and grotesque type.
+- **Palette:** midnight `#172A3A`; pearl `#F5F1E8`; aqua `#4FA9A1`; persimmon `#E07A5F`; lemon `#E5C95A` for focus.
+- **Font:** Space Grotesk + Noto Sans (OFL; Latin); Noto Sans Arabic for the proposed bilingual version.
+- **Layout:** Center the name in the orbit and put event and map in a lower panel.
+- **Order:** Opening → name meaning → birth and parents → prayer → schedule → RSVP → wishes and optional gallery.
+- **Art and motion:** Custom orbit SVG. Dots settle once in ≤450 ms, never rotate indefinitely.
+- **Mobile:** Crop the sides safely and keep all words in the DOM.
+- **Accessibility:** Seven is a metaphor, not a prescribed date. Keep keyboard focus visible on dark backgrounds.
+- **Assets:** Orbit SVG, circular icons, dark and light social images and poster.
+- **References:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) · [Noto Sans Arabic](https://fonts.google.com/specimen/Noto+Sans+Arabic) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
 ---
 
-# TASYAKURAN — 6 arah
-“Tasyakuran” adalah payung; struktur wajib bercabang menurut `thanksgivingCategory`: rumah baru, promosi, kelulusan, usaha baru, haji/umrah, atau lain. Dasar: pembuka → alasan syukur/pencapaian → tuan rumah → rangkaian syukuran → lokasi → RSVP/ucapan → penutup. Jangan otomatis memakai profil bayi atau amplop digital.
+# TASYAKURAN — six directions
+Give thanks for the reason specified in `thanksgivingCategory`: new home, promotion, graduation, new business, Hajj or Umrah, or another reason. Opening → reason or achievement → host → program → location → RSVP and wishes → closing. Neither a baby profile nor cash gifts are defaults.
 
-## T1. Ruang yang Bertumbuh `[FP]` — **MVP**
-- **Mood/audience:** homewarming hangat, arsitektural. **DNA:** denah abstrak, jendela cahaya, foto rumah/keluarga opsional.
+## T1. Room to Grow `[FP]` — **MVP**
+- **Mood and audience:** Warm architectural housewarming with an abstract plan, light through a window and optional home or family photo.
 - **Palette:** plaster `#EEE9DF`; charcoal `#303536`; olive `#69745C`; clay `#B76E52`; daylight `#F5C86A`.
-- **Font:** Manrope + Lora (OFL; Latin); Amiri opsional Arabic.
-- **Layout/hero:** frame “jendela” menampung foto atau blok warna; alamat baru dan tanggal menjadi threshold card. Section: salam → judul rumah baru → tuan rumah → pesan syukur → event → alamat/maps → RSVP/ucapan → galeri ruang → penutup.
-- **Art/motion:** garis denah custom, light sweep sekali. **Mobile:** alamat dapat disalin; maps CTA tidak menutupi isi. **A11y/pitfall:** jangan publikasikan alamat tanpa persetujuan; jangan menyiratkan kemewahan/status.
-- **Asset:** foto/fallback window SVG, floor-line pattern, 5 icon fasilitas netral, map card, OG.
-- **Referensi:** [Manrope](https://fonts.google.com/specimen/Manrope) · [Lora](https://fonts.google.com/specimen/Lora) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **Font:** Manrope + Lora (OFL; Latin); Amiri optional for Arabic.
+- **Layout:** Frame the photo or color block in a window. Place the new address and date at its threshold.
+- **Order:** Greeting → new home → host → gratitude → gathering → address and map → RSVP and wishes → rooms → closing.
+- **Art and motion:** Original floor-plan lines and one sweep of light.
+- **Mobile:** Copyable address. The map action must not cover content.
+- **Accessibility:** Publish the address only with permission and avoid suggesting social status.
+- **Assets:** Photo or window SVG fallback, floor-line pattern, five neutral facility icons, map card and social image.
+- **References:** [Manrope](https://fonts.google.com/specimen/Manrope) · [Lora](https://fonts.google.com/specimen/Lora) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## T2. Pita Pencapaian `[TF][IC]` — **MVP**
-- **Mood/audience:** wisuda/promosi, optimistis dan rapi. **DNA:** pita kertas modular, baseline editorial, seal abstrak—tanpa toga bila bukan wisuda.
+## T2. Achievement Ribbon `[TF][IC]` — **MVP**
+- **Mood and audience:** Optimistic graduation or promotion. Modular paper strips, editorial baseline and abstract seal. Reserve caps and gowns for graduation.
 - **Palette:** paper `#FAF7F0`; navy `#24324A`; raspberry `#A8485D`; amber `#D6A23C`; mint `#B8D8C0`.
-- **Font:** Fraunces + IBM Plex Sans (OFL; Latin luas); Noto Naskh Arabic opsional.
-- **Layout/hero:** pita diagonal membawa achievement; kategori mengubah ikon dan copy. Section: pembuka → pencapaian → tuan rumah → pesan syukur → rangkaian → lokasi → RSVP/ucapan → penutup.
-- **Art/motion:** ribbon SVG custom unfold 350 ms. **Mobile:** diagonal tak memotong nama panjang; fallback horizontal. **A11y/pitfall:** jangan mengecilkan tamu yang belum punya pencapaian serupa; ikon kategori dilabeli teks.
-- **Asset:** 6 category icons, ribbon variants, seal, paper texture, OG.
-- **Referensi:** [Fraunces](https://fonts.google.com/specimen/Fraunces) · [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+- **Font:** Fraunces + IBM Plex Sans (OFL; broad Latin coverage); Noto Naskh Arabic optional.
+- **Layout:** Set the achievement on a diagonal ribbon. Vary icon and wording by category.
+- **Order:** Opening → achievement → host → gratitude → program → location → RSVP and wishes → closing.
+- **Art and motion:** Original SVG ribbon unfolds in 350 ms.
+- **Mobile:** Switch to a horizontal ribbon for long names rather than clipping.
+- **Accessibility:** Label icons in text and avoid comparing guests’ achievements.
+- **Assets:** Six category icons, ribbon variants, seal, paper texture and social image.
+- **References:** [Fraunces](https://fonts.google.com/specimen/Fraunces) · [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
 
-## T3. Jejak Pulang `[TF][IC]` — **MVP**
-- **Mood/audience:** tasyakuran haji/umrah, reflektif, dewasa. **DNA:** garis perjalanan, horizon gurun abstrak, cap rute; tidak memakai foto Ka'bah sebagai wallpaper.
+## T3. Homeward Trail `[TF][IC]` — **MVP**
+- **Mood and audience:** Reflective homecoming from Hajj or Umrah. Journey line, abstract desert horizon and route stamp. No sacred-site wallpaper.
 - **Palette:** sand `#E9DDC8`; date `#49382F`; indigo night `#283652`; copper `#A86E46`; oasis `#547B73`.
-- **Font:** Noto Serif + Noto Sans (OFL); Amiri Quran khusus kutipan Arab terverifikasi.
-- **Layout/hero:** garis rute dari “perjalanan” ke “pulang & bersyukur”; jadwal syukuran sebagai destination card. Section: basmalah → kepulangan/tuan rumah → pesan syukur → event → maps → RSVP/ucapan → penutup.
-- **Art/motion:** line route custom ditarik sekali; reduced-motion garis utuh. **Mobile:** hero ≤75svh, Arab minimal 24 px. **A11y/pitfall:** jangan memakai potongan ayat sebagai ornamen; hindari klaim gelar/ibadah; pastikan keluarga memang memilih kategori haji/umrah.
-- **Asset:** route SVG, horizon layers, verified Arabic copy, icons, OG.
-- **Referensi:** [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran) · [Noto Serif](https://fonts.google.com/specimen/Noto+Serif) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
+- **Font:** Noto Serif + Noto Sans (OFL); Amiri Quran only for verified Arabic quotations.
+- **Layout:** Follow the journey to a grateful return, with the gathering schedule as the destination.
+- **Order:** Invocation → return and host → gratitude → gathering → map → RSVP and wishes → closing.
+- **Art and motion:** Draw the line once or show it complete for reduced motion.
+- **Mobile:** Opening ≤75svh, Arabic at least 24 px.
+- **Accessibility:** No verse fragments as decoration or claims about titles or worship. Confirm the family chose this occasion.
+- **Assets:** Route SVG, horizon layers, verified Arabic text, icons and social image.
+- **References:** [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran) · [Noto Serif](https://fonts.google.com/specimen/Noto+Serif) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
-## T4. Pasar Pertama `[FP][IC]`
-- **Mood/audience:** pembukaan usaha baru/UMKM, bersahabat dan lokal. **DNA:** label kemasan, stempel harga tanpa angka, awning geometris, foto produk opsional.
+## T4. First Market `[FP][IC]`
+- **Mood and audience:** Friendly small-business opening. Packaging labels, stamps without prices, geometric awning and optional product photos.
 - **Palette:** cream `#FFF3D6`; ink `#253238`; tomato `#D6533C`; teal `#2F7B77`; sunflower `#E5B83B`.
-- **Font:** Archivo + Merriweather (OFL; Latin); Noto Sans Arabic opsional.
-- **Layout/hero:** nama usaha seperti label; “tasyakuran pembukaan” jelas, bukan iklan diskon. Section: salam → usaha/pendiri → pesan syukur → jadwal pembukaan → lokasi/map → RSVP → galeri produk → ucapan.
-- **Art/motion:** stempel, awning, ikon kategori custom; awning reveal sekali. **Mobile:** CTA primer ke lokasi/RSVP, bukan belanja. **A11y/pitfall:** pisahkan ajakan syukur dari promosi; jangan buat logo palsu bila brand sudah ada.
-- **Asset:** logo customer/fallback wordmark, product photo crops, label kit, category icons, OG.
-- **Referensi:** [Archivo](https://fonts.google.com/specimen/Archivo) · [Merriweather](https://fonts.google.com/specimen/Merriweather) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **Font:** Archivo + Merriweather (OFL; Latin); Noto Sans Arabic optional.
+- **Layout:** Show the business name as a label and make clear this is a thanksgiving, not a discount promotion.
+- **Order:** Greeting → business and founder → gratitude → opening schedule → map → RSVP → product gallery → wishes.
+- **Art and motion:** Custom stamps, awning and category icons. Reveal the awning once.
+- **Mobile:** Prioritize directions and RSVP over shopping.
+- **Accessibility:** Separate celebration from advertising. Use the real brand when one exists.
+- **Assets:** Client logo or wordmark fallback, product crops, label kit, category icons and social image.
+- **References:** [Archivo](https://fonts.google.com/specimen/Archivo) · [Merriweather](https://fonts.google.com/specimen/Merriweather) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## T5. Syukur Sehari-hari `[TF]`
-- **Mood/audience:** syukuran umum kecil, lintas usia, minimal. **DNA:** kalender meja, catatan tangan digital, rule lines, banyak whitespace.
+## T5. Everyday Gratitude `[TF]`
+- **Mood and audience:** Minimal small gathering for all ages. A desk calendar, handwritten notes, fine rules and open space.
 - **Palette:** warm white `#FCFAF5`; graphite `#2D3033`; denim `#4E6680`; peach `#D88C72`; moss `#6C795E`.
-- **Font:** Newsreader + Inter (OFL; Latin); Amiri opsional.
-- **Layout/hero:** tanggal besar seperti lembar kalender, alasan syukur sebagai headline. Section: pembuka → judul/alasan → tuan rumah → pesan → jadwal → venue/maps → RSVP/ucapan → penutup.
-- **Art/motion:** tanpa foto, garis kalender CSS; page flip 250 ms opsional. **Mobile:** tanggal semantik `<time>`, hari/tanggal tidak image-only. **A11y/pitfall:** kategori “other” harus menerima copy netral; jangan mengarang alasan syukur.
-- **Asset:** calendar SVG, dividers, 6 category marks, locale date rules, OG.
-- **Referensi:** [Newsreader](https://fonts.google.com/specimen/Newsreader) · [Inter](https://fonts.google.com/specimen/Inter) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
+- **Font:** Newsreader + Inter (OFL; Latin); Amiri optional.
+- **Layout:** A large calendar date with the reason for gathering as the headline.
+- **Order:** Opening → title and reason → host → message → schedule → location and map → RSVP and wishes → closing.
+- **Art and motion:** No photo. CSS calendar rules with optional 250 ms page turn.
+- **Mobile:** Use a semantic `<time>` element, not an image of the day and date.
+- **Accessibility:** Allow neutral copy under “other”; never invent a reason.
+- **Assets:** Calendar SVG, dividers, six category marks, date formatting rules and social image.
+- **References:** [Newsreader](https://fonts.google.com/specimen/Newsreader) · [Inter](https://fonts.google.com/specimen/Inter) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
-## T6. Anyaman Cahaya `[TF][IC]`
-- **Mood/audience:** formal-kultural tanpa mewah berlebihan. **DNA:** kisi anyaman custom, bidang cahaya, komposisi simetris kontemporer.
+## T6. Woven Light `[TF][IC]`
+- **Mood and audience:** Formal without excess. A custom weave, panels of light and modern symmetry.
 - **Palette:** pandan `#D9D2B6`; deep aubergine `#3C2A3A`; rattan `#B68B55`; coral dark `#9C514B`; cream `#F7F1E4`.
-- **Font:** Libre Baskerville + Work Sans (OFL; Latin); Noto Sans Arabic bila perlu.
-- **Layout/hero:** aperture anyaman membingkai judul (bukan border penuh). Section: salam → judul/kategori → tuan rumah/pencapaian → pesan syukur → events → map → RSVP & ucapan → penutup.
-- **Art/motion:** pattern anyaman orisinal, cahaya opacity shift 400 ms. **Mobile:** pattern disederhanakan menjadi 2 strip. **A11y/pitfall:** jangan menamai asal anyaman tertentu tanpa riset; teks tak boleh berada di pola kontras tinggi.
-- **Asset:** pattern SVG 2 density, aperture mask, icon category set, texture, OG.
-- **Referensi:** [Libre Baskerville](https://fonts.google.com/specimen/Libre+Baskerville) · [Work Sans](https://fonts.google.com/specimen/Work+Sans) · [UNESCO Indonesian Batik](https://ich.unesco.org/en/RL/indonesian-batik-00170)
+- **Font:** Libre Baskerville + Work Sans (OFL; Latin); Noto Sans Arabic if needed.
+- **Layout:** Frame the title in a woven opening rather than a full border.
+- **Order:** Greeting → title and category → host and achievement → gratitude → events → map → RSVP and wishes → closing.
+- **Art and motion:** Original weave and a 400 ms change in light opacity.
+- **Mobile:** Reduce the pattern to two strips.
+- **Accessibility:** No unsupported claims of regional origin. Keep type off busy patterns.
+- **Assets:** Two SVG densities, aperture mask, category icons, texture and social image.
+- **References:** [Libre Baskerville](https://fonts.google.com/specimen/Libre+Baskerville) · [Work Sans](https://fonts.google.com/specimen/Work+Sans) · [UNESCO Indonesian Batik](https://ich.unesco.org/en/RL/indonesian-batik-00170)
 
 ---
 
-# KHITANAN — 6 arah
-Struktur dasar: pembuka → profil **anak yang dikhitan** → doa kesehatan/pemulihan → **acara khitanan** (bisa berbeda dari tanggal tindakan) → lokasi → RSVP/ucapan → galeri opsional → penutup. Fokus pada keberanian, dukungan keluarga, dan perayaan; **tidak menampilkan anatomi, alat medis, darah, atau lelucon mempermalukan anak**.
+# KHITANAN — six directions
+Opening → child’s profile → prayer for health or recovery → **family gathering**, possibly on a different date from the procedure → location → RSVP and wishes → optional gallery → closing. Emphasize encouragement, family and celebration. **No anatomy, medical equipment, blood or jokes at the child’s expense.**
 
-## K1. Lencana Berani `[FP][IC]` — **MVP**
-- **Mood/audience:** anak usia sekolah, suportif bukan macho. **DNA:** badge koleksi, patch kain, bintang abstrak; foto opsional.
+## K1. Courage Patch `[FP][IC]` — **MVP**
+- **Mood and audience:** Supportive school-age concept, not a test of toughness. Collectible patches, abstract stars and optional portrait.
 - **Palette:** cream `#FFF4DD`; navy `#203451`; orange `#E4773B`; aqua `#4FA9A5`; plum `#6A4868`.
-- **Font:** Bricolage Grotesque + Nunito Sans (OFL; Latin); Noto Sans Arabic opsional.
-- **Layout/hero:** portrait dalam badge tidak menghakimi; nama/panggilan + “Tasyakuran Khitan” jelas. Section: salam → anak/keluarga → doa → tanggal khitan opsional → event → lokasi → RSVP/ucapan → gallery → penutup.
-- **Art/motion:** badge custom “doa”, “sehat”, “ceria”; pop-in sekali tanpa confetti tak berakhir. **Mobile:** badges horizontal-scroll dengan label; foto fallback inisial.
-- **A11y/pitfall:** jangan pakai “jagoan sejati”/mengejek takut; jangan tampilkan sekolah bila privasi. **Asset:** 8 badge SVG, hero/fallback, patch texture, icons, OG.
-- **Referensi:** [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) · [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **Font:** Bricolage Grotesque + Nunito Sans (OFL; Latin); Noto Sans Arabic optional.
+- **Layout:** A welcoming badge around the portrait with the name or nickname and a clear khitanan gathering label.
+- **Order:** Greeting → child and family → prayer → optional procedure date → gathering → location → RSVP and wishes → gallery → closing.
+- **Art and motion:** Original badges for prayer, health and joy. One entrance, no continuous confetti.
+- **Mobile:** Labeled horizontal badge list and initials instead of a missing photo.
+- **Accessibility:** Never mock fear or demand bravery. Respect school privacy.
+- **Assets:** Eight badge SVGs, opening and fallback, patch texture, icons and social image.
+- **References:** [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) · [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## K2. Komik Hari Baik `[IC]` — **MVP**
-- **Mood/audience:** playful untuk keluarga muda, narasi ringan. **DNA:** panel komik editorial, speech bubble berisi doa keluarga, halftone lembut.
+## K2. A Good Day in Panels `[IC]` — **MVP**
+- **Mood and audience:** Light story for younger families. Comic panels, a speech bubble for the family prayer and soft halftone.
 - **Palette:** paper `#FAF6E8`; black-blue `#24303D`; red-orange `#D95D45`; sky `#6DA7C5`; yellow `#E8C34F`.
-- **Font:** Atkinson Hyperlegible + Lilita One (keduanya OFL; Latin; Lilita hanya display); Noto Sans Arabic bila ada Arab.
-- **Layout/hero:** 3 panel: nama → doa → waktu/tempat; bukan cerita prosedur. Section: cover panel → profil → doa → event/map → RSVP → ucapan → galeri.
-- **Art/motion:** karakter custom non-realistis dengan persetujuan keluarga; panel reveal saat scroll. **Mobile:** satu panel per layar, urutan DOM sama dengan visual.
-- **A11y/pitfall:** speech bubble tetap teks HTML; jangan menggambar pisau/dokter/prosedur atau menjadikan anak bahan komedi. **Asset:** character sheet, 6 expressions sopan, bubbles SVG, halftone tile, OG.
-- **Referensi:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) · [Lilita One](https://fonts.google.com/specimen/Lilita+One) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+- **Font:** Atkinson Hyperlegible + Lilita One (both OFL; Latin; Lilita display only); Noto Sans Arabic for Arabic.
+- **Layout:** Three panels for name, prayer and time or place. No procedure story.
+- **Order:** Cover → profile → prayer → event and map → RSVP → wishes → gallery.
+- **Art and motion:** Original stylized character with family approval. Reveal panels on scroll.
+- **Mobile:** One panel per screen in the same visual and DOM order.
+- **Accessibility:** Keep speech bubbles as HTML text. No medical imagery or jokes about the child.
+- **Assets:** Character sheet, six respectful expressions, speech bubbles, halftone tile and social image.
+- **References:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) · [Lilita One](https://fonts.google.com/specimen/Lilita+One) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
 
-## K3. Ekspedisi Kebaikan `[TF][IC]` — **MVP**
-- **Mood/audience:** petualangan tenang, anak yang menyukai eksplorasi. **DNA:** peta khayal, waypoint doa-keluarga-acara, kompas abstrak (bukan simbol agama palsu).
+## K3. Kindness Expedition `[TF][IC]` — **MVP**
+- **Mood and audience:** Gentle exploration with an imaginary map, family and prayer stops and abstract compass, never an invented religious symbol.
 - **Palette:** parchment `#F1E2C2`; forest `#315A4A`; ocean `#356C85`; rust `#B85F42`; ink `#2B2E2C`.
-- **Font:** Alegreya + Figtree (OFL; Latin); Amiri opsional.
-- **Layout/hero:** peta orisinal dengan nama sebagai destinasi; waypoint memandu section. Section: pembuka → profil → doa/pemulihan → jadwal → venue/maps nyata → RSVP → ucapan.
-- **Art/motion:** route draw sekali; tidak gamify tindakan medis. **Mobile:** mini-map dekoratif, Maps nyata CTA terpisah. **A11y/pitfall:** istilah “ekspedisi” metaforis; jangan memberi skor keberanian; route dekor `aria-hidden`.
-- **Asset:** map SVG, 7 waypoint icons, compass, texture, reduced poster, OG.
-- **Referensi:** [Alegreya](https://fonts.google.com/specimen/Alegreya) · [Figtree](https://fonts.google.com/specimen/Figtree) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
+- **Font:** Alegreya + Figtree (OFL; Latin); Amiri optional.
+- **Layout:** Make the name the destination; use waypoints to introduce each section.
+- **Order:** Opening → profile → prayer and recovery → schedule → real venue and directions → RSVP → wishes.
+- **Art and motion:** Draw the route once. Never turn the medical procedure into a game.
+- **Mobile:** Separate the decorative map from the real directions link.
+- **Accessibility:** The expedition is a metaphor. No bravery scores. Mark the route `aria-hidden`.
+- **Assets:** Map SVG, seven waypoint icons, compass, texture, reduced-motion poster and social image.
+- **References:** [Alegreya](https://fonts.google.com/specimen/Alegreya) · [Figtree](https://fonts.google.com/specimen/Figtree) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
-## K4. Arena Piksel Santun `[TF][IC]`
-- **Mood/audience:** anak gamer, modern tanpa agresi. **DNA:** pixel grid, level card, avatar custom; tanpa senjata/monster menyeramkan.
+## K4. Gentle Pixel Arcade `[TF][IC]`
+- **Mood and audience:** A friendly game theme with a pixel grid, level card and original avatar. No aggressive or frightening imagery.
 - **Palette:** midnight `#1F2440`; off-white `#F3F2EA`; electric cyan `#46B7C4`; mango `#F3AE45`; magenta muted `#B35C86`.
-- **Font:** Pixelify Sans (display) + IBM Plex Sans (body), OFL Latin; Noto Sans Arabic bila perlu.
-- **Layout/hero:** “undangan terbuka” seperti start screen; nama dan tanggal sebagai DOM text. Section: hero → player profile (nama/usia) → power-up doa → quest acara → map → RSVP → messages.
-- **Art/motion:** avatar pixel custom, 4-frame idle maksimal 2 detik lalu berhenti. **Mobile:** tombol bukan ukuran pixel kecil; body tetap antialias sans.
-- **A11y/pitfall:** jangan sebut prosedur sebagai battle; no flashing; audio default off. **Asset:** sprite sheet, avatar variants, tile set, icons 2×, static poster, OG.
-- **Referensi:** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) · [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **Font:** Pixelify Sans (display) + IBM Plex Sans (body), OFL Latin; Noto Sans Arabic if needed.
+- **Layout:** Start screen with the name and date in the DOM.
+- **Order:** Opening → player name and optional age → prayer → event quest → map → RSVP → messages.
+- **Art and motion:** Stop the four-frame idle animation after two seconds at most.
+- **Mobile:** Keep controls large and use a smooth sans serif for reading.
+- **Accessibility:** No battle metaphors or flashing. Start with sound off.
+- **Assets:** Sprite sheet, avatar variants, tile set, double-resolution icons, static poster and social image.
+- **References:** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) · [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## K5. Kertas Layang `[FP][IC]`
-- **Mood/audience:** cerah, nostalgia permainan luar ruang. **DNA:** bentuk layang-layang, tali sebagai divider, kolase langit; foto anak opsional.
+## K5. Paper Kite `[FP][IC]`
+- **Mood and audience:** Bright memories of outdoor play. Kite shapes, string dividers, sky collage and optional portrait.
 - **Palette:** sky `#DCECF2`; cloud `#FFFDF4`; cobalt `#315D91`; coral `#D66B5D`; grass `#71915B`.
-- **Font:** Baloo 2 (display terbatas) + Source Sans 3 (body), OFL Latin; Amiri opsional.
-- **Layout/hero:** layang berisi foto/fallback pola; tali turun ke timeline acara. Section: salam → hero profil → orang tua/doa → event → map → RSVP/ucapan → gallery.
-- **Art/motion:** kite sway 2° sekali, bukan loop; awan statis reduced. **Mobile:** tali tidak menentukan urutan sendirian; safe crop wajah. **A11y/pitfall:** hindari menganggap permainan tertentu milik semua daerah; jangan terlalu kekanak-kanakan untuk remaja—sediakan mode tanpa karakter.
-- **Asset:** kite SVG variants, tail dividers, hero crop, cloud set, OG.
-- **Referensi:** [Baloo 2](https://fonts.google.com/specimen/Baloo+2) · [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+- **Font:** Baloo 2 (limited display use) + Source Sans 3 (body), OFL Latin; Amiri optional.
+- **Layout:** The kite carries a photo or pattern. Its string leads to the timeline.
+- **Order:** Greeting → profile → parents and prayer → event → map → RSVP and wishes → gallery.
+- **Art and motion:** Sway once through two degrees, never loop. Static clouds for reduced motion.
+- **Mobile:** Keep faces in safe crops and make sequence clear without the string.
+- **Accessibility:** Do not assume a game is universal. Offer a character-free version for teenagers.
+- **Assets:** Kite SVG variants, tail dividers, image crop, cloud set and social image.
+- **References:** [Baloo 2](https://fonts.google.com/specimen/Baloo+2) · [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [WCAG animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
 
-## K6. Monogram Muda `[FP]`
-- **Mood/audience:** remaja/keluarga formal yang menolak tema childish. **DNA:** monogram inisial, editorial sportswear bersih, garis nomor/usia tanpa aura kompetisi.
+## K6. Young Monogram `[FP]`
+- **Mood and audience:** Formal option for teenagers. Initials, clean sports editorial lines and optional age without competition.
 - **Palette:** bone `#F3F0E8`; black `#20242A`; cobalt `#2E5D9F`; burgundy `#7D3945`; silver `#AEB4BA`.
-- **Font:** Urbanist + Libre Baskerville (OFL; Latin); Noto Naskh Arabic opsional.
-- **Layout/hero:** split monogram–portrait; nama lengkap dan “Tasyakuran Khitan” dominan. Section: pembuka → profil → doa keluarga → event → venue/maps → RSVP → ucapan/gallery → penutup.
-- **Art/motion:** foto hitam-putih opsional dengan persetujuan, rule lines; monogram mask reveal 250 ms. **Mobile:** split menjadi stack, monogram tidak mengganti nama tekstual.
-- **A11y/pitfall:** jangan menonjolkan usia/sekolah jika anak menolak; hindari bahasa maskulinitas toksik; foto bukan kewajiban. **Asset:** monogram generator, portrait crop/fallback, line kit, OG.
-- **Referensi:** [Urbanist](https://fonts.google.com/specimen/Urbanist) · [Libre Baskerville](https://fonts.google.com/specimen/Libre+Baskerville) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
+- **Font:** Urbanist + Libre Baskerville (OFL; Latin); Noto Naskh Arabic optional.
+- **Layout:** Pair monogram and portrait, prioritizing the full name and the khitanan gathering.
+- **Order:** Opening → profile → family prayer → gathering → venue and map → RSVP → wishes and gallery → closing.
+- **Art and motion:** Optional approved monochrome portrait, fine rules and a 250 ms masked monogram reveal.
+- **Mobile:** Stack the halves. Never replace the written name with initials.
+- **Accessibility:** Respect a child’s choice to omit age and school. No pressure about masculinity or photographs.
+- **Assets:** Monogram generator, portrait crop and fallback, line kit and social image.
+- **References:** [Urbanist](https://fonts.google.com/specimen/Urbanist) · [Libre Baskerville](https://fonts.google.com/specimen/Libre+Baskerville) · [WCAG Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
 ---
 
-# Matriks pembeda
-| ID | Occasion | Nada utama | Mesin visual | Media | Warna dominan non-generik | Kompleksitas aset | Kekuatan katalog |
+# Comparison matrix
+| ID | Occasion | Tone | Visual device | Media | Main colors | Asset complexity | Catalog strength |
 |---|---|---|---|---|---|---|---|
-| A1 | Aqiqah | teduh | botani editorial | TF+IC | sage/aprikot | rendah | privasi + cepat |
-| A2 | Aqiqah | dokumenter | album/linen | FP | oat/terracotta | sedang | foto premium |
-| A3 | Aqiqah | puitis | cut-paper langit | TF+IC | dusk/coral | tinggi | netral gender |
-| A4 | Aqiqah | craft lokal | cap geometris | TF+IC | indigo/bata | sedang | Nusantara abstrak |
-| A5 | Aqiqah | intim | surat editorial | TF | ivory/plum | rendah | copy-led |
-| A6 | Aqiqah | urban | orbit data | IC | midnight/aqua | sedang | modern gelap |
-| T1 | Tasyakuran | hangat | ruang/denah | FP | plaster/clay | sedang | housewarming |
-| T2 | Tasyakuran | optimistis | pita modular | TF+IC | navy/raspberry | sedang | wisuda/promosi |
-| T3 | Tasyakuran | reflektif | rute/horizon | TF+IC | sand/indigo | sedang | haji/umrah |
-| T4 | Tasyakuran | ramah | label pasar | FP+IC | cream/tomato | tinggi | usaha baru |
-| T5 | Tasyakuran | minimal | kalender | TF | white/denim | rendah | kategori umum |
-| T6 | Tasyakuran | formal-kultural | anyaman abstrak | TF+IC | pandan/aubergine | sedang | acara keluarga besar |
-| K1 | Khitanan | suportif | badge/patch | FP+IC | navy/orange | sedang | anak sekolah |
-| K2 | Khitanan | playful | panel komik | IC | paper/red/sky | tinggi | karakter kuat |
-| K3 | Khitanan | petualangan | peta/waypoint | TF+IC | forest/ocean | sedang | tanpa foto |
-| K4 | Khitanan | digital | pixel UI | TF+IC | midnight/cyan | tinggi | gamer niche |
-| K5 | Khitanan | nostalgia | layang/sky | FP+IC | sky/cobalt | sedang | outdoor cerah |
-| K6 | Khitanan | dewasa muda | monogram editorial | FP | bone/cobalt | rendah | remaja/formal |
+| A1 | Aqiqah | calm | editorial botany | TF+IC | sage/apricot | low | privacy and speed |
+| A2 | Aqiqah | documentary | linen album | FP | oat/terracotta | medium | portrait focus |
+| A3 | Aqiqah | poetic | paper sky | TF+IC | dusk/coral | high | gender neutrality |
+| A4 | Aqiqah | local craft | geometric stamps | TF+IC | indigo/brick | medium | abstract regional influence |
+| A5 | Aqiqah | intimate | editorial letter | TF | ivory/plum | low | text first |
+| A6 | Aqiqah | urban | data orbit | IC | midnight/aqua | medium | modern dark palette |
+| T1 | Tasyakuran | warm | architectural plan | FP | plaster/clay | medium | housewarming |
+| T2 | Tasyakuran | optimistic | modular ribbons | TF+IC | navy/raspberry | medium | graduation or promotion |
+| T3 | Tasyakuran | reflective | route and horizon | TF+IC | sand/indigo | medium | Hajj or Umrah |
+| T4 | Tasyakuran | friendly | market label | FP+IC | cream/tomato | high | new business |
+| T5 | Tasyakuran | minimal | calendar | TF | white/denim | low | general use |
+| T6 | Tasyakuran | formal and cultural | abstract weave | TF+IC | pandan/aubergine | medium | extended family |
+| K1 | Khitanan | supportive | fabric patch | FP+IC | navy/orange | medium | school age |
+| K2 | Khitanan | playful | comic panels | IC | paper/red/sky | high | distinct character |
+| K3 | Khitanan | adventurous | map and waypoints | TF+IC | forest/ocean | medium | no photo |
+| K4 | Khitanan | digital | pixel interface | TF+IC | midnight/cyan | high | young gamers |
+| K5 | Khitanan | nostalgic | kite and sky | FP+IC | sky/cobalt | medium | outdoor play |
+| K6 | Khitanan | young adult | editorial monogram | FP | bone/cobalt | low | formal or teenage |
 
-## Shortlist 3 MVP per tipe
-| Tipe | Shortlist | Alasan MVP | Risiko yang dikendalikan |
+## Three proposed starting points per type
+| Type | Shortlist | Reason | Risk to check |
 |---|---|---|---|
-| Aqiqah | **A1 Embun Nama** | SVG ringan, tanpa ketergantungan foto, cocok field arti nama/doa | QA Arab dan kontras sage |
-|  | **A2 Album Pagi** | Memanfaatkan `photoUrl`/gallery, daya tarik emosional tinggi | consent & focal crop |
-|  | **A4 Cap Kecil Nusantara** | diferensiasi lokal tanpa masjid generik | provenance motif |
-| Tasyakuran | **T1 Ruang yang Bertumbuh** | kategori housewarming punya struktur sangat jelas | privasi alamat |
-|  | **T2 Pita Pencapaian** | satu sistem modular untuk promosi + wisuda | ikon/copy harus bercabang |
-|  | **T3 Jejak Pulang** | melayani kategori haji/umrah dengan adab visual | verifikasi kutipan Arab |
-| Khitanan | **K1 Lencana Berani** | ramah anak, foto opsional, aset modular | hindari macho/shaming |
-|  | **K2 Komik Hari Baik** | tampilan katalog paling berbeda | ilustrasi lebih mahal |
-|  | **K3 Ekspedisi Kebaikan** | tanpa foto, narasi waypoint cocok mobile | jangan gamify tindakan |
+| Aqiqah | **A1 Dew on a Name** | Light SVG, no photo requirement, dedicated name meaning and prayer | Arabic rendering and sage contrast |
+|  | **A2 Morning Album** | Uses `photoUrl` and the gallery for an intimate portrait | Consent and focal crop |
+|  | **A4 Little Archipelago Stamps** | Local character without generic mosque imagery | Motif provenance |
+| Tasyakuran | **T1 Room to Grow** | Clear housewarming sequence | Address privacy |
+|  | **T2 Achievement Ribbon** | Shared promotion and graduation system | Distinct icons and wording |
+|  | **T3 Homeward Trail** | Respectful pilgrimage homecoming | Verify Arabic quotations |
+| Khitanan | **K1 Courage Patch** | Modular and welcoming with optional portrait | No shaming or demands for toughness |
+|  | **K2 A Good Day in Panels** | Strong visual distinction | Higher illustration cost |
+|  | **K3 Kindness Expedition** | Works without a photo and reads naturally on mobile | No scoring of the procedure |
 
-## Rekomendasi implementasi kompatibel
-1. Registry template cukup menyimpan `occasion`, `style`, `color_palette`, `color_hex`, thumbnail/preview, dan token visual; konten tetap dari `ceremonyProfile`, `events`, dan modul opsional.
-2. Buat `sectionOrder` di definisi template/renderer, **bukan** field bebas yang diedit customer. Tiap section melakukan graceful omission bila data kosong.
-3. Tambahkan preset hero `photo | illustration | typographic`; semuanya membaca `ceremonyProfile.photoUrl` secara opsional dan `theme.cover.imageUrl` hanya bila ada.
-4. Tambahkan kontrol editor untuk `birthTime`, alamat/end/note acara; ubah helper “akad, resepsi” menjadi label per eventType. Pertimbangkan focal-point/crop metadata sebelum tema foto masuk MVP.
-5. Sinkronkan enum intake `design-agent.md`: tasyakuran dan khitanan harus punya field eksplisit sendiri; jangan menganggap schema lama AQIQAH/TASYAKURAN sama.
-6. Font self-host dari berkas resmi/OFL, subset yang benar; jangan mengandalkan nama font saja. Simpan lisensi/attribution bersama aset build.
+## Compatibility proposals from July
+1. Store `occasion`, `style`, `color_palette`, `color_hex`, preview and design tokens in a template registry. Read content from `ceremonyProfile`, `events` and optional modules.
+2. Keep `sectionOrder` in the template or renderer rather than a free-form customer field. Omit empty sections gracefully.
+3. The proposed `photo | illustration | typographic` openings treat `ceremonyProfile.photoUrl` as optional and use `theme.cover.imageUrl` only if present.
+4. The study requested controls for `birthTime`, address, end and notes, type-specific hints instead of wedding terminology, and focal crops before photo themes.
+5. Reconcile the intake enum in `design-agent.md`. Distinguish tasyakuran and khitanan rather than relying on the older combined AQIQAH/TASYAKURAN group.
+6. Self-host the right subsets from official font packages and retain licenses and attribution. A family name alone is not proof of rights.
 
-# Sumber dan batas bukti
-## Sumber primer/berguna yang benar-benar ditemukan
+# Sources and limits
+## Primary and supporting references found
 - W3C, **WCAG 2.2**: https://www.w3.org/TR/WCAG22/
 - W3C, **How to Meet WCAG 2.2**: https://www.w3.org/WAI/WCAG22/quickref/
 - W3C, **Animation from Interactions**: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
-- Google Fonts specimen (contoh hasil pencarian): Amiri, Amiri Quran, Lora, Nunito/Nunito Sans; URL specimen font lain dicantumkan per direction. Halaman specimen menyediakan jalur ke metadata/lisensi; lisensi final tetap harus disalin dari paket font saat implementasi.
+- Search examples included Google Fonts specimens for Amiri, Amiri Quran, Lora, Nunito and Nunito Sans. Other links accompany individual concepts. Check metadata there and retain the actual package licenses at implementation.
 - UNESCO, **Indonesian Batik**: https://ich.unesco.org/en/RL/indonesian-batik-00170
-- Google Arts & Culture, entitas **Indonesian Batik**: https://artsandculture.google.com/entity/indonesian-batik/m0h4j8
+- Google Arts & Culture, entry for **Indonesian Batik**: https://artsandculture.google.com/entity/indonesian-batik/m0h4j8
 
-## Batas bukti / gap riset
-- Maksimum **5 `web_search`** dipatuhi. Search aqiqah menghasilkan banyak agregator/Pinterest/TikTok dan contoh “golden mosque”; itu dipakai hanya sebagai sinyal kejenuhan trope, **bukan** sumber desain untuk ditiru. Search khitanan dan motif lokal buruk/noisy (bahkan mengacaukan “Khitan” etnis Asia), sehingga tidak layak dijadikan bukti budaya.
-- Tidak ada survei pengguna, analytics pilihan template, wawancara keluarga/ustaz, atau usability test. Shortlist adalah hipotesis desain/implementasi, bukan bukti demand.
-- Dukungan aksara dinyatakan pada level keluarga font (Latin/Arabic) berdasarkan deskripsi specimen; belum diuji terhadap seluruh harakat, ligatur, nama daerah, Arab Pegon, atau aksara Jawa/Sunda. Pegon/aksara daerah **tidak dijanjikan**.
-- Referensi nyata di tiap direction terutama mendasari font, aksesibilitas, dan kehati-hatian warisan; bukan bukti bahwa komposisi visual tersebut lazim secara nasional. Validasi budaya lokal dan hak aset tetap dibutuhkan.
-- “Tasyakuran” sangat kontekstual. Kategori schema saat ini cukup untuk MVP tetapi belum mencakup kelahiran, sembuh, nazar, ulang tahun perkawinan, renovasi, panen, dan istilah daerah; `other` menjadi fallback.
-- Audit bersifat statis terhadap file repo yang tersedia; belum ada preview renderer yang dapat diuji dalam task riset ini.
+## Evidence limits and research gaps
+- At most **5 `web_search`** calls. Aqiqah results included aggregators, Pinterest, TikTok and repeated golden mosque imagery, evidence of a familiar trope rather than designs to reproduce. Searches for khitanan and local motifs even confused the term with the Khitan people and do not establish cultural meaning.
+- No user survey, selection analytics, family or religious interviews or usability tests. The shortlist is a hypothesis, not evidence of demand.
+- Script coverage comes from Latin and Arabic family descriptions. Diacritics, ligatures, regional names, Pegon, Javanese and Sundanese scripts were not fully tested. No promise of regional script support.
+- Sources inform typography, accessibility and respect for heritage. They do not establish national popularity. Review rights and local context separately.
+- Tasyakuran varies. Birth, recovery, vows, marriage anniversaries, renovation, harvest and local terms lacked dedicated July categories. The fallback was `other`.
+- This was a static code review. No renderer preview was tested in this study.
 
-## Checklist validasi sebelum produksi
-- Review terminologi dan doa oleh keluarga target + reviewer agama/bahasa; review motif oleh praktisi/rujukan daerah bila mengklaim asal.
-- Uji 360/390/430 px, zoom 200%, keyboard, screen reader dasar, high contrast, reduced motion, jaringan lambat, nama 40 karakter, alamat 200 karakter, Arab berharakat.
-- Uji dengan/ tanpa foto, quote, gallery, gift, RSVP, greetings, guestbook, music, streaming, dan satu/lebih `events[]`.
-- Dokumentasikan lisensi font/ilustrasi/foto, consent anak, focal crop, alt text, serta fallback asset sebelum publish.
+## Checks before any production use
+- Have families and religious or language reviewers check terminology and prayers. Consult a local practitioner before attributing a motif.
+- Test 360/390/430 px, 200% zoom, keyboard, screen reader, high contrast, reduced motion, slow networks, 40-character names, 200-character addresses and Arabic diacritics.
+- Check with and without photos, quotes, gallery, gifts, RSVP, greetings, guestbook, music and streaming, and with one or multiple `events[]`.
+- Document font, illustration and photo licenses, guardian consent, crop, alt text and fallbacks before publication.
 
-**Hitungan akhir:** 18 direction (6 aqiqah + 6 tasyakuran + 6 khitanan), 9 shortlist MVP (3 per tipe), 18 baris matriks pembeda.
+**Total:** 18 concepts (six each for aqiqah, tasyakuran and khitanan), nine shortlisted (three per group) and 18 matrix rows.

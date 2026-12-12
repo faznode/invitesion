@@ -1,6 +1,6 @@
 {
   "about": "The remainder to translate into English (ADR-O25). Written by `node scripts/check-english-only.mjs --write`; it only shrinks. `files` counts the lines that carry Indonesian words, `paths` lists folder and file names that do.",
-  "lines": 1327,
+  "lines": 133,
   "files": {
     "components/worlds/business/hero.tsx": 1,
     "docs/build/comparison-matrix.md": 2,
@@ -8,22 +8,12 @@
     "docs/build/contracts.md": 1,
     "docs/build/decisions.md": 1,
     "docs/build/leak-register.md": 2,
-    "docs/build/navigation-map.md": 1,
     "docs/build/open-questions.md": 2,
     "docs/build/phases.md": 1,
-    "docs/build/progress.md": 9,
+    "docs/build/progress.md": 8,
     "docs/build/reference/06-backlog.md": 1,
     "docs/build/reference/backend-audit-2026-12-04.md": 1,
     "docs/build/verification-register.md": 4,
-    "docs/design-research/agent-classifier-global-modules-resources-contract.md": 95,
-    "docs/design-research/agent-classifier-personal-family-events.md": 82,
-    "docs/design-research/all-event-menu-page-formats.md": 129,
-    "docs/design-research/all-feature-menu-page-formats.md": 153,
-    "docs/design-research/all-resource-and-utility-page-formats.md": 156,
-    "docs/design-research/invitation-directions-corporate-and-template-taxonomy.md": 138,
-    "docs/design-research/invitation-directions-islamic-family-events.md": 172,
-    "docs/design-research/invitation-directions-wedding-birthday.md": 184,
-    "docs/design-research/marketing-menu-ip-and-competitor-similarity-audit.md": 83,
     "docs/worklog/2026-12-05-masterplan-reconciliation-and-handoff.md": 1,
     "docs/worklog/2026-12-06-session-13-review-joy-deep-audit-and-masterplan-reconciliation.md": 1,
     "docs/worklog/2026-12-06-session-14-b11-category-enforcement.md": 4,
@@ -48,5 +38,210 @@
     "tests/g045-host-logs.test.ts": 1,
     "tests/p0-trust-fixes.test.ts": 1
   },
-  "paths": []
+  "paths": [],
+  "fingerprints": {
+    "components/worlds/business/hero.tsx": [
+      "ec8774bf9352bd2020bf511cead7a42211ac5deb2b36878620e4a752a08840f7"
+    ],
+    "docs/build/comparison-matrix.md": [
+      "07de4f618aeb0bffa171383d700369a660ca46109588b0b0da38709cb331ad74",
+      "2ef78302f75fb54ee38938646aa2699047838b532dc0e77c9852ab631fccdacf"
+    ],
+    "docs/build/competitor-workflows.md": [
+      "0b3bead2ab48b63eac3426eb6d4eea8faa4daeb247f0068aa4d90d9baa470163",
+      "3f078e3ed0c0c78f7bda4c54a95e18bb8b441a19b8af8d09a76c484739f5441a",
+      "43c9b50881b71caa356b47dd509108639db040df51acabcf5f7f54b52368403b",
+      "6794d2940583e6b85db00e1407685e368fb1a47d1177472d5b5695fa97ce0d42",
+      "7115c7c186846bfd1989a1ae005400b8909599704f79c5ca02864aca312c2549",
+      "941cd4c45cb51cb2050010f1d6501358d9076c68b283d929f24c2987c3676bf4",
+      "a549365c89bcab5b750bb17ea1f645ef83cfa911cbae52956b41446b941473f5",
+      "a84124a82ab051200cdeefc434340ee7c105406da1f9d5b44d09e859ef17a55f",
+      "af8c689c78bafb2441712d6ee2bd2595cabe17f21903b7af89e1c3fd57f0e367",
+      "ca0559f81b7f55b8a8dce8c71c5a6443e1b6f0c43461b6815f2fab90b5bbd0c0",
+      "f6adb9ddbefb3f89975340c227fa6dde9daddb599ba797a53f7af8d11de8e2a1"
+    ],
+    "docs/build/contracts.md": [
+      "6d65d11144d8d8f95b91ea53a43042af4d325cbc338053b06e5ca016cc070717"
+    ],
+    "docs/build/decisions.md": [
+      "7e0f874752d599f134671f831b4ef81a0142b0e638d27febd381f6aa25f288ef"
+    ],
+    "docs/build/leak-register.md": [
+      "105613f430eb8dd6c56e00f1c43bc95711b7aa4c9d728fabb884266bcdcc9454",
+      "ae4bcfa0da92416db4b8e8b4614fe3d5caf952b819e445f0a6217a4a0e3fff28"
+    ],
+    "docs/build/open-questions.md": [
+      "5f239dfe9809948f449adeaad7697671d056a2a33ed6bf74af7ef137208bc511",
+      "c200c79956e9b99b1b3512284ca01d77bfc3486954b9674cb0cd5ec94b81c6e8"
+    ],
+    "docs/build/phases.md": [
+      "4f1b30ea9aae79df0c634b1c815afa2084c94a1ea7a19a397f1da30d3c4093b1"
+    ],
+    "docs/build/progress.md": [
+      "201b929cd2a394fc97b4842c8d53194aac7389ba8d4959a6a825b0701671c9e8",
+      "329526aa3fd5f0de00f5aa5a94cb59665bf53fec2f81a9b7cb66faaeb0c20f7a",
+      "3c4f29c68055dd3f3adc15b7cd5bc5f5f74e1180f1fa72fb60ba036736b261e6",
+      "7709fada176f5645514df0b1ba615a187b1b7ebbfb37b5da0564f9e77ad7687c",
+      "95f121ba2b2f8e0fd21ff68cfebd1e6c2e7c436aea28a113bd8b2630c51e783f",
+      "aaaded4fd90c1ba69dcd2aca22fe0eff41596df6ad8aa185bf6085fc30fe9b77",
+      "b7399e40aed37f35c10d7152d5e97b39d2b039d6a78911f7f92807e082bc242d",
+      "f9529e1d1550c411857fce6bf9ce646761dac9ea97b8e78961e0456a19af3574"
+    ],
+    "docs/build/reference/06-backlog.md": [
+      "0f26c6a4a17f9c2428a783f15c63d4753e47729eff98b7d7d271ccbac6c25f0f"
+    ],
+    "docs/build/reference/backend-audit-2026-12-04.md": [
+      "ea429543bfc03c8d173b0fa032797e2498f87428e7b4c65c4060b4b94a82ceb2"
+    ],
+    "docs/build/verification-register.md": [
+      "53d2517c585f5e107032b8061efb146f31a377a0f319fa3090b20fd7f1544839",
+      "6be86d2fe76f35e5c7b71cc352b6c756ca01ced12cb530f9723a290aa7c31474",
+      "aa170d279b035daa57285c9485b8baceecf5a7617a3abee309e7ea830bfe221e",
+      "b1dd75d3973ff5f54ab353e6b0e57af58808676c907ab177ce2e44eeceedba77"
+    ],
+    "docs/worklog/2026-12-05-masterplan-reconciliation-and-handoff.md": [
+      "d2c3823a2d7f1a5d78cfdf15a7eba13a02b2a9096386a27974c20d03a3969356"
+    ],
+    "docs/worklog/2026-12-06-session-13-review-joy-deep-audit-and-masterplan-reconciliation.md": [
+      "f4b092397cb3b88ecfe06c40d37d0a7b84ed48b3112a8721de49ad24f55b8c18"
+    ],
+    "docs/worklog/2026-12-06-session-14-b11-category-enforcement.md": [
+      "732a414ffb878144d515a1ebee56046b5990f538becf9405183669aa6a869921",
+      "8841985bdeafa39336b33caaf1d1c6256e58727695087856f2ec3907274f4f90",
+      "ef8b79e4ac71dff0abf766df777586597f36a91ed24bc84b15d5a014c85d79d2",
+      "fd7ab19e5dc3c3a2b3331c0e4011039a9906fbe1b2fb36c5887cbe9f72a642e9"
+    ],
+    "lib/dev/fixture-seed.ts": [
+      "cb4a71725ea8676494aedaa1c9a3a8e5823826a851589ca7d118f606d16025fe"
+    ],
+    "lib/invitation/guest-import-parse.ts": [
+      "0349fbc8493f01f4b31ba95ca292589d21f09759c4b81249916fc415201a0260",
+      "3d82a5c8c6e66479ae1d794fa36e07ca1dcee352097a7e6dc7ef042496e9423a",
+      "4c6aaeb774d622cc320dbf85e5f855315c064fe50cfa78b19ae9c52ce97609a2",
+      "8e54ea1ff8398957a92fb75a4cfa86b1779cc695f98675c58f97572ee858d767",
+      "9533e400886a87d0c890e00859a00b8fc9169d692b887a533126ebb94bb85b4c"
+    ],
+    "lib/invitation/portraits.ts": [
+      "36cccc8028fa262f32107fde121056343cfaac91487bf8d86467323657244fe4",
+      "43c79a45d6d864de9114853c916855b4b3de72be47a814a87e8a78274db36442"
+    ],
+    "lib/invitation/templates.ts": [
+      "62aae641770f47ba6c7834107b3d17499c0489a75d489d44537f18be64b18d05",
+      "712387b0f2199b81cdac7fad14c4c07c7f9beda5a56e1fd15b1d7b3da6cdc922",
+      "758c9e63dd05ed54eefb3832b96cddf2f2a0f6d41d114ba74491fae20ebb26b0",
+      "a200dd1d0990b25ba85898904ec71551a6bd89cb8f60aece0ca9c35a120da8c6",
+      "c260fb2e9773e7a9dea6e5069f805b3458ba4df69a2ca5217f97df2755c0ad7e",
+      "de311d309ca0ad012b12eaa50e113e122e4bfc2ca69985f291a4d1a51b2af277"
+    ],
+    "lib/invitation/theme-art.ts": [
+      "c7bbc12722711b7506a05c5771763d8c252a87df302ff78bcded90bb6edd0e53"
+    ],
+    "scripts/leak-sweep-verdict.ts": [
+      "577b2f75710720506f9492fcf319394a50e64ce3d6823665d4f11881b120152d",
+      "cde8bd344a06ac7a3f3f5667099b112ddc04a2f504348311abe17051a83cf52d"
+    ],
+    "scripts/verify-roster-api.ts": [
+      "58e35e9f3c6b1224438d70834fc5711379218a51c24c3d058e0a008d6395200e",
+      "5d8dec9553b935201cd41eb1c205dd5d7a661e9fd1653a1f8a91c1a11d2c532c"
+    ],
+    "supervisor/invitesion-auditmap.md": [
+      "22f4c5498b53bb71c1bf7fe3735660a2ed5c71e8a7c3a87053abf70a90d40810",
+      "243b4d3c0ee8186c82295423c5476cd704f87438b9c7bed1cf939128df7a375d",
+      "248bced79d186a0ea793a852b66b62f4489922565b59175ebaeea16a5972e44d",
+      "361d0a65ac8d9e2b9e0e3553241e6f63c03c602a60ae1e53b093b77833277bb4"
+    ],
+    "supervisor/invitesion-progress.md": [
+      "1ac12eea1a3bc0524fea0e067c64173cf4893fcd78c46ed9c785ac88803c89d1",
+      "208e2600e9356edebef18f91f75ea4d868bef38fee53d4a0ee2a21f1bc734e31",
+      "57f05b81f73821e5023e1169cc7e22777b91de1b9e024bfdbda0515164227091",
+      "6c1d82236f70b2d04f433ff41e42d2b08cfe4c253d934734e4ee268e0473750c",
+      "7e06d609dc76b79404a4cd4363e77e48b30d2edb33371b2491026a0c12ed523a",
+      "a7516ce8fe850ade2e68190fbed911545a6bdb314d66b7d8da91f3a60df22d8d"
+    ],
+    "supervisor/invitesion-prompt-s6.md": [
+      "0866de5987ac53a7ea62f7c7eff9b72c38417dfba8f3ce7ba5e6efe6372c890b",
+      "0feac171a1e2af5823fce07f4b0e6001712f735c22b7005c91c527a71a2791a9",
+      "10b213e2834cd902f79fd2dfdcd82194101f2e0bc57880fa4238e05245aa18ae",
+      "1623d9c99c4b9fa640f28029d7a4fb6ebeb0b687a05a1f28c2482aedd051ee87",
+      "3190aa6e62d5fe4791746b4a1ace67f25c2b6516c715f64a23b8f8a652220487",
+      "3400290e8c55aad31b4138bc16dfde0ef4332a2b1d73fc25c7bac5745d11968a",
+      "4171a7e88def072d0ca8a74435fe81e634417726a4816ade4aaf57851eb4044a",
+      "43787431e36a1623b1e099ec5672e188ffa7d39169aaf3d22d52a99c99377beb",
+      "49934cf93741f73d0809145af8402caee5d7a930cb6b5640b3efce2366a275c7",
+      "4ad7f6b72d0e46aec281dbf41b11d3b37b0abd1eb11cb30e1641b41f71bb8766",
+      "4d6bcee926ade1b2e7760416840357e029e4121facd33ca1adf03f5e6753a097",
+      "5c285a58092270e13fb9ea4985a21ded4d337a84d8327e19b8f770d9603b35e3",
+      "5e598a3bb75d92900a5fdbb6bfad706f8bd414b7ea739df9765cd6b07322e45f",
+      "5fee70ef56dcf8b8a92b5e43d67a07b3060c11f2686704ec40230c3be840040a",
+      "713511d2bbbcc9e6397c1c65e4bf36bc8e8f4e3c2acb07d3730a456e8fb0b8e8",
+      "7f151b2d38ea859aa4ebfcd5996766903afe8acd5ea602683b53e365ec0fa71a",
+      "8541a77bab77a30ceb9bf899a1892ca47732d76635647e96a79a7d7c75ebbb8a",
+      "8d0fa038094bff65f6b3c44972b039a2229989a7691f635d402b00cbcd5be734",
+      "8f59fcebac34c6c3126d50abfd30c8b3d2c1c054f5d463585d12288cb1f55619",
+      "91769393ed0cdb4c42211d915cd891910b1032a38f87b3ffded157092a2ce5ef",
+      "97ea75f0052d01812921f64c3976b7d54de13f816ac389c0a463cf6769de25b0",
+      "9ba702aa042a9d1204c569ac05f43900eb0ba2e769de4b99d865d13577e67c81",
+      "a0f235263a08d9bf7d7dfc1e13e63c564cb1b8198eb2bd675ef47163862fab4b",
+      "a5c62dc0ff8b0fa68e54f93546f4ad1760dd030409f605e3c71d2dbe5373a78b",
+      "ac37f51cf14c08681b491ce72073048af8fbb4adaab004b806650ce386e73c89",
+      "adc56be761df40d7863b6404bdf35015973a40659268e63b6d306387cce10fd4",
+      "b950dd06f4231f3b31c8d619d321a8be16ebe414d6af9b3b3e313a0a528f7c5a",
+      "c795fa03a596828a0d1e09277ac535624cabb088123519603a2566cef4b9bb1c",
+      "d0bb68afecc14a496ca112390054908cfc9c0ac2ed8b4417b2dd85d5c150a803",
+      "d457675e75f7f794537497949da8b511b10bbdb83f6eda800b0e2d0de8d60f16",
+      "d7f8d4620e700dbada07f879b92b08e3804e5737c82c48e96b51cffd7ba8f7e8",
+      "d81f562abe06534e76e95f4ebc6e61428400995804a48a011c90426438e0923e",
+      "e147fed9d28464961b0bdcab337b9d4759137b0c8fe0747c22bb6763fb95edba",
+      "f812cba70e2ce9a62fa17d9497f42759f81d90c362bda8843ac5a66814278f38",
+      "ff1c89e4e950a07ee8abb61284f75689d8a93cbb3eefab6d2b326da99e70b6c3"
+    ],
+    "tests/b022-claims.test.ts": [
+      "02ef8c14a463e683bc1559165c6a1a2a08a8e1a5a81058c6e6ff43d846845cb7",
+      "04cd0f02e14e66d3db7df6007a9ff13e2dd75b1082afca544ccb8a924101ba18",
+      "122a36fe8eac0369962f1cf63b2c5be86febdacca02dd7dbf0b09d352aa70877",
+      "3d6c467cfe24a054e1d0492b66d19e719ee64a01830d60f26d8876a9dde2d506",
+      "c1e9bfe3a9231c9f91ba71dd9eb7d683476b5b1321e36ff7380480178a06d00e",
+      "cd37d5da8d4d412dff1972335facf6556529ff29e8a4f2c0320bfbf8ae5611ac",
+      "cd5bcb13d0da2654d4935a8df41015831c69139390905adcafe4e8bf9dd51ecc",
+      "dd6aa0e87218f6546244f4182c16100ef5b59ad8bee6833fd1ed12ae0d844742",
+      "e4ad67f865f01623c3b057a2f2dc9771d9cb32a2212315b2c821c12d057d8755",
+      "e5ce6de09a31ee5f7f4516d76ac1d1ba5bdd5203c7805c415fa927014c8aed5a"
+    ],
+    "tests/b032-memorial.test.ts": [
+      "c8ce5855353b397c10e12842e405b9f57db82622bf303555a64b32173b673da3"
+    ],
+    "tests/b033-roster-rules.test.ts": [
+      "12006124713f1ba49bf90db1947422c5a8b49b288ff798bdf26d488c9730dc7e",
+      "3f0726f4642a490c08fa012981085f1e4b2c4878902da40e470b63889e420fce",
+      "7fb9736e7c5a7ba6529eb0b358b68e509af6437edb534c4e1677f91d3ecf4a95"
+    ],
+    "tests/b12-excluded-pages.test.ts": [
+      "bd3a261a72b4b864ff15a836342e965199141766f9af5ffe757814c04559fea1"
+    ],
+    "tests/b9-leak-sweep.test.ts": [
+      "2e8ca99fb87953a1bfaebae982c023263c20222799637148fe77db27ad08c151",
+      "f854ddc3d4f6fb22b2493a358a6afd38567b7fa31a9f45965298835d8536e18f"
+    ],
+    "tests/d038-portraits.test.ts": [
+      "10b02725f351ba96a84835ade4a15068e256411c502d25a5d9197cb3a9082bcf",
+      "2f83ef82d03d9be5023c6420f331c41fbcb18a31c7ee49c7c8b9d791a724992b",
+      "5f01c4ad4f1150060b28a848e0d824beea91895c36d9d73d9c42373c132f5b16",
+      "676e729d677e484e7d71083fbf4b92c790c517bda32a07b5e764a3286c3b121b",
+      "a5378022db39a0597eb1a3e34ae36bb8cee92362eada111f302585fe0de454c9"
+    ],
+    "tests/g016-theme-art.test.ts": [
+      "206de8fba90e8fa83641c5995be2400bf347fc00aada9d010d0d5726170debe6",
+      "4da2cdcb326ddf684792b80d040083e5134839a9a9842c59b5757784a30b814e",
+      "dcfc03525e99a97892ade68be79a83b1d19e8ce4a99ce11612b4bbbdcf03eaf3"
+    ],
+    "tests/g018-guest-language.test.ts": [
+      "4f28cb6823120a5cb036dd61088e862f1dece48a935f435dffc0d28a90541236"
+    ],
+    "tests/g045-host-logs.test.ts": [
+      "0b64e400b70b1387d7a384a213e7d279817a9a234cbf2c92bb6e3077bbf3497d"
+    ],
+    "tests/p0-trust-fixes.test.ts": [
+      "a475316de8b07bfdb6aac43e0638356001bee9149c73b63f339b1069278c49da"
+    ]
+  }
 }

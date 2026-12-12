@@ -5,15 +5,92 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 const SCRIPT = 'scripts/check-english-only.mjs';
 const BASELINE = 'scripts/english-only-baseline.json';
+const sample = 'Simpan tamu'; // english-only-allow: a sample for the check
 
-function run(args: string[], input?: string) {
-  return spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', input });
+function run(args: string[], input?: string, cwd = process.cwd()) {
+  return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: 'utf8', input });
 }
+
+test('AR-93: --write rejects new path names even while text counts fall, without changing the baseline', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b17-check-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(SCRIPT, join(root, SCRIPT));
+  const baseline = join(root, BASELINE);
+  const original = join(root, 'original.md');
+  const write = () => run(['--write'], undefined, root);
+  writeFileSync(original, sample);
+  assert.equal(write().status, 0);
+  const before = readFileSync(baseline, 'utf8');
+  assert.equal(JSON.parse(before).lines, 1);
+  function assertRejected(path: string) {
+    const result = write();
+    assert.equal(result.status, 1, result.stdout);
+    assert.ok(result.stderr.includes(path), result.stderr);
+    assert.equal(readFileSync(baseline, 'utf8'), before);
+  }
+
+  writeFileSync(original, `${sample}\n${sample}`);
+  assertRejected('original.md');
+  writeFileSync(original, 'Save guest');
+  const word = sample.split(' ')[0];
+  for (const [path, contents] of [
+    ['new.md', sample], [`${sample}.md`, 'Only English text'], [sample, null],
+    [`review.${word}.test.ts`, ''], [`.${word}.md`, ''], [`notes.${word}`, null], [word, ''], [`${word}.png`, ''],
+  ] as const) {
+    const target = join(root, path);
+    if (contents === null) mkdirSync(target);
+    else writeFileSync(target, contents);
+    const check = run([], undefined, root);
+    assert.equal(check.status, 1);
+    assert.ok(check.stderr.includes(path), check.stderr);
+    assertRejected(path);
+    rmSync(target, { recursive: true });
+  }
+
+  assert.equal(write().status, 0);
+  assert.equal(JSON.parse(readFileSync(baseline, 'utf8')).lines, 0);
+  assert.equal(run([], undefined, root).status, 0);
+});
+
+test('B.17: a translated line cannot fund another match in the same file, even if the count falls', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b17-lines-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(SCRIPT, join(root, SCRIPT));
+  const file = join(root, 'examples.md');
+  const baseline = join(root, BASELINE);
+  const write = () => run(['--write'], undefined, root);
+  const first = `Input: ${sample}`;
+  const second = `Evidence: ${sample}`;
+  writeFileSync(file, `${first}\n${second}`);
+  assert.equal(write().status, 0);
+  const before = readFileSync(baseline, 'utf8');
+  writeFileSync(file, `An English heading\r\n${second}\r\n${first}\r\n`);
+  assert.equal(run([], undefined, root).status, 0, 'line numbers and line endings are not identity');
+  assert.equal(write().status, 0);
+  assert.equal(readFileSync(baseline, 'utf8'), before);
+  for (const changed of [`${first}\n${first}`, `${first}\nNew: ${sample}`, `New: ${sample}`]) {
+    writeFileSync(file, changed);
+    for (const result of [run([], undefined, root), write()]) {
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stderr, /examples\.md:\d+/);
+      assert.equal(readFileSync(baseline, 'utf8'), before);
+    }
+  }
+  writeFileSync(file, second);
+  assert.equal(run([], undefined, root).status, 1, 'a reduction still needs a baseline write');
+  assert.equal(write().status, 0);
+  assert.equal(JSON.parse(readFileSync(baseline, 'utf8')).lines, 1);
+  assert.equal(run([], undefined, root).status, 0);
+});
 
 test('ADR-O25: the tree carries no Indonesian beyond the recorded remainder, and the remainder is stated exactly', () => {
   const result = run([]);
@@ -22,10 +99,9 @@ test('ADR-O25: the tree carries no Indonesian beyond the recorded remainder, and
 });
 
 test('ADR-O25: the check flags Indonesian text and identifiers, and leaves English, sample names and code alone', () => {
-  // The four samples the check must flag carry the marker here, on their own source line, and not inside the sample:
-  // the check skips this file's line and still reads the sample it is given.
+  // Markers stay on the sample definitions and out of the actual inputs to the check.
   const cases: [string, boolean][] = [
-    ['<button>Simpan tamu</button>', true], // english-only-allow: a sample for the check
+    [`<button>${sample}</button>`, true],
     ["const label = 'Belum dikirim';", true], // english-only-allow: a sample for the check
     ['const jumlahTamu = 3;', true], // english-only-allow: a sample for the check
     ['// kalau gagal, coba lagi', true], // english-only-allow: a sample for the check

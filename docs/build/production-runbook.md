@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # production-runbook.md — one executable path from a clean machine to production
 > WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
-> STATUS: MAINTAINED. Stages 1 and 2 were executed on 2026-12-05 (results in verification-register.md). Stages 3 to 9 are prepared, not executed: nothing is deployed, no provider has been called. The owner controls deployment, provider activation and live transactions.
+> STATUS: MAINTAINED. Session 68: local proof only; B.17, release decisions, staging and provider acceptance are open. No approval, external provider run or deployment.
 > OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
 > DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
 > GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
@@ -10,11 +10,11 @@
 | Stage | Phase | Evidence level | Executed? |
 |---|---|---|---|
 | 1 Clean setup | A | CODE | yes, 2026-12-05 |
-| 2 Fixture and database verification | A | FIXTURE | **backend baseline closed (A.5)** on tree `50f4bd7` (commit `51706b3`, sixth session): clean install, `app`, `database`, `rust` unfiltered (22 of 22 steps) all PASS on one machine (`verification-register.md` §2); all four own-fixture flows `FX-01`–`FX-04` recorded (A.8, fifth & eighth sessions; English-locale checkout stays open under B.8); job `product-gates` remains red on page-weight checks (step A.7, frontend track) |
-| 3 Category enforcement, occasion registry and leak fixes | B | FIXTURE | no |
+| 2 Fixture and database verification | A | FIXTURE | A.5 proven on `50f4bd7`; A.7 passed on `5a838fb`, the expanded 19 steps on `ddeb53b`. A.8 recorded. Repeat the release jobs together on the actual release tree. |
+| 3 Category enforcement, occasion registry and leak fixes | B | FIXTURE | Local implementation checked, including B.8 (country, not language). B.17 awaits Q-O30. |
 | 4 Staged engine rollout | C | STAGING | no |
 | 5 Mayar QRIS sandbox and reconciliation | D | SANDBOX | no (needs Q-O14) |
-| 6 Niche profiles and frontend contracts | E | FIXTURE | no |
+| 6 Niche profiles and frontend contracts | E | FIXTURE | E.1–6 locally checked. E.7 still needs real staging sign-up and activation decisions. |
 | 7 Staging acceptance | F (F.1–F.8, F.13–F.15) | STAGING (release-candidate config) | no |
 | 8 Go or no-go (F.10) | F (F.10) | STAGING (release-candidate config) + SANDBOX + FIXTURE | no (decision gate before production deploy) |
 | 9 Deploy, repeated production checks, live Mayar payment, monitoring, rollback | F (F.11 → F.9 → F.12) | PRODUCTION | no |
@@ -30,8 +30,9 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 **Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
 
 ## 2. Fixture and database verification
+For a recorded run, set `CI_TREE` to the full result of `git rev-parse 'HEAD^{tree}'`. The four product jobs then copy that committed tree, not uncommitted work, and record its ID. Use `CI_WITHOUT_RESEARCH=1` for the archive-free product checks (A.6). Keep each job log before another invocation overwrites it. Only an unfiltered PASS with exit 0 and the expected steps counts. REFUSED, RETIRED, PARTIAL, a missing final line and a different input tree are not evidence. The research job always checks the working directory. Use the default scratch database `invitesion_ci` or a dedicated `CI_DB` starting with `invitesion_ci_` (lowercase letters, digits and underscores). Its contents are replaced on each run. Never point it at an application database.
 ```bash
-pnpm typecheck && pnpm test                         # 947 tests, 0 failing
+pnpm typecheck && pnpm test                         # record actual totals and require zero failures
 bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433
 bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
 bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
@@ -39,10 +40,18 @@ bash scripts/ci/local.sh rust                       # needs rustup (step A.4). O
 bash scripts/ci/local.sh product-gates              # needs the browser tools (step A.4)
 git rev-parse 'HEAD^{tree}'                         # record it beside the results (step A.5)
 ```
-**Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
+Retain the job logs and the browser version outside the project. Before F.10, compare the four archive-free logs, in order, with the selected **tree** (not a commit): `pnpm exec tsx scripts/ci/verify-receipts.ts TREE APP_LOG DATABASE_LOG RUST_LOG PRODUCT_GATES_LOG`. It reads the declared steps from that Git tree, checks their names and order, requires the two matching app suites and one final PASS and exit 0 per job. This catches inconsistent records; it is not signature verification and does not confer approval. Before handoff, `node scripts/dev/check-handoff.mjs` checks the ignore rules and current paths independently of the optional research archive. Follow LK-41 as well.
+
+### Local recovery exercise, not staging acceptance
+
+`pnpm exec tsx scripts/verify-existing-data.ts --local-fixtures` requires local Git history including `097aa89`, the installed project, tar and PostgreSQL 16 tools. It works on two newly created databases from `template0` on the sandbox server at `127.0.0.1:5433`, not the process database. It takes no connection string or input dump. The tool uses the audited migrations through 0031, the catalog seed and synthetic old rows. A custom-format dump and a tar of public and protected upload samples stay in memory. The test checks both recovered stores, migrates the copy with drizzle-kit, compares all old application columns and sequence states, checks the new nulls, repeats the migration and runs payment and view checks. The test deliberately stops when the migration range changes. It removes its disposable databases and scratch directory on exit.
+
+For the HTTP walk, after `product-gates` has stopped, use its disposable copy with the measurement build still present. From the source checkout, set `SOURCE=$PWD`, then from that copy run `pnpm exec tsx "$SOURCE/scripts/verify-existing-data.ts" --local-fixtures --http`. Use the same application revision for both. This checks the loopback public routes with profiles on, then off. It requires the actual event, active personal response controls and the expired notice without forms, not just an HTTP 200. It is **not** a previous-release rollback, off-host backup, account or provider test. The measurement build omits the proxy. Never use it for protected-route or launch sign-off. The actual staging requirements remain in §7.
+
+**Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; all committed migrations must apply from empty; a schema change without its generated migration fails the drift step.
 
 ## 3. Category enforcement, occasion registry and leak fixes (Phase B)
-Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gives (D-093). Before leaving the stage: a creation for each of the four excluded categories is refused through both writers and none of their pages answers (ADR-O22); the active period's vectors pass in both suites (B.13); the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no excluded, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
+Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gives (D-093). Before leaving the stage: a creation for each of the four excluded categories is refused through both writers and none of their pages answers (ADR-O22); the active period's vectors pass in both suites (B.13); the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no excluded, guest, dashboard, API or administrator path; a production configuration without explicit persistent storage refuses to start.
 
 ## 4. Staged engine rollout by domain (Phase C) — OWNER: where it runs (Q-O15), the order (Q-O17)
 | Order | Action | Check before moving on | Back out |
@@ -50,7 +59,11 @@ Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gi
 | C0 | Deploy `invitesion-api` and `invitesion-jobs` privately beside the database on staging; set the service secret and the owner-token settings; schedule the runner. **On one server (ADR-O28): the files and their order are `../../deploy/README.md`; check both settings files with `scripts/deploy/preflight.ts` before anything starts, and again before every restart of a cutover (`phase-c-readiness.md`). Prepared, never run** | `/v1/health/ready` 200; one image gets variants; one manual-acquirer order gets a receipt | remove the deployment |
 | C1 → C4 | Per domain: set `BACKEND_<DOMAIN>=rust` on staging, run the domain's `scripts/verify-*-api.ts` and the acceptance flows, make `rust` the default, make production refuse `next` | the four gate points recorded | flag back to `next` until production refuses it; afterwards redeploy the previous release |
 
-**Object storage:** `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` are required together. A partial set is refused, and since step B.7 a production process without the set **refuses to start** (`lib/storage/config.ts`, asked once by `instrumentation.ts` when an instance starts and again by the drivers): it no longer falls back to the local disk. The one exception is a production build on one machine whose disk stays (the measurement server of job `product-gates`, `scripts/dev/local-stack.sh`, a single server with a mounted volume): `STORAGE_LOCAL_DISK_IN_PRODUCTION=1` together with an explicit `UPLOAD_ROOT`. **Never set it on a deployment:** a hosted deployment (`VERCEL` or `VERCEL_ENV` set) refuses it anyway. Confirm the bucket has no public reads before the children's-photo migration (LK-15). **Jobs runner:** receipts, image variants and purges exist only while it runs; it is scheduled nowhere today (LK-22).
+**Protected uploads (ADR-O29).** The owner chose a single Linux server with a persistent disk. Check the mounted `UPLOAD_ROOT` and explicit `STORAGE_LOCAL_DISK_IN_PRODUCTION=1` against `lib/storage/config.ts` and `../../deploy/README.md`. The web service and jobs runner must use the same persistent store outside every public document root. Never use this setting on an ephemeral or hosted runtime. Without explicit configuration a production process refuses to start (B.7). If a bucket is chosen instead, all four S3 settings are required together; a partial set is refused.
+
+Before the photo migration (LK-15), establish that neither the origin nor the CDN serves protected files directly. Verify anonymous refusal, private authorized responses and no shared caching; keep source bytes through sign-off. The synthetic checks `scripts/verify-child-photo-migration.ts` and `scripts/verify-child-photo-access.ts` create and delete test data: use disposable environments only, **never production**. They do not supply real owner or staging evidence. The cutover record must include the actual storage driver and a per-environment byte comparison.
+
+**Jobs runner:** receipts, image variants and purges exist only while it runs; the kit has not been deployed (LK-22).
 
 ## 5. Mayar QRIS sandbox and reconciliation (Phase D) — PROVIDER: sandbox account and keys (Q-O14)
 1. Owner creates the sandbox account and hands the keys over outside the repository.
@@ -62,15 +75,15 @@ Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gi
 Undocumented provider behaviour is verified here, in the sandbox, never assumed from the public pages.
 
 ## 6. Niche profiles and frontend contracts (Phase E)
-Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and §10 and against `design-system.md`, and needs nothing from this stage except the registry's fields. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
+Check the profile behavior and rollback with `FLAG_OCCASION_PROFILES`. E.7 also needs `FLAG_CREATION_WIZARD` and a real account on staging to prove sign-up preserves the typed draft. Record launch values separately under F.5. The owner's design work follows `contracts.md` §5 and §10 and `design-system.md`. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
 
 ## 7. Staging acceptance (Phase F.1 to F.8, F.13 to F.15) — OWNER: real accounts, legal texts
 - **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).
-- **Flag matrix:** a launch value for each of the 32 flags in `lib/flags.ts` (30 when first counted; `CARD_RAIL` and `OCCASION_PROFILES` came after), applied on staging first.
+- **F.5 flag matrix:** record the owner's decisions in `decisions.md` and the [32-row matrix](../PROJECT_OVERVIEW.md#launch-flag-matrix-f5) before applying them on staging. The default is not consent. When the owner decides, add one explicit binding per approved flag to the status cell of the relevant owner decision, for example F.5: `FLAG_CARD_RAIL=off`. Remove superseded bindings and keep the original decision history. Update the corresponding sheet row and the reviewed expectations in `tests/f5-launch-flags.test.ts`. The checker requires the flag, value and owner decision ID to agree and rejects duplicate bindings. A human must still confirm the decision and scope. Run `pnpm exec tsx scripts/verify-launch-flags.ts` from the release checkout with the exact environment of the web process on staging and again before production traffic. It reads the inherited environment, not deployment files. Any pending row, mismatch, missing flag, invalid override or unrecognized flag blocks sign-off. Use the deployment preflight to compare `FLAG_OCCASION_PROFILES` in the web and engine files before C4. Verify both running processes separately. A match is not legal, identity or provider acceptance.
 - **Content-security policy:** report-only until a clean period, then `CSP_ENFORCE`.
 - **Rehearsals:** the migration on a copy of the target database; each alert fired once in a drill.
 - **Legal texts** present for every feature that needs one, or that feature off.
-- **Backup and restore (F.13):** a backup of staging restored into an empty database, the smoke list run on it, both durations written down. No step of this guide had one before 2026-12-05.
+- **Backup and restore (F.13):** take a consistent staging database and upload snapshot, with an off-host copy. Restore into an empty database and separate upload root. Compare schema, ordered row digests, sequence states and media digests, then run the smoke list on that isolated stack. Record timings, location and custodian without publishing the data. A database-only comparison is not a complete restore. Repeat the backup before the production migration.
 - **Existing data and the active period (F.14):** a snapshot with published invitations (one a day before its last active day, one past it), a stored invitation of an excluded category if staging has one, versions saved before the design lock and older gift settings is migrated and walked under each engine writer; every issued link answers as before, and the invitation past its last active day is read-only for guests (`contracts.md` §11).
 - **Scheduled jobs (F.15):** receipts, image variants, purges, the expiry sweep and the reconciliation each seen once on schedule; the oldest-job alert fired once.
 - **Page weight (A.7):** job `product-gates` green on the release tree.
@@ -80,7 +93,7 @@ Go only when every line below is proven **before production deployment**, using 
 - [ ] the unit suite and every release job (`app`, `database`, `rust`, `product-gates` A.7) are green **on the release tree**, its tree id and browser build recorded (FIXTURE)
 - [ ] no P1 row is open in `leak-register.md` or `audit-register.md`
 - [ ] staging with the release-candidate configuration (`NODE_ENV=production` equivalent, C7) refuses `BACKEND_<DOMAIN>=next` for all cut-over domains and serves live traffic through the Rust engine writers
-- [ ] staging with the release-candidate configuration has private object storage configured (B.7 fail-closed verified), the launch flag matrix applied (F.5), and legal texts live for every flagged feature that requires one (F.1)
+- [ ] staging with the release-candidate configuration has private upload storage verified (§4, B.7 and LK-15), the approved flag matrix applied and checked (F.5), and legal texts live for every flagged feature that requires one (F.1)
 - [ ] the jobs runner is scheduled on staging, a staging receipt was issued, and every scheduled job plus the oldest-job alert were seen once (C0, F.15)
 - [ ] real-account Clerk acceptance passed on staging RC across all signed-in flows (F.4)
 - [ ] Mayar sandbox acceptance is complete (Phase D / M1–M12), and Mayar's production key, webhook address, and QRIS-only channel are confirmed ready by the owner (Q-O14, Q-O20)
@@ -96,7 +109,7 @@ Go only when every line below is proven **before production deployment**, using 
 1. **F.11 (production deploy + repeat release checks / pre-payment smoke):** take the pre-migration production backup (F.13), deploy the exact release tree approved in F.10, and **immediately repeat the release checks on production** before any live payment runs:
    - public routes (`/`, `/templates`, `/pricing`), `robots.txt` and `/sitemap.xml` answer 200;
    - zero excluded categories appear on any public page, their 15 legacy addresses answer 404, and a creation request for each of the four excluded categories is refused by the production writer;
-   - `/v1/health/ready` answers 200, production runs on the Rust engine writers (refusing `BACKEND_<DOMAIN>=next`), object storage is private, and the scheduled jobs runner is healthy;
+   - `/v1/health/ready` answers 200, production runs on the Rust engine writers (refusing `BACKEND_<DOMAIN>=next`), upload storage is private, and the scheduled jobs runner is healthy;
    - sign in with a real Clerk account and create a fictional draft successfully.
    Record every repeated production check with timestamp and tree id in `verification-register.md` at **PRODUCTION** level. Any failed check triggers the rollback order before F.9 runs.
 2. **F.9 (live Mayar QRIS payment + post-payment guest smoke, on the production release F.11 deployed):** publish that draft with one real small Mayar QRIS payment by the owner; confirm server-verified settlement, receipt issuance by the scheduled jobs runner, reconciliation line match against Mayar's paid list, and one refund check in Mayar's dashboard; then open the live invitation as a guest, submit an RSVP reply, confirm the reply shows on the host roster and insights page, and check the guest in. Record at **PRODUCTION** level.

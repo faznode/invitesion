@@ -64,7 +64,7 @@ Every card without an `href` links to `/dashboard/invitations/[id]/manage?module
 - `checkout` (`/dashboard/invitations/[id]/checkout`): linked from `/dashboard` step 4 and `/dashboard/invitations` PublishControl, not from Manage Center header/grid.
 - `history` (`/dashboard/invitations/[id]/history`, behind `VERSION_HISTORY=true`): linked from `editor.tsx` only.
 - `cards` (`/dashboard/invitations/[id]/cards`, behind `CARD_EXPORT=true`): linked from `editor.tsx` (Theme & Cover) only.
-- `kenangan` (`/dashboard/invitations/[id]/memories`, behind `POST_EVENT_MEMORY=false`): linked from `editor.tsx` line 278 (`greetings` tab) only — **defect `AR-48` (`E.3`):** `HIDDEN_MODULES_BY_TYPE.corporate` (`editor.tsx` line 109) hides `greetings` for all 15 corporate-mapped active categories, making `postEvent` & `/memories` unreachable for them; decouple in `E.3` and surface in Manage Center when `POST_EVENT_MEMORY=on`.
+- **Memories** (`/dashboard/invitations/[id]/memories`, `FLAG_POST_EVENT_MEMORY=on`). **AR-48 closed in E.3** (`6e4a0b5`). The original editor hid the only entry on the 15 occasions using the corporate form. `PostEventCard` now appears under Wishes or, when that tab is absent, under Gallery. `lib/invitation/manage-panel.ts` also adds the Memories link to Manage Center when enabled. With the flag off the page answers not found. See `tests/e3-ar48-memories-reach-every-form.test.ts`.
 - `analytics` (`/dashboard/invitations/[id]/analytics/route.ts`): CSV export endpoint; linked from `insights` and `module-config-panel.tsx`.
 
 ### 2.4 Guest surface
