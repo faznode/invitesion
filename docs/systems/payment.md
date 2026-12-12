@@ -5,7 +5,7 @@
 > OWNER: Operator
 > DEPS: DATABASE_SCHEMA.md (orders, payments, payment_events, jobs), lib/payment/*, lib/invitation/theme-entitlement.ts, services/api/src/payment/, contracts/vectors/payment-settlement.json
 > GREP: payment, qris, stripe, webhook, idempotent, signature, order, rail, currency, entitlement, palette, B-041, B-036, template_id, B-039, BACKEND_PAYMENT, settle, outbox, payment_settled, checkout_key, checkout_intent, D-064, receipts, receipt_counters, FLAG_RECEIPTS, G-050, D-065, coupons, order_coupons, list_amount, FLAG_COUPONS, closeUnpaid, affiliation, G-053, D-066, ADR-O46
-> UPDATED: 2026-12-12 (ADR-O48/49: configured prices and public references, no live sales); 2026-12-11 (English source and future asset quote); 2026-12-04 (owner chose Mayar); 2026-11-10
+> UPDATED: 2026-12-12 (session 76: F.7 operator rehearsal draft only; ADR-O48/49: configured prices and public references, no live sales); 2026-12-11 (English source and future asset quote); 2026-12-04 (owner chose Mayar); 2026-11-10
 
 **Decisions and history.** On 2026-07-27 the owner ruled out Midtrans, replacing Snap with local QRIS and international Stripe. Migrations 0004/0005 removed `orders.midtrans_order_id`. On 2026-12-04 the owner selected Mayar for the launch and deferred all other gateways. Manual QRIS and Stripe remain compatibility paths for historical orders. The original Mayar plan and sources are in `invitation-research/09-masterplan/10-data-privacy-security-payments.md` §4 (D-074) and `invitation-research/09-masterplan/06-backlog.md` L4, M1–M9. Use `docs/build/phases.md` for the current order and holds.
 
@@ -181,6 +181,24 @@ The deployment plan, not yet executed: additive migration 0027, scheduled B-039 
 
 ## Checkout journey (pass 4, 2026-12-02)
 `checkoutJourney` in `lib/payment/checkout-journey.ts` derives the activation panel from stored invitation status, latest order and receipt number only. Before order creation it shows `activationPrice` in `getVisitorCurrency` (B.8, ADR-O26). `startCheckout` recomputes the price before `createOrder`. Operational faults such as missing merchant configuration stay in the Orders console, not customer notices. See `docs/worklog/2026-12-02-pass-4-checkout-journey.md` and `tests/checkout-journey.test.ts`.
+
+## F.7 operator rehearsal
+
+**Draft for staging after M7, not an instruction to collect or move money.** The owner has held provider work. Do not run this in production. It is a review checklist, not an assertion that any provider control or sandbox result already exists. Use only authorized operator access and approved fictional orders in the matching environment. If a required view, action, policy or result is missing, record a failed case and stop that path. No database edits or manual fallback to get a green result.
+
+Before each case record the candidate tree, environment, operator role, UTC time and an internal case label in the restricted acceptance log. Compare the stored order, its invitation, expected seller, request and transaction references, rail, currency and exact final amount after authorized discounts. Do not copy customer data, credentials, callbacks, payment images or personal links into the repository. A screenshot, a browser return and a message from a customer are not settlement evidence.
+
+| Case | Authorized staging exercise | Required result and stop condition |
+|---|---|---|
+| Check with provider | Locate the order in Orders; compare its latest verified state and identifiers to an independent read of the same provider request. Recheck once through the approved operator action. | The order is unchanged on pending or unknown evidence. A timeout is unresolved, not proof of failure. Do not create a replacement charge. |
+| Confirm | Use a verified matching sandbox settlement. Test manual confirmation separately only for a designated manual fixture with independent statement evidence. | Exactly one payment and activation outcome, one settlement job and one receipt. Repeating the approved verification must not duplicate any effect or extend the invitation. A deleted invitation or incompatible theme is an exception, not permission to publish. |
+| Close unpaid | Check the provider first. Use a confirmed unpaid, closable fixture through the designated close path. | Closed state with no payment or activation; reservation released once. If pending at the provider, conflicting, already paid or uncertain, stop. No forced closure. |
+| Paid after closure | Compare a closed or expired fixture with a later provider payment. | Keep the original order final. List the difference for owner review; no automatic publication, second order, refund or credit. |
+| Wrong amount or currency | Compare mismatched and unverifiable fixtures with the original order. | No settlement, no access change. Preserve the discrepancy for reconciliation. Escalate mismatched seller, environment or references the same way. |
+| Different payment method | Check the channel list and the exception outcome against Q-O20. | Record the actual result. The current fictional exact-amount alternative-method case is **not** proof of QRIS-only collection. Block release if an unapproved method is enabled or accepted. Do not compensate with a manual payment. |
+| Notification outage or duplicate | Reconcile provider history with the stored event, payment and job history after delayed, repeated or reordered delivery. Use the approved recovery path only. | One verified effect for the original operation. No unexplained gaps or duplicates. If unresolved, pause further release steps, notify the rollback owner and retain the case for reconciliation. |
+
+The operator signs each case with observed state, elapsed time, result and exception owner. Record only a redacted outcome and evidence location in the verification register. Confirm the daily reconciliation balances and the rollback owner is reachable. A provider outage, unknown result or incomplete case blocks F.7. The F.9 live transaction, any refund and deployment require separate owner action.
 
 ## Outstanding acceptance
 The QRIS acquirer still needs sandbox and real provider acceptance. Stripe signatures have fixture coverage, not a live Checkout Session. Orders belong to a signed-in user; payment does not provision accounts. Rollout to the Rust writer, real Clerk acceptance and live money remain unverified. No paid asset can be activated under the new quote alone.

@@ -1,10 +1,10 @@
 # Invitesion
 
-Digital invitations for every kind of event: weddings, birthdays, family occasions, business and community gatherings. A host picks a design, fills in the event, shares one link, and follows replies, wishes and check-ins from one guest list. Hosts draft for free and pay once to publish. Built for Indonesia, in Indonesian and English.
+Digital invitations for weddings, birthdays, family occasions, business and community gatherings. Hosts choose a design, add the schedule and share invitations, then follow replies, wishes and check-ins. Drafting is free; publication is designed around a one-time payment. Named venue time zones support international scheduling. The interface is English; guest language selection and international card collection remain off.
 
 ![The Invitesion home page in the local preview, running in fixture mode with fictional data](docs/assets/readme/cover.png)
 
-**Status:** not launched. The product runs locally with fictional data; no real account, payment provider or deployment has been used yet. The full path to production is in the **[build guide](docs/build/README.md)**.
+**Not launched.** Start with the **[coverage and blocker map](docs/build/coverage.md)** for every plan step, all 16 competitor workflows, design readiness and what still needs approval. C and D remain on owner hold. E.7 needs real-account acceptance; Phase F remains open. The project runs locally with fictional data. The **[build guide](docs/build/README.md)** defines the path to production.
 
 ## Run it
 
@@ -18,8 +18,9 @@ pnpm dev            # http://localhost:3000, fixture mode: in-memory database, f
 Check your work:
 
 ```bash
-pnpm typecheck && pnpm test         # 947 unit tests
-node scripts/check-docs-links.mjs   # the build guide resolves on its own
+pnpm typecheck && pnpm test             # current unit suite
+node scripts/check-docs-links.mjs       # the build guide resolves on its own
+node scripts/check-build-coverage.mjs   # step, journey, design and setting coverage, not release approval
 ```
 
 Database, engine and browser checks run in a disposable copy, one job per call, through `bash scripts/ci/local.sh <job>` (`app`, `database`, `rust`, `product-gates`); see [acceptance gates](docs/build/acceptance-gates.md). The two dependency build scripts that may run at install are named in `pnpm-workspace.yaml` ([build step A.2](docs/build/phases.md)).

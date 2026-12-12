@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # production-runbook.md — one executable path from a clean machine to production
 > WHAT: Nine stages in order: clean setup, fixture and database verification, registry and leak fixes, staged engine rollout, Mayar sandbox and reconciliation, niche profiles and frontend contracts, staging acceptance, go or no-go, then smoke checks, monitoring and rollback. Each stage names its commands, the evidence level it produces and who must act.
-> STATUS: MAINTAINED. Session 75: explicit outer pipes on every decision row. Session 74: unique decision IDs, explicit status cells and compiled literal checks. Session 73: require a visible flag matrix and retain the client inspection count in the production build step. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
+> STATUS: MAINTAINED. Session 76: §7 disclosure, F.2, venue and operator review criteria, not execution. Session 75: explicit outer pipes on every decision row. Session 74: unique decision IDs, explicit status cells and compiled literal checks. Session 73: require a visible flag matrix and retain the client inspection count in the production build step. Session 72: require owner-table decisions, validate paired client catalog records during the production build. Session 71: review controls AR-110–112. Session 69: B.17 closed with exact evidence (ADR-O47). Release decisions, staging and provider acceptance remain open. Local proof only. No release approval, provider run or deployment.
 > OWNER: The owner (stages 5, 7, 8, 9); Operator (stages 1 to 4, 6)
 > DEPS: phases.md, acceptance-gates.md, contracts.md, verification-register.md, ../systems/payment.md, ../systems/auth.md, ../DATABASE_SCHEMA.md
 > GREP: runbook, setup, staging, production, go no-go, rollback, smoke, monitoring, migrations, object storage, jobs runner, receipts, Clerk, launch flags
@@ -95,6 +95,27 @@ Check the profile behavior and rollback with `FLAG_OCCASION_PROFILES`. E.7 also 
 - **Existing data and the active period (F.14):** a snapshot with published invitations (one a day before its last active day, one past it), a stored invitation of an excluded category if staging has one, versions saved before the design lock and older gift settings is migrated and walked under each engine writer; every issued link answers as before, and the invitation past its last active day is read-only for guests (`contracts.md` §11).
 - **Scheduled jobs (F.15):** receipts, image variants, purges, the expiry sweep and the reconciliation each seen once on schedule; the oldest-job alert fired once.
 - **Page weight (A.7):** job `product-gates` green on the release tree.
+
+### Acceptance worksheet for stage 7
+
+Use the [cross-screen paths](coverage.md#acceptance-paths-that-must-span-screens) and [settings groups](coverage.md#proposed-acceptance-order-for-the-30-pending-settings). A test recommendation is not a flag decision. For each case record the exact tree, configuration revision, environment, date, responsible role, expected result, actual result, pass/fail, restricted evidence location and exception owner. Leave a missing result pending. Keep raw materials outside the repository.
+
+**F.1: disclosures to prepare with counsel.** The following are requirements for review, not approved legal copy. Record audience, jurisdiction, version, owner and approval date. If the feature cannot be disabled and its required disclosure is missing, block release. Do not infer lawful consent from a checkbox, use of a link or a configuration default.
+
+| Audience and point of decision | Required content and verification |
+|---|---|
+| Host before importing guests or publishing | Identify the data entered, purpose, authorized recipients, guest contact permission, what counts as an open, access to lists and exports, retention and contact route. Test the first-run and returning paths. |
+| Guest on general and personal invitation links | Explain which open and response facts hosts can see. Check the timing of collection relative to notice and any required consent, including on direct links and after a passcode gate. Opening an invitation is not consent to marketing. |
+| Registration applicant and RSVP respondent | Identify the organizer, question purpose, optional fields, who receives answers, waiting-list behavior and how to correct a reply. Test withdrawal and closed states without exposing another guest. |
+| Guest photographer and host moderator | Explain permission for subjects, minors, visibility before and after moderation, cloud and local copies, deletion limits and support. Verify no unapproved material appears publicly. |
+| Buyer before creating an order | Identify the processor, the email transfer, purpose, destination, one-time terms, currency, receipt, support and applicable refund process. Align text with actual enabled channels. |
+| Host at expiry or deletion | Resolve Q-O22. Distinguish active period, read-only access, export and restore windows, backup, purge and required financial retention. Do not promise a duration not yet approved. |
+
+Require positive and disabled-state tests for each approved feature and notice pair. Review the [F.2 inventory instructions](../systems/guest-management.md#international-scheduling-and-privacy-inventory-session-76) before handling legacy records. Require the operator to walk [F.7](../systems/payment.md#f7-operator-rehearsal) after M7. Neither a checklist nor a local fixture is acceptance.
+
+**International schedule acceptance:** record browser, runtime and host zone database versions. Compare wall times and UTC instants between the wizard, restored draft, guest page, calendar and daily reports. Include the same local hour repeated twice, a skipped hour, a fractional offset, midnight, the date line and current local rules for the markets offered. Local results differed between the web and database runtimes for six locations. Insights uses the web clock for day grouping, but version alignment and independent real-calendar checks still matter. Resolve material discrepancies before promising service in an affected market.
+
+**F.6 and F.8 rehearsal:** compare stored-only, relational-only and mixed seating fixtures before and after the planned retirement. Counts, seat assignment and export must match without duplicate tables. Do not remove the import before F.3 or alter real seating to make the check pass. Record migration start/end, release and previous-release smoke on the same migrated copy, restore durations and alert delivery with the agreed thresholds. Missing rollback proof means no-go.
 
 ## 8. Production go or no-go (F.10) — OWNER decides (STAGING release-candidate proof)
 Go only when every line below is proven **before production deployment**, using **staging configured with the release-candidate (production-equivalent) configuration** on the exact release tree (`git rev-parse 'HEAD^{tree}'`), plus FIXTURE and Mayar SANDBOX evidence (`D-098`):

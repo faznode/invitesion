@@ -179,7 +179,11 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Nothing in flight.** See §4 for the next independent review and outstanding owner inputs.
+**Session 76, 2026-12-12 UTC.** [Worksheet](../worklog/2026-12-12-session-76-coverage.md) and [current step ledger](coverage.md#step-ledger).
+- [x] Restored exact prior content, reviewed AR-126–128, reconciled all plan and journey IDs, and recorded DS-01–13.
+- [x] Verified the international picker and local save, guest preview and restored venue, and read-only F.2 report. No rollout or real user data.
+- [x] Corrected the Insights grouping after the independent comparison of zone rules. The PostgreSQL owner and foreign-day controls passed.
+- [ ] Pin final application and database receipts for `317565a` before closing this section.
 
 **Session 75, 2026-12-12, started 20:35 UTC. DONE.** [Worksheet](../worklog/2026-12-12-session-75-review.md). Reviewed the decision and creation verifiers, package preflights, compiled catalog check and corresponding tests.
 - [x] Confirmed the remote merge `8ab6c85` is session 74's exact tree `991d7ea`. No later work or owner answers to reconcile.
@@ -1560,6 +1564,8 @@ No file of the engine changed in the step and the shared creation vectors are cu
 **Found beside the step and fixed in the same turn: AR-52 (step A.13). As it was found:** `tests/b019-image-variants.test.ts` ("generation is flagged and best-effort") depends on the machine. `tests/support/render-guest-page.ts` sets its unreachable `POSTGRES_URL` only when none is set (`??=`); when the shell exports a database that answers (seen on the lost machine with the preview's fixture database, `127.0.0.1:54329`), the enqueue reaches it and the test fails: 11 of 12, and 12 of 12 with `env -u POSTGRES_URL`, on the same files. On the third turn's machine no shell held a `POSTGRES_URL`; the failure was reproduced there by naming the address `.env.development.local` holds, and step A.13 removed it.
 
 ## 3. Ledger
+**Session 76: AR-126–128 review DONE** on `ef16a3e`. International times and host reporting, expired-state explanation and F.2 inventory built locally in `5c39a87` and `317565a`. The [75-step map](coverage.md) is the current reading of all earlier steps. F.1 and F.7 have staging instructions but no approvals. The separate AR-129 review remains outstanding.
+
 **Session 75: independent review of AR-121–125 — DONE.** Started on `991d7ea`; AR-126–128 corrected locally. `7b5bd77`: application 8/8, database 16/16. Fixture picker on `d3d6ed7`. See [evidence](verification-register.md#2-checks-since-2026-12-05-newest-first). No launch or owner decision is part of this review.
 
 **Session 74: independent AR-117–120 review and completion of the browser record — DONE.** `c03c126`: application 8/8, database 16/16. `1066b53`: engine 23/23 after AR-125. The archive and historical browser measurements are separate. No change to launch authority.
@@ -1627,7 +1633,11 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | F.3, F.6 to F.8, F.13 to F.15 | BLOCKED by release order and staging prerequisites | `1aad2cf` and `aa12497` rehearse old rows and both stores, compare the file bytes across the upgrade from 0031 to 0035, and check personal form ownership in both profile modes. This is not staging. F.8, F.13–15 and F.3 need staging, drills, migration, restore and scheduling evidence. F.6 follows F.3 in the release-candidate sequence: the legacy `config.seatingPlan` import is still present in `/logs`, even though B.15 hid the redundant placeholder. F.7 needs M7 and an operator walk-through. |
 
 ## 4. Next eligible steps, in order
-**Session 76.** Local AR-126–128 review passed on `ef16a3e`. International time handling, the host expiry explanation and the F.2 inventory are in verification. No phase release authority. See [the worksheet](../worklog/2026-12-12-session-76-coverage.md).
+**Session 76. Use this queue.**
+1. Confirm the latest local checkpoint and the owner’s `develop` before restoring. Keep the full [worksheet](../worklog/2026-12-12-session-76-coverage.md) and later records; `317565a` supersedes `5c39a87` for reporting. Verify the repository ignore rules and signed commits. No history rewrite, archive, push or deployment.
+2. AR-126–128 passed separate review on `ef16a3e`. Do not reopen them. Review AR-129, reporting edges including discrepant time-zone releases, expiry copy, read-only F.2 inventory and coverage checker independently. Use fictional records only. The new international features do not authorize payments or translation rollout.
+3. Follow [the coverage map](coverage.md). A.1–15, B.1–18 and E.1–6 have local exits; E.7 has no real sign-up proof. Every F step remains open. Preserve the pending 30 owner choices and ask only for the decision or evidence actually needed. Separate licensed asset intake and legal review from technical readiness. No optional asset sales.
+4. Keep C and D on explicit owner hold. F.4, F.7, staging drills, deployment, a live payment and first-day observation must stay in order. F.10 requires all four jobs and real evidence on one actual candidate. Do not combine receipts.
 
 **Session 75. Historical list.**
 1. Verify the latest `develop` and all local work against the [session 75 worksheet](../worklog/2026-12-12-session-75-review.md) and [receipts by tree](verification-register.md#2-checks-since-2026-12-05-newest-first). Preserve records after `03457cd`. Check for new owner materials or decisions. Session 72's recovery, session 73's interaction checks and review through AR-125 are accounted for.
@@ -1716,6 +1726,7 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 4. After Phase B: **E.1 to E.3**, and what is left of **M1 → M8 → M2** as code (M2 and part of M8 were built ahead of this order in the twentieth session's third turn, on the owner's instruction; M1 and M8's shared vectors are open). As this line read before: **M1 → M8 → M2** as code, and **E.1 to E.3** (E.1 adds the five profiles and each occasion's `defaults` to the registry as data).
 
 ## 5. Update log (newest first)
+- **Session 76, 2026-12-12 UTC.** Recovered `ef16a3e`, independently reviewed AR-126–128, reconciled [coverage](coverage.md), extended scheduling and built the read-only gift inventory (`5c39a87`). Venue grouping now follows the app's own clock (`317565a`). The staging and operator worksheets do not release C or D, approve any launch flag or close Phase F. See [exact inputs](verification-register.md#2-checks-since-2026-12-05-newest-first).
 - **Session 75, 2026-12-12 UTC.** Confirmed `8ab6c85` is session 74's exact tree. Reviewed AR-121–125 and corrected AR-126–128. `03457cd` / `7b5bd77`: full application 8/8 (1,589 per clock) and database 16/16. `3f73a9e` records both. [Fixture picker](../worklog/2026-12-12-session-75-review.md#fixture-picker-checks-ar-125): 53 names on each viewport, both malformed forms refused, successful guided and direct paths. Separate live archive check 11/11. Default preview restored. No release sign-off, remote change or new design.
 - **Session 74, 2026-12-12 UTC.** `9e87bd8` reconciled session 73's last reports. Reviewed AR-117–120 and added four corrections on `c03c126`. App 8/8 with 1,586 tests on both clocks; database 16/16. `3769416` records those results and the archive job passed 11/11 on that working tree. The unfiltered engine check revealed AR-125. `144b18d` / `1066b53` corrects the scenario without changing the product. See the [worksheet](../worklog/2026-12-12-session-74-validation-review.md) and §2 for the distinct job inputs. No push, provider call, new design or approval.
 - **Session 73, 2026-12-12 UTC.** Verified `66d24f1` and `f89dada` after a Git reset by the platform. `66cf666` records the fresh synthetic rehearsal. Reviewed AR-113–116 and corrected AR-117–120 on `83824b3`. `6375b44` groups the 30 outstanding owner decisions without changing a flag. `b525d9b` records application 8/8, database 16/16, archive 11/11 and the [worksheet](../worklog/2026-12-12-session-73-recovery-and-review.md). No launch, push or new artwork.

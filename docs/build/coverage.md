@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Invitesion · what is built and what still blocks launch
 > WHAT: A crosswalk of every A–F step, every adopted competitor workflow, release dependencies and gaps in international scope. The plan and runbook still govern execution.
-> STATUS: NO-GO. Local implementation checkpoint 5c39a87. No provider, legal, staging or commercial acceptance.
+> STATUS: NO-GO. Local implementation checkpoints 5c39a87 and 317565a. No provider, legal, staging or commercial acceptance.
 > OWNER: Engineering maintains coverage. The owner holds C and D and approves the release.
 > DEPS: phases.md, progress.md, verification-register.md, comparison-matrix.md, design-system.md, production-runbook.md
 > GREP: session 76, coverage, international, blockers, AR-126, AR-127, AR-128, CW, DS
@@ -51,7 +51,7 @@ Each ID occurs in the first column once. Complete means the recorded **local ste
 | F.4 | Open | Fixture identities and protected-photo rehearsal exist. | After C7, D, F.1 and F.5 use real accounts for all signed-in flows including admin, revoked staff, private uploads and byte-verified child-photo migration. |
 | F.5 | Open | Actual matrix: 32 rows, 30 pending, 2 approved off, 0 discrepancies. | Get explicit decisions per setting, then check both running services. Web checker alone is insufficient. |
 | F.6 | Open | Relational seating exists alongside legacy import. | After F.3 remove the old import in sequence; compare live table list and CSV. Not just verification. |
-| F.7 | Open | Manual operating notes do not exercise provider exceptions. | After M7, operator walkthrough: confirm, close, recheck, late/mismatched/method exceptions and webhook outage. |
+| F.7 | Open | [Operator rehearsal draft](../systems/payment.md#f7-operator-rehearsal) prepared; not walked through. | After M7, operator walkthrough: confirm, close, recheck, late/mismatched/method exceptions and webhook outage. |
 | F.8 | Open | Local migration checks exist. | After F.4 rehearse target migration, previous release smoke and each alert with timestamps and thresholds. |
 | F.13, F.14, F.15 | Open | Synthetic recovery protects the procedure, not real data. | Rehearse off-host database **and uploads** restore, old links/versions/expiry on each writer, scheduled receipts, images, purge, expiry and reconciliation with an alert drill. |
 | F.10 | Open | No approved release tree. | All 11 [runbook](production-runbook.md) §8 items, no unresolved P1, four full jobs on one tree, real staging and sandbox proof, rollback owner and recorded go/no-go. |
@@ -81,6 +81,22 @@ The 16 numbers below match [the original comparison](comparison-matrix.md#2-comp
 | 14. Gifts and cards | CW-22, CW-25 | Gift audience projection, protected host QR image, printable guest cards. `tests/b026-gift-privacy.test.ts`, `tests/g055-print-card.test.ts`. | F.2; no gifts marketplace, custody, donations or guest ticket checkout. |
 | 15. Teams and agencies | CW-22, CW-25, CW-31 | Owner, co-host, usher and client workspaces. `tests/g044-team-access.test.ts`, `tests/g052-workspaces.test.ts`. | Flags off by default. Verify access removal and client isolation. Granular enterprise role builder and SSO deferred. |
 | 16. Lifecycle | CW-06, CW-18, CW-25 | Account and per-invitation lifecycle, calendar-month expiry, guest read-only state and retention paths. `tests/b13-active-period.test.ts`, `tests/b031-retention.test.ts`. | Server-side flags, not per-user experiments. Renewal, reminders, post-expiry host rights and retention still unresolved. |
+
+## Does each audience actually have a choice?
+
+Every active occasion can start a draft. That is **not** the same as having multiple designs, both tiers or a final licensed design. This is the mock catalog at `317565a`, grouped by the five **form profiles**, not the five navigation groups. The existing `lib/invitation/theme-entitlement.ts` rule maps the 26 internal free entries to Standard, the 21 premium and six signature entries to Premium. A Standard design does **not** mean free activation.
+
+| Form profile | Active occasions and number of sample designs | Standard | Premium | Occasions with just one design |
+|---|---|---:|---:|---:|
+| Couple | Wedding 15, anniversary 4, bridal shower 2 | 7 | 14 | 0 of 3 |
+| Celebrant | Birthday 6, graduation 2, retirement 1 | 6 | 3 | 1 of 3 |
+| Family arrival | Baby shower 3, gender reveal 1 | 3 | 1 | 1 of 2 |
+| Organisation | Corporate 3, product launch 2, conference 1, trade show 1, sales kickoff 1, workshop 1, networking 1, team building 1, investor meeting 1, gala 1, client VIP 1, employee appreciation 1 | 8 | 7 | 10 of 12 |
+| Community | Reunion 2, shows 1, community event 1 | 2 | 2 | 2 of 3 |
+
+**14 of 23 occasions have a single example.** Because the editor offers the invitation's own occasion, a host in any of those 14 cannot switch to a different design of that occasion. Five only have a Premium example: sales kickoff, investor meeting, gala, client VIP and shows. Treat that as a catalog depth gap, not a reason to change entitlements, reassign prices or widen a host's design permissions. Prioritize these five and the remaining single-example business occasions in the owner's licensed design intake. Check availability before advertising choice in either tier. Eleven examples belong to excluded categories and cannot start a draft.
+
+A local cross-product check exercised 954 combinations: all 53 active examples with profiles both on and off, in-person, hybrid and virtual modes, and three venue clocks (Jakarta, Kathmandu and the second New York 01:30). Each trial passed its schema and cookie round trip, produced a valid draft configuration with the expected mode, and agreed on the guest time and UTC calendar instant. This did **not** create 954 database records, verify sign-up or license the examples.
 
 ## Decisions and blockers beyond code
 
@@ -119,7 +135,7 @@ These are gaps in the definition of success, not newly approved scope or a claim
 | Area | Already covered | Missing decision or acceptance test before making a global claim |
 |---|---|---|
 | Local time | Named zones in guided creation and settings; explicit instants, DST choices, reports and UTC calendar output. Insights uses the app clock even if PostgreSQL differs. | **Known deployment risk:** local 2026b vs 2026f rules differed on eight of 844 probes across six locations. Update runtime data and compare browser, app, database and calendar output on the actual stack. Verify long labels, date-line crossings, background schedules and existing links. One invitation zone plus per-event offsets is not a separate zone policy per session. |
-| Language and identity | English source, Unicode names, bidi defenses and a single creation workflow. | Define launch locales, translations, name/address conventions, right-to-left layout, message and PDF font coverage, date/number formats and fallback ownership. ADR-O33 still prohibits a premature language switch. |
+| Language and identity | English source, Unicode names, bidi handling and a single creation workflow. The handoff to WhatsApp accepts explicit international prefixes; unqualified local numbers follow Indonesian conventions. | Define launch locales, translations, name and address conventions, right-to-left layout, phone region selection for entry and import, message and PDF font coverage, date/number formats and fallback ownership. ADR-O33 still prohibits a premature language switch. |
 | International business | Organisation and Community profiles, teams, branding fields, client workspaces, one-time pricing. | Specify billing regions, taxes and invoices, refund support, allowed settlement markets and support hours. SSO, provisioning, finer roles, approval chains, client audit exports and branded domains need separate product decisions. |
 | Scale and reliability | Budgets, local verification, single-host deployment plan, scheduled job design, recovery procedures. | Define largest roster, simultaneous RSVPs, offline scanners, import and report limits, regional latency targets, peak load, recovery time and acceptable data loss. Rehearse with synthetic data before adding capacity. No multi-region availability claim. |
 | Compliance and inclusion | Access controls, moderation, reduced motion and privacy options. | Country-specific data handling, minors, export/deletion, accessibility testing with real assistive technology, and retention review. One notice cannot be presumed valid worldwide. |

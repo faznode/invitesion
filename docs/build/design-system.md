@@ -229,6 +229,10 @@ A category never gets its own token, font, route shape, reply contract or paymen
 | DS-12 | Implemented locally | E.4: full and waiting states, party preservation, host controls and promotion. No unsolicited notice. |
 | DS-13 | Corrected locally, review due | B.15/E.7: trial accepted only three zones; a clock gap could change the hour; Tokyo could read as WIT and UTC instants could show a different day. Shared venue options, inline errors, two offset choices when needed and consistent local reporting. Verify real sign-up, devices and calendar clients before rollout. |
 
+### Design supply is separate from rendering support
+
+[The active catalog by form profile](coverage.md#does-each-audience-actually-have-a-choice) has just one example in 14 occasions, including 10 of the 12 Organisation occasions. A selector cannot offer a second same-occasion design where none exists. See the owner intake priorities there rather than changing coverage by relabeling a mock.
+
 ### Static triage on the session 76 implementation
 
 Counts are **files with at least one match**, not violations. Scope: recursive TSX per directory. Direct colors: background, text, border, ring or gradient stops with white, black or a numbered standard palette. Small type: `text-xs` or explicit 9–13 px. Short height: `h-8` through `h-10` or corresponding minimum heights. Icons and non-interactive elements can match. The shared button, loaded CSS and real target boxes still require visual inspection.
