@@ -39,6 +39,8 @@ bash scripts/ci/local.sh rust                       # needs rustup (step A.4). O
 bash scripts/ci/local.sh product-gates              # needs the browser tools (step A.4)
 git rev-parse 'HEAD^{tree}'                         # record it beside the results (step A.5)
 ```
+Retain the job log with its tree and the environment used. The last line from `scripts/ci/local.sh` records the job name, verdict, duration and exit code. A filtered run marked PARTIAL, a retired archive job, an interrupted log without a verdict, or green steps from different trees are not a complete release receipt.
+
 **Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; all committed migrations must apply from empty; a schema change without its generated migration fails the drift step.
 
 ## 3. Category enforcement, occasion registry and leak fixes (Phase B)

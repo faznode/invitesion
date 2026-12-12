@@ -53,7 +53,13 @@ fresh_db() {
 run_job() {
   local job=$1 log="$LOGS/ci-$1.log" started=$SECONDS code=0
   # A.15 (AR-54): a job that builds is refused while a dev server listens, before anything is removed or copied.
+  case $job in
+    research|app|database|product-gates|rust) ;;
+    *) echo "usage: $0 research|app|database|product-gates|rust|all" >&2; return 2 ;;
+  esac
   bash "$PROJECT/scripts/ci/preview-guard.sh" "$job" || return $?
+  # A setup failure before the step script starts must not inherit yesterday's green log.
+  : > "$log" || return 1
   rm -rf "${CI_OUT:?}/$job"
   case $job in
     research)
@@ -72,13 +78,12 @@ run_job() {
     database | product-gates | rust)
       sync_copy && fresh_db && (cd "$COPY" && CI=true CI_OUT="$CI_OUT/$job" bash "scripts/ci/$job.sh") > "$log" 2>&1 || code=$?
       ;;
-    *) echo "usage: $0 research|app|database|product-gates|rust|all" >&2; return 2 ;;
   esac
   grep '^ci: ' "$log" || true
   # A run filtered with CI_ONLY (scripts/ci/lib.sh) proves only the steps it ran: it is never reported as PASS.
   local verdict=PASS
   if [ "$code" != 0 ]; then verdict="FAIL ($code)"; elif [ -n "${CI_ONLY:-}" ]; then verdict="PARTIAL (CI_ONLY: only the steps not marked skipped ran)"; fi
-  printf 'job %-14s %s in %ss (log %s)\n' "$job" "$verdict" $((SECONDS - started)) "$log"
+  printf 'job %-14s %s in %ss (log %s) exit=%s\n' "$job" "$verdict" $((SECONDS - started)) "$log" "$code" | tee -a "$log" || return 1
   return "$code"
 }
 

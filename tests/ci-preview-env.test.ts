@@ -4,7 +4,9 @@
 // `scripts/ci/local.sh` removes each variable the preview file sets before a job starts; this test holds the two lists
 // together, so a variable added to the preview file cannot reach a job unnoticed.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -24,6 +26,28 @@ test('AR-66: every variable the preview file sets is removed before a job starts
   const removal = local.indexOf('unset "${PREVIEW_ONLY_VARIABLES[@]}"');
   assert.ok(removal > 0, 'the list is removed from the environment');
   assert.ok(removal < local.indexOf('run_job()'), 'before any job is defined or run');
+});
+
+test('the local runner keeps its final verdict and exit code even when the terminal receipt is lost', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'ci-verdict-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const scripts = join(root, 'scripts/ci');
+  mkdirSync(scripts, { recursive: true });
+  mkdirSync(join(root, 'invitation-research'));
+  for (const file of ['local.sh', 'preview-guard.sh']) copyFileSync(join('scripts/ci', file), join(scripts, file));
+  const log = join(root, 'logs/ci-research.log');
+  for (const [filter, code, verdict] of [['', 0, 'PASS'], ['one', 0, 'PARTIAL'], ['', 7, 'FAIL']] as const) {
+    writeFileSync(join(scripts, 'research.sh'), `echo 'ci: synthetic step'\nexit ${code}\n`);
+    const result = spawnSync('bash', ['scripts/ci/local.sh', 'research'], {
+      cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH, WORK: root, CI_ONLY: filter },
+    });
+    assert.equal(result.status, code, result.stderr);
+    const saved = readFileSync(log, 'utf8').trim().split('\n');
+    assert.equal(saved.length, 2, 'one fresh run, not the previous verdict');
+    assert.equal(saved[0], 'ci: synthetic step');
+    assert.match(saved[1], new RegExp(`^job research +${verdict}.*exit=${code}$`));
+    assert.equal(saved[1], result.stdout.trim().split('\n').at(-1));
+  }
 });
 
 test('AR-66: the reader of assigned names takes a name at a line start and nothing else', () => {
