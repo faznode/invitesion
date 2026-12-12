@@ -1534,7 +1534,7 @@ No file of the engine changed in the step and the shared creation vectors are cu
 **Found beside the step and fixed in the same turn: AR-52 (step A.13). As it was found:** `tests/b019-image-variants.test.ts` ("generation is flagged and best-effort") depends on the machine. `tests/support/render-guest-page.ts` sets its unreachable `POSTGRES_URL` only when none is set (`??=`); when the shell exports a database that answers (seen on the lost machine with the preview's fixture database, `127.0.0.1:54329`), the enqueue reaches it and the test fails: 11 of 12, and 12 of 12 with `env -u POSTGRES_URL`, on the same files. On the third turn's machine no shell held a `POSTGRES_URL`; the failure was reproduced there by naming the address `.env.development.local` holds, and step A.13 removed it.
 
 ## 3. Ledger
-**Session 73: restore confirmation and independent AR-113–116 review — IN FLIGHT.** See §2. No change to release status.
+**Session 73: restore confirmation and independent AR-113–116 review — DONE.** Fresh recovery on `66d24f1`; AR-117–120 local changes on `83824b3`, application 8/8 and database 16/16. See §2 for the distinct browser measurements. No change to release status.
 
 **Session 72: session 71 application verdict, AR-110–112 and ADR-O49 review — DONE on `66d24f1`.** Session 73 verified the transfer and completed the interrupted recovery evidence.
 
