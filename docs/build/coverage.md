@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Invitesion · what is built and what still blocks launch
 > WHAT: A crosswalk of every A–F step, every adopted competitor workflow, release dependencies and gaps in international scope. The plan and runbook still govern execution.
-> STATUS: NO-GO. Local implementation checkpoints 5c39a87 and 317565a. No provider, legal, staging or commercial acceptance.
+> STATUS: NO-GO. Session 77: review through AR-129 and follow-up implementation through 4aeb082. C and D remain held. No provider, legal, staging or commercial acceptance.
 > OWNER: Engineering maintains coverage. The owner holds C and D and approves the release.
 > DEPS: phases.md, progress.md, verification-register.md, comparison-matrix.md, design-system.md, production-runbook.md
 > GREP: session 76, coverage, international, blockers, AR-126, AR-127, AR-128, CW, DS
@@ -30,7 +30,7 @@ Each ID occurs in the first column once. Complete means the recorded **local ste
 | B.6, B.7, B.9, B.10 | Complete | Both write paths honor design locks; storage-less production start refused; discovery and authorization checks. | Prove real storage and roles in F.4. |
 | B.8, B.18 | Complete | Country selects currency. One IDR list, market USD quote, card collection closed. `tests/fx-quote.test.ts`. | No international collection inferred from quoting. |
 | B.11, B.12, B.13 | Complete | No excluded creation or public catalog pages. Twelve calendar months from first publication. Tests cover expiry boundary and old links. | Prove existing data in F.14; host policy is still Q-O22. |
-| B.14, B.15, B.16 | Complete | First-run and saved readiness, four lifecycle groups, working settings, roster and share controls. Additional session 76 scheduling fixes below. | C6 owns new facts. F.4 owns role and interaction acceptance. |
+| B.14, B.15, B.16 | Complete | First-run and saved readiness, four lifecycle groups, working settings, roster and share controls. Sessions 76–77: venue days, legacy labels, larger Manage Center targets and confirmation of versioned panel saves. [Review evidence](../worklog/2026-12-12-session-77-venue-review.md#host-controls-and-save-recovery). | C6 owns new facts. F.4 owns role and interaction acceptance. |
 | B.17 | Complete | ADR-O47 accepts 133 retained lines in 35 files, zero flagged names. | English source is not a localization product. |
 | C0 | Held | Private deployment kit and preflight exist. Nothing deployed. | Owner: host, domain, staging, Cloudflare zone verification and operating plan (Q-O15/17/26). |
 | C1, C2, C3, C4 | Held | Engine implementations and fixtures for views, replies/wishes, roster/desk and content/creation. | Operator: switch in approved order and test each writer and rollback, including profile parity. |
@@ -134,7 +134,7 @@ These are gaps in the definition of success, not newly approved scope or a claim
 
 | Area | Already covered | Missing decision or acceptance test before making a global claim |
 |---|---|---|
-| Local time | Named zones in guided creation and settings; explicit instants, DST choices, reports and UTC calendar output. Insights uses the app clock even if PostgreSQL differs. | **Known deployment risk:** local 2026b vs 2026f rules differed on eight of 844 probes across six locations. Update runtime data and compare browser, app, database and calendar output on the actual stack. Verify long labels, date-line crossings, background schedules and existing links. One invitation zone plus per-event offsets is not a separate zone policy per session. |
+| Local time | Named zones in guided creation and settings; explicit instants, DST choices, reports and UTC calendar output. Insights uses the app clock even if PostgreSQL differs. | **Known deployment risk:** local 2026b vs 2026f rules differed on eight of 844 probes. [Session 77](../worklog/2026-12-12-session-77-venue-review.md#clock-preflight) reproduced 36/5,064 monthly disagreements across the same six locations with Chrome 160 and PostgreSQL. Use the read-only clock check, update runtime data and compare browser, app, database and calendar output on the actual stack. Verify long labels, date-line crossings, background schedules and existing links. One invitation zone plus per-event offsets is not a separate zone policy per session. |
 | Language and identity | English source, Unicode names, bidi handling and a single creation workflow. The handoff to WhatsApp accepts explicit international prefixes; unqualified local numbers follow Indonesian conventions. | Define launch locales, translations, name and address conventions, right-to-left layout, phone region selection for entry and import, message and PDF font coverage, date/number formats and fallback ownership. ADR-O33 still prohibits a premature language switch. |
 | International business | Organisation and Community profiles, teams, branding fields, client workspaces, one-time pricing. | Specify billing regions, taxes and invoices, refund support, allowed settlement markets and support hours. SSO, provisioning, finer roles, approval chains, client audit exports and branded domains need separate product decisions. |
 | Scale and reliability | Budgets, local verification, single-host deployment plan, scheduled job design, recovery procedures. | Define largest roster, simultaneous RSVPs, offline scanners, import and report limits, regional latency targets, peak load, recovery time and acceptable data loss. Rehearse with synthetic data before adding capacity. No multi-region availability claim. |
@@ -147,6 +147,6 @@ The documentation check `scripts/check-build-coverage.mjs` compares step IDs, cu
 
 ## Resume order
 
-1. While both holds remain, review only the session 76 additions independently. Resolve notice wording and retention, provide the first licensed package, and collect explicit matrix answers. These are independent workstreams. No paid vendor setup is needed for that review.
+1. While both holds remain, review [session 77 additions](../worklog/2026-12-12-session-77-venue-review.md) independently: AR-130–132 and the extended historical inventory tests. Engineering can continue DS-02/03 by surface using actual measurements. In parallel, owner and counsel resolve notice wording and retention, provide the first licensed package, and collect explicit matrix answers. No paid vendor setup is needed for that review.
 2. Only after separate owner releases of the holds, follow C0–C4 and D's dependency order (M1 → M8 → M2 → M3/M4 → M10/M11 → M5 → M6 → M7 → M9 → M12 → C5), then C6/C7 as their prerequisites permit. Complete F.1–8 and F.13–15 using the runbook.
 3. Require F.10 before F.11, then F.9 and F.12. Never combine job results across trees or call an off switch, fixture, quote or dry run a launch.
