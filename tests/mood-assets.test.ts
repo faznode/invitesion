@@ -12,7 +12,12 @@ import { sha256 } from '../tools/template-harness/files';
 import { checkMoodMaster } from '../tools/template-harness/mood-files';
 import { manifestSchema } from '../tools/template-harness/schema';
 
-import { reviewDerivative, reviewLibrary } from '../app/theme-studio/review-library';
+const serverOnly = require.resolve('server-only');
+require.cache[serverOnly] ??= { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
+function loadStudio() {
+  delete require.cache[require.resolve('../app/theme-studio/review-library')];
+  return require('../app/theme-studio/review-library') as typeof import('../app/theme-studio/review-library');
+}
 
 const bank = parseMoodBank(sample);
 
@@ -20,13 +25,23 @@ test('development review serves only declared reduced derivatives, never a produ
   const env: Record<string, string | undefined> = process.env;
   const mode = env.NODE_ENV;
   try {
-    env.NODE_ENV = 'production';
-    assert.equal(reviewLibrary(), null);
-    assert.equal(reviewDerivative(bank.offers[0].id), null);
+    for (const environment of ['production', 'test']) {
+      env.NODE_ENV = environment;
+      const disabled = loadStudio();
+      assert.equal(disabled.reviewLibrary(), null);
+      assert.equal(disabled.reviewDerivative('INV-JVFlower-01'), null);
+      assert.equal(disabled.reviewChoices('export', bank.slots.map(() => null)), null);
+    }
     env.NODE_ENV = 'development';
-    assert.equal(reviewDerivative(bank.offers[0].id)?.name, `${bank.offers[0].id}.webp`);
-    assert.equal(reviewDerivative(bank.offers[9].id)?.type, 'video/webm');
-    for (const id of ['WED-SD-P-MOT-9001', 'bank.json', '../register.json', 'WED-JV-P-MOT-9001.webm']) {
+    const { reviewLibrary, reviewDerivative, reviewChoices } = loadStudio();
+    assert.equal(reviewDerivative('INV-JVGarden-01')?.name, `${bank.offers[0].id}.webp`);
+    assert.equal(reviewDerivative('INV-JVPetal-02')?.type, 'video/webm');
+    const codes = reviewLibrary()!.slots.map((slot) => slot.initial);
+    const exported = reviewChoices('export', codes);
+    assert.ok(exported);
+    assert.deepEqual(reviewChoices('import', exported), exported);
+    assert.equal(reviewChoices('import', { ...exported, paid: true }), null);
+    for (const id of [...bank.offers.map((item) => item.id), 'INV-JVFlower-99', 'WED-SD-P-MOT-9001', 'bank.json', '../register.json', 'WED-JV-P-MOT-9001.webm']) {
       assert.equal(reviewDerivative(id), null);
     }
   } finally {

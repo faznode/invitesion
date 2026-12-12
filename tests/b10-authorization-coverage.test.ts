@@ -58,8 +58,12 @@ const SURFACES: readonly { under: string; guard: GuardClass; what: string }[] = 
  * exists, or that has a guard, fails the test.
  */
 const PUBLIC_BY_DESIGN: Readonly<Record<string, { why: string; mustReference: readonly string[] }>> = {
+  'app/theme-studio/actions.ts#checkReviewChoices': {
+    why: 'Development-only compatibility check against a fixed synthetic package. Returns public choices or null. No data writes, customer files, rights or purchases.',
+    mustReference: ['reviewChoices'],
+  },
   'app/theme-studio/[asset]/route.ts#GET': {
-    why: 'Only the development studio serves the reduced derivatives of a generated review fixture, by exact offer ID. No owner assets, masters, customer input paths or published designs. Other environments return 404.',
+    why: 'Only the development studio serves the reduced derivatives of a generated review fixture, by exact public code. No owner assets, masters, customer input paths or published designs. Other environments return 404.',
     mustReference: ['reviewDerivative'],
   },
   'app/api/announcements/route.ts#GET': {

@@ -45,11 +45,12 @@
 .row > svg:last-child { margin-left: 10px; }
 .row[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
 .row[aria-expanded=true] .value { visibility: hidden; }
-.value { font-weight: 500; color: var(--caption); margin-left: auto; max-width: 52%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.value { font-weight: 500; color: var(--caption); margin-left: auto; max-width: 56%; text-align: right; }
 .options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .picker fieldset { padding-bottom: 18px; }
 .option { display: flex; flex-direction: column; align-items: flex-start; font-weight: 500; line-height: 1.45; color: var(--caption); }
-.option strong { font-weight: 650; color: var(--print); margin: 9px 0 2px; }
+.code, .value, .review dt { font-size: 14px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.code { font-weight: 550; color: var(--print); margin: 9px 0 2px; }
 .paid { gap: 4px; font-size: 13px; line-height: 1.6; flex-wrap: wrap; }
 .paid svg { flex-shrink: 0; }
 .paid svg, .totals svg { color: var(--print); fill: var(--gold); }
@@ -59,7 +60,6 @@
 .sample img[data-kind='background'], .sample img[data-kind='texture'] { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
 .sample img[data-kind='texture'] { opacity: .75; }
 .check { position: absolute; top: 7px; right: 7px; border-radius: 50%; padding: 4px; background-color: var(--print); color: var(--sheet); }
-.motionSwatch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .clear { margin-top: 12px; text-decoration: underline; }
 .fields { margin-top: 24px; display: flex; flex-direction: column; gap: 20px; }
 .fields label, .note { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
@@ -74,14 +74,19 @@
 .tools button:first-child { padding-inline: 12px; }
 .cover { position: relative; isolation: isolate; aspect-ratio: 2/3; width: min(80%, 34dvh); background: var(--sheet); color: var(--print); overflow: hidden; container-type: inline-size; box-shadow: 0 15px 35px -12px color-mix(in srgb, var(--print) 20%, transparent), 0 2px 5px color-mix(in srgb, var(--print) 8%, transparent); }
 .cover > * { position: absolute; pointer-events: none; }
-.background, .motion, .texture { inset: 0; width: 100%; height: 100%; }
-.background { z-index: -2; }
-.texture { background-size: 24%; mask-image: linear-gradient(to bottom, currentColor, transparent 49%); opacity: .2; z-index: -1; }
-.ornament { left: 40%; width: 20%; height: 8%; object-fit: contain; top: 5%; }
-.ornament[data-tier=premium] { width: 30%; left: 35%; }
-.object { width: 14%; right: 6%; bottom: 3%; transform: rotate(18deg); }
-.object[data-tier=premium] { width: 37%; top: -4%; right: -9%; transform: rotate(-10deg); }
-.motion { z-index: 1; }
+.layer { position: absolute; pointer-events: none; user-select: none; }
+.layer > * { width: 100%; height: 100%; }
+.layer > div { background-size: 24%; mask-image: linear-gradient(to bottom, currentColor, transparent 49%); }
+.sway, .float, .drift { animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.sway { animation-name: sway; transform-origin: top center; }
+.float { animation-name: bob; }
+.drift { animation-name: drift; }
+@keyframes sway { 50% { transform: rotate(5deg); } }
+@keyframes bob { 50% { transform: translateY(-7%); } }
+@keyframes drift { 50% { transform: translateX(6%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sway, .float, .drift { animation: none; }
+}
 .words { top: 16%; width: 100%; text-align: center; }
 .words p, .words time { text-transform: uppercase; display: block; font-size: 2.6cqw; font-weight: 600; letter-spacing: .26em; }
 .words h2 { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 44cqw; line-height: .98; font-family: var(--title-face); font-weight: 400; }
@@ -99,8 +104,7 @@
 .review dl { margin-block: 12px; }
 .review dl div { padding-block: 7px; border-bottom: 1px solid var(--divider); }
 .review dl div:last-child { font-size: 16px; font-weight: 700; padding-block: 13px; }
-.review dt { overflow-wrap: anywhere; }
-.review small { display: block; color: var(--caption); font-size: 12px; font-variant-numeric: tabular-nums; }
+.review p { overflow-wrap: anywhere; }
 .review dd { flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .note { margin-block: 14px; }
 .review .primary { margin-top: 18px; width: 100%; }

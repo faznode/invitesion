@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { checkScene, sceneSchema } from './theme-scene';
 import { kindCodes, metadataSchema, permanentId, scopeSchema, validMedium, type MoodKind } from './asset-mood';
 
 const key = z.string().max(80).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
@@ -20,8 +21,13 @@ export const assetBankSchema = z.object({
   scope: scopeSchema.optional(),
   offers: z.array(option).min(1).max(500),
   slots: z.array(slot).min(1).max(50),
-}).strict().superRefine(({ scope, offers, slots }, ctx) => {
+  scene: sceneSchema.optional(),
+}).strict().superRefine(({ scope, offers, slots, scene }, ctx) => {
   const reject = (message: string) => ctx.addIssue({ code: 'custom', message });
+  if (scene) {
+    const issue = scope ? checkScene(scene, slots) : 'Only scoped packages can place moving layers.';
+    if (issue) reject(issue);
+  }
   const byId = new Map(offers.map((asset) => [asset.id, asset]));
   if (byId.size !== offers.length || new Set(slots.map((entry) => entry.id)).size !== slots.length) {
     reject('Asset and slot IDs must each be unique.');

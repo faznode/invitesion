@@ -13,7 +13,7 @@ export default function ThemeStudioPage() {
   const library = reviewLibrary();
   if (!library) notFound();
   return (
-    <ThemeStudio key={library.scope.templateId} bank={library} name="Royal Garden" mood="Javanese"
+    <ThemeStudio preview={library} name="Royal Garden" mood="Javanese"
       brand={<Wordmark size="sm" href="/" />} />
   );
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { assetBankSchema } from '../../lib/invitation/asset-bank';
+import { themeSections } from '../../lib/invitation/theme-scene';
 import { categoryCodes, permanentId } from '../../lib/invitation/asset-mood';
 
 /**
@@ -9,7 +10,7 @@ import { categoryCodes, permanentId } from '../../lib/invitation/asset-mood';
 const activeCategories = Object.keys(categoryCodes) as (keyof typeof categoryCodes)[];
 export const NICHES = ['islamic-wedding', 'engagement', 'aqiqah', 'khitanan', 'memorial', ...activeCategories] as const;
 export const TIERS = ['basic', 'premium', 'signature'] as const;
-export const SECTION_IDS = ['cover', 'couple', 'events', 'countdown', 'gallery', 'gift', 'rsvp', 'wishes', 'quote', 'closing'] as const;
+export const SECTION_IDS = themeSections;
 export const LOCALES = ['id', 'en'] as const;
 /** Typography ids that need no font file: the renderer maps them to system stacks. */
 export const SYSTEM_FONTS = ['system-serif', 'system-sans'] as const;
@@ -119,8 +120,11 @@ export const manifestSchema = z
     assetBank: assetBankSchema.optional(),
   })
   .strict()
-  .superRefine(({ id, version, niche, assets, assetBank, motion }, ctx) => {
+  .superRefine(({ id, version, niche, assets, assetBank, motion, sections }, ctx) => {
     const scope = assetBank?.scope;
+    if (scope && (!assetBank?.scene || assetBank.scene.some((layer) => sections.filter((section) => section.id === layer.section).length !== 1))) {
+      ctx.addIssue({ code: 'custom', path: ['assetBank', 'scene'], message: 'Place scoped layers in unambiguous sections of this design.' });
+    }
     if (scope && (id !== scope.templateId || version !== scope.templateVersion || niche !== scope.category)) {
       ctx.addIssue({ code: 'custom', path: ['assetBank', 'scope'], message: 'Asset library belongs to another template version or category.' });
     }

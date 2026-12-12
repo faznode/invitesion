@@ -7,6 +7,26 @@
     "templateId": "royal-garden",
     "templateVersion": "1.0.0"
   },
+  "scene": [
+    { "slotId": "background", "section": "cover" },
+    { "slotId": "texture", "section": "cover", "frame": { "x": 0, "y": 0, "width": 100, "height": 100, "opacity": 0.2 } },
+    {
+      "slotId": "ornament", "section": "cover",
+      "frame": { "x": 40, "y": 5, "width": 20, "height": 8 },
+      "variants": [{ "assetId": "WED-JV-P-ORN-9001", "frame": { "x": 35, "y": 5, "width": 30, "height": 8 } }]
+    },
+    {
+      "slotId": "object", "section": "cover",
+      "frame": { "x": 80, "y": 87, "width": 14, "height": 10, "rotate": 18 },
+      "effect": { "preset": "float", "durationMs": 6000 },
+      "variants": [{
+        "assetId": "WED-JV-P-OBJ-9001",
+        "frame": { "x": 72, "y": -4, "width": 37, "height": 25, "rotate": -10 },
+        "effect": { "preset": "sway", "durationMs": 4500, "delayMs": 200 }
+      }]
+    },
+    { "slotId": "motion", "section": "cover" }
+  ],
   "slots": [
     {
       "id": "background",

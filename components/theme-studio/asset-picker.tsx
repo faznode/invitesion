@@ -2,70 +2,61 @@
 
 import { useId, useState } from 'react';
 import { Check, ChevronDown, Crown, Flower2, ImageIcon, Layers, Sparkles, Wind } from 'lucide-react';
-import type { AssetSelection } from '@/lib/invitation/asset-bank';
-import type { MoodBank, MoodOffer } from '@/lib/invitation/mood-catalog';
+import type { PreviewChoices, ThemePreview } from '@/lib/invitation/theme-preview';
 import styles from './studio.module.css';
 
 const icons = { background: ImageIcon, object: Flower2, ornament: Sparkles, texture: Layers, motion: Wind };
+const titles = { background: 'Background', object: 'Object', ornament: 'Ornament', texture: 'Texture', motion: 'Motion' };
 const money = new Intl.NumberFormat('en-US');
 export const price = (amount: number) => `IDR ${money.format(amount)}`;
-export const previewSource = (id: string) => `/theme-studio/${encodeURIComponent(id)}`;
+export const previewSource = (code: string) => `/theme-studio/${encodeURIComponent(code)}`;
 
-function Swatch({ offer }: { offer: MoodOffer }) {
-  if (offer.kind === 'motion') {
-    return <span className={styles.motionSwatch}><Wind aria-hidden="true" />{offer.metadata.fps} fps</span>;
-  }
-  return <img src={previewSource(offer.id)} alt="" data-kind={offer.kind} />;
-}
-
-export function AssetPicker({ bank, placements, onPick, locked }: {
-  bank: MoodBank;
-  placements: AssetSelection;
-  onPick: (choices: AssetSelection) => void;
+export function AssetPicker({ preview, choices, onPick, locked }: {
+  preview: ThemePreview;
+  choices: PreviewChoices;
+  onPick: (choices: PreviewChoices) => void;
   locked: boolean;
 }) {
   const prefix = useId();
-  const [open, setOpen] = useState<string | null>(bank.slots[0].id);
-  const byId = new Map(bank.offers.map((offer) => [offer.id, offer]));
+  const [open, setOpen] = useState<number | null>(0);
   return (
     <div className={styles.picker}>
-      {bank.slots.map((slot) => {
-        const selected = placements.find(({ slotId }) => slotId === slot.id)?.assetId;
-        const current = selected ? byId.get(selected) : null;
-        const expanded = open === slot.id;
-        const Icon = icons[slot.kind as MoodOffer['kind']];
-        const group = `${prefix}-${slot.id}`;
-        const options = slot.options.map((id) => byId.get(id)!);
-        const pick = (assetId: string | null) => onPick(placements.map((item) => item.slotId === slot.id ? { slotId: slot.id, assetId } : item));
+      {preview.slots.map(({ kind, options, initial, section }, index) => {
+        const selected = choices[index];
+        const expanded = open === index;
+        const Icon = icons[kind];
+        const group = `${prefix}-${index}`;
+        const title = section === 'cover' ? titles[kind] : `${titles[kind]} · ${section}`;
+        const pick = (code: string | null) => onPick(choices.map((current, i) => i === index ? code : current));
         return (
-          <section key={slot.id}>
+          <section key={group}>
             <h2>
               <button className={styles.row} type="button" aria-expanded={expanded} aria-controls={group}
-                onClick={() => setOpen(expanded ? null : slot.id)}>
+                onClick={() => setOpen(expanded ? null : index)}>
                 <Icon size={18} aria-hidden="true" />
-                <span>{slot.label}</span>
-                <span className={styles.value}>{current?.label ?? 'None'}</span>
+                <span>{title}</span>
+                <span className={styles.value}>{selected ?? 'None'}</span>
                 <ChevronDown size={16} aria-hidden="true" />
               </button>
             </h2>
             <fieldset id={group} hidden={!expanded} disabled={locked}>
-              <legend className="sr-only">{slot.label} options</legend>
+              <legend className="sr-only">{title} options</legend>
               <div className={styles.options}>
-                {options.map((offer) => (
-                  <label key={offer.id} className={styles.option}>
-                    <input type="radio" className="sr-only" name={group} value={offer.id} checked={selected === offer.id} onChange={() => pick(offer.id)} />
+                {options.map(({ code, priceIdr }) => (
+                  <label key={code} className={styles.option}>
+                    <input type="radio" className="sr-only" name={group} value={code} checked={selected === code} onChange={() => pick(code)} />
                     <span className={styles.sample}>
-                      <Swatch offer={offer} />
-                      {selected === offer.id && <span className={styles.check}><Check size={14} strokeWidth={3} aria-hidden="true" /></span>}
+                      {kind === 'motion' ? <Wind aria-hidden="true" /> : <img src={previewSource(code)} alt="" data-kind={kind} />}
+                      {selected === code && <span className={styles.check}><Check size={14} strokeWidth={3} aria-hidden="true" /></span>}
                     </span>
-                    <strong>{offer.label}</strong>
-                    {offer.tier === 'premium' ? (
-                      <span className={styles.paid}><Crown size={15} aria-hidden="true" />Premium · {price(offer.bundledIdr)}</span>
+                    <span className={styles.code}>{code}</span>
+                    {priceIdr ? (
+                      <span className={styles.paid}><Crown size={15} aria-hidden="true" />Premium · {price(priceIdr)}</span>
                     ) : <span>Included</span>}
                   </label>
                 ))}
               </div>
-              {slot.defaultId === null && <button type="button" className={styles.clear} onClick={() => pick(null)}>Remove {slot.label.toLowerCase()}</button>}
+              {initial === null && <button type="button" className={styles.clear} onClick={() => pick(null)}>Remove {titles[kind].toLowerCase()}</button>}
             </fieldset>
           </section>
         );

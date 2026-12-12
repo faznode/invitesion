@@ -1,5 +1,6 @@
 import { assetBankSchema, type AssetBank } from './asset-bank';
-import type { AssetMetadata, AssetScope, MoodKind } from './asset-mood';
+import { z } from 'zod';
+import { permanentId, type AssetMetadata, type AssetScope, type MoodKind } from './asset-mood';
 
 export type MoodOffer = AssetBank['offers'][number] & { kind: MoodKind; metadata: AssetMetadata };
 export type MoodBank = Omit<AssetBank, 'scope' | 'offers'> & { scope: AssetScope; offers: MoodOffer[] };
@@ -11,11 +12,25 @@ export function parseMoodBank(input: unknown): MoodBank {
   return bank as MoodBank;
 }
 
-export type AssetRegister = Readonly<Record<string, { moodId: string; sha256: string; retired?: true }>>;
+export const publicAssetCode = z.string().regex(/^INV-[A-Z]{2}[A-Z][A-Za-z]{1,11}-(?:0[1-9]|[1-9]\d{1,3})$/);
+export const registerSchema = z.record(permanentId, z.object({
+  moodId: z.string().max(64).regex(/^MOOD-[A-Z]+(?:-[A-Z]+)*$/),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/), publicCode: publicAssetCode, retired: z.literal(true).optional(),
+}).strict()).superRefine((rows, ctx) => {
+  const reserved = new Set<string>();
+  for (const [id, { publicCode }] of Object.entries(rows)) {
+    const folded = publicCode.toLowerCase();
+    if (!publicCode.startsWith(`INV-${id.split('-')[1]}`) || reserved.has(folded)) {
+      ctx.addIssue({ code: 'custom', path: [id, 'publicCode'], message: 'Reserve a unique public code for this mood, including retired assets.' });
+    }
+    reserved.add(folded);
+  }
+});
+export type AssetRegister = Readonly<z.infer<typeof registerSchema>>;
 
 /** The prior register is version controlled. Keep retired IDs and file fingerprints reserved indefinitely. */
 export function indexMoodLibraries(packages: readonly unknown[], previous: AssetRegister) {
-  const register = { ...previous };
+  const register = registerSchema.parse(previous);
   const owners = new Map<string, string>();
   const codes = new Map<string, string>();
   const definitions = new Map<string, string>();
@@ -29,9 +44,8 @@ export function indexMoodLibraries(packages: readonly unknown[], previous: Asset
     }
     if (owners.has(row.sha256) && owners.get(row.sha256) !== id) throw new Error(`Master already assigned: ${id}`);
     owners.set(row.sha256, id);
-    register[id] = row;
   };
-  for (const [id, row] of Object.entries(previous)) reserve(id, row);
+  for (const [id, row] of Object.entries(register)) reserve(id, row);
   for (const input of packages) {
     const bank = parseMoodBank(input);
     const { templateId, moodId } = bank.scope;
@@ -43,7 +57,10 @@ export function indexMoodLibraries(packages: readonly unknown[], previous: Asset
       if (existing && (existing.retired || existing.sha256 !== metadata.sha256 || existing.moodId !== moodId)) {
         throw new Error(`Cannot reuse permanent asset ID: ${id}`);
       }
-      reserve(id, { moodId, sha256: metadata.sha256 });
+      if (!existing) {
+        if (owners.has(metadata.sha256)) throw new Error(`Master already assigned: ${id}`);
+        throw new Error(`Unregistered asset: ${id}`);
+      }
       const definition = JSON.stringify({ ...offer, metadata: { ...metadata, templates: [...metadata.templates].sort() } });
       if (definitions.has(id) && definitions.get(id) !== definition) throw new Error(`Inconsistent shared asset: ${id}`);
       definitions.set(id, definition);
