@@ -39,7 +39,7 @@ A digital invitation service for Indonesia. Customers draft for free, pay once p
 
 ## Launch flag matrix (F.5)
 
-**Not approved for launch.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect. See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. The operator must also verify the engine settings separately.
+**Not approved for launch.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect. See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. For each approved entry, the corresponding owner decision must explicitly name the flag and value. The checker rejects an unrelated decision ID. The operator must also verify the running engine separately; preflight compares its occasion profile setting with the web configuration.
 
 | Flag | Default | Launch | Decision | What to verify before relying on the setting |
 |---|---|---|---|---|
