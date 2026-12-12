@@ -21,6 +21,8 @@ function referenceResolve(value: string | null | undefined, fallbackZone?: strin
     const minutes = (Math.abs(Number(offset[1])) * 60 + Number(offset[2])) * (offset[1].startsWith('-') ? -1 : 1);
     return { date: new Date(date.getTime() + minutes * 60_000), timeZone: 'UTC', label: `UTC${key}` };
   }
+  // The international extension changes only UTC instants in this matrix: show the named venue, not Jakarta.
+  if (fallbackZone === 'Europe/Berlin') return { date, timeZone: fallbackZone, label: 'UTC+01:00' };
   const zone = fallbackZone && Object.prototype.hasOwnProperty.call(ZONES, fallbackZone) ? fallbackZone : 'Asia/Jakarta';
   return { date, timeZone: zone, label: ZONES[zone] };
 }
@@ -43,6 +45,15 @@ const reference = {
     return { weekday: long.weekday, day: long.day, month: long.month, monthShort: parts({ month: 'short' }).month.replace('.', ''), year: long.year };
   },
 };
+
+test('a UTC instant uses the international venue day for the heading, tile and event time', () => {
+  const utc = '2027-02-01T01:20:00Z';
+  const zone = 'America/Los_Angeles';
+  assert.equal(formatEventDate(utc, zone), 'Sunday, 31 January 2027');
+  assert.equal(eventDateParts(utc, zone)?.day, '31');
+  assert.equal(formatEventTime(utc, zone), '17:20 UTC-08:00');
+  assert.equal(formatEventTime(utc, 'Invalid/City'), '08:20 WIB');
+});
 
 const VALUES = [
   '2026-11-21T08:00:00+07:00', '2026-11-21T23:30:00+08:00', '2026-12-31T23:59:00+09:00', '2027-01-01T00:15:00+07:00',

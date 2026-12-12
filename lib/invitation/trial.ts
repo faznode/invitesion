@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { profileFormFor, type ProfileForm } from '../occasions/profile-form';
 import { boundedSlugBase, catalogIdOfDefaults } from './creation-rules';
 import { detailConfigSchema, EVENT_DELIVERY_MODES, type DetailConfig } from './detail-config';
+import { localTimeChoices } from './datetime-local';
 import { EVENT_ID_PATTERN, legacyEventPosition } from './event-ids';
 import { applyProfileNames, newInvitationConfig } from './new-invitation';
 import { MEMORIAL_COPY, occasionOf, type Occasion } from './occasion';
@@ -22,9 +23,26 @@ type Config = Record<string, unknown>;
 type Env = Record<string, string | undefined>;
 
 export const TRIAL_NAME_MAX = 60;
-export const TRIAL_ZONES = ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'] as const;
-export type TrialZone = (typeof TRIAL_ZONES)[number];
-const ZONE_OFFSETS: Record<TrialZone, string> = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00' };
+// Feed the server's exact list to the form: browser and server ICU editions can disagree on city aliases.
+export const TRIAL_ZONES = [...new Set([
+  'Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura', 'UTC',
+  ...[...Intl.supportedValuesOf('timeZone'), 'Asia/Kathmandu', 'Asia/Kolkata', 'Europe/Kyiv'].sort(),
+])];
+export type TrialZone = string;
+const allowedZones = new Set(TRIAL_ZONES);
+
+type TrialTime = { date: string; time: string; zone: string; occurrence?: 'earlier' | 'later' };
+
+export function trialStartAt(input: TrialTime): string | undefined {
+  if (!input.date || !allowedZones.has(input.zone)) return;
+  return localTimeChoices(`${input.date}T${input.time}`, input.zone)[input.occurrence === 'later' ? 1 : 0];
+}
+
+function checkTrialTime(input: TrialTime, ctx: z.RefinementCtx) {
+  if (input.date && allowedZones.has(input.zone) && !trialStartAt(input)) {
+    ctx.addIssue({ code: 'custom', path: ['time'], message: 'This local time does not exist on that date. Choose another time.' });
+  }
+}
 
 /**
  * Typed names keep every script (RTL, emoji, long names up to the limit); control characters and explicit bidi
@@ -39,7 +57,7 @@ const nameField = z
   .transform((value) => value.replace(CONTROL_CHARS, '').replace(BIDI_CONTROLS, '').trim())
   .pipe(z.string().max(TRIAL_NAME_MAX, `At most ${TRIAL_NAME_MAX} characters.`));
 
-export const trialInputSchema = z
+const trialFieldsSchema = z
   .object({
     /** The chosen catalog theme (`templates.ts` slug). */
     slug: z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -52,11 +70,14 @@ export const trialInputSchema = z
     /** The event's date, `YYYY-MM-DD`, or empty while the visitor has not chosen one. */
     date: z.union([z.literal(''), z.string().date('That date is not valid.')]),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'That time is not valid.'),
-    zone: z.enum(TRIAL_ZONES),
+    zone: z.string().max(64).refine((zone) => allowedZones.has(zone), 'Choose a listed time zone.'),
+    occurrence: z.enum(['earlier', 'later']).optional(),
     /** How guests attend (`events[].deliveryMode`). Read only with a date: a wizard's draft has an event only then. */
     mode: z.enum(EVENT_DELIVERY_MODES).optional(),
   })
   .strict();
+
+export const trialInputSchema = trialFieldsSchema.superRefine(checkTrialTime);
 
 export type TrialInput = z.infer<typeof trialInputSchema>;
 
@@ -70,7 +91,7 @@ export const EMPTY_TRIAL_INPUT: Omit<TrialInput, 'slug'> = { first: '', second: 
 export const draftKeySchema = z.string().uuid();
 
 /** What the visitor's cookie carries: the input plus the draft key. */
-export const trialStateSchema = trialInputSchema.extend({ v: z.literal(1), key: draftKeySchema }).strict();
+export const trialStateSchema = trialFieldsSchema.extend({ v: z.literal(1), key: draftKeySchema }).strict().superRefine(checkTrialTime);
 export type TrialState = z.infer<typeof trialStateSchema>;
 
 /** Base64url JSON; a cookie value never needs quoting or escaping. */
@@ -164,7 +185,12 @@ export function applyTrialContent(config: Config, eventType: string, input: Omit
   if (input.date) {
     const title = occasionOf(config) === 'memorial' ? MEMORIAL_COPY.firstEventTitle : (form?.title ?? EVENT_TITLES[eventType] ?? EVENT_TITLES.tasyakuran);
     const deliveryMode = input.mode && input.mode !== 'in_person' ? input.mode : undefined;
-    next.events = [withoutUndefined({ id: trialEventId(key), title, startAt: `${input.date}T${input.time}:00${ZONE_OFFSETS[input.zone]}`, deliveryMode })];
+    const startAt = trialStartAt(input);
+    if (!startAt) throw new Error('Invalid event time.');
+    next.events = [withoutUndefined({ id: trialEventId(key), title, startAt, deliveryMode })];
+  }
+  if (input.zone && (input.date || input.zone !== EMPTY_TRIAL_INPUT.zone)) {
+    next.eventOperations = { ...section(config, 'eventOperations'), timezone: input.zone };
   }
   return next;
 }

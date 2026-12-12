@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # design-system.md — the platform's design system, as built, and the patterns an engineer builds against
 > WHAT: The canonical reference for Invitesion's tokens, type, spacing, components and wordmark as they exist in code; the reusable pattern for each surface (catalog and category pages, editor, checkout, customer and administrator dashboards, the published invitation); the state catalogue (loading, empty, validation, error, success, expired) tied to the backend answer that causes each state; what exists, what the engineer builds, and where the owner's final visual design and templates plug in.
-> STATUS: v1.3, 2026-12-06 (Session 13 review, `D-101`; builds on thirteenth-session RSVPify-led findings `CW-26`–`CW-33`, `AR-43`–`AR-44` and adds Joy 4-track REA 6.8.0 deep findings `CW-34`–`CW-36` plus newly verified code defects `AR-45`–`AR-48` across §§8–9, §11, and §13). Sections 2 to 6 are read from the tree (`app/globals.css`, `app/layout.tsx`, `components/`); sections 7 to 10 are contracts for the engineering pass. Nothing here is a visual approval: the owner designs the final look and the final templates separately (ADR-O16, ADR-O23). Screens named "observed" were opened in the local preview in fixture mode.
+> STATUS: Session 77, 2026-12-12: see §13 for DS-01–13, Manage Center target measurements, venue alias handling and unresolved decisions. Baseline: v1.3, 2026-12-06 (Session 13 review, `D-101`; builds on thirteenth-session RSVPify-led findings `CW-26`–`CW-33`, `AR-43`–`AR-44` and adds Joy 4-track REA 6.8.0 deep findings `CW-34`–`CW-36` plus newly verified code defects `AR-45`–`AR-48` across §§8–9, §11, and §13). Sections 2 to 6 are read from the tree (`app/globals.css`, `app/layout.tsx`, `components/`); sections 7 to 10 are contracts for the engineering pass. Nothing here is a visual approval: the owner designs the final look and the final templates separately (ADR-O16, ADR-O23). Screens named "observed" were opened in the local preview in fixture mode.
 > OWNER: The product owner for every visual choice; the Architect role maintains this file
 > DEPS: contracts.md, phases.md, decisions.md, category-crosswalk.md, reference/08-template-system-and-harness.md, ../../app/globals.css, ../../components/brand/wordmark.tsx, ../../tools/template-harness/policy.ts
 > GREP: design system, tokens, typography, wordmark, janur, ink, paper, components, states, loading, empty, validation, error, expired, gated, capacity, waitlist, deliveryMode, agenda, speakers, reduced motion, accessibility, navigation, responsive, DS-
@@ -210,6 +210,46 @@ A category never gets its own token, font, route shape, reply contract or paymen
 | A new token, font or motion tier | `app/globals.css`, `app/layout.tsx`, the family manifest | recorded in §2 to §4 of this file in the same change |
 
 ## 13. Gaps (DS- ids), each with its owner
+
+**Current review, session 76.** This table replaces the status, not the observations, of the original register below. Earlier BUILD cells describe the historical contract. See [workflow coverage](coverage.md) and [fixture evidence](../worklog/2026-12-12-session-76-coverage.md). No new visual system or artwork was commissioned.
+
+| ID | Present state | Evidence and next action |
+|---|---|---|
+| DS-01 | Source exit met, internationalization open | B.17 accepted. Do not remove the retained inventory. Translation, translated media and RTL layout are a distinct project. |
+| DS-02 | Partial, other surfaces open | Semantic roles now cover schedule inputs and the Manage Center header, navigation and shared settings wrapper. Removed the repeated Active pills that competed with the invitation state. Review the nested question editor, shell and other legacy screens separately. |
+| DS-03 | Partial | The old back link measured 17 px high and header actions 40 px in the isolated render. Session 77: all 21 settings actions and labelled controls measured at least 44 px from 360 to 1280 px and at 200% root text size. Visible keyboard focus and complete link names. See [scope](../worklog/2026-12-12-session-77-venue-review.md). The integrated manager header also measured 44 px per action after save and reload at 360 px. The surrounding customer shell remains open: menu 40 px and profile 36 px. Check the drawer close and sign-out actions too. Other surfaces and physical devices still need review. |
+| DS-04 | Partial, Q-O22 | Checked all three states: the guest restriction appears only after expiry and checkout only on drafts. No change to host rights. Reconcile other dashboard and editor states, renewals, notices and retention only after policy approval. |
+| DS-05 | Implemented, rollout pending | Pricing and other entry paths are wired; E.7 still depends on the flag and real sign-up. |
+| DS-06 | Owner decision | Light surface under a dark preference is current behavior. Do not invert guest artwork. A second platform palette needs review and contrast testing. |
+| DS-07 | Open | Two route-level loading files: invitation detail and console activity. Audit slow surfaces after access checks; never reveal role or record presence in a loading shell. |
+| DS-08 | Implemented | Exclusions and existing refusal states covered by B.11–12. Recheck with the release writer. |
+| DS-09 | Implemented | B.14–15: grouped live actions, version guards, single saveable settings fields, no second deadline, check-in opt-in and roster chooser. F.6 is separate. |
+| DS-10 | Implemented locally | B.16: tone presets, copy fallback, sent filtering and social preview. Manual sent state only. C6 remains held. |
+| DS-11 | Implemented locally | E.3: agenda, speakers, formats and post-event access. Profiles and photos are separately gated. |
+| DS-12 | Implemented locally | E.4: full and waiting states, party preservation, host controls and promotion. No unsolicited notice. |
+| DS-13 | AR-129 reviewed; AR-130 review due, AR-133 open | B.15/E.7: shared venue options, inline gap errors, two offset choices when needed and local reporting. Session 77 corrected the remaining legacy alias date disagreement: WIT can be the next day when Jakarta is not. Check real sign-up, runtime zone releases, devices and calendar clients before rollout. |
+
+### Design supply is separate from rendering support
+
+[The active catalog by form profile](coverage.md#does-each-audience-actually-have-a-choice) has just one example in 14 occasions, including 10 of the 12 Organisation occasions. A selector cannot offer a second same-occasion design where none exists. See the owner intake priorities there rather than changing coverage by relabeling a mock.
+
+### Static triage on the session 76 implementation
+
+Counts are **files with at least one match**, not violations. Scope: recursive TSX per directory. Direct colors: background, text, border, ring or gradient stops with white, black or a numbered standard palette. Small type: `text-xs` or explicit 9–13 px. Short height: `h-8` through `h-10` or corresponding minimum heights. Icons and non-interactive elements can match. The shared button, loaded CSS and real target boxes still require visual inspection.
+
+| Directory | TSX | Direct colors | Small type | Short height |
+|---|---:|---:|---:|---:|
+| `app/(customer)` | 66 | 49 | 47 | 23 |
+| `components/dashboard` | 9 | 9 | 9 | 8 |
+| `app/(admin)` | 22 | 17 | 14 | 7 |
+| `components/admin` | 1 | 1 | 1 | 1 |
+| `app/create` | 7 | 0 | 2 | 0 |
+| `components/invitation` | 20 | 1 | 14 | 3 |
+| `components/site` | 21 | 0 | 0 | 0 |
+
+The mobile trial, settings and edited schedule fit at 360 px. The observed correction from a skipped hour to a repeated hour briefly left an error on a valid choice; the wizard now clears it as the time fields change and ignores superseded preview results. This is scoped evidence, not a pass for every route or every WCAG criterion. Review queue: first keyboard/focus, target size, overflow and text scaling on editing and guest response; next dashboard status colors and small labels; then loading and empty states. Keep the owner’s art separate.
+
+### Original session 13 observations (historical only)
 | Id | Gap | Owner · step |
 |---|---|---|
 | DS-01 | Mixed languages on workspace screens | BUILD with the owner's copy · beside any workspace change |

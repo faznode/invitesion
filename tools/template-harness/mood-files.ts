@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { moodPreviewFile, type AssetMetadata } from '../../lib/invitation/asset-mood';
-import { imageInfo, sha256 } from './files';
+import { crc32, imageInfo, sha256 } from './files';
 
 export function readMoodFile(root: string, name: string) {
   const path = realpathSync(join(root, name));
@@ -60,10 +60,16 @@ function checkPngChunks(bytes: Buffer, transparent: boolean) {
   }
   let pixels = false;
   let alpha = [4, 6].includes(bytes[25]);
-  for (let offset = 33; offset + 12 <= bytes.length;) {
+  for (let offset = 8; offset + 12 <= bytes.length;) {
     const length = bytes.readUInt32BE(offset);
     const tag = bytes.toString('latin1', offset + 4, offset + 8);
-    offset += 12 + length;
+    const checksum = offset + 8 + length;
+    if (checksum + 4 > bytes.length) break;
+    // The decoder can return a full frame even when a chunk's stored CRC is wrong.
+    if (crc32(bytes.subarray(offset + 4, checksum)) !== bytes.readUInt32BE(checksum)) {
+      throw new Error('Invalid PNG chunk checksum.');
+    }
+    offset = checksum + 4;
     if (tag === 'acTL') throw new Error('Expected a static PNG master.');
     if (tag === 'tRNS' && !pixels && length) alpha = true;
     if (tag === 'IDAT' && length) pixels = true;

@@ -11,12 +11,9 @@
  * `tests/b15-datetime-local.test.ts` holds every result against the schema; `tests/b15-editor-pickers.test.ts` holds
  * the zone a picker works in.
  */
-import { INDONESIAN_ZONES, indonesianZoneOf, isIndonesianZone, type IndonesianZone } from './event-time';
+import { INDONESIAN_ZONES, indonesianZoneOf, isIndonesianZone, matchingInternationalZone, namedTimeZone, type IndonesianZone } from './event-time';
 
 export const DEFAULT_EVENT_ZONE: IndonesianZone = 'Asia/Jakarta';
-
-/** WIB, WITA and WIT, as hosts write them in the free-text zone field, to the zone each names. */
-const ZONE_BY_LABEL = Object.fromEntries(Object.entries(INDONESIAN_ZONES).map(([zone, label]) => [label, zone])) as Record<string, IndonesianZone>;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -26,6 +23,7 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat | null {
   if (known) return known;
   try {
     const created = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (formatters.size >= 128) formatters.clear();
     formatters.set(timeZone, created);
     return created;
   } catch {
@@ -38,20 +36,16 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat | null {
  * when the field is empty or names a zone nobody knows, so a typing mistake in Settings cannot break the editor.
  */
 export function pickerZone(name?: string | null): string {
-  const zone = name?.trim();
-  if (!zone) return DEFAULT_EVENT_ZONE;
-  const byLabel = ZONE_BY_LABEL[zone.toUpperCase()];
-  if (byLabel) return byLabel;
-  return formatterFor(zone) ? zone : DEFAULT_EVENT_ZONE;
+  return namedTimeZone(name) ?? DEFAULT_EVENT_ZONE;
 }
 
 /**
- * The zone one picker works in. A value saved with an Indonesian offset keeps its own zone, which is the zone the guest
+ * An explicit matching overseas venue wins first. Otherwise a local offset keeps its own zone, which is the zone the guest
  * page shows it in (`event-time.ts`): a WITA event stays a WITA event when its time is moved, whatever the invitation's
  * zone says. Every other value, and an empty field, use the invitation's zone as `pickerZone` reads it.
  */
 export function pickerZoneFor(stored: string | null | undefined, zoneName?: string | null): string {
-  return indonesianZoneOf(stored) ?? pickerZone(zoneName);
+  return matchingInternationalZone(stored, zoneName) ?? indonesianZoneOf(stored) ?? pickerZone(zoneName);
 }
 
 /** What a picker calls its zone beside its label: WIB, WITA or WIT, and the zone's own name for any other. */
@@ -89,28 +83,25 @@ export function toDateTimeLocal(stored: string | null | undefined, zoneName?: st
   return `${pad(wall.year, 4)}-${pad(wall.month)}-${pad(wall.day)}T${pad(wall.hour)}:${pad(wall.minute)}`;
 }
 
-/**
- * What the picker holds to the stored value, with the zone's offset at that wall-clock time:
- * `2026-08-01T10:00:00+07:00`. `undefined` for an empty input or a date that does not exist, which is how the editor
- * clears a field.
- *
- * Where a clock change skips the chosen time (never in Indonesia), the result is still a valid value within the hour.
- */
+/** Zero instants in a clock gap, one normally, two in a repeated interval (earlier instant first). */
+export function localTimeChoices(local: string | null | undefined, zoneName?: string | null): string[] {
+  const match = local?.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
+  if (!match) return [];
+  const text = `${match[1]}:${match[2] ?? '00'}`;
+  const wall = Date.parse(`${text}Z`);
+  if (!Number.isFinite(wall) || new Date(wall).toISOString().slice(0, 19) !== text) return [];
+  const zone = pickerZone(zoneName);
+  // Probe either side of a transition, then verify each candidate at the actual instant.
+  // Offset changes need not be a whole hour (Lord Howe) and can even skip a day (Apia).
+  const day = 86_400_000;
+  const offsets = new Set([offsetMinutes(wall - day, zone), offsetMinutes(wall + day, zone)]);
+  return [...offsets].sort((a, b) => b - a).flatMap((offset) => {
+    if (Math.abs(offset) > 14 * 60 || offsetMinutes(wall - offset * 60_000, zone) !== offset) return [];
+    const ahead = Math.abs(offset);
+    return [`${text}${offset < 0 ? '-' : '+'}${pad(Math.floor(ahead / 60))}:${pad(ahead % 60)}`];
+  });
+}
+
 export function fromDateTimeLocal(local: string | null | undefined, zoneName?: string | null): string | undefined {
-  const match = local?.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
-  if (!match) return undefined;
-  const [year, month, day, hour, minute, second] = [match[1], match[2], match[3], match[4], match[5], match[6] ?? '00'];
-  const wall = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
-  const read = new Date(wall);
-  // `Date.UTC` rolls 30 February into March and hour 24 into the next day: such an input is not a time anyone chose.
-  if (
-    read.getUTCFullYear() !== Number(year) || read.getUTCMonth() + 1 !== Number(month) || read.getUTCDate() !== Number(day) ||
-    read.getUTCHours() !== Number(hour) || read.getUTCMinutes() !== Number(minute) || read.getUTCSeconds() !== Number(second)
-  ) return undefined;
-  const timeZone = pickerZone(zoneName);
-  // The offset depends on the instant and the instant on the offset: a second reading settles it across a clock change.
-  let offset = offsetMinutes(wall, timeZone);
-  offset = offsetMinutes(wall - offset * 60_000, timeZone);
-  const ahead = Math.abs(offset);
-  return `${year}-${month}-${day}T${hour}:${minute}:${second}${offset < 0 ? '-' : '+'}${pad(Math.floor(ahead / 60))}:${pad(ahead % 60)}`;
+  return localTimeChoices(local, zoneName)[0];
 }

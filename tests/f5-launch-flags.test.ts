@@ -112,6 +112,19 @@ test('F.5: escaped separators and conflicting plain decision IDs cannot stand in
   assert.throws(() => review(overview.replace('ADR-O26 | Keep', 'ADR-O26 \\| Keep')), /F\.5/);
 });
 
+test('F.5: a visible owner row without its outer pipes cannot hide a contradictory decision', () => {
+  const start = decisions.indexOf(ownerHeader);
+  const end = decisions.indexOf('\n\n', start);
+  assert.ok(start >= 0 && end > start);
+  for (const id of ['ADR-O26', '**ADR-O26**']) {
+    const row = `${id} | Opposite setting | F.5: \`FLAG_CARD_RAIL=on\``;
+    for (const line of [row, `${row} |`, `| ${row}`, `  ${row}`, `${id} | Superseded | Closed`, id, `Note\n${row}`]) {
+      const appended = `${decisions.slice(0, end)}\n${line}${decisions.slice(end)}`;
+      assert.throws(() => reviewLaunchFlags(overview, appended, {}), /decision/i, line);
+    }
+  }
+});
+
 test('F.5: an isolated, fully decided matrix matches only when all runtime values agree', () => {
   const inputs = flagNames.map((name) => `| ${name} | ${isFlagOn(name, {}) ? 'on' : 'off'} | off | ADR-O999 | Test |`);
   const document = ['## Launch flag matrix (F.5)', '| Flag | Default | Launch | Decision | What to verify before relying on the setting |', '|---|---|---|---|---|', ...inputs].join('\r\n');

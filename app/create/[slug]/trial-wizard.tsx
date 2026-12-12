@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react';
+import { ClockOccurrence } from '@/components/invitation/clock-occurrence';
+import { ZoneOptions } from '@/components/invitation/zone-options';
+import { localTimeChoices } from '@/lib/invitation/datetime-local';
 import Link from 'next/link';
 import { ArrowUpRight, Check, ChevronDown, Eye, LoaderCircle } from 'lucide-react';
 import { saveTrial, updateTrial, type TrialField, type TrialFieldErrors, type TrialFormValues } from '../actions';
@@ -19,6 +22,7 @@ export type TrialThemeLink = Omit<TrialThemeOption, 'occasion'> & { occasion: st
 
 type Props = {
   initial: TrialFormValues;
+  zones: string[];
   /** D-055: one key for this wizard's draft, sent with every update and save (a repeat then finds the same draft). */
   draftKey: string;
   fields: { first: string; second: string | null; secondRequired: boolean; fact?: string };
@@ -35,12 +39,6 @@ type Props = {
 };
 
 type PreviewStatus = 'sample' | 'updating' | 'updated' | 'invalid';
-
-const ZONES = [
-  { value: 'Asia/Jakarta', label: 'WIB' },
-  { value: 'Asia/Makassar', label: 'WITA' },
-  { value: 'Asia/Jayapura', label: 'WIT' },
-] as const;
 
 /** The editor's words for the same choice ("How guests attend" on an event). */
 const MODES = [
@@ -63,13 +61,15 @@ const inputClass =
 
 /** Enter in a field never saves: the draft is created only by the button (and an IME's Enter only confirms text). */
 const keepTyping = (event: KeyboardEvent<HTMLInputElement>) => {
+  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
   if (event.key === 'Enter') event.preventDefault();
 };
 
-export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, themes, moreInCategory, occasionLabel, signedIn, prefilled = false }: Props) {
+export function TrialWizard({ initial, zones, draftKey, fields, placeholders, nameMax, themes, moreInCategory, occasionLabel, signedIn, prefilled = false }: Props) {
   // Held for the wizard's lifetime: a re-render of the page (each update sets the cookie) must not change it.
   const [key] = useState(draftKey);
   const [values, setValues] = useState<TrialFormValues>(initial);
+  const choices = useMemo(() => localTimeChoices(`${values.date}T${values.time}`, values.zone), [values.date, values.time, values.zone]);
   const [errors, setErrors] = useState<TrialFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState({ slug: initial.slug, revision: 0 });
@@ -97,6 +97,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
     setStatus('updating');
     inFlight.current = updateTrial(sent, key)
       .then((result) => {
+        if (sent !== latest.current || submitting.current) return;
         if (result.ok) {
           setErrors({});
           setStatus(sent.first || sent.second ? 'updated' : 'sample');
@@ -127,6 +128,10 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
 
   const change = <K extends TrialField>(field: K, value: TrialFormValues[K], immediate = false) => {
     const next = { ...latest.current, [field]: value };
+    if (field === 'date' || field === 'zone' || field === 'time') {
+      if (field !== 'time' || localTimeChoices(`${next.date}T${next.time}`, next.zone).length !== 2) delete next.occurrence;
+      setErrors((previous) => ({ ...previous, time: undefined, [field]: undefined }));
+    }
     latest.current = next;
     setValues(next);
     setMessage(null);
@@ -146,6 +151,7 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
     // Taps in the same frame arrive before `disabled` renders; only the first one saves (the key covers what slips past).
     if (submitting.current) return;
     submitting.current = true;
+    dirty.current = false;
     if (timer.current) clearTimeout(timer.current);
     startSaving(async () => {
       try {
@@ -279,11 +285,9 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
             ) : null}
             {fieldError('date')}
           </div>
-          <div className="flex gap-3">
-            <div className="flex flex-1 flex-col gap-1.5">
-              <label htmlFor="trial-time" className="text-sm font-medium text-foreground">
-                Start time
-              </label>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-1.5 sm:w-36">
+              <label htmlFor="trial-time" className="text-sm font-medium text-foreground">Start time</label>
               <input
                 id="trial-time"
                 name="time"
@@ -297,25 +301,26 @@ export function TrialWizard({ initial, draftKey, fields, placeholders, nameMax, 
               />
               {fieldError('time')}
             </div>
-            <div className="flex w-28 flex-col gap-1.5">
-              <label htmlFor="trial-zone" className="text-sm font-medium text-foreground">
-                Time zone
-              </label>
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <label htmlFor="trial-zone" className="text-sm font-medium text-foreground">Time zone</label>
               <select
                 id="trial-zone"
                 name="zone"
                 value={values.zone}
-                onChange={(event) => change('zone', event.target.value as TrialFormValues['zone'], true)}
+                aria-invalid={Boolean(errors.zone)}
+                aria-describedby={describedBy('zone')}
+                onChange={(event) => change('zone', event.target.value, true)}
                 className={inputClass}
               >
-                {ZONES.map((zone) => (
-                  <option key={zone.value} value={zone.value}>
-                    {zone.label}
-                  </option>
-                ))}
+                <ZoneOptions zones={zones} />
               </select>
+              {fieldError('zone')}
             </div>
           </div>
+          {choices.length === 2 && (
+            <ClockOccurrence label="Start time" choices={choices} later={values.occurrence === 'later'}
+              onChange={(later) => change('occurrence', later ? 'later' : 'earlier', true)} />
+          )}
           {values.date ? (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="trial-mode" className="text-sm font-medium text-foreground">

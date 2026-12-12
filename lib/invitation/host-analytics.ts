@@ -10,7 +10,8 @@
  * `guest-link.ts`); the view receives plain data.
  */
 import { csvRow } from '@/lib/csv';
-import { indonesianZoneOf, INDONESIAN_ZONES, isIndonesianZone, type IndonesianZone } from '@/lib/invitation/event-time';
+import { localTimeChoices } from './datetime-local';
+import { eventZoneLabel, indonesianZoneOf, namedTimeZone } from '@/lib/invitation/event-time';
 import { guestLinkSegment } from '@/lib/invitation/guest-link';
 import { guestPath } from '@/lib/invitation/public-path';
 import { rsvpSummary, type RsvpSummary } from '@/lib/invitation/rsvp-rules';
@@ -107,12 +108,11 @@ export function groupBreakdown(rows: readonly AnalyticsGuest[]): GroupRow[] {
 }
 
 /**
- * The zone a host reads their days in: the invitation's `eventOperations.timezone` when it names an Indonesian zone,
- * else the zone of the first event's saved offset (B-004), else Asia/Jakarta.
+ * Daily reports follow the host's named zone, then the first recognizable local offset, then Jakarta.
  */
-export function hostTimeZone(config: { eventOperations?: { timezone?: string }; events?: readonly { startAt?: string }[] }): IndonesianZone {
-  const configured = config.eventOperations?.timezone;
-  if (isIndonesianZone(configured)) return configured;
+export function hostTimeZone(config: { eventOperations?: { timezone?: string }; events?: readonly { startAt?: string }[] }): string {
+  const configured = namedTimeZone(config.eventOperations?.timezone);
+  if (configured) return configured;
   for (const event of config.events ?? []) {
     const zone = indonesianZoneOf(event.startAt);
     if (zone) return zone;
@@ -143,6 +143,27 @@ export type DailyOpens = { day: string; opens: number; guests: number };
 
 export const OPENS_WINDOW_DAYS = 14;
 
+/** UTC edges for half-open reporting days, using the same zone rules as the guest schedule. */
+export function reportingEdges(firstDay: string, days: number, zone: string): string[] {
+  if (!Number.isInteger(days) || days < 1 || days > 366) throw new RangeError('Invalid reporting window');
+  return Array.from({ length: days + 1 }, (_, index) => {
+    const day = shiftDate(firstDay, index);
+    const midnight = localTimeChoices(`${day}T00:00`, zone)[0];
+    if (midnight) return new Date(midnight).toISOString();
+    // Some regions advance their clocks at midnight. Find the first instant of this date or,
+    // for a skipped date, the next one. Equal adjacent edges deliberately give an empty day.
+    const anchor = Date.parse(`${day}T00:00:00Z`);
+    let low = anchor - 86_400_000;
+    let high = anchor + 86_400_000;
+    while (high - low > 1) {
+      const mid = Math.floor((low + high) / 2);
+      if (localDate(new Date(mid), zone) < day) low = mid;
+      else high = mid;
+    }
+    return new Date(high).toISOString();
+  });
+}
+
 /** The `days` local dates ending `today`, oldest first; a day without opens reads zero. Rows outside the window are left out. */
 export function opensByDay(rows: readonly DailyOpens[], today: string, days = OPENS_WINDOW_DAYS): DailyOpens[] {
   const byDay = new Map(rows.map((row) => [row.day, row]));
@@ -165,12 +186,12 @@ export function formatLocalDay(day: string): string {
  * I-29: the day's RSVP picture as plain text the host forwards on WhatsApp (no API, no recipient). Counts only: no
  * guest's name, number or link ever enters it (UU PDP minimisation).
  */
-export function rsvpDigest(input: { title: string; today: string; zone: IndonesianZone; totals: AnalyticsTotals; openedToday: number }): string {
+export function rsvpDigest(input: { title: string; today: string; zone: string; totals: AnalyticsTotals; openedToday: number }): string {
   const { totals } = input;
   const { counts, seats, seatsUnknown } = totals.rsvp;
   const lines = [
     `RSVP summary · ${input.title}`,
-    `${formatLocalDay(input.today)} (${INDONESIAN_ZONES[input.zone]})`,
+    `${formatLocalDay(input.today)} (${eventZoneLabel(input.zone)})`,
     '',
     `Guests: ${totals.guests}`,
     `Attending: ${counts.CONFIRMED} guests · ${seats} people`,

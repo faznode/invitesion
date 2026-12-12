@@ -37,8 +37,8 @@ function checkMoodReferences(text: string) {
   }
 }
 
-// Bundlers can spell property names and values with character escapes, including inside JSON.parse literals.
-const mayContainRecord = (text: string) => (text.includes('slug') && text.includes('id')) || /\\[xu]/.test(text);
+// Any backslash may change the decoded spelling, including a line continuation or an escaped hyphen.
+const mayContainRecord = (text: string) => text.includes('\\') || (text.includes('slug') && text.includes('id'));
 
 /** Only sibling properties form a record. Public slugs in unrelated objects must not count. */
 export function checkClientCatalog(script: string) {

@@ -6,7 +6,7 @@
 // 3. The zone is the one `eventOperations.timezone` names: an IANA name, or WIB, WITA or WIT as hosts write them;
 //    Asia/Jakarta when it names none or one nobody knows.
 // 4. An empty or unreadable value never becomes a wrong time: '' to the picker, `undefined` to the save.
-// The two inputs themselves are not built yet (docs/build/progress.md §2): nothing imports the module but this test.
+// The editor controls are tested separately in b15-editor-pickers.test.ts.
 // Fictional data only.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,9 +14,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 // First: the stand-ins for `server-only` and POSTGRES_URL that the invitation modules need at import.
 import './support/render-guest-page';
-import { DEFAULT_EVENT_ZONE, fromDateTimeLocal, pickerZone, toDateTimeLocal } from '../lib/invitation/datetime-local';
+import { DEFAULT_EVENT_ZONE, fromDateTimeLocal, localTimeChoices, pickerZone, pickerZoneFor, toDateTimeLocal } from '../lib/invitation/datetime-local';
 import { detailConfigSchema } from '../lib/invitation/detail-config';
-import { INDONESIAN_ZONES, indonesianZoneOf } from '../lib/invitation/event-time';
+import { INDONESIAN_ZONES, eventDateParts, formatEventTime, indonesianZoneOf } from '../lib/invitation/event-time';
+import { hostTimeZone, localDate } from '../lib/invitation/host-analytics';
 
 const acceptsDeadline = (deadline: unknown) => detailConfigSchema.safeParse({ rsvp: { deadline } }).success;
 
@@ -68,10 +69,39 @@ test('the pair is a round trip: the picker shows again exactly what was chosen',
   }
 });
 
-test('for the three Indonesian zones the stored offset is the one the guest page reads as that zone', () => {
-  for (const zone of Object.keys(INDONESIAN_ZONES)) {
-    assert.equal(indonesianZoneOf(fromDateTimeLocal('2027-06-12T10:00', zone)), zone, zone);
+test('the three Indonesian offsets retain their labels, including both WIB cities', () => {
+  for (const [zone, label] of Object.entries(INDONESIAN_ZONES)) {
+    const inferred = indonesianZoneOf(fromDateTimeLocal('2027-06-12T10:00', zone));
+    assert.ok(inferred);
+    assert.equal(INDONESIAN_ZONES[inferred], label, zone);
+    assert.equal(inferred, zone === 'Asia/Pontianak' ? 'Asia/Jakarta' : zone);
   }
+});
+
+test('older venue settings agree across the picker, guest date tile, time and reporting day', () => {
+  const instant = '2027-04-10T15:30:00Z';
+  for (const [saved, resolved, day, clock, label] of [
+    ['WIT', 'Asia/Jayapura', '11', '00:30', 'WIT'],
+    [' asia/jayapura ', 'Asia/Jayapura', '11', '00:30', 'WIT'],
+    [' wita ', 'Asia/Makassar', '10', '23:30', 'WITA'],
+    ['Asia/Ujung_Pandang', 'Asia/Makassar', '10', '23:30', 'WITA'],
+    ['WIB', 'Asia/Jakarta', '10', '22:30', 'WIB'],
+    ['CST', 'Asia/Jakarta', '10', '22:30', 'WIB'],
+    ['-07:00', 'Asia/Jakarta', '10', '22:30', 'WIB'],
+    ['Asia/Pontianak', 'Asia/Pontianak', '10', '22:30', 'WIB'],
+    ['Etc/GMT+10', 'Etc/GMT+10', '10', '05:30', 'UTC-10:00'],
+    ['Asia/Tokyo', 'Asia/Tokyo', '11', '00:30', 'UTC+09:00'],
+  ]) {
+    const report = hostTimeZone({ eventOperations: { timezone: saved } });
+    assert.equal(report, resolved, saved);
+    assert.equal(localDate(new Date(instant), report), `2027-04-${day}`, saved);
+    assert.equal(toDateTimeLocal(instant, pickerZoneFor(instant, saved)), `2027-04-${day}T${clock}`, saved);
+    assert.equal(eventDateParts(instant, saved)?.day, day, saved);
+    assert.equal(formatEventTime(instant, saved), `${clock} ${label}`, saved);
+  }
+  assert.equal(formatEventTime('2027-04-10T22:30:00+07:00', 'WIT'), '22:30 WIB');
+  assert.equal(formatEventTime('2027-04-10T22:30:00+07:00', 'Asia/Pontianak'), '22:30 WIB');
+  assert.equal(formatEventTime(instant, 'CST'), '22:30 WIB');
 });
 
 test('the zone is the one the invitation names, and Asia/Jakarta when it names none or one nobody knows', () => {
@@ -98,10 +128,12 @@ test('an empty or unreadable value never becomes a wrong time', () => {
   }
 });
 
-test('a wall-clock time that a clock change skips still gives a value the schema accepts, within the hour', () => {
-  // New York's clocks go forward on 14 March 2027: 02:30 does not exist there. Indonesia has no clock change.
-  const stored = fromDateTimeLocal('2027-03-14T02:30', 'America/New_York');
-  assert.ok(stored && acceptsDeadline(stored), String(stored));
-  const theChange = Date.UTC(2027, 2, 14, 7, 0); // 02:00 EST becomes 03:00 EDT at 07:00 UTC
-  assert.ok(Math.abs(Date.parse(stored) - theChange) <= 60 * 60_000, stored);
+test('a skipped local time must never turn into a different hour or day', () => {
+  for (const [local, zone] of [['2027-03-14T02:30', 'America/New_York'], ['2027-10-03T02:15', 'Australia/Lord_Howe'], ['2011-12-30T12:00', 'Pacific/Apia']]) {
+    assert.equal(fromDateTimeLocal(local, zone), undefined, zone);
+  }
+  assert.equal(fromDateTimeLocal('2027-03-14T03:00', 'America/New_York'), '2027-03-14T03:00:00-04:00');
+  assert.deepEqual(localTimeChoices('2027-04-04T01:45', 'Australia/Lord_Howe'), [
+    '2027-04-04T01:45:00+11:00', '2027-04-04T01:45:00+10:30',
+  ]);
 });

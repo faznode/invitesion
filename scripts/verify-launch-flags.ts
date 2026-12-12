@@ -41,9 +41,15 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
       register[start + 1] !== '| ID | Decision | State |' || register[start + 2] !== '|---|---|---|') {
     throw new Error('Expected exactly one owner decision table in section 2.');
   }
-  // A blank line ends a Markdown table. A copied row in later notes is not part of the register.
+  // Markdown also renders rows without outer pipes. Never mistake a malformed row for the end of the table.
   let end = start + 3;
-  while (register[end]?.startsWith('|')) end++;
+  while (register[end]?.trim() && !/^#{1,6}(?:\s|$)/.test(register[end])) {
+    const row = register[end].trimEnd();
+    if (!row.startsWith('|') || !row.endsWith('|') || row.includes('\\|') || row.split('|').length !== 5) {
+      throw new Error(`Invalid owner decision row at line ${end + 1}: use three cells with plain outer pipes.`);
+    }
+    end++;
+  }
   const approvals = new Map<string, { id: string; launch: string }>();
   const ids = new Set<string>();
   for (const [position, row] of register.entries()) {

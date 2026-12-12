@@ -15,6 +15,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 // First: the stand-ins for `server-only` and POSTGRES_URL that the invitation modules need at import.
 import './support/render-guest-page';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ManageCenter } from '../app/(customer)/dashboard/invitations/[id]/manage/manage-center';
 import { activePeriodOver } from '../lib/invitation/active-period';
 import { detailConfigSchema } from '../lib/invitation/detail-config';
 import {
@@ -53,6 +56,31 @@ const RETIRED = ['communications', 'tickets-donations', 'meals-dietary', 'custom
 const cardLiteral = (slug: string) => centre.match(new RegExp(`slug: '${slug}',[^}]*`))?.[0];
 /** An object as the panel's own source writes it: no spaces, bare keys. */
 const asPanelWrites = (value: unknown) => JSON.stringify(value).replace(/"(\w+)":/g, '$1:');
+
+test('the rendered center names the selected module and shows guest restrictions only after expiry', () => {
+  for (const lifecycle of LIFECYCLES) {
+    const html = renderToStaticMarkup(createElement(ManageCenter, {
+      invitationId: 21, slug: 'example', config: {}, lifecycle, module: 'settings', version: 4,
+    }));
+    const header = html.match(/<header[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+    assert.equal(header.includes('The active period has ended.'), lifecycle === 'expired');
+    assert.equal(header.includes('cannot send replies or add guestbook messages'), lifecycle === 'expired');
+    assert.doesNotMatch(header, /renew|extend|forever/i);
+    assert.equal(header.includes('/21/checkout'), lifecycle === 'draft');
+    const actions = header.match(/<a\b[^>]*>/g) ?? [];
+    assert.equal(actions.length, lifecycle === 'draft' ? 4 : 3);
+    for (const action of actions) {
+      assert.match(action, /min-h-11/);
+      assert.match(action, /focus-visible:outline-2/);
+    }
+    assert.equal(html.match(/aria-current="page"/g)?.length, 1);
+    const selected = html.match(/<a\b[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+    assert.match(selected, /<h3[^>]*>Settings<\/h3>/);
+    assert.doesNotMatch(selected, /aria-label(?:ledby)?=/, 'the link name includes all its visible text');
+    assert.match(html, /<fieldset aria-labelledby="manage-settings-title"/);
+    assert.match(html, /id="operations-zone" aria-describedby="operations-zone-note"/);
+  }
+});
 
 test('the header badge is the stored status read with the active-period rule', () => {
   const now = new Date('2027-03-01T00:00:00.000Z');

@@ -79,6 +79,15 @@ test('the field is a labelled datetime-local picker that shows the stored time a
   assert.match(render({ zone: 'WITA' }), /\(WITA\)/);
 });
 
+test('a matching foreign venue keeps its name and both instances of a repeated hour remain editable', () => {
+  assert.equal(pickerZoneFor('2027-07-01T09:10:00+09:00', 'Asia/Tokyo'), 'Asia/Tokyo');
+  const second = render({ value: '2027-11-07T01:30:00-05:00', zone: 'America/New_York' });
+  assert.match(second, /Start time occurs twice/);
+  assert.match(second, /First \(UTC-04:00\)/);
+  assert.match(second, /value="later" selected="">Second \(UTC-05:00\)/);
+  assert.doesNotMatch(render({ value: '2027-11-07T02:30:00-05:00', zone: 'America/New_York' }), /occurs twice/);
+});
+
 test('an empty field carries a hint, or a problem where the save refuses it; an unreadable stored value says so itself', () => {
   // A field not filled in yet: a hint the input points at, and nothing marked invalid.
   const hint = render({ note: 'No time set.' });

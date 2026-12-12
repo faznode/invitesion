@@ -46,6 +46,20 @@ test('a newly fingerprinted image header is not a usable master', () => {
   }
 });
 
+test('a new master fingerprint cannot legitimize a broken PNG chunk checksum', () => {
+  const { id, metadata } = bank.offers.find((offer) => offer.metadata.format === 'png')!;
+  const original = readFileSync(`${root}/${id}.png`);
+  checkMoodMaster(original, metadata);
+  for (const tag of ['IHDR', 'IDAT', 'IEND']) {
+    const bytes = Buffer.from(original);
+    const type = bytes.indexOf(tag);
+    assert.ok(type >= 12);
+    const checksum = type + 4 + bytes.readUInt32BE(type - 4);
+    bytes[checksum] ^= 1;
+    assert.throws(() => checkMoodMaster(bytes, { ...metadata, sha256: sha256(bytes) }), /PNG.*checksum/, tag);
+  }
+});
+
 test('a package must decode the master and preview as distinct, single, correctly sized images', (t) => {
   const formats: string[] = [];
   let broken = -1;

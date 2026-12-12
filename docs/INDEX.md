@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: every document
 > GREP: index, toc, list, docs, map
-> UPDATED: 2026-12-12 (session 74: worksheets 58–74 in order). Previously 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
+> UPDATED: 2026-12-12 (session 77: worksheets through 77 and current phase coverage). Previously 2026-12-11 (session 63, B.17: English index). Previously 2026-12-06: session 13's four-track Joy review (27/27 REA 6.8.0, 5,464 HAR entries in `account-deep-2026-12-06-s13-joy.json`), RSVPify, Paperless Post and Evite evidence reconciled, `marketing-registry.ts` overlap, five code findings `AR-45`–`AR-49`, `CW-34`–`CW-36`, `D-101` and the review worksheet.
 
 ## Build guide (start here)
 The single maintained guide. `invitation-research/` is its frozen predecessor: nothing reads it and the owner removes it by hand.
@@ -13,6 +13,7 @@ The single maintained guide. `invitation-research/` is its frozen predecessor: n
 | Document | Contents |
 |---|---|
 | `docs/build/README.md` | **Entry point:** where the product is, the one build sequence, decisions in force |
+| `docs/build/coverage.md` | **What is and is not built:** every plan ID, all 16 competitor workflows, design debt, held phases and global readiness |
 | `docs/build/phases.md` | **The one build order**, Phases A–F step by step: what to change, where, prerequisites, verification, rollback, through production |
 | `docs/build/audit-register.md` | **The one list of open findings**, by workflow: severity, evidence, fix, owning step, acceptance check |
 | `docs/build/verification-register.md` | What was checked on which tree, and what was not |
@@ -147,3 +148,6 @@ For the current queue, use [the progress ledger](build/progress.md). The workshe
 | 72 | [Interrupted verification, AR-110–112 review, register history, preview files and client output](worklog/2026-12-12-session-72-theme-review.md) |
 | 73 | [Verified transfer, synthetic restore, AR-113–116 review and four further evidence checks](worklog/2026-12-12-session-73-recovery-and-review.md) |
 | 74 | [Completed interaction reports, AR-117–120 review, package inputs and compiled literals](worklog/2026-12-12-session-74-validation-review.md) |
+| 75 | [Independent AR-121–125 review, visible decision rows, PNG checksums and literal escapes](worklog/2026-12-12-session-75-review.md) |
+| 76 | [Independent AR-126–128 review, international scheduling, gift inventory and coverage](worklog/2026-12-12-session-76-coverage.md) |
+| 77 | [Recovered receipts, AR-129 review, legacy venue settings, plan checks and host controls](worklog/2026-12-12-session-77-venue-review.md) |
