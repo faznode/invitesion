@@ -30,6 +30,20 @@ test('the build check pairs fields on the same object, independent of ordering a
   }
 });
 
+test('literal browser records keep their meaning through parentheses and string escapes', () => {
+  const { id, slug } = invitationTemplates[0];
+  const escaped = `{"\\u0069d":${id},"s\\u006cug":"${slug}"}`;
+  for (const source of [`emit({id:(${id}),slug:('${slug}')})`, `send(${escaped})`,
+    `JSON.parse(${JSON.stringify(`[${escaped}]`)})`, `let item={[("id")]:${id},[("slug")]:"${slug}"}`,
+    'let file="WED\\x2dJV-F-BG-9001.webp"', 'const key=`WED-JV-P-\\u004dOT-9001`']) {
+    assert.throws(() => checkClientCatalog(source), /private/);
+  }
+  for (const source of [`send({"\\u0069d":${id},nested:{"s\\u006cug":"${slug}"}})`,
+    'const code="INV\\x2dJVFlower-01"', 'const label="WED\\x2dJV-P-MOT-0000"']) {
+    assert.doesNotThrow(() => checkClientCatalog(source));
+  }
+});
+
 test('the client scene palette has no catalog runtime import and production checks emitted scripts', () => {
   const dna = readFileSync('lib/catalog/dna.ts', 'utf8');
   assert.doesNotMatch(dna, /^(?:import|export) (?!type )[^;]*?from ['"][^'"]*(?:templates|worlds|discovery|occasion-index)['"]/m);
