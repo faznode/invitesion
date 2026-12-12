@@ -19,6 +19,7 @@ import {
   isFollowUpKind,
   localDate,
   opensByDay,
+  reportingEdges,
   rsvpDigest,
   shiftDate,
   type AnalyticsGuest,
@@ -28,6 +29,21 @@ import { whatsAppShareLink } from '../lib/invitation/whatsapp';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const ORIGIN = 'https://invitesion.example';
+
+test('B-034: reporting edges use the venue clock, including repeated, short and missing dates', () => {
+  for (const [day, zone, hours] of [
+    ['2027-03-14', 'America/New_York', 23], ['2027-11-07', 'America/New_York', 25],
+    ['2027-04-04', 'Australia/Lord_Howe', 24.5], ['2011-12-30', 'Pacific/Apia', 0],
+    ['2018-11-04', 'America/Sao_Paulo', 23], ['2027-02-01', 'Asia/Kathmandu', 24],
+  ] as const) {
+    const [start, end] = reportingEdges(day, 1, zone).map(Date.parse);
+    assert.equal((end - start) / 3_600_000, hours, zone);
+    assert.equal(localDate(new Date(start - 1), zone), shiftDate(day, -1));
+    if (hours) assert.equal(localDate(new Date(start), zone), day);
+    assert.equal(localDate(new Date(end), zone), shiftDate(day, 1));
+  }
+  for (const days of [0, -1, 1.1, 367, Infinity]) assert.throws(() => reportingEdges('2027-07-02', days, 'UTC'), RangeError);
+});
 const TOKEN = 'tok3nOpaqueLink_123456';
 
 let nextId = 1;

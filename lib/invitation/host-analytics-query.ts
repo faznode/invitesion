@@ -14,6 +14,7 @@ import {
   localDate,
   opensByDay,
   OPENS_WINDOW_DAYS,
+  reportingEdges,
   shiftDate,
   type AnalyticsTotals,
   type DailyOpens,
@@ -67,7 +68,11 @@ export async function loadHostAnalytics(
   const days = options.days ?? OPENS_WINDOW_DAYS;
   const today = localDate(options.now ?? new Date(), zone);
   const firstDay = shiftDate(today, 1 - days);
-  const localDay = sql`((${analyticsEvents.createdAt} at time zone 'UTC') at time zone ${zone})::date`;
+  // PostgreSQL and Node can ship different IANA releases. Pass the server's day boundaries,
+  // not a zone name. width_bucket is one-based and the stored timestamps are UTC without zone.
+  const edges = reportingEdges(firstDay, days, zone);
+  const starts = sql.join(edges.slice(0, -1).map((edge) => sql`${edge}::timestamp`), sql`, `);
+  const localDay = sql`(${firstDay}::date + (width_bucket(${analyticsEvents.createdAt}, ARRAY[${starts}]) - 1))`;
   const viewsOfThis = and(eq(analyticsEvents.invitationId, invitation.id), eq(analyticsEvents.eventType, 'VIEW'));
 
   const [rows, dailyRows, viewRows] = await Promise.all([
@@ -79,7 +84,7 @@ export async function loadHostAnalytics(
         guests: sql<number>`count(distinct ${analyticsEvents.guestId})::int`,
       })
       .from(analyticsEvents)
-      .where(and(viewsOfThis, sql`${localDay} between ${firstDay}::date and ${today}::date`))
+      .where(and(viewsOfThis, sql`${analyticsEvents.createdAt} >= ${edges[0]}::timestamp`, sql`${analyticsEvents.createdAt} < ${edges[days]}::timestamp`))
       .groupBy(sql`1`),
     database
       .select({ opens: sql<number>`count(*)::int`, guestOpens: sql<number>`count(${analyticsEvents.guestId})::int` })

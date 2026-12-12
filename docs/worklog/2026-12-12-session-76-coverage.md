@@ -14,7 +14,8 @@ Answer whether everything except C and D is built. Separate implementation from 
 - [x] Compare the snapshot, prior final tree and GitHub. `develop` was `8ab6c85`; the initial snapshot `ab6ee37` contained newer work but the platform ignore file. Replacing just that file with the project version in a temporary index produced the exact last tree `ef16a3ee8f786e04a3ef3e1feb69c4703041db04` of `9f3a842`. Recovered that tree locally as `d6f7c35` on `develop`, not the original seven commit objects. The snapshot remains on `master`.
 - [x] Review explicit table rows, repinned raster checksums and decoded script literals with both positive and negative controls.
 - [x] Check adopted workflows and design states and implement local fixes. See the evidence below.
-- [ ] Complete verification and record remaining work.
+- [x] Ran the initial application and database checks and reconciled all 75 plan IDs. The second, independent comparison of actual offsets below found a further reporting discrepancy.
+- [ ] Verify the reporting correction separately and record remaining release work.
 
 ## Independent review — PASS on ef16a3e
 

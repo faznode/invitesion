@@ -212,6 +212,16 @@ async function main() {
     const theirsData = await loadHostAnalytics(db, { userId: hostB.id, invitationId: theirs.id }, { now });
     check('the other host sees only their own guest and open', theirsData?.totals.guests === 1 && theirsData.views.opens === 1);
 
+    // A winter midnight near a rule change. The expected date comes from the application, not the database's tzdata.
+    const venue = 'America/Edmonton';
+    await db.update(invitations).set({ config: { eventOperations: { timezone: venue } } }).where(eq(invitations.id, theirs.id));
+    const probe = new Date('2027-01-16T06:30:00Z');
+    await open(stranger.id, probe.toISOString(), theirs.id);
+    const report = await loadHostAnalytics(db, { userId: hostB.id, invitationId: theirs.id }, { now: probe, days: 2 });
+    check('a visit belongs to the venue day shown by the app even on different database time zone rules',
+      report?.zone === venue && report.today === localDate(probe, venue) && report.openedToday === 1 && report.daily[0].opens === 0);
+    check('the foreign venue is still owner-scoped', (await loadHostAnalytics(db, { userId: hostA.id, invitationId: theirs.id }, { now: probe })) === null);
+
     const context = { origin: ORIGIN, slug: mine.slug, template: data.whatsappTemplate };
     const items = { unopened: followUpItems(data.lists.unopened, context), unanswered: followUpItems(data.lists.unanswered, context) };
     const csv = followUpCsv(data.lists.unanswered, items.unanswered);

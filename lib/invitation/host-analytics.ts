@@ -10,6 +10,7 @@
  * `guest-link.ts`); the view receives plain data.
  */
 import { csvRow } from '@/lib/csv';
+import { localTimeChoices } from './datetime-local';
 import { eventZoneLabel, indonesianZoneOf, namedTimeZone } from '@/lib/invitation/event-time';
 import { guestLinkSegment } from '@/lib/invitation/guest-link';
 import { guestPath } from '@/lib/invitation/public-path';
@@ -141,6 +142,27 @@ export function shiftDate(day: string, delta: number): string {
 export type DailyOpens = { day: string; opens: number; guests: number };
 
 export const OPENS_WINDOW_DAYS = 14;
+
+/** UTC edges for half-open reporting days, using the same zone rules as the guest schedule. */
+export function reportingEdges(firstDay: string, days: number, zone: string): string[] {
+  if (!Number.isInteger(days) || days < 1 || days > 366) throw new RangeError('Invalid reporting window');
+  return Array.from({ length: days + 1 }, (_, index) => {
+    const day = shiftDate(firstDay, index);
+    const midnight = localTimeChoices(`${day}T00:00`, zone)[0];
+    if (midnight) return new Date(midnight).toISOString();
+    // Some regions advance their clocks at midnight. Find the first instant of this date or,
+    // for a skipped date, the next one. Equal adjacent edges deliberately give an empty day.
+    const anchor = Date.parse(`${day}T00:00:00Z`);
+    let low = anchor - 86_400_000;
+    let high = anchor + 86_400_000;
+    while (high - low > 1) {
+      const mid = Math.floor((low + high) / 2);
+      if (localDate(new Date(mid), zone) < day) low = mid;
+      else high = mid;
+    }
+    return new Date(high).toISOString();
+  });
+}
 
 /** The `days` local dates ending `today`, oldest first; a day without opens reads zero. Rows outside the window are left out. */
 export function opensByDay(rows: readonly DailyOpens[], today: string, days = OPENS_WINDOW_DAYS): DailyOpens[] {

@@ -1,11 +1,11 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # progress.md — the live progress ledger: done, in flight, next
 > WHAT: The one page that answers "where do I start?" without reading a session transcript: the checkpoint, the task in flight with what is finished and what is left of it, every step of the build order with its state and its proof, and the next eligible steps. The running session updates it when a task STARTS and when it ENDS, in the same commit as the work.
-> STATUS: LIVE. Session 75, 2026-12-12 UTC. AR-121–125 reviewed; AR-126–128 corrected locally. See §2 for current checks. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
+> STATUS: LIVE. Session 76, 2026-12-12 UTC. AR-126–128 reviewed. AR-129 corrected locally. C and D held. E.7 and F still open. See coverage.md. See §2 for current checks. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
-> UPDATED: 2026-12-12 UTC (session 75: verified the owner merge and reviewed the decision table, package data, media, compiled literals and picker. Earlier checkpoints are in §§1–5.)
+> UPDATED: 2026-12-12 UTC (session 76: verified recovery, AR-126–128, international scheduling and an aggregate gift policy dry run. Earlier checkpoints are in §§1–5.)
 
 ## 0. How this page is kept
 - **When a task starts:** write it into §2 with the UTC time, the files it will touch and its checklist, and set its row in §3 to IN FLIGHT. Commit that with the first change, or alone.
@@ -16,7 +16,7 @@
 - State words: DONE (verified on a named tree), IN FLIGHT (started; §2 says what is left), OPEN (buildable now), OWNER (needs an owner answer; work continues around it with the stated default), PROVIDER (needs an external account), BLOCKED (needs an earlier step).
 
 ## 1. Checkpoint
-**Session 76, 2026-12-12 UTC — IN PROGRESS.** [Review and coverage](../worklog/2026-12-12-session-76-coverage.md) on the exact session 75 tree. C and D remain on owner hold.
+**Session 76, 2026-12-12 UTC.** [Coverage and blockers](coverage.md) · [worksheet](../worklog/2026-12-12-session-76-coverage.md). `d6f7c35` restores the exact session 75 tree `ef16a3e` on `8ab6c85`. AR-126–128 independently reviewed. `5c39a87` adds named venue zones, repeated-hour choices, a host expiry explanation and a read-only gift inventory. C and D remain on owner hold. Not a release candidate.
 
 **Session 75, 2026-12-12 UTC.** GitHub `develop` at `8ab6c85` is the exact final session 74 tree `991d7ea`. `fa953bc` opened the review. AR-121–125 independently reviewed; `deeacf3`, `36c6794` and `48161d9` correct AR-126–128. The [worksheet](../worklog/2026-12-12-session-75-review.md) and [verification register](verification-register.md#2-checks-since-2026-12-05-newest-first) distinguish the pinned input `03457cd` / `7b5bd772152015d1d01b82f1bbd1fbc93690d418` from subsequent record commits. This is local verification, not production acceptance.
 
