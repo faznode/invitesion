@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { checkClientCatalog } from '../scripts/ci/check-client-catalog';
+import { invitationTemplates } from '../lib/invitation/templates';
+
+test('the production check distinguishes a public catalog link from a private catalog row', () => {
+  const { id, slug, name } = invitationTemplates[0];
+  for (const label of [JSON.stringify({ slug, name }), `/templates/${slug}`, 'INV-JVFlower-01', 'id:42,slug:"other"']) {
+    assert.doesNotThrow(() => checkClientCatalog(label));
+  }
+  for (const source of [`make({id:${id},slug:"${slug}",name:"sample"})`, JSON.stringify({ slug, id }),
+    `record({ 'id': ${id}, 'slug': '${slug}' })`, '"WED-JV-F-BG-9001.webp"', '"WED-JV-P-MOT-9001"']) {
+    assert.throws(() => checkClientCatalog(source), /private/);
+  }
+});
+
+test('the client scene palette has no catalog runtime import and production checks emitted scripts', () => {
+  const dna = readFileSync('lib/catalog/dna.ts', 'utf8');
+  assert.doesNotMatch(dna, /^(?:import|export) (?!type )[^;]*?from ['"][^'"]*(?:templates|worlds|discovery|occasion-index)['"]/m);
+  const job = readFileSync('scripts/ci/app.sh', 'utf8');
+  assert.match(job, /pnpm build[\s\S]*pnpm exec tsx scripts\/ci\/check-client-catalog\.ts/);
+});

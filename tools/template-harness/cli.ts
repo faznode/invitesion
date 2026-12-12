@@ -43,12 +43,18 @@ async function main() {
     process.exit(result.ok ? 0 : 1);
   }
   if (command === 'moods' && target) {
-    const result = checkMoodLibrary(target, rest);
-    console.log(`moods: PASS, ${result.templates} template(s), ${result.active} pinned masters${result.reviewOnly ? ' (review only; not a licensed template)' : ''}`);
+    const previous = option(rest, 'previous');
+    const folders = rest[0] === '--previous' ? rest.slice(2) : rest;
+    if ((rest.includes('--previous') && (!previous || previous.startsWith('--'))) || folders.some((arg) => arg.startsWith('--'))) {
+      throw new Error('Usage: moods <register.json> [--previous <reviewed.json>] <package dirs...>');
+    }
+    const result = checkMoodLibrary(target, folders, previous);
+    const comparison = previous ? 'compared with prior register' : 'snapshot only; history not checked';
+    console.log(`moods: PASS, ${result.templates} template(s), ${result.active} pinned masters, ${comparison}${result.reviewOnly ? ' (review only; not a licensed template)' : ''}`);
     return;
   }
   if (!command || !target) {
-    console.log('usage: pnpm harness <new|check|preview|snapshot|bench|prove|report> <dir> [options] or moods <register.json> <package dirs...>');
+    console.log('usage: pnpm harness <new|check|preview|snapshot|bench|prove|report> <dir> [options] or moods <register.json> [--previous <reviewed.json>] <package dirs...>');
     process.exit(2);
   }
   const dir = resolve(target);

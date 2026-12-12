@@ -55,6 +55,11 @@ export const assetBankSchema = z.object({
     if (hashes.has(meta.sha256)) reject('Each visual product must have its own master file.');
     hashes.add(meta.sha256);
   }
+  if (scene) {
+    for (const { id, metadata } of offers) {
+      if (!metadata?.previewSha256 || hashes.has(metadata.previewSha256)) reject(`Expected a separate preview fingerprint: ${id}`);
+    }
+  }
   if (scope && !slots.some((entry) => entry.kind === 'motion' && entry.defaultId !== null)) {
     reject('A mood package needs included motion.');
   }

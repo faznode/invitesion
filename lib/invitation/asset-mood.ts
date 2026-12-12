@@ -42,11 +42,19 @@ export const metadataSchema = z.object({
   templates: z.array(packageSlug).min(1).max(1000).refine(distinct),
   palette: z.array(z.string().regex(/^#[a-fA-F0-9]{6}$/)).min(1).max(8).refine(distinct),
   format: z.enum(['png', 'webp', 'svg', 'json', 'webm']), width: positive, height: positive, bytes: positive,
-  version, sha256: z.string().regex(/^[0-9a-f]{64}$/), cleanMaster: z.literal(true),
+  version, sha256: z.string().regex(/^[0-9a-f]{64}$/), previewSha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+  cleanMaster: z.literal(true),
   watermark: z.enum(['none', 'preview-only']), transparent: z.literal(true).optional(), seamless: z.literal(true).optional(),
   loop: z.literal(true).optional(), durationMs: positive.max(15000).optional(), fps: positive.max(120).optional(),
 }).strict();
 export type AssetMetadata = z.infer<typeof metadataSchema>;
+
+/** Only reduced stills and rendered tracks may be served. A Lottie master is never a browser input. */
+export function moodPreviewFile(id: string, meta: AssetMetadata) {
+  if (!meta.previewSha256) throw new Error('Missing preview fingerprint.');
+  const video = meta.format === 'webm' || meta.format === 'json';
+  return { name: `${id}.${video ? 'webm' : 'webp'}`, type: video ? 'video/webm' : 'image/webp', sha256: meta.previewSha256 };
+}
 
 export function validMedium(kind: MoodKind, meta: AssetMetadata) {
   const { format, width, height, transparent, seamless, loop, durationMs, fps } = meta;

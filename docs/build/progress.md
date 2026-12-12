@@ -169,7 +169,12 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Session 71, 2026-12-12, 16:07 UTC. IN FLIGHT.** Recovered the exact session 70 endpoint `babaf19` on `session-71-theme-config` without changing the snapshot branch. See [worksheet](../worklog/2026-12-12-session-71-theme-adapter.md).
+**Session 72, 2026-12-12, 17:09 UTC. IN FLIGHT.** `develop` at `45daa71` includes session 71's code and records. See [worksheet](../worklog/2026-12-12-session-72-theme-review.md).
+- [ ] Finish the missing application verdict on `39f60ba`, separately from the old failure and absent retry log.
+- [ ] Independently review AR-110–112 in the flag, receipt and recovery scripts; check the private configuration in `lib/invitation`, the harness, studio and customer switch, and their tests.
+- [ ] Verify any corrections, restore the preview and update the handoff and evidence records.
+
+**Session 71, 2026-12-12, 16:07 UTC. Interrupted; resumed in session 72.** Recovered the exact session 70 endpoint `babaf19` on `session-71-theme-config` without changing the snapshot branch. See [worksheet](../worklog/2026-12-12-session-71-theme-adapter.md).
 - [x] Review AR-107–109 in the three verifiers and against the retained application log. Corrected adjacent AR-110–112.
 - [x] Adapt owner configuration to private template and asset identities, short public codes and moving layers. No new assets, sales or mock enrollment. Existing studio and legacy catalog, chooser and theme editor checked locally.
 - [x] Verify display, revision and pricing boundaries. `database` passed 16/16 on `3fb66c1`. Confirmed 2,207 source files per archive-free check copy against the committed blobs.
@@ -1514,7 +1519,7 @@ No file of the engine changed in the step and the shared creation vectors are cu
 **Found beside the step and fixed in the same turn: AR-52 (step A.13). As it was found:** `tests/b019-image-variants.test.ts` ("generation is flagged and best-effort") depends on the machine. `tests/support/render-guest-page.ts` sets its unreachable `POSTGRES_URL` only when none is set (`??=`); when the shell exports a database that answers (seen on the lost machine with the preview's fixture database, `127.0.0.1:54329`), the enqueue reaches it and the test fails: 11 of 12, and 12 of 12 with `env -u POSTGRES_URL`, on the same files. On the third turn's machine no shell held a `POSTGRES_URL`; the failure was reproduced there by naming the address `.env.development.local` holds, and step A.13 removed it.
 
 ## 3. Ledger
-**Session 71: AR-107–109 review and dynamic theme configuration — IN FLIGHT.** See §2. No change to release status.
+**Session 72: session 71 application verdict, AR-110–112 and ADR-O49 review — IN FLIGHT.** See §2. No change to release status.
 
 The owner's order inside Phase B is D-093. Rows are in the order of work, not of their ids.
 

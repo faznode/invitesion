@@ -23,9 +23,19 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
   const rows = new Set<FlagName>();
   const pending: FlagName[] = [];
   const problems: string[] = [];
+  const register = source.split(/\r?\n/);
+  const ownerHeading = "## 2. The owner's decisions";
+  const start = register.indexOf(ownerHeading);
+  if (start < 0 || register.lastIndexOf(ownerHeading) !== start ||
+      register[start + 1] !== '| ID | Decision | State |' || register[start + 2] !== '|---|---|---|') {
+    throw new Error('Expected exactly one owner decision table in section 2.');
+  }
+  // A blank line ends a Markdown table. A copied row in later notes is not part of the register.
+  let end = start + 3;
+  while (register[end]?.startsWith('|')) end++;
   const approvals = new Map<string, { id: string; launch: string }>();
   const ids = new Set<string>();
-  for (const row of source.split(/\r?\n/)) {
+  for (const [position, row] of register.entries()) {
     const cells = row.trim().split('|').map((cell) => cell.trim());
     const id = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
     if (!id) continue;
@@ -43,6 +53,10 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
       const [, key, launch] = binding;
       if (!flagNames.some((name) => name === key)) throw new Error(`Unknown flag in ${id}: ${key}`);
       if (approvals.has(key)) throw new Error(`Duplicate owner decision for ${key}`);
+      if (position < start + 3 || position >= end) {
+        problems.push(`${key}: ${id} binding outside the owner decision table`);
+        continue;
+      }
       approvals.set(key, { id, launch });
     }
   }

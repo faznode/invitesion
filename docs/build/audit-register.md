@@ -20,6 +20,15 @@ The original row numbers are stable. The following **14 operational, policy and 
 | F.8, F.13–15 | AR-27, AR-28, AR-29, AR-30 | Target migration, previous release rollback, off-host database and media recovery, existing data under both writers, scheduled jobs and alert drills. |
 | Handoff | AR-31 (LK-41) | Check the exact transfer tree; record the owner's history choice and retained checkpoint. No agent push. |
 
+**Session 72 independent review (2026-12-12).** Reviewed `fb2ff7f`: AR-110–112 passed the original controls (16/16). The duplicate clock name, commented decision, read-only wish, missing submit and missing affirmative button are rejected. This reviews evidence, not launch authorization or actual guest submissions. The following new corrections need a different reviewer.
+
+| Finding | Gate | Reproduction | Local correction |
+|---|---|---|---|
+| AR-113 | F.5 | Moving an approval from the owner table to unrelated discarded notes yielded zero discrepancies. | Count only the single continuous table in §2. Out-of-table bindings block the check, including after a blank line. |
+| AR-114 | ADR-O49 | A swap of two public codes was unique within one register, and a subset of banks silently retired the other active entries in the adapter. | Compare with a separate approved register using `--previous`. Reject implicit retirement in both the runtime adapter and preflight. A snapshot alone is not a comparison. |
+| AR-115 | ADR-O49 | A package containing only the ten masters and JSON passed `moods`. Missing, changed or accidentally substituted preview files were not checked against an approved fingerprint. | Require separate preview hashes. Verify derivatives in both file gates and recheck the bytes before studio delivery. No master fallback. |
+| AR-116 | ADR-O49 | On `39f60ba`, one of 85 emitted client scripts carried all 64 private numeric ID/slug pairs. The scene palettes imported server discovery through `dna.ts`, independently of the page props. | Split the occasion index from visual values. Inspect production JavaScript as part of the build step. Public links, cards and designs are unchanged. |
+
 **Session 71 independent review (2026-12-12).** AR-107–109 pass their original cases. Rechecked both 1,561-name logs on `4e5328c`, the live flag matrix and the restored guest controls. The following additional cases all passed incorrectly before correction. These are local evidence checks, not product writer changes. A different session must review the new work.
 
 | Finding | Gate | Reproduction | Local correction |

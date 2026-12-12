@@ -31,6 +31,7 @@ build_without_warnings() {
     echo "the production build compiled with warnings (printed above the summary): fix their cause" >&2
     return 1
   fi
+  pnpm exec tsx scripts/ci/check-client-catalog.ts
 }
 step "production build (with proxy), free of warnings" build_without_warnings
 # B.7 (LK-14): that build, started as a production process without object storage, ends with code 1.

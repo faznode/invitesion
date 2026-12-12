@@ -5,7 +5,7 @@ import { PageHero } from '@/components/site/page-hero';
 import p from '@/components/site/page.module.css';
 import { SiteShell } from '@/components/site/site-shell';
 import s from '@/components/site/site.module.css';
-import { occasionIndex } from '@/lib/catalog/dna';
+import { occasionIndex } from '@/lib/catalog/occasion-index';
 import n from './not-found-screen.module.css';
 
 /**
