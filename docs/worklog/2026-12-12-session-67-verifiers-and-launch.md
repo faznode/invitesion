@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Session 67 — Verifier review, asset configuration and launch readiness
 > WHAT: Continue session 66 without repeating completed product work or turning examples into inventory.
-> STATUS: IN PROGRESS
+> STATUS: HANDED OFF. Local verification complete; release blocked on decisions and external evidence.
 > OWNER: Operator; independent reviewer of the earlier session only
 > DEPS: docs/build/progress.md, docs/build/phases.md, docs/build/verification-register.md, docs/build/open-questions.md
 > GREP: session 67, AR-92, AR-93, Q-O30, ADR-O46, launch
@@ -17,7 +17,7 @@ Started at 00:22 UTC. The sandbox opened on its own `master` snapshot `ae67e10`.
 - [x] Review the two verification changes against their callers and exercise independent controls.
 - [x] Confirm the requested asset configuration and distinguish it from live sales.
 - [x] Prepare F.5 without changing the value or default of any feature.
-- [ ] Record final local checks, the owner decision and remaining launch work.
+- [x] Record the open owner decision and remaining launch work. On `8ca25d6` / `319187e` the final full application job passed all eight steps in 354 s, including the warning-free 101-page build, storage refusal and zero counted leaks. Saved exit 0. The restored preview answered 200 at `/`, `/templates` and `/pricing`.
 
 ## Independent review of session 66
 
@@ -30,7 +30,7 @@ Started at 00:22 UTC. The sandbox opened on its own `master` snapshot `ae67e10`.
 
 ## Asset configuration — no implementation change
 
-The opt-in manifest, package license/type checks, strict slot/asset pairs, free or empty defaults, draft resolver, 9% non-interactive preview-only mark and discounted IDR quote exist. All 64 catalog records and three sample manifests were inspected; zero enrollments. A separate in-memory enumeration covered two activation tiers, three kinds and two slots per kind, each omitted, free or paid: 1,458 combinations. Independent expected totals, reductions, item counts, placement counts and watermark state agreed. No real design was used. `components/invitation/public-renderer.tsx` accepts the mark, not a placement renderer. The real editor and order creation do not consume the bank. Saved placements bound to a template version, actual rendering, server recomputation and item snapshots, verified rights and publication enforcement must precede sales. Leave examples, licenses, prices and launch switches alone.
+The opt-in manifest, package license/type checks, strict slot/asset pairs, free or empty defaults, draft resolver, 9% non-interactive preview-only mark and discounted IDR quote exist. All 64 catalog records and three sample manifests were inspected; zero enrollments. A separate in-memory enumeration covered two activation tiers, three kinds and two slots per kind, each omitted, free or paid: 1,458 combinations. Independent expected totals, reductions, item counts, placement counts and watermark state agreed. The production CSS from `619b329` contained both the 0.09 opacity and pointer-event suppression rules. No real design was used. `components/invitation/public-renderer.tsx` accepts the mark, not a placement renderer. The real editor and order creation do not consume the bank. Saved placements bound to a template version, actual rendering, server recomputation and item snapshots, verified rights and publication enforcement must precede sales. Leave examples, licenses, prices and launch switches alone.
 
 ## F.5 and local rehearsals
 
@@ -44,7 +44,7 @@ The opt-in manifest, package license/type checks, strict slot/asset pairs, free 
 - `CI_WITHOUT_RESEARCH=1 bash scripts/ci/local.sh rust` on the same application inputs, an isolated build and a separate scratch database: **23/23 steps, explicit exit 0**. The compiler was 1.100.1. All 175 engine tests passed, then contract and end-to-end checks, including 62 default creations and 98 profile cases across both writers. Frozen experiment excluded per A.6. This is new local evidence and does not change the session 65 record.
 - Compared the Git blob IDs for the source files in each isolated copy against the named revision. The first database copy matched 1,341 paths, and the initial app, engine, second database and final app copies each matched 1,343. The later changes are tooling, tests and records; do not combine results from different trees for launch.
 - The optional archive job failed first against current routes. Nine historical citations named eight original paths: the old guest actions file twice, one memory path, four wizard paths and two registration paths. All exist on `097aa89`, with current counterparts under per-invitation actions, memories, create and register. The archive tree ID `4855a5b98243c79c25486d5ca08c4c41e745b5b0` is identical at the original audit and today. A partial directory overlay proved unreliable for historical shorthand, so no overlay or fabricated routes were used. `33941cf` checks the frozen sources against the complete audited snapshot, and live docs and the commit guard on the current tree. The job still retires if the archive is absent. An isolated checkout correctly failed on a new broken live link, a changed archive and a new untracked archive file. The unfiltered `bash scripts/ci/local.sh research` then passed 11/11 in 12 s. No changes under the frozen folder.
-- `2ef356a` now saves the job verdict and exit code with its step log. A synthetic test failed on the prior runner; success, filtered success and exit 7 each retained only their own verdict after the change. Six local runner and guard tests passed. The database job then passed 16/16 in 44 s with a retained exit 0. A type error in the new test (missing `NODE_ENV` on the isolated process) correctly produced a retained exit 2 in the first app job. `8ca25d6` sets test mode on that subprocess. No live runtime change.
+- `2ef356a` now saves the job verdict and exit code with its step log. A synthetic test failed on the prior runner; success, filtered success and exit 7 each retained only their own verdict after the change. Six local runner and guard tests passed. The database job then passed 16/16 in 44 s with a retained exit 0. A type error in the new test (missing `NODE_ENV` on the isolated process) correctly produced a retained exit 2 in the first app job. `8ca25d6` sets test mode on that subprocess. Typecheck and both clocks then passed with 1,532 tests each, followed by both manifest checks. No live runtime change. The unfiltered research job on `0e7534a` printed and saved its 11/11 verdict and exit 0.
 
 ## Remaining work
 
