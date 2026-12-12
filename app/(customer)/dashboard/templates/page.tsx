@@ -53,7 +53,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
             <h2 className="mb-3 text-sm font-semibold text-slate-900">Your themes</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {owned.map((template) => (
-                <article key={template.id} className="overflow-hidden rounded-xl border-2 border-emerald-200 bg-white shadow-sm">
+                <article key={template.name} className="overflow-hidden rounded-xl border-2 border-emerald-200 bg-white shadow-sm">
                   <div aria-hidden className="flex h-32 items-center justify-center bg-gradient-to-br from-emerald-50 to-brand-100 text-4xl">✦</div>
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">
@@ -84,7 +84,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {available.map((template) => (
-              <article key={template.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <article key={template.name} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div aria-hidden className="relative flex h-32 items-center justify-center bg-gradient-to-br from-brand-50 to-rose-100 text-4xl text-brand-500">
                   ✦
                   {template.isPremium && (
@@ -97,7 +97,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
                   <h3 className="font-semibold text-slate-900">{template.name}</h3>
                   <p className="mt-1 text-xs capitalize text-slate-500">{template.category}</p>
                   <form action={useTemplate} className="mt-4 flex items-center justify-between gap-3">
-                    <input type="hidden" name="templateId" value={template.id} />
+                    <input type="hidden" name="design" value={template.name} />
                     <span className="text-sm font-semibold text-slate-900">{price(template.isPremium)}</span>
                     <button
                       type="submit"

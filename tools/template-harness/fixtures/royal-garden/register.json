@@ -1,0 +1,52 @@
+{
+  "WED-JV-F-BG-9001": {
+    "publicCode": "INV-JVGarden-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "1b62bdae6fac03bcf6e07bef25d026f1d1ab59d71385c251c6eb3ea8927505b6"
+  },
+  "WED-JV-P-BG-9001": {
+    "publicCode": "INV-JVHouse-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "087744704be39f87c2b875d39e3af1f64bf0e2f67b31d76792b5bb88dd0ec7ab"
+  },
+  "WED-JV-F-OBJ-9001": {
+    "publicCode": "INV-JVFlower-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "c2c9950417d39ced5affb8c009e20d4b0b07d1e2bd894ddca3ff3865e7ceaf03"
+  },
+  "WED-JV-P-OBJ-9001": {
+    "publicCode": "INV-JVFlower-02",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "2d84b841ea41b180363e277dda8b30affd6d0fee1851e10c05c7b003eafd7e4c"
+  },
+  "WED-JV-F-ORN-9001": {
+    "publicCode": "INV-JVPetal-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "a9462f5e6c245ee491bceaf49539c8ee1ff7428ab064c7b43e982ed9e7606967"
+  },
+  "WED-JV-P-ORN-9001": {
+    "publicCode": "INV-JVFiligree-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "0d858b5ad00823f5311ee0c922a98d0bd5bc7b6e455b4e450fce8d64d7f03c79"
+  },
+  "WED-JV-F-TEX-9001": {
+    "publicCode": "INV-JVWeave-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "b2b37ef1ac5a154e4557f2a5da0d32817201bb1a2801dfd0ea1d5dca14a03ad3"
+  },
+  "WED-JV-P-TEX-9001": {
+    "publicCode": "INV-JVWeave-02",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "bf0258ae6a42dcb2f43760be6d7bca4f219b8e71bff09bf5f527cca82005ad48"
+  },
+  "WED-JV-F-MOT-9001": {
+    "publicCode": "INV-JVGlow-01",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "e38a67cabc6d4e52970761ea455ffde5917e40371e8d1d9f7dbdf6476a3631df"
+  },
+  "WED-JV-P-MOT-9001": {
+    "publicCode": "INV-JVPetal-02",
+    "moodId": "MOOD-JAVANESE",
+    "sha256": "bce8b548f91cea2f0aecf6c1e100253fe094994266d1641df3be6aab02bb702e"
+  }
+}

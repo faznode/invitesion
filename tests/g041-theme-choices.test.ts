@@ -247,7 +247,14 @@ test('G-041: the editor offers only contract options and locks Premium palettes 
   assert.doesNotMatch(premium, /disabled=""/);
   assert.match(premium, /is not known/, 'an unknown stored palette is named');
   const page = readFileSync('app/(customer)/dashboard/invitations/[id]/edit/page.tsx', 'utf8');
-  assert.match(page, /paletteIds\.map/, 'the editor lists the registered palettes');
+  assert.match(page, /appearance=\{currentAppearance\(config\)\}/, 'the locked editor receives its current palette');
+  assert.doesNotMatch(page, /paletteIds\.map/, 'the private palette inventory stays on the server');
+  const { currentAppearance } = require('../lib/invitation/theme-presentation') as typeof import('../lib/invitation/theme-presentation');
+  const { paletteHex, paletteIds } = require('../lib/invitation/palettes') as typeof import('../lib/invitation/palettes');
+  for (const id of paletteIds) {
+    const { bg, ink, accent } = paletteHex(id);
+    assert.deepEqual(currentAppearance({ theme: { paletteId: id } }).swatch, { bg, ink, accent });
+  }
 });
 
 test('G-041: the opt-in `--choices` review rows cover every family and choice, and leave the default fixture as it was (session 44)', () => {

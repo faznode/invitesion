@@ -5,10 +5,12 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { APPROVED_INVENTORY } from '../scripts/check-english-only.mjs';
 
 const SCRIPT = 'scripts/check-english-only.mjs';
 const BASELINE = 'scripts/english-only-baseline.json';
@@ -92,10 +94,62 @@ test('B.17: a translated line cannot fund another match in the same file, even i
   assert.equal(run([], undefined, root).status, 0);
 });
 
-test('ADR-O25: the tree carries no Indonesian beyond the recorded remainder, and the remainder is stated exactly', () => {
+test('Q-O30: the approved occurrences are not a budget for replacements or a translation backlog', () => {
   const result = run([]);
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  assert.match(result.stdout, /^english-only: OK\. Remainder still to translate: \d+ lines in \d+ files, \d+ names\.$/m);
+  assert.equal(result.stdout.trim(), 'english-only: OK. Retained inventory: 133 lines in 35 files, 0 names.');
+  const { fingerprints } = JSON.parse(readFileSync(BASELINE, 'utf8'));
+  assert.equal(createHash('sha256').update(JSON.stringify(fingerprints)).digest('hex'),
+    APPROVED_INVENTORY,
+    'the reviewed file, text and multiplicity inventory from the session 68 merge');
+});
+
+test('Q-O30: an incomplete checkout cannot lower the approved inventory through --write', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b17-incomplete-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  for (const file of [SCRIPT, BASELINE]) copyFileSync(file, join(root, file));
+  const result = run(['--write'], undefined, root);
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /ADR-O47/);
+  assert.deepEqual(readFileSync(join(root, BASELINE)), readFileSync(BASELINE));
+});
+
+test('Q-O30: a historical growth switch cannot approve a new match', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b17-growth-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(SCRIPT, join(root, SCRIPT));
+  const file = join(root, 'example.md');
+  writeFileSync(file, 'English');
+  assert.equal(run(['--write'], undefined, root).status, 0);
+  const before = readFileSync(join(root, BASELINE), 'utf8');
+  writeFileSync(file, sample);
+  assert.equal(run(['--write', '--allow-growth'], undefined, root).status, 1);
+  assert.equal(readFileSync(join(root, BASELINE), 'utf8'), before);
+});
+
+test('Q-O30: new prose cannot hide in a formerly excluded area or behind a legacy marker', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b17-areas-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(SCRIPT, join(root, SCRIPT));
+  assert.equal(run(['--write'], undefined, root).status, 0);
+  const before = readFileSync(join(root, BASELINE), 'utf8');
+  for (const folder of ['public', 'archive', 'tools/research', 'docs/build/evidence', 'invitation-research', '.agents/skills', 'docs/dist', 'notes']) {
+    const dir = join(root, folder);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'new.md'), 'New English writing');
+    assert.equal(run([], undefined, root).status, 0, folder);
+    const text = folder === 'notes' ? `${sample} // ${['english', 'only', 'allow'].join('-')}` : sample;
+    writeFileSync(join(dir, 'new.md'), text);
+    for (const args of [[], ['--write']]) {
+      const result = run(args, undefined, root);
+      assert.equal(result.status, 1, `${folder}: ${result.stdout}`);
+      assert.equal(readFileSync(join(root, BASELINE), 'utf8'), before);
+    }
+    rmSync(dir, { recursive: true });
+  }
 });
 
 test('ADR-O25: the check flags Indonesian text and identifiers, and leaves English, sample names and code alone', () => {

@@ -8,6 +8,11 @@ const state = (on: boolean) => on ? 'on' : 'off';
 
 /** Compare the owner's documented decisions with the web process. Never write settings or echo override values. */
 export function reviewLaunchFlags(overview: string, decisions: string, env: Record<string, string | undefined>) {
+  // The decision sheet is a plain table. A hidden example is not an approval.
+  const source = decisions.replace(/<!--[^\r\n]*?-->/g, '');
+  if (/<!--|-->|^\s*(?:`{3,}|~{3,})/m.test(source)) {
+    throw new Error('Keep block comments and fenced examples outside the owner decision register.');
+  }
   const sections = overview.replaceAll('\r\n', '\n').split(`${heading}\n`);
   if (sections.length !== 2) throw new Error('Expected exactly one F.5 flag matrix.');
   const body = sections[1].split('\n## ')[0].trim().split('\n').map((line) => line.trim());
@@ -20,12 +25,22 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
   const problems: string[] = [];
   const approvals = new Map<string, { id: string; launch: string }>();
   const ids = new Set<string>();
-  for (const row of decisions.split(/\r?\n/)) {
-    const id = /^\| \*\*(ADR-O\d+)\*\* \|/.exec(row.trim())?.[1];
+  for (const row of source.split(/\r?\n/)) {
+    const cells = row.trim().split('|').map((cell) => cell.trim());
+    const id = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
     if (!id) continue;
     if (ids.has(id)) throw new Error(`Duplicate owner decision: ${id}`);
     ids.add(id);
-    for (const [, key, launch] of row.matchAll(/F\.5: `FLAG_([A-Z_0-9]+)=(on|off)`/g)) {
+    if (!row.includes('F.5:')) continue;
+    const [, , decision, status] = cells;
+    if (!row.startsWith('|') || cells.length !== 5 || cells[0] || cells[4] || !decision || decision.includes('F.5:')) {
+      throw new Error(`Invalid F.5 decision row: ${id}`);
+    }
+    // Prose belongs in the decision cell: even a complete sentence can negate the binding that follows it.
+    for (const text of status.split(';')) {
+      const binding = /^F\.5: `FLAG_([A-Z_0-9]+)=(on|off)`$/.exec(text.trim());
+      if (!binding) throw new Error(`Invalid F.5 binding in ${id}`);
+      const [, key, launch] = binding;
       if (!flagNames.some((name) => name === key)) throw new Error(`Unknown flag in ${id}: ${key}`);
       if (approvals.has(key)) throw new Error(`Duplicate owner decision for ${key}`);
       approvals.set(key, { id, launch });

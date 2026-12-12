@@ -4,16 +4,21 @@ import { test } from 'node:test';
 import { releaseJobs, verifyReceipt } from '../scripts/ci/verify-receipts';
 
 const tree = '1'.repeat(40);
-const suite = ['ℹ tests 42', 'ℹ suites 0', 'ℹ pass 42', 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0'];
+const suite = [
+  ...Array.from({ length: 42 }, (_, i) => `✔ scenario ${i} (1.5ms)`),
+  'ℹ tests 42', 'ℹ suites 0', 'ℹ pass 42', 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0',
+];
 const header = `ci: input tree=${tree} (committed source; research excluded=1)`;
 
 for (const job of releaseJobs) {
   const source = readFileSync(`scripts/ci/${job}.sh`, 'utf8');
   const lines = source.split('\n').filter((line) => line.trimStart().startsWith('step ') && !line.includes('$EXPERIMENT'));
   const steps = lines.map((line) => `ci: ${line.split('"')[1].replace('$SERVICE', 'services/api').replace('$APP_PORT', '3100')}   ok (1s)`);
-  const extras = job === 'app' ? [...suite, ...suite] : job === 'rust' ? ['ci: research archive absent; the frozen s26 experiment is skipped (A.6)'] : [];
+  const archive = 'ci: research archive absent; the frozen s26 experiment is skipped (A.6)';
+  const extras = job === 'rust' ? [archive] : [];
   const verdict = `job ${job}  PASS in 8s (log /tmp/example) exit=0`;
-  const full = [header, ...steps, ...extras, verdict].join('\n');
+  const entries = steps.flatMap((step) => job === 'app' && step.startsWith('ci: unit tests') ? [...suite, step] : [step]);
+  const full = [header, ...entries, ...extras, verdict].join('\n');
   const check = (text: string) => verifyReceipt(job, tree, source, text);
 
   test(`F.10: ${job} needs one complete, ordered receipt from the selected tree`, () => {
@@ -27,8 +32,17 @@ for (const job of releaseJobs) {
     ]) assert.throws(() => check(invalid));
     if (job === 'app') {
       assert.throws(() => check(full.replace('ℹ pass 42', 'ℹ pass 41')), /test clocks/);
+      assert.throws(() => check(full.replace('scenario 0', 'another test')), /test clocks/);
+      assert.throws(() => check(full.replaceAll(suite[0], '')), /test clocks/);
+      assert.throws(() => check(full.replaceAll(suite[0], suite[1])), /test clocks/);
+      assert.doesNotThrow(() => check(full.replace('1.5ms', '45.23ms')));
       assert.throws(() => check(full.replace('ℹ skipped 0', 'ℹ skipped 1')), /test clocks/);
       assert.throws(() => check(full.replace(suite.join('\n'), '')), /test clocks/);
+      const misplaced = [header, ...steps, ...suite, ...suite, verdict].join('\n');
+      assert.throws(() => check(misplaced), /test clocks/);
+      const repeated = [header, steps[0], ...suite, ...suite, ...steps.slice(1), verdict].join('\n');
+      assert.throws(() => check(repeated), /test clocks/);
     }
+    if (job === 'rust') assert.throws(() => check(full.replace(archive, '')), /archive/);
   });
 }

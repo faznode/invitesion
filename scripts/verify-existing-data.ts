@@ -5,7 +5,7 @@ import { solidPng } from '../tools/template-harness/files';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkSnapshot, digest, mediaDigests, schemaDigest, type Snapshot } from './dev/recovery-snapshot';
+import { checkSnapshot, digest, mediaDigests, schemaDigest, verifyUpgrade, type Snapshot } from './dev/recovery-snapshot';
 import { checkRestoredLinks, type RecoveryLink } from './dev/recovery-links';
 
 // Never accept a database URL, upload path or dump from the caller. This is a fixture, not a production restore tool.
@@ -72,16 +72,6 @@ function inventory(db: string, root: string, legacyColumns = false) {
     snapshot.tables[table] = digest(JSON.stringify(data.sort()));
   }
   return { snapshot, rows };
-}
-
-function verifyUpgrade(before: Snapshot, after: Snapshot) {
-  for (const [name, expected] of Object.entries(before.tables)) {
-    if (name !== 'drizzle.__drizzle_migrations' && after.tables[name] !== expected) throw new Error('A pre-upgrade row changed');
-  }
-  for (const [name, state] of Object.entries(before.sequences)) {
-    if (name.startsWith('public.') && after.sequences[name] !== state) throw new Error('An existing sequence changed');
-  }
-  if (after.tables['public.site_announcements'] !== digest('[]')) throw new Error('Expected a new, empty announcements table');
 }
 
 function seedFiles(db: string, root: string): RecoveryLink[] {

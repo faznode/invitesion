@@ -35,6 +35,7 @@ export const PRIVATE_PATHS = [
   '/join/',
   '/preview/',
   '/preview-access',
+  '/theme-studio',
   '/sign-in',
   '/sign-up',
   '/media/protected/',

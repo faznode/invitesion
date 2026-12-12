@@ -3,21 +3,54 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkSnapshot, digest, mediaDigests, schemaDigest, type Snapshot } from '../scripts/dev/recovery-snapshot';
+import { checkSnapshot, digest, mediaDigests, schemaDigest, verifyUpgrade, type Snapshot } from '../scripts/dev/recovery-snapshot';
 import { verifyGuestPage } from '../scripts/dev/recovery-links';
 
 test('F.14: an issued link must show the correct live form or read-only state, not just a 200 shell', () => {
   const event = '<h2>Recovery reception</h2>';
   const closed = `${event}<p>This invitation has passed its active period.</p>`;
-  verifyGuestPage(`${event}<form><button name="status"></button></form><form><textarea name="message"></textarea></form><script>${closed}</script>`, false, true);
-  assert.throws(() => verifyGuestPage(`${event}<form></form><form></form>`, false, true));
-  assert.throws(() => verifyGuestPage('', false, false));
-  verifyGuestPage(`${closed}<script>"<form>"</script>`, true, true);
+  const personal = { slug: 'sample', guest: 'legacy' };
+  verifyGuestPage(`${event}<script>${closed}</script>`, false, null);
+  assert.throws(() => verifyGuestPage(`${event}<form></form><form></form>`, false, personal));
+  assert.throws(() => verifyGuestPage('', false, null));
+  verifyGuestPage(`${closed}<script>"<form>"</script>`, true, personal);
   for (const html of ['', `<script>${closed}</script>`, `${closed}<form action="/reply"></form>`]) {
-    assert.throws(() => verifyGuestPage(html, true, false));
+    assert.throws(() => verifyGuestPage(html, true, null));
   }
-  assert.throws(() => verifyGuestPage('<script>"<form>"</script>', false, true));
-  assert.throws(() => verifyGuestPage(closed, false, false));
+  assert.throws(() => verifyGuestPage('<script>"<form>"</script>', false, personal));
+  assert.throws(() => verifyGuestPage(closed, false, null));
+});
+
+test('F.14: only the expected guest can own both restored response forms', () => {
+  const event = '<h2>Recovery reception</h2>';
+  const fields = '<input type="hidden" name="slug" value="sample"><input type="hidden" name="guestSlug" value="legacy">';
+  const status = '<button type="submit" name="status" value="CONFIRMED">Yes</button>';
+  const send = '<button type="submit">Send</button>';
+  const message = '<textarea name="message"></textarea>' + send;
+  const form = (input: string) => `<form>${fields}${input}</form>`;
+  const response = form(status) + form(message);
+  const check = (body: string) => verifyGuestPage(event + body, false, { slug: 'sample', guest: 'legacy' });
+  check(response);
+  for (const invalid of [
+    form('') + form('') + status + message, form(status + message) + form(''),
+    response.replace('name="status"', 'disabled name="status"'),
+    response.replace('name="status"', 'form="other" name="status"'),
+    response.replace('type="submit"', 'type="button"'),
+    response.replace('name="slug"', 'form="another" name="slug"'),
+    response.replace(message, `<fieldset disabled>${message}</fieldset>`),
+    response.replace(fields, `<fieldset disabled>${fields}</fieldset>`),
+    response.replace('name="message"', 'data-name="message"'),
+    response.replace('name="message"', 'disabled="" name="message"'),
+    response.replace('name="message"', 'readonly name="message"'),
+    response.replace(message, message + message), response.replace('CONFIRMED', 'UNKNOWN'),
+    response.replace(send, ''), response.replace(send, '<button type="button">Send</button>'),
+    response.replace(send, '<button disabled>Send</button>'), response.replace(send, '<button form="other">Send</button>'),
+    response.replace('value="legacy"', 'value="another"'),
+    response.replace('value="sample"', 'value="a-different-event"'),
+    response.replace(fields, ''), response.replace(fields, fields + fields),
+    `<!-- ${response} -->`, `<script>${response}</script>`,
+  ]) assert.throws(() => check(invalid), /Unexpected active/);
+  assert.throws(() => verifyGuestPage(event + response, false, null), /Unexpected active/);
 });
 
 const snapshot: Snapshot = {
@@ -41,6 +74,17 @@ test('F.13: check order-independent identities, not just counts, across the enti
   }
   const empty = { ...snapshot, uploads: {} };
   assert.throws(() => checkSnapshot(empty, empty), /Empty fixture/);
+});
+
+test('F.13: the first migration preserves upload identities, not only the subsequent rerun', () => {
+  const upgraded = { ...snapshot, tables: { ...snapshot.tables, 'public.site_announcements': digest('[]') } };
+  verifyUpgrade(snapshot, upgraded);
+  const mutations: Snapshot['uploads'][] = [
+    {}, { renamed: digest('before') }, { 'private-sample': digest('changed') }, { ...snapshot.uploads, extra: digest('added') },
+  ];
+  for (const uploads of mutations) {
+    assert.throws(() => verifyUpgrade(snapshot, { ...upgraded, uploads }), /uploads/);
+  }
 });
 
 test('F.13: normalize only pg_dump control tokens and equivalent text-array checks', () => {

@@ -6,6 +6,7 @@ import { COMPETITOR_MARKERS, EXTERNAL_SCRIPT_ALLOWLIST, FONT_LICENSES, LICENSE_A
 import { FIXTURES, renderTemplate, RenderError, type FixtureName } from './render';
 import { manifestSchema, SYSTEM_FONTS, type Manifest } from './schema';
 import { slotContentIssues } from './slot-content';
+import { checkMoodMaster } from './mood-files';
 
 /**
  * Static quality gates (`harness check`, masterplan 08 §4). Every gate reports problems (fail) and notes (honest
@@ -99,6 +100,11 @@ export function runChecks(dir: string): CheckResult {
         }
         const actual = statSync(full).size;
         if (actual !== asset.bytes) problems.push(`${asset.id}: declared ${asset.bytes} bytes, file has ${actual}`);
+        const metadata = m.assetBank?.offers.find(({ id }) => id === asset.id)?.metadata;
+        if (metadata) {
+          try { checkMoodMaster(readFileSync(full), metadata); }
+          catch (error) { problems.push(`${asset.id}: ${error instanceof Error ? error.message : 'Invalid master.'}`); }
+        }
         if (asset.kind === 'image' || asset.kind === 'og') {
           const info = imageInfo(readFileSync(full));
           if (info.format === 'unknown') problems.push(`${asset.id}: not a PNG, JPEG, WebP or SVG file`);

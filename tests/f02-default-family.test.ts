@@ -100,6 +100,8 @@ test('F-02: only invitation creation applies the defaults; stored invitations an
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   // Owner brief (2026-12-02): the layout belongs to the template's locked design, so the editor shows it read-only and the
   // save handler refuses a family change (tests/design-lock.test.ts); a stored invitation keeps the family it has.
-  assert.match(editor, /<DesignLockNote layout=\{familyOf\(v\.familyId\)\?\.name \?\? 'Classic'\}/, 'the layout reads as locked');
+  assert.match(editor, /<DesignLockNote layout=\{themes\.appearance\.layout \?\? 'Classic'\}/, 'the layout reads as locked');
+  assert.match(source('lib/invitation/theme-presentation.ts'), /layout: familyOf\(familyId\)\?\.name \?\? null/, 'the server uses the renderer’s family rule');
+  assert.match(source('app/(customer)/dashboard/invitations/[id]/edit/page.tsx'), /appearance=\{currentAppearance\(config\)\}/);
   assert.equal(familyOf(undefined), null, 'a stored invitation without a family renders legacy');
 });

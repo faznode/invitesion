@@ -1,13 +1,16 @@
 import { z } from 'zod';
 import { assetBankSchema } from '../../lib/invitation/asset-bank';
+import { themeSections } from '../../lib/invitation/theme-scene';
+import { categoryCodes, permanentId } from '../../lib/invitation/asset-mood';
 
 /**
  * `template.manifest.json` schema v1 (masterplan 08 §2). Strict everywhere: an unknown key is a failure, so a typo
  * can never silently switch a gate off.
  */
-export const NICHES = ['wedding', 'islamic-wedding', 'engagement', 'birthday', 'aqiqah', 'khitanan', 'corporate', 'graduation', 'memorial'] as const;
+const activeCategories = Object.keys(categoryCodes) as (keyof typeof categoryCodes)[];
+export const NICHES = ['islamic-wedding', 'engagement', 'aqiqah', 'khitanan', 'memorial', ...activeCategories] as const;
 export const TIERS = ['basic', 'premium', 'signature'] as const;
-export const SECTION_IDS = ['cover', 'couple', 'events', 'countdown', 'gallery', 'gift', 'rsvp', 'wishes', 'quote', 'closing'] as const;
+export const SECTION_IDS = themeSections;
 export const LOCALES = ['id', 'en'] as const;
 /** Typography ids that need no font file: the renderer maps them to system stacks. */
 export const SYSTEM_FONTS = ['system-serif', 'system-sans'] as const;
@@ -32,9 +35,9 @@ const section = z.object({ id: z.enum(SECTION_IDS), required: z.boolean(), slots
 /** One declared asset; exported so other asset registers (the G-016 theme art) are validated against the same shape. */
 export const assetSchema = z
   .object({
-    id: kebab,
+    id: z.union([kebab, permanentId]),
     path: relativePath,
-    kind: z.enum(['image', 'font', 'audio', 'model', 'og']),
+    kind: z.enum(['image', 'font', 'audio', 'model', 'og', 'motion']),
     bytes: z.number().int().nonnegative(),
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),
@@ -117,11 +120,28 @@ export const manifestSchema = z
     assetBank: assetBankSchema.optional(),
   })
   .strict()
-  .superRefine(({ assets, assetBank, motion }, ctx) => {
+  .superRefine(({ id, version, niche, assets, assetBank, motion, sections }, ctx) => {
+    const scope = assetBank?.scope;
+    if (scope && (!assetBank?.scene || assetBank.scene.some((layer) => sections.filter((section) => section.id === layer.section).length !== 1))) {
+      ctx.addIssue({ code: 'custom', path: ['assetBank', 'scene'], message: 'Place scoped layers in unambiguous sections of this design.' });
+    }
+    if (scope && (id !== scope.templateId || version !== scope.templateVersion || niche !== scope.category)) {
+      ctx.addIssue({ code: 'custom', path: ['assetBank', 'scope'], message: 'Asset library belongs to another template version or category.' });
+    }
+    for (const file of assets) {
+      if ((file.kind === 'motion' || permanentId.safeParse(file.id).success) &&
+          !assetBank?.offers.some((offer) => offer.id === file.id && offer.metadata)) {
+        ctx.addIssue({ code: 'custom', path: ['assets'], message: `Unbound mood file: ${file.id}` });
+      }
+    }
     for (const offer of assetBank?.offers ?? []) {
       const files = assets.filter((asset) => asset.id === offer.id);
       const file = files[0];
-      const compatible = offer.kind === 'font' ? file?.kind === 'font'
+      const meta = offer.metadata;
+      const compatible = meta ? file && file.path.endsWith(`.${meta.format}`) && file.bytes === meta.bytes &&
+        file.width === meta.width && file.height === meta.height && (offer.tier !== 'premium' || file.deferred) &&
+        (offer.kind === 'motion' ? file.kind === 'motion' && motion.level > 0 : file.kind === 'image')
+        : offer.kind === 'font' ? file?.kind === 'font'
         : offer.kind === 'frame' ? file?.kind === 'image'
         : motion.level > 0 && (file?.kind === 'model' || file?.kind === 'image');
       if (files.length !== 1 || !compatible || !file.license.trim()) {

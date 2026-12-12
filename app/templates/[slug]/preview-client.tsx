@@ -23,9 +23,10 @@ import {
   MapPin,
   Users,
 } from 'lucide-react';
-import type { InvitationTemplate, TemplateCategory } from '@/lib/invitation/templates';
+import type { TemplateCategory } from '@/lib/invitation/templates';
 import { templateUseHref } from '@/lib/invitation/template-use-href';
-import { getThemeArt } from '@/lib/invitation/theme-art';
+import type { ThemeArt } from '@/lib/invitation/theme-art';
+import type { catalogPreview } from '@/lib/invitation/theme-presentation';
 import styles from './preview.module.css';
 import artStyles from './art.module.css';
 
@@ -36,7 +37,8 @@ import artStyles from './art.module.css';
  */
 
 type Props = {
-  template: InvitationTemplate;
+  template: ReturnType<typeof catalogPreview>;
+  artwork: ThemeArt;
   guestName: string | null;
   /** B-037: `FLAG_CREATION_WIZARD`, read on the server; "Use this theme" opens the wizard when on. */
   wizard?: boolean;
@@ -150,7 +152,7 @@ const GCAL_URL = ['https:', '//www.google.com/calendar/render?'].join('');
 const GMAPS_URL = ['https:', '//www.google.com/maps?q='].join('');
 const IG_URL = ['https:', '//instagram.com'].join('');
 
-export default function PreviewClient({ template, guestName, wizard = false }: Props) {
+export default function PreviewClient({ template, artwork, guestName, wizard = false }: Props) {
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState<number | null>(null);
@@ -206,7 +208,6 @@ export default function PreviewClient({ template, guestName, wizard = false }: P
   const preset = template.preset;
   const useHref = templateUseHref(template.slug, wizard);
   const events = SAMPLE_EVENTS[template.category];
-  const artwork = useMemo(() => getThemeArt(template), [template]);
   const partners = useMemo(
     () => template.sample.names.split('&').map((part) => part.trim()).filter(Boolean),
     [template.sample.names],

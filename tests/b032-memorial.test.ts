@@ -313,7 +313,7 @@ test('I-11 / D-041: the frozen legacy layout keeps showing the typed quote, neve
   const editor = source('app/(customer)/dashboard/invitations/[id]/edit/editor.tsx');
   assert.match(
     editor,
-    /familyOf\(section\('theme'\)\?\.familyId\)\?'The chosen text is shown[^']*in place of the quote above\.':'The classic layout does not show verified text yet/,
+    /themes\.appearance\.layout\?'The chosen text is shown[^']*in place of the quote above\.':'The classic layout does not show verified text yet/,
     'the replacement is promised only where the renderer picks a family',
   );
 });

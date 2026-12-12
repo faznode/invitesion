@@ -5,7 +5,7 @@
 > OWNER: Operator
 > DEPS: DATABASE_SCHEMA.md (orders, payments, payment_events, jobs), lib/payment/*, lib/invitation/theme-entitlement.ts, services/api/src/payment/, contracts/vectors/payment-settlement.json
 > GREP: payment, qris, stripe, webhook, idempotent, signature, order, rail, currency, entitlement, palette, B-041, B-036, template_id, B-039, BACKEND_PAYMENT, settle, outbox, payment_settled, checkout_key, checkout_intent, D-064, receipts, receipt_counters, FLAG_RECEIPTS, G-050, D-065, coupons, order_coupons, list_amount, FLAG_COUPONS, closeUnpaid, affiliation, G-053, D-066, ADR-O46
-> UPDATED: 2026-12-11 (English source and future asset quote); 2026-12-04 (owner chose Mayar); 2026-11-10
+> UPDATED: 2026-12-12 (ADR-O48/49: configured prices and public references, no live sales); 2026-12-11 (English source and future asset quote); 2026-12-04 (owner chose Mayar); 2026-11-10
 
 **Decisions and history.** On 2026-07-27 the owner ruled out Midtrans, replacing Snap with local QRIS and international Stripe. Migrations 0004/0005 removed `orders.midtrans_order_id`. On 2026-12-04 the owner selected Mayar for the launch and deferred all other gateways. Manual QRIS and Stripe remain compatibility paths for historical orders. The original Mayar plan and sources are in `invitation-research/09-masterplan/10-data-privacy-security-payments.md` §4 (D-074) and `invitation-research/09-masterplan/06-backlog.md` L4, M1–M9. Use `docs/build/phases.md` for the current order and holds.
 
@@ -57,7 +57,10 @@ The address to register at Mayar: `https://<site>/api/payments/qris/webhook?toke
 9. How a payment is made in the sandbox.
 10. The status words in practice. The adapter treats `paid` and `settled` as paid, and `unpaid`, `paid`, `closed` as a request's states.
 
-## Template asset quotes (ADR-O46, 2026-12-11; configuration only)
+## Template asset quotes (ADR-O46, ADR-O48 and ADR-O49; configuration only)
+Session 71: the studio shows public codes and illustrative totals only. The backend resolves them to the selected package and recalculates each distinct premium line. The short compatibility check in a revision file is not a license, signed proof, settlement or permission to show clean media. Existing catalog changes still write the template inside invitation content, not the purchased template row. No new checkout or callback.
+
+Session 70: `prepareMoodPublication` checks the template version and all placements before quoting and lists the exact premium IDs, versions and SHA-256 digests required at publish. The development studio shows a sample quote, not a payment action. Its exported revision contains no prices, access rights or master URLs. Treat imported files as untrusted previews. No proof of purchase may ever come from a draft file, watermark state or browser-calculated total. The existing release boundaries below still apply.
 `lib/invitation/asset-quote.ts` prices the selected set from a checked package and the server's activation tier, in whole IDR before coupons and conversion. Repeated placements have one line, showing standalone price, discount and bundle price. There are no actual asset prices or enabled designs. The quote never creates an order or grants access. Before sale, both writers must bind a saved selection to invitation and template version, freeze the server-recomputed items and total on the order, verify payment against it and use that entitlement on every publish, restore, export and later edit. A preview mark is not an entitlement. Existing checkout and providers are unchanged.
 
 ## The price in the other currency: a quote at the market rate (ADR-O27, 2026-12-08, English; wins over the older text below)

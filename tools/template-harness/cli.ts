@@ -5,6 +5,7 @@ import { checkCatalogManifests } from './catalog';
 import { checkFamilyManifests } from './families';
 import { formatCheck, runChecks } from './gates';
 import { runProofs } from './proofs';
+import { checkMoodLibrary } from './mood-library';
 import { defaultOutDir, writePreview } from './render';
 import { reportStatus, writeReport } from './report';
 import { scaffoldTemplate } from './scaffold';
@@ -41,8 +42,13 @@ async function main() {
     console.log(result.lines.join('\n'));
     process.exit(result.ok ? 0 : 1);
   }
+  if (command === 'moods' && target) {
+    const result = checkMoodLibrary(target, rest);
+    console.log(`moods: PASS, ${result.templates} template(s), ${result.active} pinned masters${result.reviewOnly ? ' (review only; not a licensed template)' : ''}`);
+    return;
+  }
   if (!command || !target) {
-    console.log('usage: pnpm harness <new|check|preview|snapshot|bench|prove|report> <dir> [options]');
+    console.log('usage: pnpm harness <new|check|preview|snapshot|bench|prove|report> <dir> [options] or moods <register.json> <package dirs...>');
     process.exit(2);
   }
   const dir = resolve(target);

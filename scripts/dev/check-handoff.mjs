@@ -19,7 +19,7 @@ export function checkHandoff(rules, tracked, ignored) {
     if (!lines.has(rule) || !ignored.has(path)) throw new Error(`Missing or ineffective repository rule: ${rule}`);
   }
   const privatePaths = tracked.filter((name) =>
-    /(^|\/)(?:_private(?:\/|$)|\.env(?:[^/]*\.local)?$|[^/]*\.pem$)/.test(name) ||
+    /(^|\/)(?:_private(?:\/|$)|\.env(?!\.example$)(?:\.[^/]+)?$|[^/]+\.env$|[^/]*\.pem$)/i.test(name) ||
     /^(?:\.clerk|storage|invitation-research\/_handoff\/(?:briefs|logs))(?:\/|$)/.test(name));
   if (privatePaths.length) throw new Error(`${privatePaths.length} private path(s) in the checkout or index. Review locally; do not transfer.`);
 }
@@ -31,7 +31,11 @@ function main() {
   if (rules !== git('show', 'HEAD:.gitignore') || rules !== git('show', ':.gitignore')) {
     throw new Error('The working, staged and committed ignore files must agree. Review the change before transfer.');
   }
-  const tracked = new Set([...git('ls-files', '-z').split('\0'), ...git('ls-tree', '-r', '-z', '--name-only', 'HEAD').split('\0')]);
+  // A workspace snapshot can also include untracked, non-ignored files before a manual stage.
+  const tracked = new Set([
+    ...git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'),
+    ...git('ls-tree', '-r', '-z', '--name-only', 'HEAD').split('\0'),
+  ]);
   const ignored = new Set();
   const matches = git('check-ignore', '-v', '--no-index', '--', ...probes.values());
   for (const line of matches.split('\n')) {
@@ -39,7 +43,7 @@ function main() {
     if (match) ignored.add(match[2]);
   }
   checkHandoff(rules, [...tracked], ignored);
-  console.log(`Handoff paths: ${probes.size} active rules, no private paths in HEAD or the index. History and owner approval are separate.`);
+  console.log(`Handoff paths: ${probes.size} active rules; HEAD, index and non-ignored untracked paths checked. History and owner approval are separate.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

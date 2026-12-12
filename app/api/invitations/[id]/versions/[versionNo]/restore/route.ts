@@ -3,6 +3,7 @@ import { getUser } from '@/lib/db/queries';
 import { apiError, parseId } from '@/lib/api/respond';
 import { isFlagOn } from '@/lib/flags';
 import { restoreInvitationVersion } from '@/lib/invitation/content';
+import { publicEditorConfig } from '@/lib/invitation/theme-presentation';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,7 @@ export async function POST(req: Request, { params }: Ctx) {
   );
   switch (outcome.kind) {
     case 'saved':
-      return Response.json({ data: outcome.config, version: outcome.version, restoredFrom: versionNo });
+      return Response.json({ data: publicEditorConfig(outcome.config), version: outcome.version, restoredFrom: versionNo });
     case 'conflict':
       return apiError(409, 'VERSION_CONFLICT', 'Invitation changed in another tab or device', { currentVersion: outcome.currentVersion });
     case 'current':

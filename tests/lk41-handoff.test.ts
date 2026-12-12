@@ -21,7 +21,10 @@ test('LK-41: a replacement ignore file or a negated protection stops a handoff, 
 });
 
 test('LK-41: tracked private paths fail without printing a filename', () => {
-  for (const path of [...probes, 'nested/.env.local', 'nested/_private', 'nested/local.pem']) {
+  for (const path of [
+    ...probes, 'nested/.env.local', 'nested/_private', 'nested/local.pem', '.env.production', '.env.test',
+    'deploy/env/web.env', 'deploy/env/engine.env', 'settings/.env.staging', 'nested/.env.production.local',
+  ]) {
     assert.throws(() => checkHandoff(rules, [path], new Set(probes)), (error: Error) => {
       assert.match(error.message, /1 private path/);
       assert.ok(!error.message.includes(path));

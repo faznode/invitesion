@@ -5,6 +5,7 @@ import { apiError, parseId, validationError } from '@/lib/api/respond';
 import { loadEditorContent, saveInvitationContent } from '@/lib/invitation/content';
 import { detailConfigSchema } from '@/lib/invitation/detail-config';
 import { designLockViolations } from '@/lib/invitation/design-lock';
+import { editorThemePatch, publicEditorConfig } from '@/lib/invitation/theme-presentation';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: Ctx) {
 
   const content = await loadEditorContent(id, user.id);
   if (!content) return apiError(404, 'NOT_FOUND', 'Invitation not found');
-  return Response.json({ data: content.config, version: content.version });
+  return Response.json({ data: publicEditorConfig(content.config), version: content.version });
 }
 
 /**
@@ -49,12 +50,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
     return apiError(400, 'BAD_REQUEST', 'expectedVersion must be a non-negative integer');
   }
 
-  const parsed = detailConfigSchema.partial().safeParse(sections);
+  const current = await loadEditorContent(id, user.id);
+  if (!current) return apiError(404, 'NOT_FOUND', 'Invitation not found');
+  const patch = editorThemePatch(sections, current.config);
+  if (!patch) return apiError(400, 'BAD_REQUEST', 'Choose an available design.');
+  const parsed = detailConfigSchema.partial().safeParse(patch);
   if (!parsed.success) return validationError(parsed.error);
 
   // Owner brief (2026-12-02): the template's layout, typography, colours and styling are locked; a save changes content.
-  const current = await loadEditorContent(id, user.id);
-  if (!current) return apiError(404, 'NOT_FOUND', 'Invitation not found');
   const locked = designLockViolations(current.config, parsed.data);
   if (locked.length) return apiError(422, 'DESIGN_LOCKED', 'The template design is locked; only its content can change', { paths: locked });
 
@@ -72,7 +75,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
   switch (outcome.kind) {
     case 'saved':
-      return Response.json({ data: outcome.config, version: outcome.version });
+      return Response.json({ data: publicEditorConfig(outcome.config), version: outcome.version });
     case 'conflict':
       return apiError(409, 'VERSION_CONFLICT', 'Invitation changed in another tab or device', { currentVersion: outcome.currentVersion });
     case 'notfound':
@@ -88,7 +91,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
       return apiError(400, 'INVALID_MEDIA', `Image not allowed here: ${outcome.issues.map((issue) => issue.path).join(', ')}`);
     // B-041: paths and reasons only; the package decides, never the request.
     case 'theme':
-      return apiError(403, 'THEME_NOT_ENTITLED', 'Theme not included in this invitation', outcome.issues);
+      return apiError(403, 'THEME_NOT_ENTITLED', 'Theme not included in this invitation', patch === sections ? outcome.issues : undefined);
     case 'signin':
       return apiError(401, 'UNAUTHENTICATED', 'Sign in required');
     case 'unconfirmed':
