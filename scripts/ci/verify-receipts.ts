@@ -56,7 +56,8 @@ export function verifyReceipt(job: Job, tree: string, definition: string, receip
     }
     const count = suites[0]?.names.length;
     const complete = [`ℹ tests ${count}`, `ℹ pass ${count}`, 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0'];
-    if (!(count > 0) || suites.length !== 2 || lines.filter((line) => totals.test(line)).length !== 12 ||
+    if (!(count > 0) || suites.length !== 2 || new Set(suites[0].names).size !== count ||
+        lines.filter((line) => totals.test(line)).length !== 12 ||
         suites.some(({ summary, names }) => summary.join('|') !== complete.join('|') || names.length !== count ||
           names.some((name, i) => name !== suites[0].names[i]))) {
       throw new Error('app: both test clocks must pass the same full suite in their own steps');

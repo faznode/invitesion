@@ -168,7 +168,7 @@
 
 ## 2. In flight
 **Session 71, 2026-12-12, 16:07 UTC. IN FLIGHT.** Recovered the exact session 70 endpoint `babaf19` on `session-71-theme-config` without changing the snapshot branch. See [worksheet](../worklog/2026-12-12-session-71-theme-adapter.md).
-- [ ] Review AR-107–109 in the three verifiers and against the retained application log.
+- [x] Review AR-107–109 in the three verifiers and against the retained application log. Corrected adjacent AR-110–112.
 - [ ] Adapt owner configuration to private template and asset identities, short public codes and moving layers. No new assets, sales or mock enrollment.
 - [ ] Check the rendering and revision boundaries, run the local gates and refresh the engineer handoff.
 

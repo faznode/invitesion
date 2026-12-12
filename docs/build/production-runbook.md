@@ -30,6 +30,8 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 **Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
 
 ## 2. Fixture and database verification
+Session 71: keep test names unique. Both clock logs must list each passing test once in the same order. The local recovery fixture must show an enabled confirmation button and a separate writable wish with an enabled submit. This checks markup, not actual writes. Keep the owner register as plain table rows, without multiline comments, code fences or indented approvals.
+
 For a recorded run, set `CI_TREE` to the full result of `git rev-parse 'HEAD^{tree}'`. The four product jobs then copy that committed tree, not uncommitted work, and record its ID. Use `CI_WITHOUT_RESEARCH=1` for the archive-free product checks (A.6). Keep each job log before another invocation overwrites it. Only an unfiltered PASS with exit 0 and the expected steps counts. REFUSED, RETIRED, PARTIAL, a missing final line and a different input tree are not evidence. The research job always checks the working directory. Use the default scratch database `invitesion_ci` or a dedicated `CI_DB` starting with `invitesion_ci_` (lowercase letters, digits and underscores). Its contents are replaced on each run. Never point it at an application database.
 ```bash
 pnpm typecheck && pnpm test                         # record actual totals and require zero failures

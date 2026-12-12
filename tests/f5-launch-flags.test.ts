@@ -62,6 +62,11 @@ test('F.5: a draft, malformed binding or compact duplicate in the decision regis
   ]) {
     assert.throws(() => reviewLaunchFlags(overview, decisions.replace(binding, replacement), {}), /decision|binding|Unknown flag/);
   }
+  const approval = decisions.split('\n').find((row) => row.includes(binding))!;
+  for (const example of [`<!--\n${approval}\n-->`, `~~~md\n${approval}\n~~~`, `    ${approval}`]) {
+    assert.throws(() => reviewLaunchFlags(overview, decisions.replace(approval, example), {}), /decision/);
+  }
+  assert.match(reviewLaunchFlags(overview, decisions.replace(approval, `<!-- ${approval} -->`), {}).problems.join(''), /CARD_RAIL/);
   const compact = decisions.replace('| **ADR-O26** |', '|**ADR-O26**|');
   assert.deepEqual(reviewLaunchFlags(overview, compact, {}), review());
 });

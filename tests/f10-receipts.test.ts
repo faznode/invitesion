@@ -34,6 +34,7 @@ for (const job of releaseJobs) {
       assert.throws(() => check(full.replace('ℹ pass 42', 'ℹ pass 41')), /test clocks/);
       assert.throws(() => check(full.replace('scenario 0', 'another test')), /test clocks/);
       assert.throws(() => check(full.replaceAll(suite[0], '')), /test clocks/);
+      assert.throws(() => check(full.replaceAll(suite[0], suite[1])), /test clocks/);
       assert.doesNotThrow(() => check(full.replace('1.5ms', '45.23ms')));
       assert.throws(() => check(full.replace('ℹ skipped 0', 'ℹ skipped 1')), /test clocks/);
       assert.throws(() => check(full.replace(suite.join('\n'), '')), /test clocks/);

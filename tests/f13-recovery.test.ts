@@ -25,7 +25,8 @@ test('F.14: only the expected guest can own both restored response forms', () =>
   const event = '<h2>Recovery reception</h2>';
   const fields = '<input type="hidden" name="slug" value="sample"><input type="hidden" name="guestSlug" value="legacy">';
   const status = '<button type="submit" name="status" value="CONFIRMED">Yes</button>';
-  const message = '<textarea name="message"></textarea>';
+  const send = '<button type="submit">Send</button>';
+  const message = '<textarea name="message"></textarea>' + send;
   const form = (input: string) => `<form>${fields}${input}</form>`;
   const response = form(status) + form(message);
   const check = (body: string) => verifyGuestPage(event + body, false, { slug: 'sample', guest: 'legacy' });
@@ -40,6 +41,10 @@ test('F.14: only the expected guest can own both restored response forms', () =>
     response.replace(fields, `<fieldset disabled>${fields}</fieldset>`),
     response.replace('name="message"', 'data-name="message"'),
     response.replace('name="message"', 'disabled="" name="message"'),
+    response.replace('name="message"', 'readonly name="message"'),
+    response.replace(message, message + message), response.replace('CONFIRMED', 'UNKNOWN'),
+    response.replace(send, ''), response.replace(send, '<button type="button">Send</button>'),
+    response.replace(send, '<button disabled>Send</button>'), response.replace(send, '<button form="other">Send</button>'),
     response.replace('value="legacy"', 'value="another"'),
     response.replace('value="sample"', 'value="a-different-event"'),
     response.replace(fields, ''), response.replace(fields, fields + fields),

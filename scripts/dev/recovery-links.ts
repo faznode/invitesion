@@ -30,12 +30,18 @@ export function verifyGuestPage(html: string, expired: boolean, personal: Person
   const text = page.text;
   const closed = text.includes('This invitation has passed its active period.');
   const forms = page.querySelectorAll('form');
-  const reply = forms.filter((form) => form.querySelectorAll('button[name="status"]').some((button) =>
-    enabledIn(form, button) && (button.getAttribute('type') ?? 'submit') === 'submit'));
-  const wish = forms.filter((form) => form.querySelectorAll('textarea[name="message"]').some((field) => enabledIn(form, field)));
+  const submitButtons = (form: HTMLElement) => form.querySelectorAll('button').filter((button) =>
+    enabledIn(form, button) && (button.getAttribute('type') ?? 'submit') === 'submit');
+  const reply = forms.filter((form) => submitButtons(form).some((button) =>
+    button.getAttribute('name') === 'status' && button.getAttribute('value') === 'CONFIRMED'));
+  const wish = forms.filter((form) => {
+    const messages = form.querySelectorAll('textarea[name="message"]');
+    return messages.length === 1 && enabledIn(form, messages[0]) && !messages[0].hasAttribute('readonly') &&
+      submitButtons(form).some((button) => !button.hasAttribute('name'));
+  });
   const valid = expired ? forms.length === 0 : personal
     ? reply.length === 1 && wish.length === 1 && reply[0] !== wish[0] && belongsTo(reply[0], personal) && belongsTo(wish[0], personal)
-    : reply.length === 0 && wish.length === 0 && !page.querySelector('input[name="guestSlug"]');
+    : !page.querySelector('button[name="status"], textarea[name="message"], input[name="guestSlug"]');
   if (!text.includes('Recovery reception') || closed !== expired || !valid) {
     throw new Error(`Unexpected ${expired ? 'expired' : 'active'} guest response: ${forms.length} form(s), notice=${closed}`);
   }

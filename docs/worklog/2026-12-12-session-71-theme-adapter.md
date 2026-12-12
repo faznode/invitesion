@@ -20,7 +20,9 @@ F.5, F.10, F.14 evidence review; template contract §10, ADR-O46/48.
 
 ## Progress log
 - [x] At 16:07 UTC the clean platform branch pointed at `ad5e7f3` (session 69 with replaced ignore rules). Reflog retained `babaf19` / `d78ee7b805aa11184d5922362f59a06a2999ba4b`, exactly the last handoff. Switched to a new local branch `session-71-theme-config` from that commit and restored signing identities. No remote configured; the local origin/develop ref is not proof of remote state.
-- [ ] Review evidence and integrate the configuration.
+- [x] Reviewed AR-107–109 independently. `4e5328c` app 8/8, database 16/16. Both ordered 1,561-name digests matched the prior worksheet; each name occurs once per clock. F.5 correctly blocked, 32 rows, 30 pending, zero discrepancies.
+- [x] Reproduced and fixed AR-110–112: comment-wrapped decision, repeated successful names on both clocks, read-only wishes without a submit. 16/16 targeted tests. Rechecked the real app receipt. Recovery using the retained session 69 disposable guest build (not a session 71 build): both profile modes, 60 issued links, 20 unknown, 20 file responses in total. Local restored payment and view checks exit 0. No real data or writes to a guest page.
+- [ ] Integrate the configuration.
 
 ## Files changed
 See the current branch relative to `babaf19`.

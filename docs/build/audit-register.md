@@ -20,6 +20,14 @@ The original row numbers are stable. The following **14 operational, policy and 
 | F.8, F.13–15 | AR-27, AR-28, AR-29, AR-30 | Target migration, previous release rollback, off-host database and media recovery, existing data under both writers, scheduled jobs and alert drills. |
 | Handoff | AR-31 (LK-41) | Check the exact transfer tree; record the owner's history choice and retained checkpoint. No agent push. |
 
+**Session 71 independent review (2026-12-12).** AR-107–109 pass their original cases. Rechecked both 1,561-name logs on `4e5328c`, the live flag matrix and the restored guest controls. The following additional cases all passed incorrectly before correction. These are local evidence checks, not product writer changes. A different session must review the new work.
+
+| Finding | Gate | Reproduction | Local correction |
+|---|---|---|---|
+| AR-110 | F.5 | Wrapping a decision in a Markdown comment still counted it as consent. | Require a plain approval row; exclude one-line comments and refuse block comments or fenced examples in the register. |
+| AR-111 | F.10 | Replacing one successful name with the preceding name in both logs preserved the verdict. | Require unique test identities in addition to matching order, counts and totals. |
+| AR-112 | F.14 | Read-only message input and no working submit button passed as an active response. | Check one writable message and its own submit, plus an enabled affirmative RSVP on this fixture. No guest submission. |
+
 **Session 70 review (2026-12-12).** AR-102–106 checked against the recovered session 69 sources. AR-102: unchanged inventory with and without research. AR-106: the actual replacement ignore file failed; restored the verified project version, then checked HEAD, index and working paths. No history approval. Three additional cases failed before correction and are a new review scope:
 
 | ID | Gate | Failure before correction | Required evidence now |

@@ -8,6 +8,11 @@ const state = (on: boolean) => on ? 'on' : 'off';
 
 /** Compare the owner's documented decisions with the web process. Never write settings or echo override values. */
 export function reviewLaunchFlags(overview: string, decisions: string, env: Record<string, string | undefined>) {
+  // The decision sheet is a plain table. A hidden example is not an approval.
+  const source = decisions.replace(/<!--[^\r\n]*?-->/g, '');
+  if (/<!--|-->|^\s*(?:`{3,}|~{3,})/m.test(source)) {
+    throw new Error('Keep block comments and fenced examples outside the owner decision register.');
+  }
   const sections = overview.replaceAll('\r\n', '\n').split(`${heading}\n`);
   if (sections.length !== 2) throw new Error('Expected exactly one F.5 flag matrix.');
   const body = sections[1].split('\n## ')[0].trim().split('\n').map((line) => line.trim());
@@ -20,7 +25,7 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
   const problems: string[] = [];
   const approvals = new Map<string, { id: string; launch: string }>();
   const ids = new Set<string>();
-  for (const row of decisions.split(/\r?\n/)) {
+  for (const row of source.split(/\r?\n/)) {
     const cells = row.trim().split('|').map((cell) => cell.trim());
     const id = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
     if (!id) continue;
@@ -28,7 +33,7 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
     ids.add(id);
     if (!row.includes('F.5:')) continue;
     const [, , decision, status] = cells;
-    if (cells.length !== 5 || cells[0] || cells[4] || !decision || decision.includes('F.5:')) {
+    if (!row.startsWith('|') || cells.length !== 5 || cells[0] || cells[4] || !decision || decision.includes('F.5:')) {
       throw new Error(`Invalid F.5 decision row: ${id}`);
     }
     // Prose belongs in the decision cell: even a complete sentence can negate the binding that follows it.
