@@ -173,14 +173,19 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Session 73, 2026-12-12, 17:41 UTC. IN FLIGHT.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records. Session 72's ledger row stays in flight until the rehearsal result is confirmed.
+**Session 74, 2026-12-12, 18:10 UTC. IN FLIGHT.** Local `develop` at `e7d7f99`, tree `f204a147a2da449d230f21e4be956d2938e043ae`, includes all eleven commits above GitHub `45daa71`. See the [worksheet](../worklog/2026-12-12-session-74-validation-review.md).
+- [x] Confirmed four interaction reports from the session 72 build, closed the previous worksheet and verified the running development preview.
+- [ ] Review AR-117–120 across `scripts/verify-launch-flags.ts`, `tools/template-harness/mood-*.ts`, `scripts/ci/` and their tests; change only confirmed issues.
+- [ ] Run the local checks on the resulting tree. Update the handoff, audit and verification registers and system notes. No change to release authority.
+
+**Session 73, 2026-12-12, 17:41 UTC. Historical checklist.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records.
 - [x] Confirm the recovery exit, preview and transfer in both worksheets and the verification register. The full code tree `66d24f1` and pre-measurement record tree `f89dada` matched. See [session 73](../worklog/2026-12-12-session-73-recovery-and-review.md).
 - [x] Review AR-113–114 in the launch verifier, register, library and tests. Additional controls for matrix visibility, file identity and duplicate register keys. No approvals changed.
 - [x] Reviewed AR-115–116 through both file gates, the route and compiled script check. The F.10 verifier accepted a log without its compiled-script result. Added `scripts/ci/verify-receipts.ts` and receipt regressions to the corrections, and updated system notes, audit, phase and handoff records. Database 16/16 on `83824b3`.
 - [x] Both unit clocks returned 1,581/1,581, four new names and no earlier name removed. The optional archive check passed 11/11. Checked all 30 pending flags against the owner review groups.
 - [x] Full application job on `83824b3`: 8/8 in 542 seconds, exit 0. The release check confirmed one result for all 84 client scripts in the production build step. The five discovery classes counted zero.
 - [x] Retained session 72 measurement build: 15 page weight measurements, 198 design assertions and 90 cover placement checks passed. Filtered runs only, not an unfiltered release receipt.
-- [ ] Check both contrast reports, music and gallery on the same retained build. Restore the development preview and verify the handoff.
+- [x] Session 74 verified all four reports on `66d24f1` (9/9 and 6/6 contrast, 69/69 music, 253/253 gallery), the running development preview, local signatures and paths. Filtered work is not a single job receipt.
 
 **Session 72, 2026-12-12, 17:09 UTC. DONE; transfer confirmed in session 73.** `develop` at `45daa71` includes session 71's code and records. See [worksheet](../worklog/2026-12-12-session-72-theme-review.md).
 - [x] The new application run on the owner merge `39f60ba` passed 8/8, 547 s, exit 0. Both clocks 1,568/1,568. Receipt verified against that job definition. The missing session 71 retry is not claimed as a pass.
@@ -1534,6 +1539,8 @@ No file of the engine changed in the step and the shared creation vectors are cu
 **Found beside the step and fixed in the same turn: AR-52 (step A.13). As it was found:** `tests/b019-image-variants.test.ts` ("generation is flagged and best-effort") depends on the machine. `tests/support/render-guest-page.ts` sets its unreachable `POSTGRES_URL` only when none is set (`??=`); when the shell exports a database that answers (seen on the lost machine with the preview's fixture database, `127.0.0.1:54329`), the enqueue reaches it and the test fails: 11 of 12, and 12 of 12 with `env -u POSTGRES_URL`, on the same files. On the third turn's machine no shell held a `POSTGRES_URL`; the failure was reproduced there by naming the address `.env.development.local` holds, and step A.13 removed it.
 
 ## 3. Ledger
+**Session 74: independent AR-117–120 review and completion of the browser record — IN FLIGHT.** See §2.
+
 **Session 73: restore confirmation and independent AR-113–116 review — DONE.** Fresh recovery on `66d24f1`; AR-117–120 local changes on `83824b3`, application 8/8 and database 16/16. See §2 for the distinct browser measurements. No change to release status.
 
 **Session 72: session 71 application verdict, AR-110–112 and ADR-O49 review — DONE on `66d24f1`.** Session 73 verified the transfer and completed the interrupted recovery evidence.

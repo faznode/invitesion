@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Worklog — 2026-12-12 — Session 73, recovery and review
 > WHAT: Finish the session 72 transfer, confirm the isolated rehearsal, review AR-113–116 independently.
-> STATUS: IN PROGRESS
+> STATUS: DONE. Session 74 confirmed the last interaction reports on `66d24f1`: contrast 9/9 and 6/6, cover and music 69/69 and gallery 253/253. Filtered measurements only. See `../build/verification-register.md` §2.
 > OWNER: Session 73
 > DEPS: ../build/progress.md, ../build/verification-register.md, ../systems/template-catalog.md
 > GREP: worklog, recovery, approval register, compiled scripts, derivatives, ADR-O49
