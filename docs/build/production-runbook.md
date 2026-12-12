@@ -30,6 +30,8 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 **Expected:** install exit 0; the preview answers 200 on `/`, `/templates`, `/pricing`, `/rsvp`. **If the install exits 1 with `ERR_PNPM_IGNORED_BUILDS`:** the machine ignored the pin and runs pnpm 12; run `corepack enable` so the pinned 10.34.3 is used. Verified 2026-12-05 on tree `18b53af`: exit 0 in 10 s.
 
 ## 2. Fixture and database verification
+Session 73: keep both the launch matrix and the owner register in plain Markdown: exact headings, unindented tables, no HTML wrappers, block comments or fenced examples. The file summary may be a single standalone comment. A hidden example is not a decision. Keep the original application log, including the single nonzero ADR-O49 script count within the production build step. A result pasted into another step is not build evidence.
+
 Session 72: the `app` build step also checks the emitted client scripts. If that check reports a private catalog record, inspect runtime imports, including modules that export design tokens. Removing fields from page props does not stop a shared module from pulling an entire catalog into the browser. This check does not replace the discovery sweep or a browser review.
 
 Session 71: keep test names unique. Both clock logs must list each passing test once in the same order. The local recovery fixture must show an enabled confirmation button and a separate writable wish with an enabled submit. This checks markup, not actual writes. Keep approvals in the single uninterrupted table immediately below the owner heading in `decisions.md` §2. A blank line ends that table; proposals and copies elsewhere cannot approve flags. Use plain rows, without multiline comments, code fences or indented approvals.

@@ -20,6 +20,15 @@ The original row numbers are stable. The following **14 operational, policy and 
 | F.8, F.13–15 | AR-27, AR-28, AR-29, AR-30 | Target migration, previous release rollback, off-host database and media recovery, existing data under both writers, scheduled jobs and alert drills. |
 | Handoff | AR-31 (LK-41) | Check the exact transfer tree; record the owner's history choice and retained checkpoint. No agent push. |
 
+**Session 73 independent review (2026-12-12).** AR-113–116 reviewed on the recovered session 72 implementation. The owner table, continuity rules, delivery route and runtime import split hold for their original cases. The older compiled application still reproduces AR-116; the corrected one passes. These additional findings concern evidence checks only. They grant no commercial or launch approval.
+
+| Finding | Gate | Reproduction | Local correction |
+|---|---|---|---|
+| AR-117 | F.5 | A commented-out matrix or indented rows could report zero discrepancies, even with the owner table checked. | Require visible plain tables on both sides and one exact matrix heading. Preserve the two decisions and all 30 pending rows. |
+| AR-118 | ADR-O49 | A hard link to the candidate counted as an independent register. Empty history or repeated JSON keys made the comparison inconclusive. | Compare file identity, reject an empty history and detect duplicate keys before relying on either snapshot. An independent copy still needs human approval. |
+| AR-119 | ADR-O49 | A repinned 30-byte WebP canvas with no image passed. Half a six-second WebM still reported the full duration and correct rate. | Validate WebP chunks, decode the still and count decoded frames for the declared motion loop on both file paths. Keep the delivery-time digest check. |
+| AR-120 | ADR-O49 / F.10 | The client check missed a name between the ID and slug. Removing the client result from a real log did not prevent its acceptance. | Inspect literal properties on the same object, including serialized data. Require one nonzero script count in the production build step of jobs declaring the check. |
+
 **Session 72 independent review (2026-12-12).** Reviewed `fb2ff7f`: AR-110–112 passed the original controls (16/16). The duplicate clock name, commented decision, read-only wish, missing submit and missing affirmative button are rejected. This reviews evidence, not launch authorization or actual guest submissions. The following new corrections need a different reviewer.
 
 | Finding | Gate | Reproduction | Local correction |

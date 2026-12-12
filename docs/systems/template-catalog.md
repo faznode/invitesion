@@ -21,6 +21,10 @@ The checked example is the existing `tools/template-harness/fixtures/royal-garde
 | Real device and motion review | Designer and reviewer | Check both tiers, static and paused rendering, loop quality, reading order and the preview-only mark. |
 | Price and publication approval | Owner, separately | A package check does not allow a charge, clean delivery or enrollment. The commercial prerequisites are in `payment.md`. |
 
+**Review inputs (session 73, AR-118–120).** Use two independent, populated register files, not a second pathname, symbolic link or hard link to the candidate. Duplicate JSON keys, including escaped aliases, are invalid even if the last value looks right. An identical independent copy can prove an unchanged comparison but cannot establish who approved it. For an initial review omit `--previous` and record the review separately.
+
+Both local package checks use `ffprobe` to decode the reduced WebP still and count frames in the WebM streams. A header with no pixels or a partial loop that still reports the intended duration does not qualify. Review the actual images and motion too: decoding cannot establish design quality, licensing or authorization. No subprocess runs in the studio delivery route.
+
 **Configuration order**
 
 1. Build a full `template.manifest.json` as in `docs/build/contracts.md` §10. Copy the **shape** of `bank.json` into `assetBank`, not the fixture IDs, files or prices. Scope the template, version and active category to a single mood. Use licensed, clean masters. Give every option one permanent private ID, as in ADR-O48.

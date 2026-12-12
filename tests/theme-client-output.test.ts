@@ -15,6 +15,21 @@ test('the production check distinguishes a public catalog link from a private ca
   }
 });
 
+test('the build check pairs fields on the same object, independent of ordering and nesting', () => {
+  const { id, slug } = invitationTemplates[0];
+  const row = { id, sample: { id: 0, slug: 'unrelated' }, name: 'Example', slug };
+  for (const source of [JSON.stringify(row), JSON.stringify(JSON.stringify([row])),
+    JSON.stringify(JSON.stringify(row)).slice(1, -1), JSON.stringify({ slug, id: String(id) }),
+    `fn({slug:'${slug}',style:pick({name:'other'}),id:${id}})`, `fn({id:${id},meta:{slug:'other'},slug:\`${slug}\`})`,
+    `fn({"slug":"${slug}",name:"test",["id"]:${id}})`, `const asset="/preview/WED-JV-F-OBJ-9001_small.webp"`]) {
+    assert.throws(() => checkClientCatalog(source), /private/);
+  }
+  for (const source of [JSON.stringify([{ id }, { slug }]), JSON.stringify({ id, nested: { slug } }),
+    JSON.stringify({ slug, nested: { id } }), `fn({id:${id},slug:'not-real'}, {name:'Example',slug:'${slug}'})`]) {
+    assert.doesNotThrow(() => checkClientCatalog(source));
+  }
+});
+
 test('the client scene palette has no catalog runtime import and production checks emitted scripts', () => {
   const dna = readFileSync('lib/catalog/dna.ts', 'utf8');
   assert.doesNotMatch(dna, /^(?:import|export) (?!type )[^;]*?from ['"][^'"]*(?:templates|worlds|discovery|occasion-index)['"]/m);

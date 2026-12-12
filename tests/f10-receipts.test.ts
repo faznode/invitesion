@@ -17,7 +17,12 @@ for (const job of releaseJobs) {
   const archive = 'ci: research archive absent; the frozen s26 experiment is skipped (A.6)';
   const extras = job === 'rust' ? [archive] : [];
   const verdict = `job ${job}  PASS in 8s (log /tmp/example) exit=0`;
-  const entries = steps.flatMap((step) => job === 'app' && step.startsWith('ci: unit tests') ? [...suite, step] : [step]);
+  const clientProof = 'ADR-O49: checked 84 client scripts for private catalog records and mood IDs.';
+  const entries = steps.flatMap((step) => {
+    if (job === 'app' && step.startsWith('ci: unit tests')) return [...suite, step];
+    if (job === 'app' && step.startsWith('ci: production build')) return [clientProof, step];
+    return [step];
+  });
   const full = [header, ...entries, ...extras, verdict].join('\n');
   const check = (text: string) => verifyReceipt(job, tree, source, text);
 
@@ -31,6 +36,12 @@ for (const job of releaseJobs) {
       full.replace('exit=0', 'exit=2'), full.replace(`job ${job}`, 'job other'), `${full}\nci: interrupted`,
     ]) assert.throws(() => check(invalid));
     if (job === 'app') {
+      const omitted = full.replace(`${clientProof}\n`, '');
+      for (const invalid of [omitted, full.replace(clientProof, `${clientProof}\n${clientProof}`),
+        full.replace(clientProof, clientProof.replace('84', '0')), omitted.replace(verdict, `${clientProof}\n${verdict}`),
+        omitted.replace(header, `${header}\n${clientProof}`)]) assert.throws(() => check(invalid), /client scripts/);
+      const historical = source.replace('pnpm exec tsx scripts/ci/check-client-catalog.ts', '');
+      assert.doesNotThrow(() => verifyReceipt(job, tree, historical, omitted));
       assert.throws(() => check(full.replace('ℹ pass 42', 'ℹ pass 41')), /test clocks/);
       assert.throws(() => check(full.replace('scenario 0', 'another test')), /test clocks/);
       assert.throws(() => check(full.replaceAll(suite[0], '')), /test clocks/);
