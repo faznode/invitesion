@@ -31,6 +31,23 @@ test('F.2 dry run separates missing consent, explicit flags, shape errors and hi
     ]);
     assert.deepEqual((await db.query(report)).rows, rows);
     await db.exec('ROLLBACK');
+
+    await db.exec(`INSERT INTO invitation_versions (config) VALUES
+      ('null'), ('[]'), ('{"gift":null}'), ('{"gift":{"enabled":1}}'),
+      ('{"gift":{"qrisImageUrl":false}}'), ('{"gift":{"personalOnly":null}}'),
+      ('{"gift":{"qrisImageUrl":"   ","accounts":[],"enabled":true}}'),
+      ('{"gift":{"qrisImageUrl":"fixture-marker","personalOnly":false}}'),
+      ('{"gift":{"qrisImageUrl":"fixture-marker","personalOnly":true,"enabled":true}}');`);
+    await db.exec('BEGIN READ ONLY');
+    const second = await db.query<(typeof rows)[number]>(report);
+    assert.deepEqual(second.rows.filter((row) => row.source !== 'version'), rows.filter((row) => row.source !== 'version'));
+    const versions = second.rows.filter((row) => row.source === 'version');
+    assert.deepEqual(versions.map((row) => [row.visibility, Number(row.rows), Number(row.enabled_rows)]), [
+      ['no_details', 1, 1], ['personal_only', 1, 1], ['review_shape', 6, 0], ['stored_false', 1, 0], ['unset', 1, 1],
+    ]);
+    assert.deepEqual(second.fields.map(({ name }) => name), ['source', 'visibility', 'rows', 'enabled_rows']);
+    assert.doesNotMatch(JSON.stringify(second.rows), /fixture-marker/);
+    await db.exec('ROLLBACK');
   } finally {
     await db.close();
   }

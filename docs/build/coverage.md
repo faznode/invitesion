@@ -143,7 +143,7 @@ These are gaps in the definition of success, not newly approved scope or a claim
 
 ## Keeping this map honest
 
-The documentation check `scripts/check-build-coverage.mjs` compares step IDs, current holds, headline arithmetic, journey numbers, competitor decisions, pending settings and design IDs to the maintained files. Update the register and check together when a hold changes or a new finding is adopted. `scripts/check-docs-links.mjs` verifies relative links and cited paths. Neither script can prove a workflow works, approve a setting or replace the four release jobs.
+The documentation check `scripts/check-build-coverage.mjs` compares step IDs, current holds, headline arithmetic, journey numbers, competitor decisions, pending settings and design IDs to the maintained files. It also pins the reviewed local exits by ID so two wrong states cannot cancel each other out. Keep the three checked tables contiguous and visible with both outer pipes, no empty cells, no raw HTML or fenced blocks. Update the register, exit baseline and [mutation tests](../../tests/build-coverage.test.ts) together when a hold changes or a step closes. `scripts/check-docs-links.mjs` verifies relative links and cited paths. Neither script can prove a workflow works, approve a setting or replace the four release jobs.
 
 ## Resume order
 

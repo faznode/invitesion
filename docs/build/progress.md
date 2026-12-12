@@ -181,7 +181,8 @@
 ## 2. In flight
 **Session 77, 2026-12-12, started 22:17 UTC. IN FLIGHT.** [Worksheet](../worklog/2026-12-12-session-77-venue-review.md). Review scheduling, host analytics, expiry, the F.2 query and the coverage guard. Preserve the holds and use fictional data only.
 - [x] Confirmed the preview and both session 76 receipts for `317565a`: app 8/8 and database 16/16.
-- [ ] Independently check time boundaries and round trips, expiry text, inventory groups and master plan controls. Fix confirmed defects with targeted tests.
+- [x] Checked time boundaries, round trips and expiry text. `b6ae70e` fixes legacy zone alignment, AR-130. The product checks have the isolated input `84bfcc5`.
+- [ ] Check inventory groups and master plan controls. Fix the confirmed coverage gaps, Manage Center touch targets and settings recovery with targeted tests.
 - [ ] Run the applicable jobs, restore preview and record results in the handoff and registers.
 
 **Session 76, 2026-12-12 UTC.** [Worksheet](../worklog/2026-12-12-session-76-coverage.md) and [current step ledger](coverage.md#step-ledger).
