@@ -68,7 +68,7 @@ Before the photo migration (LK-15), establish that neither the origin nor the CD
 Undocumented provider behaviour is verified here, in the sandbox, never assumed from the public pages.
 
 ## 6. Niche profiles and frontend contracts (Phase E)
-Build E.1 to E.7 behind `FLAG_OCCASION_PROFILES`. The owner's separate frontend and theme work builds against `contracts.md` §5 and §10 and against `design-system.md`, and needs nothing from this stage except the registry's fields. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
+Check the profile behavior and rollback with `FLAG_OCCASION_PROFILES`. E.7 also needs `FLAG_CREATION_WIZARD` and a real account on staging to prove sign-up preserves the typed draft. Record launch values separately under F.5. The owner's design work follows `contracts.md` §5 and §10 and `design-system.md`. The current templates and examples are mocks (ADR-O23); they are replaced in the order `contracts.md` §10.1 gives, so no fixture or check breaks.
 
 ## 7. Staging acceptance (Phase F.1 to F.8, F.13 to F.15) — OWNER: real accounts, legal texts
 - **Real Clerk acceptance:** every signed-in flow with real accounts on staging, on the engine's writers: sign-up, create, edit, publish, pay, invite, reply, check in, team access, administrator console. No signed-in flow has ever run against a real account (DA-01).

@@ -20,8 +20,8 @@
 ## The sequence at a glance
 | Phase | Name | Closes | Owner or provider dependency | Gate |
 |---|---|---|---|---|
-| **A** | Baseline | BA-001, BA-002, BA-004, BA-005, BA-010 | Q-O19, for A.7 only | backend track: jobs `app`, `database`, `rust` exit 0 on one recorded tree (A.5). Release: `product-gates` as well (A.7), before F.10 |
-| **B** | Category enforcement, leaks and the occasion registry | AR-04, LK-01 to LK-07, LK-14, LK-20, LK-21, LK-30 | Q-O13 (Q-O16 is closed in every part since 2026-12-09: ADR-O32, ADR-O33, ADR-O36) | no excluded category can be created or reached; the leak sweep is 0 in every class and runs as a release check |
+| **A** | Baseline | BA-001, BA-002, BA-004, BA-005, BA-010 | Q-O19 answered; A.7 done locally | backend track: jobs `app`, `database`, `rust` exit 0 on one recorded tree (A.5). Release: `product-gates` as well (A.7), before F.10 |
+| **B** | Category enforcement, leaks and the occasion registry | AR-04, LK-01 to LK-07, LK-14, LK-20, LK-21, LK-30 | Q-O30 for B.17; Q-O13 and Q-O16 answered | no excluded category can create a draft or have a public category page; existing guest links follow ADR-O24; the leak sweep remains a release check |
 | **C** | Engine cutover | LK-22, LK-32 | Q-O15, Q-O17 | production refuses the TypeScript writer for six domains in five cutover steps |
 | **D** | Mayar QRIS | B-039, LK-23, LK-33 | Q-O14 (PROVIDER) | every sandbox scenario recorded as passed |
 | **E** | Niche profiles | LK-31 | none open (Q-O16 is closed in every part since 2026-12-09: ADR-O32, ADR-O33, ADR-O36) | every active occasion creates an invitation with its profile's form |
@@ -33,7 +33,7 @@
 | 1. Local baseline, category enforcement and defect fixes | A and the Phase B implementation are locally proven except B.17, held at Q-O30. See `progress.md` §3 and `verification-register.md` §2 for the trees. | Both writers refuse excluded creation, no dead ends in Manage Center, green application sweep, recorded backend baseline and the B.17 exit. |
 | 2. Backend implementation | C0 → C1 → C2 → C3 → C4 → C6 → C7; E.1 to E.7 after B.1 | production refuses the TypeScript writer for the moved domains |
 | 3. Mayar QRIS | M1 → M8 → M2 → M3, M4 → M10, M11 → M5 → M6 → M7 → M9 → M12 → C5 | every sandbox scenario and every item of the confirmation list is recorded |
-| 4. Staging acceptance (release-candidate config) | F.1, F.5 → F.4 → F.8 → F.13 → F.14 → F.15 → F.3 → F.6 → F.7; A.7 green | every staging-RC record exists on the exact release tree for F.10 go/no-go |
+| 4. Staging acceptance (release-candidate config) | F.1 → F.2; F.1 and F.5 → F.4 → F.8 → F.13 → F.14 → F.15 → F.3 → F.6 → F.7; A.7 green | every staging-RC record exists on the exact release tree for F.10 go/no-go |
 | 5. Production rollout | F.10 (go/no-go on staging RC) → F.11 (deploy + repeat release checks on production) → F.9 (live Mayar QRIS payment + post-payment guest smoke) → F.12 (day-1 watch & reconciliation) | F.12's reconciliation is clean |
 
 ### What is blocked, by what, and what proceeds meanwhile
