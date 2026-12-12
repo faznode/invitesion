@@ -3,7 +3,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
-import { arrangement, expectedLayout, FIXTURE_PHOTOS, galleryVerdict, gradientPng, type Box } from '../tools/template-harness/gallery-gate';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { arrangement, axePath, expectedLayout, FIXTURE_PHOTOS, galleryVerdict, gradientPng, type Box } from '../tools/template-harness/gallery-gate';
+
+test('gallery-gate: find axe in an isolated Lighthouse install without skipping checks when absent', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'gallery-runner-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const modules = join(root, 'node_modules');
+  const bin = join(modules, '.bin/lighthouse');
+  const nested = join(modules, '.pnpm/lighthouse/node_modules');
+  const packagePath = join(nested, 'lighthouse');
+  const source = join(nested, 'axe-core/axe.min.js');
+  assert.equal(axePath(undefined, bin, root), null);
+  mkdirSync(packagePath, { recursive: true });
+  writeFileSync(join(packagePath, 'package.json'), '{}');
+  symlinkSync(packagePath, join(modules, 'lighthouse'), 'dir');
+  mkdirSync(join(nested, 'axe-core'));
+  writeFileSync(source, '');
+  assert.equal(axePath(undefined, bin, root), source);
+  const custom = join(root, 'explicit.js');
+  writeFileSync(custom, '');
+  assert.equal(axePath(custom, bin, root), custom);
+  mkdirSync(join(modules, 'axe-core'));
+  const flat = join(modules, 'axe-core/axe.min.js');
+  writeFileSync(flat, '');
+  assert.equal(axePath(undefined, '', root), flat);
+});
 
 const box = (x: number, y: number, width: number, height: number): Box => ({ x, y, width, height });
 

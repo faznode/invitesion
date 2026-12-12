@@ -25,7 +25,8 @@
  * reaches YouTube or Vimeo. Writes gallery-gate.json and a 360 × 800 screenshot of each open lightbox; exit 0 when every
  * check passes, 1 otherwise. Lab only: emulated phone, one Chrome build.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { findChrome, launchDevtoolsChrome } from './browser';
@@ -250,9 +251,24 @@ const SHIFTS = `(() => {
   return { total, gallery };
 })()`;
 
-function axePath(explicit: string | undefined): string | null {
-  const candidates = [explicit, process.env.LH_BIN && join(dirname(process.env.LH_BIN), '..', 'axe-core', 'axe.min.js'), join(process.cwd(), 'node_modules', 'axe-core', 'axe.min.js')];
-  return candidates.find((path): path is string => !!path && existsSync(path)) ?? null;
+export function axePath(explicit?: string, lighthouse = process.env.LH_BIN, root = process.cwd()): string | null {
+  if (explicit && existsSync(explicit)) return explicit;
+  if (lighthouse) {
+    const modules = join(dirname(lighthouse), '..');
+    const manifest = join(modules, 'lighthouse', 'package.json');
+    // pnpm exposes the launcher in .bin, but axe-core is relative to the linked Lighthouse package.
+    if (existsSync(manifest)) {
+      try {
+        return createRequire(realpathSync(manifest)).resolve('axe-core/axe.min.js');
+      } catch {
+        // Some Lighthouse distributions ship only the flattened dependency below.
+      }
+    }
+    const flat = join(modules, 'axe-core', 'axe.min.js');
+    if (existsSync(flat)) return flat;
+  }
+  const local = join(root, 'node_modules', 'axe-core', 'axe.min.js');
+  return existsSync(local) ? local : null;
 }
 
 const AXE_OPTIONS = JSON.stringify({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
