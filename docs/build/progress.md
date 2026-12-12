@@ -175,7 +175,7 @@
 ## 2. In flight
 **Session 74, 2026-12-12, 18:10 UTC. IN FLIGHT.** Local `develop` at `e7d7f99`, tree `f204a147a2da449d230f21e4be956d2938e043ae`, includes all eleven commits above GitHub `45daa71`. See the [worksheet](../worklog/2026-12-12-session-74-validation-review.md).
 - [x] Confirmed four interaction reports from the session 72 build, closed the previous worksheet and verified the running development preview.
-- [ ] Review AR-117–120 across `scripts/verify-launch-flags.ts`, `tools/template-harness/mood-*.ts`, `scripts/ci/` and their tests; change only confirmed issues.
+- [x] Reviewed AR-117–120. The original 22 checks passed. Five new failure cases reproduced before corrections for escaped separators and plain-ID conflicts, duplicate package fields, raster master completeness and grouped or escaped browser literals. No approval or application changed.
 - [ ] Run the local checks on the resulting tree. Update the handoff, audit and verification registers and system notes. No change to release authority.
 
 **Session 73, 2026-12-12, 17:41 UTC. Historical checklist.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records.

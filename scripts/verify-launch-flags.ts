@@ -48,7 +48,12 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
   const ids = new Set<string>();
   for (const [position, row] of register.entries()) {
     const cells = row.trim().split('|').map((cell) => cell.trim());
-    const id = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
+    const markedId = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
+    const id = markedId ?? /^ADR-O\d+$/.exec(cells[1] ?? '')?.[0];
+    // Older plain IDs reserve their number but cannot confer an approval. Escaped pipes are not cell boundaries.
+    if (row.includes('F.5:') && (id || (position >= start + 3 && position < end)) && (!markedId || row.includes('\\|'))) {
+      throw new Error('Invalid F.5 decision row: use a marked owner ID and plain cell separators.');
+    }
     if (!id) continue;
     if (ids.has(id)) throw new Error(`Duplicate owner decision: ${id}`);
     ids.add(id);
@@ -79,7 +84,7 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
     const cells = line.split('|').map((cell) => cell.trim());
     const [, key, defaultValue, launch, decision, evidence] = cells;
     const name = flagNames.find((flag) => flag === key);
-    if (cells.length !== 7 || cells[0] || cells[6] || !evidence || !name) throw new Error(`Invalid F.5 row: ${key}`);
+    if (line.includes('\\|') || cells.length !== 7 || cells[0] || cells[6] || !evidence || !name) throw new Error(`Invalid F.5 row: ${key}`);
     if (rows.has(name)) throw new Error(`Duplicate flag: ${name}`);
     rows.add(name);
     if (state(isFlagOn(name, {})) !== defaultValue) problems.push(`${name}: documented default differs from runtime`);

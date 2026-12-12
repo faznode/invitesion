@@ -21,7 +21,8 @@ F.5, ADR-O49, F.10. Local evidence only.
 ## Progress log
 - [x] At 18:10 UTC local `develop` was clean at `e7d7f99` / `f204a147a2da449d230f21e4be956d2938e043ae`. GitHub `develop` is still its ancestor `45daa71`. No named remote in this checkout; checked the documented repository directly. The last four commits affect documents only. The path guard passed and all eleven local signatures checked out. No restore needed.
 - [x] On the retained `66d24f1` build, checked all 15 mobile Lighthouse reports against the two summary files (9 + 6), including the measured URL and contrast score. Checked 69 cover and music assertions and 253 gallery assertions and the distinct page counts in the two interaction reports. Closed the session 73 worksheet. The three filtered runs remain separate. No rerun was needed.
-- [ ] Review AR-117–120, record the evidence and complete the handoff.
+- [x] Review of `5c5d755`, `90b310f`, `dfaa443`, `d8aa2a6`: 22/22 baseline checks passed. Five added regressions failed before correction: escaped status delimiter and plain-ID conflict; duplicate fields in package data; repinned image headers; missing decoded master check; grouped or escaped literals. Preserved the production receipt format.
+- [ ] Run the committed-tree jobs, record their evidence and complete the handoff.
 
 ## Files changed
 - Session worksheet and progress ledger at start.
