@@ -173,8 +173,8 @@
 ## 2. In flight
 **Session 73, 2026-12-12, 17:41 UTC. IN FLIGHT.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records. Session 72's ledger row stays in flight until the rehearsal result is confirmed.
 - [x] Confirm the recovery exit, preview and transfer in both worksheets and the verification register. The full code tree `66d24f1` and pre-measurement record tree `f89dada` matched. See [session 73](../worklog/2026-12-12-session-73-recovery-and-review.md).
-- [ ] Review AR-113–114 in the launch verifier, register, library and tests.
-- [ ] Review AR-115–116 from both file gates to the route and compiled script check. Exercise any corrections, then update the system notes, audit, phase and handoff records.
+- [x] Review AR-113–114 in the launch verifier, register, library and tests. Additional controls for matrix visibility, file identity and duplicate register keys. No approvals changed.
+- [ ] Complete AR-115–116 review from both file gates to the route and compiled script check. The F.10 verifier accepted a log without its compiled-script result. Include `scripts/ci/verify-receipts.ts` and the receipt tests, then update the system notes, audit, phase and handoff records.
 
 **Session 72, 2026-12-12, 17:09 UTC. DONE; transfer confirmed in session 73.** `develop` at `45daa71` includes session 71's code and records. See [worksheet](../worklog/2026-12-12-session-72-theme-review.md).
 - [x] The new application run on the owner merge `39f60ba` passed 8/8, 547 s, exit 0. Both clocks 1,568/1,568. Receipt verified against that job definition. The missing session 71 retry is not claimed as a pass.

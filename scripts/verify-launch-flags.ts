@@ -6,24 +6,35 @@ import { flagNames, isFlagOn, parseFlagOverride, type FlagName } from '../lib/fl
 const heading = '## Launch flag matrix (F.5)';
 const state = (on: boolean) => on ? 'on' : 'off';
 
+function plainRegister(text: string, label: string) {
+  // A standalone summary comment is fine. Do not join fragments on either side of an inline comment into evidence.
+  const source = text.replaceAll('\r\n', '\n').replace(/^<!--[^\n]*?-->[ \t]*$/gm, '');
+  if (/<!--|-->|^[ \t]*(?:`{3,}|~{3,}|<\/?[a-z])/im.test(source)) {
+    throw new Error(`Use plain Markdown in the ${label}, not block comments, HTML or fenced examples.`);
+  }
+  return source.split('\n');
+}
+
 /** Compare the owner's documented decisions with the web process. Never write settings or echo override values. */
 export function reviewLaunchFlags(overview: string, decisions: string, env: Record<string, string | undefined>) {
-  // The decision sheet is a plain table. A hidden example is not an approval.
-  const source = decisions.replace(/<!--[^\r\n]*?-->/g, '');
-  if (/<!--|-->|^\s*(?:`{3,}|~{3,})/m.test(source)) {
-    throw new Error('Keep block comments and fenced examples outside the owner decision register.');
-  }
-  const sections = overview.replaceAll('\r\n', '\n').split(`${heading}\n`);
-  if (sections.length !== 2) throw new Error('Expected exactly one F.5 flag matrix.');
-  const body = sections[1].split('\n## ')[0].trim().split('\n').map((line) => line.trim());
-  const lines = body.slice(body.findIndex((line) => line.startsWith('|')));
+  const register = plainRegister(decisions, 'owner decision register');
+  const document = plainRegister(overview, 'F.5 flag matrix');
+  const section = document.indexOf(heading);
+  if (section < 0 || document.lastIndexOf(heading) !== section) throw new Error('Expected exactly one F.5 flag matrix.');
+  const next = document.findIndex((line, index) => index > section && line.startsWith('## '));
+  const body = document.slice(section + 1, next < 0 ? undefined : next);
+  const header = body.findIndex((line) => line.trimStart().startsWith('|'));
+  const lines = body.slice(header).map((line) => line.trimEnd());
+  while (lines.at(-1) === '') lines.pop();
   if (lines[0] !== '| Flag | Default | Launch | Decision | What to verify before relying on the setting |' || lines[1] !== '|---|---|---|---|---|') {
     throw new Error('Invalid F.5 flag matrix header.');
   }
   const rows = new Set<FlagName>();
   const pending: FlagName[] = [];
   const problems: string[] = [];
-  const register = source.split(/\r?\n/);
+  for (const line of lines.slice(2)) {
+    if (/^\s+\|/.test(line)) problems.push(`${line.split('|')[1].trim()}: indented F.5 matrix row`);
+  }
   const ownerHeading = "## 2. The owner's decisions";
   const start = register.indexOf(ownerHeading);
   if (start < 0 || register.lastIndexOf(ownerHeading) !== start ||

@@ -85,6 +85,21 @@ test('F.5: approval belongs to the owner table, not an example elsewhere in the 
     `${decisions}\n${ownerHeader}`]) assert.throws(() => reviewLaunchFlags(overview, document, {}), /decision table/);
 });
 
+test('F.5: the matrix and decision register must be visible plain tables, not examples', () => {
+  const heading = '## Launch flag matrix (F.5)';
+  for (const [open, close] of [['<!--', '-->'], ['```md', '```'], ['~~~', '~~~'], ['<pre>', '</pre>']]) {
+    const hidden = `${overview.replace(heading, `${open}\n${heading}`)}\n${close}`;
+    assert.throws(() => review(hidden), /matrix/);
+    const example = decisions.replace(ownerHeading, `${open}\n${ownerHeading}`).replace('## 3. Architecture', `${close}\n## 3. Architecture`);
+    assert.throws(() => reviewLaunchFlags(overview, example, {}), /decision/);
+  }
+  for (const prefix of ['### Example: ', '    ', '> ']) {
+    assert.throws(() => review(overview.replace(heading, prefix + heading)), /matrix/);
+  }
+  assert.throws(() => review(overview.replace('| Flag | Default |', '    | Flag | Default |')), /matrix/);
+  assert.match(review(overview.replace('| CARD_RAIL |', '    | CARD_RAIL |')).problems.join(' '), /CARD_RAIL/);
+});
+
 test('F.5: an isolated, fully decided matrix matches only when all runtime values agree', () => {
   const inputs = flagNames.map((name) => `| ${name} | ${isFlagOn(name, {}) ? 'on' : 'off'} | off | ADR-O999 | Test |`);
   const document = ['## Launch flag matrix (F.5)', '| Flag | Default | Launch | Decision | What to verify before relying on the setting |', '|---|---|---|---|---|', ...inputs].join('\r\n');
