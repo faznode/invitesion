@@ -26,7 +26,8 @@ F.5, F.8, F.10, F.13–14 local evidence and ADR-O49; no new owner decisions.
 - [x] Reviewed AR-113–116. The original five test files passed 22/22. Additional controls accepted an invisible or indented launch table, a hard link as an independent baseline, a header-only preview and separated ID and slug fields. The first four expanded test files failed 4 of 17 cases before correction. A retained app log also passed with its script-proof line deleted.
 - [x] `5c5d755` requires visible plain tables (AR-117). `90b310f` checks file identity and duplicate keys, including escaped key spellings (AR-118). `dfaa443` checks WebP structure and decoded WebP/WebM output in the harness (AR-119). `d8aa2a6` detects nonadjacent properties on one object and requires the script result within the correct job step (AR-120). The two original app receipts still pass against their own definitions. The old production chunk `33pft677-rcrf.js` is rejected, and all 84 scripts in the corrected output pass.
 - [x] Both test clocks on `83824b39e643efda9d4bb708b1ed4971fc294750` passed 1,581/1,581. Compared the first clock inventory against session 72: four new test names, zero missing.
-- [ ] Confirm the completed application receipt, cover the remaining measurement steps and finish the handoff. The retained `s72-measure` build is a separate input on `66d24f1`; it has 65 seeded review invitations and its own proxy-free production output. Nothing in the served application, template catalog, service, product gate definitions or their measurement scripts changed between these two code trees.
+- [x] Unfiltered `app` passed 8/8 in 542 s, exit 0. Typecheck 56 s, unit clocks 157 s and 131 s, family and catalog manifests 2 s each, production build 86 s including the 84-script gate, storage refusal 1 s and leak sweep 101 s. Five counted classes zero. The receipt was checked before measuring the retained copy. Both lists of passing names joined by LF without a trailing newline had SHA-256 `93d49c7def8f12e7d19d1cbfe05b7c0efe10d81ddee3f8d815a5748e4ae2b57f`.
+- [ ] Cover the remaining measurement steps and finish the handoff. The retained `s72-measure` build is a separate input on `66d24f1`; it has 65 seeded review invitations and its own proxy-free production output. Nothing in the served application, template catalog, service, product gate definitions or their measurement scripts changed between these two code trees.
 
 ## Files changed
 - F.5: `scripts/verify-launch-flags.ts` and `tests/f5-launch-flags.test.ts`.
@@ -41,6 +42,15 @@ F.5, F.8, F.10, F.13–14 local evidence and ADR-O49; no new owner decisions.
 - Reversing register order retained the public model. All 45 distinct pairs of swapped public codes were refused, as were ten deletions, reactivations and attempts to use withdrawn rows. Direct calls to the real studio handler in three environments: all 10 development responses matched preview hash, length and MIME type, not the master. All 20 public-code requests outside development and 30 private-ID requests returned 404.
 - In-memory coverage of all 64 designs: 448 correctly refused literal ID/slug pairs (seven representations each) and 320 accepted public, unpaired or unrelated controls. No guest page or catalog record changed. Repeated the temporary-index procedure on the original sandbox snapshot, changing only `.gitignore` in that index; its tree exactly matched `6b54493`.
 - Product commands: `CI_TREE=83824b39e643efda9d4bb708b1ed4971fc294750 CI_WITHOUT_RESEARCH=1 WORK=<isolated directory> bash scripts/ci/local.sh <job>`. Confirmed 2,214 regular source blobs in each of `s73-app` and `s73-db`, zero differences. `database` (`invitesion_ci_s73_checks`) passed 16/16 in 54 s, exit 0, receipt verified. See [verification register](../build/verification-register.md#2-checks-since-2026-12-05-newest-first).
+
+### Retained log fingerprints
+These are SHA-256 digests of local logs, not signatures or release receipts. No raw logs committed.
+
+| Job | Input | SHA-256 |
+|---|---|---|
+| Application | `83824b3` | `8e3485843b58728adfbd4176344a6ec3ae696b586b271a90e2e07b34034b23b2` |
+| Database | `83824b3` | `93a6b9ff74b4a0c4efdea0394a1a8bbcd8c6484b334a87372aca21aab8a69760` |
+| Research | Working records, before the owner grouping | `24efe2d1d0b609de1184f143de5bd7f339ca49327f19a92bb64368a1f7932c8e` |
 
 ## Blockers and notes
 The local exercise uses no user data. No launch, push, bundle, deployment or provider approval. No Rust, route, message, writer or production setting changed. The `research` working-directory job passed 11/11 in 13 s and the live path guard verified eight rules. The owner review is grouped by workflow in `open-questions.md` without approving any settings. Compared every listed key to the pending set from `reviewLaunchFlags`: seven group counts match, all 30 choices occur once, neither decided flag is included. The actual candidate still needs its own four full jobs, real staging journeys, licensed materials and a named go/no-go decision.

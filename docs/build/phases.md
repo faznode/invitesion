@@ -8,7 +8,7 @@
 
 ## Current checkpoint — session 73, 2026-12-12
 
-[Session 73](../worklog/2026-12-12-session-73-recovery-and-review.md) verified both prior trees, completed the synthetic rehearsal on `66d24f1`, reviewed AR-113–116 and corrected AR-117–120 on `83824b3`. The [verification register](verification-register.md#2-checks-since-2026-12-05-newest-first) separates those inputs. F.5 still has 30 decisions pending. A local upgrade does not replace the target snapshot or staging drills in F.8 and F.13–14; collecting local logs does not close F.10. No writer, feature setting, artwork or deployment changed. C0, D and E.7 still need the prerequisites below.
+[Session 73](../worklog/2026-12-12-session-73-recovery-and-review.md) verified both prior trees, completed the synthetic rehearsal on `66d24f1`, reviewed AR-113–116 and corrected AR-117–120 on `83824b3`. The [verification register](verification-register.md#2-checks-since-2026-12-05-newest-first) separates those inputs. `83824b3` passed application 8/8 (1,581 tests per clock) and database 16/16. F.5 still has 30 decisions pending. A local upgrade does not replace the target snapshot or staging drills in F.8 and F.13–14; collecting local logs does not close F.10. No writer, feature setting, artwork or deployment changed. C0, D and E.7 still need the prerequisites below.
 
 ### Previous checkpoint — session 72, 2026-12-12
 

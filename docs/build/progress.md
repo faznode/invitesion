@@ -178,7 +178,8 @@
 - [x] Review AR-113–114 in the launch verifier, register, library and tests. Additional controls for matrix visibility, file identity and duplicate register keys. No approvals changed.
 - [x] Reviewed AR-115–116 through both file gates, the route and compiled script check. The F.10 verifier accepted a log without its compiled-script result. Added `scripts/ci/verify-receipts.ts` and receipt regressions to the corrections, and updated system notes, audit, phase and handoff records. Database 16/16 on `83824b3`.
 - [x] Both unit clocks returned 1,581/1,581, four new names and no earlier name removed. The optional archive check passed 11/11. Checked all 30 pending flags against the owner review groups.
-- [ ] Confirm the full application job on `83824b3`. Exercise the remaining browser checks on the retained session 72 measurement build separately, not as a single release receipt. Restore the development preview and verify the handoff.
+- [x] Full application job on `83824b3`: 8/8 in 542 seconds, exit 0. The release check confirmed one result for all 84 client scripts in the production build step. The five discovery classes counted zero.
+- [ ] Exercise the remaining browser checks on the retained session 72 measurement build separately, not as a single release receipt. Restore the development preview and verify the handoff.
 
 **Session 72, 2026-12-12, 17:09 UTC. DONE; transfer confirmed in session 73.** `develop` at `45daa71` includes session 71's code and records. See [worksheet](../worklog/2026-12-12-session-72-theme-review.md).
 - [x] The new application run on the owner merge `39f60ba` passed 8/8, 547 s, exit 0. Both clocks 1,568/1,568. Receipt verified against that job definition. The missing session 71 retry is not claimed as a pass.
