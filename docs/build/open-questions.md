@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # open-questions.md — decisions taken autonomously + questions for the owner
 > WHAT: R9 log. Every judgment call made without asking, and every item only the owner can answer.
-> STATUS: ACTIVE. Session 66 (2026-12-11): Q-O30 in §D is the English-only exit decision. Keep the current rules until the owner answers.
+> STATUS: ACTIVE. Session 67: Q-O30 explained in §D; no change to the exit without approval. The F.5 matrix in `../PROJECT_OVERVIEW.md` distinguishes default values and actual decisions.
 > OWNER: Oracle (research agent)
 > DEPS: invitation-research/_progress.md
 > GREP: open questions, decision, owner, blocked, assumption
@@ -71,6 +71,13 @@
 | Q-O29 | **Open since 2026-12-11 (fiftieth session): the commits already made that GitHub shows as Unverified.** A new commit is Verified (D-140: the committer is the platform's signer). Two groups keep the committer Whyme, which GitHub cannot verify against the platform's key (`unknown_key`): the 15 commits of sessions 45 to 47 that are on GitHub's `develop` (`8225da3` to `f99fe8c`), and the eight local commits of session 49 (`1d9d94b` to `da5e781`), not pushed yet. Which does the owner want: (a) leave them as they are; (b) the eight local ones written again with the verifiable committer before they are pushed (the same files, messages, author and dates; new commit ids, and one line in the records that maps the old ids to the new); (c) the pushed ones too, which needs a force-push by a human; or (d) bring `develop` into the main branch on GitHub with a squash or a merge commit, which GitHub signs itself | (a): nothing is rewritten. `AGENTS.md` forbids an agent to rewrite history and to push, so (b) needs the owner's word and (c) a human's hand. `bash scripts/dev/commit-identity.sh --check` lists the local commits that would not be verified |
 
 ## D. English-only exit and compatibility
+
+**Q-O30 in plain language.** Imagine an English notebook with a page showing how a name used to be spelled. Changing that example would teach the wrong spelling. The checker sees 133 lines like that, not 133 unfinished translations. For example, a spreadsheet importer must still recognize an old column name, and its test must use the original spelling.
+
+- **Recommended: keep exact evidence.** Require English for all new writing and separately track these exact lines with their reasons. A changed or added match still fails. The session 67 review compared each file with the restored tree and added a fingerprint for every occurrence in the same baseline. There are no new exceptions. This option would require an explicit change to B.17's exit and a separate review of that change.
+- **Keep literal zero.** Leave B.17 open until the original values can be retired or migrated with proof. Do not break old links, silently change parsers or discard test cases to get there.
+
+Neither option has been selected. The fingerprint check is a stricter no-growth rule under **both** options, not permission to ignore a single match.
 
 | ID | Question | Why it is needed | Default pending the answer |
 |---|---|---|---|

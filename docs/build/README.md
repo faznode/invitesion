@@ -6,11 +6,23 @@
 > DEPS: phases.md, audit-register.md, verification-register.md, acceptance-gates.md, contracts.md, production-runbook.md, decisions.md, open-questions.md, leak-register.md, competitor-workflows.md, category-crosswalk.md, comparison-matrix.md, navigation-map.md, design-system.md, engineer-handoff-prompt.md, progress.md
 > GREP: build guide, masterplan, start here, phases, source of truth, entry point, next step, launch, category crosswalk, RSVPify, Joy, D-100, D-101
 
-## Current starting point (2026-12-11, session 66)
+## Current starting point — session 67, 2026-12-12 UTC
 
-Read `progress.md` §§1–5 and the newest entries of `verification-register.md` §2 before using the historical tables below. The nine research translations are done. For the 133 remaining matches in 35 files, read the purpose-by-purpose inventory in [the session 66 worksheet](../worklog/2026-12-11-session-66-research-english.md). The RSVP writer review is recorded in §3 of the [review log](../review/2026-12-11-review-of-sessions-44-to-48.md). A normal baseline write no longer accepts new flagged paths (AR-93).
+**Do not launch yet.** See [current progress](progress.md) §§1–5, the newest [verification records](verification-register.md) §2 and the [release checklist](production-runbook.md) §8. Older tables below are snapshots. A.7, B.4, the nine research translations and both session 66 verifier reviews are complete. The 19 product gates passed together on `ddeb53b`; this is not evidence on a future release candidate.
 
-B.4 is verified, B.17 remains open pending Q-O30, E.3 includes rollback coverage and all 19 product gates passed together on `ddeb53b`. E.7 still needs real-account staging. The owner supplies actual designs and prices: ADR-O46 is optional package configuration, not an enabled asset store. The owner and staging holds still apply. The original tables below are snapshots, not current work instructions.
+### What still prevents launch
+
+| Decision or proof | Who and what happens next |
+|---|---|
+| B.17 · Q-O30 | **Owner:** decide whether the exact 133 historical, test and compatibility lines may remain. The checker pins their identities and catches substitutions. It still counts them. See [the inventory](../worklog/2026-12-11-session-66-research-english.md) and [the two choices](open-questions.md#d-english-only-exit-and-compatibility). |
+| Real designs · ADR-O23/46 | **Owner:** supply launch designs, licenses and prices. None of the 64 catalog designs or three sample packages is enrolled in paid options. **Optional asset sales** must stay off until versioned editor placement, saved selections, itemized order snapshots, verified rights and publication checks work together. Do not charge customers for the current examples. |
+| C0–C7 · Q-O15/17/26 | **Owner/operator:** provide the Linux host, domain and staging environment, decide Cloudflare zone verification and approve writer order and preview policy. **Engineering:** rehearse all six writer switches, guest facts, production refusal of old writers, protected uploads and scheduling. The accepted temporary RSVP window ends at the writer cutover; do not silently change the deferred policy. |
+| D · Q-O14/20 | **Owner/provider:** clear the hold, provide Mayar sandbox access outside the repository and confirm QRIS-only collection. **Engineering:** finish outstanding integration, validated settlement, expiry, reconciliation, exception handling and sandbox scenarios. Adapter fixtures are not a payment. |
+| F.1, F.2, F.5 | **Owner/counsel:** approve tracking and payment disclosures, retention, new guest links and treatment of older gift details. Review the [flag matrix](../PROJECT_OVERVIEW.md#launch-flag-matrix-f5): two off decisions, 30 pending. Approval of a default is not implied. |
+| E.7, F.4, F.8, F.13–15, F.3, F.6–7 | **Staging team:** prove real Clerk sign-up preserves a draft, roles and all signed-in flows; verify protected photos and migration; rehearse deployment and rollback, database **and upload** restoration, old links and expiry, scheduled work and alerts. Observe then enforce CSP. Retire the old seating import in order and walk the payment runbook with an operator. |
+| F.10 → F.11 → F.9 → F.12 | **Owner/operator:** resolve all P1s, including the standing repository handoff risk (LK-41); collect all four job receipts and staging proof on one release tree, name the rollback owner and approve go/no-go. Only then deploy, repeat smoke checks, do one real QRIS payment with follow-up checks and reconcile the first day. |
+
+The [session 67 worksheet](../worklog/2026-12-12-session-67-verifiers-and-launch.md) separates scratch rehearsals from release evidence. Q-O22 (renewal and host expiry policy) and Q-O18 (automatic messages) do not authorize new offers or sending. No step here licenses a push, provider request, migration of user data or deployment.
 
 ## 1. Where the product is (verified 2026-12-05)
 Invitesion is one Next.js application on PostgreSQL with a Rust domain engine beside it. Hosts draft free, pay once to publish, and edit for 12 months. The feature surface is close to complete; it is **not launched**.
