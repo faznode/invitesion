@@ -86,6 +86,8 @@ test('older venue settings agree across the picker, guest date tile, time and re
     [' wita ', 'Asia/Makassar', '10', '23:30', 'WITA'],
     ['Asia/Ujung_Pandang', 'Asia/Makassar', '10', '23:30', 'WITA'],
     ['WIB', 'Asia/Jakarta', '10', '22:30', 'WIB'],
+    ['CST', 'Asia/Jakarta', '10', '22:30', 'WIB'],
+    ['-07:00', 'Asia/Jakarta', '10', '22:30', 'WIB'],
     ['Asia/Pontianak', 'Asia/Pontianak', '10', '22:30', 'WIB'],
     ['Etc/GMT+10', 'Etc/GMT+10', '10', '05:30', 'UTC-10:00'],
     ['Asia/Tokyo', 'Asia/Tokyo', '11', '00:30', 'UTC+09:00'],

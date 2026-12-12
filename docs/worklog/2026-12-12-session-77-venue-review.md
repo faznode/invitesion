@@ -27,6 +27,8 @@ Close the outstanding local checks, not the release gates. E.7, host reporting, 
 - [ ] Add tests and corrections for confirmed issues, run the required checks and refresh the handoff.
 
 ## Files changed and tests run
+AR-130 follow-up after `276d91a`: a negative control found that the picker still let the runtime guess a city for `CST` and use `-07:00` as a venue, even though guest and host reporting ignored both. The picker now falls back to Jakarta for unsupported venue names, just as it does for invalid names. An offset in the event timestamp itself is unaffected. This changes neither the list of trial options nor any stored value.
+
 ### Host controls and save recovery
 
 AR-132. On the expired overview with browser forced colors active, 11 targets fit at 412 px and no checkout link appeared. No axe violations on that overview in ordinary mode. The live check-in settings at 390 px had 16 targets, all at least 44 px. This isolated interaction exercise did not use Clerk, user records or a live server. No generated harness or screenshot is part of the checkout.

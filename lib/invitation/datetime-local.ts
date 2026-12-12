@@ -36,9 +36,7 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat | null {
  * when the field is empty or names a zone nobody knows, so a typing mistake in Settings cannot break the editor.
  */
 export function pickerZone(name?: string | null): string {
-  const zone = name?.trim();
-  if (!zone) return DEFAULT_EVENT_ZONE;
-  return namedTimeZone(zone) ?? (formatterFor(zone) ? zone : DEFAULT_EVENT_ZONE);
+  return namedTimeZone(name) ?? DEFAULT_EVENT_ZONE;
 }
 
 /**
