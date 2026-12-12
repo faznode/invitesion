@@ -36,7 +36,7 @@ Read directly from the repository tree (74 pages, 23 route handlers, 23 server-a
 **Retired / redirecting routes under `/dashboard` (verified in code):**
 - `/dashboard/planner` → already `redirect('/dashboard/invitations')` (N-4 closed in code).
 - `/dashboard/event-blueprint` → already `redirect('/dashboard/templates')` (N-6 closed in code).
-- `/dashboard/templates/use?slug=<slug>` → already `redirect('/create/<slug>')` when `CREATION_WIZARD=on`; otherwise creates a draft directly and redirects to `/dashboard/invitations/[id]/edit` (N-5 unified behind the flag; excluded-category guard waits for B.11).
+- `/dashboard/templates/use?slug=<slug>` → `redirect('/create/<slug>')` when `CREATION_WIZARD=on`; otherwise creates a draft directly and redirects to `/dashboard/invitations/[id]/edit`. B.11 refuses an excluded theme before the wizard or catalog upsert. Existing public slugs remain routing addresses. The workspace form posts one displayed design name, not a private template key (ADR-O49).
 
 ### 2.3 Per invitation: manage center (`manage-center.tsx` + `module-config-panel.tsx`)
 Every card without an `href` links to `/dashboard/invitations/[id]/manage?module=<slug>`, where `ModuleConfigPanel` renders an inline configuration form posting `PATCH /api/invitations/[id]/detail`.

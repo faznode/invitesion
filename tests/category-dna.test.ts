@@ -2,7 +2,8 @@
 // built from it (menus, the homepage index) can only contain what discovery allows.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATEGORY_NOTES, dnaStyle, heroStyle, mix, occasionIndex, WORLD_DNA } from '@/lib/catalog/dna';
+import { CATEGORY_NOTES, dnaStyle, heroStyle, mix, WORLD_DNA } from '@/lib/catalog/dna';
+import { occasionIndex } from '@/lib/catalog/occasion-index';
 import { EXCLUDED_CATEGORIES, discoverableCategories, isDiscoverableCategory } from '@/lib/catalog/discovery';
 import { OCCASION_WORLDS, WORLDS } from '@/lib/catalog/worlds';
 import { contrastRatio, WCAG_AA } from '@/lib/invitation/contrast';

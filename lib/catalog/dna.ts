@@ -1,5 +1,5 @@
-import { templateCategoryLabels, type TemplateCategory } from '@/lib/invitation/templates';
-import { OCCASION_WORLDS, WORLDS, worldCategories, worldTemplates, type World, type WorldId } from './worlds';
+import type { TemplateCategory } from '@/lib/invitation/templates';
+import type { World, WorldId } from './worlds';
 
 /**
  * Category DNA: what each occasion *is*, and every visual and verbal decision that follows from it.
@@ -255,29 +255,7 @@ export function dnaOf(id: WorldId): WorldDna {
 
 export type OccasionCategory = { id: TemplateCategory; label: string; note: string | null; href: string; count: number };
 
-/** A world's public categories, in menu order, each linking to the world's catalog narrowed to it. */
-export function occasionCategories(world: World): OccasionCategory[] {
-  const templates = worldTemplates(world.id);
-  return worldCategories(world.id).map((category) => ({
-    id: category,
-    label: templateCategoryLabels[category],
-    note: CATEGORY_NOTES[category] ?? null,
-    href: `${world.path}?category=${category}#designs`,
-    count: templates.filter((template) => template.category === category).length,
-  }));
-}
-
 export type OccasionEntry = World & { dna: WorldDna; count: number; categories: OccasionCategory[] };
-
-/** Every occasion with its DNA, template count and categories: the one list menus and indexes are built from. */
-export function occasionIndex(): OccasionEntry[] {
-  return OCCASION_WORLDS.map((world) => ({
-    ...world,
-    dna: WORLD_DNA[world.id],
-    count: worldTemplates(world.id).length,
-    categories: occasionCategories(world),
-  }));
-}
 
 /**
  * The DNA as CSS custom properties, set inline on a world's frame so every shared component inside it (buttons, chips,

@@ -49,6 +49,52 @@ test('development review serves only declared reduced derivatives, never a produ
     else env.NODE_ENV = mode;
   }
 });
+
+test('the studio route serves pinned derivatives only, and the file action is development-only', async (t) => {
+  const env: Record<string, string | undefined> = process.env;
+  const original = env.NODE_ENV;
+  const route = '../app/theme-studio/[asset]/route';
+  const action = '../app/theme-studio/actions';
+  const code = 'INV-JVGarden-01';
+  const codes = bank.slots.map(({ defaultId }) => defaultId && register[defaultId as keyof typeof register].publicCode);
+  try {
+    for (const mode of ['production', 'test', 'development']) {
+      env.NODE_ENV = mode;
+      loadStudio();
+      delete require.cache[require.resolve(route)];
+      delete require.cache[require.resolve(action)];
+      const { GET } = require(route) as typeof import('../app/theme-studio/[asset]/route');
+      const { checkReviewChoices } = require(action) as typeof import('../app/theme-studio/actions');
+      const get = (asset: string) => GET(new Request('http://localhost/theme-studio'), { params: Promise.resolve({ asset }) });
+      const file = await get(code);
+      const selection = await checkReviewChoices('export', codes);
+      assert.equal((await get(bank.offers[0].id)).status, 404);
+      if (mode !== 'development') {
+        assert.equal(file.status, 404);
+        assert.equal(selection, null);
+        continue;
+      }
+      assert.ok(selection);
+      assert.deepEqual(await checkReviewChoices('import', selection), selection);
+      assert.equal(await checkReviewChoices('import', { ...selection, confirmed: true }), null);
+      assert.equal(file.status, 200);
+      assert.equal(file.headers.get('content-type'), 'image/webp');
+      assert.equal(sha256(Buffer.from(await file.arrayBuffer())), bank.offers[0].metadata.previewSha256);
+      const master = masters(`${bank.offers[0].id}.webp`);
+      t.mock.method(require('node:fs/promises'), 'readFile', async () => master);
+      const replaced = await get(code);
+      assert.equal(replaced.status, 404);
+      assert.equal(await replaced.text(), '');
+    }
+  } finally {
+    if (original === undefined) delete env.NODE_ENV;
+    else env.NODE_ENV = original;
+    delete require.cache[require.resolve(route)];
+    delete require.cache[require.resolve(action)];
+    delete require.cache[require.resolve('../app/theme-studio/review-library')];
+  }
+});
+
 const change = (edit: (copy: typeof bank) => void) => {
   const copy = structuredClone(bank);
   edit(copy);

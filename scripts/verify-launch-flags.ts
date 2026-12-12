@@ -6,28 +6,54 @@ import { flagNames, isFlagOn, parseFlagOverride, type FlagName } from '../lib/fl
 const heading = '## Launch flag matrix (F.5)';
 const state = (on: boolean) => on ? 'on' : 'off';
 
+function plainRegister(text: string, label: string) {
+  // A standalone summary comment is fine. Do not join fragments on either side of an inline comment into evidence.
+  const source = text.replaceAll('\r\n', '\n').replace(/^<!--[^\n]*?-->[ \t]*$/gm, '');
+  if (/<!--|-->|^[ \t]*(?:`{3,}|~{3,}|<\/?[a-z])/im.test(source)) {
+    throw new Error(`Use plain Markdown in the ${label}, not block comments, HTML or fenced examples.`);
+  }
+  return source.split('\n');
+}
+
 /** Compare the owner's documented decisions with the web process. Never write settings or echo override values. */
 export function reviewLaunchFlags(overview: string, decisions: string, env: Record<string, string | undefined>) {
-  // The decision sheet is a plain table. A hidden example is not an approval.
-  const source = decisions.replace(/<!--[^\r\n]*?-->/g, '');
-  if (/<!--|-->|^\s*(?:`{3,}|~{3,})/m.test(source)) {
-    throw new Error('Keep block comments and fenced examples outside the owner decision register.');
-  }
-  const sections = overview.replaceAll('\r\n', '\n').split(`${heading}\n`);
-  if (sections.length !== 2) throw new Error('Expected exactly one F.5 flag matrix.');
-  const body = sections[1].split('\n## ')[0].trim().split('\n').map((line) => line.trim());
-  const lines = body.slice(body.findIndex((line) => line.startsWith('|')));
+  const register = plainRegister(decisions, 'owner decision register');
+  const document = plainRegister(overview, 'F.5 flag matrix');
+  const section = document.indexOf(heading);
+  if (section < 0 || document.lastIndexOf(heading) !== section) throw new Error('Expected exactly one F.5 flag matrix.');
+  const next = document.findIndex((line, index) => index > section && line.startsWith('## '));
+  const body = document.slice(section + 1, next < 0 ? undefined : next);
+  const header = body.findIndex((line) => line.trimStart().startsWith('|'));
+  const lines = body.slice(header).map((line) => line.trimEnd());
+  while (lines.at(-1) === '') lines.pop();
   if (lines[0] !== '| Flag | Default | Launch | Decision | What to verify before relying on the setting |' || lines[1] !== '|---|---|---|---|---|') {
     throw new Error('Invalid F.5 flag matrix header.');
   }
   const rows = new Set<FlagName>();
   const pending: FlagName[] = [];
   const problems: string[] = [];
+  for (const line of lines.slice(2)) {
+    if (/^\s+\|/.test(line)) problems.push(`${line.split('|')[1].trim()}: indented F.5 matrix row`);
+  }
+  const ownerHeading = "## 2. The owner's decisions";
+  const start = register.indexOf(ownerHeading);
+  if (start < 0 || register.lastIndexOf(ownerHeading) !== start ||
+      register[start + 1] !== '| ID | Decision | State |' || register[start + 2] !== '|---|---|---|') {
+    throw new Error('Expected exactly one owner decision table in section 2.');
+  }
+  // A blank line ends a Markdown table. A copied row in later notes is not part of the register.
+  let end = start + 3;
+  while (register[end]?.startsWith('|')) end++;
   const approvals = new Map<string, { id: string; launch: string }>();
   const ids = new Set<string>();
-  for (const row of source.split(/\r?\n/)) {
+  for (const [position, row] of register.entries()) {
     const cells = row.trim().split('|').map((cell) => cell.trim());
-    const id = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
+    const markedId = /^\*\*(ADR-O\d+)\*\*$/.exec(cells[1] ?? '')?.[1];
+    const id = markedId ?? /^ADR-O\d+$/.exec(cells[1] ?? '')?.[0];
+    // Older plain IDs reserve their number but cannot confer an approval. Escaped pipes are not cell boundaries.
+    if (row.includes('F.5:') && (id || (position >= start + 3 && position < end)) && (!markedId || row.includes('\\|'))) {
+      throw new Error('Invalid F.5 decision row: use a marked owner ID and plain cell separators.');
+    }
     if (!id) continue;
     if (ids.has(id)) throw new Error(`Duplicate owner decision: ${id}`);
     ids.add(id);
@@ -43,6 +69,10 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
       const [, key, launch] = binding;
       if (!flagNames.some((name) => name === key)) throw new Error(`Unknown flag in ${id}: ${key}`);
       if (approvals.has(key)) throw new Error(`Duplicate owner decision for ${key}`);
+      if (position < start + 3 || position >= end) {
+        problems.push(`${key}: ${id} binding outside the owner decision table`);
+        continue;
+      }
       approvals.set(key, { id, launch });
     }
   }
@@ -54,7 +84,7 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
     const cells = line.split('|').map((cell) => cell.trim());
     const [, key, defaultValue, launch, decision, evidence] = cells;
     const name = flagNames.find((flag) => flag === key);
-    if (cells.length !== 7 || cells[0] || cells[6] || !evidence || !name) throw new Error(`Invalid F.5 row: ${key}`);
+    if (line.includes('\\|') || cells.length !== 7 || cells[0] || cells[6] || !evidence || !name) throw new Error(`Invalid F.5 row: ${key}`);
     if (rows.has(name)) throw new Error(`Duplicate flag: ${name}`);
     rows.add(name);
     if (state(isFlagOn(name, {})) !== defaultValue) problems.push(`${name}: documented default differs from runtime`);

@@ -1,7 +1,8 @@
 import '@/app/platform.css';
 import { ViewTransition } from 'react';
 import { discoverableTemplates } from '@/lib/catalog/discovery';
-import { occasionIndex, WORLD_DNA } from '@/lib/catalog/dna';
+import { WORLD_DNA } from '@/lib/catalog/dna';
+import { occasionIndex } from '@/lib/catalog/occasion-index';
 import type { WorldId } from '@/lib/catalog/worlds';
 import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import { templateStyleTagLabels, type TemplateStyleTag } from '@/lib/invitation/templates';

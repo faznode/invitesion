@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Worklog — 2026-12-12 — Session 71, dynamic theme adapter
 > WHAT: Independent review of session 70 and an owner package adapter with a public projection.
-> STATUS: IN PROGRESS
+> STATUS: HANDED OFF. Session 72 recovered the missing verification on the owner merge `45daa71` (8/8). See [the follow-up worksheet](2026-12-12-session-72-theme-review.md). The interrupted session 71 log itself was unavailable.
 > OWNER: Session 71
 > DEPS: ../build/progress.md, ../build/contracts.md, ../systems/template-catalog.md
 > GREP: worklog, AR-107, AR-108, AR-109, public code, theme adapter, motion

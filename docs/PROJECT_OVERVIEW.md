@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: DATABASE_SCHEMA.md, docs/systems/*, build/decisions.md, build/contracts.md
 > GREP: decisions, panel, revisions, URL, prices, open items, expiry, competitor, asset bank
-> UPDATED: 2026-12-12 UTC (F.5 default inventory and owner holds; original brief 2026-07-16)
+> UPDATED: 2026-12-12 UTC (F.5 status-cell format and owner holds; defaults unchanged; original brief 2026-07-16)
 
 ## Concept
 A digital invitation service for Indonesia. Customers draft for free, pay once per invitation and use a self-service dashboard. This is not a subscription. The original list of weddings, birthdays, corporate events and family ceremonies was superseded on 2026-12-05 by ADR-O22. There are 23 active categories and four excluded ones, none hidden. See `build/decisions.md` §7 and `build/contracts.md` §9.
@@ -39,7 +39,7 @@ A digital invitation service for Indonesia. Customers draft for free, pay once p
 
 ## Launch flag matrix (F.5)
 
-**Not approved for launch.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect. See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. Use plain, unindented owner rows without block comments or fenced examples in the decision register. For each approved entry, put only standalone bindings in the corresponding owner decision's status cell, such as F.5: `FLAG_CARD_RAIL=off`. Separate multiple bindings with a semicolon. A draft, a mention in prose, a malformed binding or an unrelated decision ID cannot stand in for approval. The operator must also verify the running engine separately; preflight compares its occasion profile setting with the web configuration.
+**Not approved for launch.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect. See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. Keep the rows together in the owner table in `build/decisions.md` §2. Keep both evidence documents in plain Markdown: one exact heading per table, unindented rows, no HTML wrappers, block comments or fenced examples. A standalone one-line summary comment is allowed. Keep owner IDs unique, including earlier plain-text entries. For each approval, use a bold decision ID in the owner table and ordinary, unescaped column separators in both tables. Put only standalone bindings in the corresponding owner decision's status cell, such as F.5: `FLAG_CARD_RAIL=off`. Separate multiple bindings with a semicolon. A draft, a mention in prose, a malformed binding or an unrelated decision ID cannot stand in for approval. The operator must also verify the running engine separately; preflight compares its occasion profile setting with the web configuration.
 
 | Flag | Default | Launch | Decision | What to verify before relying on the setting |
 |---|---|---|---|---|

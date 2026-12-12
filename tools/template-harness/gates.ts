@@ -6,7 +6,8 @@ import { COMPETITOR_MARKERS, EXTERNAL_SCRIPT_ALLOWLIST, FONT_LICENSES, LICENSE_A
 import { FIXTURES, renderTemplate, RenderError, type FixtureName } from './render';
 import { manifestSchema, SYSTEM_FONTS, type Manifest } from './schema';
 import { slotContentIssues } from './slot-content';
-import { checkMoodMaster } from './mood-files';
+import { checkMoodFiles } from './mood-files';
+import { parsePackageJson } from './package-json';
 
 /**
  * Static quality gates (`harness check`, masterplan 08 §4). Every gate reports problems (fail) and notes (honest
@@ -64,7 +65,7 @@ export function runChecks(dir: string): CheckResult {
         problems.push('template.manifest.json missing');
         return;
       }
-      const parsed = manifestSchema.safeParse(JSON.parse(readFileSync(manifestPath, 'utf8')));
+      const parsed = manifestSchema.safeParse(parsePackageJson(readFileSync(manifestPath, 'utf8')));
       if (!parsed.success) {
         for (const issue of parsed.error.issues) problems.push(`${issue.path.join('.') || '(root)'}: ${issue.message}`);
         return;
@@ -102,7 +103,7 @@ export function runChecks(dir: string): CheckResult {
         if (actual !== asset.bytes) problems.push(`${asset.id}: declared ${asset.bytes} bytes, file has ${actual}`);
         const metadata = m.assetBank?.offers.find(({ id }) => id === asset.id)?.metadata;
         if (metadata) {
-          try { checkMoodMaster(readFileSync(full), metadata); }
+          try { checkMoodFiles(dir, asset.id, asset.path, metadata); }
           catch (error) { problems.push(`${asset.id}: ${error instanceof Error ? error.message : 'Invalid master.'}`); }
         }
         if (asset.kind === 'image' || asset.kind === 'og') {

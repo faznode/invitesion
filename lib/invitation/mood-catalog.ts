@@ -28,6 +28,29 @@ export const registerSchema = z.record(permanentId, z.object({
 });
 export type AssetRegister = Readonly<z.infer<typeof registerSchema>>;
 
+/** Compare two independent snapshots. Uniqueness within a single snapshot cannot detect a swapped code. */
+export function assertRegisterContinuity(previous: unknown, proposed: unknown) {
+  const before = registerSchema.parse(previous);
+  const after = registerSchema.parse(proposed);
+  for (const [id, row] of Object.entries(before)) {
+    const entry = after[id];
+    if (!entry) throw new Error(`Permanent asset removed: ${id}. Retain it as retired.`);
+    if (entry.moodId !== row.moodId || entry.sha256 !== row.sha256 || entry.publicCode !== row.publicCode) {
+      throw new Error(`Permanent asset mapping changed: ${id}`);
+    }
+    if (row.retired && !entry.retired) throw new Error(`Retired asset reactivated: ${id}`);
+  }
+}
+
+/** A partial set of packages must never implicitly approve retirement at the adapter or harness boundary. */
+export function checkedMoodSnapshot(packages: readonly unknown[], register: AssetRegister) {
+  const indexed = indexMoodLibraries(packages, register);
+  for (const [id, row] of Object.entries(indexed.register)) {
+    if (row.retired && !register[id].retired) throw new Error(`Missing package for active register entry: ${id}`);
+  }
+  return indexed;
+}
+
 /** The prior register is version controlled. Keep retired IDs and file fingerprints reserved indefinitely. */
 export function indexMoodLibraries(packages: readonly unknown[], previous: AssetRegister) {
   const register = registerSchema.parse(previous);
@@ -53,6 +76,9 @@ export function indexMoodLibraries(packages: readonly unknown[], previous: Asset
     banks.set(templateId, bank);
     for (const offer of bank.offers) {
       const { id, metadata } = offer;
+      if (metadata.previewSha256 && owners.has(metadata.previewSha256)) {
+        throw new Error(`A preview cannot use a registered master: ${id}`);
+      }
       const existing = register[id];
       if (existing && (existing.retired || existing.sha256 !== metadata.sha256 || existing.moodId !== moodId)) {
         throw new Error(`Cannot reuse permanent asset ID: ${id}`);

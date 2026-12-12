@@ -71,11 +71,52 @@ test('F.5: a draft, malformed binding or compact duplicate in the decision regis
   assert.deepEqual(reviewLaunchFlags(overview, compact, {}), review());
 });
 
+const ownerHeading = "## 2. The owner's decisions";
+const ownerHeader = [ownerHeading, '| ID | Decision | State |', '|---|---|---|'].join('\n');
+
+test('F.5: approval belongs to the owner table, not an example elsewhere in the document', () => {
+  const row = decisions.split('\n').find((line) => line.includes('FLAG_CARD_RAIL=off'))!;
+  const removed = decisions.replace(`${row}\n`, '');
+  for (const document of [
+    `${row}\n${removed}`, `${removed}\n## Discarded proposals\n${row}`,
+    decisions.replace(row, `\n${row}`), decisions.replace(row, `### Draft\n${row}`),
+  ]) assert.match(reviewLaunchFlags(overview, document, {}).problems.join(' '), /CARD_RAIL/);
+  for (const document of [decisions.replace(ownerHeading, '## Draft'), decisions.replace(ownerHeader, ownerHeading),
+    `${decisions}\n${ownerHeader}`]) assert.throws(() => reviewLaunchFlags(overview, document, {}), /decision table/);
+});
+
+test('F.5: the matrix and decision register must be visible plain tables, not examples', () => {
+  const heading = '## Launch flag matrix (F.5)';
+  for (const [open, close] of [['<!--', '-->'], ['```md', '```'], ['~~~', '~~~'], ['<pre>', '</pre>']]) {
+    const hidden = `${overview.replace(heading, `${open}\n${heading}`)}\n${close}`;
+    assert.throws(() => review(hidden), /matrix/);
+    const example = decisions.replace(ownerHeading, `${open}\n${ownerHeading}`).replace('## 3. Architecture', `${close}\n## 3. Architecture`);
+    assert.throws(() => reviewLaunchFlags(overview, example, {}), /decision/);
+  }
+  for (const prefix of ['### Example: ', '    ', '> ']) {
+    assert.throws(() => review(overview.replace(heading, prefix + heading)), /matrix/);
+  }
+  assert.throws(() => review(overview.replace('| Flag | Default |', '    | Flag | Default |')), /matrix/);
+  assert.match(review(overview.replace('| CARD_RAIL |', '    | CARD_RAIL |')).problems.join(' '), /CARD_RAIL/);
+});
+
+test('F.5: escaped separators and conflicting plain decision IDs cannot stand in for a status cell', () => {
+  const binding = 'F.5: `FLAG_CARD_RAIL=off`';
+  const approval = decisions.split('\n').find((row) => row.includes(binding))!;
+  const escaped = approval.replace(`| ${binding}`, `\\| ${binding}`);
+  const conflict = '| ADR-O26 | Contradiction | F.5: `FLAG_CARD_RAIL=on` |';
+  for (const replacement of [escaped, `${approval}\n${conflict}`, `${conflict}\n${approval}`,
+    `${approval}\n${conflict.replace('ADR-O26', 'Draft')}`, `${approval}\n${conflict.replace('ADR-O26', 'ADR-O999')}`]) {
+    assert.throws(() => reviewLaunchFlags(overview, decisions.replace(approval, replacement), {}), /decision/i);
+  }
+  assert.throws(() => review(overview.replace('ADR-O26 | Keep', 'ADR-O26 \\| Keep')), /F\.5/);
+});
+
 test('F.5: an isolated, fully decided matrix matches only when all runtime values agree', () => {
   const inputs = flagNames.map((name) => `| ${name} | ${isFlagOn(name, {}) ? 'on' : 'off'} | off | ADR-O999 | Test |`);
   const document = ['## Launch flag matrix (F.5)', '| Flag | Default | Launch | Decision | What to verify before relying on the setting |', '|---|---|---|---|---|', ...inputs].join('\r\n');
   const bindings = flagNames.map((name) => 'F.5: `FLAG_' + name + '=off`').join('; ');
-  const evidence = `| **ADR-O999** | Test | ${bindings} |`;
+  const evidence = `${ownerHeader}\n| **ADR-O999** | Test | ${bindings} |`.replaceAll('\n', '\r\n');
   const env = Object.fromEntries(flagNames.map((name) => [`FLAG_${name}`, '0']));
   assert.deepEqual(reviewLaunchFlags(document, evidence, env), { total: flagNames.length, pending: [], problems: [] });
   assert.equal(reviewLaunchFlags(document, evidence, {}).problems.length, 16);

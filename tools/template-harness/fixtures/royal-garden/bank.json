@@ -106,6 +106,7 @@
         "bytes": 79082,
         "version": "1.0.0",
         "sha256": "1b62bdae6fac03bcf6e07bef25d026f1d1ab59d71385c251c6eb3ea8927505b6",
+        "previewSha256": "30db31bd61985659599c335dbf623410ecdcc215a0909921cb4dedef0177b164",
         "watermark": "none",
         "cleanMaster": true
       }
@@ -138,6 +139,7 @@
         "bytes": 366294,
         "version": "1.0.0",
         "sha256": "087744704be39f87c2b875d39e3af1f64bf0e2f67b31d76792b5bb88dd0ec7ab",
+        "previewSha256": "ad4ab39e289b3115d22954b7a41dfa92472eb3e3497dac18db9d894d3c1da5a0",
         "watermark": "preview-only",
         "cleanMaster": true
       }
@@ -167,6 +169,7 @@
         "bytes": 39089,
         "version": "1.0.0",
         "sha256": "c2c9950417d39ced5affb8c009e20d4b0b07d1e2bd894ddca3ff3865e7ceaf03",
+        "previewSha256": "13cc23651b21e7454b61e9968a98d71c2d5ccdcaba9435e8860e22e9bf86aa04",
         "watermark": "none",
         "cleanMaster": true,
         "transparent": true
@@ -199,6 +202,7 @@
         "bytes": 142553,
         "version": "1.0.0",
         "sha256": "2d84b841ea41b180363e277dda8b30affd6d0fee1851e10c05c7b003eafd7e4c",
+        "previewSha256": "4d1200284586131ee2ae50cd189a54c7f72a4d2fed9a1371fa97c690c98f3f91",
         "watermark": "preview-only",
         "cleanMaster": true,
         "transparent": true
@@ -229,6 +233,7 @@
         "bytes": 21887,
         "version": "1.0.0",
         "sha256": "a9462f5e6c245ee491bceaf49539c8ee1ff7428ab064c7b43e982ed9e7606967",
+        "previewSha256": "571ee0b5a25bb1684a56b43c716e7c9a4d180736244e92ae34cdd59db0d77cd6",
         "watermark": "none",
         "cleanMaster": true,
         "transparent": true
@@ -261,6 +266,7 @@
         "bytes": 139217,
         "version": "1.0.0",
         "sha256": "0d858b5ad00823f5311ee0c922a98d0bd5bc7b6e455b4e450fce8d64d7f03c79",
+        "previewSha256": "f5aa4585570c6ed131cb85609532185902e8def7c5ebe6c91ced36a19c3749bd",
         "watermark": "preview-only",
         "cleanMaster": true,
         "transparent": true
@@ -291,6 +297,7 @@
         "bytes": 503,
         "version": "1.0.0",
         "sha256": "b2b37ef1ac5a154e4557f2a5da0d32817201bb1a2801dfd0ea1d5dca14a03ad3",
+        "previewSha256": "5e8d3c6e1408f45e74ccca2129a87694de5196676a3fce286ec8561a0b668138",
         "watermark": "none",
         "cleanMaster": true,
         "seamless": true
@@ -323,6 +330,7 @@
         "bytes": 3813,
         "version": "1.0.0",
         "sha256": "bf0258ae6a42dcb2f43760be6d7bca4f219b8e71bff09bf5f527cca82005ad48",
+        "previewSha256": "63c589c3a66bf7375680bd1c6f9065fdc01eab333c512906af89f6d0a217aa74",
         "watermark": "preview-only",
         "cleanMaster": true,
         "seamless": true
@@ -353,6 +361,7 @@
         "bytes": 92855,
         "version": "1.0.0",
         "sha256": "e38a67cabc6d4e52970761ea455ffde5917e40371e8d1d9f7dbdf6476a3631df",
+        "previewSha256": "8b9536122de1cea1b5d5dd50b6056c47b4cb26ac5fa06bc6ff02cc3f341b3bcb",
         "watermark": "none",
         "cleanMaster": true,
         "transparent": true,
@@ -388,6 +397,7 @@
         "bytes": 532790,
         "version": "1.0.0",
         "sha256": "bce8b548f91cea2f0aecf6c1e100253fe094994266d1641df3be6aab02bb702e",
+        "previewSha256": "2cc491986a8e83cde457fa033df98b773974c033f10813569dd70355faf3e6ee",
         "watermark": "preview-only",
         "cleanMaster": true,
         "transparent": true,

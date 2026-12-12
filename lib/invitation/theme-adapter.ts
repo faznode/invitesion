@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { priceFor, type Tier } from '../pricing';
-import { indexMoodLibraries, publicAssetCode, type AssetRegister } from './mood-catalog';
+import { moodPreviewFile } from './asset-mood';
+import { checkedMoodSnapshot, publicAssetCode, type AssetRegister } from './mood-catalog';
 import { createMoodRevision, prepareMoodPublication, readMoodRevision } from './mood-revision';
 import type { PreviewReceipt, ThemePreview } from './theme-preview';
 
@@ -11,7 +12,7 @@ const receipt = z.object({ codes: selection, check: z.string().regex(/^[A-Za-z0-
 /** Node only. The caller selects a checked package by its saved identity, never from a browser payload. */
 export function createThemeAdapter(packages: readonly unknown[], register: AssetRegister,
   target: { templateId: string; templateVersion: string; tier: Tier }) {
-  const indexed = indexMoodLibraries(packages, register);
+  const indexed = checkedMoodSnapshot(packages, register);
   const selected = indexed.banks.get(target.templateId);
   if (!selected?.scene || selected.scope.templateVersion !== target.templateVersion) {
     throw new Error('A matching versioned scene is required.');
@@ -78,10 +79,7 @@ export function createThemeAdapter(packages: readonly unknown[], register: Asset
 
   function derivative(code: string) {
     const asset = byCode.get(code);
-    if (!asset) return null;
-    // Preview tracks are reduced WebM renders, including for a Lottie master. Never execute an uploaded composition.
-    const video = asset.kind === 'motion';
-    return { name: `${asset.id}.${video ? 'webm' : 'webp'}`, type: video ? 'video/webm' : 'image/webp' };
+    return asset ? moodPreviewFile(asset.id, asset.metadata) : null;
   }
 
   return { preview, resolve, exportChoices, importChoices, upgradeChoices, derivative };

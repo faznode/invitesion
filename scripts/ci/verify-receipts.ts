@@ -62,6 +62,15 @@ export function verifyReceipt(job: Job, tree: string, definition: string, receip
           names.some((name, i) => name !== suites[0].names[i]))) {
       throw new Error('app: both test clocks must pass the same full suite in their own steps');
     }
+    if (definition.includes('scripts/ci/check-client-catalog.ts')) {
+      const build = expected.indexOf('production build (with proxy), free of warnings');
+      const proof = lines.filter((line) => line.startsWith('ADR-O49:'));
+      const index = lines.indexOf(proof[0]);
+      if (build <= 0 || proof.length !== 1 || !/^ADR-O49: checked [1-9]\d* client scripts for private catalog records and mood IDs\.$/.test(proof[0]) ||
+          index <= lines.indexOf(steps[build - 1]) || index >= lines.indexOf(steps[build])) {
+        throw new Error('app: expected one nonzero count of client scripts inside the production build step');
+      }
+    }
   }
   return { job, steps: expected.length, seconds: Number(verdict[2]) };
 }
