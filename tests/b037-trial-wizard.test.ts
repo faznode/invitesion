@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { formCount, linkHrefs, renderGuestPage } from './support/render-guest-page';
+import { icsDateTimeUtc } from '../lib/invitation/calendar';
+import { pickerZoneFor, toDateTimeLocal } from '../lib/invitation/datetime-local';
 import { normalizeStoredConfig } from '../lib/invitation/content-read';
 import { detailConfigSchema, type DetailConfig } from '../lib/invitation/detail-config';
 import { configForAudience } from '../lib/invitation/gift-privacy';
@@ -124,6 +126,38 @@ test('hostile, right-to-left, long and emoji names render as text, never as mark
   assert.ok(longHtml.includes('Budi 💍'), 'emoji render');
 });
 
+test('the international wizard keeps a venue through preview, cookie, draft, editor and calendar', () => {
+  const template = getTemplateBySlug('sage-garden')!;
+  for (const [zone, expected, utc] of [
+    ['Asia/Tokyo', '+09:00', '20270214T013000Z'], ['Asia/Kathmandu', '+05:45', '20270214T044500Z'],
+    ['America/New_York', '-05:00', '20270214T153000Z'], ['UTC', '+00:00', '20270214T103000Z'],
+  ]) {
+    const input = trialInputSchema.parse({ slug: template.slug, ...typed({ zone }) });
+    const restored = decodeTrialState(encodeTrialState({ ...input, v: 1, key: KEY }))!;
+    const config = draftOf(template, restored);
+    const start = config.events![0].startAt!;
+    assert.equal(config.eventOperations?.timezone, zone);
+    assert.equal(start, `2027-02-14T10:30:00${expected}`);
+    assert.equal(toDateTimeLocal(start, pickerZoneFor(start, zone)), '2027-02-14T10:30');
+    assert.ok(previewHtml(template, config).includes(`10:30 UTC${expected}`), zone);
+    assert.equal(icsDateTimeUtc(new Date(start)), utc);
+  }
+});
+
+test('trial input and cookie reject clock gaps and preserve each repeated hour', () => {
+  const template = getTemplateBySlug('sage-garden')!;
+  const input = { slug: template.slug, ...typed({ date: '2027-03-14', time: '02:30', zone: 'America/New_York' }) };
+  assert.equal(trialInputSchema.safeParse(input).success, false);
+  assert.equal(decodeTrialState(Buffer.from(JSON.stringify({ ...input, v: 1, key: KEY })).toString('base64url')), null);
+  for (const occurrence of ['earlier', 'later'] as const) {
+    const state = { ...input, date: '2027-11-07', time: '01:30', occurrence };
+    const restored = decodeTrialState(encodeTrialState({ ...state, v: 1, key: KEY }))!;
+    const start = draftOf(template, restored).events![0].startAt!;
+    assert.equal(start, `2027-11-07T01:30:00${occurrence === 'later' ? '-05:00' : '-04:00'}`);
+  }
+  assert.equal(trialInputSchema.safeParse({ ...input, time: '04:00', occurrence: 'later' }).success, false);
+});
+
 test('the input schema bounds and cleans what a visitor can type', () => {
   const base = { slug: 'sage-garden', ...typed() };
   assert.equal(trialInputSchema.safeParse({ ...base, first: 'x'.repeat(61) }).success, false, 'longer than 60 is refused');
@@ -131,7 +165,10 @@ test('the input schema bounds and cleans what a visitor can type', () => {
   assert.equal(trialInputSchema.parse({ ...base, first: '\u202eiraS\u202c' }).first, 'iraS', 'bidi overrides are removed');
   assert.equal(trialInputSchema.safeParse({ ...base, date: '2026-02-30' }).success, false, 'an impossible date');
   assert.equal(trialInputSchema.safeParse({ ...base, time: '24:00' }).success, false, 'an impossible time');
-  assert.equal(trialInputSchema.safeParse({ ...base, zone: 'Asia/Tokyo' }).success, false, 'zones of Indonesia only');
+  assert.equal(trialInputSchema.safeParse({ ...base, zone: 'Asia/Tokyo' }).success, true);
+  for (const zone of ['Invalid/City', '+09:00', 'CST', '', 'constructor', 123]) {
+    assert.equal(trialInputSchema.safeParse({ ...base, zone }).success, false, 'only offered time zones');
+  }
   assert.equal(trialInputSchema.safeParse({ ...base, slug: '../admin' }).success, false, 'a catalog slug only');
   assert.equal(trialInputSchema.safeParse({ ...base, extra: 'x' }).success, false, 'nothing else rides along');
   assert.equal(trialInputSchema.safeParse({ ...base, date: '' }).success, true, 'an empty date while typing');

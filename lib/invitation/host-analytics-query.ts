@@ -6,7 +6,6 @@ import { analyticsEvents, guests, invitations, type Guest } from '@/lib/db/schem
 import type * as schema from '@/lib/db/schema';
 import { isFlagOn } from '@/lib/flags';
 import { normalizeStoredConfig } from '@/lib/invitation/content-read';
-import type { IndonesianZone } from '@/lib/invitation/event-time';
 import {
   analyticsTotals,
   followUpLists,
@@ -25,7 +24,7 @@ import { eventRsvpSummary, exportedEvents, type EventRsvpSummary } from '@/lib/i
 
 export type HostAnalytics = {
   invitation: { id: number; slug: string; title: string };
-  zone: IndonesianZone;
+  zone: string;
   /** The host's local date (`YYYY-MM-DD`) at `now`. */
   today: string;
   totals: AnalyticsTotals;

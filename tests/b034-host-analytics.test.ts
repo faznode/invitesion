@@ -119,7 +119,9 @@ test('B-034: groups are the trimmed category, guests without one last; group tot
 
 test('B-034: days are the host\u2019s zone: the configured zone, else the first event\u2019s offset, else WIB', () => {
   assert.equal(hostTimeZone({ eventOperations: { timezone: 'Asia/Makassar' }, events: [{ startAt: '2026-12-01T10:00:00+09:00' }] }), 'Asia/Makassar');
-  assert.equal(hostTimeZone({ eventOperations: { timezone: 'Europe/Paris' }, events: [{ startAt: '2026-12-01T10:00:00+09:00' }] }), 'Asia/Jayapura');
+  assert.equal(hostTimeZone({ eventOperations: { timezone: 'Europe/Paris' }, events: [{ startAt: '2026-12-01T10:00:00+09:00' }] }), 'Europe/Paris');
+  assert.equal(hostTimeZone({ eventOperations: { timezone: 'Invalid/Zone' }, events: [{ startAt: '2026-12-01T10:00:00+09:00' }] }), 'Asia/Jayapura');
+  assert.equal(localDate(at('2027-02-01T01:20:00Z'), 'America/Los_Angeles'), '2027-01-31');
   assert.equal(hostTimeZone({ events: [{ startAt: 'not a date' }, { startAt: '2026-12-01T10:00:00+0800' }] }), 'Asia/Makassar');
   assert.equal(hostTimeZone({ events: [{ startAt: '2026-12-01T10:00:00Z' }, { startAt: '2026-12-01T10:00:00+05:30' }] }), 'Asia/Jakarta');
   assert.equal(hostTimeZone({}), 'Asia/Jakarta');

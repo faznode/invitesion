@@ -1,7 +1,9 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { fromDateTimeLocal, pickerZoneFor, pickerZoneLabel, toDateTimeLocal } from '@/lib/invitation/datetime-local';
+import { cn } from '@/lib/utils';
+import { ClockOccurrence } from '@/components/invitation/clock-occurrence';
+import { localTimeChoices, pickerZoneFor, pickerZoneLabel, toDateTimeLocal } from '@/lib/invitation/datetime-local';
 
 const UNREADABLE_NOTE = 'The saved time cannot be read. Choose the time again.';
 
@@ -34,15 +36,19 @@ export function DateTimeInput({ label, value, zone, note, invalid = false, onCha
   const timeZone = value ? pickerZoneFor(value, lastZone) : lastZone;
   const shown = toDateTimeLocal(value, timeZone);
   const unreadable = !shown && Boolean(value);
-  const text = shown ? undefined : unreadable ? UNREADABLE_NOTE : note;
-  const problem = Boolean(text) && (unreadable || invalid);
+  const [rejected, setRejected] = useState(false);
+  const choices = localTimeChoices(shown, timeZone);
+  const later = Boolean(value && choices[1] && Math.abs(Date.parse(value) - Date.parse(choices[1])) < 60_000);
+  const text = rejected ? 'That time does not exist here because the clock changes. The previous value was kept.'
+    : shown ? undefined : unreadable ? UNREADABLE_NOTE : note;
+  const problem = Boolean(text) && (rejected || unreadable || invalid);
   const noteId = `${id}-note`;
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-1.5 text-xs font-semibold text-slate-700">
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold text-foreground">
         <span>{label}</span>
-        <span className="font-normal text-slate-500">{`(${pickerZoneLabel(timeZone)})`}</span>
+        <span className="break-all font-normal text-muted-foreground">{`(${pickerZoneLabel(timeZone)})`}</span>
       </label>
       <input
         id={id}
@@ -51,12 +57,25 @@ export function DateTimeInput({ label, value, zone, note, invalid = false, onCha
         aria-describedby={text ? noteId : undefined}
         aria-invalid={problem ? true : undefined}
         onChange={(event) => {
+          const local = event.target.value;
+          const options = localTimeChoices(local, timeZone);
+          if (local && !options.length) {
+            setRejected(true);
+            return;
+          }
+          setRejected(false);
           setLastZone(timeZone);
-          onChange(fromDateTimeLocal(event.target.value, timeZone));
+          onChange(later && options[1] ? options[1] : options[0]);
         }}
-        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100 aria-invalid:border-rose-400"
+        className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
       />
-      {text && <p id={noteId} className={`text-xs leading-relaxed ${problem ? 'text-rose-700' : 'text-slate-500'}`}>{text}</p>}
+      {text && <p id={noteId} role={problem ? 'alert' : undefined} className={cn('text-sm leading-relaxed', problem ? 'text-destructive' : 'text-muted-foreground')}>{text}</p>}
+      {choices.length === 2 && (
+        <ClockOccurrence label={label} choices={choices} later={later} onChange={(second) => {
+          setRejected(false);
+          onChange(choices[second ? 1 : 0]);
+        }} />
+      )}
     </div>
   );
 }

@@ -16,6 +16,8 @@
 - State words: DONE (verified on a named tree), IN FLIGHT (started; §2 says what is left), OPEN (buildable now), OWNER (needs an owner answer; work continues around it with the stated default), PROVIDER (needs an external account), BLOCKED (needs an earlier step).
 
 ## 1. Checkpoint
+**Session 76, 2026-12-12 UTC — IN PROGRESS.** [Review and coverage](../worklog/2026-12-12-session-76-coverage.md) on the exact session 75 tree. C and D remain on owner hold.
+
 **Session 75, 2026-12-12 UTC.** GitHub `develop` at `8ab6c85` is the exact final session 74 tree `991d7ea`. `fa953bc` opened the review. AR-121–125 independently reviewed; `deeacf3`, `36c6794` and `48161d9` correct AR-126–128. The [worksheet](../worklog/2026-12-12-session-75-review.md) and [verification register](verification-register.md#2-checks-since-2026-12-05-newest-first) distinguish the pinned input `03457cd` / `7b5bd772152015d1d01b82f1bbd1fbc93690d418` from subsequent record commits. This is local verification, not production acceptance.
 
 **Session 74, 2026-12-12 UTC.** `develop` retained the signed session 73 commits through `e7d7f99` / `f204a14`, ahead of GitHub `45daa71`. `9e87bd8` records the prior interaction reports. Reviewed AR-117–120. Four corrections: `c9c8632`, `ceeefa3`, `ea7ccd3` and `d7c9114` / `c03c126253a3c839c05f414e76010f5b99871a70`. `3769416` recorded the review. The full engine job then found a stale picker scenario, fixed in `144b18d` / `1066b53418232912f14d06d07d47692b64c71757` (AR-125). See [the worksheet](../worklog/2026-12-12-session-74-validation-review.md) and [job evidence](verification-register.md#2-checks-since-2026-12-05-newest-first). Keep later documentation commits. No launch approval, production change or push.
@@ -1625,7 +1627,9 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | F.3, F.6 to F.8, F.13 to F.15 | BLOCKED by release order and staging prerequisites | `1aad2cf` and `aa12497` rehearse old rows and both stores, compare the file bytes across the upgrade from 0031 to 0035, and check personal form ownership in both profile modes. This is not staging. F.8, F.13–15 and F.3 need staging, drills, migration, restore and scheduling evidence. F.6 follows F.3 in the release-candidate sequence: the legacy `config.seatingPlan` import is still present in `/logs`, even though B.15 hid the redundant placeholder. F.7 needs M7 and an operator walk-through. |
 
 ## 4. Next eligible steps, in order
-**Session 75. Use this queue, not earlier lists.**
+**Session 76.** Local AR-126–128 review passed on `ef16a3e`. International time handling, the host expiry explanation and the F.2 inventory are in verification. No phase release authority. See [the worksheet](../worklog/2026-12-12-session-76-coverage.md).
+
+**Session 75. Historical list.**
 1. Verify the latest `develop` and all local work against the [session 75 worksheet](../worklog/2026-12-12-session-75-review.md) and [receipts by tree](verification-register.md#2-checks-since-2026-12-05-newest-first). Preserve records after `03457cd`. Check for new owner materials or decisions. Session 72's recovery, session 73's interaction checks and review through AR-125 are accounted for.
 2. A different session should check [AR-126–128](audit-register.md#1-how-to-read-this), not repeat older reviews. Compare the Markdown table and its explicit row delimiters (`deeacf3`); verify valid and repinned PNG chunks at both package entry points (`36c6794`); confirm escaped sibling fields and continued literals without pairing unrelated records (`48161d9`). If the examples and controls hold, close the review. No product or design changes requested.
 3. F.5 waits for explicit [answers by setting](open-questions.md#f5-owner-review--30-settings-still-undecided). [ADR-O49](../systems/template-catalog.md#dynamic-owner-packages-adr-o49) waits for real licensed files and a separately reviewed register. No default is approval, and no study is a commercial package.

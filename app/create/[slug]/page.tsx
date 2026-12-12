@@ -11,7 +11,7 @@ import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { creationEventType } from '@/lib/occasions/profile-form';
 import { getTemplateBySlug, invitationTemplates } from '@/lib/invitation/templates';
 import { wizardThemeOptions, wizardThemesOfOtherForms } from '@/lib/invitation/theme-switch';
-import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, trialFieldsFor, trialNamesFromLine, trialPlaceholders } from '@/lib/invitation/trial';
+import { EMPTY_TRIAL_INPUT, TRIAL_NAME_MAX, TRIAL_ZONES, trialFieldsFor, trialNamesFromLine, trialPlaceholders } from '@/lib/invitation/trial';
 import { QUICK_START_NAMES_PARAM, quickStartLine } from '@/lib/invitation/quick-start';
 import { OCCASIONS } from '@/lib/occasions/registry';
 import { readTrialState } from '../trial-session';
@@ -68,6 +68,7 @@ export default async function TrialWizardPage({ params, searchParams }: PageProp
     date: carried ? state.date : EMPTY_TRIAL_INPUT.date,
     time: carried ? state.time : EMPTY_TRIAL_INPUT.time,
     zone: carried ? state.zone : EMPTY_TRIAL_INPUT.zone,
+    ...(carried && state.occurrence ? { occurrence: state.occurrence } : {}),
     ...(carried && state.mode ? { mode: state.mode } : {}),
     ...(carried && state.fact ? { fact: state.fact } : {}),
   };
@@ -111,6 +112,7 @@ export default async function TrialWizardPage({ params, searchParams }: PageProp
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-28 pt-6 lg:pb-12 lg:pt-10">
         <TrialWizard
           initial={initial}
+          zones={TRIAL_ZONES}
           draftKey={state?.key ?? randomUUID()}
           fields={fields}
           prefilled={prefilled}

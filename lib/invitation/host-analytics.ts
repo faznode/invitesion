@@ -10,7 +10,7 @@
  * `guest-link.ts`); the view receives plain data.
  */
 import { csvRow } from '@/lib/csv';
-import { indonesianZoneOf, INDONESIAN_ZONES, isIndonesianZone, type IndonesianZone } from '@/lib/invitation/event-time';
+import { eventZoneLabel, indonesianZoneOf, namedTimeZone } from '@/lib/invitation/event-time';
 import { guestLinkSegment } from '@/lib/invitation/guest-link';
 import { guestPath } from '@/lib/invitation/public-path';
 import { rsvpSummary, type RsvpSummary } from '@/lib/invitation/rsvp-rules';
@@ -107,12 +107,11 @@ export function groupBreakdown(rows: readonly AnalyticsGuest[]): GroupRow[] {
 }
 
 /**
- * The zone a host reads their days in: the invitation's `eventOperations.timezone` when it names an Indonesian zone,
- * else the zone of the first event's saved offset (B-004), else Asia/Jakarta.
+ * Daily reports follow the host's named zone, then the first recognizable local offset, then Jakarta.
  */
-export function hostTimeZone(config: { eventOperations?: { timezone?: string }; events?: readonly { startAt?: string }[] }): IndonesianZone {
-  const configured = config.eventOperations?.timezone;
-  if (isIndonesianZone(configured)) return configured;
+export function hostTimeZone(config: { eventOperations?: { timezone?: string }; events?: readonly { startAt?: string }[] }): string {
+  const configured = namedTimeZone(config.eventOperations?.timezone);
+  if (configured) return configured;
   for (const event of config.events ?? []) {
     const zone = indonesianZoneOf(event.startAt);
     if (zone) return zone;
@@ -165,12 +164,12 @@ export function formatLocalDay(day: string): string {
  * I-29: the day's RSVP picture as plain text the host forwards on WhatsApp (no API, no recipient). Counts only: no
  * guest's name, number or link ever enters it (UU PDP minimisation).
  */
-export function rsvpDigest(input: { title: string; today: string; zone: IndonesianZone; totals: AnalyticsTotals; openedToday: number }): string {
+export function rsvpDigest(input: { title: string; today: string; zone: string; totals: AnalyticsTotals; openedToday: number }): string {
   const { totals } = input;
   const { counts, seats, seatsUnknown } = totals.rsvp;
   const lines = [
     `RSVP summary · ${input.title}`,
-    `${formatLocalDay(input.today)} (${INDONESIAN_ZONES[input.zone]})`,
+    `${formatLocalDay(input.today)} (${eventZoneLabel(input.zone)})`,
     '',
     `Guests: ${totals.guests}`,
     `Attending: ${counts.CONFIRMED} guests · ${seats} people`,

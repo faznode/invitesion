@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 // First: the stand-ins for `server-only` and POSTGRES_URL that the invitation modules need at import.
 import './support/render-guest-page';
-import { DEFAULT_EVENT_ZONE, fromDateTimeLocal, pickerZone, toDateTimeLocal } from '../lib/invitation/datetime-local';
+import { DEFAULT_EVENT_ZONE, fromDateTimeLocal, localTimeChoices, pickerZone, toDateTimeLocal } from '../lib/invitation/datetime-local';
 import { detailConfigSchema } from '../lib/invitation/detail-config';
 import { INDONESIAN_ZONES, indonesianZoneOf } from '../lib/invitation/event-time';
 
@@ -98,10 +98,12 @@ test('an empty or unreadable value never becomes a wrong time', () => {
   }
 });
 
-test('a wall-clock time that a clock change skips still gives a value the schema accepts, within the hour', () => {
-  // New York's clocks go forward on 14 March 2027: 02:30 does not exist there. Indonesia has no clock change.
-  const stored = fromDateTimeLocal('2027-03-14T02:30', 'America/New_York');
-  assert.ok(stored && acceptsDeadline(stored), String(stored));
-  const theChange = Date.UTC(2027, 2, 14, 7, 0); // 02:00 EST becomes 03:00 EDT at 07:00 UTC
-  assert.ok(Math.abs(Date.parse(stored) - theChange) <= 60 * 60_000, stored);
+test('a skipped local time must never turn into a different hour or day', () => {
+  for (const [local, zone] of [['2027-03-14T02:30', 'America/New_York'], ['2027-10-03T02:15', 'Australia/Lord_Howe'], ['2011-12-30T12:00', 'Pacific/Apia']]) {
+    assert.equal(fromDateTimeLocal(local, zone), undefined, zone);
+  }
+  assert.equal(fromDateTimeLocal('2027-03-14T03:00', 'America/New_York'), '2027-03-14T03:00:00-04:00');
+  assert.deepEqual(localTimeChoices('2027-04-04T01:45', 'Australia/Lord_Howe'), [
+    '2027-04-04T01:45:00+11:00', '2027-04-04T01:45:00+10:30',
+  ]);
 });

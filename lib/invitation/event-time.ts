@@ -2,9 +2,9 @@
  * Event dates and times in the event's own zone, whatever zone the server runs in (B-004, QA-002).
  *
  * `startAt` / `endAt` are ISO strings with an offset (`detail-config.ts` requires `{ offset: true }`). The offset
- * the host saved is the zone the event happens in: +07:00 WIB, +08:00 WITA, +09:00 WIT. A UTC ("Z") value falls
- * back to the invitation's `eventOperations.timezone` when it names an Indonesian zone, else Asia/Jakarta. Any
- * other offset is shown as wall-clock time at that offset with a "UTC±hh:mm" label rather than a wrong local label.
+ * the host saved fixes the wall time. A matching foreign venue uses its UTC offset, not an Indonesian abbreviation.
+ * A UTC ("Z") value follows the named venue or the Jakarta default. Preserve the original Indonesian offset rules
+ * for local and mixed-zone schedules.
  */
 
 export const INDONESIAN_ZONES = {
@@ -33,10 +33,52 @@ export function indonesianZoneOf(value: string | null | undefined): IndonesianZo
   return offset ? (ZONE_BY_OFFSET[`${offset[1]}:${offset[2]}`] ?? null) : null;
 }
 
+const knownZones = new Map<string, string>();
+
+/** Only named geographic zones and UTC, not a raw offset or an ambiguous abbreviation. */
+export function namedTimeZone(name?: string | null): string | undefined {
+  const zone = name?.trim();
+  if (!zone || zone.length > 64) return;
+  if (zone === 'UTC' || isIndonesianZone(zone)) return zone;
+  if (!/^[A-Za-z]+\/[A-Za-z_+-]+(?:\/[A-Za-z_+-]+)?$/.test(zone)) return;
+  const cached = knownZones.get(zone);
+  if (cached) return cached;
+  try {
+    const canonical = new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions().timeZone;
+    if (knownZones.size >= 512) knownZones.clear();
+    knownZones.set(zone, canonical);
+    return canonical;
+  } catch {
+    return;
+  }
+}
+
+export function eventZoneLabel(zone: string) {
+  return isIndonesianZone(zone) ? INDONESIAN_ZONES[zone] : zone.replaceAll('_', ' ');
+}
+
+/** A foreign venue can share an Indonesian offset. Keep the stored wall time when they disagree. */
+export function matchingInternationalZone(value?: string | null, zoneName?: string | null): string | undefined {
+  const zone = namedTimeZone(zoneName);
+  if (!zone || isIndonesianZone(zone) || !value) return;
+  const instant = new Date(value);
+  if (Number.isNaN(instant.valueOf())) return;
+  if (value.endsWith('Z')) return zone;
+  const offset = value.match(/([+-]\d\d):?(\d\d)$/);
+  if (offset && zoneOffset(instant, zone) === `${offset[1]}:${offset[2]}`) return zone;
+}
+
+function zoneOffset(date: Date, zone: string): string {
+  const part = formatter(zone, 'offset', 'en-GB').formatToParts(date).find((item) => item.type === 'timeZoneName');
+  return part?.value.slice(3) || '+00:00';
+}
+
 function resolve(value: string | undefined | null, fallbackZone?: string | null): Resolved | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
+  const international = matchingInternationalZone(value, fallbackZone);
+  if (international) return { date, timeZone: international, label: `UTC${zoneOffset(date, international)}` };
   const offset = value.match(/([+-]\d{2}):?(\d{2})$/);
   if (offset) {
     const key = `${offset[1]}:${offset[2]}`;
@@ -53,6 +95,7 @@ const FORMATS = {
   dateLong: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
   monthShort: { month: 'short' },
   time24: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+  offset: { timeZoneName: 'longOffset' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
@@ -60,9 +103,8 @@ const formatters = new Map<string, Intl.DateTimeFormat>();
 /**
  * One shared formatter per zone and format. Building an `Intl.DateTimeFormat` costs far more than using one, and the
  * guest page formats every event several times per view (≈ 8 % of the page's server CPU in the s21 profile). Instances
- * hold only locale and options, so sharing them across requests shares no request data. `resolve()` returns one of
- * four zones (the three Indonesian zones or UTC) and a guest page speaks one of two locales (G-018), so the map holds at
- * most twenty-four entries.
+ * hold only locale and options, so sharing them across requests shares no request data. Cache by resolved zone,
+ * not by the free-text setting.
  */
 function formatter(timeZone: string, format: keyof typeof FORMATS, locale: string): Intl.DateTimeFormat {
   const key = `${locale}|${timeZone}|${format}`;

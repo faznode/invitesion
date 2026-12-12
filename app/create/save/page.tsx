@@ -10,7 +10,7 @@ import { isFlagOn } from '@/lib/flags';
 import { formatEventDate, formatEventTime } from '@/lib/invitation/event-time';
 import { occasionOfCategory } from '@/lib/invitation/occasion';
 import { creationEventType } from '@/lib/occasions/profile-form';
-import { trialFieldsFor } from '@/lib/invitation/trial';
+import { trialFieldsFor, trialStartAt } from '@/lib/invitation/trial';
 import { readTrialState } from '../trial-session';
 import { ConfirmSave } from './confirm-save';
 
@@ -23,8 +23,6 @@ export function generateMetadata(): Metadata {
     robots: { index: false, follow: false },
   });
 }
-
-const ZONE_OFFSETS: Record<string, string> = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00' };
 
 /**
  * B-037: where the wizard's save lands after signing in or signing up (`/sign-in?redirect_url=/create/save`). The typed
@@ -42,7 +40,7 @@ export default async function SaveTrialPage() {
   const template = state ? creatableTemplateBySlug(state.slug) : undefined;
   const eventType = template ? creationEventType(template.category)! : null;
   const fields = eventType && template ? trialFieldsFor(eventType, occasionOfCategory(template.category), template.category) : null;
-  const startAt = state?.date ? `${state.date}T${state.time}:00${ZONE_OFFSETS[state.zone]}` : null;
+  const startAt = state ? trialStartAt(state) : null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -81,7 +79,7 @@ export default async function SaveTrialPage() {
               <div className="flex flex-col gap-1 px-5 py-4">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Event date</dt>
                 <dd className="text-base text-foreground">
-                  {startAt ? `${formatEventDate(startAt) ?? state.date}, ${formatEventTime(startAt) ?? state.time}` : 'Not filled in yet'}
+                  {startAt ? `${formatEventDate(startAt, state.zone) ?? state.date}, ${formatEventTime(startAt, state.zone) ?? state.time} · ${state.zone.replaceAll('_', ' ')}` : 'Not filled in yet'}
                 </dd>
               </div>
               <div className="flex flex-col gap-1 px-5 py-4">

@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { ChevronLeft, Download, MessageCircle, Send } from 'lucide-react';
 import { GuestWhatsAppAction } from '@/components/dashboard/guest-whatsapp-action';
-import { INDONESIAN_ZONES, type IndonesianZone } from '@/lib/invitation/event-time';
+import { eventZoneLabel } from '@/lib/invitation/event-time';
 import type { AnalyticsTotals, DailyOpens, FollowUpItem, FollowUpKind, GroupRow } from '@/lib/invitation/host-analytics';
 import type { EventRsvpSummary } from '@/lib/invitation/rsvp-events';
 
 export type HostInsightsProps = {
   invitationId: number;
   slug: string;
-  zone: IndonesianZone;
+  zone: string;
   totals: AnalyticsTotals;
   groups: readonly GroupRow[];
   events: readonly EventRsvpSummary[];
@@ -26,13 +26,13 @@ function shortDay(day: string): string {
   return SHORT_DAY.format(new Date(Date.UTC(year, month - 1, date)));
 }
 
-function moment(at: Date, zone: IndonesianZone): string {
+function moment(at: Date, zone: string): string {
   let format = moments.get(zone);
   if (!format) {
     format = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     moments.set(zone, format);
   }
-  return `${format.format(at)} ${INDONESIAN_ZONES[zone]}`;
+  return `${format.format(at)} ${eventZoneLabel(zone)}`;
 }
 
 const LIST_COPY: Record<FollowUpKind, { title: string; description: string; empty: string; file: string }> = {
@@ -56,7 +56,7 @@ const LIST_COPY: Record<FollowUpKind, { title: string; description: string; empt
  */
 export function HostInsights(props: HostInsightsProps) {
   const { invitationId, slug, zone, totals, groups, events, daily, views, lists, digest } = props;
-  const zoneLabel = INDONESIAN_ZONES[zone];
+  const zoneLabel = eventZoneLabel(zone);
   const peakOpens = Math.max(1, ...daily.map((day) => day.opens));
   const metrics: [string, string, string?][] = [
     ['Guests', String(totals.guests)],
@@ -208,7 +208,7 @@ export function HostInsights(props: HostInsightsProps) {
   );
 }
 
-function FollowUpList({ kind, items, invitationId, zone }: { kind: FollowUpKind; items: readonly FollowUpItem[]; invitationId: number; zone: IndonesianZone }) {
+function FollowUpList({ kind, items, invitationId, zone }: { kind: FollowUpKind; items: readonly FollowUpItem[]; invitationId: number; zone: string }) {
   const copy = LIST_COPY[kind];
   const headingId = `follow-up-${kind}`;
   return (

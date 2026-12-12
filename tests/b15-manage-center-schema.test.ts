@@ -86,7 +86,9 @@ test('CW-28: every panel save carries the version it was prepared from, and a st
   assert.match(save, /setVersion\(/, 'a saved panel moves to the version the server answered');
   assert.match(managePage, /const invitation = await loadContentState\(id, user\.id\);/, 'the config and its version from one statement');
   assert.match(managePage, /version=\{invitation\.version\}/);
-  assert.match(centre, /<ModuleConfigPanel invitationId=\{invitationId\} module=\{selected\.slug\} initial=\{config\} version=\{version\} guestPassOn=\{guestPassOn\} \/>/);
+  assert.match(centre, /<ModuleConfigPanel invitationId=\{invitationId\} module=\{selected\.slug\} initial=\{config\} version=\{version\} guestPassOn=\{guestPassOn\} zones=\{selected\.slug === 'settings' \? TRIAL_ZONES : undefined\} \/>/);
+  assert.match(panel, /<ZoneOptions zones=\{zones\} \/>/);
+  assert.match(panel, /!zones\.includes\(x\.timezone\)/, 'a legacy setting stays selectable until the host changes it');
 });
 
 test('B.15: the registration panel offers no input that is saved and never applies', () => {
