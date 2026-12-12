@@ -216,9 +216,9 @@ A category never gets its own token, font, route shape, reply contract or paymen
 | ID | Present state | Evidence and next action |
 |---|---|---|
 | DS-01 | Source exit met, internationalization open | B.17 accepted. Do not remove the retained inventory. Translation, translated media and RTL layout are a distinct project. |
-| DS-02 | Open across legacy dashboards | Raw color tokens remain widespread. Session 76 uses semantic tokens on the changed schedule inputs. Convert by surface with contrast, forced-color and state tests. |
-| DS-03 | Partial | New time selectors and editor date pickers meet 44 px. Short controls still exist in Manage Center, and small captions need device checks. Measure actual target rectangles, including keyboard and zoom states, before closing. |
-| DS-04 | Partial, Q-O22 | Badge and new factual read-only guest explanation in Manage Center. Do not infer post-expiry host rights, renewal, notices or indefinite retention. Reconcile remaining dashboard and editor states after policy approval. |
+| DS-02 | Partial, other surfaces open | Semantic roles now cover schedule inputs and the Manage Center header, navigation and shared settings wrapper. Removed the repeated Active pills that competed with the invitation state. Review the nested question editor, shell and other legacy screens separately. |
+| DS-03 | Partial | The old back link measured 17 px high and header actions 40 px in the isolated render. Session 77: all 21 settings actions and labelled controls measured at least 44 px from 360 to 1280 px and at 200% root text size. Visible keyboard focus and complete link names. See [scope](../worklog/2026-12-12-session-77-venue-review.md). Other surfaces and physical devices still need review. |
+| DS-04 | Partial, Q-O22 | Checked all three states: the guest restriction appears only after expiry and checkout only on drafts. No change to host rights. Reconcile other dashboard and editor states, renewals, notices and retention only after policy approval. |
 | DS-05 | Implemented, rollout pending | Pricing and other entry paths are wired; E.7 still depends on the flag and real sign-up. |
 | DS-06 | Owner decision | Light surface under a dark preference is current behavior. Do not invert guest artwork. A second platform palette needs review and contrast testing. |
 | DS-07 | Open | Two route-level loading files: invitation detail and console activity. Audit slow surfaces after access checks; never reveal role or record presence in a loading shell. |
@@ -227,7 +227,7 @@ A category never gets its own token, font, route shape, reply contract or paymen
 | DS-10 | Implemented locally | B.16: tone presets, copy fallback, sent filtering and social preview. Manual sent state only. C6 remains held. |
 | DS-11 | Implemented locally | E.3: agenda, speakers, formats and post-event access. Profiles and photos are separately gated. |
 | DS-12 | Implemented locally | E.4: full and waiting states, party preservation, host controls and promotion. No unsolicited notice. |
-| DS-13 | Corrected locally, review due | B.15/E.7: trial accepted only three zones; a clock gap could change the hour; Tokyo could read as WIT and UTC instants could show a different day. Shared venue options, inline errors, two offset choices when needed and consistent local reporting. Verify real sign-up, devices and calendar clients before rollout. |
+| DS-13 | AR-129 reviewed; AR-130 review due | B.15/E.7: shared venue options, inline gap errors, two offset choices when needed and local reporting. Session 77 corrected the remaining legacy alias date disagreement: WIT can be the next day when Jakarta is not. Check real sign-up, runtime zone releases, devices and calendar clients before rollout. |
 
 ### Design supply is separate from rendering support
 

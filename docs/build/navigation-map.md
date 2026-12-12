@@ -6,6 +6,10 @@
 > DEPS: comparison-matrix.md, category-crosswalk.md, design-system.md, contracts.md, phases.md, ../../app/(customer)/dashboard/customer-shell.tsx, ../../app/(customer)/dashboard/invitations/[id]/manage/manage-center.tsx, ../../app/(customer)/dashboard/invitations/[id]/manage/module-config-panel.tsx, ../../app/(admin)/admin/[entry]/(console)/admin-shell.tsx, ../../components/site/site-header.tsx, ../../components/site/site-footer.tsx, ../../lib/flags.ts
 > GREP: navigation, menu, sidebar, manage center, module, dead end, stored-only, duplicate, canonical destination, check-in, guests, first run, admin console, per-action table, P-3, N-1, N-7, AR-43, AR-44, CW-27, CW-28, RSVPify
 
+## Current Manage Center (session 77, B.15)
+
+The original navigation audit below is historical. For current disposition see [the workflow crosswalk](coverage.md#competitor-workflow-crosswalk). The header identifies the invitation by its wrapping slug and one lifecycle badge. Edit and Preview remain available, Checkout only on drafts. The four groups still come from `manageGroups`; existing destinations and scanner full navigation are unchanged. A selected inline settings or questions link identifies the current page. Module availability is not a second lifecycle label. See [panel save behavior](../systems/guest-management.md#manage-center-saves-b15-cw-28-session-77) for interrupted requests and version conflicts. No additional host rights or post-expiry offers.
+
 ## 1. Sources
 Read directly from the repository tree (74 pages, 23 route handlers, 23 server-action files, 30 server-side flags in `lib/flags.ts`). Public entry checks (`/`, `/templates`, `/pricing`, `/rsvp`) and fixture journeys (`FX-01` to `FX-04`) are recorded in `evidence/account-flows-2026-12-05.json` and `evidence/fixture-flows-2026-12-05.json`. Every file named in §2–§5 was read on 2026-12-05.
 

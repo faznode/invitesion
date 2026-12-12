@@ -17,7 +17,23 @@ import './support/render-guest-page';
 import { detailConfigSchema, streamingSchema } from '../lib/invitation/detail-config';
 import { HOST_ONLY_SECTIONS } from '../lib/invitation/gift-privacy';
 import { passCheckInEnabled } from '../lib/invitation/guest-pass';
-import { EVENT_OPERATIONS_FIELDS, STREAMING_PLATFORM_OPTIONS, STREAMING_PLATFORMS } from '../lib/invitation/manage-panel';
+import { confirmedPanelSave, EVENT_OPERATIONS_FIELDS, STREAMING_PLATFORM_OPTIONS, STREAMING_PLATFORMS } from '../lib/invitation/manage-panel';
+
+test('CW-28: a success needs the submitted section and the next version, not an empty or stale response', () => {
+  const section = { enabled: true, timezone: 'Asia/Tokyo' };
+  const response = { data: { eventOperations: section }, version: 8 };
+  const confirm = (body: unknown) => confirmedPanelSave(body, 'eventOperations', 7);
+  assert.deepEqual(confirm(response), { section, version: 8 });
+  assert.deepEqual(confirmedPanelSave(response, 'eventOperations', null), { section, version: 8 });
+  for (const version of [null, undefined, '8', 7, 9, -1, 8.5, Number.NaN]) {
+    assert.equal(confirm({ ...response, version }), null);
+  }
+  for (const data of [null, {}, { registrationForm: section }, { eventOperations: [] }, { eventOperations: false }]) {
+    assert.equal(confirm({ ...response, data }), null);
+  }
+  assert.equal(confirm(null), null);
+  assert.equal(confirm('<html>'), null);
+});
 
 const ROOT = process.cwd();
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -83,7 +99,10 @@ test('CW-28: every panel save carries the version it was prepared from, and a st
   const save = panel.slice(panel.indexOf('async function save'), panel.indexOf('const wrap='));
   assert.match(save, /body:JSON\.stringify\(\{\[key\]:value,expectedVersion:version\}\)/);
   assert.match(save, /r\.status===409/, 'the conflict is told apart from a refused value');
-  assert.match(save, /setVersion\(/, 'a saved panel moves to the version the server answered');
+  assert.match(save, /confirmedPanelSave\(await r\.json\(\), key, version\)/, 'verify the result before accepting it');
+  assert.match(save, /setVersion\(saved\.version\)/, 'a saved panel moves to the version the server answered');
+  assert.match(save, /finally\s*\{[^}]*setSaving\(false\)/, 'release the save control even after connection loss');
+  assert.match(panel, /<fieldset disabled=\{saving\}/, 'do not let a delayed success replace more recent input');
   assert.match(managePage, /const invitation = await loadContentState\(id, user\.id\);/, 'the config and its version from one statement');
   assert.match(managePage, /version=\{invitation\.version\}/);
   assert.match(centre, /<ModuleConfigPanel invitationId=\{invitationId\} module=\{selected\.slug\} initial=\{config\} version=\{version\} guestPassOn=\{guestPassOn\} zones=\{selected\.slug === 'settings' \? TRIAL_ZONES : undefined\} \/>/);

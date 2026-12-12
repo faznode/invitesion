@@ -7,6 +7,10 @@
 > GREP: guest, slug, RSVP, CSV, import, self-registration, BACKEND_ROSTER, tracking, link_token, attending_count, follow-up, guest pass, check-in, team, co-host, usher, seating, gifts, wishes book, deletion, retention, workspace, passcode, postEvent, GUEST_WRITE_LIMITS, waiting, AR-91
 > UPDATED: 2026-12-12 (session 76: venue zones, reporting days, DST and F.2 dry run). Previously: 2026-12-11 (session 66: AR-92 fixture number checks, no change to the PDF. Earlier: English source, AR-91, AR-87, D-154, D-141, D-139, D-137, B.13, W1.1, W1.2 and the milestones below)
 
+## Manage Center saves (B.15, CW-28, session 77)
+
+Settings, registration questions and check-in use the same panel and version-checked detail request. A pending save disables its inputs. A successful response must contain the submitted section and the next version when a base version is known. Only then may the panel update its local copy or reload the scanner. A conflict asks the host to copy edits before reloading. A timeout after 30 seconds, connection loss or an unreadable success cannot establish whether the server wrote the change. Keep the inputs, show an alert, release the controls and do not retry automatically. A manual retry still sends the original version. Changing a value clears the previous save notice. See [the review](../worklog/2026-12-12-session-77-venue-review.md).
+
 ## International scheduling and privacy inventory (sessions 76–77)
 
 `namedTimeZone` also reads the old free-text WIB, WITA and WIT settings, ignoring case and surrounding whitespace. A stored UTC instant uses that setting in the editor, the guest date and the reporting day. Named IANA aliases still work. Pontianak and Jakarta both use WIB; a bare +07:00 without a matching overseas venue still defaults to Jakarta. Do not rewrite the stored offset or infer a new venue from a shared offset. These compatibility reads do not widen the trial list.

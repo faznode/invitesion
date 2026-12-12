@@ -7,6 +7,18 @@
  */
 import { activePeriodOver } from './active-period';
 
+/** A lost response may follow a committed write. Advance the panel only on its own section and next version. */
+export function confirmedPanelSave(body: unknown, key: string, previous: number | null) {
+  if (!body || typeof body !== 'object' || !('version' in body) || !('data' in body)) return null;
+  const { version, data } = body;
+  if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) return null;
+  if (previous !== null && version !== previous + 1) return null;
+  if (!data || typeof data !== 'object' || !Object.hasOwn(data, key)) return null;
+  const section = (data as Record<string, unknown>)[key];
+  if (!section || typeof section !== 'object' || Array.isArray(section)) return null;
+  return { version, section };
+}
+
 /**
  * The text fields of `eventOperations` a host edits. `enabled` is the panel's own switch, and `maxCheckInsPerMinute`
  * has no control yet.

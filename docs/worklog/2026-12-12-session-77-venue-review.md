@@ -27,7 +27,15 @@ Close the outstanding local checks, not the release gates. E.7, host reporting, 
 - [ ] Add tests and corrections for confirmed issues, run the required checks and refresh the handoff.
 
 ## Files changed and tests run
-See the running evidence below and the verification register for the input trees.
+### Host controls and save recovery
+
+AR-132. On the expired overview with browser forced colors active, 11 targets fit at 412 px and no checkout link appeared. No axe violations on that overview in ordinary mode. The live check-in settings at 390 px had 16 targets, all at least 44 px. This isolated interaction exercise did not use Clerk, user records or a live server. No generated harness or screenshot is part of the checkout.
+
+`app/(customer)/dashboard/invitations/[id]/manage/{manage-center,module-config-panel}.tsx`, `lib/invitation/manage-panel.ts` and the two B.15 Manage Center test files. The destination list, role checks, version-checked PATCH and scanner full navigation are unchanged. The selected inline panel has one current link. Header actions, text, links, chosen state, contact inputs, toggle targets, save notices and focus treatment use the workspace roles. Replaced the misleading scanner roadmap copy with the action actually available to the host. No guest artwork changed.
+
+The old controls in a rendered isolated fixture measured 17 px for the back link and 40 px for the other three header actions. A local Chrome component exercise used the real React component, project styles and fictional props. For all 21 settings targets, including the checkbox label, minimum height was 44 px at 360, 390, 412, 848 and 1280 px wide. No target crossed the viewport with a long unbroken slug. At 390 px with doubled root text size the minimum was 88 px. This is text scaling, not native device zoom. The first axe run flagged nine title-only accessible link names. Removed the overriding labels; the settings rerun had zero violations on the selected WCAG A/AA rules. Keyboard Tab reached the back link with a visible outline.
+
+Isolated response controls, not live writes: network refusal, empty and invalid JSON, 409, 422, 403 and accelerated timeout retained the chosen zone and released Save. A delayed valid reply disabled editing while pending. A new edit removed the success notice. Eight requests sent the original version 13, the ninth alone sent 14 after confirmation. Typecheck passed. The six-file panel set passed 66/66 and the subsequent navigation and evidence subset 54/54. The tests also check the expired notice and absence of a renewal promise.
 
 ## Blockers and next action
 If interrupted, check progress §2 and read the last local commit before resuming. Do not turn local results into owner approval or repeat the completed review through AR-128.
