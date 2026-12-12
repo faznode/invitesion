@@ -1,0 +1,380 @@
+{
+  "scope": {
+    "category": "wedding",
+    "categoryCode": "WED",
+    "moodId": "MOOD-JAVANESE",
+    "moodCode": "JV",
+    "templateId": "royal-garden",
+    "templateVersion": "1.0.0"
+  },
+  "slots": [
+    {
+      "id": "background",
+      "label": "Background",
+      "kind": "background",
+      "defaultId": "WED-JV-F-BG-9001",
+      "options": [
+        "WED-JV-F-BG-9001",
+        "WED-JV-P-BG-9001"
+      ]
+    },
+    {
+      "id": "object",
+      "label": "Object",
+      "kind": "object",
+      "defaultId": "WED-JV-F-OBJ-9001",
+      "options": [
+        "WED-JV-F-OBJ-9001",
+        "WED-JV-P-OBJ-9001"
+      ]
+    },
+    {
+      "id": "ornament",
+      "label": "Ornament",
+      "kind": "ornament",
+      "defaultId": "WED-JV-F-ORN-9001",
+      "options": [
+        "WED-JV-F-ORN-9001",
+        "WED-JV-P-ORN-9001"
+      ]
+    },
+    {
+      "id": "texture",
+      "label": "Texture",
+      "kind": "texture",
+      "defaultId": "WED-JV-F-TEX-9001",
+      "options": [
+        "WED-JV-F-TEX-9001",
+        "WED-JV-P-TEX-9001"
+      ]
+    },
+    {
+      "id": "motion",
+      "label": "Motion",
+      "kind": "motion",
+      "defaultId": "WED-JV-F-MOT-9001",
+      "options": [
+        "WED-JV-F-MOT-9001",
+        "WED-JV-P-MOT-9001"
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "WED-JV-F-BG-9001",
+      "label": "Morning terraces",
+      "kind": "background",
+      "tier": "free",
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "rice-fields",
+          "mountains",
+          "mist"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#f2ecd8",
+          "#5f8279",
+          "#243932"
+        ],
+        "format": "webp",
+        "width": 800,
+        "height": 1200,
+        "bytes": 79082,
+        "version": "1.0.0",
+        "sha256": "1b62bdae6fac03bcf6e07bef25d026f1d1ab59d71385c251c6eb3ea8927505b6",
+        "watermark": "none",
+        "cleanMaster": true
+      }
+    },
+    {
+      "id": "WED-JV-P-BG-9001",
+      "label": "Palace pond",
+      "kind": "background",
+      "tier": "premium",
+      "standaloneIdr": 25000,
+      "bundledIdr": 20000,
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "palace",
+          "sunrise",
+          "garden"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#eadfc5",
+          "#304d44",
+          "#ac804c"
+        ],
+        "format": "webp",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 366294,
+        "version": "1.0.0",
+        "sha256": "087744704be39f87c2b875d39e3af1f64bf0e2f67b31d76792b5bb88dd0ec7ab",
+        "watermark": "preview-only",
+        "cleanMaster": true
+      }
+    },
+    {
+      "id": "WED-JV-F-OBJ-9001",
+      "label": "Jasmine bloom",
+      "kind": "object",
+      "tier": "free",
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "botanical",
+          "jasmine"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#fff7da",
+          "#b59650",
+          "#324e39"
+        ],
+        "format": "png",
+        "width": 160,
+        "height": 149,
+        "bytes": 39089,
+        "version": "1.0.0",
+        "sha256": "c2c9950417d39ced5affb8c009e20d4b0b07d1e2bd894ddca3ff3865e7ceaf03",
+        "watermark": "none",
+        "cleanMaster": true,
+        "transparent": true
+      }
+    },
+    {
+      "id": "WED-JV-P-OBJ-9001",
+      "label": "Jasmine cascade",
+      "kind": "object",
+      "tier": "premium",
+      "standaloneIdr": 17000,
+      "bundledIdr": 12000,
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "botanical",
+          "jasmine"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#fff7da",
+          "#b59650",
+          "#324e39"
+        ],
+        "format": "png",
+        "width": 275,
+        "height": 370,
+        "bytes": 142553,
+        "version": "1.0.0",
+        "sha256": "2d84b841ea41b180363e277dda8b30affd6d0fee1851e10c05c7b003eafd7e4c",
+        "watermark": "preview-only",
+        "cleanMaster": true,
+        "transparent": true
+      }
+    },
+    {
+      "id": "WED-JV-F-ORN-9001",
+      "label": "Four petals",
+      "kind": "ornament",
+      "tier": "free",
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "gold",
+          "floral",
+          "crest"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#d2aa4d",
+          "#88601f"
+        ],
+        "format": "png",
+        "width": 160,
+        "height": 117,
+        "bytes": 21887,
+        "version": "1.0.0",
+        "sha256": "a9462f5e6c245ee491bceaf49539c8ee1ff7428ab064c7b43e982ed9e7606967",
+        "watermark": "none",
+        "cleanMaster": true,
+        "transparent": true
+      }
+    },
+    {
+      "id": "WED-JV-P-ORN-9001",
+      "label": "Royal filigree",
+      "kind": "ornament",
+      "tier": "premium",
+      "standaloneIdr": 20000,
+      "bundledIdr": 15000,
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "gold",
+          "floral",
+          "crest"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#d2aa4d",
+          "#88601f"
+        ],
+        "format": "png",
+        "width": 393,
+        "height": 194,
+        "bytes": 139217,
+        "version": "1.0.0",
+        "sha256": "0d858b5ad00823f5311ee0c922a98d0bd5bc7b6e455b4e450fce8d64d7f03c79",
+        "watermark": "preview-only",
+        "cleanMaster": true,
+        "transparent": true
+      }
+    },
+    {
+      "id": "WED-JV-F-TEX-9001",
+      "label": "Petal weave",
+      "kind": "texture",
+      "tier": "free",
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "woven",
+          "batik",
+          "repeat"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#7f5922",
+          "#936a33"
+        ],
+        "format": "png",
+        "width": 96,
+        "height": 96,
+        "bytes": 503,
+        "version": "1.0.0",
+        "sha256": "b2b37ef1ac5a154e4557f2a5da0d32817201bb1a2801dfd0ea1d5dca14a03ad3",
+        "watermark": "none",
+        "cleanMaster": true,
+        "seamless": true
+      }
+    },
+    {
+      "id": "WED-JV-P-TEX-9001",
+      "label": "Gilded brocade",
+      "kind": "texture",
+      "tier": "premium",
+      "standaloneIdr": 13000,
+      "bundledIdr": 8000,
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "woven",
+          "batik",
+          "repeat"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#7f5922",
+          "#936a33"
+        ],
+        "format": "png",
+        "width": 256,
+        "height": 256,
+        "bytes": 3813,
+        "version": "1.0.0",
+        "sha256": "bf0258ae6a42dcb2f43760be6d7bca4f219b8e71bff09bf5f527cca82005ad48",
+        "watermark": "preview-only",
+        "cleanMaster": true,
+        "seamless": true
+      }
+    },
+    {
+      "id": "WED-JV-F-MOT-9001",
+      "label": "Fireflies",
+      "kind": "motion",
+      "tier": "free",
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "evening",
+          "drifting",
+          "light"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#ffdd8c",
+          "#fff4d2"
+        ],
+        "format": "webm",
+        "width": 320,
+        "height": 480,
+        "bytes": 92855,
+        "version": "1.0.0",
+        "sha256": "e38a67cabc6d4e52970761ea455ffde5917e40371e8d1d9f7dbdf6476a3631df",
+        "watermark": "none",
+        "cleanMaster": true,
+        "transparent": true,
+        "loop": true,
+        "durationMs": 6000,
+        "fps": 24
+      }
+    },
+    {
+      "id": "WED-JV-P-MOT-9001",
+      "label": "Petal ballet",
+      "kind": "motion",
+      "tier": "premium",
+      "standaloneIdr": 23000,
+      "bundledIdr": 18000,
+      "metadata": {
+        "moodId": "MOOD-JAVANESE",
+        "tags": [
+          "evening",
+          "drifting",
+          "light"
+        ],
+        "templates": [
+          "royal-garden"
+        ],
+        "palette": [
+          "#ffdd8c",
+          "#fff4d2"
+        ],
+        "format": "webm",
+        "width": 540,
+        "height": 810,
+        "bytes": 532790,
+        "version": "1.0.0",
+        "sha256": "bce8b548f91cea2f0aecf6c1e100253fe094994266d1641df3be6aab02bb702e",
+        "watermark": "preview-only",
+        "cleanMaster": true,
+        "transparent": true,
+        "loop": true,
+        "durationMs": 6000,
+        "fps": 30
+      }
+    }
+  ]
+}

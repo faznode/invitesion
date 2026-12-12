@@ -1,32 +1,61 @@
 import { z } from 'zod';
+import { kindCodes, metadataSchema, permanentId, scopeSchema, validMedium, type MoodKind } from './asset-mood';
 
-const id = z.string().max(80).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+const key = z.string().max(80).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+const id = z.union([key, permanentId]);
 const label = z.string().trim().min(1).max(100);
-const kind = z.enum(['font', 'frame', 'animation']);
+const kind = z.enum(['font', 'frame', 'animation', 'background', 'object', 'ornament', 'texture', 'motion']);
 const rupiah = z.number().int().positive().safe();
-const offer = z.object({ id, label, kind });
+const offer = z.object({ id, label, kind, metadata: metadataSchema.optional() });
 const option = z.discriminatedUnion('tier', [
   offer.extend({ tier: z.literal('free') }).strict(),
   offer.extend({ tier: z.literal('premium'), standaloneIdr: rupiah, bundledIdr: rupiah }).strict(),
 ]);
 const slot = z.object({
-  id, label, kind, options: z.array(id).min(1).max(100), defaultId: id.nullable(),
+  id: key, label, kind, options: z.array(id).min(1).max(100), defaultId: id.nullable(),
 }).strict();
 
 // Opt in per template version, independently of its base activation tier. No default may incur a charge.
 export const assetBankSchema = z.object({
+  scope: scopeSchema.optional(),
   offers: z.array(option).min(1).max(500),
   slots: z.array(slot).min(1).max(50),
-}).strict().superRefine(({ offers, slots }, ctx) => {
+}).strict().superRefine(({ scope, offers, slots }, ctx) => {
   const reject = (message: string) => ctx.addIssue({ code: 'custom', message });
   const byId = new Map(offers.map((asset) => [asset.id, asset]));
   if (byId.size !== offers.length || new Set(slots.map((entry) => entry.id)).size !== slots.length) {
     reject('Asset and slot IDs must each be unique.');
   }
+  const hashes = new Set<string>();
+  const available = new Set(slots.flatMap((entry) => entry.options));
   for (const asset of offers) {
-    if (asset.tier === 'premium' && asset.bundledIdr >= asset.standaloneIdr) reject(`Missing bundle discount: ${asset.id}`);
+    const paid = asset.tier === 'premium';
+    if (paid && asset.bundledIdr >= asset.standaloneIdr) reject(`Missing bundle discount: ${asset.id}`);
+    const meta = asset.metadata;
+    const code = kindCodes[asset.kind as MoodKind];
+    if (!scope) {
+      if (meta || code || !key.safeParse(asset.id).success) reject(`A visual asset needs a mood: ${asset.id}`);
+      continue;
+    }
+    const prefix = `${scope.categoryCode}-${scope.moodCode}-${paid ? 'P' : 'F'}-${code}-`;
+    if (!code || !meta || !asset.id.startsWith(prefix) || meta.moodId !== scope.moodId ||
+        !meta.templates.includes(scope.templateId) || !available.has(asset.id)) {
+      reject(`Asset outside this template, mood, tier or kind: ${asset.id}`);
+      continue;
+    }
+    if (meta.watermark !== (paid ? 'preview-only' : 'none') || !validMedium(asset.kind as MoodKind, meta)) {
+      reject(`Invalid medium or preview policy: ${asset.id}`);
+    }
+    if (hashes.has(meta.sha256)) reject('Each visual product must have its own master file.');
+    hashes.add(meta.sha256);
+  }
+  if (scope && !slots.some((entry) => entry.kind === 'motion' && entry.defaultId !== null)) {
+    reject('A mood package needs included motion.');
   }
   for (const entry of slots) {
+    if (scope && !entry.options.some((assetId) => byId.get(assetId)?.tier === 'premium')) {
+      reject(`Missing premium choice for ${entry.id}`);
+    }
     if (new Set(entry.options).size !== entry.options.length || entry.options.some((key) => byId.get(key)?.kind !== entry.kind)) {
       reject(`Unknown, repeated or incompatible option: ${entry.id}`);
     }
@@ -37,7 +66,7 @@ export const assetBankSchema = z.object({
 });
 
 export type AssetBank = z.infer<typeof assetBankSchema>;
-const selection = z.array(z.object({ slotId: id, assetId: id.nullable() }).strict()).max(50);
+const selection = z.array(z.object({ slotId: key, assetId: id.nullable() }).strict()).max(50);
 export type AssetSelection = z.infer<typeof selection>;
 
 /** The bank comes from the checked template package, never the request. Only slot/asset pairs cross from the editor. */

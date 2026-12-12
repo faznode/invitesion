@@ -57,7 +57,8 @@ The address to register at Mayar: `https://<site>/api/payments/qris/webhook?toke
 9. How a payment is made in the sandbox.
 10. The status words in practice. The adapter treats `paid` and `settled` as paid, and `unpaid`, `paid`, `closed` as a request's states.
 
-## Template asset quotes (ADR-O46, 2026-12-11; configuration only)
+## Template asset quotes (ADR-O46 and ADR-O48; configuration only)
+Session 70: `prepareMoodPublication` checks the template version and all placements before quoting and lists the exact premium IDs, versions and SHA-256 digests required at publish. The development studio shows a sample quote, not a payment action. Its exported revision contains no prices, access rights or master URLs. Treat imported files as untrusted previews. No proof of purchase may ever come from a draft file, watermark state or browser-calculated total. The existing release boundaries below still apply.
 `lib/invitation/asset-quote.ts` prices the selected set from a checked package and the server's activation tier, in whole IDR before coupons and conversion. Repeated placements have one line, showing standalone price, discount and bundle price. There are no actual asset prices or enabled designs. The quote never creates an order or grants access. Before sale, both writers must bind a saved selection to invitation and template version, freeze the server-recomputed items and total on the order, verify payment against it and use that entitlement on every publish, restore, export and later edit. A preview mark is not an entitlement. Existing checkout and providers are unchanged.
 
 ## The price in the other currency: a quote at the market rate (ADR-O27, 2026-12-08, English; wins over the older text below)

@@ -167,7 +167,7 @@
 ## 2. In flight
 **Session 70, 2026-12-12, 15:21 UTC. IN FLIGHT.** Recovered local `develop` (`ae8d791`) with session 69 atop GitHub's older `edb7f9c`. See [worksheet](../worklog/2026-12-12-session-70-mood-libraries.md).
 - [x] Review AR-102–106 in the scripts and tests; run eligible phase checks. AR-107–109 corrected, 27/27 local controls.
-- [ ] Extend the asset bank and template harness with mood-owned libraries, selection, preview and pricing controls. Leave mocks and live payments off.
+- [x] Extend the asset bank and template harness with mood-owned libraries, selection, preview and pricing controls. Generated one independent review kit only. Mocks and live payments remain off.
 - [ ] Record evidence and outstanding release dependencies.
 
 **Session 69, 2026-12-12, 14:46–15:09 UTC. HANDED OFF.** Nothing left running except the local preview and its supporting database. [Worksheet](../worklog/2026-12-12-session-69-inventory-and-gates.md). Started from session 68's exact tree:

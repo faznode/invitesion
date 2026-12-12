@@ -58,6 +58,10 @@ const SURFACES: readonly { under: string; guard: GuardClass; what: string }[] = 
  * exists, or that has a guard, fails the test.
  */
 const PUBLIC_BY_DESIGN: Readonly<Record<string, { why: string; mustReference: readonly string[] }>> = {
+  'app/theme-studio/[asset]/route.ts#GET': {
+    why: 'Only the development studio serves the reduced derivatives of a generated review fixture, by exact offer ID. No owner assets, masters, customer input paths or published designs. Other environments return 404.',
+    mustReference: ['reviewDerivative'],
+  },
   'app/api/announcements/route.ts#GET': {
     why: 'The announcements the admin console has published for visitors of the public site (ADR-O38). It takes no input, answers the same for everyone, and reads published rows that have not ended; the writers are console actions behind the admin guard.',
     mustReference: ['publicAnnouncements'],
