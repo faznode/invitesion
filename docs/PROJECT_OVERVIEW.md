@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: DATABASE_SCHEMA.md, docs/systems/*, build/decisions.md, build/contracts.md
 > GREP: decisions, panel, revisions, URL, prices, open items, expiry, competitor, asset bank
-> UPDATED: 2026-12-11 (English source, current decisions and ADR-O46; original brief 2026-07-16)
+> UPDATED: 2026-12-12 UTC (F.5 default inventory and owner holds; original brief 2026-07-16)
 
 ## Concept
 A digital invitation service for Indonesia. Customers draft for free, pay once per invitation and use a self-service dashboard. This is not a subscription. The original list of weddings, birthdays, corporate events and family ceremonies was superseded on 2026-12-05 by ADR-O22. There are 23 active categories and four excluded ones, none hidden. See `build/decisions.md` §7 and `build/contracts.md` §9.
@@ -36,6 +36,45 @@ A digital invitation service for Indonesia. Customers draft for free, pay once p
 - **#2 Design assistant MVP:** clarified 2026-07-15. The customer chooses template, style and palette. The assistant may gather preferences, validate facts, assemble configuration and suggest copy for approval. It must not substitute its own design choices or generate a design from scratch. See `systems/ai-agents.md`.
 - **#3 Definition of a revision:** a completed chat session with multiple edits has been proposed as one use, not a charge per field. Not approved.
 - **Asset bank:** actual designs, licensed assets and per-asset standalone and discounted prices are still to come. No production prices inferred from fixtures.
+
+## Launch flag matrix (F.5)
+
+**Not approved for launch.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect. See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. The operator must also verify the engine settings separately.
+
+| Flag | Default | Launch | Decision | What to verify before relying on the setting |
+|---|---|---|---|---|
+| CARD_RAIL | off | off | ADR-O26 | Keep international card collection closed. No USD order while closed. |
+| GUEST_CALENDAR | on | pending | — | Event dates and calendar exports across time zones. |
+| OPAQUE_GUEST_LINKS | off | pending | — | F.2: decide new links; keep existing links working. |
+| RSVP_MAYBE | on | pending | — | Confirm the tentative response and its reporting. |
+| RSVP_QUESTIONS | on | pending | — | Confirm custom fields and retained answers. |
+| RSVP_PER_EVENT | on | pending | — | Check multi-event capacity and per-event replies. |
+| INVITE_ONLY_EVENTS | on | pending | — | Confirm restricted events stay private on general links. |
+| GUEST_MUSIC | on | pending | — | Playback only after a gesture; check music rights. |
+| DEFAULT_FAMILY | on | pending | — | Verify new designs and existing invitations separately. |
+| GUEST_LANGUAGE | off | off | ADR-O33 | No language picker until the translation system exists. |
+| GUEST_SHARE | on | pending | — | Public invitation link only, never a personal link. |
+| GUEST_READING | on | pending | — | Check larger text and reduced motion on guest devices. |
+| CARD_EXPORT | on | pending | — | Personal print cards remain owner-only. |
+| GUEST_MAP | on | pending | — | No external map request before a guest asks. |
+| VERSION_HISTORY | on | pending | — | F.14: old versions restore without changing design rights. |
+| GUEST_PASSCODE | on | pending | — | Confirm protected invitations stay gated on every surface. |
+| POST_EVENT_MEMORY | off | pending | — | F.1: approve guest photo notice, retention and moderation. |
+| IMAGE_VARIANTS | on | pending | — | F.15: confirm scheduled processing and fallback to originals. |
+| GUEST_IMPORT | on | pending | — | Confirm consent, preview and undo on both writers. |
+| SELF_REGISTRATION | off | pending | — | F.1: approve collection notice and test the request queue. |
+| EDITOR_AUTOSAVE | off | pending | — | F.4: real-account save, conflict and preview round trip. |
+| CREATION_WIZARD | off | pending | — | E.7: a real sign-up preserves the draft. |
+| GUEST_PASS | off | pending | — | F.4: scan, offline replay, manual entry and desk counts. |
+| TEAM_ACCESS | off | pending | — | F.4: verify co-host, usher and revoked access. |
+| HOST_LOGS | off | pending | — | F.6: one seating list for the screen and export. |
+| WISHES_BOOK | off | pending | — | Verify owner-only PDF and excluded private data. |
+| INVITATION_DELETION | off | pending | — | F.1 and F.15: retention, restore window and scheduled purge. |
+| RECEIPTS | off | pending | — | F.15: prove issuance independently of receipt visibility. |
+| COUPONS | off | pending | — | M5: expired orders release reservations. |
+| WORKSPACES | off | pending | — | F.4: membership, client boundaries and revocation. |
+| GUEST_WRITE_LIMITS | on | pending | — | Confirm limits and trusted address handling on the target stack. |
+| OCCASION_PROFILES | off | pending | — | C4: verify creation, editing and rollback on the engine. |
 
 ## Competitor snapshot (July 2026, historical research only)
 | Platform | Price | Active period | Revisions | Per-guest URL | AI |

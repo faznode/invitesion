@@ -159,7 +159,7 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
-**Session 67, 2026-12-12, started 00:22 UTC.** On restored `293f1e6` / `5b70e72`. IN FLIGHT: independently review AR-92 and AR-93 (`scripts/`, `tests/`), trace ADR-O46 from manifest to preview and quote without enrolling mocks, assess remaining B.17 and release evidence, then update the review, verification and handoff records. No owner decision or staging proof implied.
+**Session 67, 2026-12-12, started 00:22 UTC.** On restored `293f1e6` / `5b70e72`. `d5f30b5`: reviewed AR-92 and AR-93; corrected newly observed gaps. ADR-O46 verified as configuration, no change. IN FLIGHT: prepare the F.5 default matrix in `docs/PROJECT_OVERVIEW.md` and its read-only check (`lib/flags.ts`, `scripts/verify-launch-flags.ts`, `tests/f5-launch-flags.test.ts`); finish release evidence and handoff. No owner decision or staging proof implied.
 
 **Session 66, 2026-12-11, started 23:10 UTC.** The research and review tasks are complete. B.17 remains open under Q-O30; next work is in §4.
 

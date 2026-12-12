@@ -203,6 +203,7 @@ const DEFAULTS = {
 } as const;
 
 export type FlagName = keyof typeof DEFAULTS;
+export const flagNames = Object.freeze(Object.keys(DEFAULTS) as FlagName[]);
 
 export function isFlagOn(name: FlagName, env: Record<string, string | undefined> = process.env): boolean {
   const raw = env[`FLAG_${name}`]?.trim().toLowerCase();
