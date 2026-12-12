@@ -43,6 +43,12 @@ F.5, F.8, F.10, F.13–14 local evidence and ADR-O49; no new owner decisions.
 - In-memory coverage of all 64 designs: 448 correctly refused literal ID/slug pairs (seven representations each) and 320 accepted public, unpaired or unrelated controls. No guest page or catalog record changed. Repeated the temporary-index procedure on the original sandbox snapshot, changing only `.gitignore` in that index; its tree exactly matched `6b54493`.
 - Product commands: `CI_TREE=83824b39e643efda9d4bb708b1ed4971fc294750 CI_WITHOUT_RESEARCH=1 WORK=<isolated directory> bash scripts/ci/local.sh <job>`. Confirmed 2,214 regular source blobs in each of `s73-app` and `s73-db`, zero differences. `database` (`invitesion_ci_s73_checks`) passed 16/16 in 54 s, exit 0, receipt verified. See [verification register](../build/verification-register.md#2-checks-since-2026-12-05-newest-first).
 
+### Remaining browser coverage on `66d24f1`
+- Used the retained disposable `s72-measure/ci-app` production build after checking its original sources. Ran `bash scripts/ci/product-gates.sh` there with `CI=true`, port 3100, scratch `invitesion_ci_s72_measure`, the same Chrome and Lighthouse tools, no preview override. Did not rebuild, migrate, reseed, edit the harness or change the budgets. The scripts and application routes match the later implementation; the measured build remains session 72's, not a new production job on `83824b3`.
+- `CI_ONLY='^serve on|^product bytes|^design acceptance|^cover fold'`: three weight reports with five layouts each all passed. Maximum decoded page 701.2 KiB, maximum served 240.7 KiB, shared shell 627 KiB decoded. Independently read the JSON: design checks 198/198 on 33 unique pages; 90 distinct page/guest/viewport tuples passed at 360 × 800, 412 × 915 and 1280 × 800. No failed or incomplete cases.
+
+- Interaction group: `CI_ONLY='^serve on|^rendered contrast|^cover gate|^gallery:'`, only after the layout group exited its server. The temporary logs are `s72-measure/logs/s73-layout.log` and `s72-measure/logs/s73-interactions.log`. Never combine them or the pre-existing filtered homepage run into an F.10 receipt.
+
 ### Retained log fingerprints
 These are SHA-256 digests of local logs, not signatures or release receipts. No raw logs committed.
 
