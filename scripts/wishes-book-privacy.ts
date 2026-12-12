@@ -6,7 +6,8 @@ const nationalNumbers = bookFixturePhones.map((phone) => phone.slice(1).replaceA
 
 function containsFixtureNumber(value: string): boolean {
   // A local zero and an international prefix both precede the same national number.
-  const compact = value.replace(/[\s().-]/g, '');
+  // WinAnsi en/em dashes survive printing. The raw byte view reads them as Latin-1.
+  const compact = value.replace(/[\s().\u2010-\u2015\x96\x97-]/g, '');
   return nationalNumbers.some((number) => compact.includes(number));
 }
 

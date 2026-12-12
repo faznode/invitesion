@@ -40,16 +40,55 @@ test('AR-93: --write rejects new path names even while text counts fall, without
   writeFileSync(original, `${sample}\n${sample}`);
   assertRejected('original.md');
   writeFileSync(original, 'Save guest');
-  for (const [path, contents] of [['new.md', sample], [`${sample}.md`, 'Only English text'], [sample, null]] as const) {
+  const word = sample.split(' ')[0];
+  for (const [path, contents] of [
+    ['new.md', sample], [`${sample}.md`, 'Only English text'], [sample, null],
+    [`review.${word}.test.ts`, ''], [`.${word}.md`, ''], [`notes.${word}`, null], [word, ''], [`${word}.png`, ''],
+  ] as const) {
     const target = join(root, path);
     if (contents === null) mkdirSync(target);
     else writeFileSync(target, contents);
+    const check = run([], undefined, root);
+    assert.equal(check.status, 1);
+    assert.ok(check.stderr.includes(path), check.stderr);
     assertRejected(path);
     rmSync(target, { recursive: true });
   }
 
   assert.equal(write().status, 0);
   assert.equal(JSON.parse(readFileSync(baseline, 'utf8')).lines, 0);
+  assert.equal(run([], undefined, root).status, 0);
+});
+
+test('B.17: a translated line cannot fund another match in the same file, even if the count falls', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b17-lines-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(SCRIPT, join(root, SCRIPT));
+  const file = join(root, 'examples.md');
+  const baseline = join(root, BASELINE);
+  const write = () => run(['--write'], undefined, root);
+  const first = `Input: ${sample}`;
+  const second = `Evidence: ${sample}`;
+  writeFileSync(file, `${first}\n${second}`);
+  assert.equal(write().status, 0);
+  const before = readFileSync(baseline, 'utf8');
+  writeFileSync(file, `An English heading\r\n${second}\r\n${first}\r\n`);
+  assert.equal(run([], undefined, root).status, 0, 'line numbers and line endings are not identity');
+  assert.equal(write().status, 0);
+  assert.equal(readFileSync(baseline, 'utf8'), before);
+  for (const changed of [`${first}\n${first}`, `${first}\nNew: ${sample}`, `New: ${sample}`]) {
+    writeFileSync(file, changed);
+    for (const result of [run([], undefined, root), write()]) {
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stderr, /examples\.md:\d+/);
+      assert.equal(readFileSync(baseline, 'utf8'), before);
+    }
+  }
+  writeFileSync(file, second);
+  assert.equal(run([], undefined, root).status, 1, 'a reduction still needs a baseline write');
+  assert.equal(write().status, 0);
+  assert.equal(JSON.parse(readFileSync(baseline, 'utf8')).lines, 1);
   assert.equal(run([], undefined, root).status, 0);
 });
 

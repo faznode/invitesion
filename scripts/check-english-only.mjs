@@ -10,7 +10,8 @@
  * each file's count with `scripts/english-only-baseline.json`: the remainder that was still to translate when the rule
  * arrived. The remainder only shrinks:
  *   - a file that is not listed must have no such line, so new work is English;
- *   - a listed file must not have more such lines than its entry;
+ *   - each remaining line must match a recorded occurrence in that file, so replacements cannot hide behind equal counts;
+ *     fingerprints ignore line numbers and CRLF vs LF, but not changes to the text;
  *   - a listed file with fewer lines than its entry fails as well until the entry is lowered with `--write`, so the list
  *     always states the true remainder.
  * Folder and file names are held the same way, under `paths`.
@@ -24,6 +25,7 @@
  *
  * It walks the folders and does not ask git, so it gives the same answer in an export of a tree.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -119,53 +121,48 @@ function isSkippedArea(path) {
   return SKIPPED_AREAS.some((area) => path === area || path.startsWith(`${area}/`));
 }
 
-function walk(folder, files, folders) {
+function walk(folder, files, paths, flaggedParent = false) {
   for (const entry of readdirSync(join(ROOT, folder), { withFileTypes: true })) {
     const path = folder ? `${folder}/${entry.name}` : entry.name;
     if (entry.isSymbolicLink()) continue;
-    if (entry.isDirectory()) {
-      if (SKIPPED_FOLDER_NAMES.has(entry.name) || isSkippedArea(path)) continue;
-      folders.push(path);
-      walk(path, files, folders);
-    } else if (entry.isFile()) {
-      if (SKIPPED_FILES.has(path) || /^\.env.*\.local$/.test(entry.name)) continue;
-      if (TEXT_EXTENSIONS.has(extname(entry.name))) files.push(path);
-    }
-  }
-}
+    if (entry.isDirectory() && (SKIPPED_FOLDER_NAMES.has(entry.name) || isSkippedArea(path))) continue;
+    if (entry.isFile() && (SKIPPED_FILES.has(path) || /^\.env.*\.local$/.test(entry.name))) continue;
 
-/** The first folder or file name on a path that carries an Indonesian word, as the path up to it; or null. */
-function flaggedPathPrefix(path) {
-  const segments = path.split('/');
-  for (let index = 0; index < segments.length; index += 1) {
-    const name = segments[index].replace(/\.[a-z0-9.]+$/i, '');
-    if (wordsOf(name).some((word) => STRONG.has(word))) return segments.slice(0, index + 1).join('/');
+    // Check the entire name, including middle segments of dotted names, without reading binary files as text.
+    const flagged = !flaggedParent && wordsOf(entry.name).some((word) => STRONG.has(word));
+    if (flagged) paths.push(path);
+    if (entry.isDirectory()) walk(path, files, paths, flaggedParent || flagged);
+    else if (entry.isFile() && TEXT_EXTENSIONS.has(extname(entry.name))) files.push(path);
   }
-  return null;
 }
 
 function scanTree() {
   const files = [];
-  const folders = [];
-  walk('', files, folders);
+  const paths = [];
+  walk('', files, paths);
   const counts = {};
-  const paths = new Set();
-  for (const path of [...folders, ...files]) {
-    const prefix = flaggedPathPrefix(path);
-    if (prefix) paths.add(prefix);
-  }
+  const matches = {};
   for (const file of files) {
-    let count = 0;
-    for (const line of readFileSync(join(ROOT, file), 'utf8').split('\n')) if (flaggedWords(line).length > 0) count += 1;
-    if (count > 0) counts[file] = count;
+    const lines = readFileSync(join(ROOT, file), 'utf8').split(/\r?\n/);
+    for (const [index, line] of lines.entries()) {
+      if (flaggedWords(line).length === 0) continue;
+      const digest = createHash('sha256').update(line).digest('hex');
+      (matches[file] ??= []).push({ digest, line: index + 1 });
+    }
+    if (matches[file]) counts[file] = matches[file].length;
   }
-  return { counts, paths: [...paths].sort() };
+  return { counts, matches, paths: paths.sort() };
 }
 
 function readBaseline() {
-  if (!existsSync(join(ROOT, BASELINE))) return { files: {}, paths: [] };
-  const parsed = JSON.parse(readFileSync(join(ROOT, BASELINE), 'utf8'));
-  return { files: parsed.files ?? {}, paths: parsed.paths ?? [] };
+  if (!existsSync(join(ROOT, BASELINE))) return { files: {}, paths: [], fingerprints: {} };
+  const { files, paths, fingerprints = {} } = JSON.parse(readFileSync(join(ROOT, BASELINE), 'utf8'));
+  for (const file of new Set([...Object.keys(files), ...Object.keys(fingerprints)])) {
+    if (!Array.isArray(fingerprints[file]) || fingerprints[file].length !== files[file]) {
+      throw new Error(`Inconsistent English inventory for ${file}; review the recorded lines before updating.`);
+    }
+  }
+  return { files, paths, fingerprints };
 }
 
 function total(counts) {
@@ -176,16 +173,29 @@ function sorted(counts) {
   return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
+function additions(found, before) {
+  const problems = [];
+  for (const [file, matches] of Object.entries(found.matches)) {
+    const remaining = new Map();
+    for (const digest of before.fingerprints[file] ?? []) remaining.set(digest, (remaining.get(digest) ?? 0) + 1);
+    for (const { digest, line } of matches) {
+      const count = remaining.get(digest) ?? 0;
+      if (count === 0) problems.push(`${file}:${line}: new or changed flagged line`);
+      else remaining.set(digest, count - 1);
+    }
+  }
+  for (const path of found.paths) {
+    if (!before.paths.includes(path)) problems.push(`${path}: a folder or file name carries an Indonesian word`);
+  }
+  return problems;
+}
+
 function writeBaseline(found) {
-  const before = readBaseline();
-  const added = Object.keys(found.counts).filter((file) => !(file in before.files));
-  const raised = Object.keys(found.counts).filter((file) => file in before.files && found.counts[file] > before.files[file]);
-  const addedPaths = found.paths.filter((path) => !before.paths.includes(path));
+  const problems = additions(found, readBaseline());
   const firstWrite = !existsSync(join(ROOT, BASELINE));
-  if (!firstWrite && (added.length || raised.length || addedPaths.length) && !process.argv.includes('--allow-growth')) {
-    console.error('english-only: --write only lowers the remainder. Translate these files or names first:');
-    for (const file of [...added, ...raised]) console.error(`  ${file}: ${found.counts[file]} (recorded: ${before.files[file] ?? 0})`);
-    for (const path of addedPaths) console.error(`  ${path}: a folder or file name carries an Indonesian word`);
+  if (!firstWrite && problems.length && !process.argv.includes('--allow-growth')) {
+    console.error('english-only: --write only lowers the remainder. Translate these lines or names first:');
+    for (const problem of problems) console.error(`  ${problem}`);
     process.exit(1);
   }
   const body = {
@@ -193,6 +203,9 @@ function writeBaseline(found) {
     lines: total(found.counts),
     files: sorted(found.counts),
     paths: found.paths,
+    fingerprints: sorted(Object.fromEntries(Object.entries(found.matches).map(([file, matches]) => [
+      file, matches.map(({ digest }) => digest).sort(),
+    ]))),
   };
   writeFileSync(join(ROOT, BASELINE), `${JSON.stringify(body, null, 2)}\n`);
   console.log(`english-only: remainder written: ${body.lines} lines in ${Object.keys(body.files).length} files, ${body.paths.length} names.`);
@@ -218,17 +231,12 @@ function report(found) {
 
 function check(found) {
   const baseline = readBaseline();
-  const problems = [];
-  for (const [file, count] of Object.entries(found.counts)) {
-    const recorded = baseline.files[file] ?? 0;
-    if (count > recorded) problems.push(recorded === 0 ? `${file}: ${count} line(s) carry Indonesian; this file must be English` : `${file}: ${count} line(s) carry Indonesian, ${count - recorded} more than recorded (${recorded})`);
-  }
+  const problems = additions(found, baseline);
   const stale = [];
   for (const [file, recorded] of Object.entries(baseline.files)) {
     const count = found.counts[file] ?? 0;
     if (count < recorded) stale.push(`${file}: ${count} now, ${recorded} recorded`);
   }
-  for (const path of found.paths) if (!baseline.paths.includes(path)) problems.push(`${path}: a folder or file name carries an Indonesian word`);
   for (const path of baseline.paths) if (!found.paths.includes(path)) stale.push(`${path}: the name is gone or English now`);
   if (problems.length > 0) {
     console.error('english-only: FAIL. English is the source language (decisions.md, ADR-O25).');

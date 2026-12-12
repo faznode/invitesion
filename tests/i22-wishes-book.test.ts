@@ -230,6 +230,29 @@ test('AR-92: grouping and PDF line breaks cannot hide either fixture phone', () 
   }
 });
 
+test('AR-92: the privacy verifier recognizes international groups with dashes the PDF actually prints', async () => {
+  const { renderWishesBook } = renderer();
+  for (const fixture of bookFixturePhones) {
+    const markers = ['–', '—'].map((separator) => `+62 ${fixture.slice(1).replaceAll('-', separator)}`);
+    const result = await renderWishesBook({
+      title: 'Fixture', dateLine: null, total: markers.length, generatedAt: at('2026-12-11T22:08:12Z'),
+      wishes: markers.map((marker) => wish('Test', marker)),
+    });
+    const lines = extract(result.bytes).flatMap((page) => page.map((op) => op.text));
+    for (const marker of markers) {
+      assert.ok(lines.includes(marker));
+      assert.equal(bookContainsFixturePhone([marker], '', ''), true);
+      assert.equal(bookContainsFixturePhone([], marker, ''), true);
+      assert.equal(bookContainsFixturePhone([], '', marker), true);
+    }
+    for (const dash of ['\x96', '\x97']) {
+      assert.ok(bookContainsFixturePhone([], fixture.slice(1).replaceAll('-', dash), ''));
+    }
+    const wrongEnding = markers[0].slice(0, -1) + '8';
+    assert.equal(bookContainsFixturePhone([wrongEnding], wrongEnding, wrongEnding), false);
+  }
+});
+
 test('the rendered PDF: A5, standard fonts only, plain metadata, and the text in order with nothing invented', async () => {
   const { renderWishesBook } = renderer();
   const wishes = [
