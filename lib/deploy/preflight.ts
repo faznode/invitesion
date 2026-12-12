@@ -14,6 +14,7 @@
  * never a value: the files hold secrets.
  */
 import { isIP } from 'node:net';
+import { isFlagOn, parseFlagOverride } from '../flags';
 
 export type Settings = Record<string, string | undefined>;
 export type Where = 'web' | 'engine' | 'runner' | 'together';
@@ -264,6 +265,20 @@ function checkTogether(web: Settings, engine: Settings, runner: Settings): Findi
   const found: Finding[] = [];
   const refuse = (setting: string, reason: string) => found.push({ level: 'refuse', where: 'together', setting, reason });
   const moved = BACKEND_DOMAINS.filter((domain) => value(web, `BACKEND_${domain}`) === 'rust');
+
+  // Creation reads this switch in Rust itself, not from the web request. Its unset default is false.
+  const setting = 'FLAG_OCCASION_PROFILES';
+  for (const [where, raw] of [['web', web[setting]], ['engine', engine[setting]]] as const) {
+    if (raw !== undefined && parseFlagOverride(raw) === undefined) {
+      found.push({ level: 'refuse', where, setting, reason: 'Use on, off, true, false, 1 or 0, or leave the setting unset.' });
+    }
+  }
+  if (isFlagOn('OCCASION_PROFILES', web) !== (parseFlagOverride(engine[setting]) ?? false)) {
+    found.push({
+      level: moved.includes('CONTENT') ? 'refuse' : 'warn', where: 'together', setting,
+      reason: 'The web application and the engine disagree on occasion profiles. Align them before moving draft creation.',
+    });
+  }
 
   if (moved.length > 0) {
     const signing = value(web, 'INTERNAL_API_SECRET');

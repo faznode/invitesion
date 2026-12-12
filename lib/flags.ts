@@ -205,9 +205,13 @@ const DEFAULTS = {
 export type FlagName = keyof typeof DEFAULTS;
 export const flagNames = Object.freeze(Object.keys(DEFAULTS) as FlagName[]);
 
-export function isFlagOn(name: FlagName, env: Record<string, string | undefined> = process.env): boolean {
-  const raw = env[`FLAG_${name}`]?.trim().toLowerCase();
+export function parseFlagOverride(value: string | undefined): boolean | undefined {
+  const raw = value?.trim().toLowerCase();
   if (raw === 'on' || raw === '1' || raw === 'true') return true;
   if (raw === 'off' || raw === '0' || raw === 'false') return false;
-  return DEFAULTS[name];
+  return undefined;
+}
+
+export function isFlagOn(name: FlagName, env: Record<string, string | undefined> = process.env): boolean {
+  return parseFlagOverride(env[`FLAG_${name}`]) ?? DEFAULTS[name];
 }

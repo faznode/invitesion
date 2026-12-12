@@ -60,6 +60,28 @@ test('C0 preflight: a complete single-server configuration is accepted, with not
   assert.equal(result.ok, true);
 });
 
+test('C4 / F.5: the profile flag must agree when creation moves to the engine', () => {
+  const flag = 'FLAG_OCCASION_PROFILES';
+  const settings = (webValue?: string, engineValue?: string, writer = 'rust') => preflight({
+    web: web({ BACKEND_CONTENT: writer, [flag]: webValue }), engine: engine({ [flag]: engineValue }),
+  });
+  for (const on of ['1', 'on', ' True ']) {
+    for (const off of ['0', 'off', ' FALSE ', undefined]) {
+      assert.ok(refused(settings(on, off).findings).includes(flag));
+      assert.ok(refused(settings(off, on).findings).includes(flag));
+      assert.ok(warned(settings(on, off, 'next').findings).includes(flag));
+      assert.equal(settings('on', on).ok, true);
+      assert.equal(settings(undefined, off).ok, true);
+    }
+  }
+  for (const invalid of ['not-boolean', '', 'on # comment']) {
+    for (const result of [settings(invalid), settings(undefined, invalid)]) {
+      assert.ok(refused(result.findings).includes(flag));
+      if (invalid) assert.ok(!JSON.stringify(result.findings).includes(invalid));
+    }
+  }
+});
+
 test('C0 preflight: the engine refuses what `services/api/src/config.rs` refuses', () => {
   const cases: [string, Settings, string][] = [
     ['no database', { DATABASE_URL: undefined }, 'DATABASE_URL'],

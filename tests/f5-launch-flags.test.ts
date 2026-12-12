@@ -35,10 +35,26 @@ test('F.5: compare effective values, reject malformed overrides and never report
   assert.ok(bad.pending.includes('GUEST_PASS'));
 });
 
+test('F.5: an unrelated, swapped, contradictory or duplicate decision is not consent', () => {
+  const borrowed = overview.replace(/\| (on|off) \| pending \| — \|/g, '| $1 | $1 | ADR-O26 |');
+  assert.equal(review(borrowed).problems.length, 30);
+  const wrongId = overview.replace('off | ADR-O26', 'off | ADR-O33');
+  const wrongState = overview.replace('off | ADR-O26', 'on | ADR-O26');
+  for (const input of [review(wrongId), review(wrongState, { FLAG_CARD_RAIL: 'on' })]) {
+    assert.match(input.problems.join('\n'), /CARD_RAIL.*decision/);
+  }
+  const repeated = decisions + '\n| **ADR-O900** | Test | F.5: `FLAG_CARD_RAIL=off` |';
+  assert.throws(() => reviewLaunchFlags(overview, repeated, {}), /Duplicate.*CARD_RAIL/);
+  const row = overview.split('\n').find((line) => line.startsWith('| CARD_RAIL |'))!;
+  assert.throws(() => review(overview.replace(row, `${row}\n  ${row}`)), /Duplicate flag/);
+  assert.throws(() => review(overview.replace(row, `${row}\n${row.slice(1)}`)), /Invalid F.5 row/);
+});
+
 test('F.5: an isolated, fully decided matrix matches only when all runtime values agree', () => {
   const inputs = flagNames.map((name) => `| ${name} | ${isFlagOn(name, {}) ? 'on' : 'off'} | off | ADR-O999 | Test |`);
   const document = ['## Launch flag matrix (F.5)', '| Flag | Default | Launch | Decision | What to verify before relying on the setting |', '|---|---|---|---|---|', ...inputs].join('\r\n');
-  const evidence = '| **ADR-O999** | Test |';
+  const bindings = flagNames.map((name) => 'F.5: `FLAG_' + name + '=off`').join('; ');
+  const evidence = `| **ADR-O999** | Test | ${bindings} |`;
   const env = Object.fromEntries(flagNames.map((name) => [`FLAG_${name}`, '0']));
   assert.deepEqual(reviewLaunchFlags(document, evidence, env), { total: flagNames.length, pending: [], problems: [] });
   assert.equal(reviewLaunchFlags(document, evidence, {}).problems.length, 16);

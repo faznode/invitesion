@@ -145,6 +145,13 @@ test('C0 kit: the engine template names every setting the engine and the runner 
     for (const match of read(file).matchAll(/"([A-Z][A-Z0-9_]{3,})"/g)) fromCode.add(match[1]);
   }
   assert.ok(fromCode.has('INTERNAL_API_SECRET') && fromCode.has('DATABASE_URL'), 'the scan reads the settings');
+  for (const match of read('services/api/src/content/create.rs').matchAll(/std::env::var\("(FLAG_[A-Z_]+)"\)/g)) {
+    fromCode.add(match[1]);
+  }
+  assert.ok(fromCode.has('FLAG_OCCASION_PROFILES'), 'creation reads a switch outside config.rs');
+  for (const file of ['deploy/env/web.env.example', 'deploy/env/engine.env.example']) {
+    assert.equal(parseEnvFile(read(file)).FLAG_OCCASION_PROFILES, 'off');
+  }
 
   // From the engine's own table of settings (its README), first cell of each row.
   const section = /## Configuration\n([\s\S]*?)\n## /.exec(read('services/api/README.md'))?.[1] ?? '';

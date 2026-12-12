@@ -5,7 +5,9 @@
 > OWNER: Operator (engineer); the owner decides §5
 > DEPS: phases.md, production-runbook.md, decisions.md, open-questions.md, audit-register.md, ../../deploy/README.md, ../../services/api/README.md
 > GREP: Phase C, C0, readiness, server, cutover, deploy, kit, preflight, systemd, sizing, firewall, AR-58, AUD-10, LK-22, Q-O15, Q-O17, Q-O25, ADR-O28, ADR-O29, D-110, D-111, BIND_ADDRESS, CDN, content network
-> UPDATED: 2026-12-08
+> UPDATED: 2026-12-12 UTC (session 68: C4 settings preparation, nothing deployed). Previously 2026-12-08.
+
+**C4 setting:** `FLAG_OCCASION_PROFILES` is read independently by the engine at creation. The two templates now state the existing off default. The preflight refuses malformed values, warns when values differ before C4 and refuses a mismatch with the Rust content writer. Verify the settings in the running processes as well. The owner has not decided this launch value.
 
 ## 1. What the owner said, and what it settles
 On 2026-12-08 the owner put Phase C on hold until a server is bought to host the project, and asked that everything Phase C needs is prepared meanwhile (ADR-O28). That answers the first half of Q-O15: the engine and the jobs runner run on a server the owner buys, beside the database. It does not settle which server, the order of the domains (Q-O17), or the points of §5.

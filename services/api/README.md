@@ -5,7 +5,7 @@
 > OWNER: Operator role
 > DEPS: ../../invitation-research/09-masterplan/09-backend-and-frontend-architecture.md §8, ../../invitation-research/09-masterplan/06-backlog.md (R-01…R-04, B-033), ../../contracts/vectors/, ../../lib/api/, ../../lib/backend.ts, ../../lib/invitation/rsvp-writer.ts, ../../lib/invitation/wish-writer.ts, ../../lib/invitation/roster.ts, ../../lib/invitation/content.ts, ../../lib/payment/service.ts, ../../lib/payment/settlement-api.ts
 > GREP: rust, axum, sqlx, utoipa, openapi, service signature, owner token, jwks, problem+json, idempotency-key, rate limit, BACKEND_VIEWS, BACKEND_RSVP, BACKEND_WISHES, BACKEND_ROSTER, BACKEND_CONTENT, BACKEND_PAYMENT, settlement, payment_settled, outbox, B-039, D-064, moderation, roster, import, self-registration, content, version check, creation, creation key, R-01, R-02, R-03, R-04, B-033, B-035, B-037, jobs, invitesion-jobs, --watch, --plan-purge, dry run, purge, retention, sweep, invitation_purge, deleted_at, purged_at, B-019, B-031, D-063, receipts, receipt_counters, FLAG_RECEIPTS, G-050, D-065
-> UPDATED: 2026-11-18 (s55: W1.1, the default TypeScript writers count the RSVP and wish limits in the same rows, D-071; W1.2, they record and replay a guest form's key in this service's scope, request hash and stored answer, D-072); 2026-11-10 (s40: receipts rollout order, worker before the migration and roll-forward, G-050; s39: payment settlement and its outbox, B-039; s38: jobs runner, purge and retention runbook, B-031; s33: creation; s32: content; s31: roster)
+> UPDATED: 2026-12-12 UTC (session 68: profile flag configuration). Previous: 2026-11-18 (s55: W1.1, the default TypeScript writers count the RSVP and wish limits in the same rows, D-071; W1.2, they record and replay a guest form's key in this service's scope, request hash and stored answer, D-072); 2026-11-10 (s40: receipts rollout order, worker before the migration and roll-forward, G-050; s39: payment settlement and its outbox, B-039; s38: jobs runner, purge and retention runbook, B-031; s33: creation; s32: content; s31: roster)
 
 ## Endpoints
 | Method and path | Auth | Purpose |
@@ -111,6 +111,7 @@ The contract is `openapi.json` (OpenAPI 3.1, generated from the code). Errors ar
 | `BIND_ADDRESS` | no (`0.0.0.0`) | Standalone server bind address: an IPv4 or IPv6 address. Unset, every interface, which a container's port mapping needs. Beside the web application on one server set `127.0.0.1`, so the port never answers from outside (AR-58; `deploy/env/engine.env.example`). A name, a port or brackets are refused at start |
 | `DATABASE_STATEMENT_CACHE` | no (0) | Prepared-statement cache; keep 0 behind a transaction pooler |
 | `RUST_LOG` | no | Log filter (default `info,sqlx=warn`); logs are JSON lines |
+| `FLAG_OCCASION_PROFILES` | optional, off | Draft creation in `src/content/create.rs` reads this independently of the web process. Match the web value before C4. |
 | `UPLOAD_ROOT` or `S3_*` | jobs runner: one of them | The upload store, as in Next.js (`S3_*` all four together; the purge needs list and delete) |
 | `JOBS_BATCH` | jobs runner, no (10) | Jobs claimed, and expired invitations swept, per pass |
 | `INVITATION_DELETION_WINDOW_DAYS` | jobs runner: for the sweep (Next.js: for deletion) | 1–3650 days between a deletion and its purge; no approved value, unset by default |

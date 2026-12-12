@@ -5,7 +5,7 @@
 > OWNER: Operator (engineer); the owner runs it on the server
 > DEPS: docs/build/phase-c-readiness.md, docs/build/phases.md, docs/build/production-runbook.md, services/api/README.md, .env.example
 > GREP: deploy, kit, systemd, unit, timer, caddy, reverse proxy, firewall, ufw, preflight, engine.env, web.env, C0, AR-58, LK-22, AUD-10, BIND_ADDRESS, CDN, content network, ADR-O29, Q-O25
-> UPDATED: 2026-12-08
+> UPDATED: 2026-12-12 UTC (session 68: web and engine profile parity, no cutover). Previously 2026-12-08.
 
 ## What this is
 The owner holds Phase C until a server is bought to host the project (2026-12-08, ADR-O28). This folder is the part of step C0 that needs no server: the configuration that was tracked nowhere (AUD-10). The requirements, the sizing and what is still undecided are in `docs/build/phase-c-readiness.md`; this page is the order of work on the server.
@@ -49,7 +49,7 @@ One system user, `invitesion`, runs all three programs. PostgreSQL runs on the s
    (cd services/api && SQLX_OFFLINE=true cargo build --locked --release --bin invitesion-api --bin invitesion-jobs)
    install -m 0755 services/api/target/release/invitesion-api services/api/target/release/invitesion-jobs /opt/invitesion/bin/
    ```
-4. **The settings:** copy the two templates to `/etc/invitesion` without `.example`, fill the empty lines, then check them. Nothing starts before this prints `accepted`:
+4. **The settings:** copy the two templates to `/etc/invitesion` without `.example`, fill the empty lines, then check them. Keep `FLAG_OCCASION_PROFILES` consistent in both files. Creation reads it in Rust as well as in the web application; unset means off. Invalid values are refused. A mismatch warns while content stays on Next.js and blocks moving it to Rust. This does not approve F.5 or inspect a running service. Nothing starts before this prints `accepted`:
    ```
    npx tsx scripts/deploy/preflight.ts --web /etc/invitesion/web.env --engine /etc/invitesion/engine.env
    ```

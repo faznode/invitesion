@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flagNames, isFlagOn, type FlagName } from '../lib/flags';
+import { flagNames, isFlagOn, parseFlagOverride, type FlagName } from '../lib/flags';
 
 const heading = '## Launch flag matrix (F.5)';
 const state = (on: boolean) => on ? 'on' : 'off';
@@ -10,29 +10,49 @@ const state = (on: boolean) => on ? 'on' : 'off';
 export function reviewLaunchFlags(overview: string, decisions: string, env: Record<string, string | undefined>) {
   const sections = overview.replaceAll('\r\n', '\n').split(`${heading}\n`);
   if (sections.length !== 2) throw new Error('Expected exactly one F.5 flag matrix.');
-  const lines = sections[1].split('\n## ')[0].split('\n').filter((line) => line.startsWith('|'));
+  const body = sections[1].split('\n## ')[0].trim().split('\n').map((line) => line.trim());
+  const lines = body.slice(body.findIndex((line) => line.startsWith('|')));
   if (lines[0] !== '| Flag | Default | Launch | Decision | What to verify before relying on the setting |' || lines[1] !== '|---|---|---|---|---|') {
     throw new Error('Invalid F.5 flag matrix header.');
   }
   const rows = new Set<FlagName>();
   const pending: FlagName[] = [];
   const problems: string[] = [];
-  const knownDecisions = new Set(Array.from(decisions.matchAll(/^\| \*\*(ADR-O\d+)\*\* \|/gm), (match) => match[1]));
+  const approvals = new Map<string, { id: string; launch: string }>();
+  const ids = new Set<string>();
+  for (const row of decisions.split(/\r?\n/)) {
+    const id = /^\| \*\*(ADR-O\d+)\*\* \|/.exec(row.trim())?.[1];
+    if (!id) continue;
+    if (ids.has(id)) throw new Error(`Duplicate owner decision: ${id}`);
+    ids.add(id);
+    for (const [, key, launch] of row.matchAll(/F\.5: `FLAG_([A-Z_0-9]+)=(on|off)`/g)) {
+      if (!flagNames.some((name) => name === key)) throw new Error(`Unknown flag in ${id}: ${key}`);
+      if (approvals.has(key)) throw new Error(`Duplicate owner decision for ${key}`);
+      approvals.set(key, { id, launch });
+    }
+  }
   for (const line of lines.slice(2)) {
+    if (!line) {
+      problems.push('Unexpected blank line in the F.5 table');
+      continue;
+    }
     const cells = line.split('|').map((cell) => cell.trim());
     const [, key, defaultValue, launch, decision, evidence] = cells;
     const name = flagNames.find((flag) => flag === key);
-    if (cells.length !== 7 || cells[6] || !evidence || !name) throw new Error(`Invalid F.5 row: ${key}`);
+    if (cells.length !== 7 || cells[0] || cells[6] || !evidence || !name) throw new Error(`Invalid F.5 row: ${key}`);
     if (rows.has(name)) throw new Error(`Duplicate flag: ${name}`);
     rows.add(name);
     if (state(isFlagOn(name, {})) !== defaultValue) problems.push(`${name}: documented default differs from runtime`);
     const override = env[`FLAG_${name}`];
-    if (override !== undefined && !/^(on|off|true|false|1|0)$/i.test(override.trim())) {
+    if (override !== undefined && parseFlagOverride(override) === undefined) {
       problems.push(`${name}: invalid override`);
     }
-    if (launch === 'pending' && decision === '—') pending.push(name);
-    else if (!['on', 'off'].includes(launch) || !knownDecisions.has(decision)) {
-      problems.push(`${name}: expected a launch value and recorded owner decision, or pending`);
+    const approval = approvals.get(name);
+    if (launch === 'pending' && decision === '—') {
+      pending.push(name);
+      if (approval) problems.push(`${name}: pending row conflicts with ${approval.id}`);
+    } else if (!approval || approval.id !== decision || approval.launch !== launch) {
+      problems.push(`${name}: no matching owner decision for this flag and launch value`);
     } else if (state(isFlagOn(name, env)) !== launch) {
       problems.push(`${name}: effective value differs from ${decision}`);
     }
