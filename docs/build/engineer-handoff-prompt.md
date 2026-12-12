@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # engineer-handoff-prompt.md — paste this into a fresh engineer session
 > WHAT: The self-contained prompt for the engineer who implements the masterplan: the audited checkpoint, the entry point, which document wins, the first step by id, confirmed blockers, the owner's decisions, where the design system and the contracts are, verification commands, scope limits and how to resume after a sandbox reset.
-> STATUS: MAINTAINED. Session 74: AR-117–120 reviewed and session 73 interactions confirmed. Review the four local corrections AR-121–124 separately. No new artwork or release authorization. See `progress.md` §4 and `verification-register.md` §2.
+> STATUS: MAINTAINED. Session 74: AR-117–120 reviewed and session 73 interactions confirmed. Review the five local corrections AR-121–125 separately. No new artwork or release authorization. See `progress.md` §4 and `verification-register.md` §2.
 > OWNER: Architect; the owner pastes it
 > DEPS: README.md, phases.md, audit-register.md, verification-register.md, contracts.md, design-system.md, decisions.md, open-questions.md, category-crosswalk.md, ../../AGENTS.md
 > GREP: handoff, prompt, engineer, start commit, checkpoint, first step, B.11, precedence, resume, sandbox reset, bundle, scope
@@ -16,7 +16,8 @@ You are the engineer for Invitesion: one Next.js application on PostgreSQL with 
 
 ## 1. Start state
 - **Session 74, 2026-12-12.** Start with [the live queue](progress.md#4-next-eligible-steps-in-order), the [worksheet](../worklog/2026-12-12-session-74-validation-review.md) and [verification by tree](verification-register.md#2-checks-since-2026-12-05-newest-first). The checkout retained session 73 at `e7d7f99` / `f204a147a2da449d230f21e4be956d2938e043ae`. GitHub `develop` was its ancestor `45daa71` at start. Preserve later work, including the documentation commits. Never use the old remote head to replace it. The session 73 interaction results were found and confirmed; do not rerun the three subsets to manufacture a complete receipt.
-- **Latest implementation:** `d7c9114` / `c03c126253a3c839c05f414e76010f5b99871a70`. AR-117–120 reviewed. For the next independent review, see [AR-121–124](audit-register.md#1-how-to-read-this). Check only the new boundaries: ordinary decision separators and unique owner IDs (`c9c8632`), duplicate JSON fields in packages (`ceeefa3`), PNG and WebP master validation (`ea7ccd3`) and grouped or escaped browser literals (`d7c9114`). Use the four targeted test files listed in the worksheet. If the controls hold, close the review. Do not extend it into an open-ended search for new work.
+- **Latest implementation:** `144b18d` / `1066b53418232912f14d06d07d47692b64c71757`. It corrects only the creation verifier and records relative to `d7c9114` / `c03c126`, not the product. The earlier full engine job reached creation and failed because the test submitted an old numeric field. Do not revert the picker or relax category refusal. Check the [job evidence](verification-register.md#2-checks-since-2026-12-05-newest-first) before rerunning anything.
+- **Independent review:** AR-117–120 finished. Review [AR-121–125](audit-register.md#1-how-to-read-this): ordinary decision separators and unique owner IDs (`c9c8632`), duplicate JSON fields in packages (`ceeefa3`), PNG and WebP masters (`ea7ccd3`), grouped or escaped browser literals (`d7c9114`), and the `design` form scenario with number-only and repeated-field controls (`144b18d`). The CLI filename and focused unit tests are in the worksheet. If the controls hold, close the review. Do not extend it into an open-ended search for new work.
 - **Decisions first.** The [release blockers](README.md#what-still-prevents-launch) still apply. F.5 has two decided settings and 30 pending; each needs explicit owner evidence. No changes to the inventory, mocks or budgets. Real owner assets and an independently reviewed register are prerequisites for package integration. No remote changes, bundle, live data, provider contact or deployment.
 
 ### Session 73 checkpoint (historical)
@@ -142,7 +143,7 @@ Rules that cost earlier sessions their work:
 
 ## 4. First steps
 
-**Session 74: use `progress.md` §4.** Verify the transferred tree before changing branches, then check for actual owner answers. Review AR-121–124 only. AR-117–120 and the prior four browser measurements are accounted for. A passing local check must not be relabeled as owner approval. Without new owner material, do not author artwork, enroll mocks, change prices, approve policy or deploy. The lists below are historical.
+**Session 74: use `progress.md` §4.** Verify the transferred tree before changing branches, then check for actual owner answers. Review AR-121–125 only. AR-117–120 and the prior four browser measurements are accounted for. A passing local check must not be relabeled as owner approval. Without new owner material, do not author artwork, enroll mocks, change prices, approve policy or deploy. The lists below are historical.
 
 ### Earlier instructions
 

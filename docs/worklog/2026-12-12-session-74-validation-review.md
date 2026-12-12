@@ -26,7 +26,7 @@ F.5, ADR-O49, F.10. Local evidence only.
 - [ ] AR-125: verify the corrected picker scenario through the complete engine job. Keep the numeric submission as a separate negative control alongside duplicate names. Finish the handoff.
 
 ## Review of session 73
-**CHANGES NEEDED on the previous implementation, not a release block added to the product.** The examples in AR-117–120 remain covered. Review the four changes below in another session, not as a continuation of this verdict.
+**CHANGES NEEDED on the previous implementation, not a release block added to the product.** The examples in AR-117–120 remain covered. The full engine job also identified a stale wizard assertion outside those four checks. Review the five changes below in another session, not as a continuation of this verdict.
 
 | Lens | Evidence and assessment |
 |---|---|
@@ -42,6 +42,7 @@ F.5, ADR-O49, F.10. Local evidence only.
 - `ceeefa3` — `tools/template-harness/package-json.ts`, `gates.ts`, `mood-library.ts` and `tests/theme-register.test.ts`.
 - `ea7ccd3` — `tools/template-harness/mood-files.ts` and `tests/theme-derivatives.test.ts`.
 - `d7c9114` — `scripts/ci/check-client-catalog.ts` and `tests/theme-client-output.test.ts`; tree `c03c126253a3c839c05f414e76010f5b99871a70`.
+- `144b18d` — `scripts/verify-creation-api.ts`, the only non-documentation change after `d7c9114`. Corrected input `1066b53418232912f14d06d07d47692b64c71757` in `s74-corrected` with a new `invitesion_ci_s74_corrected` database and the prior compiler cache. All 2,216 regular source blobs matched.
 - Session 73 closure and session 74 worksheet, overview, index, catalog contract, build guide, registers, runbook and handoff records. No generated inputs or raw reports added to the repository.
 
 ## Tests run
