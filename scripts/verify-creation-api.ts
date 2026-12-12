@@ -513,21 +513,29 @@ async function main() {
 
     // The dashboard's entry points, with the wizard flag on and off: the catalog link (`/dashboard/templates/use?slug=`)
     // and the picker's action. An excluded theme is never passed on to the wizard and never reaches a writer.
-    const pickerForm = (templateId: number) => {
-      const form = new FormData();
-      form.set('templateId', String(templateId));
-      return form;
-    };
     for (const flag of ['on', 'off'] as const) {
       env.FLAG_CREATION_WIZARD = flag;
       const answered: string[] = [];
       for (const { theme, row } of excludedRows) {
         const link = await act('next', () => useTemplatePage({ searchParams: Promise.resolve({ slug: theme.slug }) }));
-        const picker = await act('next', () => useTemplate(pickerForm(row.id)));
+        const form = new FormData();
+        form.set('design', row.name);
+        const picker = await act('next', () => useTemplate(form));
         if (link.redirect !== REFUSED_LINK || picker.redirect !== REFUSED_LINK) answered.push(`${theme.category}: ${link.redirect} / ${picker.redirect}`);
       }
       check(`B.11: wizard flag ${flag}: the catalog link and the picker's action refuse every excluded theme with error=category and write nothing`,
         answered.length === 0 && (await nothingWritten()), answered.join('; '));
+
+      const numeric = new FormData();
+      numeric.set('templateId', String(excludedRows[0].row.id));
+      const repeated = new FormData();
+      repeated.append('design', excludedRows[0].row.name);
+      repeated.append('design', excludedRows[1].row.name);
+      const invalid = '/dashboard/templates?error=invalid';
+      const byNumber = await act('next', () => useTemplate(numeric));
+      const byTwoNames = await act('next', () => useTemplate(repeated));
+      check(`ADR-O49: wizard flag ${flag}: the picker rejects a numeric ID or repeated design field before category lookup`,
+        byNumber.redirect === invalid && byTwoNames.redirect === invalid && (await nothingWritten()));
     }
 
     // Every active group still creates, through the catalog link without the wizard and each writer. The rule keys on the

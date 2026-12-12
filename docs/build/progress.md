@@ -180,7 +180,8 @@
 - [x] Reviewed AR-117–120. The original 22 checks passed. Five new failure cases reproduced before corrections for escaped separators and plain-ID conflicts, duplicate package fields, raster master completeness and grouped or escaped browser literals. No approval or application changed.
 - [x] `d7c9114` / `c03c126`: database 16/16, 44 focused tests across three groups. Confirmed 2,216 regular source files in each isolated app and database copy. The ten intact image and motion pairs passed both file checks. Both refused 16 corrupt master inputs and 15 ambiguous manifests.
 - [x] Full application job 8/8 on `c03c126`, 542 s. Both clocks passed 1,586/1,586. The production inspection counted all 84 emitted scripts. The five discovery counts were zero. App and database receipts verified.
-- [ ] Complete the unfiltered engine job in `s74-rust` on the same input (all 2,216 regular blobs matched). Restore the preview and close the records after checking the result. No change to release authority.
+- [x] The unfiltered `s74-rust` job on `c03c126` passed the first 15 steps but failed two B.11 creation assertions. `scripts/verify-creation-api.ts` submitted the old numeric ID instead of the dashboard's `design` field. AR-125 corrects the scenario and separately checks rejection of a number or repeated names. No product behavior changed.
+- [ ] Rerun the full Rust job on the corrected test script, restore the preview and close the records.
 
 **Session 73, 2026-12-12, 17:41 UTC. Historical checklist.** Recovered `66d24f1` with the retained source and GitHub `develop`, then preserved the later records.
 - [x] Confirm the recovery exit, preview and transfer in both worksheets and the verification register. The full code tree `66d24f1` and pre-measurement record tree `f89dada` matched. See [session 73](../worklog/2026-12-12-session-73-recovery-and-review.md).
