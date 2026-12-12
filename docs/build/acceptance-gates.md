@@ -31,7 +31,7 @@ All run from the repository root. "Disposable" means a throwaway copy with a fre
 | Job `database` | `bash scripts/ci/local.sh database` | Postgres 16 on `127.0.0.1:5433` | FIXTURE |
 | Job `rust` | `bash scripts/ci/local.sh rust` | Postgres; rustup with the toolchain `services/api/Cargo.toml` names | FIXTURE |
 | Job `product-gates` | `bash scripts/ci/local.sh product-gates` | Postgres; Chrome for Testing; Lighthouse 12.8.2 | FIXTURE |
-| Job `research` | `bash scripts/ci/local.sh research` | Python 3 only; **exists only while `invitation-research/` exists** | CODE |
+| Job `research` | `bash scripts/ci/local.sh research` | Python 3, Node, tar and local Git history including `097aa89`. **Optional archive job only:** checks frozen sources at their original revision, then the live guide and current worktree guard. Retired when the owner removes the archive. | CODE |
 | Docs links | `node scripts/check-docs-links.mjs` | Node | CODE |
 | Payment vectors | `npx tsx scripts/verify-payment.ts` | Postgres | FIXTURE |
 | Leak sweep | the discovery leak sweep (since step B.9 the last step of job `app`: `scripts/ci/leak-sweep.sh`) | running app | FIXTURE |

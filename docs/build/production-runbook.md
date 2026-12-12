@@ -31,7 +31,7 @@ pnpm dev                             # fixture mode: in-memory database, fiction
 
 ## 2. Fixture and database verification
 ```bash
-pnpm typecheck && pnpm test                         # 947 tests, 0 failing
+pnpm typecheck && pnpm test                         # record actual totals and require zero failures
 bash scripts/dev/local-stack.sh pg   # Postgres 16 on 127.0.0.1:5433
 bash scripts/ci/local.sh database                   # migrations from empty, drift, seeds, every database-backed check
 bash scripts/ci/local.sh app                        # typecheck, unit, harness manifests, production build
@@ -39,10 +39,10 @@ bash scripts/ci/local.sh rust                       # needs rustup (step A.4). O
 bash scripts/ci/local.sh product-gates              # needs the browser tools (step A.4)
 git rev-parse 'HEAD^{tree}'                         # record it beside the results (step A.5)
 ```
-**Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; 32 migrations apply from empty; a schema change without its generated migration fails the drift step.
+**Rules:** never run `pnpm build` in the project folder while the preview runs (the sandbox runs out of memory and the two fight over `.next`); the jobs build in a disposable copy. **Migrations:** drizzle-kit is the only owner; all committed migrations must apply from empty; a schema change without its generated migration fails the drift step.
 
 ## 3. Category enforcement, occasion registry and leak fixes (Phase B)
-Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gives (D-093). Before leaving the stage: a creation for each of the four excluded categories is refused through both writers and none of their pages answers (ADR-O22); the active period's vectors pass in both suites (B.13); the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no excluded, guest, dashboard, API or administrator path; a production configuration without object storage refuses to start.
+Build B.11 first, then B.12, then B.6, then the rest in the order `phases.md` gives (D-093). Before leaving the stage: a creation for each of the four excluded categories is refused through both writers and none of their pages answers (ADR-O22); the active period's vectors pass in both suites (B.13); the leak sweep is 0 in every class; `robots.txt` and the sitemap exist and list no excluded, guest, dashboard, API or administrator path; a production configuration without explicit persistent storage refuses to start.
 
 ## 4. Staged engine rollout by domain (Phase C) — OWNER: where it runs (Q-O15), the order (Q-O17)
 | Order | Action | Check before moving on | Back out |

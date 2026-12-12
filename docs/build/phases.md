@@ -263,7 +263,7 @@
 
 ## Phase D — Mayar QRIS, written once in the engine (ADR-O14, D-074)
 **Goal:** order → payment request → verified settlement → activation → receipt, with reconciliation. **Needs:** a Mayar sandbox account and keys from the owner (Q-O14, PROVIDER). Can start beside Phase C once C0 exists.
-**State today:** no Mayar code exists anywhere in the product (AUD-11). The settlement writer, the checkout key, activation under the row lock, the outbox and receipts exist and pass their database checks with the manual acquirer.
+**State today:** M1 exists, the TypeScript adapter and shared examples are built (M2/M8), and the local portions of M3/M4 have evidence. The settlement writer, checkout key, activation, outbox and receipts have local database proof. No call to Mayar is proven. Phase D remains on hold under ADR-O45; verify the provider's answers and QRIS-only collection (Q-O14/Q-O20) before accepting any of it.
 **Rollback:** `QRIS_ACQUIRER=manual` returns to the administrator's confirmation at once; the migration is additive and stays.
 
 | Step | Do | Files or services | Verify → expected |
