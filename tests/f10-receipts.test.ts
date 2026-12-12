@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import { releaseJobs, verifyReceipt } from '../scripts/ci/verify-receipts';
 
 const tree = '1'.repeat(40);
-const suite = ['ℹ tests 42', 'ℹ suites 0', 'ℹ pass 42', 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0'];
+const suite = [
+  ...Array.from({ length: 42 }, (_, i) => `✔ scenario ${i} (1.5ms)`),
+  'ℹ tests 42', 'ℹ suites 0', 'ℹ pass 42', 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0',
+];
 const header = `ci: input tree=${tree} (committed source; research excluded=1)`;
 
 for (const job of releaseJobs) {
@@ -29,6 +32,9 @@ for (const job of releaseJobs) {
     ]) assert.throws(() => check(invalid));
     if (job === 'app') {
       assert.throws(() => check(full.replace('ℹ pass 42', 'ℹ pass 41')), /test clocks/);
+      assert.throws(() => check(full.replace('scenario 0', 'another test')), /test clocks/);
+      assert.throws(() => check(full.replaceAll(suite[0], '')), /test clocks/);
+      assert.doesNotThrow(() => check(full.replace('1.5ms', '45.23ms')));
       assert.throws(() => check(full.replace('ℹ skipped 0', 'ℹ skipped 1')), /test clocks/);
       assert.throws(() => check(full.replace(suite.join('\n'), '')), /test clocks/);
       const misplaced = [header, ...steps, ...suite, ...suite, verdict].join('\n');

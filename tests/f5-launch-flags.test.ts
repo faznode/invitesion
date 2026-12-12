@@ -55,6 +55,7 @@ test('F.5: a draft, malformed binding or compact duplicate in the decision regis
   assert.ok(decisions.includes(binding));
   for (const replacement of [
     `DRAFT-${binding}`, `Not approved: ${binding}`, `${binding} (proposed)`,
+    `Draft only. ${binding}`, `Not approved. ${binding}`, `Example. ${binding}`,
     `${binding}; F.5: \`FLAG_CARD_RAIL=ON\``, `${binding}; F.5: \`FLAG_STALE=off\``,
     `${binding} |\n|**ADR-O26**|Changed|F.5: \`FLAG_CARD_RAIL=on\``,
     `${binding} |\n| **ADR-O901** | ${binding} | Draft`,

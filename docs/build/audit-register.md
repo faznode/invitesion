@@ -20,6 +20,16 @@ The original row numbers are stable. The following **14 operational, policy and 
 | F.8, F.13–15 | AR-27, AR-28, AR-29, AR-30 | Target migration, previous release rollback, off-host database and media recovery, existing data under both writers, scheduled jobs and alert drills. |
 | Handoff | AR-31 (LK-41) | Check the exact transfer tree; record the owner's history choice and retained checkpoint. No agent push. |
 
+**Session 70 review (2026-12-12).** AR-102–106 checked against the recovered session 69 sources. AR-102: unchanged inventory with and without research. AR-106: the actual replacement ignore file failed; restored the verified project version, then checked HEAD, index and working paths. No history approval. Three additional cases failed before correction and are a new review scope:
+
+| ID | Gate | Failure before correction | Required evidence now |
+|---|---|---|---|
+| AR-107 | F.5 | A negative or draft sentence ending in a period could precede a binding. | Binding-only status cells. Both original approvals unchanged, 30 still pending. |
+| AR-108 | F.10 | The two clocks could report equal counts for different tests. | Compare ordered successful test names, ignoring elapsed time, and reconcile each count. |
+| AR-109 | F.14 | A form control could be assigned elsewhere, disabled by its fieldset or not submit. | Implicit local ownership, enabled controls and submit-button semantics on restored pages. |
+
+These are local checker fixes, not release receipts. See the [session worksheet](../worklog/2026-12-12-session-70-mood-libraries.md).
+
 **Additional review:** session 69 independently checked AR-98–100 and the recovery, transfer and gallery tooling. The follow-ups from AR-102 onward need their own review by another session. AR-38's feature is still behind its flag. AR-19 must be checked on the actual release candidate. These qualifications and the remaining requirements in `production-runbook.md` §8 still apply even when all the rows above close. Earlier counts and pre-fix descriptions below are historical.
 
 - **Type.** DEFECT: the code does something a decision forbids (confirmed). MISSING: an implementation or a plan step that does not exist yet. OPS: an operational dependency (an account, a deployment, a schedule, a rehearsal). OWNER: waits for an owner decision; the recommended default is stated and work continues around it. DOC: a documentation or verification defect.

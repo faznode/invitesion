@@ -10,10 +10,16 @@ import { digest } from './recovery-snapshot';
 export type RecoveryLink = { slug: string; token: string; expired: boolean; photo: string };
 type PersonalLink = { slug: string; guest: string };
 
+function enabledIn(form: HTMLElement, element: HTMLElement) {
+  // The recovery fixture uses only implicit ownership. An explicit form attribute can redirect a nested control.
+  return !element.hasAttribute('form') && !element.hasAttribute('disabled') &&
+    !element.closest('fieldset[disabled]') && element.closest('form') === form;
+}
+
 function belongsTo(form: HTMLElement, link: PersonalLink) {
   return [['slug', link.slug], ['guestSlug', link.guest]].every(([name, value]) => {
     const inputs = form.querySelectorAll(`input[name="${name}"]`);
-    return inputs.length === 1 && inputs[0].getAttribute('type') === 'hidden' && !inputs[0].hasAttribute('disabled') &&
+    return inputs.length === 1 && inputs[0].getAttribute('type') === 'hidden' && enabledIn(form, inputs[0]) &&
       inputs[0].getAttribute('value') === value;
   });
 }
@@ -24,8 +30,9 @@ export function verifyGuestPage(html: string, expired: boolean, personal: Person
   const text = page.text;
   const closed = text.includes('This invitation has passed its active period.');
   const forms = page.querySelectorAll('form');
-  const reply = forms.filter((form) => form.querySelector('button[name="status"]:not([disabled])'));
-  const wish = forms.filter((form) => form.querySelector('textarea[name="message"]:not([disabled])'));
+  const reply = forms.filter((form) => form.querySelectorAll('button[name="status"]').some((button) =>
+    enabledIn(form, button) && (button.getAttribute('type') ?? 'submit') === 'submit'));
+  const wish = forms.filter((form) => form.querySelectorAll('textarea[name="message"]').some((field) => enabledIn(form, field)));
   const valid = expired ? forms.length === 0 : personal
     ? reply.length === 1 && wish.length === 1 && reply[0] !== wish[0] && belongsTo(reply[0], personal) && belongsTo(wish[0], personal)
     : reply.length === 0 && wish.length === 0 && !page.querySelector('input[name="guestSlug"]');

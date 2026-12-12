@@ -40,19 +40,25 @@ export function verifyReceipt(job: Job, tree: string, definition: string, receip
   }
   if (job === 'app') {
     const totals = /^ℹ (?:tests|pass|fail|cancelled|skipped|todo) \d+$/;
-    const suites: string[][] = [];
+    const suites: { summary: string[]; names: string[] }[] = [];
     let start = 1;
     for (const [index, name] of expected.entries()) {
       const end = lines.indexOf(steps[index], start);
       if (name === 'unit tests' || name === 'unit tests on a skewed clock (A.11)') {
-        suites.push(lines.slice(start, end).filter((line) => totals.test(line)));
+        const output = lines.slice(start, end);
+        const names = output.flatMap((line) => {
+          const pass = /^\s*✔ (.+) \(\d+(?:\.\d+)?ms\)$/.exec(line);
+          return pass ? [pass[1]] : [];
+        });
+        suites.push({ summary: output.filter((line) => totals.test(line)), names });
       }
       start = end + 1;
     }
-    const count = Number(suites[0]?.[0]?.split(' ')[2]);
+    const count = suites[0]?.names.length;
     const complete = [`ℹ tests ${count}`, `ℹ pass ${count}`, 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0'];
     if (!(count > 0) || suites.length !== 2 || lines.filter((line) => totals.test(line)).length !== 12 ||
-        suites.some((suite) => suite.join('|') !== complete.join('|'))) {
+        suites.some(({ summary, names }) => summary.join('|') !== complete.join('|') || names.length !== count ||
+          names.some((name, i) => name !== suites[0].names[i]))) {
       throw new Error('app: both test clocks must pass the same full suite in their own steps');
     }
   }

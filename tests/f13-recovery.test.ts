@@ -33,6 +33,11 @@ test('F.14: only the expected guest can own both restored response forms', () =>
   for (const invalid of [
     form('') + form('') + status + message, form(status + message) + form(''),
     response.replace('name="status"', 'disabled name="status"'),
+    response.replace('name="status"', 'form="other" name="status"'),
+    response.replace('type="submit"', 'type="button"'),
+    response.replace('name="slug"', 'form="another" name="slug"'),
+    response.replace(message, `<fieldset disabled>${message}</fieldset>`),
+    response.replace(fields, `<fieldset disabled>${fields}</fieldset>`),
     response.replace('name="message"', 'data-name="message"'),
     response.replace('name="message"', 'disabled="" name="message"'),
     response.replace('value="legacy"', 'value="another"'),

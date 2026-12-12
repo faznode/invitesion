@@ -31,12 +31,8 @@ export function reviewLaunchFlags(overview: string, decisions: string, env: Reco
     if (cells.length !== 5 || cells[0] || cells[4] || !decision || decision.includes('F.5:')) {
       throw new Error(`Invalid F.5 decision row: ${id}`);
     }
-    // Only a standalone declaration at the end of the status cell is an approval, never a quoted example.
-    const first = status.indexOf('F.5:');
-    if (first < 0 || (first > 0 && !/\.\s+$/.test(status.slice(0, first)))) {
-      throw new Error(`Invalid F.5 binding in ${id}`);
-    }
-    for (const text of status.slice(first).split(';')) {
+    // Prose belongs in the decision cell: even a complete sentence can negate the binding that follows it.
+    for (const text of status.split(';')) {
       const binding = /^F\.5: `FLAG_([A-Z_0-9]+)=(on|off)`$/.exec(text.trim());
       if (!binding) throw new Error(`Invalid F.5 binding in ${id}`);
       const [, key, launch] = binding;
