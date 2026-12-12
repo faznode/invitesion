@@ -19,7 +19,9 @@ Close the outstanding local checks, not the release gates. E.7, host reporting, 
 `317565a` / `40eb97b09e6b4c8f6cb01d98e4bca40c3e46d260`, committed input with research excluded. `verifyReceipt` using each job definition from that tree accepted both original logs. Application: 8/8 in 404 s; typecheck, both clocks 1,595/1,595 each, both manifest checks, production build with 85 client scripts checked, storage refusal and discovery sweep. SHA-256 `b6f433bd45dd989ababf441cb71772f43b2499bb4bffbd3805f0631a2c6cebd3`. Database: 16/16 in 38 s, including payment, view deduplication and host reporting. SHA-256 `1d8512fc4056264592da71d6f318d1afafdc6fb294122b52515dbc459097d8eb`. This closes the interrupted local record, not F.10.
 
 ### Independent work
-- [ ] Review scheduling and reporting across named zones, expiry, gift inventory and coverage.
+- [x] AR-129 international regression set passed. Independent legacy control required changes (AR-130): `2027-04-10T15:30:00Z` and `WIT` produced 00:30 on Sunday in the editor but 22:30 on Saturday on the guest page, and the Jakarta report day. Mixed-case IANA names and local aliases also diverged. The shared reader now recognizes the three domestic labels and named aliases; Pontianak is WIB and plain +07:00 still infers Jakarta. No storage change. Files: `lib/invitation/{datetime-local,event-time}.ts`, `tests/b15-datetime-local.test.ts`, `docs/systems/guest-management.md`.
+- [x] Focused tests: 56/56 on prior code and 46/46 on the changed time path. All 3,376 combinations of 422 offered names, four dates including leap day and year end, 00:02 and 23:57 agreed across trial instant, editor, guest clock, UTC tile, host day, report interval and calendar UTC formatting. App and browser samples agreed for the six locations with known database differences. No staging inference.
+- [ ] Verify the expiry message, gift inventory and master plan checker.
 - [ ] Add tests and corrections for confirmed issues, run the required checks and refresh the handoff.
 
 ## Files changed and tests run

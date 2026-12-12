@@ -7,7 +7,9 @@
 > GREP: guest, slug, RSVP, CSV, import, self-registration, BACKEND_ROSTER, tracking, link_token, attending_count, follow-up, guest pass, check-in, team, co-host, usher, seating, gifts, wishes book, deletion, retention, workspace, passcode, postEvent, GUEST_WRITE_LIMITS, waiting, AR-91
 > UPDATED: 2026-12-12 (session 76: venue zones, reporting days, DST and F.2 dry run). Previously: 2026-12-11 (session 66: AR-92 fixture number checks, no change to the PDF. Earlier: English source, AR-91, AR-87, D-154, D-141, D-139, D-137, B.13, W1.1, W1.2 and the milestones below)
 
-## International scheduling and privacy inventory (session 76)
+## International scheduling and privacy inventory (sessions 76–77)
+
+`namedTimeZone` also reads the old free-text WIB, WITA and WIT settings, ignoring case and surrounding whitespace. A stored UTC instant uses that setting in the editor, the guest date and the reporting day. Named IANA aliases still work. Pontianak and Jakarta both use WIB; a bare +07:00 without a matching overseas venue still defaults to Jakarta. Do not rewrite the stored offset or infer a new venue from a shared offset. These compatibility reads do not widen the trial list.
 
 A host chooses a named venue time zone in the trial or Manage → Settings. The wizard defaults to Jakarta, keeps the choice if the date is skipped, and validates both the input and restored trial. `localTimeChoices` rejects clock gaps and offers each offset for a repeated time, earliest first. The editor keeps the old value on a rejected clock change. Editing or changing the reporting zone does not rewrite an existing instant. Explicit offsets keep the original wall time; a matching overseas venue uses a UTC offset instead of an Indonesian abbreviation. UTC instants use the venue day for guest text, date tiles and previews. Calendar files stay in UTC. Daily reports and the digest use the configured zone. Old records without a named venue still use the existing fallback rules. Supported names depend on server ICU; compare them with database and browser zone data before staging acceptance. This is not language or currency selection.
 

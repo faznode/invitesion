@@ -11,12 +11,9 @@
  * `tests/b15-datetime-local.test.ts` holds every result against the schema; `tests/b15-editor-pickers.test.ts` holds
  * the zone a picker works in.
  */
-import { INDONESIAN_ZONES, indonesianZoneOf, isIndonesianZone, matchingInternationalZone, type IndonesianZone } from './event-time';
+import { INDONESIAN_ZONES, indonesianZoneOf, isIndonesianZone, matchingInternationalZone, namedTimeZone, type IndonesianZone } from './event-time';
 
 export const DEFAULT_EVENT_ZONE: IndonesianZone = 'Asia/Jakarta';
-
-/** WIB, WITA and WIT, as hosts write them in the free-text zone field, to the zone each names. */
-const ZONE_BY_LABEL = Object.fromEntries(Object.entries(INDONESIAN_ZONES).map(([zone, label]) => [label, zone])) as Record<string, IndonesianZone>;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -41,9 +38,7 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat | null {
 export function pickerZone(name?: string | null): string {
   const zone = name?.trim();
   if (!zone) return DEFAULT_EVENT_ZONE;
-  const byLabel = ZONE_BY_LABEL[zone.toUpperCase()];
-  if (byLabel) return byLabel;
-  return formatterFor(zone) ? zone : DEFAULT_EVENT_ZONE;
+  return namedTimeZone(zone) ?? (formatterFor(zone) ? zone : DEFAULT_EVENT_ZONE);
 }
 
 /**

@@ -11,6 +11,7 @@ export const INDONESIAN_ZONES = {
   'Asia/Jakarta': 'WIB',
   'Asia/Makassar': 'WITA',
   'Asia/Jayapura': 'WIT',
+  'Asia/Pontianak': 'WIB',
 } as const;
 
 export type IndonesianZone = keyof typeof INDONESIAN_ZONES;
@@ -35,12 +36,18 @@ export function indonesianZoneOf(value: string | null | undefined): IndonesianZo
 
 const knownZones = new Map<string, string>();
 
-/** Only named geographic zones and UTC, not a raw offset or an ambiguous abbreviation. */
+/** The former free-text setting accepted three local abbreviations. Other short names are ambiguous. */
 export function namedTimeZone(name?: string | null): string | undefined {
   const zone = name?.trim();
   if (!zone || zone.length > 64) return;
-  if (zone === 'UTC' || isIndonesianZone(zone)) return zone;
-  if (!/^[A-Za-z]+\/[A-Za-z_+-]+(?:\/[A-Za-z_+-]+)?$/.test(zone)) return;
+  if (isIndonesianZone(zone)) return zone;
+  switch (zone.toUpperCase()) {
+    case 'WIB': return 'Asia/Jakarta';
+    case 'WITA': return 'Asia/Makassar';
+    case 'WIT': return 'Asia/Jayapura';
+    case 'UTC': return 'UTC';
+  }
+  if (!/^[A-Za-z]+\/[A-Za-z_0-9+-]+(?:\/[A-Za-z_0-9+-]+)?$/.test(zone)) return;
   const cached = knownZones.get(zone);
   if (cached) return cached;
   try {
@@ -87,7 +94,8 @@ function resolve(value: string | undefined | null, fallbackZone?: string | null)
     const minutes = (Math.abs(Number(offset[1])) * 60 + Number(offset[2])) * (offset[1].startsWith('-') ? -1 : 1);
     return { date: new Date(date.getTime() + minutes * 60_000), timeZone: 'UTC', label: `UTC${key}` };
   }
-  const zone: IndonesianZone = isIndonesianZone(fallbackZone) ? fallbackZone : 'Asia/Jakarta';
+  const configured = namedTimeZone(fallbackZone);
+  const zone = isIndonesianZone(configured) ? configured : 'Asia/Jakarta';
   return { date, timeZone: zone, label: INDONESIAN_ZONES[zone] };
 }
 
