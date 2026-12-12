@@ -167,6 +167,11 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Session 71, 2026-12-12, 16:07 UTC. IN FLIGHT.** Recovered the exact session 70 endpoint `babaf19` on `session-71-theme-config` without changing the snapshot branch. See [worksheet](../worklog/2026-12-12-session-71-theme-adapter.md).
+- [ ] Review AR-107–109 in the three verifiers and against the retained application log.
+- [ ] Adapt owner configuration to private template and asset identities, short public codes and moving layers. No new assets, sales or mock enrollment.
+- [ ] Check the rendering and revision boundaries, run the local gates and refresh the engineer handoff.
+
 **Session 70, 2026-12-12, 15:21–15:45 UTC. HANDED OFF.** Recovered local `develop` (`ae8d791`) with session 69 atop GitHub's older `edb7f9c`. See [worksheet](../worklog/2026-12-12-session-70-mood-libraries.md).
 - [x] Review AR-102–106 in the scripts and tests; run eligible phase checks. AR-107–109 corrected, 27/27 local controls.
 - [x] Extend the asset bank and template harness with mood-owned libraries, selection, preview and pricing controls. Generated one independent review kit only. Mocks and live payments remain off.
@@ -1505,6 +1510,8 @@ No file of the engine changed in the step and the shared creation vectors are cu
 **Found beside the step and fixed in the same turn: AR-52 (step A.13). As it was found:** `tests/b019-image-variants.test.ts` ("generation is flagged and best-effort") depends on the machine. `tests/support/render-guest-page.ts` sets its unreachable `POSTGRES_URL` only when none is set (`??=`); when the shell exports a database that answers (seen on the lost machine with the preview's fixture database, `127.0.0.1:54329`), the enqueue reaches it and the test fails: 11 of 12, and 12 of 12 with `env -u POSTGRES_URL`, on the same files. On the third turn's machine no shell held a `POSTGRES_URL`; the failure was reproduced there by naming the address `.env.development.local` holds, and step A.13 removed it.
 
 ## 3. Ledger
+**Session 71: AR-107–109 review and dynamic theme configuration — IN FLIGHT.** See §2. No change to release status.
+
 The owner's order inside Phase B is D-093. Rows are in the order of work, not of their ids.
 
 ### Phase A — baseline and tooling
