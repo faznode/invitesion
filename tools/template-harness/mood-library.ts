@@ -1,17 +1,40 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { assertRegisterContinuity, checkedMoodSnapshot, parseMoodBank } from '../../lib/invitation/mood-catalog';
+import ts from 'typescript';
+import { assertRegisterContinuity, checkedMoodSnapshot, parseMoodBank, registerSchema } from '../../lib/invitation/mood-catalog';
 import { manifestSchema } from './schema';
 import { checkMoodFiles, readMoodFile } from './mood-files';
 import { LICENSE_ALLOWLIST } from './policy';
 
+function readRegister(path: string) {
+  const source = readFileSync(path, 'utf8');
+  const rows = registerSchema.parse(JSON.parse(source));
+  if (!Object.keys(rows).length) throw new Error('An empty register is not a reviewed baseline. Omit --previous for the initial review.');
+  // JSON.parse keeps just the last occurrence. Check the original keys, including escaped spellings, before comparing.
+  function visit(node: ts.Node) {
+    if (ts.isObjectLiteralExpression(node)) {
+      const seen = new Set<string>();
+      for (const entry of node.properties) {
+        if (!entry.name || !ts.isStringLiteral(entry.name)) throw new Error('Expected a JSON register key.');
+        if (seen.has(entry.name.text)) throw new Error(`Duplicate register key: ${entry.name.text}`);
+        seen.add(entry.name.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ts.parseJsonText('register.json', source));
+  return rows;
+}
+
 /** A full snapshot, not an individual template: shared usage and retired IDs cannot be checked in isolation. */
 export function checkMoodLibrary(registerPath: string, folders: string[], previousPath?: string) {
   if (!folders.length) throw new Error('Supply all active packages in the register.');
-  const register = JSON.parse(readFileSync(registerPath, 'utf8'));
-  if (previousPath) {
-    if (realpathSync(registerPath) === realpathSync(previousPath)) throw new Error('Use a separate reviewed register for comparison.');
-    assertRegisterContinuity(JSON.parse(readFileSync(previousPath, 'utf8')), register);
+  const register = readRegister(registerPath);
+  if (previousPath !== undefined) {
+    const current = statSync(registerPath, { bigint: true });
+    const previous = statSync(previousPath, { bigint: true });
+    if (current.dev === previous.dev && current.ino === previous.ino) throw new Error('Use a separate reviewed register for comparison.');
+    assertRegisterContinuity(readRegister(previousPath), register);
   }
   const packages = folders.map((folder) => {
     const root = realpathSync(folder);
