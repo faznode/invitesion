@@ -257,7 +257,9 @@ test('the detail route sends the loaded version and answers each outcome', () =>
   assert.match(route, /case 'schedule':\s*return apiError\(422, 'INVALID_SCHEDULE', [^,]+, \{ paths: outcome\.issues\.map\(\(issue\) => issue\.path\) \}\)/);
   assert.match(route, /case 'media':\s*return apiError\(400, 'INVALID_MEDIA'/);
   assert.match(route, /case 'theme':\s*return apiError\(403, 'THEME_NOT_ENTITLED'/);
-  assert.match(route, /return Response\.json\(\{ data: content\.config, version: content\.version \}\)/, 'GET returns the version with the config');
+  assert.match(route, /return Response\.json\(\{ data: publicEditorConfig\(content\.config\), version: content\.version \}\)/, 'GET returns the version with the public config');
+  assert.match(route, /data: publicEditorConfig\(outcome\.config\), version: outcome\.version/, 'the save returns the same projection');
+  assert.match(source('app/api/invitations/[id]/versions/[versionNo]/restore/route.ts'), /data: publicEditorConfig\(outcome\.config\), version: outcome\.version/, 'restore also uses the projection');
   assert.doesNotMatch(route, /updateDetailConfig/, 'the route writes through the facade');
 });
 
