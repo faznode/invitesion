@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # Session 76 — independent review and master plan coverage
 > WHAT: Reconcile the local handoff, verify AR-126–128, compare actual host and guest workflows to the maintained plan and repair confirmed gaps.
-> STATUS: IN PROGRESS
+> STATUS: DONE locally. Session 77 verified the retained final receipts. Release acceptance is outstanding.
 > OWNER: Engineering, separate session from the session 75 implementation
 > DEPS: ../build/progress.md, ../build/phases.md, ../build/comparison-matrix.md, ../build/design-system.md
 > GREP: AR-126, AR-127, AR-128, coverage, international, blockers

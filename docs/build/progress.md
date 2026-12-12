@@ -179,11 +179,16 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Session 77, 2026-12-12, started 22:17 UTC. IN FLIGHT.** [Worksheet](../worklog/2026-12-12-session-77-venue-review.md). Review scheduling, host analytics, expiry, the F.2 query and the coverage guard. Preserve the holds and use fictional data only.
+- [x] Confirmed the preview and both session 76 receipts for `317565a`: app 8/8 and database 16/16.
+- [ ] Independently check time boundaries and round trips, expiry text, inventory groups and master plan controls. Fix confirmed defects with targeted tests.
+- [ ] Run the applicable jobs, restore preview and record results in the handoff and registers.
+
 **Session 76, 2026-12-12 UTC.** [Worksheet](../worklog/2026-12-12-session-76-coverage.md) and [current step ledger](coverage.md#step-ledger).
 - [x] Restored exact prior content, reviewed AR-126–128, reconciled all plan and journey IDs, and recorded DS-01–13.
 - [x] Verified the international picker and local save, guest preview and restored venue, and read-only F.2 report. No rollout or real user data.
 - [x] Corrected the Insights grouping after the independent comparison of zone rules. The PostgreSQL owner and foreign-day controls passed.
-- [ ] Pin final application and database receipts for `317565a` before closing this section.
+- [x] Session 77 verified both retained receipts for `317565a` against `40eb97b` and pinned them in [the register](verification-register.md#2-checks-since-2026-12-05-newest-first). Session 76 local work is complete.
 
 **Session 75, 2026-12-12, started 20:35 UTC. DONE.** [Worksheet](../worklog/2026-12-12-session-75-review.md). Reviewed the decision and creation verifiers, package preflights, compiled catalog check and corresponding tests.
 - [x] Confirmed the remote merge `8ab6c85` is session 74's exact tree `991d7ea`. No later work or owner answers to reconcile.
