@@ -90,7 +90,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
       <SignOutButton
         fixture={fixture}
         redirectUrl="/sign-in"
-        className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         Sign out
@@ -99,7 +99,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
   );
 
   const brand = (
-    <Link href="/dashboard" className="flex items-center gap-2.5 rounded-lg px-1 py-1 text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 lg:px-2 lg:py-1.5">
+    <Link href="/dashboard" className="flex min-h-11 items-center gap-2.5 rounded-lg px-1 py-1 text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 lg:px-2 lg:py-1.5">
       <Wordmark href={null} size="sm" />
     </Link>
   );
@@ -114,12 +114,12 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
           onClick={() => setOpen(true)}
           aria-label={'Open menu'}
           aria-expanded={open}
-          className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          className="grid h-11 w-11 place-items-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
         >
           <Menu className="h-5 w-5" aria-hidden />
         </button>
         <span aria-hidden className="flex-1" />
-        <Link href="/dashboard/profile" aria-label={'Profile & account'} className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+        <Link href="/dashboard/profile" aria-label={'Profile & account'} className="grid h-11 w-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
           {avatar}
         </Link>
       </header>
@@ -151,7 +151,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
               type="button"
               onClick={drawer.close}
               aria-label={'Close menu'}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+              className="grid h-11 w-11 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               <X className="h-5 w-5" aria-hidden />
             </button>
