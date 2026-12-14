@@ -29,9 +29,9 @@ import type { CustomQuestion } from '@/lib/invitation/rsvp-questions';
 import { cn } from '@/lib/utils';
 
 const input =
-  'mt-1.5 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 aria-[invalid=true]:border-rose-500';
+  'mt-1.5 h-11 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 aria-[invalid=true]:border-destructive';
 const iconButton =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40';
 
 type Props = {
   questions: CustomQuestion[];
@@ -57,14 +57,14 @@ export function QuestionEditor({ questions, onChange, showIssues }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h4 className="text-sm font-bold text-slate-900">Questions for guests</h4>
-        <p className="text-xs leading-5 text-slate-500">
+        <h4 className="text-sm font-bold text-foreground">Questions for guests</h4>
+        <p className="text-xs leading-5 text-muted-foreground">
           Shown in the RSVP form, in order from the top. A conditional question stays visible with a note of its condition; its answer is
           stored only when the condition is met. &quot;Required&quot; applies to guests who answer that they will attend.
         </p>
       </div>
 
-      {questions.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">No questions yet.</p>}
+      {questions.length === 0 && <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">No questions yet.</p>}
 
       <ol className="flex flex-col gap-3">
         {questions.map((question, index) => (
@@ -86,12 +86,12 @@ export function QuestionEditor({ questions, onChange, showIssues }: Props) {
           type="button"
           onClick={() => apply(addQuestion(questions))}
           disabled={questions.length >= QUESTION_LIMITS.questions}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border px-4 text-sm font-bold text-foreground hover:bg-muted disabled:opacity-40"
         >
           <Plus className="h-4 w-4" aria-hidden />
           Add a question
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-muted-foreground">
           {questions.length} of {QUESTION_LIMITS.questions} questions
         </span>
       </div>
@@ -110,7 +110,7 @@ export function QuestionEditor({ questions, onChange, showIssues }: Props) {
 function IssueText({ id, issue }: { id: string; issue?: QuestionIssue }) {
   if (!issue) return null;
   return (
-    <span id={id} className="mt-1 block text-xs font-semibold text-rose-700">
+    <span id={id} className="mt-1 block text-xs font-semibold text-destructive">
       {issue.message}
     </span>
   );
@@ -142,9 +142,9 @@ function QuestionCard({
   const types: QuestionType[] = question.type === 'multiselect' ? [...OFFERED_TYPES, 'multiselect'] : [...OFFERED_TYPES];
 
   return (
-    <div role="group" aria-labelledby={`${baseId}-title`} className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
+    <div role="group" aria-labelledby={`${baseId}-title`} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:p-4">
       <div className="flex items-center justify-between gap-2">
-        <p id={`${baseId}-title`} className="text-xs font-bold uppercase tracking-wide text-slate-500">
+        <p id={`${baseId}-title`} className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
           Question {number}
         </p>
         <div className="flex items-center gap-1.5">
@@ -155,13 +155,13 @@ function QuestionCard({
             <ArrowDown className="h-4 w-4" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={`Delete question ${number}`} onClick={() => apply(removeQuestion(questions, index))}>
-            <Trash2 className="h-4 w-4 text-rose-600" aria-hidden />
+            <Trash2 className="h-4 w-4 text-destructive" aria-hidden />
           </button>
         </div>
       </div>
 
       <label className="block">
-        <span className="text-xs font-semibold text-slate-700">Question</span>
+        <span className="text-xs font-semibold text-foreground">Question</span>
         <input
           className={input}
           value={question.label}
@@ -177,7 +177,7 @@ function QuestionCard({
 
       <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
         <label className="block">
-          <span className="text-xs font-semibold text-slate-700">Answer type</span>
+          <span className="text-xs font-semibold text-foreground">Answer type</span>
           <select className={input} value={question.type} onChange={(event) => apply(setType(questions, index, event.target.value as QuestionType))}>
             {types.map((type) => (
               <option key={type} value={type}>
@@ -186,7 +186,7 @@ function QuestionCard({
             ))}
           </select>
         </label>
-        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-800">
+        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-3 text-sm font-semibold text-foreground">
           <input
             type="checkbox"
             className="h-4 w-4 accent-brand-600"
@@ -199,7 +199,7 @@ function QuestionCard({
 
       {isChoiceType(question.type) && (
         <fieldset className="flex flex-col gap-2" aria-describedby={optionsIssue ? `${baseId}-options-issue` : undefined}>
-          <legend className="mb-1 text-xs font-semibold text-slate-700">Answer options</legend>
+          <legend className="mb-1 text-xs font-semibold text-foreground">Answer options</legend>
           {(question.options ?? []).map((option, optionIndex) => (
             <div key={optionIndex} className="flex items-center gap-2">
               <input
@@ -225,7 +225,7 @@ function QuestionCard({
           <button
             type="button"
             onClick={() => apply(addOption(questions, index))}
-            className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-bold text-foreground hover:bg-muted"
           >
             <Plus className="h-4 w-4" aria-hidden />
             Add an option
@@ -235,9 +235,9 @@ function QuestionCard({
       )}
 
       {index > 0 && (candidates.length > 0 || question.conditional) && (
-        <div className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3">
+        <div className="flex flex-col gap-2 rounded-lg bg-muted p-3">
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700">Asked of</span>
+            <span className="text-xs font-semibold text-foreground">Asked of</span>
             <select
               className={input}
               value={question.conditional?.questionId ?? ''}
@@ -256,11 +256,11 @@ function QuestionCard({
           </label>
           {source && (
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-xs font-semibold text-slate-700">The answers that make this question count</legend>
+              <legend className="mb-1 text-xs font-semibold text-foreground">The answers that make this question count</legend>
               {(source.options ?? [])
                 .filter((option) => option.trim())
                 .map((option) => (
-                  <label key={option} className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800">
+                  <label key={option} className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-card px-3 text-sm text-foreground">
                     <input
                       type="checkbox"
                       className="h-4 w-4 accent-brand-600"
