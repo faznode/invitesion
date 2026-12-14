@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AtSign, Mail, MessageCircle, Phone, User, type LucideIcon } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
 import { getLocale } from '@/lib/locale-server';
 import { updateCustomerProfile } from './actions';
@@ -65,7 +66,7 @@ export default async function CustomerProfilePage({
                   name="avatar"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  className="block w-full rounded-lg border px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-brand-700"
+                  className="block min-h-11 w-full rounded-lg border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-brand-700"
                 />
                 <span className="block text-xs text-slate-500">JPG, PNG, or WebP. Max 2 MB.</span>
               </label>
@@ -75,18 +76,18 @@ export default async function CustomerProfilePage({
           <section className="rounded-xl border bg-white p-5 shadow-sm lg:p-6">
             <h2 className="text-base font-bold text-slate-900">Contact details</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <Field icon="👤" label={'Full name'} name="name" value={user.name} required />
-              <Field icon="✉️" label="Email" name="email" value={user.email} type="email" required />
-              <Field icon="📱" label={'Phone'} name="phone" value={user.phone} placeholder="08xxxxxxxxxx" />
-              <Field icon="💬" label="WhatsApp" name="whatsapp" value={user.whatsapp} placeholder="08xxxxxxxxxx" />
-              <Field icon="📷" label="Instagram" name="instagram" value={user.instagram} placeholder="@username" />
-              <Field icon="🐦" label="X" name="xHandle" value={user.xHandle} placeholder="@username" />
+              <Field icon={User} label={'Full name'} name="name" value={user.name} required />
+              <Field icon={Mail} label="Email" name="email" value={user.email} type="email" required />
+              <Field icon={Phone} label={'Phone'} name="phone" value={user.phone} placeholder="08xxxxxxxxxx" />
+              <Field icon={MessageCircle} label="WhatsApp" name="whatsapp" value={user.whatsapp} placeholder="08xxxxxxxxxx" />
+              <Field icon={AtSign} label="Instagram" name="instagram" value={user.instagram} placeholder="@username" />
+              <Field icon={AtSign} label="X" name="xHandle" value={user.xHandle} placeholder="@username" />
             </div>
           </section>
 
           <section className="rounded-xl border bg-white p-5 shadow-sm lg:p-6">
-            <label className="flex items-start gap-3">
-              <input type="checkbox" name="marketingConsent" defaultChecked={user.marketingConsent} className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-200" />
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input type="checkbox" name="marketingConsent" defaultChecked={user.marketingConsent} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" />
               <span className="text-sm text-slate-600">
                 Send me occasional tips and offers about my invitation. I can opt out anytime.
               </span>
@@ -94,7 +95,7 @@ export default async function CustomerProfilePage({
           </section>
 
           <div className="flex justify-end">
-            <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
               Save changes
             </button>
           </div>
@@ -105,7 +106,7 @@ export default async function CustomerProfilePage({
 }
 
 function Field({
-  icon,
+  icon: Icon,
   label,
   name,
   value,
@@ -113,7 +114,7 @@ function Field({
   placeholder,
   required,
 }: {
-  icon: string;
+  icon: LucideIcon;
   label: string;
   name: string;
   value?: string | null;
@@ -125,7 +126,7 @@ function Field({
     <label className="block space-y-2">
       <span className="text-sm font-semibold text-slate-800">{label}</span>
       <span className="flex h-11 items-center rounded-lg border bg-white px-3 shadow-sm focus-within:ring-2 focus-within:ring-brand-200">
-        <span className="mr-2 text-base" aria-hidden>{icon}</span>
+        <Icon className="mr-2 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
         <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" name={name} type={type} defaultValue={value || ''} placeholder={placeholder} required={required} />
       </span>
     </label>
