@@ -46,7 +46,7 @@ export function CustomerShell({ children, locale: _locale, user, receiptsEnabled
 
   const avatar = (
     <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-janur/35 bg-accent text-xs font-bold text-accent-foreground">
-      {user?.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" /> : initials}
+      {user?.avatarUrl ? <img src={user.avatarUrl} alt="" width={36} height={36} className="h-full w-full object-cover" /> : initials}
     </span>
   );
 

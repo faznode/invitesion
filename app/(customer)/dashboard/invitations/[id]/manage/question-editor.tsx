@@ -98,7 +98,7 @@ export function QuestionEditor({ questions, onChange, showIssues }: Props) {
 
       <div aria-live="polite" className="flex flex-col gap-1">
         {notes.map((note) => (
-          <p key={note} className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+          <p key={note} className="rounded-lg border border-maybe/30 bg-butter/45 px-3 py-2 text-xs leading-5 text-foreground">
             {note}
           </p>
         ))}

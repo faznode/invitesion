@@ -68,7 +68,7 @@ export function SiteShell({ children, ground, world }: { children: React.ReactNo
       <ViewTransition enter="page-in" exit="page-out" default="none">
         {/* One element for the transition to snapshot; the footer stays a sibling of <main> so it keeps its landmark. */}
         <div>
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
           <SiteFooter />
         </div>
       </ViewTransition>

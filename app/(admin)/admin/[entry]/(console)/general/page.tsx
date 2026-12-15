@@ -84,7 +84,7 @@ export default async function GeneralPage({
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-accent text-2xl font-semibold text-accent-foreground">
                   {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt="Profile photo" className="h-full w-full object-cover" />
+                    <img src={user.avatarUrl} alt="Profile photo" width={80} height={80} className="h-full w-full object-cover" />
                   ) : (
                     (user.name || user.email).slice(0, 1).toUpperCase()
                   )}

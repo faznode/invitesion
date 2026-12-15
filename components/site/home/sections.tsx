@@ -89,7 +89,7 @@ export function PersonalLinks() {
               <div className={m.form}>
                 <h3>Will you come?</h3>
                 <div className={m.formRow}>
-                  <span className={s.chip} aria-pressed="true" role="img" aria-label="Yes, selected">
+                  <span className={s.chip} data-selected="true" aria-label="Yes, selected">
                     <Check className="h-4 w-4" aria-hidden="true" /> Yes
                   </span>
                   <span className={s.chip}>Maybe</span>

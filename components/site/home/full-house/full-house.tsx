@@ -370,7 +370,7 @@ export function FullHouse({ phases, result }: { phases: HousePhase[]; result: { 
                     </div>
                   </div>
                   <span className={f.foil}>
-                    <svg viewBox="0 0 24 24" focusable="false">
+                    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
                       <path d="M6.5 12.6l3.4 3.3 7.6-8.2" />
                     </svg>
                   </span>

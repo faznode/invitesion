@@ -122,6 +122,8 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
                           <img
                             src={photo.url}
                             alt={`Photo from ${name}`}
+                            width={400}
+                            height={400}
                             loading="lazy"
                             className="aspect-square w-full rounded-lg border border-border bg-muted object-cover"
                           />

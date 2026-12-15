@@ -165,7 +165,7 @@
 }
 .chip:hover { background: var(--mist-2); }
 .chip:active { transform: scale(0.97); }
-.chip[aria-pressed='true'], .chip[aria-current='page'], .chip[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+.chip[aria-pressed='true'], .chip[aria-current='page'], .chip[aria-selected='true'], .chip[data-selected='true'] { background: var(--ink); color: var(--paper); }
 .chip small { font-size: 0.8125rem; font-weight: 500; opacity: 0.72; font-variant-numeric: tabular-nums; }
 
 .tag {

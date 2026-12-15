@@ -51,7 +51,7 @@ export default async function CustomerProfilePage({
             <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-janur/35 bg-accent text-2xl font-bold text-accent-foreground">
                 {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="Profile photo" className="h-full w-full object-cover" />
+                  <img src={user.avatarUrl} alt="Profile photo" width={80} height={80} className="h-full w-full object-cover" />
                 ) : (
                   initials
                 )}

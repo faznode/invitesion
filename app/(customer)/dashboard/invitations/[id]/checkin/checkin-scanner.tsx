@@ -562,11 +562,11 @@ export function CheckinScanner({
           aria-hidden="true"
         >
           {isRejection(greeting.outcome) ? (
-            <CircleAlert className="h-14 w-14" />
+            <CircleAlert className="h-14 w-14" aria-hidden="true" />
           ) : greeting.outcome === 'queued' ? (
-            <Clock3 className="h-14 w-14" />
+            <Clock3 className="h-14 w-14" aria-hidden="true" />
           ) : (
-            <CheckCircle2 className="h-14 w-14" />
+            <CheckCircle2 className="h-14 w-14" aria-hidden="true" />
           )}
           <p className="text-lg font-semibold">{TITLES[greeting.outcome]}</p>
           {greeting.name && (

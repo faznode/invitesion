@@ -328,7 +328,7 @@ export default function PreviewClient({ template, artwork, guestName, wizard = f
       <div className={styles.gate} data-open={opened ? 'true' : undefined} aria-hidden={opened}>
         <div className={styles.scene} data-motif={template.motif}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={artStyles.artBg} src={artwork.cover} alt="" aria-hidden="true" />
+          <img className={artStyles.artBg} src={artwork.cover} alt="" width={900} height={1200} aria-hidden="true" />
           <span className={artStyles.artTint} aria-hidden="true" />
           <i className={styles.petals} aria-hidden="true" />
           <span className={styles.frame} aria-hidden="true" />
@@ -366,7 +366,7 @@ export default function PreviewClient({ template, artwork, guestName, wizard = f
         {/* Hero */}
         <section id="preview-home" className={`${styles.scene} ${styles.hero}`} data-motif={template.motif}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={artStyles.artBg} src={artwork.cover} alt="" aria-hidden="true" />
+          <img className={artStyles.artBg} src={artwork.cover} alt="" width={900} height={1200} aria-hidden="true" />
           <span className={artStyles.artTint} aria-hidden="true" />
           <i className={styles.petals} aria-hidden="true" />
           <span className={styles.frame} aria-hidden="true" />
@@ -461,7 +461,7 @@ export default function PreviewClient({ template, artwork, guestName, wizard = f
               {artwork.gallery.map((src, index) => (
                 <div key={`${src}-${index}`} className={`${styles.ph} ${artStyles.phClip}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className={artStyles.phImg} src={src} alt="" loading="lazy" />
+                  <img className={artStyles.phImg} src={src} alt="" width={400} height={400} loading="lazy" />
                 </div>
               ))}
             </div>
