@@ -64,19 +64,41 @@ const HIGHLIGHTS = [
 export default function LoginGroupLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh grid-cols-1 bg-background text-foreground lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
-      <aside className="hidden border-r border-border bg-muted lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
-        <div className="flex items-center justify-between gap-4">
+      <aside className="relative hidden overflow-hidden border-r border-border bg-muted lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: [
+              'radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--primary) 13%, transparent) 0%, transparent 48%)',
+              'radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--accent) 55%, transparent) 0%, transparent 54%)',
+              'radial-gradient(circle at 72% 24%, color-mix(in srgb, var(--card) 75%, transparent) 0%, transparent 42%)',
+              'radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px)',
+            ].join(', '),
+            backgroundSize: '100% 100%, 100% 100%, 100% 100%, 22px 22px',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-border/60 bg-card/30 blur-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 -left-20 h-96 w-96 rounded-full border border-border/50 bg-accent/25 blur-3xl"
+        />
+
+        <div className="relative z-10 flex items-center justify-between gap-4">
           <Wordmark look="site" size="md" />
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/90 px-4 text-sm font-medium text-foreground shadow-xs backdrop-blur-sm transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to site</span>
           </Link>
         </div>
 
-        <div className="my-auto flex w-full max-w-xl flex-col gap-6 py-6">
+        <div className="relative z-10 my-auto flex w-full max-w-xl flex-col gap-6 py-6">
           <div className="flex flex-col gap-3">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               One platform for every occasion
@@ -93,7 +115,7 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
             {OCCASION_GROUPS.map((group) => (
               <li
                 key={group}
-                className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground"
+                className="rounded-full border border-border/80 bg-card/90 px-3 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur-sm"
               >
                 {group}
               </li>
@@ -102,7 +124,7 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
 
           <div
             aria-hidden="true"
-            className="grid grid-cols-3 gap-3.5 rounded-2xl border border-border bg-card p-3.5"
+            className="grid grid-cols-3 gap-3.5 rounded-2xl border border-border/80 bg-card/90 p-3.5 shadow-sm backdrop-blur-sm"
           >
             {PREVIEW_CARDS.map((card) => (
               <div key={card.category} className="flex flex-col gap-2">
@@ -116,7 +138,7 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
             {HIGHLIGHTS.map((item) => (
               <li
                 key={item.title}
-                className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5"
+                className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-card/90 p-3.5 shadow-xs backdrop-blur-sm"
               >
                 <div className="flex items-center gap-2">
                   <span
@@ -133,7 +155,7 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
           </ul>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground">
+        <footer className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-border/80 pt-5 text-sm text-muted-foreground">
           <span>One-time payment per event. No subscription.</span>
           <nav aria-label="Legal" className="flex items-center gap-5">
             <Link
@@ -152,8 +174,16 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
         </footer>
       </aside>
 
-      <div className="flex min-h-dvh flex-col justify-between bg-background px-5 py-6 sm:px-8 lg:px-12 lg:py-10">
-        <header className="flex items-center justify-between gap-4 lg:hidden">
+      <div className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-background px-5 py-6 sm:px-8 lg:px-12 lg:py-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse 75% 45% at 50% 0%, color-mix(in srgb, var(--accent) 32%, transparent) 0%, transparent 72%)',
+          }}
+        />
+        <header className="relative z-10 flex items-center justify-between gap-4 lg:hidden">
           <Wordmark look="site" size="sm" />
           <Link
             href="/"
@@ -164,11 +194,11 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
           </Link>
         </header>
 
-        <main className="mx-auto my-auto flex w-full max-w-[420px] flex-col py-8 lg:py-4">
+        <main className="relative z-10 mx-auto my-auto flex w-full max-w-[420px] flex-col py-8 lg:py-4">
           <AuthProvider>{children}</AuthProvider>
         </main>
 
-        <footer className="flex items-center justify-center gap-6 border-t border-border pt-4 text-sm text-muted-foreground lg:hidden">
+        <footer className="relative z-10 flex items-center justify-center gap-6 border-t border-border pt-4 text-sm text-muted-foreground lg:hidden">
           <Link
             href="/privacy"
             className="inline-flex min-h-11 items-center text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
