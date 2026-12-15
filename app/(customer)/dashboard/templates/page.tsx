@@ -65,7 +65,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
                     <p className="mt-1 text-xs capitalize text-slate-500">{template.category}</p>
                     <Link
                       href="/dashboard/invitations"
-                      className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-slate-900 text-xs font-semibold text-white transition hover:bg-slate-800"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-slate-900 text-xs font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                     >
                       Open my invitations
                     </Link>
@@ -101,7 +101,7 @@ export default async function CustomerTemplates({ searchParams }: { searchParams
                     <span className="text-sm font-semibold text-slate-900">{price(template.isPremium)}</span>
                     <button
                       type="submit"
-                      className="min-h-10 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                      className="min-h-11 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                     >
                       Use theme
                     </button>

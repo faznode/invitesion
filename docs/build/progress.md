@@ -1,7 +1,7 @@
 <!-- SUMMARY (first 7 lines — greppable) -->
 # progress.md — the live progress ledger: done, in flight, next
 > WHAT: The one page that answers "where do I start?" without reading a session transcript: the checkpoint, the task in flight with what is finished and what is left of it, every step of the build order with its state and its proof, and the next eligible steps. The running session updates it when a task STARTS and when it ENDS, in the same commit as the work.
-> STATUS: LIVE. Session 77, 2026-12-12 UTC. Review through AR-129 complete. AR-130–132 corrected locally. C and D held. E.7 and F still open. See coverage.md. See §2 for current checks. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
+> STATUS: LIVE. Session 78, 2026-12-14 UTC: AR-130–132 independently reviewed; AR-134 open for a reading; DS-03 measured rendered and fixed on the shell and the dashboard pages (`7f2051f`…`a3d6ebe`, code tree `b218611`); postgres 3.4.11; platform flattened `.git` twice, recovered (start each turn with `git log -1`). Session 77, 2026-12-12 UTC. Review through AR-129 complete. AR-130–132 corrected locally. C and D held. E.7 and F still open. See coverage.md. See §2 for current checks. B.17 remains closed with 133 exact occurrences in 35 files, zero flagged names. F.5 has 30 decisions pending. See §4 and `verification-register.md` §2.
 > OWNER: The engineer of the running session
 > DEPS: phases.md, engineer-handoff-prompt.md, verification-register.md, audit-register.md, leak-register.md, ../worklog/
 > GREP: progress, ledger, live state, in flight, resume, next step, where to start, checkpoint, handoff, done, open
@@ -16,6 +16,8 @@
 - State words: DONE (verified on a named tree), IN FLIGHT (started; §2 says what is left), OPEN (buildable now), OWNER (needs an owner answer; work continues around it with the stated default), PROVIDER (needs an external account), BLOCKED (needs an earlier step).
 
 ## 1. Checkpoint
+**Session 78, 2026-12-14 UTC.** Stock scaffold; cloned GitHub `develop` `ebc9b8f` / `ba5006f`, the owner's merge of sessions 75–77, whose tree is session 77's final `0b49fa0`: nothing lost. `7f2051f` / `c306ab577506d4b45e877b81bb224d29be4b8f8b` fixes the customer shell's targets (DS-03). [Worksheet](../worklog/2026-12-14-session-78-independent-review.md). No push.
+
 **Session 77, 2026-12-12 UTC.** Clean local `866f009` already included session 76, four commits above GitHub `8ab6c85`. `4e4df55` records both recovered receipts. `b6ae70e` / `84bfcc5` fixes venue aliases, `cb69828` the disposition checker and F.2 tests, `276d91a` the Manage Center, `4aeb082` / `28410d5c0b6d98d5f2b60923914ef243c69672e7` the unsupported-zone fallback. Preserve the later records. [Worksheet](../worklog/2026-12-12-session-77-venue-review.md) · [receipts by input](verification-register.md#2-checks-since-2026-12-05-newest-first) · [current scope](coverage.md). No release or remote operation.
 
 **Session 76, 2026-12-12 UTC.** [Coverage and blockers](coverage.md) · [worksheet](../worklog/2026-12-12-session-76-coverage.md). `d6f7c35` restores the exact session 75 tree `ef16a3e` on `8ab6c85`. AR-126–128 independently reviewed. `5c39a87` adds named venue zones, repeated-hour choices, a host expiry explanation and a read-only gift inventory. C and D remain on owner hold. Not a release candidate.
@@ -181,6 +183,17 @@
 | A new session checks | `git log --oneline -3` on `origin/develop`: when the owner has merged the session before, its tree holds this page with the same §3. Then run nothing again: start at §2, then §4 |
 
 ## 2. In flight
+**Session 78, 2026-12-14, started 09:01 UTC. DONE locally.** [Worksheet](../worklog/2026-12-14-session-78-independent-review.md).
+- [x] Transfer: `ebc9b8f` contains `0b49fa0`; ignore rules and commit identity verified.
+- [x] AR-130 reviewed (160 editor/guest pairs): holds for Z values and Indonesian offsets. New AR-134: a non-matching foreign offset reads differently in editor and guest page.
+- [x] AR-131 reviewed (six scratch mutations against the real command): holds. AR-132 suites 32/32.
+- [x] DS-03 customer shell at 44 px, `7f2051f`; job `app` PASS 8/8 on its tree `c306ab5` (1,607 per clock).
+- [x] DS-07 inventoried, not built: a dashboard-wide boundary would turn real 404s into streamed 200s (worksheet).
+- [x] DS-02/03 question editor: targets already 44 px; raw palette replaced by workspace roles, `f5d7beb` / `e5b2422`.
+- [x] Second turn: shell measured rendered at 360 px (all 44, focus return and inert verified); overview `cf8f550` and invitations list `ee78075` fixed (36–40 px actions to 44), guests clean; `postgres` ^3.4.11 `4635848` ends the dev `TimeoutNegativeWarning`, job `database` PASS 42 s on `11671b0`; job `app` PASS 8/8 535 s on `e0e9ce6`.
+- [x] Third turn: the platform flattened `.git` again and rolled the tree back to turn one; code rebuilt from `/tmp` copies with the first four trees byte-identical. Templates and profile `a3d6ebe` (40/38/16 px controls to 44/46/20, lucide icons instead of emoji); job `app` on `b218611`: **PASS 8/8 in 514 s**, 1,620/1,620 on both clocks, build, storage refusal and leak sweep ok. Job log SHA-256 `c32e3bf7153a1884bc0c2547d7026e9ef6b2a5ff69d0dd5ea043467e3c9fc45e` (kept as `s78-ci-app3.log`).
+- Left to do: the AR-134 reading; DS-02 on the dashboard pages; the sweep on receipts, planner, workspace and event-blueprint; DS-07. AR-133 open.
+
 **Session 77, 2026-12-12, started 22:17 UTC. DONE locally.** [Worksheet](../worklog/2026-12-12-session-77-venue-review.md). Review scheduling, host analytics, expiry, the F.2 query and the coverage guard. Preserve the holds and use fictional data only.
 - [x] Confirmed the preview and both session 76 receipts for `317565a`: app 8/8 and database 16/16.
 - [x] Checked time boundaries, round trips and expiry text. `b6ae70e` fixes legacy zone alignment, AR-130. The product checks have the isolated input `84bfcc5`.
@@ -1644,7 +1657,13 @@ The owner's order inside Phase B is D-093. Rows are in the order of work, not of
 | F.3, F.6 to F.8, F.13 to F.15 | BLOCKED by release order and staging prerequisites | `1aad2cf` and `aa12497` rehearse old rows and both stores, compare the file bytes across the upgrade from 0031 to 0035, and check personal form ownership in both profile modes. This is not staging. F.8, F.13–15 and F.3 need staging, drills, migration, restore and scheduling evidence. F.6 follows F.3 in the release-candidate sequence: the legacy `config.seatingPlan` import is still present in `/logs`, even though B.15 hid the redundant placeholder. F.7 needs M7 and an operator walk-through. |
 
 ## 4. Next eligible steps, in order
-**Session 77. Use this queue.**
+**Session 78. Use this queue.**
+1. **First command of every turn: `git log -1`.** The platform flattened `.git` to one "Initial commit from v0" twice in session 78, and once also rolled the working tree back a full turn. If flattened, follow the worksheet's [recovery](../worklog/2026-12-14-session-78-independent-review.md#git-history-flattened-by-the-platform-twice) and compare trees with its commit table. Preserve `7f2051f`…`a3d6ebe` and the session 78 records. No push or history rewrite.
+2. AR-130–132 are independently reviewed; do not repeat. Ask the owner or architect for the AR-134 reading (keep the stored wall time, or use the venue clock, when a foreign offset does not match the venue zone). Then one shared rule with vectors first, for editor, guest page, report day, calendar file and engine.
+3. Design: the DS-03 rendered sweep of the shell, overview, invitations, guests, templates and profile is done (do not repeat). Next DS-02 on those pages' raw palette (`slate-*`, `brand-*`, `bg-white`), the same 360 px sweep on `receipts`, `planner`, `workspace`, `event-blueprint`, then DS-07 per segment below its access check. The theme designs are mocks: change chrome only.
+4. AR-133 stays open until current zone rules agree on staging. Owner inputs, C/D holds, E.7, F.1–15 and the release order are unchanged from the session 77 list below.
+
+**Session 77. Historical list.**
 1. Before any restore, verify `develop` against the remote and local tree. Preserve all later documentation after `4aeb082`, including the [handoff](engineer-handoff-prompt.md#1-start-state) and [worksheet](../worklog/2026-12-12-session-77-venue-review.md). Check signatures and ignore rules. No push or history rewrite.
 2. Session 76 verification and separate review through AR-129 are accounted for. Next independent review: AR-130 legacy alias and ambiguous venue behavior (`b6ae70e`, `4aeb082`); AR-131 complete and visible ledger controls, including same-count swaps and the extra F.2 fixture tests (`cb69828`); AR-132 panel targets, delayed or lost replies and version recovery (`276d91a`). Use only synthetic inputs. Do not confuse inventory with consent.
 3. Review the independent three-clock diagnostic and its comparator tests, AR-133. [The measured drift](../worklog/2026-12-12-session-77-venue-review.md#clock-preflight) must remain open until current zone rules agree on staging. A scratch Node patch reduced 36 differences to two without changing the project's runtime. Continue [DS-02/03](design-system.md#13-gaps-ds--ids-each-with-its-owner) on the nested registration question editor and customer shell. Measure forced colors, keyboard and phone bounds per surface. Audit DS-07 loading boundaries only after role checks. Q-O22 still governs post-expiry rights. No change to real invitations, template samples or launch settings.

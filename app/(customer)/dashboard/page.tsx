@@ -55,7 +55,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
   const people = `${summary.seats} ${summary.seats === 1 ? 'person' : 'people'}`;
   const seatsHint = summary.seatsUnknown ? `${people} · ${summary.seatsUnknown} ${'without a count'}` : people;
 
-  if (!current) return <section className="min-h-full bg-slate-50/70 p-4 lg:p-8"><div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col justify-center gap-6">{team}<div className="w-full rounded-2xl border bg-white p-7 shadow-sm sm:p-10"><span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><FileText className="h-6 w-6" /></span><p className="mt-6 text-sm font-semibold text-brand-600">Start here</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Create your first invitation</h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-500">Choose a theme you love, then fill in the event details. You can continue and update the invitation anytime.</p><Link href="/dashboard/templates" className="mt-7 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Choose a theme <ArrowRight className="h-4 w-4" /></Link></div></div></section>;
+  if (!current) return <section className="min-h-full bg-slate-50/70 p-4 lg:p-8"><div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col justify-center gap-6">{team}<div className="w-full rounded-2xl border bg-white p-7 shadow-sm sm:p-10"><span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><FileText className="h-6 w-6" /></span><p className="mt-6 text-sm font-semibold text-brand-600">Start here</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Create your first invitation</h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-500">Choose a theme you love, then fill in the event details. You can continue and update the invitation anytime.</p><Link href="/dashboard/templates" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Choose a theme <ArrowRight className="h-4 w-4" /></Link></div></div></section>;
 
   const id = current.id;
   const live = current.status === 'PUBLISHED';
@@ -92,7 +92,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
             </h1>
             <p className="mt-2 text-sm text-slate-500">Pick up where you left off.</p>
           </div>
-          <Link href="/dashboard/templates" className="inline-flex w-fit items-center gap-2 rounded-lg border border-brand-200 bg-white px-3.5 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+          <Link href="/dashboard/templates" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-brand-200 bg-white px-3.5 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
             <Plus className="h-4 w-4" aria-hidden="true" /> New invitation
           </Link>
         </header>
@@ -111,7 +111,7 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
               </h2>
               <p className="mt-1 text-sm capitalize text-slate-500">{`${current.eventType} invitation`}</p>
             </div>
-            <Link href={`/dashboard/invitations/${id}/manage`} className="inline-flex w-fit items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+            <Link href={`/dashboard/invitations/${id}/manage`} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
               Open invitation <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -172,11 +172,11 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
         <div className={`grid gap-4 ${others.length ? 'lg:grid-cols-[1.35fr_0.65fr]' : ''}`}>
           {others.length > 0 && (
             <section className="rounded-xl border bg-white shadow-sm" aria-labelledby="others-title">
-              <div className="flex items-center justify-between border-b px-5 py-4">
+              <div className="flex items-center justify-between border-b py-2 pl-5 pr-3">
                 <h2 id="others-title" className="font-bold text-slate-900">
                   Your other invitations
                 </h2>
-                <Link href="/dashboard/invitations" className="text-sm font-semibold text-brand-700 hover:underline">
+                <Link href="/dashboard/invitations" className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-brand-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                   See all
                 </Link>
               </div>
@@ -210,10 +210,10 @@ export default async function CustomerDashboardPage({ searchParams }: { searchPa
               <p className="mt-1 text-sm leading-6 text-slate-600">Short guides for every step, or write to us.</p>
             </div>
             <div className="mt-auto flex flex-col gap-2">
-              <Link href="/resources/help-center" className="inline-flex min-h-10 items-center justify-between gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-slate-900 ring-1 ring-brand-100 transition hover:ring-brand-300">
+              <Link href="/resources/help-center" className="inline-flex min-h-11 items-center justify-between gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-slate-900 ring-1 ring-brand-100 transition hover:ring-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                 Browse the guides <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <a href="mailto:hello@invitesion.id" className="inline-flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-white/70">
+              <a href="mailto:hello@invitesion.id" className="inline-flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                 hello@invitesion.id <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>

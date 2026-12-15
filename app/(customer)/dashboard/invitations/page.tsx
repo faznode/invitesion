@@ -63,7 +63,7 @@ export default async function CustomerInvitations({
           </div>
           <Link
             href="/dashboard/templates"
-            className="inline-flex w-fit items-center gap-2 rounded-lg bg-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
             + Build an event
           </Link>
@@ -124,13 +124,13 @@ export default async function CustomerInvitations({
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href={`/dashboard/invitations/${r.id}/edit`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                     >
                       Edit invitation
                     </Link>
                     <Link
                       href={`/dashboard/invitations/${r.id}/planner`}
-                      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"
                     >
                       <ClipboardList className="h-4 w-4" />
                       Planner
@@ -191,7 +191,7 @@ function PublishControl({
           href={invitationPath(slug)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
         >
           <ExternalLink className="h-4 w-4" />
           View live page
@@ -200,7 +200,7 @@ function PublishControl({
           <input type="hidden" name="invitationId" value={id} />
           <button
             type="submit"
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
           >
             Unpublish
           </button>
@@ -215,7 +215,7 @@ function PublishControl({
         <button
           type="button"
           disabled
-          className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-400"
+          className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-400"
         >
           Publish
         </button>
@@ -236,7 +236,7 @@ function PublishControl({
       <div className="mt-1 border-t border-slate-100 pt-3">
         <Link
           href={`/dashboard/invitations/${id}/checkout`}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
         >
           {'Activate & publish'}
         </Link>
@@ -252,7 +252,7 @@ function PublishControl({
       <input type="hidden" name="invitationId" value={id} />
       <button
         type="submit"
-        className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
       >
         Publish invitation
       </button>
@@ -299,7 +299,7 @@ function DeletedCard({
         <input type="hidden" name="invitationId" value={id} />
         <button
           type="submit"
-          className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Restore invitation
@@ -317,7 +317,7 @@ function DeleteControl({ id, windowDays, en }: { id: number; windowDays: number;
   const days = `${windowDays} ${windowDays === 1 ? 'day' : 'days'}`;
   return (
     <details className="mt-1 border-t border-slate-100 pt-3">
-      <summary className="inline-flex min-h-10 w-full cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 [&::-webkit-details-marker]:hidden">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
         Delete invitation
       </summary>
@@ -332,7 +332,7 @@ function DeleteControl({ id, windowDays, en }: { id: number; windowDays: number;
         </label>
         <button
           type="submit"
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
         >
           Delete
         </button>
