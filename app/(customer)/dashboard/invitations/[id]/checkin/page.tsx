@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { asc, eq } from 'drizzle-orm';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
-import { getUser } from '@/lib/db/queries';
+import { DashboardPageHeader, DashboardSurface } from '@/components/dashboard/dashboard-primitives';
 import { db } from '@/lib/db/drizzle';
+import { getUser } from '@/lib/db/queries';
 import { guests } from '@/lib/db/schema';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
@@ -37,7 +36,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
   if (!access) notFound();
   const invitation = access.invitation;
   const back = can(access.role, 'guests')
-    ? { href: `/dashboard/invitations/${id}/guests`, label: 'Guests, RSVP & Check-in' }
+    ? { href: `/dashboard/invitations/${id}/guests`, label: 'Guests, RSVP & check-in' }
     : { href: '/dashboard', label: 'Dashboard' };
 
   const enabled = passCheckInEnabled(invitation.config);
@@ -60,39 +59,48 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
   }));
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <Link href={back.href} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {back.label}
-          </Link>
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="text-2xl font-bold text-slate-950">Check-in desk</h1>
-          <p className="text-sm leading-6 text-slate-500">Scan the QR pass of a guest, or search by name when the QR cannot be read.</p>
-        </header>
+        <DashboardPageHeader
+          backHref={back.href}
+          backLabel={back.label}
+          slug={invitation.slug}
+          title="Check-in desk"
+          description="Scan a guest's QR pass or search by name if the code won't read."
+        />
+
         {!enabled ? (
-          <div className="flex flex-col gap-3 rounded-xl border bg-white p-5">
-            <h2 className="font-bold text-slate-900">The QR pass is not turned on yet</h2>
+          <DashboardSurface className="flex flex-col gap-3 p-5">
+            <h2 className="text-base font-semibold text-foreground">QR passes are turned off</h2>
             {access.role === 'owner' ? (
               <>
-                <p className="text-sm leading-6 text-slate-600">
-                  Turn on check-in for this invitation so that every guest gets a QR pass on their personal link.
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Turn on check-in for this invitation so every guest gets a QR pass on their personal link.
                 </p>
                 {optIn ? (
                   <ModuleConfigPanel invitationId={id} module="check-in" initial={optIn.config} version={optIn.version} guestPassOn reloadAfterSave />
                 ) : (
-                  <a href={`/dashboard/invitations/${id}/manage?module=check-in`} className="inline-flex min-h-11 w-fit items-center rounded-lg bg-brand-600 px-4 text-sm font-bold text-white">
-                    Open the check-in settings
+                  <a
+                    href={`/dashboard/invitations/${id}/manage?module=check-in`}
+                    className="inline-flex min-h-11 w-fit items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                  >
+                    Open check-in settings
                   </a>
                 )}
               </>
             ) : (
-              <p className="text-sm leading-6 text-slate-600">Ask the owner of the invitation to turn on check-in in the invitation settings.</p>
+              <p className="text-sm leading-6 text-muted-foreground">
+                Ask the invitation owner to turn on check-in in the invitation settings.
+              </p>
             )}
-          </div>
+          </DashboardSurface>
         ) : (
-          <CheckinScanner invitationId={id} roster={roster} manual={passManualAllowed(invitation.config)} passesShown={passSigningSecret() !== null} />
+          <CheckinScanner
+            invitationId={id}
+            roster={roster}
+            manual={passManualAllowed(invitation.config)}
+            passesShown={passSigningSecret() !== null}
+          />
         )}
       </div>
     </section>

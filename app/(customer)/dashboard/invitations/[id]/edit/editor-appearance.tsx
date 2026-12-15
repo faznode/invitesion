@@ -57,21 +57,21 @@ function ChoiceCard({
   onPick: () => void;
   children: ReactNode;
 }) {
-  // The app shell pins `bg-white` and `border-slate-200` with unlayered rules (globals.css), so the chosen card carries
-  // neither, as in `ThemeSwitch`.
   const tone = chosen
-    ? 'cursor-pointer border-brand-500 bg-brand-50'
+    ? 'cursor-pointer border-foreground bg-butter/45 text-foreground'
     : locked
-      ? 'cursor-not-allowed border-slate-200 bg-slate-50'
-      : 'cursor-pointer border-slate-200 bg-white hover:shadow-sm';
+      ? 'cursor-not-allowed border-border bg-muted/60 text-muted-foreground opacity-75'
+      : 'cursor-pointer border-border bg-card text-foreground hover:border-foreground/30 hover:bg-muted/40 active:scale-[0.99]';
   return (
-    <label className={`flex items-center gap-3 rounded-lg border p-3 transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-brand-100 ${tone}`}>
+    <label
+      className={`flex min-h-11 items-center gap-3 rounded-lg border p-3 transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-spring)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none ${tone}`}
+    >
       <input type="radio" name={group} value={value} checked={chosen} disabled={locked} onChange={onPick} className="sr-only" />
       {children}
       {chosen ? (
-        <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-600" />
+        <Check aria-hidden="true" className="size-4 shrink-0 text-foreground" />
       ) : locked ? (
-        <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
+        <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       ) : null}
     </label>
   );
@@ -80,8 +80,8 @@ function ChoiceCard({
 function Labelled({ name, hint }: { name: string; hint: string }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="block text-sm leading-5 font-medium text-pretty text-slate-900">{name}</span>
-      <span className="block text-xs leading-5 text-pretty text-slate-500">{hint}</span>
+      <span className="block text-sm leading-5 font-medium text-pretty text-foreground">{name}</span>
+      <span className="block text-xs leading-5 text-pretty text-muted-foreground">{hint}</span>
     </span>
   );
 }
@@ -102,7 +102,7 @@ export function LayoutChoices({
   const fontGroup = useId();
   const manifest = familyId ? FAMILY_MANIFESTS[familyId] : undefined;
   if (!manifest) {
-    return <p className="text-xs leading-5 text-pretty text-slate-500">Choose a design layout to set the order of sections and the font pairing.</p>;
+    return <p className="text-xs leading-5 text-pretty text-muted-foreground">Choose a design layout to set the order of sections and the font pairing.</p>;
   }
   const currentOrder = (SECTION_ORDER_OPTIONS as readonly string[]).includes(sectionOrder ?? '') ? sectionOrder : DEFAULT_SECTION_ORDER;
   const defaultPairing = manifest.fontPairings[0];
@@ -110,7 +110,7 @@ export function LayoutChoices({
   return (
     <div className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-slate-700">Section order</legend>
+        <legend className="mb-1 text-xs font-semibold text-foreground">Section order</legend>
         {SECTION_ORDER_OPTIONS.map((option) => (
           <ChoiceCard
             key={option}
@@ -124,7 +124,7 @@ export function LayoutChoices({
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-slate-700">Font pairing</legend>
+        <legend className="mb-1 text-xs font-semibold text-foreground">Font pairing</legend>
         {manifest.fontPairings.map((pairing) => (
           <ChoiceCard
             key={pairing}
@@ -133,7 +133,7 @@ export function LayoutChoices({
             chosen={currentPairing === pairing}
             onPick={() => onChange(fontPairingPick(pairing))}
           >
-            <span aria-hidden="true" className={`w-8 shrink-0 text-center text-xl text-slate-900 ${pairing === 'sans' ? 'font-sans font-semibold' : 'font-serif'}`}>
+            <span aria-hidden="true" className={`w-8 shrink-0 text-center text-xl text-foreground ${pairing === 'sans' ? 'font-sans font-semibold' : 'font-serif'}`}>
               Aa
             </span>
             <Labelled {...FONT_LABELS[pairing]} />
@@ -161,28 +161,28 @@ export function PaletteChoice({
   const someLocked = tier !== 'premium' && options.some((option) => option.tier === 'premium');
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-xs font-semibold text-slate-700">Colour palette</legend>
+      <legend className="text-xs font-semibold text-foreground">Colour palette</legend>
       <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-1">
         {options.map((option) => {
           const locked = option.tier === 'premium' && tier !== 'premium';
           return (
             <ChoiceCard key={option.id} group={group} value={option.id} chosen={option.id === paletteId} locked={locked} onPick={() => onPick(option.id)}>
-              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 overflow-hidden rounded-full border border-slate-200">
+              <span aria-hidden="true" className="flex size-8 shrink-0 overflow-hidden rounded-full border border-border">
                 <span className="h-full flex-1" style={{ backgroundColor: option.bg }} />
                 <span className="h-full flex-1" style={{ backgroundColor: option.accent }} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className={`block text-sm leading-5 font-medium ${locked ? 'text-slate-500' : 'text-slate-900'}`}>{paletteName(option.id)}</span>
-                <span className="block text-xs text-slate-500">
+                <span className={`block text-sm leading-5 font-medium ${locked ? 'text-muted-foreground' : 'text-foreground'}`}>{paletteName(option.id)}</span>
+                <span className="block text-xs text-muted-foreground">
                   {option.tier === 'premium' ? 'Premium' : 'Standard'}
-                  {locked ? <span className="sr-only"> · needs an upgrade</span> : null}
+                  {locked ? <span className="sr-only">, needs an upgrade</span> : null}
                 </span>
               </span>
             </ChoiceCard>
           );
         })}
       </div>
-      <p className="text-xs leading-5 text-pretty text-slate-500">
+      <p className="text-xs leading-5 text-pretty text-muted-foreground">
         {paletteId && !known ? `The palette "${paletteId}" is not known; the invitation uses Ivory until you choose a palette. ` : ''}
         {someLocked ? 'Premium palettes open after the plan is upgraded.' : 'Every palette is available on your plan.'}
       </p>

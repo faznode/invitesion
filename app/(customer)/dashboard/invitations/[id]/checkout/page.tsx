@@ -4,6 +4,13 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import QRCode from 'qrcode';
 import { CheckCircle2, ChevronRight, Clock3, QrCode, RotateCw } from 'lucide-react';
+import { DashboardCopyButton } from '@/components/dashboard/copy-button';
+import {
+  DashboardNotice,
+  DashboardStatusBadge,
+  DashboardSurface,
+  type DashboardTone,
+} from '@/components/dashboard/dashboard-primitives';
 import { db } from '@/lib/db/drizzle';
 import { getUser } from '@/lib/db/queries';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
@@ -34,11 +41,11 @@ type Params = {
   searchParams: Promise<{ ref?: string; paid?: string; cancelled?: string; error?: string; reason?: string }>;
 };
 
-const ORDER_STATUS: Record<OrderStatus, { en: string; tone: string }> = {
-  PENDING: { en: 'Awaiting payment', tone: 'bg-amber-50 text-amber-800' },
-  PAID: { en: 'Paid', tone: 'bg-emerald-50 text-emerald-800' },
-  FAILED: { en: 'Failed', tone: 'bg-rose-50 text-rose-800' },
-  EXPIRED: { en: 'Expired', tone: 'bg-slate-100 text-slate-700' },
+const ORDER_STATUS: Record<OrderStatus, { en: string; tone: DashboardTone }> = {
+  PENDING: { en: 'Awaiting payment', tone: 'maybe' },
+  PAID: { en: 'Paid', tone: 'yes' },
+  FAILED: { en: 'Failed', tone: 'no' },
+  EXPIRED: { en: 'Expired', tone: 'neutral' },
 };
 
 /**
@@ -131,7 +138,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
     receiptsEnabled && order?.status === 'PAID' ? (
       <Link
         href={receiptNumber !== null ? `/dashboard/receipts/${receiptNumber}` : '/dashboard/receipts'}
-        className="mt-3 inline-flex text-sm font-semibold text-emerald-900 underline underline-offset-2 hover:text-emerald-950"
+        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-yes/30 bg-card px-3.5 text-sm font-semibold text-yes transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-mint/35 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
       >
         {receiptNumber !== null
           ? `${'View receipt'} ${formatReceiptNumber(receiptNumber)}`
@@ -147,7 +154,7 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
     receiptsEnabled,
     receiptNumber,
   });
-  const templateLabel = template ? `${template.name} · ${template.isPremium ? 'Premium' : 'Standard'}` : null;
+  const templateLabel = template ? `${template.name}, ${template.isPremium ? 'Premium' : 'Standard'}` : null;
 
   // Rendered server-side into an SVG: no client-side QR library, and the raw
   // payload never has to reach the browser as data.
@@ -206,68 +213,72 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
   const pending = order?.status === 'PENDING' && invitation.status !== 'PUBLISHED';
 
   return (
-    <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
+    <section className="min-h-full bg-muted p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-5xl">
-        <nav aria-label={'Breadcrumb'} className="flex min-w-0 items-center gap-1.5 text-sm">
-          <Link href="/dashboard/invitations" className="shrink-0 font-semibold text-slate-600 hover:text-brand-700">
+        <nav aria-label={'Breadcrumb'} className="flex min-w-0 flex-wrap items-center gap-1 text-sm">
+          <Link
+            href="/dashboard/invitations"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-md px-1 font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          >
             My invitations
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Link
             href={`/dashboard/invitations/${invitationId}/manage`}
-            className="min-w-0 truncate font-mono text-xs font-medium text-slate-600 hover:text-brand-700"
+            className="inline-flex min-h-11 min-w-0 items-center truncate rounded-md px-1 font-mono text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            dir="auto"
           >
             /{invitation.slug}
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          <span aria-current="page" className="shrink-0 font-semibold text-slate-900">
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span aria-current="page" className="inline-flex min-h-11 shrink-0 items-center px-1 font-semibold text-foreground">
             Activate
           </span>
         </nav>
 
-        <h1 className="mt-4 text-balance text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="mt-2 min-w-0 text-balance text-xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word] sm:text-2xl">
           Activate invitation
         </h1>
-        <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">
+        <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">
           Pay once, and your invitation link goes live for your guests.
         </p>
 
         <div className="mt-5 flex flex-col gap-3 empty:hidden">
           {query.error === 'rail' && (
-            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <DashboardNotice tone="no" role="alert">
               Payment is not available right now. Please contact support.
-            </p>
+            </DashboardNotice>
           )}
 
           {query.error === 'changed' && (
-            <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <DashboardNotice tone="maybe" role="alert">
               The price or theme changed since this page was opened. Nothing was charged; check the amount below and continue.
-            </p>
+            </DashboardNotice>
           )}
 
           {query.error === 'coupon' && (
-            <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <DashboardNotice tone="maybe" role="alert">
               {couponNotice(query.reason)}
-            </p>
+            </DashboardNotice>
           )}
 
           {query.error === 'closed' && (
-            <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <DashboardNotice tone="maybe" role="alert">
               That payment attempt has ended. Start a new one below.
-            </p>
+            </DashboardNotice>
           )}
 
           {/* A return URL is where the provider sent the browser, never proof: these notices only explain the stored state. */}
           {query.cancelled === '1' && pending && (
-            <p role="status" className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+            <DashboardNotice tone="neutral" role="status">
               You left the payment page, so nothing was charged. You can pick up where you left off below.
-            </p>
+            </DashboardNotice>
           )}
 
           {query.paid === '1' && pending && (
-            <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <DashboardNotice tone="maybe" role="status">
               {'Thanks! We’re waiting for the payment provider to confirm. This page shows “Paid” as soon as it does.'}
-            </p>
+            </DashboardNotice>
           )}
         </div>
 
@@ -304,16 +315,16 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
             />
 
             {invitation.status === 'PUBLISHED' ? (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <div className="rounded-xl border border-yes/25 bg-mint/45 p-5">
+                <p className="flex items-center gap-2 text-sm font-semibold text-yes">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   This invitation is already live.
                 </p>
                 {receiptLink}
               </div>
             ) : (!order || attemptOver) && !railOpen ? (
               // B.8 (ADR-O26): the card rail is not open yet, so there is nothing to pay with and no order is written.
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+              <div className="rounded-xl border border-maybe/30 bg-butter/55 p-5 text-sm leading-6 text-maybe">
                 <p className="flex items-start gap-2 font-semibold">
                   <Clock3 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
                   Card payment for customers outside Indonesia is not open yet.
@@ -323,22 +334,22 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                 </p>
               </div>
             ) : !order || attemptOver ? (
-              <form action={startCheckout} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <form action={startCheckout} className="rounded-xl border border-border bg-card p-5">
                 <input type="hidden" name="invitationId" value={invitationId} />
                 <input type="hidden" name="checkoutKey" value={checkoutKey} />
                 {attemptOver && (
-                  <p className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">
+                  <DashboardNotice tone="no" role="status" className="mb-4">
                     Your previous payment attempt ended without a payment.
-                  </p>
+                  </DashboardNotice>
                 )}
-                <p className="text-sm leading-6 text-slate-600">
+                <p className="text-sm leading-6 text-muted-foreground">
                   {rail === 'qris'
                     ? 'Next you’ll get a QRIS code to scan. The amount is already in it.'
                     : 'Next you’ll pay by card on Stripe’s secure page.'}
                 </p>
                 {couponsEnabled && (
                   <div className="mt-4">
-                    <label htmlFor="couponCodes" className="text-sm font-medium text-slate-800">
+                    <label htmlFor="couponCodes" className="text-sm font-medium text-foreground">
                       Coupon code (optional)
                     </label>
                     <input
@@ -350,166 +361,183 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                       spellCheck={false}
                       maxLength={100}
                       aria-describedby="couponCodesHelp"
-                      className="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500"
+                      className="mt-1.5 block min-h-11 w-full rounded-lg border border-input bg-card px-3 font-mono text-sm uppercase text-foreground transition-[border-color] duration-150 placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                     />
-                    <p id="couponCodesHelp" className="mt-1.5 text-xs leading-5 text-slate-600">
+                    <p id="couponCodesHelp" className="mt-1.5 text-xs leading-5 text-muted-foreground">
                       The discount is checked on our side and shown with the amount before you pay.
                     </p>
                   </div>
                 )}
                 <button
                   type="submit"
-                  className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
+                  className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                 >
                   {attemptOver ? 'Start a new payment' : 'Continue to payment'}
                 </button>
               </form>
             ) : (
               <>
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Your order</h2>
+                <DashboardSurface as="section" aria-labelledby="order-title" className="p-5">
+                  <h2 id="order-title" className="text-sm font-semibold text-foreground">Your order</h2>
                   {order.listAmount !== null && (
-                    <dl className="mt-3 flex flex-col gap-1.5 border-b border-slate-100 pb-3 text-sm">
+                    <dl className="mt-3 flex flex-col gap-2 border-b border-border pb-3 text-sm">
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="text-slate-500">Price</dt>
-                        <dd className="tabular-nums text-slate-800">{show(order.listAmount)}</dd>
+                        <dt className="text-muted-foreground">Price</dt>
+                        <dd className="tabular-nums text-foreground">{show(order.listAmount)}</dd>
                       </div>
                       {couponLines.map((line) => (
                         <div key={line.code} className="flex items-center justify-between gap-3">
-                          <dt className="text-slate-500">
-                            Coupon <span className="font-mono text-slate-700">{line.code}</span>
+                          <dt className="text-muted-foreground">
+                            Coupon <span className="font-mono text-foreground">{line.code}</span>
                           </dt>
-                          <dd className="tabular-nums text-emerald-800">{`−${show(line.discount)}`}</dd>
+                          <dd className="font-medium tabular-nums text-yes">{`−${show(line.discount)}`}</dd>
                         </div>
                       ))}
                     </dl>
                   )}
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <span className="text-sm text-slate-500">{order.listAmount !== null ? 'Total' : 'Amount'}</span>
-                    <span className="text-lg font-bold tabular-nums text-slate-900">{amount}</span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-sm text-slate-500">Reference</span>
-                    <span className="font-mono text-xs text-slate-700">{order.reference}</span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-sm text-slate-500">Status</span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${orderStatus ? ORDER_STATUS[orderStatus].tone : ''}`}>
-                      {orderStatus ? ORDER_STATUS[orderStatus].en : order.status}
-                    </span>
-                  </div>
-                </div>
+                  <dl className="mt-3 flex flex-col gap-2.5 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-muted-foreground">{order.listAmount !== null ? 'Total' : 'Amount'}</dt>
+                      <dd className="text-lg font-semibold tabular-nums text-foreground">{amount}</dd>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <dt className="text-muted-foreground">Reference</dt>
+                      <dd className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate font-mono text-xs text-foreground">{order.reference}</span>
+                        <DashboardCopyButton
+                          value={order.reference}
+                          label="Copy"
+                          copiedLabel="Copied"
+                          ariaLabel="Copy order reference"
+                          statusText="Order reference copied."
+                          variant="ghost"
+                          className="px-2.5"
+                        />
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-muted-foreground">Status</dt>
+                      <dd>
+                        <DashboardStatusBadge tone={orderStatus ? ORDER_STATUS[orderStatus].tone : 'neutral'}>
+                          {orderStatus ? ORDER_STATUS[orderStatus].en : order.status}
+                        </DashboardStatusBadge>
+                      </dd>
+                    </div>
+                  </dl>
+                </DashboardSurface>
 
                 {order.status === 'PAID' ? (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
-                    <p>Payment confirmed. Your invitation is live.</p>
+                  <div className="rounded-xl border border-yes/25 bg-mint/45 p-5 text-sm text-yes">
+                    <p className="flex items-center gap-2 font-semibold">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Payment confirmed. Your invitation is live.
+                    </p>
                     {receiptLink}
                   </div>
                 ) : qrSvg ? (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
-                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-900">
-                      <QrCode className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                  <DashboardSurface className="p-5 text-center">
+                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-foreground">
+                      <QrCode className="h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
                       Scan with any QRIS app
                     </p>
                     {/* Server-rendered SVG from our own encoder; no third-party image host. */}
                     <div
-                      className="mx-auto mt-4 w-[240px] rounded-xl bg-white p-2 ring-1 ring-slate-200"
+                      className="mx-auto mt-4 w-[240px] max-w-full rounded-xl border border-border bg-paper p-2"
                       role="img"
                       aria-label={`QRIS code for ${amount}`}
                       dangerouslySetInnerHTML={{ __html: qrSvg }}
                     />
-                    <p className="mt-4 text-xs leading-6 text-slate-500">
+                    <p className="mt-4 text-xs leading-6 text-muted-foreground">
                       The amount is already embedded in the code — no need to type it.
                     </p>
                     {qrisNote && (
-                      <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-left text-xs leading-5 text-amber-800">
-                        <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <DashboardNotice tone="maybe" role="status" className="mt-3 text-left text-xs">
                         Payment is verified manually, so activation can take a short while after you pay.
-                      </p>
+                      </DashboardNotice>
                     )}
                     <Link
                       href={`${checkoutPath}?ref=${encodeURIComponent(order.reference)}`}
-                      className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+                      className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
-                      <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       {'I’ve paid, check status'}
                     </Link>
-                  </div>
+                  </DashboardSurface>
                 ) : payUrl ? (
                   // The acquirer hosts the payment (Mayar): the code is on its page, and only its confirmed payment settles the order.
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
-                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-900">
-                      <QrCode className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                  <DashboardSurface className="p-5 text-center">
+                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-foreground">
+                      <QrCode className="h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
                       Pay with QRIS
                     </p>
-                    <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">
+                    <p className="mt-2 text-pretty text-sm leading-6 text-muted-foreground">
                       {'The QRIS code is on Mayar’s secure payment page, with the amount already set.'}
                     </p>
                     <a
                       href={payUrl}
                       rel="noopener noreferrer"
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
                       Open the payment page
                     </a>
-                    <p className="mt-3 text-xs leading-5 text-slate-500">
+                    <p className="mt-3 text-xs leading-5 text-muted-foreground">
                       This page updates once the payment is confirmed.
                     </p>
                     <Link
                       href={`${checkoutPath}?ref=${encodeURIComponent(order.reference)}`}
-                      className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+                      className="mt-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
-                      <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       {'I’ve paid, check status'}
                     </Link>
-                  </div>
+                  </DashboardSurface>
                 ) : payRetry ? (
                   // The payment page of this order is not known yet. Asking again under the order's key opens it once.
-                  <form action={startCheckout} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <form action={startCheckout} className="rounded-xl border border-border bg-card p-5">
                     <input type="hidden" name="invitationId" value={invitationId} />
                     <input type="hidden" name="checkoutKey" value={order.checkoutKey ?? checkoutKey} />
                     {couponLines.length > 0 && <input type="hidden" name="couponCodes" value={couponLines.map((line) => line.code).join(' ')} />}
-                    <p className="text-sm leading-6 text-slate-600">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       The payment page is still being prepared. Nothing was charged. Try again in a minute.
                     </p>
                     <button
                       type="submit"
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
                       Try again
                     </button>
                   </form>
                 ) : order.rail === 'stripe' && !railOpen ? (
                   // B.8: an unpaid order on the card rail, which the launch switch keeps closed. Nothing can collect it.
-                  <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+                  <p className="flex items-start gap-2.5 rounded-xl border border-maybe/30 bg-butter/55 p-5 text-sm leading-6 text-maybe">
                     <Clock3 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
                     Card payment isn’t open yet. Nothing was charged, and your order is saved here.
                   </p>
                 ) : order.rail === 'stripe' && order.status === 'PENDING' ? (
                   // Resumes the same order under its own key: Stripe returns the session it already opened for this reference.
-                  <form action={startCheckout} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <form action={startCheckout} className="rounded-xl border border-border bg-card p-5">
                     <input type="hidden" name="invitationId" value={invitationId} />
                     <input type="hidden" name="checkoutKey" value={order.checkoutKey ?? checkoutKey} />
                     {/* G-053: the order's own codes, so the resubmitted intent matches and the same order resumes. */}
                     {couponLines.length > 0 && <input type="hidden" name="couponCodes" value={couponLines.map((line) => line.code).join(' ')} />}
-                    <p className="text-sm leading-6 text-slate-600">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       Complete the payment on Stripe. This page updates once the payment is confirmed.
                     </p>
                     <button
                       type="submit"
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.99]"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
                       Continue to Stripe
                     </button>
                   </form>
                 ) : order.rail === 'stripe' ? (
-                  <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+                  <DashboardSurface className="p-5 text-sm leading-6 text-muted-foreground">
                     Complete the payment on the Stripe page that was opened. This page updates once payment is confirmed.
-                  </p>
+                  </DashboardSurface>
                 ) : (
                   // The rail's own reason (e.g. a missing QRIS merchant string) is operator setup and already shows on the
                   // console's Orders page; the customer gets what it means for them.
-                  <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+                  <p className="flex items-start gap-2.5 rounded-xl border border-maybe/30 bg-butter/55 p-5 text-sm leading-6 text-maybe">
                     <Clock3 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
                     {'QRIS payment isn’t open yet. Nothing was charged, and your order is saved here.'}
                   </p>

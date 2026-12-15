@@ -1,7 +1,11 @@
 import { redirect } from 'next/navigation';
 import { AtSign, Mail, MessageCircle, Phone, User, type LucideIcon } from 'lucide-react';
+import {
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardSurface,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
-import { getLocale } from '@/lib/locale-server';
 import { updateCustomerProfile } from './actions';
 
 const ERROR_KEYS = ['invalid', 'email', 'phone', 'avatar', 'duplicate'] as const;
@@ -26,76 +30,73 @@ export default async function CustomerProfilePage({
 }) {
   const user = await getUser();
   if (!user) redirect('/sign-in');
-  const en = (await getLocale()) === 'en';
   const q = await searchParams;
   const error = errorMessage(q.error);
   const initials = (user.name || user.email).slice(0, 1).toUpperCase();
 
   return (
-    <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <header>
-          <p className="text-sm font-semibold text-brand-600">Account</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Profile settings</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Keep your contact details up to date so we can reach you about orders and support.
-          </p>
-        </header>
+    <section className="min-h-full bg-muted p-4 lg:p-8">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <DashboardPageHeader
+          title="Profile settings"
+          description="Keep your contact details up to date so we can reach you about orders and support."
+        />
 
-        {q.saved && (
-          <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-            Your changes have been saved.
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+        {q.saved && <DashboardNotice tone="yes">Your changes have been saved.</DashboardNotice>}
+        {error && <DashboardNotice tone="no">{error}</DashboardNotice>}
 
         <form action={updateCustomerProfile} className="space-y-6">
-          <section className="rounded-xl border bg-white p-5 shadow-sm lg:p-6">
-            <h2 className="text-base font-bold text-slate-900">{'Photo & identity'}</h2>
+          <DashboardSurface as="section" className="p-5 lg:p-6">
+            <h2 className="text-base font-semibold text-foreground">{'Photo & identity'}</h2>
             <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-2xl font-bold text-brand-700">
-                {user.avatarUrl ? <img src={user.avatarUrl} alt={'Profile photo'} className="h-full w-full object-cover" /> : initials}
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-janur/35 bg-accent text-2xl font-bold text-accent-foreground">
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="Profile photo" className="h-full w-full object-cover" />
+                ) : (
+                  initials
+                )}
               </div>
               <label className="block flex-1 space-y-2">
-                <span className="text-sm font-semibold text-slate-800">Upload profile photo</span>
+                <span className="text-sm font-semibold text-foreground">Upload profile photo</span>
                 <input
                   name="avatar"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  className="block min-h-11 w-full rounded-lg border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-brand-700"
+                  className="block min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-foreground hover:file:bg-mist-2 motion-reduce:transition-none"
                 />
-                <span className="block text-xs text-slate-500">JPG, PNG, or WebP. Max 2 MB.</span>
+                <span className="block text-xs text-muted-foreground">JPG, PNG, or WebP. Max 2 MB.</span>
               </label>
             </div>
-          </section>
+          </DashboardSurface>
 
-          <section className="rounded-xl border bg-white p-5 shadow-sm lg:p-6">
-            <h2 className="text-base font-bold text-slate-900">Contact details</h2>
+          <DashboardSurface as="section" className="p-5 lg:p-6">
+            <h2 className="text-base font-semibold text-foreground">Contact details</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <Field icon={User} label={'Full name'} name="name" value={user.name} required />
-              <Field icon={Mail} label="Email" name="email" value={user.email} type="email" required />
-              <Field icon={Phone} label={'Phone'} name="phone" value={user.phone} placeholder="08xxxxxxxxxx" />
-              <Field icon={MessageCircle} label="WhatsApp" name="whatsapp" value={user.whatsapp} placeholder="08xxxxxxxxxx" />
+              <Field icon={User} label="Full name" name="name" value={user.name} autoComplete="name" required />
+              <Field icon={Mail} label="Email" name="email" value={user.email} type="email" autoComplete="email" required />
+              <Field icon={Phone} label="Phone" name="phone" value={user.phone} autoComplete="tel" placeholder="08xxxxxxxxxx" />
+              <Field icon={MessageCircle} label="WhatsApp" name="whatsapp" value={user.whatsapp} autoComplete="tel" placeholder="08xxxxxxxxxx" />
               <Field icon={AtSign} label="Instagram" name="instagram" value={user.instagram} placeholder="@username" />
               <Field icon={AtSign} label="X" name="xHandle" value={user.xHandle} placeholder="@username" />
             </div>
-          </section>
+          </DashboardSurface>
 
-          <section className="rounded-xl border bg-white p-5 shadow-sm lg:p-6">
+          <DashboardSurface as="section" className="p-5 lg:p-6">
             <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" name="marketingConsent" defaultChecked={user.marketingConsent} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" />
-              <span className="text-sm text-slate-600">
+              <input
+                type="checkbox"
+                name="marketingConsent"
+                defaultChecked={user.marketingConsent}
+                className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-input accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+              <span className="text-sm leading-6 text-muted-foreground">
                 Send me occasional tips and offers about my invitation. I can opt out anytime.
               </span>
             </label>
-          </section>
+          </DashboardSurface>
 
           <div className="flex justify-end">
-            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none">
               Save changes
             </button>
           </div>
@@ -111,6 +112,7 @@ function Field({
   name,
   value,
   type = 'text',
+  autoComplete,
   placeholder,
   required,
 }: {
@@ -119,15 +121,24 @@ function Field({
   name: string;
   value?: string | null;
   type?: string;
+  autoComplete?: string;
   placeholder?: string;
   required?: boolean;
 }) {
   return (
     <label className="block space-y-2">
-      <span className="text-sm font-semibold text-slate-800">{label}</span>
-      <span className="flex h-11 items-center rounded-lg border bg-white px-3 shadow-sm focus-within:ring-2 focus-within:ring-brand-200">
-        <Icon className="mr-2 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-        <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" name={name} type={type} defaultValue={value || ''} placeholder={placeholder} required={required} />
+      <span className="text-sm font-semibold text-foreground">{label}</span>
+      <span className="flex h-11 items-center rounded-lg border border-input bg-card px-3 transition-[border-color] duration-150 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/15 motion-reduce:transition-none">
+        <Icon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <input
+          className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 outline-none"
+          name={name}
+          type={type}
+          autoComplete={autoComplete}
+          defaultValue={value || ''}
+          placeholder={placeholder}
+          required={required}
+        />
       </span>
     </label>
   );

@@ -1,12 +1,18 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import Link from 'next/link';
-import { ArrowRight, ClipboardList, ExternalLink, FileText, RotateCcw, Trash2 } from 'lucide-react';
+import { ClipboardList, ExternalLink, FileText, Palette, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { redirect } from 'next/navigation';
+import {
+  DashboardEmptyState,
+  DashboardNotice,
+  DashboardStatusBadge,
+  DashboardSurface,
+  type DashboardTone,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { db } from '@/lib/db/drizzle';
 import { invitations } from '@/lib/db/schema';
-import { getLocale } from '@/lib/locale-server';
 import { invitationStatusLabel } from '@/lib/i18n';
 import { deletionWindowDays } from '@/lib/invitation/deletion-db';
 import { invitationPath } from '@/lib/invitation/public-url';
@@ -18,6 +24,13 @@ export const dynamic = 'force-dynamic';
 
 type Search = { published?: string; unpublished?: string; deleted?: string; restored?: string; error?: string; why?: string };
 
+const STATUS_TONE: Record<string, DashboardTone> = {
+  DRAFT: 'maybe',
+  PUBLISHED: 'yes',
+  EXPIRED: 'neutral',
+};
+const toneOf = (status: string): DashboardTone => STATUS_TONE[status] ?? 'neutral';
+
 export default async function CustomerInvitations({
   searchParams,
 }: {
@@ -27,8 +40,6 @@ export default async function CustomerInvitations({
   if (!user) redirect('/sign-in');
   if (user.role === 'ADMIN') redirect(getPrivateAdminPath() ?? '/sign-in');
 
-  const locale = await getLocale();
-  const en = locale === 'en';
   const feedback = await searchParams;
 
   // B-031: a purged invitation is a tombstone with nothing left to show or restore, so it leaves the list; one in its
@@ -47,34 +58,32 @@ export default async function CustomerInvitations({
   const cards = rows.map((row) => ({ row, paid: row.id !== null && paidIds.has(row.id) }));
 
   return (
-    <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
-      <div className="mx-auto max-w-6xl">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-              My workspace
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-              My Invitations
+    <section className="min-h-full bg-muted p-4 lg:p-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground text-balance sm:text-2xl">
+              My invitations
             </h1>
-            <p className="mt-1.5 text-sm text-slate-500">
-              Manage your digital invitation and its event preparation separately.
+            <p className="max-w-3xl text-sm leading-6 text-muted-foreground text-pretty">
+              Manage your digital invitations and event prep side by side.
             </p>
           </div>
           <Link
             href="/dashboard/templates"
-            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
           >
-            + Build an event
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Build an event
           </Link>
         </header>
 
-        <Feedback feedback={feedback} en={en} />
+        <Feedback feedback={feedback} />
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(({ row: r, paid }) => {
             if (r.deletedAt && r.purgeAfter) {
-              return <DeletedCard key={r.id} id={r.id} slug={r.slug} eventType={r.eventType} purgeAfter={r.purgeAfter} en={en} />;
+              return <DeletedCard key={r.id} id={r.id} slug={r.slug} eventType={r.eventType} purgeAfter={r.purgeAfter} />;
             }
             const isPublished = r.status === 'PUBLISHED';
             // Evaluated before the customer clicks, so a disabled button always
@@ -82,41 +91,34 @@ export default async function CustomerInvitations({
             const blockers = isPublished ? [] : publishBlockers(r.eventType, r.config);
 
             return (
-              <article
-                key={r.id}
-                className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-medium capitalize text-slate-500">
-                    <FileText className="h-4 w-4 text-brand-600" />
+              <DashboardSurface key={r.id} as="article" className="flex flex-col p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-xs font-medium capitalize text-muted-foreground">
+                    <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     {r.eventType}
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                      isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
+                  <DashboardStatusBadge tone={toneOf(r.status)}>
                     {invitationStatusLabel(r.status)}
-                  </span>
+                  </DashboardStatusBadge>
                 </div>
 
-                <h2 className="mt-5 truncate text-lg font-bold text-slate-900">/{r.slug}</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Created{' '}
-                  {r.createdAt.toLocaleDateString('en-GB')}
+                <h2 className="mt-4 truncate font-mono text-base font-semibold text-foreground [overflow-wrap:anywhere]">
+                  /{r.slug}
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Created {r.createdAt.toLocaleDateString('en-GB')}
                 </p>
 
                 {isPublished && r.expiresAt && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Active until{' '}
-                    {r.expiresAt.toLocaleDateString('en-GB')}
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Active until {r.expiresAt.toLocaleDateString('en-GB')}
                   </p>
                 )}
 
-                <div className="mt-5 grid gap-2">
+                <div className="mt-auto grid gap-2 pt-5">
                   <Link
                     href={`/dashboard/invitations/${r.id}/manage`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-900 px-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                   >
                     Open control center
                   </Link>
@@ -124,15 +126,15 @@ export default async function CustomerInvitations({
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href={`/dashboard/invitations/${r.id}/edit`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
                       Edit invitation
                     </Link>
                     <Link
                       href={`/dashboard/invitations/${r.id}/planner`}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                     >
-                      <ClipboardList className="h-4 w-4" />
+                      <ClipboardList className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                       Planner
                     </Link>
                   </div>
@@ -143,24 +145,29 @@ export default async function CustomerInvitations({
                     isPublished={isPublished}
                     paid={paid}
                     blockers={blockers}
-                    en={en}
                   />
 
-                  {windowDays !== null && <DeleteControl id={r.id} windowDays={windowDays} en={en} />}
+                  {windowDays !== null && <DeleteControl id={r.id} windowDays={windowDays} />}
                 </div>
-              </article>
+              </DashboardSurface>
             );
           })}
 
           {!rows.length && (
-            <div className="col-span-full flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
-              <p>No invitations yet.</p>
-              <Link
-                href="/dashboard/templates"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-              >
-                Choose a theme <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+            <div className="col-span-full">
+              <DashboardEmptyState
+                title="No invitations yet."
+                description="Pick a theme to start your first draft. You can edit everything before you share it."
+                action={
+                  <Link
+                    href="/dashboard/templates"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                  >
+                    <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Choose a theme
+                  </Link>
+                }
+              />
             </div>
           )}
         </div>
@@ -175,32 +182,30 @@ function PublishControl({
   isPublished,
   paid,
   blockers,
-  en,
 }: {
   id: number;
   slug: string;
   isPublished: boolean;
   paid: boolean;
   blockers: string[];
-  en: boolean;
 }) {
   if (isPublished) {
     return (
-      <div className="mt-1 grid gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-1 grid gap-2 border-t border-border pt-3">
         <a
           href={invitationPath(slug)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-yes/25 bg-mint/45 px-3 text-xs font-semibold text-yes transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-mint/70 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
-          <ExternalLink className="h-4 w-4" />
+          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
           View live page
         </a>
         <form action={unpublish}>
           <input type="hidden" name="invitationId" value={id} />
           <button
             type="submit"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted hover:text-foreground active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
           >
             Unpublish
           </button>
@@ -211,17 +216,17 @@ function PublishControl({
 
   if (blockers.length) {
     return (
-      <div className="mt-1 border-t border-slate-100 pt-3">
+      <div className="mt-1 border-t border-border pt-3">
         <button
           type="button"
           disabled
-          className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-400"
+          className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-lg border border-border bg-muted px-3 text-xs font-semibold text-muted-foreground opacity-70"
         >
           Publish
         </button>
-        <ul className="mt-2 space-y-1 text-[11px] leading-5 text-amber-700">
+        <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-maybe">
           {blockers.map((reason) => (
-            <li key={reason}>• {reason}</li>
+            <li key={reason}>{reason}</li>
           ))}
         </ul>
       </div>
@@ -233,14 +238,14 @@ function PublishControl({
   // there anyway.
   if (!paid) {
     return (
-      <div className="mt-1 border-t border-slate-100 pt-3">
+      <div className="mt-1 border-t border-border pt-3">
         <Link
           href={`/dashboard/invitations/${id}/checkout`}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-janur/50 bg-accent px-3 text-xs font-semibold text-accent-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-accent/80 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
           {'Activate & publish'}
         </Link>
-        <p className="mt-2 text-[11px] leading-5 text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">
           One-time payment, active for 12 months.
         </p>
       </div>
@@ -248,11 +253,11 @@ function PublishControl({
   }
 
   return (
-    <form action={publish} className="mt-1 border-t border-slate-100 pt-3">
+    <form action={publish} className="mt-1 border-t border-border pt-3">
       <input type="hidden" name="invitationId" value={id} />
       <button
         type="submit"
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
       >
         Publish invitation
       </button>
@@ -269,39 +274,37 @@ function DeletedCard({
   slug,
   eventType,
   purgeAfter,
-  en,
 }: {
   id: number;
   slug: string;
   eventType: string;
   purgeAfter: Date;
-  en: boolean;
 }) {
   const date = purgeAfter.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
-    <article className="flex flex-col rounded-xl border border-dashed border-rose-200 bg-rose-50/40 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-xs font-medium capitalize text-slate-500">
-          <Trash2 className="h-4 w-4 text-rose-600" aria-hidden="true" />
+    <article className="flex flex-col rounded-xl border border-dashed border-destructive/35 bg-blush/35 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 text-xs font-medium capitalize text-muted-foreground">
+          <Trash2 className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
           {eventType}
         </span>
-        <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-semibold text-rose-700">
-          Deleted
-        </span>
+        <DashboardStatusBadge tone="no">Deleted</DashboardStatusBadge>
       </div>
 
-      <h2 className="mt-5 truncate text-lg font-bold text-slate-500">/{slug}</h2>
-      <p className="mt-2 text-pretty text-xs leading-5 text-slate-600">
+      <h2 className="mt-4 truncate font-mono text-base font-semibold text-muted-foreground [overflow-wrap:anywhere]">
+        /{slug}
+      </h2>
+      <p className="mt-2 text-pretty text-xs leading-5 text-muted-foreground">
         {`Guests can no longer open this invitation. It will be deleted permanently on or after ${date}; until then you can restore it.`}
       </p>
 
-      <form action={restoreInvitation} className="mt-5">
+      <form action={restoreInvitation} className="mt-auto pt-5">
         <input type="hidden" name="invitationId" value={id} />
         <button
           type="submit"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
           Restore invitation
         </button>
       </form>
@@ -313,26 +316,30 @@ function DeletedCard({
  * B-031: deletion sits behind a disclosure and a required confirmation (checked again by the action), so it takes two
  * deliberate steps and works without client JavaScript. Shown only while the flag is on and the window is set.
  */
-function DeleteControl({ id, windowDays, en }: { id: number; windowDays: number; en: boolean }) {
+function DeleteControl({ id, windowDays }: { id: number; windowDays: number }) {
   const days = `${windowDays} ${windowDays === 1 ? 'day' : 'days'}`;
   return (
-    <details className="mt-1 border-t border-slate-100 pt-3">
-      <summary className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 [&::-webkit-details-marker]:hidden">
-        <Trash2 className="h-4 w-4" aria-hidden="true" />
+    <details className="mt-1 border-t border-border pt-3">
+      <summary className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-destructive transition-[background-color,color] duration-150 ease-[var(--ease-out-soft)] hover:bg-blush/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+        <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
         Delete invitation
       </summary>
-      <form action={deleteInvitation} className="mt-2 grid gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3">
+      <form action={deleteInvitation} className="mt-2 grid gap-3 rounded-lg border border-destructive/30 bg-blush/45 p-3">
         <input type="hidden" name="invitationId" value={id} />
-        <p className="text-pretty text-[11px] leading-5 text-rose-900">
+        <p className="text-pretty text-xs leading-5 text-foreground">
           {`Guests lose access at once: the invitation link, personal links and passes stop working, and its photos are no longer served (a copy a guest's browser already saved may still show). You can restore it for ${days}; after that its guests, wishes, statistics, logs, version history and photos are deleted permanently. Payment records are kept.`}
         </p>
-        <label className="flex items-start gap-2 text-[11px] font-medium leading-5 text-rose-900">
-          <input type="checkbox" name="confirm" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-rose-600" />
+        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-xs font-medium leading-5 text-foreground">
+          <input
+            type="checkbox"
+            name="confirm" value="yes" required
+            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          />
           I understand that guests lose access now.
         </label>
         <button
           type="submit"
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-destructive px-3 text-xs font-semibold text-destructive-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-destructive/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
           Delete
         </button>
@@ -341,68 +348,68 @@ function DeleteControl({ id, windowDays, en }: { id: number; windowDays: number;
   );
 }
 
-function Feedback({ feedback, en }: { feedback: Search; en: boolean }) {
+function Feedback({ feedback }: { feedback: Search }) {
   if (feedback.deleted) {
     return (
-      <p role="status" className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+      <DashboardNotice tone="neutral">
         Invitation deleted. Guests can no longer open it; you can restore it from its card until the date shown.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.restored) {
     return (
-      <p role="status" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+      <DashboardNotice tone="yes">
         Invitation restored. Its links work again as before.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.error === 'purged') {
     return (
-      <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+      <DashboardNotice tone="no">
         This invitation has already been deleted permanently.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.error === 'unconfirmed') {
     return (
-      <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <DashboardNotice tone="maybe" role="alert">
         Tick the confirmation box to delete the invitation.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.error === 'deletion-off') {
     return (
-      <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <DashboardNotice tone="maybe" role="alert">
         Deleting invitations is not available yet.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.published) {
     return (
-      <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+      <DashboardNotice tone="yes">
         Invitation published. The guest link is live for 12 months.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.unpublished) {
     return (
-      <p className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+      <DashboardNotice tone="neutral">
         Invitation is back to draft. Its active period was not reset.
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.error === 'incomplete') {
     return (
-      <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <DashboardNotice tone="maybe" role="alert">
         {'Cannot publish yet: ' + (feedback.why ?? '')}
-      </p>
+      </DashboardNotice>
     );
   }
   if (feedback.error) {
     return (
-      <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+      <DashboardNotice tone="no">
         That action could not be completed.
-      </p>
+      </DashboardNotice>
     );
   }
   return null;

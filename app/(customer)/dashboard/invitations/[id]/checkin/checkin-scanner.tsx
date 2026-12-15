@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, CameraOff, CheckCircle2, CircleAlert, Clock3, Search, Wifi, WifiOff } from 'lucide-react';
-import { EMPTY_QUEUE, enqueue, nextBatch, parseStoredQueue, queueStorageKey, settle, type QueueState } from '@/lib/invitation/checkin-queue';
+import { DashboardNotice, DashboardStatusBadge, DashboardSurface } from '@/components/dashboard/dashboard-primitives';
+import {
+  EMPTY_QUEUE,
+  enqueue,
+  nextBatch,
+  parseStoredQueue,
+  queueStorageKey,
+  settle,
+  type QueueState,
+} from '@/lib/invitation/checkin-queue';
 import { looksLikePass, passLookupKeyInBrowser } from '@/lib/invitation/pass-lookup-client';
 import type { PassScanResult } from '@/lib/invitation/roster-outcomes';
 import { manualCheckIn, type ManualCheckInResult } from './actions';
@@ -30,16 +39,16 @@ const TITLES: Record<Outcome, string> = {
   refused: 'Check-in refused',
 };
 
-// White text needs 4.5:1 for the small lines on these screens: emerald-700 and rose-700 give it, the 600s do not.
+// High-contrast semantic fills for the full-screen desk confirmation: all pairs clear >= 6:1 contrast.
 const SCREENS: Record<Outcome, string> = {
-  'checked-in': 'bg-emerald-700 text-white',
-  already: 'bg-amber-300 text-slate-950',
-  queued: 'bg-slate-800 text-white',
-  expired: 'bg-rose-700 text-white',
-  invalid: 'bg-rose-700 text-white',
-  unknown: 'bg-rose-700 text-white',
-  'not-a-pass': 'bg-rose-700 text-white',
-  refused: 'bg-rose-700 text-white',
+  'checked-in': 'bg-yes text-primary-foreground',
+  already: 'bg-butter text-foreground',
+  queued: 'bg-primary text-primary-foreground',
+  expired: 'bg-no text-primary-foreground',
+  invalid: 'bg-no text-primary-foreground',
+  unknown: 'bg-no text-primary-foreground',
+  'not-a-pass': 'bg-no text-primary-foreground',
+  refused: 'bg-no text-primary-foreground',
 };
 
 const MANUAL_REFUSALS: Record<Exclude<ManualCheckInResult, { ok: true }>['reason'], string> = {
@@ -60,7 +69,17 @@ const isRejection = (outcome: Outcome) => !['checked-in', 'already', 'queued'].i
  * loses or doubles an arrival. Offline, a scan is named from the page's one-way keys and confirmed when the signal
  * returns. The greeting shows the display name only.
  */
-export function CheckinScanner({ invitationId, roster: initialRoster, manual, passesShown }: { invitationId: number; roster: RosterEntry[]; manual: boolean; passesShown: boolean }) {
+export function CheckinScanner({
+  invitationId,
+  roster: initialRoster,
+  manual,
+  passesShown,
+}: {
+  invitationId: number;
+  roster: RosterEntry[];
+  manual: boolean;
+  passesShown: boolean;
+}) {
   const [roster, setRoster] = useState(initialRoster);
   const rosterRef = useRef(initialRoster);
   const [queue, setQueueState] = useState<QueueState>(EMPTY_QUEUE);
@@ -220,7 +239,13 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
         return;
       }
       keysOfScans.current.set(id, key);
-      const line: LogLine = { id, outcome: known?.checkedInAt ? 'already' : 'queued', name: known?.name, at: known?.checkedInAt ?? undefined, scannedAt };
+      const line: LogLine = {
+        id,
+        outcome: known?.checkedInAt ? 'already' : 'queued',
+        name: known?.name,
+        at: known?.checkedInAt ?? undefined,
+        scannedAt,
+      };
       setLog((lines) => [line, ...lines].slice(0, 12));
       setGreeting(line);
       setQueue(enqueue(queueRef.current, { id, token, scannedAt }));
@@ -299,7 +324,13 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
       const result = await manualCheckIn(invitationId, entry.id);
       if (result.ok) {
         markChecked(entry.key, result.checkedInAt);
-        const line: LogLine = { id, outcome: result.already ? 'already' : 'checked-in', name: entry.name, at: result.checkedInAt, scannedAt: result.checkedInAt };
+        const line: LogLine = {
+          id,
+          outcome: result.already ? 'already' : 'checked-in',
+          name: entry.name,
+          at: result.checkedInAt,
+          scannedAt: result.checkedInAt,
+        };
         setLog((lines) => [line, ...lines].slice(0, 12));
         setGreeting(line);
         setQuery('');
@@ -320,53 +351,76 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4">
-        <p className="text-sm text-slate-600">
-          <span className="text-2xl font-bold text-slate-950">{checkedIn}</span> / {roster.length} guests checked in
-        </p>
-        <p className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${online ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
-          {online ? <Wifi className="h-4 w-4" aria-hidden="true" /> : <WifiOff className="h-4 w-4" aria-hidden="true" />}
-          {online ? 'Connected' : 'No signal'}
-          {queue.scans.length > 0 && ` · ${queue.scans.length} waiting to sync`}
-        </p>
-      </div>
+      <DashboardSurface className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="space-y-0.5">
+          <p className="text-xs font-medium text-muted-foreground">Arrivals</p>
+          <p className="text-sm tabular-nums text-muted-foreground">
+            <span className="text-2xl font-semibold text-foreground">{checkedIn}</span> of {roster.length} guests checked in
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DashboardStatusBadge tone={online ? 'yes' : 'maybe'} className="gap-1.5 py-1">
+            {online ? <Wifi className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+            {online ? 'Connected' : 'No signal'}
+          </DashboardStatusBadge>
+          {queue.scans.length > 0 && (
+            <DashboardStatusBadge tone="neutral" className="gap-1.5 py-1 tabular-nums">
+              <Clock3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {queue.scans.length} waiting to sync
+            </DashboardStatusBadge>
+          )}
+        </div>
+      </DashboardSurface>
 
       {!passesShown && (
-        <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+        <DashboardNotice tone="maybe" role="alert">
           The QR pass secret (GUEST_PASS_SECRET) is not set, so guests cannot open their QR pass yet.
-        </p>
+        </DashboardNotice>
       )}
-      {notice && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-700">
-          {notice}
-        </p>
-      )}
+      {notice && <DashboardNotice tone="no">{notice}</DashboardNotice>}
 
-      <section aria-labelledby="camera-title" className="flex flex-col gap-3 rounded-xl border bg-white p-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="camera-title" className="font-bold text-slate-900">
+      <DashboardSurface as="section" aria-labelledby="camera-title" className="flex flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="camera-title" className="text-base font-semibold text-foreground">
             Camera
           </h2>
           {camera === 'on' ? (
-            <button type="button" onClick={() => stopCamera.current()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-bold text-slate-700">
-              <CameraOff className="h-4 w-4" aria-hidden="true" />
-              Stop
+            <button
+              type="button"
+              onClick={() => stopCamera.current()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+            >
+              <CameraOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Stop camera
             </button>
           ) : (
-            <button type="button" onClick={() => void startCamera()} disabled={camera === 'starting'} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-bold text-white disabled:opacity-60">
-              <Camera className="h-4 w-4" aria-hidden="true" />
-              {camera === 'starting' ? 'Opening the camera…' : 'Start scanning'}
+            <button
+              type="button"
+              onClick={() => void startCamera()}
+              disabled={camera === 'starting'}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:transform-none"
+            >
+              <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {camera === 'starting' ? 'Opening camera…' : 'Start scanning'}
             </button>
           )}
         </div>
-        <video ref={videoRef} muted playsInline aria-label="Preview of the scanner camera" className={`aspect-square w-full rounded-lg bg-slate-900 object-cover sm:aspect-video ${camera === 'on' ? '' : 'hidden'}`} />
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          aria-label="Preview of the scanner camera"
+          className={`aspect-square w-full rounded-lg bg-primary object-cover sm:aspect-video ${camera === 'on' ? '' : 'hidden'}`}
+        />
         {camera === 'unavailable' && (
-          <p className="text-sm leading-6 text-slate-600">The camera is not available or its permission was refused. Use a handheld scanner, paste the code, or search by guest name.</p>
+          <p className="text-sm leading-6 text-muted-foreground">
+            The camera is not available or permission was declined. Use a handheld scanner, paste the code below, or search by name.
+          </p>
         )}
-      </section>
+      </DashboardSurface>
 
       <form
-        className="flex flex-col gap-2 rounded-xl border bg-white p-4"
+        className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-4 sm:p-5"
         onSubmit={(event) => {
           event.preventDefault();
           const value = codeRef.current?.value ?? '';
@@ -374,11 +428,11 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
           if (value.trim()) void handleText(value);
         }}
       >
-        <label htmlFor="pass-code" className="font-bold text-slate-900">
+        <label htmlFor="pass-code" className="text-base font-semibold text-foreground">
           Pass code
         </label>
-        <p id="pass-code-hint" className="text-sm leading-6 text-slate-500">
-          For a handheld scanner: point it at the QR and the code is entered automatically.
+        <p id="pass-code-hint" className="text-sm leading-6 text-muted-foreground">
+          For a handheld scanner, aim at the QR code and it types the pass in automatically.
         </p>
         <div className="flex gap-2">
           <input
@@ -391,38 +445,63 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
             onKeyDown={(event) => {
               if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
             }}
-            className="h-11 min-w-0 flex-1 rounded-lg border px-3 font-mono text-sm outline-none focus:border-brand-600"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 font-mono text-sm text-foreground transition-[border-color] duration-150 focus-visible:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           />
-          <button type="submit" className="min-h-11 rounded-lg border px-4 text-sm font-bold text-slate-700">
+          <button
+            type="submit"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+          >
             Process
           </button>
         </div>
       </form>
 
       {manual && (
-        <section aria-labelledby="manual-title" className="flex flex-col gap-3 rounded-xl border bg-white p-4">
-          <h2 id="manual-title" className="font-bold text-slate-900">
+        <DashboardSurface as="section" aria-labelledby="manual-title" className="flex flex-col gap-3 p-4 sm:p-5">
+          <h2 id="manual-title" className="text-base font-semibold text-foreground">
             Search by guest name
           </h2>
-          <label className="relative block">
-            <span className="sr-only">Guest name</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type at least 2 letters" className="h-11 w-full rounded-lg border pl-9 pr-3 text-sm outline-none focus:border-brand-600" />
-          </label>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="checkin-guest-search" className="text-xs font-semibold text-foreground">
+              Guest name
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                id="checkin-guest-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Type at least 2 letters"
+                className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground transition-[border-color] duration-150 focus-visible:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+              />
+            </div>
+          </div>
           {matches.length > 0 && (
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y divide-border rounded-lg border border-border">
               {matches.map((entry) => (
-                <li key={entry.id} className="flex items-center justify-between gap-3 p-3">
-                  <span dir="auto" className="min-w-0 text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 p-3 transition-colors duration-150 hover:bg-muted/35 motion-reduce:transition-none"
+                >
+                  <span dir="auto" className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
                     {entry.name}
                   </span>
                   {entry.checkedInAt ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tabular-nums text-yes">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       {timeOf(entry.checkedInAt)}
                     </span>
                   ) : (
-                    <button type="button" disabled={!online || manualPending !== null} onClick={() => void checkInManually(entry)} className="min-h-11 shrink-0 rounded-lg border px-3 text-xs font-bold text-slate-700 disabled:opacity-50">
+                    <button
+                      type="button"
+                      disabled={!online || manualPending !== null}
+                      onClick={() => void checkInManually(entry)}
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform,opacity] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none"
+                    >
                       {manualPending === entry.id ? 'Saving…' : 'Check in'}
                     </button>
                   )}
@@ -430,45 +509,78 @@ export function CheckinScanner({ invitationId, roster: initialRoster, manual, pa
               ))}
             </ul>
           )}
-          {!online && <p className="text-xs text-slate-500">Manual check-in needs a signal; QR scans are still saved.</p>}
-        </section>
+          {!online && (
+            <p className="text-xs leading-5 text-muted-foreground">
+              Manual check-in needs a connection; QR scans still save offline.
+            </p>
+          )}
+        </DashboardSurface>
       )}
 
       {log.length > 0 && (
-        <section aria-labelledby="log-title" className="flex flex-col gap-2 rounded-xl border bg-white p-4">
-          <h2 id="log-title" className="font-bold text-slate-900">
+        <DashboardSurface as="section" aria-labelledby="log-title" className="flex flex-col gap-2 p-4 sm:p-5">
+          <h2 id="log-title" className="text-base font-semibold text-foreground">
             Latest scans
           </h2>
-          <ul className="divide-y">
+          <ul className="divide-y divide-border">
             {log.map((line) => (
-              <li key={line.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span dir="auto" className="min-w-0 font-semibold text-slate-800 [overflow-wrap:anywhere]">
+              <li key={line.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span dir="auto" className="min-w-0 font-semibold text-foreground [overflow-wrap:anywhere]">
                   {line.name ?? TITLES[line.outcome]}
                 </span>
-                <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-semibold ${isRejection(line.outcome) ? 'text-red-700' : line.outcome === 'queued' ? 'text-slate-500' : 'text-emerald-700'}`}>
-                  {line.outcome === 'queued' ? <Clock3 className="h-4 w-4" aria-hidden="true" /> : isRejection(line.outcome) ? <CircleAlert className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tabular-nums ${
+                    isRejection(line.outcome)
+                      ? 'text-destructive'
+                      : line.outcome === 'queued'
+                        ? 'text-muted-foreground'
+                        : 'text-yes'
+                  }`}
+                >
+                  {line.outcome === 'queued' ? (
+                    <Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : isRejection(line.outcome) ? (
+                    <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
                   {line.name ? TITLES[line.outcome] : ''} {timeOf(line.at ?? line.scannedAt)}
                 </span>
               </li>
             ))}
           </ul>
-        </section>
+        </DashboardSurface>
       )}
 
       <div aria-live="assertive" className="sr-only">
         {greeting ? `${TITLES[greeting.outcome]}${greeting.name ? `, ${greeting.name}` : ''}` : ''}
       </div>
       {greeting && (
-        <div className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-8 text-center ${SCREENS[greeting.outcome]}`} onClick={() => setGreeting(null)} aria-hidden="true">
-          {isRejection(greeting.outcome) ? <CircleAlert className="h-14 w-14" /> : greeting.outcome === 'queued' ? <Clock3 className="h-14 w-14" /> : <CheckCircle2 className="h-14 w-14" />}
+        <div
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-8 text-center ${SCREENS[greeting.outcome]}`}
+          onClick={() => setGreeting(null)}
+          aria-hidden="true"
+        >
+          {isRejection(greeting.outcome) ? (
+            <CircleAlert className="h-14 w-14" />
+          ) : greeting.outcome === 'queued' ? (
+            <Clock3 className="h-14 w-14" />
+          ) : (
+            <CheckCircle2 className="h-14 w-14" />
+          )}
           <p className="text-lg font-semibold">{TITLES[greeting.outcome]}</p>
           {greeting.name && (
-            <p dir="auto" className="max-w-2xl text-balance text-4xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-5xl">
+            <p
+              dir="auto"
+              className="max-w-2xl text-balance text-4xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-5xl"
+            >
               {greeting.name}
             </p>
           )}
-          {greeting.outcome === 'already' && greeting.at && <p className="text-base">since {timeOf(greeting.at)}</p>}
-          <p className="text-sm">Tap to continue</p>
+          {greeting.outcome === 'already' && greeting.at && (
+            <p className="text-base tabular-nums">since {timeOf(greeting.at)}</p>
+          )}
+          <p className="text-sm opacity-90">Tap to continue</p>
         </div>
       )}
     </div>

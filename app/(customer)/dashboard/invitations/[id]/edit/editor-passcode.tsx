@@ -54,8 +54,8 @@ export function GuestPasscodeChoice({ invitationId, initial, onChange }: { invit
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-        <KeyRound className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+      <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <KeyRound className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         {state.enabled ? `On${state.setAt ? ` since ${DATE.format(new Date(state.setAt))} WIB` : ''}` : 'Off: anyone who has the link can open the invitation.'}
       </p>
       <form
@@ -65,7 +65,7 @@ export function GuestPasscodeChoice({ invitationId, initial, onChange }: { invit
           if (valid && !busy) void send('PUT');
         }}
       >
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
+        <label htmlFor={inputId} className="text-xs font-semibold text-foreground">
           {state.enabled ? 'Change the passcode' : 'Set a passcode'}
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -80,18 +80,18 @@ export function GuestPasscodeChoice({ invitationId, initial, onChange }: { invit
             spellCheck={false}
             placeholder="e.g. rose2027"
             aria-describedby={`${inputId}-hint`}
-            className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+            className="h-11 min-h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-[border-color] duration-150 hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           />
           <button
             type="submit"
             disabled={!valid || busy}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[opacity,transform] duration-150 ease-[var(--ease-spring)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+            {busy ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
             Save the passcode
           </button>
         </div>
-        <p id={`${inputId}-hint`} className="text-xs leading-5 text-slate-500">
+        <p id={`${inputId}-hint`} className="text-xs leading-5 text-muted-foreground">
           {MIN}–{MAX} letters or digits; upper or lower case makes no difference. Guests see only the cover until they enter this code. The code
           cannot be seen again once it is saved.
         </p>
@@ -101,12 +101,12 @@ export function GuestPasscodeChoice({ invitationId, initial, onChange }: { invit
           type="button"
           onClick={() => void send('DELETE')}
           disabled={busy}
-          className="inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
+          className="inline-flex min-h-11 w-fit items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-foreground/25 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none"
         >
           Turn the passcode off
         </button>
       )}
-      <p role="status" className={`min-h-5 text-pretty text-sm leading-5 ${message?.tone === 'error' ? 'text-rose-700' : 'text-emerald-700'}`}>
+      <p role="status" className={`min-h-5 text-pretty text-sm leading-5 ${message?.tone === 'error' ? 'text-destructive' : 'text-yes'}`}>
         {message?.text ?? ''}
       </p>
     </div>

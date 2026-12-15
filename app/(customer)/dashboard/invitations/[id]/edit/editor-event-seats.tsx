@@ -6,7 +6,8 @@ import { CAPACITY_MAX, readWhenFull, type WhenFull } from '@/lib/invitation/rsvp
 
 type EventFields = Record<string, unknown>;
 
-const FIELD = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100';
+const FIELD =
+  'min-h-11 h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground tabular-nums transition-[border-color] duration-150 hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive motion-reduce:transition-none';
 
 /**
  * Step E.4, slice 3, part 3: the seats of one event and what a reply meets once they are taken. The rule is shown only
@@ -48,11 +49,11 @@ export function EventSeatsField({ event, offered, onChange }: { event: EventFiel
   };
 
   return (
-    <fieldset className="mt-3 rounded-lg border border-slate-200 p-3">
-      <legend className="px-1 text-xs font-semibold text-slate-700">Seats</legend>
+    <fieldset className="mt-3 rounded-lg border border-border bg-muted/35 p-3.5">
+      <legend className="px-1 text-xs font-semibold text-foreground">Seats</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1.5" htmlFor={`${id}-seats`}>
-          <span className="text-xs font-semibold text-slate-700">Seats at this event (optional)</span>
+          <span className="text-xs font-semibold text-foreground">Seats at this event (optional)</span>
           <input
             id={`${id}-seats`}
             type="number"
@@ -70,7 +71,7 @@ export function EventSeatsField({ event, offered, onChange }: { event: EventFiel
         </label>
         {limited && (
           <label className="block space-y-1.5" htmlFor={`${id}-rule`}>
-            <span className="text-xs font-semibold text-slate-700">When every seat is taken</span>
+            <span className="text-xs font-semibold text-foreground">When every seat is taken</span>
             <select id={`${id}-rule`} value={queue ? 'queue' : 'refuse'} onChange={(e) => chooseRule(e.target.value)} className={FIELD}>
               <option value="refuse">New replies are refused</option>
               <option value="queue">Guests join a waiting list</option>
@@ -78,7 +79,7 @@ export function EventSeatsField({ event, offered, onChange }: { event: EventFiel
           </label>
         )}
       </div>
-      <p id={`${id}-help`} className="mt-2 text-xs leading-relaxed text-slate-600">
+      <p id={`${id}-help`} className="mt-2 text-xs leading-relaxed text-muted-foreground">
         {!limited
           ? 'Leave this empty for an event without a limit.'
           : queue
@@ -86,12 +87,12 @@ export function EventSeatsField({ event, offered, onChange }: { event: EventFiel
             : 'Each reply that says yes takes one seat per guest it brings. A reply that no longer fits is not saved, and the guest is told how many seats are left.'}
       </p>
       {limited && (
-        <p data-seats-edit-note className="mt-2 text-xs leading-relaxed text-slate-600">
+        <p data-seats-edit-note className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Saving a larger number seats the waiting parties that now fit, in the order they joined. Clearing the number seats the whole list. A smaller number unseats nobody: it changes only what new replies meet.
         </p>
       )}
       {invalid && (
-        <p role="alert" className="mt-2 text-xs leading-relaxed text-rose-700">
+        <p role="alert" className="mt-2 text-xs leading-relaxed font-medium text-destructive">
           Seats are a whole number from 1 to {CAPACITY_MAX.toLocaleString('en-US')}, so this schedule is not saved. Change the number or clear the field.
         </p>
       )}

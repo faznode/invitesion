@@ -1,5 +1,6 @@
-import { Check, Minus, X } from 'lucide-react';
+import { Check, ExternalLink, Eye, Minus, Pencil, X } from 'lucide-react';
 import Link from 'next/link';
+import { DashboardStatusBadge, type DashboardTone } from '@/components/dashboard/dashboard-primitives';
 import { type QrisCharge, waitingNextLine, waitingStepLine } from '@/lib/payment/activation-wording';
 import type { Journey, JourneyPhase, JourneyStep } from '@/lib/payment/checkout-journey';
 import type { OrderStatus, PaymentRail } from '@/lib/payment/types';
@@ -23,15 +24,15 @@ type Props = {
   qrisCharge: QrisCharge | null;
 };
 
-const PHASE: Record<JourneyPhase, { en: string; tone: string }> = {
-  quote: { en: 'Not paid yet', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
-  awaiting: { en: 'Awaiting payment', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  over: { en: 'Attempt ended', tone: 'bg-rose-50 text-rose-800 ring-rose-200' },
-  settling: { en: 'Paid', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
-  live: { en: 'Live', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
+const PHASE: Record<JourneyPhase, { en: string; tone: DashboardTone }> = {
+  quote: { en: 'Not paid yet', tone: 'neutral' },
+  awaiting: { en: 'Awaiting payment', tone: 'maybe' },
+  over: { en: 'Attempt ended', tone: 'no' },
+  settling: { en: 'Paid', tone: 'yes' },
+  live: { en: 'Live', tone: 'yes' },
 };
 
-function when(date: Date | null, en: boolean): string | null {
+function when(date: Date | null, _en: boolean): string | null {
   if (!date) return null;
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
@@ -42,7 +43,7 @@ function when(date: Date | null, en: boolean): string | null {
   }).format(date);
 }
 
-function title(step: JourneyStep, en: boolean, orderStatus: OrderStatus | null): string {
+function title(step: JourneyStep, _en: boolean, orderStatus: OrderStatus | null): string {
   switch (step.id) {
     case 'draft':
       return 'Draft ready';
@@ -89,7 +90,7 @@ function detail(step: JourneyStep, props: Props): string | null {
 }
 
 function next(props: Props): string {
-  const { journey, en, rail } = props;
+  const { journey, rail } = props;
   switch (journey.phase) {
     case 'quote':
       // B.8: on a rail the launch switch keeps closed there is nothing to continue to.
@@ -105,39 +106,43 @@ function next(props: Props): string {
   }
 }
 
-function StepIcon({ state }: { state: JourneyStep['state'] }) {
+function StepIcon({ state, stepNumber }: { state: JourneyStep['state']; stepNumber: number }) {
   if (state === 'done') {
     return (
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
-        <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yes text-paper">
+        <Check className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
       </span>
     );
   }
   if (state === 'failed') {
     return (
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
-        <X className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
+        <X className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
       </span>
     );
   }
   if (state === 'current') {
     return (
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 ring-2 ring-brand-500">
-        <span className="h-2 w-2 rounded-full bg-brand-500 motion-safe:animate-pulse" />
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-butter text-xs font-semibold tabular-nums text-foreground">
+        <span aria-hidden="true">{stepNumber}</span>
       </span>
     );
   }
   if (state === 'skipped') {
     return (
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground">
         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
       </span>
     );
   }
-  return <span className="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200 bg-white" />;
+  return (
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-medium tabular-nums text-muted-foreground">
+      <span aria-hidden="true">{stepNumber}</span>
+    </span>
+  );
 }
 
-const STATE_LABEL: Record<JourneyStep['state'], { en: string; }> = {
+const STATE_LABEL: Record<JourneyStep['state'], { en: string }> = {
   done: { en: 'done' },
   current: { en: 'in progress' },
   failed: { en: 'ended' },
@@ -154,17 +159,19 @@ export function CheckoutProgress(props: Props) {
   const phase = PHASE[journey.phase];
 
   return (
-    <section aria-labelledby="activation-title" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <header className="border-b border-slate-100 px-5 py-4">
+    <section aria-labelledby="activation-title" className="overflow-hidden rounded-xl border border-border bg-card">
+      <header className="border-b border-border px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="activation-title" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <h2 id="activation-title" className="text-sm font-semibold text-foreground">
             Activation
           </h2>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${phase.tone}`}>
+          <DashboardStatusBadge tone={phase.tone} className="shrink-0">
             {phase.en}
-          </span>
+          </DashboardStatusBadge>
         </div>
-        <p className="mt-1.5 truncate font-mono text-sm font-medium text-slate-900">/{slug}</p>
+        <p className="mt-1.5 truncate font-mono text-xs font-medium text-muted-foreground" dir="auto">
+          /{slug}
+        </p>
       </header>
 
       <ol className="flex flex-col px-5 pt-4" aria-label={'Activation steps'}>
@@ -174,11 +181,11 @@ export function CheckoutProgress(props: Props) {
           return (
             <li key={step.id} className="flex gap-3" aria-current={step.state === 'current' ? 'step' : undefined}>
               <div className="flex flex-col items-center">
-                <StepIcon state={step.state} />
+                <StepIcon state={step.state} stepNumber={index + 1} />
                 {!last && (
                   <span
                     aria-hidden="true"
-                    className={`my-1 w-px flex-1 ${step.state === 'done' ? 'bg-emerald-300' : 'bg-slate-200'}`}
+                    className={`my-1 w-px flex-1 ${step.state === 'done' ? 'bg-yes/45' : 'bg-border'}`}
                   />
                 )}
               </div>
@@ -186,46 +193,49 @@ export function CheckoutProgress(props: Props) {
                 <p
                   className={`text-sm leading-6 ${
                     step.state === 'upcoming' || step.state === 'skipped'
-                      ? 'text-slate-500'
+                      ? 'text-muted-foreground'
                       : step.state === 'failed'
-                        ? 'font-semibold text-rose-800'
-                        : 'font-semibold text-slate-900'
+                        ? 'font-semibold text-destructive'
+                        : 'font-semibold text-foreground'
                   }`}
                 >
                   {title(step, en, props.orderStatus)}
                   <span className="sr-only">{`, ${STATE_LABEL[step.state].en}`}</span>
                 </p>
-                {text && <p className="truncate text-xs leading-5 text-slate-500">{text}</p>}
+                {text && <p className="truncate text-xs leading-5 tabular-nums text-muted-foreground">{text}</p>}
               </div>
             </li>
           );
         })}
       </ol>
 
-      <footer className="border-t border-slate-100 bg-slate-50/70 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Next</p>
-        <p className="mt-1 text-sm leading-6 text-slate-800" aria-live="polite">
+      <footer className="border-t border-border bg-muted/50 px-5 py-4">
+        <p className="text-xs font-semibold text-muted-foreground">Next</p>
+        <p className="mt-1 text-sm leading-6 text-foreground" aria-live="polite">
           {next(props)}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Link
             href={`/preview/${invitationId}`}
-            className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
           >
+            <Eye className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             Preview
           </Link>
           {journey.phase === 'live' ? (
             <Link
               href={`/i/${slug}`}
-              className="inline-flex min-h-9 items-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
             >
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Open live page
             </Link>
           ) : (
             <Link
               href={`/dashboard/invitations/${invitationId}/edit`}
-              className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
             >
+              <Pencil className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               Edit content
             </Link>
           )}

@@ -23,7 +23,7 @@ export function ThemeSwitch({
   onPick: (option: PublicThemeOption) => void;
 }) {
   const group = useId();
-  if (!options.length) return <p className="text-sm text-slate-500">There is no catalog theme for this kind of event yet.</p>;
+  if (!options.length) return <p className="text-sm text-muted-foreground">There is no catalog theme for this kind of event yet.</p>;
 
   const current = options.find((option) => option.name === design);
   const someLocked = tier !== 'premium' && options.some((option) => option.tier === 'premium');
@@ -35,22 +35,20 @@ export function ThemeSwitch({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-xs font-semibold text-slate-700">Catalog theme</legend>
+      <legend className="text-xs font-semibold text-foreground">Catalog theme</legend>
       <div className="grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
         {options.map((option) => {
           const locked = option.tier === 'premium' && tier !== 'premium';
           const chosen = option.name === design;
-          // The app shell pins `bg-white` and `border-slate-200` with unlayered rules (globals.css), so the chosen card
-          // carries neither: state variants on the same element could never win against them.
           const tone = chosen
-            ? 'cursor-pointer border-brand-500 bg-brand-50'
+            ? 'cursor-pointer border-foreground bg-butter/45 text-foreground'
             : locked
-              ? 'cursor-not-allowed border-slate-200 bg-slate-50'
-              : 'cursor-pointer border-slate-200 bg-white hover:shadow-sm';
+              ? 'cursor-not-allowed border-border bg-muted/60 text-muted-foreground opacity-75'
+              : 'cursor-pointer border-border bg-card text-foreground hover:border-foreground/30 hover:bg-muted/40 active:scale-[0.99]';
           return (
             <label
               key={option.name}
-              className={`flex items-center gap-3 rounded-lg border p-3 transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-brand-100 ${tone}`}
+              className={`flex min-h-11 items-center gap-3 rounded-lg border p-3 transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-spring)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none ${tone}`}
             >
               <input
                 type="radio"
@@ -61,34 +59,34 @@ export function ThemeSwitch({
                 onChange={() => onPick(option)}
                 className="sr-only"
               />
-              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 overflow-hidden rounded-full border border-slate-200">
+              <span aria-hidden="true" className="flex size-8 shrink-0 overflow-hidden rounded-full border border-border">
                 {option.swatch.map((color, index) => (
                   <span key={index} className="h-full flex-1" style={{ backgroundColor: color }} />
                 ))}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={`block text-sm leading-5 font-medium text-pretty ${locked ? 'text-slate-500' : 'text-slate-900'}`}>{option.name}</span>
-                <span className="block text-xs text-slate-500">
+                <span className={`block text-sm leading-5 font-medium text-pretty ${locked ? 'text-muted-foreground' : 'text-foreground'}`}>{option.name}</span>
+                <span className="block text-xs text-muted-foreground">
                   {option.tier === 'premium' ? 'Premium' : 'Standard'}
-                  {locked ? <span className="sr-only"> · needs an upgrade</span> : null}
+                  {locked ? <span className="sr-only">, needs an upgrade</span> : null}
                 </span>
               </span>
               {chosen ? (
-                <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-600" />
+                <Check aria-hidden="true" className="size-4 shrink-0 text-foreground" />
               ) : locked ? (
-                <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
+                <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               ) : null}
             </label>
           );
         })}
       </div>
-      <p className="text-xs leading-5 text-pretty text-slate-500">
+      <p className="text-xs leading-5 text-pretty text-muted-foreground">
         {summary}{current ? '.' : ''}{someLocked ? ' Premium themes open after the plan is upgraded.' : ''}
       </p>
       {/* ADR-O37: the switch lists this invitation's own occasion; every other occasion's themes are in the theme list. */}
-      <p className="text-xs leading-5 text-pretty text-slate-500">
+      <p className="text-xs leading-5 text-pretty text-muted-foreground">
         Planning a different kind of event? Its themes are in the{' '}
-        <Link href="/dashboard/templates" className="underline underline-offset-2">
+        <Link href="/dashboard/templates" className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none">
           theme list
         </Link>
         . Picking one there starts a new invitation.

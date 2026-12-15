@@ -67,7 +67,7 @@ export function DateTimeInput({ label, value, zone, note, invalid = false, onCha
           setLastZone(timeZone);
           onChange(later && options[1] ? options[1] : options[0]);
         }}
-        className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
+        className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base text-foreground transition-[border-color] duration-150 hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive motion-reduce:transition-none"
       />
       {text && <p id={noteId} role={problem ? 'alert' : undefined} className={cn('text-sm leading-relaxed', problem ? 'text-destructive' : 'text-muted-foreground')}>{text}</p>}
       {choices.length === 2 && (

@@ -27,28 +27,42 @@ function EventTable({ events }: { events: EventRsvpSummary[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[520px] text-left text-sm">
         <caption className="sr-only">Attendance by event</caption>
-        <thead className="text-xs text-slate-500">
+        <thead className="border-b border-border text-xs text-muted-foreground">
           <tr>
-            <th scope="col" className="py-2 pr-4 font-semibold">Event</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Confirmed</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Maybe</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Declined</th>
-            <th scope="col" className="py-2 font-semibold">No answer yet</th>
+            <th scope="col" className="py-2.5 pr-4 font-medium">
+              Event
+            </th>
+            <th scope="col" className="py-2.5 pr-4 text-right font-medium">
+              Confirmed
+            </th>
+            <th scope="col" className="py-2.5 pr-4 text-right font-medium">
+              Maybe
+            </th>
+            <th scope="col" className="py-2.5 pr-4 text-right font-medium">
+              Declined
+            </th>
+            <th scope="col" className="py-2.5 text-right font-medium">
+              No answer yet
+            </th>
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-border">
           {events.map((event) => (
-            <tr key={event.id}>
-              <th scope="row" dir="auto" className={`py-2.5 pr-4 font-semibold text-slate-900 ${HOST_TEXT}`}>
+            <tr key={event.id} className="transition-colors duration-150 hover:bg-muted/25 motion-reduce:transition-none">
+              <th scope="row" dir="auto" className={`py-3 pr-4 font-semibold text-foreground ${HOST_TEXT}`}>
                 {event.title}
-                {event.inviteOnly && <span className="block text-xs font-normal text-slate-500">For {event.invited} invited guests only</span>}
+                {event.inviteOnly && (
+                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                    For {event.invited} invited guests only
+                  </span>
+                )}
               </th>
-              <td className="py-2.5 pr-4">
-                {event.counts.CONFIRMED} <span className="text-xs text-slate-500">({event.seats} people)</span>
+              <td className="py-3 pr-4 text-right tabular-nums text-foreground">
+                {event.counts.CONFIRMED} <span className="text-xs text-muted-foreground">({event.seats} people)</span>
               </td>
-              <td className="py-2.5 pr-4">{event.counts.MAYBE}</td>
-              <td className="py-2.5 pr-4">{event.counts.DECLINED}</td>
-              <td className="py-2.5">{event.counts.PENDING}</td>
+              <td className="py-3 pr-4 text-right tabular-nums text-foreground">{event.counts.MAYBE}</td>
+              <td className="py-3 pr-4 text-right tabular-nums text-foreground">{event.counts.DECLINED}</td>
+              <td className="py-3 text-right tabular-nums text-muted-foreground">{event.counts.PENDING}</td>
             </tr>
           ))}
         </tbody>
@@ -61,45 +75,58 @@ function QuestionRow({ question }: { question: QuestionSummary }) {
   return (
     <li className="flex flex-col gap-3 py-4">
       <div className="flex flex-col gap-1">
-        <h4 dir="auto" className={`text-sm font-semibold text-slate-900 ${HOST_TEXT}`}>
+        <h4 dir="auto" className={`text-sm font-semibold text-foreground ${HOST_TEXT}`}>
           {question.label}
         </h4>
-        <p className="text-xs text-slate-500">
-          {TYPE_LABEL[question.type]} · Answered {question.answered} · Not answered {question.unanswered}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span>{TYPE_LABEL[question.type]}</span>
+          <span className="tabular-nums">Answered: {question.answered}</span>
+          <span className="tabular-nums">Not answered: {question.unanswered}</span>
+        </div>
         {question.orphaned && (
-          <p className="text-xs text-amber-700">
+          <p className="text-xs leading-5 text-maybe">
             Not asked of guests: its condition refers to a question that was deleted. Answers already given are still shown.
           </p>
         )}
       </div>
       {question.options.length > 0 && (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-2.5">
           {question.options.map((option) => (
             <li key={option.option} className="flex flex-col gap-1">
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span dir="auto" className={HOST_TEXT}>
+                <span dir="auto" className={`text-foreground ${HOST_TEXT}`}>
                   {option.option}
-                  {option.retired && <span className="text-xs text-slate-500"> (retired option)</span>}
+                  {option.retired && <span className="text-xs text-muted-foreground"> (retired option)</span>}
                 </span>
-                <span className="shrink-0 tabular-nums text-slate-600">
+                <span className="shrink-0 tabular-nums text-muted-foreground">
                   {option.count} ({share(option.count, question.answered)}%)
                 </span>
               </div>
-              <div aria-hidden="true" className="h-1.5 rounded-full bg-slate-100">
-                <div className="h-1.5 rounded-full bg-brand-600" style={{ width: `${share(option.count, question.answered)}%` }} />
+              <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-1.5 rounded-full bg-primary" style={{ width: `${share(option.count, question.answered)}%` }} />
               </div>
             </li>
           ))}
         </ul>
       )}
       {question.numbers && (
-        <p className="text-sm text-slate-700">
-          Total {question.numbers.total} · terkecil {question.numbers.min} · terbesar {question.numbers.max}
-        </p>
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-foreground">
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-xs text-muted-foreground">Total</dt>
+            <dd className="font-semibold">{question.numbers.total}</dd>
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-xs text-muted-foreground">Lowest</dt>
+            <dd className="font-semibold">{question.numbers.min}</dd>
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-xs text-muted-foreground">Highest</dt>
+            <dd className="font-semibold">{question.numbers.max}</dd>
+          </div>
+        </dl>
       )}
       {(question.type === 'text' || question.type === 'textarea') && question.answered > 0 && (
-        <p className="text-xs text-slate-500">Text answers are shown per guest in the guest list.</p>
+        <p className="text-xs text-muted-foreground">Text answers are shown per guest in the guest list.</p>
       )}
     </li>
   );
@@ -109,19 +136,23 @@ function QuestionRow({ question }: { question: QuestionSummary }) {
 export function AnswerOverview({ questions, events }: { questions: QuestionSummary[]; events: EventRsvpSummary[] }) {
   if (!questions.length && !events.length) return null;
   return (
-    <section aria-labelledby="answer-overview" className="rounded-xl border bg-white p-5">
-      <h2 id="answer-overview" className="font-bold">Answer summary</h2>
-      <p className="mt-1 text-sm text-slate-500">Counted from the stored answers. A guest who has not answered is not counted as any answer.</p>
+    <section aria-labelledby="answer-overview" className="rounded-xl border border-border bg-card p-5">
+      <h2 id="answer-overview" className="text-base font-semibold text-foreground">
+        Answer summary
+      </h2>
+      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+        Counted from stored replies only. Guests who have not replied yet are not counted.
+      </p>
       {events.length > 0 && (
         <div className="mt-5 flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-slate-900">Attendance by event</h3>
+          <h3 className="text-sm font-semibold text-foreground">Attendance by event</h3>
           <EventTable events={events} />
         </div>
       )}
       {questions.length > 0 && (
         <div className="mt-5 flex flex-col">
-          <h3 className="text-sm font-semibold text-slate-900">Additional questions</h3>
-          <ul className="divide-y">
+          <h3 className="text-sm font-semibold text-foreground">Additional questions</h3>
+          <ul className="divide-y divide-border">
             {questions.map((question) => (
               <QuestionRow key={question.id} question={question} />
             ))}
@@ -136,15 +167,17 @@ export function AnswerOverview({ questions, events }: { questions: QuestionSumma
 export function GuestAnswers({ lines }: { lines: AnswerLine[] }) {
   if (!lines.length) return null;
   return (
-    <details className="mt-3 rounded-lg bg-slate-50 px-3 py-2">
-      <summary className="cursor-pointer text-xs font-semibold text-slate-700">Answers of this guest ({lines.length})</summary>
-      <dl className="mt-2 flex flex-col gap-2 text-sm">
+    <details className="mt-3 rounded-lg border border-border bg-muted/45 px-3.5 py-1">
+      <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        Answers of this guest ({lines.length})
+      </summary>
+      <dl className="flex flex-col gap-2.5 pb-3 pt-1 text-sm">
         {lines.map((line) => (
           <div key={line.key} className="flex flex-col gap-0.5">
-            <dt dir="auto" className={`text-xs text-slate-500 ${HOST_TEXT}`}>
+            <dt dir="auto" className={`text-xs font-medium text-muted-foreground ${HOST_TEXT}`}>
               {line.label}
             </dt>
-            <dd dir="auto" className={`whitespace-pre-line text-slate-900 ${HOST_TEXT}`}>
+            <dd dir="auto" className={`whitespace-pre-line text-foreground ${HOST_TEXT}`}>
               {line.value}
             </dd>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { DashboardCopyButton } from '@/components/dashboard/copy-button';
 import type { DetailConfig } from '@/lib/invitation/detail-config';
 import { linkPreviewOf, type LinkPreview } from '@/lib/invitation/link-preview';
 import { invitationPath } from '@/lib/invitation/public-path';
@@ -43,12 +44,14 @@ export function LinkPreviewCard({ link, eventType, config, coverOnly, dirty }: {
   if (!dirty && livePath && savedPath !== livePath) setSavedPath(livePath);
 
   if (!preview) {
-    return <p className="text-pretty text-sm leading-6 text-slate-500">The preview returns once the field you are editing is complete.</p>;
+    return <p className="text-pretty text-sm leading-6 text-muted-foreground">The preview returns once the field you are editing is complete.</p>;
   }
+
+  const fullUrl = `${link.origin}${invitationPath(link.slug)}`;
 
   return (
     <div className="flex flex-col gap-3">
-      <figure className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+      <figure className="overflow-hidden rounded-lg border border-border bg-muted/40">
         {link.imageServed && savedPath ? (
           <img
             src={savedPath}
@@ -57,24 +60,38 @@ export function LinkPreviewCard({ link, eventType, config, coverOnly, dirty }: {
             height={preview.image.height}
             loading="lazy"
             decoding="async"
-            className="aspect-[1200/630] h-auto w-full bg-slate-200 object-cover"
+            className="aspect-[1200/630] h-auto w-full bg-muted object-cover"
           />
         ) : (
-          <div className="flex aspect-[1200/630] items-center justify-center bg-slate-100 p-4 text-center text-xs leading-5 text-slate-500">
+          <div className="flex aspect-[1200/630] items-center justify-center bg-muted p-4 text-center text-xs leading-5 text-muted-foreground">
             The image appears here once the invitation is published.
           </div>
         )}
-        <figcaption className="flex flex-col gap-1 border-t border-slate-200 p-3">
-          <span className="line-clamp-2 text-pretty text-sm font-semibold text-slate-900">{preview.title}</span>
-          {preview.description ? <span className="line-clamp-3 text-xs leading-5 text-slate-600">{preview.description}</span> : null}
-          <span className="text-xs text-slate-500">{preview.host}</span>
+        <figcaption className="flex flex-col gap-1 border-t border-border bg-card p-3">
+          <span dir="auto" className="line-clamp-2 text-pretty text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
+            {preview.title}
+          </span>
+          {preview.description ? (
+            <span dir="auto" className="line-clamp-3 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+              {preview.description}
+            </span>
+          ) : null}
+          <span className="text-xs text-muted-foreground">{preview.host}</span>
         </figcaption>
       </figure>
-      <p className="break-all text-xs font-medium text-slate-700">
-        {link.origin}
-        {invitationPath(link.slug)}
-      </p>
-      <ul className="flex list-disc flex-col gap-1 pl-4 text-pretty text-xs leading-5 text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5">
+        <p className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-foreground">
+          {fullUrl}
+        </p>
+        <DashboardCopyButton
+          value={fullUrl}
+          label="Copy link"
+          copiedLabel="Copied"
+          ariaLabel="Copy invitation link"
+          variant="ghost"
+        />
+      </div>
+      <ul className="flex list-disc flex-col gap-1 pl-4 text-pretty text-xs leading-5 text-muted-foreground">
         {link.imageServed && dirty ? <li>The image shows the last saved version; the title and the text follow what you type.</li> : null}
         {coverOnly ? <li>A passcode protects this invitation, so a chat shows the cover only: no opening text and no date.</li> : null}
         <li>The title is the page title of the invitation; without one, it is the kind of event and the names. The text under it is the opening text.</li>

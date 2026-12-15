@@ -26,12 +26,12 @@ export function GuestLanguageChoice({ value, onChange }: { value?: string; famil
   const current: GuestLanguage = value === 'id' ? 'id' : 'en';
   return (
     <fieldset aria-describedby={hintId} className="space-y-3">
-      <legend className="text-xs font-semibold text-slate-700">Language for guests</legend>
+      <legend className="text-xs font-semibold text-foreground">Language for guests</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {OPTIONS.map((option) => (
           <label
             key={option.value}
-            className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm transition has-checked:border-brand-400 has-checked:bg-brand-50/60 has-focus-visible:ring-2 has-focus-visible:ring-brand-200"
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-3 text-sm transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-spring)] hover:border-foreground/30 hover:bg-muted/40 active:scale-[0.99] has-checked:border-foreground has-checked:bg-butter/45 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
           >
             <input
               type="radio"
@@ -39,18 +39,18 @@ export function GuestLanguageChoice({ value, onChange }: { value?: string; famil
               value={option.value}
               checked={current === option.value}
               onChange={() => onChange(option.value)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
             />
             <span className="flex flex-col gap-0.5">
-              <span lang={option.value} className="font-semibold text-slate-900">
+              <span lang={option.value} className="font-semibold text-foreground">
                 {option.label}
               </span>
-              <span className="text-xs leading-5 text-slate-500">{option.note}</span>
+              <span className="text-xs leading-5 text-muted-foreground">{option.note}</span>
             </span>
           </label>
         ))}
       </div>
-      <p id={hintId} className="text-pretty text-xs leading-5 text-slate-500">
+      <p id={hintId} className="text-pretty text-xs leading-5 text-muted-foreground">
         {
           'Guest pages are shown in English for now, on every layout. Your choice is saved and takes effect once the translation is available; it then also applies to the page title, the link preview, the calendar file and the QR pass. Text you write yourself (names, titles, greetings, event names) is never translated.'
         }

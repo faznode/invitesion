@@ -155,29 +155,42 @@ export function SaveStatus({ save, en, compact = false, live = true }: { save: E
   const { snapshot } = save;
   const text = statusText(snapshot, en);
   const retryable = snapshot.status === 'failed' && snapshot.problem?.kind === 'retry';
+  const savedFresh = snapshot.status === 'saved' && snapshot.savedAt !== null;
   const tone =
-    snapshot.status === 'failed' || snapshot.status === 'conflict' ? 'text-rose-700'
-    : snapshot.status === 'saved' && snapshot.savedAt !== null ? 'text-emerald-700'
-    : 'text-slate-600';
+    snapshot.status === 'failed' || snapshot.status === 'conflict'
+      ? 'border-destructive/25 bg-blush/45 text-destructive'
+      : savedFresh
+        ? 'border-yes/25 bg-mint/45 text-yes'
+        : snapshot.status === 'dirty' || snapshot.status === 'saving'
+          ? 'border-maybe/25 bg-butter/45 text-maybe'
+          : 'border-transparent bg-transparent text-muted-foreground';
   const Icon =
     snapshot.status === 'saving' ? Loader2
     : snapshot.status === 'failed' ? CloudOff
     : snapshot.status === 'conflict' ? AlertTriangle
-    : snapshot.status === 'saved' && snapshot.savedAt !== null ? Check
+    : savedFresh ? Check
     : null;
   return (
-    <span className={`inline-flex min-w-0 items-center gap-1.5 text-sm font-medium ${tone}`}>
-      <span {...(live ? { role: 'status', 'aria-live': 'polite' as const } : {})} className="inline-flex min-w-0 items-center gap-1.5">
-        {Icon && <Icon className={`h-4 w-4 shrink-0 ${snapshot.status === 'saving' ? 'animate-spin' : ''}`} aria-hidden />}
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
+      <span
+        {...(live ? { role: 'status', 'aria-live': 'polite' as const } : {})}
+        className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums transition-[background-color,border-color,color] duration-150 ease-[var(--ease-spring)] motion-reduce:transition-none ${tone}`}
+      >
+        {Icon && (
+          <Icon
+            className={`size-3.5 shrink-0 ${snapshot.status === 'saving' ? 'animate-spin motion-reduce:animate-none' : ''}`}
+            aria-hidden="true"
+          />
+        )}
         <span className={compact ? 'truncate' : ''}>{text}</span>
       </span>
       {retryable && (
         <button
           type="button"
           onClick={save.flush}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-semibold text-brand-700 underline underline-offset-2 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-destructive/30 bg-card px-3 text-xs font-semibold text-destructive transition-[background-color,border-color,transform] duration-150 hover:bg-blush/40 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+          <RotateCcw className="size-3.5" aria-hidden="true" />
           Try again
         </button>
       )}
@@ -189,14 +202,14 @@ export function SaveStatus({ save, en, compact = false, live = true }: { save: E
 export function ConflictBanner({ save, en }: { save: EditorSave; en: boolean }) {
   if (save.snapshot.status !== 'conflict') return null;
   return (
-    <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+    <div role="alert" className="mb-4 rounded-xl border border-maybe/35 bg-butter/55 p-4 text-sm text-foreground">
       <div className="flex items-start gap-2.5">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-maybe" aria-hidden="true" />
         <div className="min-w-0 space-y-1 leading-6">
           <p className="font-semibold">
             This invitation was just changed in another tab or device.
           </p>
-          <p>
+          <p className="text-muted-foreground">
             Your changes in this tab are not saved yet, and nothing was overwritten. Choose which version to keep.
           </p>
         </div>
@@ -205,14 +218,14 @@ export function ConflictBanner({ save, en }: { save: EditorSave; en: boolean }) 
         <button
           type="button"
           onClick={save.reload}
-          className="inline-flex min-h-10 items-center rounded-lg border border-amber-300 bg-white px-3.5 text-sm font-semibold text-amber-950 shadow-sm transition hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-foreground/25 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
           Load the latest version
         </button>
         <button
           type="button"
           onClick={save.overwrite}
-          className="inline-flex min-h-10 items-center rounded-lg bg-amber-900 px-3.5 text-sm font-semibold text-amber-50 shadow-sm transition hover:bg-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
           {'Keep this tab\u2019s version'}
         </button>
@@ -247,10 +260,10 @@ export function PreviewPane({ href, version, showCover, en }: { href: string; ve
   return (
     <aside aria-label={'Preview'} className="sticky top-16 hidden h-[calc(100vh-5rem)] w-[400px] shrink-0 flex-col gap-2 lg:flex">
       <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-sm font-bold text-slate-900">Preview</h2>
-        <span className="text-xs text-slate-500">Shows the last saved version</span>
+        <h2 className="text-sm font-semibold text-foreground">Preview</h2>
+        <span className="text-xs text-muted-foreground">Shows the last saved version</span>
       </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card">
         {[shown, ...(loading !== null ? [loading] : [])].map((v) => (
           <iframe
             key={`${v}-${showCover ? 'cover' : 'open'}`}

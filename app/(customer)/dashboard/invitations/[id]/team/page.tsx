@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
+import { ConfirmActionForm } from '@/components/dashboard/confirm-action-form';
+import {
+  DashboardEmptyState,
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardStatusBadge,
+  DashboardSurface,
+  type DashboardTone,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
@@ -17,19 +25,26 @@ export function generateMetadata(): Metadata {
   return metadataBehindFlag('TEAM_ACCESS', { title: 'Team & ushers', robots: { index: false, follow: false } });
 }
 
-const STATE_STYLE: Record<TeamRowState, { label: string; tone: string }> = {
-  active: { label: 'Active', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
-  pending: { label: 'Pending', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  expired: { label: 'Expired', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
+const STATE_STYLE: Record<TeamRowState, { label: string; tone: DashboardTone }> = {
+  active: { label: 'Active', tone: 'yes' },
+  pending: { label: 'Pending', tone: 'maybe' },
+  expired: { label: 'Expired', tone: 'neutral' },
 };
 
-const when = (at: Date) => at.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const when = (at: Date) =>
+  at.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /**
  * G-044 (D-057): the owner's team page. Join links for co-hosts and ushers, who accepted each one, and revocation.
  * Owner only (`manage`); flag off: 404.
  */
-export default async function TeamPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ revoked?: string; error?: string }> }) {
+export default async function TeamPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ revoked?: string; error?: string }>;
+}) {
   const user = await getUser();
   if (!user || user.role === 'ADMIN') redirect('/sign-in');
   if (!isFlagOn('TEAM_ACCESS')) notFound();
@@ -39,50 +54,49 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
   const [team, q] = await Promise.all([teamOf(id), searchParams]);
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <Link href={`/dashboard/invitations/${id}/manage`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Control center
-          </Link>
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{access.invitation.slug}</p>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Team & ushers</h1>
-          <p className="text-pretty text-sm leading-6 text-slate-600">
-            Invite a co-host to help manage guests, or an usher who only works the check-in desk. Content, design, payment and the team stay in your hands.
-          </p>
-        </header>
+        <DashboardPageHeader
+          backHref={`/dashboard/invitations/${id}/manage`}
+          backLabel="Control center"
+          slug={access.invitation.slug}
+          title="Team & ushers"
+          description="Invite a co-host to help run the guest list, or an usher who only works the check-in desk. Content, design, billing, and team access stay with you."
+        />
 
         {q.revoked && (
-          <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-            Access revoked. That person can no longer open this invitation.
-          </p>
+          <DashboardNotice tone="yes">Access revoked. That person can no longer open this invitation.</DashboardNotice>
         )}
         {q.error && (
-          <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-            That member or link was not found. It may already have been revoked.
-          </p>
+          <DashboardNotice tone="no">That member or link was not found. It may already have been revoked.</DashboardNotice>
         )}
 
         <TeamInvite invitationId={id} />
 
-        <section aria-labelledby="team-list-title" className="overflow-hidden rounded-xl border bg-white">
-          <div className="flex flex-col gap-1 border-b p-5">
-            <h2 id="team-list-title" className="font-bold text-slate-900">
+        <DashboardSurface as="section" aria-labelledby="team-list-title" className="overflow-hidden">
+          <div className="flex flex-col gap-1 border-b border-border p-5">
+            <h2 id="team-list-title" className="text-base font-semibold text-foreground">
               Members and links
             </h2>
-            <p className="text-sm leading-6 text-slate-600">Check the email of every member. If it is not the person you sent the link to, revoke the access.</p>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Check each member&apos;s email. If someone looks unfamiliar, revoke their access right away.
+            </p>
           </div>
           {team.length ? (
-            <ul className="divide-y">
+            <ul className="divide-y divide-border">
               {team.map((row) => (
                 <TeamItem key={row.id} row={row} invitationId={id} />
               ))}
             </ul>
           ) : (
-            <p className="p-5 text-sm text-slate-600">No members yet. Only you can open this invitation.</p>
+            <div className="p-5">
+              <DashboardEmptyState
+                title="No team members yet"
+                description="Right now only you can open this invitation. Create a join link above to invite a co-host or usher."
+              />
+            </div>
           )}
-        </section>
+        </DashboardSurface>
       </div>
     </section>
   );
@@ -90,32 +104,52 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
 
 function TeamItem({ row, invitationId }: { row: TeamRow; invitationId: number }) {
   const state = STATE_STYLE[row.state];
-  const action = row.state === 'active' ? 'Revoke access' : row.state === 'pending' ? 'Cancel the link' : 'Remove';
+  const triggerLabel = row.state === 'active' ? 'Revoke access' : row.state === 'pending' ? 'Cancel link' : 'Remove';
+  const confirmLabel =
+    row.state === 'active' ? 'Confirm revoke' : row.state === 'pending' ? 'Confirm cancel' : 'Confirm remove';
+
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
-      <UserRound className="hidden h-5 w-5 shrink-0 text-slate-500 sm:block" aria-hidden="true" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-slate-900">{row.label}</span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{ROLE_COPY[row.role].name}</span>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${state.tone}`}>{state.label}</span>
-        </p>
-        <p className="break-words text-xs leading-5 text-slate-600">
-          {row.member
-            ? `${row.member.name ? `${row.member.name} · ` : ''}${row.member.email}${row.acceptedAt ? ` · joined ${when(row.acceptedAt)}` : ''}`
-            : row.state === 'pending'
-              ? `Link not used yet · works until ${when(row.expiresAt)}`
-              : `Link was not used by ${when(row.expiresAt)}`}
-        </p>
+    <li className="flex flex-col gap-3 p-4 transition-colors duration-150 hover:bg-muted/25 motion-reduce:transition-none sm:flex-row sm:items-center sm:p-5">
+      <UserRound className="hidden h-5 w-5 shrink-0 text-muted-foreground sm:block" aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span dir="auto" className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
+            {row.label}
+          </span>
+          <DashboardStatusBadge tone="neutral">{ROLE_COPY[row.role].name}</DashboardStatusBadge>
+          <DashboardStatusBadge tone={state.tone}>{state.label}</DashboardStatusBadge>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-muted-foreground">
+          {row.member ? (
+            <>
+              {row.member.name && (
+                <span dir="auto" className="[overflow-wrap:anywhere]">
+                  {row.member.name}
+                </span>
+              )}
+              <span className="break-all">{row.member.email}</span>
+              {row.acceptedAt && <span className="tabular-nums">Joined {when(row.acceptedAt)}</span>}
+            </>
+          ) : row.state === 'pending' ? (
+            <>
+              <span>Link not used yet</span>
+              <span className="tabular-nums">Works until {when(row.expiresAt)}</span>
+            </>
+          ) : (
+            <span className="tabular-nums">Link expired unused on {when(row.expiresAt)}</span>
+          )}
+        </div>
       </div>
-      <form action={revokeTeamMember}>
-        <input type="hidden" name="invitationId" value={invitationId} />
-        <input type="hidden" name="rowId" value={row.id} />
-        <button className="min-h-10 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-800 hover:bg-rose-50">
-          {action}
-          <span className="sr-only">: {row.label}</span>
-        </button>
-      </form>
+      <div className="shrink-0">
+        <ConfirmActionForm
+          action={revokeTeamMember}
+          fields={{ invitationId, rowId: row.id }}
+          triggerLabel={triggerLabel}
+          confirmLabel={confirmLabel}
+          srContext={row.label}
+          tone="destructive"
+        />
+      </div>
     </li>
   );
 }

@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
+import { DashboardNotice, DashboardPageHeader } from '@/components/dashboard/dashboard-primitives';
 import { GuestImport } from '@/components/dashboard/guest-import';
 import { getUser } from '@/lib/db/queries';
 import { isFlagOn } from '@/lib/flags';
@@ -11,7 +10,13 @@ import { commitGuestImport, previewGuestImport } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function GuestImportPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function GuestImportPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
   if (!isFlagOn('GUEST_IMPORT')) notFound();
   const user = await getUser();
   if (!user || user.role === 'ADMIN') redirect('/sign-in');
@@ -22,28 +27,18 @@ export default async function GuestImportPage({ params, searchParams }: { params
   if (!access) notFound();
   const invitation = access.invitation;
   const error = importErrorMessage((await searchParams).error);
+
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <header>
-          <Link href={`/dashboard/invitations/${id}/guests`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Guests, RSVP & Check-in
-          </Link>
-          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-950">Import guests</h1>
-          <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-slate-500">
-            Paste a list from Excel or Google Sheets, or choose a CSV file. Its columns: name, WhatsApp number, category, number of guests
-            (in any order when there is a header row). The preview marks invalid numbers and guests already on the list; only the rows that
-            pass are imported, all at once, and the import can be undone. At most {ROSTER_LIMITS.maxImportRows.toLocaleString('en-GB')} rows
-            per import and {ROSTER_LIMITS.maxGuests.toLocaleString('en-GB')} guests per invitation.
-          </p>
-        </header>
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+        <DashboardPageHeader
+          backHref={`/dashboard/invitations/${id}/guests`}
+          backLabel="Guests, RSVP & check-in"
+          slug={invitation.slug}
+          title="Import guests"
+          description={`Paste rows from Excel or Google Sheets, or pick a CSV file with name, WhatsApp number, category, and guest count (any column order if you include a header row). The preview flags invalid numbers and duplicates before anything is saved, and you can undo the import afterwards. Up to ${ROSTER_LIMITS.maxImportRows.toLocaleString('en-GB')} rows per import and ${ROSTER_LIMITS.maxGuests.toLocaleString('en-GB')} guests per invitation.`}
+        />
+        {error && <DashboardNotice tone="no">{error}</DashboardNotice>}
         <GuestImport invitationId={id} preview={previewGuestImport} commit={commitGuestImport} />
       </div>
     </section>

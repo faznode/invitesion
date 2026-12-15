@@ -8,11 +8,15 @@ import { join } from 'node:path';
 // The inline "See the waiting list" link sits inside a sentence (WCAG 2.5.8 inline exception) and is not listed.
 const source = readFileSync(join(process.cwd(), 'app/(customer)/dashboard/page.tsx'), 'utf8');
 
-/** The className of the tag that contains `marker`. */
+/** The className of the link tag that contains `marker`. */
 function classOfTag(marker: string): string {
   const at = source.indexOf(marker);
   assert.ok(at >= 0, `marker not found: ${marker}`);
-  const tag = source.slice(source.lastIndexOf('<', at));
+  const openLink = source.lastIndexOf('<Link', at);
+  const openAnchor = source.lastIndexOf('<a', at);
+  const start = Math.max(openLink, openAnchor);
+  assert.ok(start >= 0, `no enclosing link tag for ${marker}`);
+  const tag = source.slice(start, source.indexOf('>', start) + 1);
   const cls = tag.match(/className=\{?[`"]([^`"]+)[`"]/);
   assert.ok(cls, `no className on the tag of ${marker}`);
   return cls[1];
@@ -20,11 +24,11 @@ function classOfTag(marker: string): string {
 
 const targets: ReadonlyArray<readonly [string, string]> = [
   ['first-run Choose a theme', 'mt-7 inline-flex'],
-  ['New invitation', 'border-brand-200 bg-white px-3.5'],
-  ['Open invitation', 'bg-slate-900 px-3 py-2'],
-  ['See all', '<Link href="/dashboard/invitations" '],
-  ['Browse the guides', '<Link href="/resources/help-center"'],
-  ['support email', '<a href="mailto:hello@invitesion.id"'],
+  ['New invitation', 'New invitation'],
+  ['Open invitation', 'href={`/dashboard/invitations/${id}/manage`}'],
+  ['See all', 'href="/dashboard/invitations"'],
+  ['Browse the guides', 'href="/resources/help-center"'],
+  ['support email', 'href="mailto:hello@invitesion.id"'],
 ];
 
 for (const [label, marker] of targets) {
