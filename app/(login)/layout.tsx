@@ -4,31 +4,67 @@ import { AuthProvider } from '@/components/auth/auth-provider';
 import { Wordmark } from '@/components/brand/wordmark';
 import { InviteCard } from '@/components/site/invite-card';
 
-const PREVIEW_CARD = {
-  photo: '/site/covers/wedding.webp',
-  photoAlt: '',
-  eyebrow: 'Saturday, 12 June',
-  names: 'Clara & Daniel',
-  date: 'Jakarta · 4:00 pm',
-};
+const PREVIEW_CARDS = [
+  {
+    category: 'Wedding',
+    photo: '/site/covers/wedding.webp',
+    photoAlt: '',
+    eyebrow: 'Saturday, 12 June',
+    names: 'Clara & Daniel',
+    date: 'Jakarta · 4:00 pm',
+  },
+  {
+    category: 'Corporate',
+    photo: '/site/covers/conference.webp',
+    photoAlt: '',
+    eyebrow: 'Annual Forum',
+    names: 'Northstar Summit',
+    date: 'Singapore · 9:00 am',
+  },
+  {
+    category: 'Birthday',
+    photo: '/site/covers/birthday.webp',
+    photoAlt: '',
+    eyebrow: 'Friday, 18 July',
+    names: 'Maya Turns 30',
+    date: 'Bandung · 7:00 pm',
+  },
+] as const;
+
+const OCCASION_GROUPS = [
+  'Weddings',
+  'Birthdays',
+  'Corporate & Launches',
+  'Family & Milestones',
+  'Community & Galas',
+] as const;
 
 const HIGHLIGHTS = [
-  'Personal link for every guest, with their name ready.',
-  'Replies and wishes land in one clean list.',
-  'Free to draft. Pay once when you are ready to share.',
+  {
+    title: 'Personal links',
+    detail: 'Every guest gets their own link with their name ready.',
+  },
+  {
+    title: 'Live RSVP & check-in',
+    detail: 'Replies, meal choices, and wishes land in one clean list.',
+  },
+  {
+    title: 'Free to draft',
+    detail: 'Build at your own pace and pay once when ready to publish.',
+  },
 ] as const;
 
 /**
  * Editorial split-screen layout for customer sign-in and sign-up.
  *
- * Desktop pairs a quiet brand and preview column on the left with a focused
+ * Desktop pairs a balanced multi-occasion showcase on the left with a focused
  * auth card column on the right; mobile collapses to a single column with a
  * compact top bar and legal links at the foot.
  */
 export default function LoginGroupLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh grid-cols-1 bg-background text-foreground lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border bg-muted lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
+    <div className="grid min-h-dvh grid-cols-1 bg-background text-foreground lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
+      <aside className="hidden border-r border-border bg-muted lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
         <div className="flex items-center justify-between gap-4">
           <Wordmark look="site" size="md" />
           <Link
@@ -40,41 +76,65 @@ export default function LoginGroupLayout({ children }: { children: React.ReactNo
           </Link>
         </div>
 
-        <div className="my-auto flex flex-col gap-8 py-8">
-          <div className="flex max-w-md flex-col gap-3">
+        <div className="my-auto flex w-full max-w-xl flex-col gap-6 py-6">
+          <div className="flex flex-col gap-3">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Digital invitations
+              One platform for every occasion
             </p>
             <h2 className="text-balance text-3xl font-bold tracking-tight text-foreground xl:text-4xl">
-              Your guest list, without the spreadsheet.
+              Digital invitations for every event, without the spreadsheet.
             </h2>
             <p className="text-pretty text-base leading-relaxed text-muted-foreground">
-              Build an invitation at your own pace, preview every detail, and share one calm link when the date is set.
+              From weddings and milestone birthdays to company summits and community galas — build your page, manage guests, and share one calm link.
             </p>
           </div>
 
-          <div className="grid max-w-md grid-cols-[136px_minmax(0,1fr)] items-center gap-5 rounded-2xl border border-border bg-card p-4">
-            <div aria-hidden="true" className="w-[136px] shrink-0">
-              <InviteCard data={PREVIEW_CARD} sizes="136px" />
-            </div>
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
-              {HIGHLIGHTS.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm leading-snug text-foreground">
+          <ul aria-label="Supported event categories" className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {OCCASION_GROUPS.map((group) => (
+              <li
+                key={group}
+                className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground"
+              >
+                {group}
+              </li>
+            ))}
+          </ul>
+
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-3 gap-3.5 rounded-2xl border border-border bg-card p-3.5"
+          >
+            {PREVIEW_CARDS.map((card) => (
+              <div key={card.category} className="flex flex-col gap-2">
+                <InviteCard data={card} sizes="180px" />
+                <span className="text-center text-xs font-medium text-muted-foreground">{card.category}</span>
+              </div>
+            ))}
+          </div>
+
+          <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0">
+            {HIGHLIGHTS.map((item) => (
+              <li
+                key={item.title}
+                className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5"
+              >
+                <div className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
                   >
                     <Check className="h-3 w-3" />
                   </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  <span className="text-xs font-semibold text-foreground">{item.title}</span>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-sm text-muted-foreground">
-          <span>One-time payment. No subscription.</span>
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground">
+          <span>One-time payment per event. No subscription.</span>
           <nav aria-label="Legal" className="flex items-center gap-5">
             <Link
               href="/privacy"
