@@ -38,7 +38,7 @@ test('the coverage ledger rejects incorrect exits even when totals agree and req
       [original.replace('| 1. Discover', '```\n| 1. Discover'), /visible Markdown/],
       [original.replace('`GUEST_CALENDAR`,', '`GUEST_CALENDAR`, `unknown`, '), /Invalid pending setting/],
       [original.replace('`GUEST_CALENDAR`,', '`GUEST_CALENDAR`, `GUEST_CALENDAR`,'), /Pending choices: duplicate/],
-      [original.replace('the 30 pending settings', 'the 29 pending settings'), /pending setting count/],
+      [original.replace('the 30 ADR-O50 settings', 'the 29 ADR-O50 settings'), /pending setting count/],
     ];
     for (const [text, reason] of mutations) {
       assert.notEqual(text, original, String(reason));

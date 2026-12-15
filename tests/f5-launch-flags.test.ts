@@ -6,45 +6,65 @@ import { reviewLaunchFlags } from '../scripts/verify-launch-flags';
 
 const overview = readFileSync('docs/PROJECT_OVERVIEW.md', 'utf8');
 const decisions = readFileSync('docs/build/decisions.md', 'utf8');
-const review = (text = overview, env: Record<string, string> = {}) => reviewLaunchFlags(text, decisions, env);
+const LAUNCH_OVERRIDES: Record<string, string> = {
+  FLAG_OPAQUE_GUEST_LINKS: 'on',
+  FLAG_GUEST_READING: 'off',
+  FLAG_POST_EVENT_MEMORY: 'on',
+  FLAG_SELF_REGISTRATION: 'on',
+  FLAG_EDITOR_AUTOSAVE: 'on',
+  FLAG_CREATION_WIZARD: 'on',
+  FLAG_GUEST_PASS: 'on',
+  FLAG_TEAM_ACCESS: 'on',
+  FLAG_HOST_LOGS: 'on',
+  FLAG_WISHES_BOOK: 'on',
+  FLAG_INVITATION_DELETION: 'on',
+  FLAG_RECEIPTS: 'on',
+  FLAG_COUPONS: 'on',
+  FLAG_WORKSPACES: 'on',
+  FLAG_OCCASION_PROFILES: 'on',
+};
+const review = (text = overview, env: Record<string, string> = LAUNCH_OVERRIDES) => reviewLaunchFlags(text, decisions, env);
 
 test('F.5: the owner sheet accounts for every default without turning a default into consent', () => {
   const { total, pending, problems } = review();
   assert.deepEqual(problems, []);
   assert.equal(total, flagNames.length);
   assert.equal(flagNames.filter((name) => isFlagOn(name, {})).length, 16);
-  assert.deepEqual(pending, flagNames.filter((name) => name !== 'CARD_RAIL' && name !== 'GUEST_LANGUAGE'));
+  assert.deepEqual(pending, []);
+  assert.equal(review(overview, {}).problems.length, Object.keys(LAUNCH_OVERRIDES).length);
   assert.match(overview, /\| CARD_RAIL \| off \| off \| ADR-O26 \|/);
   assert.match(overview, /\| GUEST_LANGUAGE \| off \| off \| ADR-O33 \|/);
+  assert.match(overview, /\| GUEST_READING \| on \| off \| ADR-O50 \|/);
+  assert.match(overview, /\| COUPONS \| off \| on \| ADR-O50 \|/);
 });
 
 test('F.5: missing, repeated, unrecognized, unsigned and stale rows cannot pass', () => {
   const row = overview.split('\n').find((line) => line.startsWith('| GUEST_PASS |'))!;
   assert.throws(() => review(overview.replace(row, `${row}\n${row}`)), /Duplicate flag/);
   assert.throws(() => review(overview.replace(row, row.replace('GUEST_PASS', 'STALE'))), /Invalid F.5 row/);
-  for (const replacement of ['', row.replace('off', 'on'), row.replace('pending', 'on'), row.replace('pending | —', 'on | ADR-O99999')]) {
+  for (const replacement of ['', row.replace('off | on', 'on | on'), row.replace('on | ADR-O50', 'pending | —'), row.replace('ADR-O50', 'ADR-O99999')]) {
     assert.match(review(overview.replace(row, replacement)).problems.join('\n'), /GUEST_PASS/);
   }
 });
 
 test('F.5: compare effective values, reject malformed overrides and never report their contents', () => {
-  for (const off of ['off', '0', ' FALSE ']) assert.deepEqual(review(overview, { FLAG_CARD_RAIL: off }).problems, []);
-  for (const on of ['on', '1', ' TRUE ']) assert.match(review(overview, { FLAG_CARD_RAIL: on }).problems.join(''), /differs from ADR-O26/);
-  const bad = review(overview, { FLAG_GUEST_PASS: 'not-a-boolean', FLAG_GUEST_PAS: 'on' });
-  assert.deepEqual(bad.problems, ['GUEST_PASS: invalid override', 'Unknown flag: FLAG_GUEST_PAS']);
-  assert.ok(bad.pending.includes('GUEST_PASS'));
+  for (const off of ['off', '0', ' FALSE ']) assert.deepEqual(review(overview, { ...LAUNCH_OVERRIDES, FLAG_CARD_RAIL: off }).problems, []);
+  for (const on of ['on', '1', ' TRUE ']) assert.match(review(overview, { ...LAUNCH_OVERRIDES, FLAG_CARD_RAIL: on }).problems.join(''), /differs from ADR-O26/);
+  const bad = review(overview, { ...LAUNCH_OVERRIDES, FLAG_GUEST_PASS: 'not-a-boolean', FLAG_GUEST_PAS: 'on' });
+  assert.deepEqual(bad.problems, ['GUEST_PASS: invalid override', 'GUEST_PASS: effective value differs from ADR-O50', 'Unknown flag: FLAG_GUEST_PAS']);
+  assert.deepEqual(bad.pending, []);
 });
 
 test('F.5: an unrelated, swapped, contradictory or duplicate decision is not consent', () => {
-  const borrowed = overview.replace(/\| (on|off) \| pending \| — \|/g, '| $1 | $1 | ADR-O26 |');
+  const borrowed = overview.replace(/\| (on|off) \| ADR-O50 \|/g, '| $1 | ADR-O26 |');
   assert.equal(review(borrowed).problems.length, 30);
   const wrongId = overview.replace('off | ADR-O26', 'off | ADR-O33');
   const wrongState = overview.replace('off | ADR-O26', 'on | ADR-O26');
-  for (const input of [review(wrongId), review(wrongState, { FLAG_CARD_RAIL: 'on' })]) {
+  for (const input of [review(wrongId), review(wrongState, { ...LAUNCH_OVERRIDES, FLAG_CARD_RAIL: 'on' })]) {
     assert.match(input.problems.join('\n'), /CARD_RAIL.*decision/);
   }
   const repeated = decisions + '\n| **ADR-O900** | Test | F.5: `FLAG_CARD_RAIL=off` |';
-  assert.throws(() => reviewLaunchFlags(overview, repeated, {}), /Duplicate.*CARD_RAIL/);
+  assert.throws(() => reviewLaunchFlags(overview, repeated, LAUNCH_OVERRIDES), /Duplicate.*CARD_RAIL/);
   const row = overview.split('\n').find((line) => line.startsWith('| CARD_RAIL |'))!;
   assert.throws(() => review(overview.replace(row, `${row}\n  ${row}`)), /Duplicate flag/);
   assert.throws(() => review(overview.replace(row, `${row}\n${row.slice(1)}`)), /Invalid F.5 row/);
@@ -68,7 +88,7 @@ test('F.5: a draft, malformed binding or compact duplicate in the decision regis
   }
   assert.match(reviewLaunchFlags(overview, decisions.replace(approval, `<!-- ${approval} -->`), {}).problems.join(''), /CARD_RAIL/);
   const compact = decisions.replace('| **ADR-O26** |', '|**ADR-O26**|');
-  assert.deepEqual(reviewLaunchFlags(overview, compact, {}), review());
+  assert.deepEqual(reviewLaunchFlags(overview, compact, LAUNCH_OVERRIDES), review());
 });
 
 const ownerHeading = "## 2. The owner's decisions";

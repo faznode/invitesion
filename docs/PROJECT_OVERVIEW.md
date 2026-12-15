@@ -5,7 +5,7 @@
 > OWNER: Architect
 > DEPS: DATABASE_SCHEMA.md, docs/systems/*, build/decisions.md, build/contracts.md
 > GREP: decisions, panel, revisions, URL, prices, open items, expiry, competitor, asset bank
-> UPDATED: 2026-12-12 UTC (F.5 status-cell format and owner holds; defaults unchanged; original brief 2026-07-16)
+> UPDATED: 2026-12-16 UTC (session 79: all 30 remaining F.5 launch flags decided under ADR-O50 — 29 on, GUEST_READING off, 0 pending; runtime defaults unchanged; original brief 2026-07-16)
 
 ## Concept
 A digital invitation service for Indonesia. Customers draft for free, pay once per invitation and use a self-service dashboard. This is not a subscription. The original list of weddings, birthdays, corporate events and family ceremonies was superseded on 2026-12-05 by ADR-O22. There are 23 active categories and four excluded ones, none hidden. See `build/decisions.md` §7 and `build/contracts.md` §9.
@@ -39,42 +39,42 @@ A digital invitation service for Indonesia. Customers draft for free, pay once p
 
 ## Launch flag matrix (F.5)
 
-**Not approved for launch.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect. See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. Keep the rows together in the owner table in `build/decisions.md` §2. Keep both evidence documents in plain Markdown: one exact heading per table, unindented rows, no HTML wrappers, block comments or fenced examples. A standalone one-line summary comment is allowed. Keep owner IDs unique, including earlier plain-text entries. Keep both outer pipes on each row and use ordinary, unescaped column separators. Use three cells for every row of the owner table and a bold decision ID for each approval. Put only standalone bindings in the corresponding owner decision's status cell, such as F.5: `FLAG_CARD_RAIL=off`. Separate multiple bindings with a semicolon. A draft, a mention in prose, a malformed binding or an unrelated decision ID cannot stand in for approval. The operator must also verify the running engine separately; preflight compares its occasion profile setting with the web configuration.
+**Owner decisions complete (32 of 32 decided, 0 pending); staging proof and go/no-go remain separate.** Default is the application value without an override, not permission to ship. Launch records an explicit owner decision only. A pending entry blocks F.5 even if its default looks reasonable. The two earlier off decisions follow ADR-O26 and ADR-O33 while their conditions remain in effect, and the remaining 30 decisions follow ADR-O50 (29 on, `GUEST_READING` off). See `build/production-runbook.md` §7 for the check and `build/decisions.md` for the decisions. Keep the rows together in the owner table in `build/decisions.md` §2. Keep both evidence documents in plain Markdown: one exact heading per table, unindented rows, no HTML wrappers, block comments or fenced examples. A standalone one-line summary comment is allowed. Keep owner IDs unique, including earlier plain-text entries. Keep both outer pipes on each row and use ordinary, unescaped column separators. Use three cells for every row of the owner table and a bold decision ID for each approval. Put only standalone bindings in the corresponding owner decision's status cell, such as F.5: `FLAG_CARD_RAIL=off`. Separate multiple bindings with a semicolon. A draft, a mention in prose, a malformed binding or an unrelated decision ID cannot stand in for approval. The operator must also verify the running engine separately; preflight compares its occasion profile setting with the web configuration.
 
 | Flag | Default | Launch | Decision | What to verify before relying on the setting |
 |---|---|---|---|---|
 | CARD_RAIL | off | off | ADR-O26 | Keep international card collection closed. No USD order while closed. |
-| GUEST_CALENDAR | on | pending | — | Event dates and calendar exports across time zones. |
-| OPAQUE_GUEST_LINKS | off | pending | — | F.2: decide new links; keep existing links working. |
-| RSVP_MAYBE | on | pending | — | Confirm the tentative response and its reporting. |
-| RSVP_QUESTIONS | on | pending | — | Confirm custom fields and retained answers. |
-| RSVP_PER_EVENT | on | pending | — | Check multi-event capacity and per-event replies. |
-| INVITE_ONLY_EVENTS | on | pending | — | Confirm restricted events stay private on general links. |
-| GUEST_MUSIC | on | pending | — | Playback only after a gesture; check music rights. |
-| DEFAULT_FAMILY | on | pending | — | Verify new designs and existing invitations separately. |
+| GUEST_CALENDAR | on | on | ADR-O50 | Event dates and calendar exports across time zones. |
+| OPAQUE_GUEST_LINKS | off | on | ADR-O50 | F.2: decide new links; keep existing links working. |
+| RSVP_MAYBE | on | on | ADR-O50 | Confirm the tentative response and its reporting. |
+| RSVP_QUESTIONS | on | on | ADR-O50 | Confirm custom fields and retained answers. |
+| RSVP_PER_EVENT | on | on | ADR-O50 | Check multi-event capacity and per-event replies. |
+| INVITE_ONLY_EVENTS | on | on | ADR-O50 | Confirm restricted events stay private on general links. |
+| GUEST_MUSIC | on | on | ADR-O50 | Playback only after a gesture; check music rights. |
+| DEFAULT_FAMILY | on | on | ADR-O50 | Verify new designs and existing invitations separately. |
 | GUEST_LANGUAGE | off | off | ADR-O33 | No language picker until the translation system exists. |
-| GUEST_SHARE | on | pending | — | Public invitation link only, never a personal link. |
-| GUEST_READING | on | pending | — | Check larger text and reduced motion on guest devices. |
-| CARD_EXPORT | on | pending | — | Personal print cards remain owner-only. |
-| GUEST_MAP | on | pending | — | No external map request before a guest asks. |
-| VERSION_HISTORY | on | pending | — | F.14: old versions restore without changing design rights. |
-| GUEST_PASSCODE | on | pending | — | Confirm protected invitations stay gated on every surface. |
-| POST_EVENT_MEMORY | off | pending | — | F.1: approve guest photo notice, retention and moderation. |
-| IMAGE_VARIANTS | on | pending | — | F.15: confirm scheduled processing and fallback to originals. |
-| GUEST_IMPORT | on | pending | — | Confirm consent, preview and undo on both writers. |
-| SELF_REGISTRATION | off | pending | — | F.1: approve collection notice and test the request queue. |
-| EDITOR_AUTOSAVE | off | pending | — | F.4: real-account save, conflict and preview round trip. |
-| CREATION_WIZARD | off | pending | — | E.7: a real sign-up preserves the draft. |
-| GUEST_PASS | off | pending | — | F.4: scan, offline replay, manual entry and desk counts. |
-| TEAM_ACCESS | off | pending | — | F.4: verify co-host, usher and revoked access. |
-| HOST_LOGS | off | pending | — | F.6: one seating list for the screen and export. |
-| WISHES_BOOK | off | pending | — | Verify owner-only PDF and excluded private data. |
-| INVITATION_DELETION | off | pending | — | F.1 and F.15: retention, restore window and scheduled purge. |
-| RECEIPTS | off | pending | — | F.15: prove issuance independently of receipt visibility. |
-| COUPONS | off | pending | — | M5: expired orders release reservations. |
-| WORKSPACES | off | pending | — | F.4: membership, client boundaries and revocation. |
-| GUEST_WRITE_LIMITS | on | pending | — | Confirm limits and trusted address handling on the target stack. |
-| OCCASION_PROFILES | off | pending | — | C4: verify creation, editing and rollback on the engine. |
+| GUEST_SHARE | on | on | ADR-O50 | Public invitation link only, never a personal link. |
+| GUEST_READING | on | off | ADR-O50 | Keep large-text reading toggle off on guest pages. |
+| CARD_EXPORT | on | on | ADR-O50 | Personal print cards remain owner-only. |
+| GUEST_MAP | on | on | ADR-O50 | No external map request before a guest asks. |
+| VERSION_HISTORY | on | on | ADR-O50 | F.14: old versions restore without changing design rights. |
+| GUEST_PASSCODE | on | on | ADR-O50 | Confirm protected invitations stay gated on every surface. |
+| POST_EVENT_MEMORY | off | on | ADR-O50 | F.1: approve guest photo notice, retention and moderation. |
+| IMAGE_VARIANTS | on | on | ADR-O50 | F.15: confirm scheduled processing and fallback to originals. |
+| GUEST_IMPORT | on | on | ADR-O50 | Confirm consent, preview and undo on both writers. |
+| SELF_REGISTRATION | off | on | ADR-O50 | F.1: approve collection notice and test the request queue. |
+| EDITOR_AUTOSAVE | off | on | ADR-O50 | F.4: real-account save, conflict and preview round trip. |
+| CREATION_WIZARD | off | on | ADR-O50 | E.7: a real sign-up preserves the draft. |
+| GUEST_PASS | off | on | ADR-O50 | F.4: scan, offline replay, manual entry and desk counts. |
+| TEAM_ACCESS | off | on | ADR-O50 | F.4: verify co-host, usher and revoked access. |
+| HOST_LOGS | off | on | ADR-O50 | F.6: one seating list for the screen and export. |
+| WISHES_BOOK | off | on | ADR-O50 | Verify owner-only PDF and excluded private data; add one default designed PDF theme later. |
+| INVITATION_DELETION | off | on | ADR-O50 | F.1 and F.15: retention, restore window and scheduled purge. |
+| RECEIPTS | off | on | ADR-O50 | F.15: prove issuance independently of receipt visibility. |
+| COUPONS | off | on | ADR-O50 | M5: expired orders release reservations. |
+| WORKSPACES | off | on | ADR-O50 | F.4: membership, client boundaries and revocation. |
+| GUEST_WRITE_LIMITS | on | on | ADR-O50 | Confirm limits and trusted address handling on the target stack. |
+| OCCASION_PROFILES | off | on | ADR-O50 | C4: verify creation, editing and rollback on the engine. |
 
 ## Competitor snapshot (July 2026, historical research only)
 | Platform | Price | Active period | Revisions | Per-guest URL | AI |

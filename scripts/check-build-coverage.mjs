@@ -64,20 +64,20 @@ compare('Journeys', ids(matrix, /^\| \*\*(\d+)\. /gm), journeys.map(([label]) =>
 const findings = ids(`${guide('competitor-workflows')}\n${matrix}`, /^\| \*\*(CW-\d+)\*\*/gm);
 compare('Competitor findings', findings, journeys.flatMap(([, references]) => references.split(', ')), true);
 
-const pending = rows(read('PROJECT_OVERVIEW')).filter(([, , value]) => value === 'pending').map(([key]) => key);
+const acceptance = rows(read('PROJECT_OVERVIEW')).filter(([, , value, decision]) => value === 'pending' || decision === 'ADR-O50').map(([key]) => key);
 const assignments = table('Acceptance group', 3).flatMap(([, cell]) => cell.split(', ').map((entry) => {
   assert.match(entry, /^`[A-Z][A-Z_0-9]+`$/, `Invalid pending setting: ${entry}`);
   return entry.slice(1, -1);
 }));
-compare('Pending choices', pending, assignments);
+compare('Pending choices', acceptance, assignments);
 // Rows outside their actual tables must not be able to contradict a checked disposition.
 const allRows = rows(coverage);
 assert.equal(allRows.filter(([label]) => /^(?:[ABEF]\.\d+|[CM]\d+)\b/.test(label)).length, steps.length, 'Stray step row');
 assert.equal(allRows.filter(([label]) => /^\d+\. /.test(label)).length, journeys.length, 'Stray journey row');
-assert.equal(allRows.flatMap(([, cell]) => ids(cell ?? '', /`([A-Z][A-Z_0-9]+)`/g)).length, pending.length, 'Stray setting row');
-assert.ok(lines.includes(`## Proposed acceptance order for the ${pending.length} pending settings`), 'Reconcile the pending setting count');
+assert.equal(allRows.flatMap(([, cell]) => ids(cell ?? '', /`([A-Z][A-Z_0-9]+)`/g)).length, acceptance.length, 'Stray setting row');
+assert.ok(lines.includes(`## Proposed acceptance order for the ${acceptance.length} ADR-O50 settings`), 'Reconcile the pending setting count');
 const [current, original] = guide('design-system').split('### Original session 13 observations');
 assert.ok(original, 'Missing design baseline');
 const issues = ids(current, /^\| (DS-\d+) \|/gm);
 compare('Design findings', [...ids(original, /^\| (DS-\d+) \|/gm), ...ids(guide('audit-register'), /\b(DS-\d+)\b/g)], issues);
-console.log('Coverage only, not release approval:', { ...counts, journeys: journeys.length, findings: new Set(findings).size, settings: pending.length, design: issues.length });
+console.log('Coverage only, not release approval:', { ...counts, journeys: journeys.length, findings: new Set(findings).size, settings: acceptance.length, design: issues.length });
