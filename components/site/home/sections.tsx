@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, CheckCheck, Minus, Plus } from 'lucide-react';
 import { startDraftHref } from '@/lib/invitation/start-draft-href';
+import { isFlagOn } from '@/lib/flags';
 import type { Locale } from '@/lib/i18n';
 import { claimStatus, type CapabilityId } from '@/lib/marketing/capabilities';
 import { howYouPay } from '@/lib/marketing/payment-claim';
@@ -228,7 +229,14 @@ export function PricingMenu({ locale, currency }: { locale: Locale; currency: Cu
             <div {...reveal(2, m.priceGroup)}>
               <h3>Every invitation includes</h3>
               <div className={m.includes}>
-                {['Personal links', 'RSVP and guest list', 'Venue map', 'Live edits', '12 months online', 'QRIS or card'].map((item) => (
+                {[
+                  'Personal links',
+                  'RSVP and guest list',
+                  'Venue map',
+                  'Live edits',
+                  '12 months online',
+                  isFlagOn('CARD_RAIL') ? 'QRIS or card' : 'Pay with QRIS',
+                ].map((item) => (
                   <span key={item} className={s.chip}>
                     {item}
                   </span>

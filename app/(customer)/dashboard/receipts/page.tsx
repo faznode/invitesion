@@ -2,11 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Clock3, ReceiptText } from 'lucide-react';
+import { DashboardCopyButton } from '@/components/dashboard/copy-button';
+import {
+  DashboardEmptyState,
+  DashboardMetricStrip,
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardStatusBadge,
+  DashboardSurface,
+} from '@/components/dashboard/dashboard-primitives';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { getUser } from '@/lib/db/queries';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
-import { getLocale } from '@/lib/locale-server';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
 import { formatReceiptNumber, railLabel, receiptItem } from '@/lib/payment/receipt-format';
 import { listOwnerReceipts } from '@/lib/payment/receipts';
@@ -21,12 +29,12 @@ export function generateMetadata(): Metadata {
 
 type Search = { requested?: string; error?: string };
 
-function notice(q: Search, en: boolean): { tone: 'ok' | 'error'; text: string } | null {
+function notice(q: Search): { tone: 'yes' | 'no'; text: string } | null {
   if (q.requested === 'queued') {
-    return { tone: 'ok', text: 'Request received. The receipt is prepared within a few minutes.' };
+    return { tone: 'yes', text: 'Request received. Your receipt will be ready in a few minutes.' };
   }
-  if (q.requested === 'issued') return { tone: 'ok', text: 'This receipt has already been issued.' };
-  if (q.error === 'not_found') return { tone: 'error', text: 'That payment was not found.' };
+  if (q.requested === 'issued') return { tone: 'yes', text: 'This receipt is already ready to view.' };
+  if (q.error === 'not_found') return { tone: 'no', text: 'We could not find that payment.' };
   return null;
 }
 
@@ -40,82 +48,128 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
   if (!user) redirect('/sign-in');
   if (user.role === 'ADMIN') redirect(getPrivateAdminPath() ?? '/sign-in');
 
-  const en = (await getLocale()) === 'en';
-  const message = notice(await searchParams, en);
+  const message = notice(await searchParams);
   const rows = await listOwnerReceipts(user.id);
   const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
+  const issuedCount = rows.filter((row) => row.state === 'issued' && row.number !== null).length;
+  const preparingCount = rows.filter((row) => row.state === 'preparing').length;
 
   return (
-    <section className="min-h-full bg-slate-50/70 p-4 lg:p-8">
-      <div className="mx-auto max-w-3xl">
-        <header>
-          <p className="text-sm font-semibold text-brand-700">Payments</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 text-balance">Receipts</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500 text-pretty">
-            Every paid order gets a receipt made from its payment record. For payments made before receipts existed, request one below.
-          </p>
-        </header>
+    <section className="min-h-full bg-muted p-4 lg:p-8">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+        <DashboardPageHeader
+          title="Receipts"
+          description="Every paid order gets a receipt from its payment record. Need one for an older payment? Request it below."
+        />
 
-        {message && (
-          <p
-            role="status"
-            className={`mt-6 rounded-lg border px-4 py-3 text-sm ${message.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}
-          >
-            {message.text}
-          </p>
+        {message && <DashboardNotice tone={message.tone}>{message.text}</DashboardNotice>}
+
+        {rows.length > 0 && (
+          <DashboardMetricStrip
+            items={[
+              { label: 'Paid orders', value: rows.length },
+              { label: 'Ready to view', value: issuedCount },
+              { label: 'Being prepared', value: preparingCount },
+            ]}
+          />
         )}
 
         {rows.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <ReceiptText className="mx-auto h-6 w-6 text-slate-400" aria-hidden />
-            <p className="mt-3 text-sm text-slate-600">No paid orders yet.</p>
-          </div>
+          <DashboardEmptyState
+            title="No paid orders yet"
+            description="Receipts appear here automatically once you pay to publish an invitation."
+            action={
+              <Link
+                href="/dashboard/invitations"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+              >
+                View invitations
+              </Link>
+            }
+          />
         ) : (
-          <ul className="mt-6 flex flex-col gap-3">
-            {rows.map((row) => {
-              const currency = isCurrency(row.currency) ? row.currency : 'IDR';
-              return (
-                <li key={row.orderId} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">{receiptItem(row.tier)}</p>
-                    <p className="mt-1 text-sm text-slate-600">
-                      {formatMoney(money(row.amount, currency), 'en')} · {railLabel(row.rail)}
-                      {row.paidAt ? ` · ${date.format(row.paidAt)}` : ''}
-                    </p>
-                    <p className="mt-1 truncate font-mono text-xs text-slate-500">{row.reference}</p>
-                  </div>
-                  <div className="shrink-0">
-                    {row.state === 'issued' && row.number !== null ? (
-                      <Link
-                        href={`/dashboard/receipts/${row.number}`}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-                      >
-                        <ReceiptText className="h-4 w-4 text-brand-600" aria-hidden />
-                        <span>
-                          View <span className="font-mono">{formatReceiptNumber(row.number)}</span>
-                        </span>
-                      </Link>
-                    ) : row.state === 'preparing' ? (
-                      <span className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-amber-50 px-3 text-sm font-medium text-amber-800">
-                        <Clock3 className="h-4 w-4" aria-hidden />
-                        Being prepared
-                      </span>
-                    ) : (
-                      <form action={requestReceiptAction}>
-                        <input type="hidden" name="orderId" value={row.orderId} />
-                        <button
-                          type="submit"
-                          className="inline-flex min-h-10 items-center rounded-lg bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          <DashboardSurface as="section" aria-labelledby="receipts-list-heading" className="overflow-hidden">
+            <h2 id="receipts-list-heading" className="sr-only">
+              Payment receipts
+            </h2>
+            <ul className="divide-y divide-border">
+              {rows.map((row) => {
+                const currency = isCurrency(row.currency) ? row.currency : 'IDR';
+                const formattedAmount = formatMoney(money(row.amount, currency), 'en');
+                return (
+                  <li
+                    key={row.orderId}
+                    className="flex flex-col gap-4 p-4 transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:px-5 motion-reduce:transition-none"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-foreground">{receiptItem(row.tier)}</p>
+                        {row.state === 'issued' && row.number !== null ? (
+                          <DashboardStatusBadge tone="yes">Issued</DashboardStatusBadge>
+                        ) : row.state === 'preparing' ? (
+                          <DashboardStatusBadge tone="maybe">
+                            <Clock3 className="mr-1 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            Being prepared
+                          </DashboardStatusBadge>
+                        ) : (
+                          <DashboardStatusBadge tone="neutral">On request</DashboardStatusBadge>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                        <span className="font-semibold tabular-nums text-foreground">{formattedAmount}</span>
+                        <span className="text-muted-foreground">{railLabel(row.rail)}</span>
+                        {row.paidAt && (
+                          <time dateTime={row.paidAt.toISOString()} className="tabular-nums text-muted-foreground">
+                            {date.format(row.paidAt)}
+                          </time>
+                        )}
+                      </div>
+
+                      <p className="truncate font-mono text-xs text-muted-foreground">{row.reference}</p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                      <DashboardCopyButton
+                        value={row.reference}
+                        label="Copy ref"
+                        copiedLabel="Copied"
+                        ariaLabel={`Copy order reference ${row.reference}`}
+                        statusText={`Copied order reference ${row.reference}.`}
+                        variant="ghost"
+                      />
+                      {row.state === 'issued' && row.number !== null ? (
+                        <Link
+                          href={`/dashboard/receipts/${row.number}`}
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                         >
-                          Request receipt
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                          <ReceiptText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <span>
+                            View <span className="font-mono tabular-nums">{formatReceiptNumber(row.number)}</span>
+                          </span>
+                        </Link>
+                      ) : row.state === 'preparing' ? (
+                        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-maybe/30 bg-butter/55 px-3.5 text-sm font-medium text-maybe">
+                          <Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          Being prepared
+                        </span>
+                      ) : (
+                        <form action={requestReceiptAction}>
+                          <input type="hidden" name="orderId" value={row.orderId} />
+                          <button
+                            type="submit"
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                          >
+                            Request receipt
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </DashboardSurface>
         )}
       </div>
     </section>

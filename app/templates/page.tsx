@@ -19,13 +19,41 @@ import {
 import { WORLDS } from '@/lib/catalog/worlds';
 import { getThemeArt } from '@/lib/invitation/theme-art';
 import { getLocale } from '@/lib/locale-server';
+import {
+  DEFAULT_SHARE_IMAGE,
+  SITE_LOCALE,
+  SITE_NAME,
+  breadcrumbJsonLd,
+  collectionPageJsonLd,
+  configuredPublicOrigin,
+  jsonLdGraph,
+  serializeJsonLd,
+} from '@/lib/marketing/structured-data';
 import { getVisitorCurrency } from '@/lib/pricing-server';
 
+const TEMPLATES_TITLE = 'Invitation templates for every occasion';
+const TEMPLATES_DESCRIPTION =
+  'Every Invitesion design in one place: weddings, birthdays, family, business and community events. Preview any of them as a guest, free.';
+
 export const metadata: Metadata = {
-  title: 'Invitation templates for every occasion',
-  description:
-    'Every Invitesion design in one place: weddings, birthdays, family, business and community events. Preview any of them as a guest, free.',
+  title: TEMPLATES_TITLE,
+  description: TEMPLATES_DESCRIPTION,
   alternates: { canonical: '/templates' },
+  openGraph: {
+    title: `${TEMPLATES_TITLE} · ${SITE_NAME}`,
+    description: TEMPLATES_DESCRIPTION,
+    url: '/templates',
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: SITE_LOCALE,
+    images: [DEFAULT_SHARE_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${TEMPLATES_TITLE} · ${SITE_NAME}`,
+    description: TEMPLATES_DESCRIPTION,
+    images: [DEFAULT_SHARE_IMAGE.url],
+  },
 };
 
 type Query = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -59,8 +87,28 @@ export default async function TemplatesPage({ searchParams }: Query) {
   const world = filters.group === 'all' ? null : WORLD_BY_GROUP.get(filters.group);
   const groupLabel = (id: CatalogGroupId) => WORLD_BY_GROUP.get(id)?.label ?? CATALOG_GROUPS.find((group) => group.id === id)!.label;
 
+  const origin = configuredPublicOrigin();
+  const structuredData = serializeJsonLd(
+    jsonLdGraph([
+      collectionPageJsonLd(origin, {
+        name: TEMPLATES_TITLE,
+        description: TEMPLATES_DESCRIPTION,
+        path: '/templates',
+        items: discoverableTemplates.map((template) => ({
+          name: template.name,
+          path: `/templates/${template.slug}`,
+        })),
+      }),
+      breadcrumbJsonLd(origin, [
+        { name: 'Home', path: '/' },
+        { name: 'Templates', path: '/templates' },
+      ]),
+    ]),
+  );
+
   return (
     <SiteShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <PageHero
         title="Every design, in one place"
         lead={`Open any of the ${discoverableTemplates.length} designs exactly the way a guest would.`}

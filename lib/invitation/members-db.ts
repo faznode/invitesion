@@ -59,8 +59,11 @@ export async function invitationAccess(userId: number, invitationId: number, env
   const workspaceId = invitation.workspaceId;
   const workspaceOn = workspaceId !== null && isFlagOn('WORKSPACES', env);
   if (!teamOn && !workspaceOn) return null;
+  // Start the workspace query before awaiting directGrantRole so both run concurrently while preserving the flag-guard shape.
+  const workspacePromise = workspaceOn ? workspaceGrantRole(userId, workspaceId, invitation.userId) : null;
+  workspacePromise?.catch(() => {});
   const direct = teamOn ? await directGrantRole(userId, invitationId) : null;
-  const viaWorkspace = workspaceOn ? await workspaceGrantRole(userId, workspaceId, invitation.userId) : null;
+  const viaWorkspace = workspacePromise ? await workspacePromise : null;
   const role = broaderMemberRole(direct, viaWorkspace);
   if (!role) return null;
   return { role, invitation, via: role === direct ? 'team' : 'workspace' };
@@ -121,21 +124,23 @@ export type SharedInvitation = { invitationId: number; role: MemberRole; slug: s
  */
 export async function sharedInvitations(userId: number, env: Env = process.env): Promise<SharedInvitation[]> {
   const columns = { invitationId: invitations.id, slug: invitations.slug, eventType: invitations.eventType, status: invitations.status };
-  const teamRows = isFlagOn('TEAM_ACCESS', env)
-    ? await db
-        .select({ ...columns, role: invitationMembers.role })
-        .from(invitationMembers)
-        .innerJoin(invitations, eq(invitations.id, invitationMembers.invitationId))
-        .where(and(eq(invitationMembers.userId, userId), isNull(invitationMembers.revokedAt), isNull(invitations.deletedAt)))
-    : [];
-  const workspaceRows = isFlagOn('WORKSPACES', env)
-    ? await db
-        .select({ ...columns, role: workspaceMembers.role })
-        .from(workspaceMembers)
-        .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-        .innerJoin(invitations, and(eq(invitations.workspaceId, workspaces.id), eq(invitations.userId, workspaces.ownerUserId)))
-        .where(and(eq(workspaceMembers.userId, userId), isNull(workspaceMembers.revokedAt), isNull(workspaces.disabledAt), isNull(invitations.deletedAt)))
-    : [];
+  const [teamRows, workspaceRows] = await Promise.all([
+    isFlagOn('TEAM_ACCESS', env)
+      ? db
+          .select({ ...columns, role: invitationMembers.role })
+          .from(invitationMembers)
+          .innerJoin(invitations, eq(invitations.id, invitationMembers.invitationId))
+          .where(and(eq(invitationMembers.userId, userId), isNull(invitationMembers.revokedAt), isNull(invitations.deletedAt)))
+      : Promise.resolve([]),
+    isFlagOn('WORKSPACES', env)
+      ? db
+          .select({ ...columns, role: workspaceMembers.role })
+          .from(workspaceMembers)
+          .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
+          .innerJoin(invitations, and(eq(invitations.workspaceId, workspaces.id), eq(invitations.userId, workspaces.ownerUserId)))
+          .where(and(eq(workspaceMembers.userId, userId), isNull(workspaceMembers.revokedAt), isNull(workspaces.disabledAt), isNull(invitations.deletedAt)))
+      : Promise.resolve([]),
+  ]);
   const byInvitation = new Map<number, SharedInvitation>();
   const add = (row: Omit<SharedInvitation, 'role'>, role: MemberRole | null) => {
     if (!role) return;

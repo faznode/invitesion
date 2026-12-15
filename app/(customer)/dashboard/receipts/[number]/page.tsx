@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { ChevronLeft } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { DashboardCopyButton } from '@/components/dashboard/copy-button';
+import { DashboardStatusBadge } from '@/components/dashboard/dashboard-primitives';
 import { getPrivateAdminPath } from '@/lib/auth/admin-access';
 import { getUser } from '@/lib/db/queries';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
@@ -45,77 +48,105 @@ export default async function ReceiptPage({ params }: Params) {
   const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
   const printed = formatReceiptNumber(receipt.number);
 
-  const fields: Array<[string, string, boolean]> = [
-    ['Status', 'Paid', false],
-    ['Paid on', `${when.format(receipt.paidAt)} WIB`, false],
-    ['Order reference', receipt.reference, true],
-    ['Method', railLabel(receipt.rail), false],
+  const fields: Array<{ label: string; value: string; mono?: boolean; tabular?: boolean; badge?: boolean }> = [
+    { label: 'Status', value: 'Paid', badge: true },
+    { label: 'Paid on', value: `${when.format(receipt.paidAt)} WIB`, tabular: true },
+    { label: 'Order reference', value: receipt.reference, mono: true },
+    { label: 'Method', value: railLabel(receipt.rail) },
   ];
-  if (receipt.transactionId) fields.push(['Transaction ID', receipt.transactionId, true]);
+  if (receipt.transactionId) {
+    fields.push({ label: 'Transaction ID', value: receipt.transactionId, mono: true });
+  }
 
   return (
-    <section className="min-h-full bg-slate-50/70 p-4 lg:p-8 print:bg-white print:p-0">
+    <section className="min-h-full bg-muted p-4 lg:p-8 print:bg-paper print:p-0">
       <div className="mx-auto max-w-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <Link href="/dashboard/receipts" className="text-sm font-semibold text-slate-600 hover:text-brand-700">
-            ← Receipts
+          <Link
+            href="/dashboard/receipts"
+            className="group inline-flex min-h-11 items-center gap-1.5 rounded-lg pr-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          >
+            <ChevronLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-150 ease-[var(--ease-out-soft)] group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+              aria-hidden="true"
+            />
+            Receipts
           </Link>
-          <PrintButton label={'Print or save as PDF'} />
+          <div className="flex flex-wrap items-center gap-2">
+            <DashboardCopyButton
+              value={printed}
+              label="Copy number"
+              copiedLabel="Copied"
+              ariaLabel={`Copy receipt number ${printed}`}
+              statusText={`Copied receipt number ${printed}.`}
+            />
+            <PrintButton label="Print or save as PDF" />
+          </div>
         </div>
 
         <article
           aria-labelledby="receipt-title"
-          className="mt-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 print:mt-0 print:rounded-none print:border-0 print:p-0 print:shadow-none"
+          className="mt-4 rounded-xl border border-border bg-card p-6 sm:p-8 print:mt-0 print:rounded-none print:border-0 print:p-0"
         >
-          <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
+          <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
             <div>
               <Wordmark href={null} size="sm" />
-              <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Payment receipt
-              </p>
+              <p className="mt-2 text-xs font-medium text-muted-foreground">Payment receipt</p>
             </div>
-            <div className="text-right">
-              <h1 id="receipt-title" className="font-mono text-lg font-bold text-slate-900">
+            <div className="text-left sm:text-right">
+              <h1 id="receipt-title" className="font-mono text-xl font-semibold tabular-nums text-foreground sm:text-2xl">
                 {printed}
               </h1>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs tabular-nums text-muted-foreground">
                 Issued {when.format(receipt.issuedAt)} WIB
               </p>
             </div>
           </header>
 
           <dl className="grid gap-x-6 gap-y-4 py-6 sm:grid-cols-2">
-            {fields.map(([label, value, mono]) => (
-              <div key={label} className="min-w-0">
-                <dt className="text-xs font-medium text-slate-500">{label}</dt>
-                <dd className={`mt-1 text-sm text-slate-900 ${mono ? 'break-all font-mono' : ''}`}>{value}</dd>
+            {fields.map((field) => (
+              <div key={field.label} className="min-w-0">
+                <dt className="text-xs font-medium text-muted-foreground">{field.label}</dt>
+                <dd
+                  className={`mt-1 text-sm text-foreground ${field.mono ? 'break-all font-mono' : ''} ${
+                    field.tabular ? 'tabular-nums' : ''
+                  }`}
+                >
+                  {field.badge ? <DashboardStatusBadge tone="yes">{field.value}</DashboardStatusBadge> : field.value}
+                </dd>
               </div>
             ))}
           </dl>
 
-          <table className="w-full border-t border-slate-200 text-sm">
+          <table className="w-full border-t border-border text-sm">
             <caption className="sr-only">What was paid</caption>
             <thead>
-              <tr className="text-left text-xs text-slate-500">
-                <th scope="col" className="py-3 font-medium">Description</th>
-                <th scope="col" className="py-3 text-right font-medium">Amount</th>
+              <tr className="text-left text-xs text-muted-foreground">
+                <th scope="col" className="py-3 font-medium">
+                  Description
+                </th>
+                <th scope="col" className="py-3 text-right font-medium">
+                  Amount
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t border-slate-100">
-                <td className="py-3 pr-4 text-slate-900">{receiptItem(receipt.tier)}</td>
-                <td className="py-3 text-right text-slate-900">{amount}</td>
+              <tr className="border-t border-border">
+                <td className="py-3 pr-4 text-foreground">{receiptItem(receipt.tier)}</td>
+                <td className="py-3 text-right tabular-nums text-foreground">{amount}</td>
               </tr>
             </tbody>
             <tfoot>
-              <tr className="border-t border-slate-200">
-                <th scope="row" className="py-3 text-left font-semibold text-slate-900">Total</th>
-                <td className="py-3 text-right text-base font-bold text-slate-900">{amount}</td>
+              <tr className="border-t border-border">
+                <th scope="row" className="py-3 text-left font-semibold text-foreground">
+                  Total
+                </th>
+                <td className="py-3 text-right text-base font-semibold tabular-nums text-foreground">{amount}</td>
               </tr>
             </tfoot>
           </table>
 
-          <p className="mt-6 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500 text-pretty">
+          <p className="mt-6 border-t border-border pt-4 text-xs leading-5 text-muted-foreground text-pretty">
             This receipt is made from the payment record of the order above. It is not a tax invoice.
           </p>
         </article>

@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
+import {
+  DashboardEmptyState,
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardStatusBadge,
+  DashboardSurface,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
@@ -21,9 +28,9 @@ export function generateMetadata(): Metadata {
 
 /** Why the cards are not offered, in the owner's words: each reason names what would make them available. */
 const UNAVAILABLE: Record<'draft' | 'expired' | 'off', string> = {
-  draft: 'Cards are available once the invitation is live, because the QR code on a card must open an invitation that guests can already open.',
-  expired: 'The active period of this invitation has ended, so the QR code no longer opens a live invitation. No cards are made.',
-  off: 'Printed cards & e-cards are not allowed yet. Turn them on in the editor, under Theme & Cover, then save.',
+  draft: 'Cards unlock once the invitation is live, so the QR code on each card opens a working invitation.',
+  expired: 'This invitation’s active period has ended, so its QR code no longer opens a live page and cards are paused.',
+  off: 'Printed cards & e-cards are turned off right now. Enable them in the editor under Theme & Cover, then save.',
 };
 
 /**
@@ -49,105 +56,122 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
   const eCard = `/i/${encodeURIComponent(invitation.slug)}/card.png`;
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <Link href={`${base}/edit`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Back to the editor
-          </Link>
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Printed cards & e-cards</h1>
-          <p className="text-pretty text-sm leading-6 text-slate-600">
-            A6 cards (10.5 × 14.8 cm) ready to print, with a QR code that opens this invitation. They suit guests who would rather
-            receive an invitation on paper.
-          </p>
-        </header>
+        <DashboardPageHeader
+          backHref={`${base}/edit`}
+          backLabel="Back to editor"
+          slug={invitation.slug}
+          title="Printed cards & e-cards"
+          description="Print-ready A6 cards (10.5 × 14.8 cm) with a QR code straight to your invitation—handy for guests who prefer paper."
+        />
 
         {!available ? (
-          <div role="status" className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-            <p className="text-pretty">{UNAVAILABLE[reason]}</p>
-            {reason === 'off' && (
-              <Link href={`${base}/edit`} className="inline-flex min-h-11 w-fit items-center font-semibold underline underline-offset-2">
-                Open the editor
-              </Link>
-            )}
-          </div>
+          <DashboardNotice
+            tone="maybe"
+            action={
+              reason === 'off' ? (
+                <Link
+                  href={`${base}/edit`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-maybe/35 bg-card px-4 text-xs font-semibold text-foreground transition-[background-color,transform] duration-150 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                >
+                  Open editor
+                </Link>
+              ) : undefined
+            }
+          >
+            {UNAVAILABLE[reason]}
+          </DashboardNotice>
         ) : (
           <>
             {/* G-047 (D-069): the public e-card shows the date to anyone it reaches, so a protected invitation has none. */}
             {passcodeGateActive(invitation) ? (
-              <p role="status" className="rounded-lg border border-slate-200 bg-white p-4 text-pretty text-sm leading-6 text-slate-700">
-                The general e-card is not available while the guest passcode is on, because anyone could open its image without the code. The cards
-                per guest below can still be downloaded.
-              </p>
+              <DashboardNotice tone="neutral">
+                The general e-card is paused while the guest passcode is turned on, so nobody can read event details without the code. You can still download individual guest cards below.
+              </DashboardNotice>
             ) : (
-            <section aria-labelledby="ecard-heading" className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-start sm:p-6">
-              <img
-                src={eCard}
-                alt="The e-card of the invitation: names, date and a QR code to the general invitation link"
-                width={248}
-                height={350}
-                className="h-auto w-48 shrink-0 rounded-md border border-slate-200 sm:w-56"
-              />
-              <div className="flex flex-col gap-3">
-                <h2 id="ecard-heading" className="text-lg font-bold text-slate-950">
-                  General e-card
-                </h2>
-                <p className="text-pretty text-sm leading-6 text-slate-600">
-                  It may be shared with anyone. It carries only the names, the date and the colours of the invitation, and its QR code opens the general
-                  invitation link, not the personal link of a guest.
-                </p>
-                <a
-                  href={eCard}
-                  download
-                  className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  Download the e-card
-                </a>
-              </div>
-            </section>
+              <DashboardSurface
+                as="section"
+                aria-labelledby="ecard-heading"
+                className="flex flex-col gap-5 p-4 sm:flex-row sm:items-start sm:p-6"
+              >
+                <img
+                  src={eCard}
+                  alt="General invitation e-card preview showing names, date, and a QR code to the general invitation link"
+                  width={248}
+                  height={350}
+                  className="h-auto w-48 shrink-0 rounded-lg border border-border bg-muted sm:w-56"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
+                  <h2 id="ecard-heading" className="text-base font-semibold text-foreground">
+                    General e-card
+                  </h2>
+                  <p className="text-pretty text-sm leading-6 text-muted-foreground">
+                    Safe to share with anyone. It shows only the names, date, and palette of your invitation, with a QR code pointing to the general link rather than a personal guest link.
+                  </p>
+                  <a
+                    href={eCard}
+                    download
+                    className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                  >
+                    <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Download e-card
+                  </a>
+                </div>
+              </DashboardSurface>
             )}
 
-            <section aria-labelledby="guest-cards-heading" className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
-              <h2 id="guest-cards-heading" className="text-lg font-bold text-slate-950">
-                Cards per guest
-              </h2>
-              <p className="text-pretty text-sm leading-6 text-slate-600">
-                Each card carries the name of a guest, and its QR code opens the personal link of that guest (for RSVP and wishes). Give it
-                only to that guest.
+            <DashboardSurface as="section" aria-labelledby="guest-cards-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="guest-cards-heading" className="text-base font-semibold text-foreground">
+                  Cards per guest
+                </h2>
+                <DashboardStatusBadge tone="neutral" className="tabular-nums">
+                  {guests.length} {guests.length === 1 ? 'guest' : 'guests'}
+                </DashboardStatusBadge>
+              </div>
+              <p className="text-pretty text-sm leading-6 text-muted-foreground">
+                Each card carries one guest’s name and a QR code to their personal link (for RSVP and wishes). Hand each card only to that guest.
               </p>
               {guests.length === 0 ? (
-                <p className="text-sm text-slate-600">
-                  No guests yet.{' '}
-                  <Link href={`${base}/guests`} className="font-semibold text-brand-700 underline underline-offset-2">
-                    Add guests
-                  </Link>
-                </p>
+                <DashboardEmptyState
+                  title="No guests yet"
+                  description="Add guests to your guest list first to generate personalized cards."
+                  action={
+                    <Link
+                      href={`${base}/guests`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                    >
+                      Add guests
+                    </Link>
+                  }
+                />
               ) : (
-                <ul className="flex flex-col divide-y divide-slate-100">
+                <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
                   {guests.map((guest) => {
                     const printable = cardGuestName(guest.name) !== null;
                     return (
-                      <li key={guest.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
-                        <div className="flex min-w-0 flex-col">
-                          <span className="font-medium text-slate-900 [overflow-wrap:anywhere]" dir="auto">
+                      <li
+                        key={guest.id}
+                        className="flex flex-wrap items-center justify-between gap-3 p-3.5 transition-colors duration-150 hover:bg-muted/25 motion-reduce:transition-none sm:px-4"
+                      >
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span dir="auto" className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
                             {guest.name}
                           </span>
                           {!printable && (
-                            <span className="text-xs leading-5 text-slate-600">
-                              This name cannot be printed in the typeface of the card; the card still carries the personal QR code.
+                            <span className="text-xs leading-5 text-muted-foreground">
+                              This name uses characters outside the card typeface; the card still prints their personal QR code.
                             </span>
                           )}
                         </div>
                         <a
                           href={`${base}/cards/${guest.id}`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
                         >
-                          <Download className="h-4 w-4" aria-hidden="true" />
+                          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>
-                            Download the card<span className="sr-only"> for {guest.name}</span>
+                            Download card<span className="sr-only"> for {guest.name}</span>
                           </span>
                         </a>
                       </li>
@@ -155,7 +179,7 @@ export default async function PrintCardsPage({ params }: { params: Promise<{ id:
                   })}
                 </ul>
               )}
-            </section>
+            </DashboardSurface>
           </>
         )}
       </div>

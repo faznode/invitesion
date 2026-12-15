@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
+import {
+  DashboardEmptyState,
+  DashboardStatusBadge,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
@@ -16,6 +20,9 @@ export const dynamic = 'force-dynamic';
 export function generateMetadata(): Metadata {
   return metadataBehindFlag('VERSION_HISTORY', { title: 'Version history', robots: { index: false, follow: false } });
 }
+
+const PAGER_LINK =
+  'inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none';
 
 /**
  * G-046: the owner's version history. Every save is a version; each older one can be restored as a new version (the
@@ -36,48 +43,72 @@ export default async function VersionHistoryPage({ params, searchParams }: { par
   const oldest = versions.at(-1)?.versionNo;
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <a href={`${base}/edit`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Back to the editor
+        <header className="flex flex-col gap-3">
+          <a
+            href={`${base}/edit`}
+            className="group inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg pr-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          >
+            <ChevronLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-150 ease-[var(--ease-out-soft)] group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+              aria-hidden="true"
+            />
+            Back to editor
           </a>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Version history</h1>
-          <p className="text-pretty text-sm leading-6 text-slate-600">
-            Every time the invitation is saved, its version is recorded here. Restoring an older version changes only the content of the invitation (text, events,
-            theme, gallery and settings). The guest list, RSVP answers, wishes, uploaded photos and payments do not change.
-            A restore is saved as a new version, so the current version stays in the history.
-          </p>
+          <div className="space-y-1.5">
+            <h1 className="min-w-0 text-xl font-semibold tracking-tight text-foreground text-balance [overflow-wrap:break-word] sm:text-2xl">
+              Version history
+            </h1>
+            <p className="max-w-3xl text-pretty text-sm leading-6 text-muted-foreground">
+              Every save is recorded here. Restoring an older version updates only the invitation content (text, events,
+              theme, gallery, and settings). The guest list, RSVP answers, wishes, uploaded photos and payments do not change.
+              Each restore saves as a new version, so you can always undo it.
+            </p>
+          </div>
         </header>
 
         {versions.length === 0 ? (
-          <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-600">
-            No version is saved yet. The first one is recorded when the invitation is saved from the editor.
-          </p>
+          <DashboardEmptyState
+            title="No saved versions yet"
+            description="Your first version will appear here as soon as you save from the editor."
+            action={
+              <a href={`${base}/edit`} className={PAGER_LINK}>
+                Open editor
+              </a>
+            }
+          />
         ) : (
           <HistoryAnnouncer>
-            <ol className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
               {versions.map((version) => {
                 const current = version.versionNo === state.version;
                 const changed = current ? [] : changedSections(state.config, version.config);
                 return (
-                  <li key={version.versionNo} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-950">
-                        Version {version.versionNo}
-                        {current && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">Current version</span>}
+                  <li
+                    key={version.versionNo}
+                    className="flex flex-col gap-3 p-4 transition-colors duration-150 hover:bg-muted/25 motion-reduce:transition-none sm:flex-row sm:items-start sm:justify-between sm:p-5"
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground tabular-nums">
+                        <span>Version {version.versionNo}</span>
+                        {current && <DashboardStatusBadge tone="accent">Current version</DashboardStatusBadge>}
                       </p>
-                      <p className="text-sm text-slate-600">
-                        <time dateTime={version.createdAt.toISOString()}>{versionTime(version.createdAt)}</time> · {versionAuthor(version.createdBy)}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-muted-foreground">
+                        <time dateTime={version.createdAt.toISOString()} className="tabular-nums">
+                          {versionTime(version.createdAt)}
+                        </time>
+                        <span>{versionAuthor(version.createdBy)}</span>
+                      </div>
                       {!current && (
-                        <p className="text-pretty text-sm leading-6 text-slate-600">
-                          {changed.length ? `Differs from the current version in: ${changed.join(', ')}.` : 'The same content as the current version.'}
+                        <p className="text-pretty text-sm leading-6 text-muted-foreground">
+                          {changed.length ? `Differs from current in: ${changed.join(', ')}.` : 'Same content as the current version.'}
                         </p>
                       )}
                     </div>
-                    {!current && changed.length > 0 && <RestoreVersion invitationId={id} versionNo={version.versionNo} currentVersion={state.version} />}
+                    {!current && changed.length > 0 && (
+                      <RestoreVersion invitationId={id} versionNo={version.versionNo} currentVersion={state.version} />
+                    )}
                   </li>
                 );
               })}
@@ -88,12 +119,12 @@ export default async function VersionHistoryPage({ params, searchParams }: { par
         {(before !== undefined || more) && (
           <nav aria-label="History pages" className="flex flex-wrap gap-3">
             {before !== undefined && (
-              <Link href={`${base}/history`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href={`${base}/history`} className={PAGER_LINK}>
                 Newest versions
               </Link>
             )}
             {more && oldest !== undefined && (
-              <Link href={`${base}/history?before=${oldest}`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href={`${base}/history?before=${oldest}`} className={PAGER_LINK}>
                 Older versions
               </Link>
             )}

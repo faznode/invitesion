@@ -13,12 +13,42 @@ import { occasionIndex } from '@/lib/catalog/occasion-index';
 import { startDraftHref } from '@/lib/invitation/start-draft-href';
 import { quickStartTargets } from '@/lib/invitation/wizard-occasions';
 import { getLocale } from '@/lib/locale-server';
+import {
+  DEFAULT_SHARE_IMAGE,
+  SITE_LOCALE,
+  SITE_NAME,
+  configuredPublicOrigin,
+  jsonLdGraph,
+  organizationJsonLd,
+  serializeJsonLd,
+  softwareApplicationJsonLd,
+  webSiteJsonLd,
+} from '@/lib/marketing/structured-data';
 import { getVisitorCurrency } from '@/lib/pricing-server';
 
+const HOME_TITLE = 'Invitesion — Digital invitations, RSVP and guest lists for every event';
+const HOME_DESCRIPTION =
+  'Design a digital invitation, send every guest a personal link, and track RSVPs in one list. Weddings, birthdays, family, business, and community events.';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Invitesion — Digital invitations, RSVP and guest lists for every event' },
-  description:
-    'Invitations with a sense of occasion: design one, send every guest a personal link and watch the RSVPs land in one list. Weddings, birthdays, family, business and community events. Free to draft, pay once to share.',
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: '/',
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: SITE_LOCALE,
+    images: [DEFAULT_SHARE_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [DEFAULT_SHARE_IMAGE.url],
+  },
 };
 
 export default async function HomePage() {
@@ -56,8 +86,18 @@ export default async function HomePage() {
     ambient: dna.ambient,
   }));
 
+  const origin = configuredPublicOrigin();
+  const structuredData = serializeJsonLd(
+    jsonLdGraph([
+      organizationJsonLd(origin),
+      webSiteJsonLd(origin),
+      softwareApplicationJsonLd(origin, currency),
+    ]),
+  );
+
   return (
     <SiteShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <div className={occasionFaces}>
         <HomeHero cards={cards} occasions={occasions} total={discoverableTemplates.length} startHref={startHref} />
         <OccasionIndex entries={entries} />

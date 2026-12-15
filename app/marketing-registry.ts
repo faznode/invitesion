@@ -63,7 +63,7 @@ const eventTypeFallback: PageCopy = {
 const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
   'event-types': {
     weddings: {
-      summary: 'Your wedding on one page: your story, your photos, when and where the ceremony and the reception are, an RSVP that asks how many are coming, a place for wishes, and your gift details. Every guest gets a link with their name on it.',
+      summary: 'Your wedding on one page: your story, photos, ceremony and reception details, RSVP, wishes and gift info. Every guest gets a link with their name.',
       summaryNeeds: ['loveStory', 'gallery', 'eventDetails', 'rsvp', 'wishes', 'giftAccounts', 'personalLinks'],
       highlights: [
         { title: 'Your story and your photos', text: 'Tell how you met in a timeline, then add your pre-wedding photos and a video. It all takes the look of the theme you picked.', needs: ['loveStory', 'gallery', 'videoEmbeds'] },
@@ -136,7 +136,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'product-launches': {
-      summary: 'Launching a product, a brand or a store? Make a launch page with a countdown and the agenda, and send the press, your partners and your VIP guests each a link of their own.',
+      summary: 'Launching a product, brand or store? Build a launch page with a countdown and agenda, and send press, partners and VIPs each a link of their own.',
       summaryNeeds: ['countdownCalendar', 'corporateProgramme', 'personalLinks'],
       highlights: [
         { title: 'A page that looks the part', text: 'A polished page that counts down to the launch or the grand opening.', needs: ['themeCatalog', 'countdownCalendar'] },
@@ -156,7 +156,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     conferences: {
-      summary: 'Running a conference or a seminar? Put the agenda and the speakers on one page, give every registered participant a link of their own, and keep everyone’s details in one place.',
+      summary: 'Running a conference or seminar? Put the agenda and speakers on one page, send every participant their own link, and keep the list in one place.',
       summaryNeeds: ['corporateProgramme', 'personalLinks', 'guestList'],
       highlights: [
         { title: 'The agenda and the speakers', text: 'The agenda, who is speaking and how to reach the organisers, on one page people can read in a minute.', needs: ['corporateProgramme'] },
@@ -165,7 +165,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'workshops-and-classes': {
-      summary: 'Teaching a workshop, a class or a training? Make a page that says what it covers, set a deadline for replies, and remind the people who haven’t answered on WhatsApp.',
+      summary: 'Teaching a workshop, class or training? Show what it covers on one page, set an RSVP deadline, and remind anyone who hasn’t replied on WhatsApp.',
       summaryNeeds: ['corporateProgramme', 'rsvpDeadline', 'followUpLists', 'whatsappLinks'],
       highlights: [
         { title: 'A page that says what people get', text: 'What you’ll cover, who is teaching and what people take home, set out plainly so they know it’s worth coming.', needs: ['corporateProgramme'] },
@@ -174,7 +174,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'networking-events': {
-      summary: 'Bringing people from your field together? Make an event page that looks the part, let them reply without an account, and keep the list of who’s coming in your hands.',
+      summary: 'Bringing people from your field together? Build a clean event page, let guests RSVP without an account, and keep the guest list in your hands.',
       summaryNeeds: ['themeCatalog', 'rsvp', 'guestList'],
       highlights: [
         { title: 'A clean, professional look', text: 'A clean, modern page you’re happy to share with your business contacts.', needs: ['themeCatalog'] },
@@ -183,7 +183,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'galas-and-benefit-dinners': {
-      summary: 'A gala dinner, an awards night or a fundraiser deserves an invitation that dresses up: a formal theme, a link with each guest’s name on it, and every reply accounted for.',
+      summary: 'Planning a gala dinner, awards night or fundraiser? Pick a formal theme, send every guest a link with their name, and track every RSVP.',
       summaryNeeds: ['themeCatalog', 'personalLinks', 'rsvp'],
       highlights: [
         { title: 'An invitation that dresses up', text: 'Pick a formal theme from the catalogue that fits a black-tie night.', needs: ['themeCatalog'] },
@@ -218,6 +218,69 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
         { title: 'Food and special needs, noted', text: 'Ask about food preferences and special needs on the RSVP form.', needs: ['rsvpQuestions'] },
       ],
     },
+    'employee-appreciation': {
+      summary: 'Thanking your team with a dinner or an awards night? Put the plan on one page, invite everyone by name, and see who’s coming.',
+      summaryNeeds: ['invitationPage', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'Every colleague invited by name', text: 'Each person opens a link with their own name on the cover, so it feels like a thank-you rather than a memo.', needs: ['personalLinks'] },
+        { title: 'Schedule and venue in one place', text: 'Time, dress code and a map link sit on one page your team can check from their phone.', needs: ['eventDetails', 'mapLink'] },
+        { title: 'A real headcount before you book', text: 'Watch replies land on your dashboard and see who still needs a gentle nudge on WhatsApp.', needs: ['rsvp', 'insights', 'followUpLists', 'whatsappLinks'] },
+      ],
+    },
+    'tradeshows-and-expos': {
+      summary: 'Hosting a booth, a showcase or an expo? Give visitors the schedule and location on one page, and track every reply in one list.',
+      summaryNeeds: ['corporateProgramme', 'eventDetails', 'rsvp', 'guestList'],
+      highlights: [
+        { title: 'Programme and venue at a glance', text: 'List the sessions, hall details and map link on one page visitors can keep open on their phone.', needs: ['corporateProgramme', 'eventDetails', 'mapLink'] },
+        { title: 'VIP buyers invited personally', text: 'Send partners, press and buyers each their own link and tag them by group on your guest list.', needs: ['personalLinks', 'guestCategory', 'guestList'] },
+        { title: 'Replies ready to export', text: 'See who has opened and answered on your dashboard, then download the list as a CSV.', needs: ['openTracking', 'rsvp', 'insights', 'guestCsvExport'] },
+      ],
+    },
+    'sales-kickoffs': {
+      summary: 'Getting the sales team together for the new quarter? Share the agenda on one page, send personal links, and track every reply.',
+      summaryNeeds: ['corporateProgramme', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'The whole agenda in one link', text: 'Sessions, speakers, venue and dress code sit on one page, so nobody hunts through old chats.', needs: ['corporateProgramme', 'eventDetails'] },
+        { title: 'Track replies by team', text: 'Group guests by region or division and see who has confirmed before you lock the room.', needs: ['guestCategory', 'rsvp', 'insights'] },
+        { title: 'Update the schedule live', text: 'Room changed or a speaker moved? Edit the page once and everyone with the link sees it right away.', needs: ['liveEdits', 'eventDetails'] },
+      ],
+    },
+    'internal-meetings-and-trainings': {
+      summary: 'Running an all-hands or a staff training? Put the agenda and room details on one page, invite each person, and see who’s coming.',
+      summaryNeeds: ['corporateProgramme', 'eventDetails', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'Clear details for every attendee', text: 'Time, room, speakers and what to bring sit on one page people can open without signing in.', needs: ['corporateProgramme', 'eventDetails', 'invitationPage'] },
+        { title: 'A deadline that keeps things moving', text: 'Set a cut-off date for replies so you know the headcount before you print handouts or order lunch.', needs: ['rsvpDeadline', 'rsvp'] },
+        { title: 'Quick nudges for anyone missing', text: 'See who hasn’t opened or replied yet and send a reminder from your own WhatsApp, one by one.', needs: ['openTracking', 'followUpLists', 'whatsappLinks'] },
+      ],
+    },
+    'investor-and-shareholder': {
+      summary: 'Hosting an AGM or an investor briefing? Share the agenda on an unlisted page, invite each stakeholder by name, and track replies.',
+      summaryNeeds: ['corporateProgramme', 'unlistedPages', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'Kept out of search engines', text: 'Invitation pages are not listed in search engines, so only people who receive the link can open them.', needs: ['unlistedPages'] },
+        { title: 'Named links for every stakeholder', text: 'Send each investor or board member a personal link and see who has opened and replied.', needs: ['personalLinks', 'openTracking', 'rsvp'] },
+        { title: 'Agenda and stream in one place', text: 'Share the running order, venue map and a live stream link for anyone joining from afar.', needs: ['corporateProgramme', 'mapLink', 'livestreamLink'] },
+      ],
+    },
+    'shows-and-performances': {
+      summary: 'Putting on a concert, a recital or a stage night? Share the line-up and venue on one page, send personal links, and track RSVPs.',
+      summaryNeeds: ['eventDetails', 'personalLinks', 'rsvp'],
+      highlights: [
+        { title: 'Set the mood before doors open', text: 'Pick a design from the catalogue, add show photos and share the line-up, doors time and map link.', needs: ['themeCatalog', 'gallery', 'eventDetails', 'mapLink'] },
+        { title: 'Guest list for VIPs and press', text: 'Invite performers’ guests, sponsors and press by name, and group them on one live list.', needs: ['personalLinks', 'guestCategory', 'guestList'] },
+        { title: 'Know how full the room will be', text: 'Guests reply in a tap with how many they’re bringing, and your dashboard keeps the total current.', needs: ['rsvp', 'insights'] },
+      ],
+    },
+    'community-events': {
+      summary: 'Organising a neighbourhood meet-up or a club gathering? Put the plan on one page, share it on WhatsApp, and see who’s coming.',
+      summaryNeeds: ['invitationPage', 'whatsappLinks', 'rsvp'],
+      highlights: [
+        { title: 'All the details in one link', text: 'Date, venue map and what to bring sit on one page anyone can open on their phone, with no app needed.', needs: ['invitationPage', 'eventDetails', 'mapLink'] },
+        { title: 'Easy to share in community chats', text: 'Send personal links on WhatsApp one by one, or copy the link into your group chat.', needs: ['whatsappLinks', 'personalLinks', 'invitationPage'] },
+        { title: 'A real count before the day', text: 'Replies add up on your dashboard so you know how many chairs, snacks or materials to prepare.', needs: ['rsvp', 'insights'] },
+      ],
+    },
 
     // Step B.17 with E.6 (ADR-O34; D-150): the 16 audience pages, each written for the people who invite and from the
     // occasions the page is attached to (`AUDIENCE_OCCASIONS` below). Until the fifty-fifth session they carried
@@ -242,7 +305,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     'financial-services': {
-      summary: 'Client evenings and investor briefings need a careful guest list. Invite each person by name on a page search engines don’t list, and keep every reply in one place.',
+      summary: 'Client evenings and investor briefings need a careful guest list. Invite each guest by name on an unlisted page and keep every reply together.',
       summaryNeeds: ['personalLinks', 'unlistedPages', 'rsvp', 'guestList'],
       highlights: [
         { title: 'A page that stays out of search', text: 'Search engines don’t list your invitation, so it reaches the people you sent it to. Anyone holding the link can still pass it on, so keep private figures off the page.', needs: ['unlistedPages'] },
@@ -251,7 +314,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     agencies: {
-      summary: 'Planning events for clients? Build each one its own page, check it the way a guest will see it before it goes out, and have the reply numbers ready when the client asks.',
+      summary: 'Planning events for clients? Build each one its own page, preview it as a guest before it goes out, and have the reply numbers ready to share.',
       summaryNeeds: ['invitationPage', 'draftPreview', 'rsvp', 'insights'],
       highlights: [
         { title: 'See it before guests do', text: 'Open the draft the way a guest will see it, fix what’s off, and publish when it’s right.', needs: ['draftPreview'] },
@@ -364,7 +427,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       summary: 'Book launch, premiere night or a press briefing: send each guest their own invitation and keep the list tidy.',
       summaryNeeds: ['personalLinks', 'guestList', 'rsvp'],
       highlights: [
-        { title: 'A guest list you curate', text: 'Press, authors, partners: add who you want and send each a link of their own.', needs: ['guestList', 'personalLinks'] },
+        { title: 'A guest list you choose', text: 'Press, authors, partners: add who you want and send each a link of their own.', needs: ['guestList', 'personalLinks'] },
         { title: 'The running order in one place', text: 'Who speaks when, where to be and what to wear, on one page.', needs: ['corporateProgramme', 'eventDetails'] },
         { title: 'For those following from elsewhere', text: 'Add the link to your live stream, so people who can’t make it can still follow along.', needs: ['livestreamLink'] },
       ],
@@ -373,7 +436,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
 
   features: {
     'event-registration': {
-      summary: 'Send each participant a personal link and the replies come to you: coming or not, how many they’re bringing, and the answers to any questions you added. It all lands on your dashboard.',
+      summary: 'Send each guest a personal link and collect replies on your dashboard: who’s coming, how many they’re bringing, and answers to your questions.',
       summaryNeeds: ['personalLinks', 'rsvp', 'rsvpQuestions', 'guestList'],
       highlights: [
         { title: 'Everyone gets their own link', text: 'Add people one at a time or bring in a whole spreadsheet. Each person gets a link with their name on it.', needs: ['guestImport', 'personalLinks'] },
@@ -632,7 +695,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
     },
     'event-roi-calculator': notPublished('An event ROI calculator is not available yet.'),
     sales: {
-      summary: 'Got a special event or a large order? Send the Invitesion team an email.',
+      summary: 'Planning a special event or a large order for your team? Email hello@invitesion.id and our team will help you get set up.',
       summaryNeeds: ['supportEmail'],
       highlights: [
         contactHighlight,
@@ -661,7 +724,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     contact: {
-      summary: 'Email the Invitesion team at hello@invitesion.id.',
+      summary: 'Have a question about an invitation, pricing or your account? Email the Invitesion team directly at hello@invitesion.id.',
       summaryNeeds: ['supportEmail'],
       highlights: [contactHighlight],
     },

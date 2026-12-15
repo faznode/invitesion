@@ -1,7 +1,20 @@
+import { ConfirmActionForm } from '@/components/dashboard/confirm-action-form';
+import {
+  DashboardEmptyState,
+  DashboardStatusBadge,
+  DashboardSurface,
+} from '@/components/dashboard/dashboard-primitives';
 import { TABLE_CAPACITY_MAX, TABLE_NAME_MAX, type TableUse } from '@/lib/invitation/host-logs';
 import { addTableAction, deleteTableAction, importPlanTablesAction, updateTableAction } from './actions';
 
-const field = 'h-11 rounded-lg border px-3 text-sm outline-none focus:border-brand-700';
+const FIELD =
+  'h-11 rounded-lg border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none';
+
+const PRIMARY_BUTTON =
+  'inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none';
+
+const SECONDARY_BUTTON =
+  'inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none';
 
 /**
  * G-045 (D-058): the owner's tables, each with its seated count against its capacity. `planPending` counts the tables
@@ -9,77 +22,130 @@ const field = 'h-11 rounded-lg border px-3 text-sm outline-none focus:border-bra
  */
 export function TablesSection({ invitationId, tables, planPending }: { invitationId: number; tables: TableUse[]; planPending: number }) {
   return (
-    <section id="tables" aria-labelledby="tables-title" className="flex scroll-mt-6 flex-col gap-4 rounded-xl border bg-white p-5">
+    <DashboardSurface as="section" id="tables" aria-labelledby="tables-title" className="flex scroll-mt-6 flex-col gap-5 p-5">
       <div className="flex flex-col gap-1">
-        <h2 id="tables-title" className="font-bold text-slate-900">
+        <h2 id="tables-title" className="text-base font-semibold text-foreground">
           Tables
         </h2>
-        <p className="text-sm leading-6 text-slate-600">Create the tables first, then choose a table for each guest below. The capacity may be left empty.</p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Set up your tables first, then assign guests below. Leave capacity blank if a table has no seat limit.
+        </p>
       </div>
 
       {planPending > 0 && (
-        <form action={importPlanTablesAction} className="flex flex-col gap-3 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center">
+        <form
+          action={importPlanTablesAction}
+          className="flex flex-col gap-3 rounded-lg border border-dashed border-border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
           <input type="hidden" name="invitationId" value={invitationId} />
-          <p className="flex-1 text-sm leading-6 text-slate-700">
-            {planPending} tables of the seating plan in the control center are not here yet.
+          <p className="flex-1 text-sm leading-6 text-foreground">
+            <span className="font-semibold tabular-nums">{planPending}</span>{' '}
+            {planPending === 1 ? 'table from your control center seating plan is' : 'tables from your control center seating plan are'} not in this list yet.
           </p>
-          <button className="min-h-11 rounded-lg border px-4 text-sm font-bold text-slate-800 hover:bg-slate-50">Copy tables from the plan</button>
+          <button type="submit" className={SECONDARY_BUTTON}>
+            Copy tables from plan
+          </button>
         </form>
       )}
 
       <form action={addTableAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <input type="hidden" name="invitationId" value={invitationId} />
-        <label className="flex flex-1 flex-col gap-1.5">
-          <span className="text-sm font-semibold text-slate-800">Table name</span>
-          <input name="name" required maxLength={TABLE_NAME_MAX} placeholder="Example: Table 1, Family VIP" autoComplete="off" className={field} />
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="text-xs font-semibold text-foreground">Table name</span>
+          <input
+            name="name"
+            required
+            maxLength={TABLE_NAME_MAX}
+            placeholder="e.g. Table 1, VIP Family"
+            autoComplete="off"
+            className={FIELD}
+          />
         </label>
-        <label className="flex flex-col gap-1.5 sm:w-32">
-          <span className="text-sm font-semibold text-slate-800">Capacity</span>
-          <input name="capacity" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder={`1–${TABLE_CAPACITY_MAX}`} className={field} />
+        <label className="flex flex-col gap-1.5 sm:w-36">
+          <span className="text-xs font-semibold text-foreground">Capacity</span>
+          <input
+            name="capacity"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={3}
+            placeholder={`1–${TABLE_CAPACITY_MAX}`}
+            className={`${FIELD} tabular-nums`}
+          />
         </label>
-        <button className="min-h-11 rounded-lg bg-brand-700 px-4 text-sm font-bold text-white hover:bg-brand-800">Add table</button>
+        <button type="submit" className={PRIMARY_BUTTON}>
+          Add table
+        </button>
       </form>
 
       {tables.length ? (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
           {tables.map((table) => (
-            <li key={table.id} className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
-              <p className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="break-words font-bold text-slate-900">{table.name}</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${table.over ? 'bg-rose-50 text-rose-800' : 'bg-slate-100 text-slate-700'}`}>
-                  {table.assigned}
-                  {table.capacity === null ? ' guests' : ` / ${table.capacity} seats`}
-                  {table.over ? ' · over capacity' : ''}
+            <li
+              key={table.id}
+              className="flex flex-col gap-3 p-4 transition-colors duration-150 hover:bg-muted/25 motion-reduce:transition-none lg:flex-row lg:items-center"
+            >
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <span dir="auto" className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
+                  {table.name}
                 </span>
-              </p>
-              <form action={updateTableAction} className="flex flex-wrap items-end gap-2">
-                <input type="hidden" name="invitationId" value={invitationId} />
-                <input type="hidden" name="tableId" value={table.id} />
-                <label className="flex flex-col gap-1">
-                  <span className="sr-only">Name of table {table.name}</span>
-                  <input name="name" required maxLength={TABLE_NAME_MAX} defaultValue={table.name} className={`${field} w-40`} />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="sr-only">Capacity of table {table.name}</span>
-                  <input name="capacity" inputMode="numeric" pattern="[0-9]*" maxLength={3} defaultValue={table.capacity ?? ''} placeholder="—" className={`${field} w-20`} />
-                </label>
-                <button className="min-h-11 rounded-lg border px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                  Save<span className="sr-only">: {table.name}</span>
-                </button>
-              </form>
-              <form action={deleteTableAction}>
-                <input type="hidden" name="invitationId" value={invitationId} />
-                <input type="hidden" name="tableId" value={table.id} />
-                <button className="min-h-11 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-800 hover:bg-rose-50">
-                  Delete<span className="sr-only">: {table.name}</span>
-                </button>
-              </form>
+                <DashboardStatusBadge tone={table.over ? 'no' : 'neutral'} className="tabular-nums">
+                  {table.assigned}
+                  {table.capacity === null
+                    ? table.assigned === 1
+                      ? ' guest'
+                      : ' guests'
+                    : ` / ${table.capacity} seats`}
+                </DashboardStatusBadge>
+                {table.over && <DashboardStatusBadge tone="no">Over capacity</DashboardStatusBadge>}
+              </div>
+              <div className="flex flex-wrap items-end gap-2">
+                <form action={updateTableAction} className="flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="invitationId" value={invitationId} />
+                  <input type="hidden" name="tableId" value={table.id} />
+                  <label className="flex flex-col gap-1">
+                    <span className="sr-only">Name of table {table.name}</span>
+                    <input
+                      name="name"
+                      required
+                      maxLength={TABLE_NAME_MAX}
+                      defaultValue={table.name}
+                      className={`${FIELD} w-40`}
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="sr-only">Capacity of table {table.name}</span>
+                    <input
+                      name="capacity"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={3}
+                      defaultValue={table.capacity ?? ''}
+                      placeholder="—"
+                      className={`${FIELD} w-20 tabular-nums`}
+                    />
+                  </label>
+                  <button type="submit" className={SECONDARY_BUTTON}>
+                    Save<span className="sr-only">: {table.name}</span>
+                  </button>
+                </form>
+                <ConfirmActionForm
+                  action={deleteTableAction}
+                  fields={{ invitationId, tableId: table.id }}
+                  triggerLabel="Delete"
+                  confirmLabel="Confirm delete"
+                  srContext={table.name}
+                  tone="destructive"
+                />
+              </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-slate-600">No tables yet.</p>
+        <DashboardEmptyState
+          title="No tables yet"
+          description="Add your first table above to start seating guests."
+        />
       )}
-    </section>
+    </DashboardSurface>
   );
 }

@@ -1,4 +1,5 @@
 import { BookOpen, Download } from 'lucide-react';
+import { DashboardSurface } from '@/components/dashboard/dashboard-primitives';
 import { WISHES_BOOK_MAX } from '@/lib/invitation/wishes-book';
 
 /**
@@ -7,28 +8,33 @@ import { WISHES_BOOK_MAX } from '@/lib/invitation/wishes-book';
  */
 export function WishesBookCard({ invitationId, visible }: { invitationId: number; visible: number }) {
   const summary = !visible
-    ? 'No wish has the status Shown yet. A book downloaded now holds the cover only.'
+    ? 'No wishes are shown yet. Downloading now saves the cover page only.'
     : visible > WISHES_BOOK_MAX
-      ? `The book holds the earliest ${WISHES_BOOK_MAX.toLocaleString('en-GB')} of ${visible.toLocaleString('en-GB')} wishes with the status Shown.`
-      : `${visible.toLocaleString('en-GB')} wishes with the status Shown are printed from the oldest, together with your replies.`;
+      ? `Includes the earliest ${WISHES_BOOK_MAX.toLocaleString('en-GB')} of ${visible.toLocaleString('en-GB')} shown wishes.`
+      : `${visible.toLocaleString('en-GB')} ${visible === 1 ? 'shown wish is' : 'shown wishes are'} printed from oldest to newest, along with your replies.`;
+
   return (
-    <section aria-labelledby="wishes-book-title" className="flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-center">
-      <BookOpen className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
-      <div className="flex flex-1 flex-col gap-1">
-        <h2 id="wishes-book-title" className="text-sm font-bold text-slate-900">
+    <DashboardSurface
+      as="section"
+      aria-labelledby="wishes-book-title"
+      className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
+    >
+      <BookOpen className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h2 id="wishes-book-title" className="text-sm font-semibold text-foreground">
           Book of wishes
         </h2>
-        <p className="text-pretty text-sm leading-relaxed text-slate-700">
-          {summary} Wishes waiting for approval or hidden are left out.
+        <p className="text-pretty text-sm leading-6 text-muted-foreground tabular-nums">
+          {summary} Waiting and hidden wishes are left out.
         </p>
       </div>
       <a
         href={`/dashboard/invitations/${invitationId}/wishes/book`}
-        className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-xs font-bold text-white hover:bg-brand-700"
+        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
       >
-        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-        Download the book of wishes<span className="sr-only"> (PDF)</span>
+        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+        Download book<span className="sr-only"> of wishes (PDF)</span>
       </a>
-    </section>
+    </DashboardSurface>
   );
 }

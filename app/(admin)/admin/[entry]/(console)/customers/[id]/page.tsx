@@ -1,28 +1,46 @@
 import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ExternalLink } from 'lucide-react';
 import { db } from '@/lib/db/drizzle';
 import { guests, invitations, orders, templates, users } from '@/lib/db/schema';
 import { getUser } from '@/lib/db/queries';
 import { assertAuthorizedAdmin, assertPrivateAdminEntry } from '@/lib/auth/admin-access';
 import { rupiah } from '@/lib/invitation/host-logs';
 import { invitationPath } from '@/lib/invitation/public-path';
+import { ConsoleCopyButton } from '@/components/admin/console-copy-button';
+import {
+  ConsoleEmptyState,
+  ConsoleKpiStrip,
+  ConsolePageHeader,
+  ConsoleSectionCard,
+  ConsoleStatusBadge,
+  type ConsoleStatusTone,
+} from '@/components/admin/console-primitives';
 
 export const dynamic = 'force-dynamic';
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Jakarta',
+});
 
-const ORDER_STATUS: Record<string, { label: string; tone: string }> = {
-  PENDING: { label: 'Pending', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  PAID: { label: 'Paid', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  FAILED: { label: 'Failed', tone: 'bg-rose-50 text-rose-700 ring-rose-200' },
-  EXPIRED: { label: 'Expired', tone: 'bg-slate-100 text-slate-600 ring-slate-200' },
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const actionLink = `inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none ${focusRing}`;
+
+const ORDER_STATUS: Record<string, { label: string; tone: ConsoleStatusTone }> = {
+  PENDING: { label: 'Pending', tone: 'caution' },
+  PAID: { label: 'Paid', tone: 'positive' },
+  FAILED: { label: 'Failed', tone: 'negative' },
+  EXPIRED: { label: 'Expired', tone: 'neutral' },
 };
 
-function invitationBadge(status: string) {
-  if (status === 'PUBLISHED') return { label: 'Live', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' };
-  if (status === 'DRAFT') return { label: 'Draft', tone: 'bg-slate-100 text-slate-600 ring-slate-200' };
-  return { label: status, tone: 'bg-amber-50 text-amber-800 ring-amber-200' };
+function invitationBadge(status: string): { label: string; tone: ConsoleStatusTone } {
+  if (status === 'PUBLISHED') return { label: 'Live', tone: 'positive' };
+  if (status === 'DRAFT') return { label: 'Draft', tone: 'neutral' };
+  return { label: status, tone: 'caution' };
 }
 
 /** One customer in full: who they are, the live invitations they run (with their guest totals), and every order. */
@@ -90,90 +108,95 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
 
   return (
     <section className="p-4 lg:p-8">
-      <div className="mx-auto max-w-6xl">
-        <nav aria-label="Breadcrumb" className="text-sm">
-          <ol className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
-            <li>
-              <Link href={consoleHref('customers')} className="font-medium hover:text-slate-900 hover:underline">
-                Customer
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="truncate font-medium text-slate-900">
-              {customer.name || customer.email}
-            </li>
-          </ol>
-        </nav>
+      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <ConsolePageHeader
+            backHref={consoleHref('customers')}
+            backLabel="All customers"
+            title={customer.name || 'No name'}
+            action={
+              <ConsoleCopyButton
+                value={customer.email}
+                label="Copy email"
+                copiedLabel="Email copied"
+                ariaLabel={`Copy email ${customer.email}`}
+              />
+            }
+          />
+          <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <div className="min-w-0">
+              <dt className="sr-only">Email</dt>
+              <dd className="break-all text-foreground">{customer.email}</dd>
+            </div>
+            {customer.phone && (
+              <div>
+                <dt className="sr-only">Phone</dt>
+                <dd className="tabular-nums">{customer.phone}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="sr-only">Joined</dt>
+              <dd className="tabular-nums">Joined {dateFormat.format(customer.createdAt)}</dd>
+            </div>
+          </dl>
+        </div>
 
-        <header className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-          <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700">
-            {(customer.name || customer.email).slice(0, 1).toUpperCase()}
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-slate-900">{customer.name || 'No name'}</h1>
-            <p className="mt-1 break-all text-sm text-muted-foreground">
-              {customer.email}
-              {customer.phone ? ` · ${customer.phone}` : ''} · joined {dateFormat.format(customer.createdAt)}
-            </p>
-          </div>
-        </header>
+        <ConsoleKpiStrip
+          label="Customer summary"
+          items={[
+            { label: 'Active invitations', value: invitationRows.length },
+            { label: 'Guests across all invitations', value: totalGuests },
+            {
+              label: 'Total paid',
+              value: rupiah(totalPaid),
+              detail: `${paidOrders.length} of ${orderRows.length} orders paid`,
+            },
+          ]}
+        />
 
-        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-muted-foreground">Active invitations</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{invitationRows.length}</dd>
-          </div>
-          <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-muted-foreground">Guests across all invitations</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{totalGuests}</dd>
-          </div>
-          <div className="col-span-2 rounded-xl border bg-white p-4 shadow-sm sm:col-span-1">
-            <dt className="text-xs font-medium text-muted-foreground">Total paid</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{rupiah(totalPaid)}</dd>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {paidOrders.length} of {orderRows.length} orders paid
-            </p>
-          </div>
-        </dl>
-
-        <section aria-labelledby="customer-invitations" className="mt-8 overflow-hidden rounded-xl border bg-white shadow-sm">
-          <h2 id="customer-invitations" className="border-b px-4 py-3 text-sm font-semibold sm:px-5">
-            Invitations
-          </h2>
+        <ConsoleSectionCard title="Invitations" count={invitationRows.length}>
           {invitationRows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-muted-foreground">No active invitations yet.</p>
+            <div className="p-4 sm:p-6">
+              <ConsoleEmptyState message="No active invitations yet." />
+            </div>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-border">
               {invitationRows.map((row) => {
                 const badge = invitationBadge(row.status);
                 const tally = guestsByInvitation.get(row.id);
                 return (
-                  <li key={row.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+                  <li
+                    key={row.id}
+                    className="flex flex-col gap-3 px-4 py-4 transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/60 motion-reduce:transition-none sm:flex-row sm:items-center sm:px-5"
+                  >
                     <div className="min-w-0 flex-1">
                       <Link
                         href={consoleHref(`invitations?q=${encodeURIComponent(row.slug)}`)}
-                        className="font-medium text-slate-900 hover:text-brand-700 hover:underline"
+                        className={`inline-flex min-h-11 items-center rounded-md font-medium text-foreground hover:underline ${focusRing}`}
                       >
-                        /{row.slug}
+                        <span className="break-all">/{row.slug}</span>
                       </Link>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                         <span className="capitalize">{row.eventType}</span>
-                        {row.templateName ? ` · ${row.templateName}` : ''} · created {dateFormat.format(row.createdAt)}
-                      </p>
+                        {row.templateName && <span>{row.templateName}</span>}
+                        <span className="tabular-nums">Created {dateFormat.format(row.createdAt)}</span>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <p className="text-xs tabular-nums text-slate-600">
-                        {tally ? `${tally.total} guests · ${tally.confirmed} attending` : 'No guests yet'}
-                      </p>
-                      <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badge.tone}`}>{badge.label}</span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {tally ? `${tally.total} guests, ${tally.confirmed} attending` : 'No guests yet'}
+                      </span>
+                      <ConsoleStatusBadge tone={badge.tone}>{badge.label}</ConsoleStatusBadge>
                       {row.status === 'PUBLISHED' && (
                         <a
                           href={invitationPath(row.slug)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-semibold text-brand-700 hover:underline"
+                          className={actionLink}
                         >
-                          Open<span className="sr-only"> invitation /{row.slug}</span>
+                          <span>Open</span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="sr-only"> invitation /{row.slug}</span>
                         </a>
                       )}
                     </div>
@@ -182,42 +205,53 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
               })}
             </ul>
           )}
-        </section>
+        </ConsoleSectionCard>
 
-        <section aria-labelledby="customer-orders" className="mt-6 overflow-hidden rounded-xl border bg-white shadow-sm">
-          <h2 id="customer-orders" className="border-b px-4 py-3 text-sm font-semibold sm:px-5">
-            Orders
-          </h2>
+        <ConsoleSectionCard title="Orders" count={orderRows.length}>
           {orderRows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-muted-foreground">No orders yet.</p>
+            <div className="p-4 sm:p-6">
+              <ConsoleEmptyState message="No orders yet." />
+            </div>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-border">
               {orderRows.map((row) => {
-                const status = ORDER_STATUS[row.status] ?? { label: row.status, tone: 'bg-slate-100 text-slate-600 ring-slate-200' };
+                const status = ORDER_STATUS[row.status] ?? { label: row.status, tone: 'neutral' as ConsoleStatusTone };
                 return (
-                  <li key={row.id} className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+                  <li
+                    key={row.id}
+                    className="flex flex-col gap-3 px-4 py-4 transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/60 motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+                  >
                     <div className="min-w-0 flex-1">
                       <Link
                         href={consoleHref(row.reference ? `orders?q=${encodeURIComponent(row.reference)}` : 'orders')}
-                        className="break-all font-mono text-xs font-medium text-slate-900 hover:text-brand-700 hover:underline"
+                        className={`inline-flex min-h-11 items-center rounded-md break-all font-mono text-xs font-medium text-foreground hover:underline ${focusRing}`}
                       >
                         {row.reference ?? `Order #${row.id}`}
                       </Link>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        Package {row.tier ?? '—'} · created {dateFormat.format(row.createdAt)}
-                        {row.paidAt ? ` · paid ${dateFormat.format(row.paidAt)}` : ''}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span>Package {row.tier ?? '—'}</span>
+                        <span className="tabular-nums">Created {dateFormat.format(row.createdAt)}</span>
+                        {row.paidAt && <span className="tabular-nums">Paid {dateFormat.format(row.paidAt)}</span>}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <p className="text-sm font-medium tabular-nums text-slate-900">{rupiah(row.amount)}</p>
-                      <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${status.tone}`}>{status.label}</span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-sm font-medium tabular-nums text-foreground">{rupiah(row.amount)}</span>
+                      <ConsoleStatusBadge tone={status.tone}>{status.label}</ConsoleStatusBadge>
+                      {row.reference && (
+                        <ConsoleCopyButton
+                          value={row.reference}
+                          label="Copy ref"
+                          copiedLabel="Copied"
+                          ariaLabel={`Copy order reference ${row.reference}`}
+                        />
+                      )}
                     </div>
                   </li>
                 );
               })}
             </ul>
           )}
-        </section>
+        </ConsoleSectionCard>
       </div>
     </section>
   );

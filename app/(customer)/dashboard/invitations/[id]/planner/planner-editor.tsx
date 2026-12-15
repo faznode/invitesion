@@ -1,64 +1,459 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { Banknote, CalendarDays, Check, ChevronLeft, ClipboardList, Loader2, MapPin, Plus, Save, Settings2, Trash2, UsersRound, UtensilsCrossed, WalletCards } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Check, Loader2, Plus, Save, Trash2, Users } from 'lucide-react';
+import { DashboardCopyButton } from '@/components/dashboard/copy-button';
+import {
+  DashboardEmptyState,
+  DashboardMetricStrip,
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardStatusBadge,
+  DashboardSurface,
+} from '@/components/dashboard/dashboard-primitives';
 import type { Locale } from '@/lib/i18n';
 
 type ChecklistItem = { title: string; done: boolean };
-type Planner = { enabled?: boolean; eventName?: string; coordinatorName?: string; coordinatorPhone?: string; notes?: string; checklist?: ChecklistItem[] };
-type Props = { invitationId: number; slug: string; eventType: string; locale: Locale; initial: Planner };
+type Planner = {
+  enabled?: boolean;
+  eventName?: string;
+  coordinatorName?: string;
+  coordinatorPhone?: string;
+  notes?: string;
+  checklist?: ChecklistItem[];
+};
 
-// Mirrors --color-brand-600. Kept as a literal only because these values go to
-// inline styles and icon props, which Tailwind classes cannot express.
-const BRAND_600 = "#e80053";
+type Props = {
+  invitationId: number;
+  slug: string;
+  eventType: string;
+  locale: Locale;
+  initial: Planner;
+};
 
-export function PlannerEditor({ invitationId, slug, eventType, locale, initial }: Props) {
-  const [p, setP] = useState<Planner>(initial ?? {});
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [showSettings, setShowSettings] = useState(false);
-  const items = p.checklist ?? [];
-  const done = items.filter((i) => i.done).length;
-  const setItems = (next: ChecklistItem[]) => setP((c) => ({ ...c, checklist: next }));
-  const field = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100';
-  const label = 'text-xs font-semibold text-slate-700';
+type TaskFilter = 'all' | 'open' | 'done';
 
-  async function save() {
-    setSaving(true); setNotice('');
-    const payload: Planner = { ...p, checklist: items.filter((i) => i.title.trim()) };
-    const r = await fetch(`/api/invitations/${invitationId}/detail`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventPlanner: payload }) });
-    setSaving(false);
-    setNotice(r.ok ? 'Saved.' : 'Could not save. Check the fields.');
-  }
+const INPUT_CLASS =
+  'h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm text-foreground transition-[border-color] duration-150 ease-[var(--ease-out-soft)] placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none';
 
-  const moduleCards = [
-    [ClipboardList, 'To Do List', 'Preparation checklist', `${done}/${items.length || 0}`, BRAND_600, () => document.getElementById('planner-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })],
-    [WalletCards, 'Budgeting', 'Budget & spending', 'Coming soon', '#0f9d78', undefined],
-    [UtensilsCrossed, 'Vendor', 'Manage vendors', 'Coming soon', '#d97706', undefined],
-    [UsersRound, 'Guest List', 'Invitation guest list', 'Use Guests & RSVP', '#2563eb', undefined],
-    [CalendarDays, 'Timeline', 'Event rundown', 'Coming soon', '#db2777', undefined],
-    [MapPin, 'Seating', 'Seating layout', 'Coming soon', '#64748b', undefined],
-    [UsersRound, 'Committee', 'Event team', 'Coming soon', '#475569', undefined],
-    [Settings2, 'Settings', 'Event configuration', 'Open settings', BRAND_600, () => setShowSettings(true)],
-  ] as const;
+const LABEL_CLASS = 'text-xs font-medium text-muted-foreground';
 
-  return <section className="min-h-full bg-slate-50/70">
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-6xl items-center px-4 py-2.5 lg:px-6"><Link href="/dashboard/invitations" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"><ChevronLeft className="h-4 w-4" />My invitations</Link></div></header>
-    <div className="mx-auto max-w-6xl p-4 lg:p-6">
-      <article className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"><div className="bg-gradient-to-r from-[#b90042] via-brand-600 to-[#ff5a91] p-5 text-white sm:p-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-100">Event Planner</p><h1 className="mt-2 text-2xl font-bold">{p.eventName || `/${slug}`}</h1><p className="mt-1 text-sm text-brand-100">Internal event preparation. Not shown to guests.</p></div><button type="button" onClick={() => setShowSettings(true)} className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg bg-white/15 px-3 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"><Settings2 className="h-4 w-4" />Event details</button></div><div className="mt-5 grid gap-2 sm:grid-cols-4"><Stat label={'TYPE'} value={eventType} /><Stat label={'TASKS'} value={`${done}/${items.length}`} /><Stat label={'COORDINATOR'} value={p.coordinatorName || '—'} /><Stat label={'STATUS'} value={p.enabled ? 'Active' : 'Draft'} /></div></div></article>
-
-      <section className="mt-6"><div className="mb-3"><p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Event Planner menu</p><h2 className="mt-1 text-lg font-bold text-slate-900">Manage your event</h2></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{moduleCards.map(([Icon, title, description, meta, color, onClick]) => <button key={title} type="button" onClick={onClick} disabled={!onClick} className="group min-h-32 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:border-brand-200 enabled:hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"><span className="grid h-10 w-10 place-items-center rounded-lg" style={{ backgroundColor: `${color}14`, color }}><Icon className="h-5 w-5" /></span><h3 className="mt-4 text-sm font-bold text-slate-900">{title}</h3><p className="mt-1 text-xs text-slate-500">{description}</p><p className="mt-3 text-xs font-semibold" style={{ color }}>{meta}</p></button>)}</div></section>
-
-      <section id="planner-tasks" className="mt-6 scroll-mt-20 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-bold text-slate-900">To Do List</h2><p className="mt-1 text-sm text-slate-500">Track preparations toward the event.</p></div>{items.length > 0 && <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">{done}/{items.length}</span>}</div><div className="mt-4 space-y-2">{items.map((x, i) => <div key={i} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3"><input type="checkbox" checked={x.done} onChange={(e) => setItems(items.map((q, j) => j === i ? { ...q, done: e.target.checked } : q))} className="h-4 w-4 shrink-0 accent-brand-600" /><input value={x.title} placeholder={'Task title…'} onChange={(e) => setItems(items.map((q, j) => j === i ? { ...q, title: e.target.value } : q))} className={`min-w-0 flex-1 bg-transparent text-sm outline-none ${x.done ? 'text-slate-400 line-through' : 'text-slate-800'}`} /><button type="button" onClick={() => setItems(items.filter((_, j) => j !== i))} aria-label={'Remove task'} className="grid h-9 w-9 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button></div>)}{!items.length && <p className="rounded-lg border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">No tasks yet. Add your first preparation task.</p>}</div><button type="button" onClick={() => setP((c) => ({ ...c, enabled: true, checklist: [...items, { title: '', done: false }] }))} className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-sm font-bold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"><Plus className="h-4 w-4" />Add task</button></section>
-
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">{notice ? <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700"><Check className="h-4 w-4" />{notice}</span> : <span className="text-sm text-slate-500">{'Save your changes when you’re done.'}</span>}<button onClick={save} disabled={saving} className="ml-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{saving ? 'Saving…' : 'Save'}</button></div>
-
-      {showSettings && <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/45 p-4"><div role="dialog" aria-modal="true" aria-label={'Event details'} className="mx-auto my-8 w-full max-w-2xl rounded-2xl bg-white p-5 shadow-2xl sm:p-6"><div className="flex items-start justify-between gap-4"><div><h2 className="text-lg font-bold text-slate-900">Event details</h2><p className="mt-1 text-sm text-slate-500">Basic information for this event planner.</p></div><button type="button" onClick={() => setShowSettings(false)} className="grid h-10 w-10 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label={'Close'}>×</button></div><label className="mt-5 flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3 text-sm font-medium"><span>Enable Event Planner</span><input type="checkbox" checked={!!p.enabled} onChange={(e) => setP((c) => ({ ...c, enabled: e.target.checked }))} className="h-4 w-4 accent-brand-600" /></label><div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="block space-y-1.5"><span className={label}>Event name</span><input className={field} placeholder={'e.g. Fitri & Andi Wedding'} value={p.eventName ?? ''} onChange={(e) => setP((c) => ({ ...c, eventName: e.target.value }))} /></label><label className="block space-y-1.5"><span className={label}>Coordinator name</span><input className={field} placeholder={'e.g. Dina (WO)'} value={p.coordinatorName ?? ''} onChange={(e) => setP((c) => ({ ...c, coordinatorName: e.target.value }))} /></label><label className="block space-y-1.5"><span className={label}>Coordinator phone</span><input className={field} placeholder="e.g. 0812xxxxxxx" value={p.coordinatorPhone ?? ''} onChange={(e) => setP((c) => ({ ...c, coordinatorPhone: e.target.value }))} /></label></div><label className="mt-4 block space-y-1.5"><span className={label}>Notes</span><textarea className="min-h-24 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100" placeholder={'Rundown, vendor contacts, reminders…'} value={p.notes ?? ''} onChange={(e) => setP((c) => ({ ...c, notes: e.target.value }))} /></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setShowSettings(false)} className="min-h-10 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600">Done</button></div></div></div>}
-    </div>
-  </section>;
+function formatEventType(value: string): string {
+  const clean = value.trim().replace(/[-_]+/g, ' ');
+  return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : 'Event';
 }
 
-function Stat({ label, value }: { label: string; value: string }) { return <div className="rounded-lg bg-white/12 px-3 py-2.5 ring-1 ring-white/15"><p className="text-[10px] font-semibold tracking-wide text-brand-100">{label}</p><p className="mt-1 truncate text-sm font-bold capitalize text-white">{value}</p></div>; }
+export function PlannerEditor({ invitationId, slug, eventType, locale: _locale, initial }: Props) {
+  const [planner, setPlanner] = useState<Planner>(initial ?? {});
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [filter, setFilter] = useState<TaskFilter>('all');
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<{ tone: 'yes' | 'no'; text: string } | null>(null);
+  const addInputRef = useRef<HTMLInputElement>(null);
 
-void Banknote;
+  const items = planner.checklist ?? [];
+  const doneCount = items.filter((item) => item.done).length;
+  const openCount = items.length - doneCount;
+  const progressRatio = items.length > 0 ? doneCount / items.length : 0;
+
+  function updatePlanner(updater: (current: Planner) => Planner) {
+    setPlanner(updater);
+    setDirty(true);
+    setNotice(null);
+  }
+
+  function updateItems(next: ChecklistItem[]) {
+    updatePlanner((current) => ({ ...current, checklist: next }));
+  }
+
+  function addTask(rawTitle?: string) {
+    const title = (rawTitle ?? newTaskTitle).trim();
+    updatePlanner((current) => ({
+      ...current,
+      enabled: true,
+      checklist: [...(current.checklist ?? []), { title, done: false }],
+    }));
+    setNewTaskTitle('');
+    setFilter('all');
+  }
+
+  async function save() {
+    setSaving(true);
+    setNotice(null);
+    // Drop blank checklist rows before saving so the stored schema stays tidy.
+    const payload: Planner = { ...planner, checklist: items.filter((item) => item.title.trim()) };
+    try {
+      const response = await fetch(`/api/invitations/${invitationId}/detail`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ eventPlanner: payload }),
+      });
+      if (response.ok) {
+        setPlanner(payload);
+        setDirty(false);
+        setNotice({ tone: 'yes', text: 'Changes saved.' });
+      } else {
+        setNotice({ tone: 'no', text: 'Could not save your changes. Check the fields and try again.' });
+      }
+    } catch {
+      setNotice({ tone: 'no', text: 'Could not reach the server. Check your connection and try again.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const visibleEntries = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => {
+      if (filter === 'open') return !item.done;
+      if (filter === 'done') return item.done;
+      return true;
+    });
+
+  const phoneTrimmed = planner.coordinatorPhone?.trim() ?? '';
+
+  return (
+    <section className="min-h-full bg-muted p-4 lg:p-8">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+        <DashboardPageHeader
+          backHref="/dashboard/invitations"
+          backLabel="My invitations"
+          slug={slug}
+          badge={
+            <DashboardStatusBadge tone={planner.enabled ? 'yes' : 'neutral'}>
+              {planner.enabled ? 'Active' : 'Draft'}
+            </DashboardStatusBadge>
+          }
+          title={planner.eventName?.trim() || 'Event planner'}
+          description="Private prep notes and tasks for this event. Guests never see this page."
+          actions={
+            <Link
+              href={`/dashboard/invitations/${invitationId}/guests`}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+            >
+              <Users className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              Guests &amp; RSVP
+            </Link>
+          }
+        />
+
+        <DashboardMetricStrip
+          items={[
+            { label: 'Event type', value: formatEventType(eventType) },
+            {
+              label: 'Tasks done',
+              value: `${doneCount}/${items.length}`,
+              note:
+                items.length === 0
+                  ? 'No tasks added yet'
+                  : openCount === 0
+                    ? 'Everything checked off'
+                    : `${openCount} ${openCount === 1 ? 'task' : 'tasks'} left`,
+            },
+            { label: 'Coordinator', value: planner.coordinatorName?.trim() || null },
+            { label: 'Planner status', value: planner.enabled ? 'Active' : 'Draft' },
+          ]}
+        />
+
+        <DashboardSurface as="section" id="planner-tasks" aria-labelledby="planner-tasks-heading" className="p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <h2 id="planner-tasks-heading" className="text-base font-semibold text-foreground">
+                Preparation checklist
+              </h2>
+              <p className="text-sm leading-6 text-muted-foreground">
+                Track what still needs to happen before the event starts.
+              </p>
+            </div>
+            {items.length > 0 && (
+              <DashboardStatusBadge tone={openCount === 0 ? 'yes' : 'accent'} className="tabular-nums">
+                {doneCount} of {items.length} done
+              </DashboardStatusBadge>
+            )}
+          </div>
+
+          {items.length > 0 && (
+            <div className="mt-4 space-y-3">
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-label="Checklist completion"
+                aria-valuenow={doneCount}
+                aria-valuemin={0}
+                aria-valuemax={items.length}
+              >
+                <div
+                  className="h-full w-full origin-left rounded-full bg-yes transition-transform duration-200 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+                  style={{ transform: `scaleX(${progressRatio})` }}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter tasks">
+                {(
+                  [
+                    ['all', 'All', items.length],
+                    ['open', 'Open', openCount],
+                    ['done', 'Done', doneCount],
+                  ] as const
+                ).map(([key, label, count]) => {
+                  const active = filter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFilter(key)}
+                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-spring)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none ${
+                        active
+                          ? 'border-foreground bg-primary text-primary-foreground'
+                          : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:bg-muted hover:text-foreground'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      <span className="tabular-nums opacity-80">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-4">
+            {items.length === 0 ? (
+              <DashboardEmptyState
+                title="No tasks yet"
+                description="Add your first prep task below to start keeping track."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => addInputRef.current?.focus()}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                  >
+                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Add first task
+                  </button>
+                }
+              />
+            ) : visibleEntries.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-5 text-sm text-muted-foreground">
+                {filter === 'open' ? 'No open tasks left.' : 'No completed tasks yet.'}
+              </p>
+            ) : (
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {visibleEntries.map(({ item, index }) => (
+                  <li
+                    key={index}
+                    className="flex items-center gap-2 px-2 py-1.5 transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/40 motion-reduce:transition-none"
+                  >
+                    <label className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted motion-reduce:transition-none">
+                      <input
+                        type="checkbox"
+                        checked={item.done}
+                        aria-label={`Mark "${item.title || `task ${index + 1}`}" as ${item.done ? 'not done' : 'done'}`}
+                        onChange={(event) =>
+                          updateItems(
+                            items.map((entry, idx) =>
+                              idx === index ? { ...entry, done: event.target.checked } : entry,
+                            ),
+                          )
+                        }
+                        className="h-4 w-4 rounded border-input accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      dir="auto"
+                      value={item.title}
+                      aria-label={`Task ${index + 1} title`}
+                      placeholder="Task title"
+                      onChange={(event) =>
+                        updateItems(
+                          items.map((entry, idx) =>
+                            idx === index ? { ...entry, title: event.target.value } : entry,
+                          ),
+                        )
+                      }
+                      className={`h-11 min-w-0 flex-1 rounded-md bg-transparent px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                        item.done ? 'text-muted-foreground line-through' : 'text-foreground'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateItems(items.filter((_, idx) => idx !== index))}
+                      aria-label={`Remove ${item.title || `task ${index + 1}`}`}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-blush/50 hover:text-destructive active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              addTask();
+            }}
+            className="mt-4 flex flex-col gap-2 sm:flex-row"
+          >
+            <label htmlFor="planner-new-task" className="sr-only">
+              New task title
+            </label>
+            <input
+              ref={addInputRef}
+              id="planner-new-task"
+              type="text"
+              dir="auto"
+              value={newTaskTitle}
+              onChange={(event) => setNewTaskTitle(event.target.value)}
+              placeholder="Add a prep task (e.g. Confirm sound check)"
+              className={INPUT_CLASS}
+            />
+            <button
+              type="submit"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+            >
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Add task
+            </button>
+          </form>
+        </DashboardSurface>
+
+        <DashboardSurface as="section" id="planner-details" aria-labelledby="planner-details-heading" className="p-5 sm:p-6">
+          <div className="space-y-1">
+            <h2 id="planner-details-heading" className="text-base font-semibold text-foreground">
+              Coordinator &amp; notes
+            </h2>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Keep who is running the day and any rundown notes in one place.
+            </p>
+          </div>
+
+          <label
+            htmlFor="planner-enabled"
+            className="mt-5 flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm font-medium text-foreground transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/70 motion-reduce:transition-none"
+          >
+            <span>Enable event planner</span>
+            <input
+              id="planner-enabled"
+              type="checkbox"
+              checked={!!planner.enabled}
+              onChange={(event) => updatePlanner((current) => ({ ...current, enabled: event.target.checked }))}
+              className="h-5 w-5 shrink-0 rounded border-input accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            />
+          </label>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="planner-event-name" className={LABEL_CLASS}>
+                Event name
+              </label>
+              <input
+                id="planner-event-name"
+                type="text"
+                dir="auto"
+                className={INPUT_CLASS}
+                placeholder="e.g. Budi & Sari Wedding"
+                value={planner.eventName ?? ''}
+                onChange={(event) => updatePlanner((current) => ({ ...current, eventName: event.target.value }))}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="planner-coordinator-name" className={LABEL_CLASS}>
+                Coordinator name
+              </label>
+              <input
+                id="planner-coordinator-name"
+                type="text"
+                dir="auto"
+                autoComplete="name"
+                className={INPUT_CLASS}
+                placeholder="e.g. Dina (event coordinator)"
+                value={planner.coordinatorName ?? ''}
+                onChange={(event) => updatePlanner((current) => ({ ...current, coordinatorName: event.target.value }))}
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <label htmlFor="planner-coordinator-phone" className={LABEL_CLASS}>
+                Coordinator phone
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input
+                  id="planner-coordinator-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  className={INPUT_CLASS}
+                  placeholder="e.g. 0812 3456 7890"
+                  value={planner.coordinatorPhone ?? ''}
+                  onChange={(event) =>
+                    updatePlanner((current) => ({ ...current, coordinatorPhone: event.target.value }))
+                  }
+                />
+                {phoneTrimmed && (
+                  <DashboardCopyButton
+                    value={phoneTrimmed}
+                    label="Copy phone"
+                    copiedLabel="Copied"
+                    ariaLabel="Copy coordinator phone number"
+                    statusText="Coordinator phone copied."
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-1.5">
+            <label htmlFor="planner-notes" className={LABEL_CLASS}>
+              Notes
+            </label>
+            <textarea
+              id="planner-notes"
+              dir="auto"
+              rows={4}
+              className="min-h-28 w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm leading-6 text-foreground transition-[border-color] duration-150 ease-[var(--ease-out-soft)] placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+              placeholder="Rundown times, vendor contacts, reminders..."
+              value={planner.notes ?? ''}
+              onChange={(event) => updatePlanner((current) => ({ ...current, notes: event.target.value }))}
+            />
+          </div>
+        </DashboardSurface>
+
+        {notice && <DashboardNotice tone={notice.tone}>{notice.text}</DashboardNotice>}
+
+        <DashboardSurface className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
+          <div role="status" className="text-sm text-muted-foreground">
+            {notice?.tone === 'yes' ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-yes">
+                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {notice.text}
+              </span>
+            ) : dirty ? (
+              <span className="font-medium text-foreground">You have unsaved changes.</span>
+            ) : (
+              <span>Save your changes when you are done.</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:transform-none"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : (
+              <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            {saving ? 'Saving...' : 'Save changes'}
+          </button>
+        </DashboardSurface>
+      </div>
+    </section>
+  );
+}

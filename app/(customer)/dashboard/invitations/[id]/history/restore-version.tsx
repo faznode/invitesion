@@ -25,7 +25,11 @@ export function HistoryAnnouncer({ children }: { children: ReactNode }) {
         ref={region}
         role="status"
         tabIndex={-1}
-        className={notice ? 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-pretty text-sm font-medium leading-6 text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700' : 'sr-only'}
+        className={
+          notice
+            ? 'rounded-lg border border-yes/25 bg-mint/45 px-4 py-3 text-pretty text-sm font-medium leading-6 text-yes tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+            : 'sr-only'
+        }
       >
         {notice?.text ?? ''}
       </p>
@@ -36,14 +40,14 @@ export function HistoryAnnouncer({ children }: { children: ReactNode }) {
 
 /** Each refusal in the owner's words, with what to do next. */
 const REFUSALS: Record<string, string> = {
-  VERSION_CONFLICT: 'The invitation just changed in another tab or on another device. Reload this page, then try again.',
+  VERSION_CONFLICT: 'This invitation changed in another tab or device. Reload the page and try again.',
   ALREADY_CURRENT: 'This version is already the current one.',
   UNRESTORABLE: 'This version cannot be restored because its content no longer fits the current invitation format.',
   INVALID_SCHEDULE: 'This version has an event that ends before it starts, so it cannot be restored.',
-  INVALID_MEDIA: 'This version uses a photo that was deleted or may not be used here, so it cannot be restored.',
-  THEME_NOT_ENTITLED: 'This version uses a theme that is not part of the plan of this invitation, so it cannot be restored.',
-  SAVE_UNCONFIRMED: 'The restore could not be confirmed. Reload the page to see the latest version before trying again.',
-  UNAUTHENTICATED: 'Your session ended. Sign in again, then try again.',
+  INVALID_MEDIA: 'This version uses a photo that was deleted or cannot be used here, so it cannot be restored.',
+  THEME_NOT_ENTITLED: 'This version uses a theme outside this invitation’s plan, so it cannot be restored.',
+  SAVE_UNCONFIRMED: 'The restore could not be confirmed. Reload the page to check the latest version before trying again.',
+  UNAUTHENTICATED: 'Your session ended. Sign in again, then retry.',
 };
 
 /**
@@ -61,7 +65,15 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
   const startButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (step === 'confirm') confirmButton.current?.focus();
+    if (step !== 'confirm') return;
+    confirmButton.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setStep('idle');
+      queueMicrotask(() => startButton.current?.focus());
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [step]);
 
   async function restore() {
@@ -80,24 +92,24 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
         router.refresh();
         return;
       }
-      setMessage(REFUSALS[body?.error?.code] ?? 'The restore failed. Try again.');
+      setMessage(REFUSALS[body?.error?.code] ?? 'Restore failed. Try again.');
     } catch {
-      setMessage('The connection dropped. Check your internet, then try again.');
+      setMessage('Connection dropped. Check your internet and try again.');
     }
     setStep('idle');
     startButton.current?.focus();
   }
 
   return (
-    <div className="flex flex-col items-start gap-2 sm:items-end">
+    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
       {step === 'confirm' ? (
         <div role="group" aria-label={`Restore version ${versionNo}?`} className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-slate-700">Restore version {versionNo}?</span>
+          <span className="text-xs font-semibold text-foreground tabular-nums">Restore version {versionNo}?</span>
           <button
             ref={confirmButton}
             type="button"
             onClick={restore}
-            className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-spring)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
           >
             Yes, restore
           </button>
@@ -105,9 +117,9 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
             type="button"
             onClick={() => {
               setStep('idle');
-              requestAnimationFrame(() => startButton.current?.focus());
+              queueMicrotask(() => startButton.current?.focus());
             }}
-            className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
           >
             Cancel
           </button>
@@ -118,13 +130,17 @@ export function RestoreVersion({ invitationId, versionNo, currentVersion }: { in
           type="button"
           onClick={() => setStep('confirm')}
           disabled={step === 'busy'}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition-[background-color,border-color,transform,opacity] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:transform-none"
         >
-          {step === 'busy' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
-          {step === 'busy' ? 'Restoring…' : 'Restore this version'}
+          {step === 'busy' ? (
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          ) : (
+            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          {step === 'busy' ? 'Restoring…' : 'Restore version'}
         </button>
       )}
-      <p role="status" className="min-h-5 text-pretty text-sm leading-5 text-rose-700">
+      <p role="status" className="min-h-5 text-pretty text-xs font-medium leading-5 text-destructive">
         {message ?? ''}
       </p>
     </div>

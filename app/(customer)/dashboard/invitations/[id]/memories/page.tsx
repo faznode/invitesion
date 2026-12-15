@@ -1,7 +1,16 @@
 import { and, eq, inArray } from 'drizzle-orm';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft, Eye, EyeOff, ImageIcon, Trash2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { ConfirmActionForm } from '@/components/dashboard/confirm-action-form';
+import {
+  DashboardEmptyState,
+  DashboardMetricStrip,
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardStatusBadge,
+  DashboardSurface,
+  type DashboardTone,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { db } from '@/lib/db/drizzle';
 import { guests, invitations } from '@/lib/db/schema';
@@ -14,12 +23,16 @@ import { deleteGuestPhotoAsHost, reviewGuestPhotoAsHost } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-const GROUPS: { review: PhotoReview; title: string }[] = [
-  { review: 'pending', title: 'Waiting for approval' },
-  { review: 'visible', title: 'Shown on the invitation' },
-  { review: 'hidden', title: 'Hidden' },
+const GROUPS: { review: PhotoReview; title: string; tone: DashboardTone }[] = [
+  { review: 'pending', title: 'Waiting for approval', tone: 'maybe' },
+  { review: 'visible', title: 'Shown on the invitation', tone: 'yes' },
+  { review: 'hidden', title: 'Hidden', tone: 'neutral' },
 ];
-const DONE: Record<string, string> = { visible: 'The photo is shown on the invitation.', hidden: 'The photo is hidden.', deleted: 'The photo is deleted.' };
+const DONE: Record<string, string> = {
+  visible: 'Photo is now shown on your invitation.',
+  hidden: 'Photo hidden from your invitation.',
+  deleted: 'Photo deleted.',
+};
 const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /**
@@ -45,95 +58,125 @@ export default async function GuestPhotosPage({ params, searchParams }: { params
   const rows = guestIds.length ? await db.select({ id: guests.id, name: guests.name }).from(guests).where(and(eq(guests.invitationId, id), inArray(guests.id, guestIds))) : [];
   const names = new Map(rows.map((row) => [row.id, row.name]));
   const query = await searchParams;
+  const counts: Record<PhotoReview, number> = { pending: 0, visible: 0, hidden: 0 };
+  for (const photo of photos) counts[photo.review] += 1;
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <header>
-          <Link href={`/dashboard/invitations/${id}/edit`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Back to the editor
-          </Link>
-          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{invitation.slug}</p>
-          <h1 className="mt-1 text-balance text-2xl font-bold text-slate-950">Guest photos</h1>
-          <p className="mt-2 text-pretty text-sm leading-relaxed text-slate-500">
-            Photos that guests send from their personal link after the event. A new photo waits for your approval; other guests can see only the photos that are shown.
-          </p>
-        </header>
+        <DashboardPageHeader
+          backHref={`/dashboard/invitations/${id}/edit`}
+          backLabel="Back to editor"
+          slug={invitation.slug}
+          title="Guest photos"
+          description="Photos shared by guests through their personal link after the event. New uploads wait for your approval before other guests see them."
+        />
 
         {!settings.photos && (
-          <p role="status" className="rounded-lg border bg-white p-4 text-pretty text-sm leading-relaxed text-slate-700">
+          <DashboardNotice tone="neutral">
             {settings.enabled
-              ? 'Guest photo sending is turned off in the editor (Wishes & prayers → Memories after the event). Photos already sent stay stored and are not shown.'
-              : 'Memories after the event are turned off in the editor. Photos already sent stay stored and are not shown.'}
-          </p>
+              ? 'Guest photo uploads are turned off in the editor (under Wishes & prayers, then Memories after the event). Photos already uploaded stay stored and remain hidden.'
+              : 'Post-event memories are turned off in the editor. Photos already uploaded stay stored and remain hidden.'}
+          </DashboardNotice>
         )}
-        {query.done && DONE[query.done] && (
-          <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-            {DONE[query.done]}
-          </p>
-        )}
+        {query.done && DONE[query.done] && <DashboardNotice tone="yes">{DONE[query.done]}</DashboardNotice>}
         {query.error && (
-          <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-            That photo was not found. It may already have been deleted.
-          </p>
+          <DashboardNotice tone="no">That photo was not found. It may already have been deleted.</DashboardNotice>
+        )}
+
+        {photos.length > 0 && (
+          <DashboardMetricStrip
+            items={[
+              { label: 'Waiting for approval', value: counts.pending },
+              { label: 'Shown on invitation', value: counts.visible },
+              { label: 'Hidden', value: counts.hidden },
+            ]}
+          />
         )}
 
         {photos.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-xl border bg-white p-8 text-center">
-            <ImageIcon className="h-6 w-6 text-slate-400" aria-hidden="true" />
-            <p className="text-sm text-slate-600">No photos from guests yet.</p>
-          </div>
+          <DashboardEmptyState
+            title="No guest photos yet"
+            description="Photos that guests upload after the event will appear here for you to approve or hide."
+          />
         ) : (
-          GROUPS.map(({ review, title }) => {
+          GROUPS.map(({ review, title, tone }) => {
             const group = photos.filter((photo) => photo.review === review);
             if (group.length === 0) return null;
             return (
-              <section key={review} aria-labelledby={`foto-${review}`} className="flex flex-col gap-3">
-                <h2 id={`foto-${review}`} className="text-lg font-bold text-slate-900">
-                  {title} ({group.length})
-                </h2>
+              <section key={review} aria-labelledby={`photos-${review}`} className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 id={`photos-${review}`} className="text-base font-semibold text-foreground">
+                    {title}
+                  </h2>
+                  <DashboardStatusBadge tone={tone} className="tabular-nums">
+                    {group.length}
+                  </DashboardStatusBadge>
+                </div>
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {group.map((photo) => {
                     const name = (photo.guestId !== null && names.get(photo.guestId)) || 'Guest';
                     return (
-                      <li key={photo.id} className="flex flex-col gap-3 rounded-xl border bg-white p-3">
-                        <img src={photo.url} alt={`Photo from ${name}`} loading="lazy" className="aspect-square w-full rounded-lg bg-slate-100 object-cover" />
-                        <p className="text-sm text-slate-700">
-                          <span className="font-semibold text-slate-900">{name}</span> · {DATE.format(photo.createdAt)} WIB
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {review !== 'visible' && (
-                            <form action={reviewGuestPhotoAsHost}>
-                              <input type="hidden" name="invitationId" value={id} />
-                              <input type="hidden" name="photoId" value={photo.id} />
-                              <input type="hidden" name="decision" value="visible" />
-                              <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700">
-                                <Eye className="h-4 w-4" aria-hidden="true" />
-                                Show
-                              </button>
-                            </form>
-                          )}
-                          {review !== 'hidden' && (
-                            <form action={reviewGuestPhotoAsHost}>
-                              <input type="hidden" name="invitationId" value={id} />
-                              <input type="hidden" name="photoId" value={photo.id} />
-                              <input type="hidden" name="decision" value="hidden" />
-                              <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                                <EyeOff className="h-4 w-4" aria-hidden="true" />
-                                Hide
-                              </button>
-                            </form>
-                          )}
-                          <form action={deleteGuestPhotoAsHost}>
-                            <input type="hidden" name="invitationId" value={id} />
-                            <input type="hidden" name="photoId" value={photo.id} />
-                            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50">
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              Delete
-                            </button>
-                          </form>
-                        </div>
+                      <li key={photo.id}>
+                        <DashboardSurface as="article" className="flex h-full flex-col gap-3 p-3.5">
+                          <img
+                            src={photo.url}
+                            alt={`Photo from ${name}`}
+                            loading="lazy"
+                            className="aspect-square w-full rounded-lg border border-border bg-muted object-cover"
+                          />
+                          <div className="flex flex-col gap-0.5">
+                            <p dir="auto" className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
+                              {name}
+                            </p>
+                            <time
+                              dateTime={photo.createdAt.toISOString()}
+                              className="text-xs text-muted-foreground tabular-nums"
+                            >
+                              {DATE.format(photo.createdAt)} WIB
+                            </time>
+                          </div>
+                          <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+                            {review !== 'visible' && (
+                              <form action={reviewGuestPhotoAsHost}>
+                                <input type="hidden" name="invitationId" value={id} />
+                                <input type="hidden" name="photoId" value={photo.id} />
+                                <input type="hidden" name="decision" value="visible" />
+                                <button
+                                  type="submit"
+                                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                                >
+                                  <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  Show
+                                  <span className="sr-only">: photo from {name}</span>
+                                </button>
+                              </form>
+                            )}
+                            {review !== 'hidden' && (
+                              <form action={reviewGuestPhotoAsHost}>
+                                <input type="hidden" name="invitationId" value={id} />
+                                <input type="hidden" name="photoId" value={photo.id} />
+                                <input type="hidden" name="decision" value="hidden" />
+                                <button
+                                  type="submit"
+                                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                                >
+                                  <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  Hide
+                                  <span className="sr-only">: photo from {name}</span>
+                                </button>
+                              </form>
+                            )}
+                            <ConfirmActionForm
+                              action={deleteGuestPhotoAsHost}
+                              fields={{ invitationId: id, photoId: photo.id }}
+                              triggerLabel="Delete"
+                              confirmLabel="Confirm delete"
+                              srContext={`photo from ${name}`}
+                              tone="destructive"
+                            />
+                          </div>
+                        </DashboardSurface>
                       </li>
                     );
                   })}

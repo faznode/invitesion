@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
+import {
+  DashboardMetricStrip,
+  DashboardNotice,
+  DashboardPageHeader,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { metadataBehindFlag } from '@/lib/flag-metadata';
 import { isFlagOn } from '@/lib/flags';
@@ -21,32 +25,35 @@ export function generateMetadata(): Metadata {
 
 const NOTICES: Record<string, string> = {
   'table-added': 'Table added.',
-  'table-saved': 'Table saved.',
-  'table-deleted': 'Table deleted. The guests at that table have no table now.',
-  'seat-saved': 'The seat of the guest is saved.',
-  'souvenir-given': 'The souvenir is recorded as given.',
-  'souvenir-already': 'The souvenir of this guest was already recorded; the first time is kept.',
-  'souvenir-cleared': 'The souvenir record is undone.',
-  'gift-recorded': 'Gift recorded.',
-  'gift-replayed': 'This gift was already recorded; there is no double record.',
-  'gift-saved': 'Gift record saved.',
-  'gift-deleted': 'Gift record deleted.',
+  'table-saved': 'Table updated.',
+  'table-deleted': 'Table deleted. Guests seated there are now unassigned.',
+  'seat-saved': 'Guest seat saved.',
+  'souvenir-given': 'Souvenir marked as given.',
+  'souvenir-already': 'This guest already has a souvenir on record; the original time was kept.',
+  'souvenir-cleared': 'Souvenir record removed.',
+  'gift-recorded': 'Gift logged.',
+  'gift-replayed': 'This gift was already logged, so no duplicate was added.',
+  'gift-saved': 'Gift updated.',
+  'gift-deleted': 'Gift deleted.',
 };
 
 const ERRORS: Record<string, string> = {
-  'table-invalid': 'A table name is required (at most 60 characters); the capacity is empty or 1–100.',
+  'table-invalid': 'Enter a table name (up to 60 characters). Leave capacity blank or pick 1 to 100.',
   'table-duplicate': 'A table with that name already exists.',
-  'table-full': 'There are 200 tables already; delete the ones not in use first.',
+  'table-full': 'You already have 200 tables. Delete an unused table first.',
   'table-notfound': 'That table was not found. It may already have been deleted.',
-  'seat-invalid': 'Choose a table from the list; a seat label has at most 20 characters.',
+  'seat-invalid': 'Pick a table from the list. Seat labels can be up to 20 characters.',
   'guest-notfound': 'That guest or table was not found on this invitation.',
-  'gift-invalid': 'Check the gift fields: a kind is required, the amount is rupiah digits only, a note has at most 300 characters.',
-  'gift-giver': 'Choose a guest or write the name of the giver.',
-  'gift-key-reused': 'This form was already used for another gift. Reload the page, then record it again.',
-  'gift-full': 'This invitation already has 5,000 gift records.',
-  'gift-notfound': 'That gift record or guest was not found on this invitation.',
+  'gift-invalid': 'Check the gift details: choose a kind, enter rupiah digits only for the amount, and keep notes under 300 characters.',
+  'gift-giver': 'Pick a guest from the list or type the giver name.',
+  'gift-key-reused': 'This form was already submitted for another gift. Reload the page to log a new one.',
+  'gift-full': 'This invitation has reached the 5,000 gift log limit.',
+  'gift-notfound': 'That gift or guest was not found on this invitation.',
   'gift-side': 'A family side can be chosen on a wedding invitation only.',
 };
+
+const EXPORT_BUTTON =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none';
 
 /**
  * G-045 (D-058): the owner's day-of logs: seating tables and each guest's table and seat, souvenirs handed out, and a
@@ -55,7 +62,8 @@ const ERRORS: Record<string, string> = {
  */
 function importNotice(added: string | undefined): string {
   const count = parseId(added ?? '');
-  return count ? `${count} tables copied from the seating plan.` : 'Every table of the seating plan is already on the list.';
+  if (!count) return 'Every table from the seating plan is already in your list.';
+  return `${count} ${count === 1 ? 'table' : 'tables'} copied from the seating plan.`;
 }
 
 export default async function HostLogsPage({
@@ -80,55 +88,39 @@ export default async function HostLogsPage({
   const base = `/dashboard/invitations/${id}`;
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <Link href={`${base}/manage`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Control center
-          </Link>
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-700">/{access.invitation.slug}</p>
-          <h1 className="text-balance text-2xl font-bold text-slate-950">Tables, souvenirs & gifts</h1>
-          <p className="text-pretty text-sm leading-6 text-slate-600">
-            Records of the event day that only you see. Guests, the invitation page and the check-in desk never show tables, souvenirs or gifts.
-          </p>
-        </header>
+        <DashboardPageHeader
+          backHref={`${base}/manage`}
+          backLabel="Control center"
+          slug={access.invitation.slug}
+          title="Tables, souvenirs & gifts"
+          description="Private event-day logs only you can see. Guests, the live invitation, and the check-in desk never show seating, souvenirs, or gifts."
+          actions={
+            <>
+              <a href={`${base}/logs/export?kind=seating`} className={EXPORT_BUTTON}>
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Seating & souvenirs CSV
+              </a>
+              <a href={`${base}/logs/export?kind=gifts`} className={EXPORT_BUTTON}>
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Gifts CSV
+              </a>
+            </>
+          }
+        />
 
-        {notice && (
-          <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-            {notice}
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-            {error}
-          </p>
-        )}
+        {notice && <DashboardNotice tone="yes">{notice}</DashboardNotice>}
+        {error && <DashboardNotice tone="no">{error}</DashboardNotice>}
 
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            ['Guests with a table', `${totals.seated} / ${totals.guests}`],
-            ['Souvenirs given', `${totals.souvenirs} / ${totals.guests}`],
-            ['Gift records', String(totals.gifts)],
-            ['Amount recorded', totals.noted ? rupiah(totals.amount) : '—'],
-          ].map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-1 rounded-xl border bg-white p-4">
-              <dt className="text-xs font-semibold text-slate-600">{label}</dt>
-              <dd className="text-lg font-bold text-slate-950">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="flex flex-wrap gap-2">
-          <a href={`${base}/logs/export?kind=seating`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50">
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download tables & souvenirs (CSV)
-          </a>
-          <a href={`${base}/logs/export?kind=gifts`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50">
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download gift records (CSV)
-          </a>
-        </div>
+        <DashboardMetricStrip
+          items={[
+            { label: 'Guests seated', value: `${totals.seated} / ${totals.guests}` },
+            { label: 'Souvenirs given', value: `${totals.souvenirs} / ${totals.guests}` },
+            { label: 'Gifts logged', value: totals.gifts },
+            { label: 'Amount logged', value: totals.noted ? rupiah(totals.amount) : null },
+          ]}
+        />
 
         <TablesSection invitationId={id} tables={tableUse(logs.tables, logs.guests)} planPending={planPending} />
         <GuestsSection invitationId={id} guests={logs.guests} tables={logs.tables} focus={parseId(q.guest ?? '')} />

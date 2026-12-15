@@ -46,6 +46,7 @@ function metadataBaseFromEnv(): URL | undefined {
 
 export const metadata: Metadata = {
   metadataBase: metadataBaseFromEnv(),
+  applicationName: 'Invitesion',
   title: {
     default: 'Invitesion — Digital invitations, RSVP and guest lists',
     template: '%s · Invitesion',
@@ -55,6 +56,7 @@ export const metadata: Metadata = {
     title: 'Invitesion — Digital invitations, RSVP and guest lists',
     description: 'One invitation page, one personal link per guest, one RSVP list that keeps itself up to date.',
     type: 'website',
+    siteName: 'Invitesion',
     locale: 'en_US',
   },
   twitter: {

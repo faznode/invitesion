@@ -9,13 +9,21 @@ import { catalogManifestReport } from '@/lib/invitation/catalog-manifest';
 import { catalogAdminRows, catalogAdminSummary } from '@/lib/invitation/catalog-admin-view';
 import { templateCategoryLabels } from '@/lib/invitation/templates';
 import { ConsoleFilterBar, readConsoleQuery } from '@/components/admin/console-filter-bar';
+import {
+  ConsoleEmptyState,
+  ConsoleKpiStrip,
+  ConsolePageHeader,
+  ConsoleSectionCard,
+  ConsoleStatusBadge,
+} from '@/components/admin/console-primitives';
 import { ReviewBadge, SeededLabel, StatusBadge, SwatchRow } from './catalog-admin-ui';
 import { CATALOG_ADMIN_COPY } from './copy';
 
 export const dynamic = 'force-dynamic';
 
-const link =
-  'rounded font-medium text-slate-900 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const themeLink = `inline-flex min-h-11 flex-col justify-center rounded-md px-1 -ml-1 font-medium text-foreground underline-offset-4 hover:underline ${focusRing}`;
+const quietLink = `inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none ${focusRing}`;
 
 /**
  * G-062, read-only: every catalog template's manifest with its validation, entitlement, palette, art, review state and
@@ -32,7 +40,7 @@ export default async function CatalogAdminPage({
   assertPrivateAdminEntry(entry);
   assertAuthorizedAdmin(await getUser());
 
-  const locale = await getLocale();
+  await getLocale();
   const copy = CATALOG_ADMIN_COPY;
   const seeded = await db.select({ id: templates.id, name: templates.name, isPremium: templates.isPremium }).from(templates);
   const report = catalogManifestReport();
@@ -47,7 +55,9 @@ export default async function CatalogAdminPage({
   const category = categories.find((value) => value === query.category) ?? null;
   const q = readConsoleQuery(query.q);
   const needle = q.toLowerCase();
-  const searched = rows.filter((row) => !needle || row.name.toLowerCase().includes(needle) || row.slug.toLowerCase().includes(needle));
+  const searched = rows.filter(
+    (row) => !needle || row.name.toLowerCase().includes(needle) || row.slug.toLowerCase().includes(needle),
+  );
   const visibleRows = searched.filter((row) => !category || row.category === category);
   const chips = [
     { value: null, label: copy.filter.all, count: searched.length },
@@ -57,51 +67,52 @@ export default async function CatalogAdminPage({
       count: searched.filter((row) => row.category === value).length,
     })),
   ];
+  const isFiltered = Boolean(category || q);
 
   return (
     <section className="p-4 lg:p-8">
-      <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-700">{copy.kicker}</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">{copy.title}</h1>
-        <p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-600">
-          {copy.lead} {copy.gate.before}
-          <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-800">pnpm harness catalog</code>
-          {copy.gate.after}
-        </p>
-        <p className="mt-4 max-w-3xl rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">{copy.readOnly}</p>
+      <div className="mx-auto flex max-w-7xl flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <ConsolePageHeader title={copy.title} />
+          <p className="max-w-3xl text-pretty text-sm leading-6 text-muted-foreground">
+            {copy.lead} {copy.gate.before}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">pnpm harness catalog</code>
+            {copy.gate.after}
+          </p>
+          <p className="max-w-3xl rounded-xl border border-border bg-muted px-4 py-3 text-sm leading-6 text-foreground">
+            {copy.readOnly}
+          </p>
+        </div>
 
-        <section aria-label={copy.summary.label} className="mt-6 rounded-xl border bg-white p-5 shadow-sm">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{copy.summary.entries}</dt>
-              <dd className="mt-1 text-2xl font-semibold text-slate-900">{summary.total}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{copy.summary.valid}</dt>
-              <dd className="mt-1 text-2xl font-semibold text-emerald-800">{summary.valid}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{copy.summary.invalid}</dt>
-              <dd className={`mt-1 text-2xl font-semibold ${summary.invalid > 0 ? 'text-rose-800' : 'text-slate-900'}`}>{summary.invalid}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{copy.summary.artFiles}</dt>
-              <dd className="mt-1 text-2xl font-semibold text-slate-900">{summary.artFiles}</dd>
-            </div>
-          </dl>
-          <ul className="mt-4 flex flex-col gap-1 text-sm leading-6 text-slate-700">
-            <li>{copy.summary.agentReviewed(summary.agentSelfReviewed, summary.artFiles)}</li>
-            <li className={summary.ownerReviewPending > 0 ? 'font-medium text-amber-900' : undefined}>
+        <div className="flex flex-col gap-3">
+          <ConsoleKpiStrip
+            label={copy.summary.label}
+            items={[
+              { label: copy.summary.entries, value: summary.total },
+              { label: copy.summary.valid, value: summary.valid },
+              { label: copy.summary.invalid, value: summary.invalid },
+              { label: copy.summary.artFiles, value: summary.artFiles },
+            ]}
+          />
+          <ul className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5 text-sm leading-6 text-muted-foreground sm:px-5">
+            <li className="tabular-nums">{copy.summary.agentReviewed(summary.agentSelfReviewed, summary.artFiles)}</li>
+            <li className={`tabular-nums ${summary.ownerReviewPending > 0 ? 'font-medium text-maybe' : ''}`}>
               {copy.summary.ownerPending(summary.ownerReviewPending, summary.artFiles)}
             </li>
-            <li>{copy.summary.seeded(summary.total - summary.notSeeded, summary.total)}</li>
-            {summary.notSeeded > 0 && <li className="text-amber-900">{copy.summary.notSeeded(summary.notSeeded)}</li>}
-            {summary.premiumMismatch > 0 && <li className="text-rose-800">{copy.summary.premiumMismatch(summary.premiumMismatch)}</li>}
+            <li className="tabular-nums">{copy.summary.seeded(summary.total - summary.notSeeded, summary.total)}</li>
+            {summary.notSeeded > 0 && (
+              <li className="tabular-nums font-medium text-maybe">{copy.summary.notSeeded(summary.notSeeded)}</li>
+            )}
+            {summary.premiumMismatch > 0 && (
+              <li className="tabular-nums font-medium text-no">
+                {copy.summary.premiumMismatch(summary.premiumMismatch)}
+              </li>
+            )}
           </ul>
-        </section>
+        </div>
 
         {summary.identityProblems.length > 0 && (
-          <section role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <section role="alert" className="rounded-xl border border-destructive/30 bg-blush px-4 py-3.5 text-sm text-no">
             <h2 className="font-semibold">{copy.identityHeading}</h2>
             <ul className="mt-2 list-disc pl-5">
               {summary.identityProblems.map((problem) => (
@@ -112,12 +123,12 @@ export default async function CatalogAdminPage({
         )}
 
         {invalid.length > 0 && (
-          <section role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <section role="alert" className="rounded-xl border border-destructive/30 bg-blush px-4 py-3.5 text-sm text-no">
             <h2 className="font-semibold">{copy.invalidHeading}</h2>
             <ul className="mt-2 flex flex-col gap-2">
               {invalid.map((row) => (
                 <li key={row.slug}>
-                  <Link href={detailHref(row.slug)} className={link}>
+                  <Link href={detailHref(row.slug)} className={`inline-flex min-h-11 items-center rounded font-medium text-no underline-offset-4 hover:underline ${focusRing}`}>
                     {row.name}
                   </Link>{' '}
                   <span className="font-mono text-xs">({row.slug})</span>
@@ -132,116 +143,267 @@ export default async function CatalogAdminPage({
           </section>
         )}
 
-        {/* `relative` makes the scroller the containing block of the swatches' absolutely positioned sr-only text, which
-            otherwise escapes the clip and widens the page on phones (s46 R13). */}
-        <div className="mt-6 flex flex-col gap-2">
-          <ConsoleFilterBar
-            label={copy.filter.label}
-            param="category"
-            chips={chips}
-            active={category}
-            q={q}
-            searchId="template-q"
-            searchLabel={copy.filter.search}
-            searchPlaceholder={copy.filter.placeholder}
-            submitLabel={copy.filter.submit}
-          />
-          {(category || q) && (
-            <p className="text-xs text-slate-500">
-              {copy.filter.showing(visibleRows.length, rows.length)}{' '}
-              <Link href="?" className="font-semibold text-brand-700 hover:underline">
+        <ConsoleFilterBar
+          label={copy.filter.label}
+          param="category"
+          chips={chips}
+          active={category}
+          q={q}
+          searchId="template-q"
+          searchLabel={copy.filter.search}
+          searchPlaceholder={copy.filter.placeholder}
+          submitLabel={copy.filter.submit}
+        />
+
+        <ConsoleSectionCard
+          title={category ? (templateCategoryLabels[category] ?? category) : copy.title}
+          count={copy.filter.showing(visibleRows.length, rows.length)}
+          action={
+            isFiltered ? (
+              <Link href="?" className={quietLink}>
                 {copy.filter.reset}
               </Link>
-            </p>
-          )}
-        </div>
-
-        <div className="relative mt-4 overflow-x-auto rounded-xl border bg-white shadow-sm">
-          <table className="w-full min-w-[64rem] text-left text-sm">
-            <caption className="sr-only">{copy.tableCaption}</caption>
-            <thead className="border-b bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
-              <tr>
-                <th scope="col" className="px-4 py-3">{copy.columns.theme}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.category}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.tier}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.palette}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.art}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.review}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.database}</th>
-                <th scope="col" className="px-4 py-3">{copy.columns.status}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {visibleRows.map((row) => (
-                <tr key={row.slug} className={row.valid ? undefined : 'bg-rose-50/60'}>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
+            ) : undefined
+          }
+        >
+          {visibleRows.length === 0 ? (
+            <div className="p-4 sm:p-6">
+              <ConsoleEmptyState
+                message={copy.filter.empty}
+                action={
+                  isFiltered ? (
+                    <Link href="?" className={quietLink}>
+                      {copy.filter.reset}
+                    </Link>
+                  ) : undefined
+                }
+              />
+            </div>
+          ) : (
+            <>
+              <ul className="divide-y divide-border sm:hidden">
+                {visibleRows.map((row) => (
+                  <li key={row.slug} className={`flex flex-col gap-3 px-4 py-4 ${row.valid ? '' : 'bg-blush/40'}`}>
+                    <div className="flex items-start gap-3">
                       {row.cardArt ? (
                         // Same-origin catalog art at its 4:5 card ratio; decorative next to the theme's name.
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={row.cardArt} alt="" width={40} height={50} loading="lazy" decoding="async" className="h-[50px] w-10 shrink-0 rounded object-cover" />
+                        <img
+                          src={row.cardArt}
+                          alt=""
+                          width={40}
+                          height={50}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-[50px] w-10 shrink-0 rounded border border-border object-cover"
+                        />
                       ) : (
-                        <span aria-hidden="true" className="h-[50px] w-10 shrink-0 rounded border border-dashed border-slate-300 bg-slate-50" />
+                        <span
+                          aria-hidden="true"
+                          className="h-[50px] w-10 shrink-0 rounded border border-dashed border-border bg-muted"
+                        />
                       )}
-                      <div className="min-w-0">
-                        <Link href={detailHref(row.slug)} className={link} aria-label={copy.inspect(row.name)}>
-                          {row.name}
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          href={detailHref(row.slug)}
+                          className={themeLink}
+                          aria-label={copy.inspect(row.name)}
+                        >
+                          <span className="[overflow-wrap:anywhere]">{row.name}</span>
+                          <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">
+                            #{row.id} {row.slug}
+                          </span>
                         </Link>
-                        <p className="font-mono text-xs text-slate-500">
-                          #{row.id} · {row.slug}
-                        </p>
                       </div>
+                      <StatusBadge valid={row.valid} problems={row.problems.length} copy={copy} />
                     </div>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {templateCategoryLabels[row.category] ?? row.category}
-                    {isExcludedCategory(row.category) && (
-                      <span className="ml-2 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">{copy.excluded}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {copy.tiers[row.tier]}
-                    {row.entitlement ? <span className="text-slate-500"> → {copy.entitlement[row.entitlement]}</span> : null}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col gap-1">
-                      <SwatchRow palette={row.swatches} />
-                      <span className="font-mono text-xs text-slate-600">
-                        {row.paletteId}
-                        {row.paletteTier === 'premium' ? ` · ${copy.paletteTier.premium}` : ''}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    <span className="font-mono text-xs">{row.artPool ?? '—'}</span>
-                    <p className="text-xs text-slate-500">{copy.files(row.review.files)}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <ReviewBadge review={row.review} copy={copy} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <SeededLabel seeded={row.seeded} copy={copy} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge valid={row.valid} problems={row.problems.length} copy={copy} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {visibleRows.length === 0 && <p className="p-10 text-center text-sm text-slate-500">{copy.filter.empty}</p>}
-        </div>
+
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-border pt-3 text-xs">
+                      <div>
+                        <dt className="text-muted-foreground">{copy.columns.category}</dt>
+                        <dd className="mt-0.5 flex flex-wrap items-center gap-1.5 font-medium text-foreground">
+                          <span>{templateCategoryLabels[row.category] ?? row.category}</span>
+                          {isExcludedCategory(row.category) && (
+                            <ConsoleStatusBadge tone="caution">{copy.excluded}</ConsoleStatusBadge>
+                          )}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{copy.columns.tier}</dt>
+                        <dd className="mt-0.5 font-medium text-foreground">
+                          {copy.tiers[row.tier]}
+                          {row.entitlement ? (
+                            <span className="font-normal text-muted-foreground">
+                              {' '}
+                              ({copy.entitlement[row.entitlement]})
+                            </span>
+                          ) : null}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{copy.columns.palette}</dt>
+                        <dd className="mt-1 flex flex-col gap-1">
+                          <SwatchRow palette={row.swatches} />
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {row.paletteId}
+                            {row.paletteTier === 'premium' ? ` (${copy.paletteTier.premium})` : ''}
+                          </span>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{copy.columns.art}</dt>
+                        <dd className="mt-0.5">
+                          <span className="block font-mono text-foreground">{row.artPool ?? '—'}</span>
+                          <span className="tabular-nums text-muted-foreground">{copy.files(row.review.files)}</span>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{copy.columns.review}</dt>
+                        <dd className="mt-1">
+                          <ReviewBadge review={row.review} copy={copy} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{copy.columns.database}</dt>
+                        <dd className="mt-1">
+                          <SeededLabel seeded={row.seeded} copy={copy} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+
+              {/* `relative` makes the scroller the containing block of the swatches' absolutely positioned sr-only text, which
+                  otherwise escapes the clip and widens the page on phones (s46 R13). */}
+              <div className="relative hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[64rem] text-left text-sm">
+                  <caption className="sr-only">{copy.tableCaption}</caption>
+                  <thead className="border-b border-border text-xs font-medium text-muted-foreground">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.theme}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.category}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.tier}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.palette}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.art}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.review}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.database}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {copy.columns.status}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {visibleRows.map((row) => (
+                      <tr
+                        key={row.slug}
+                        className={`transition-[background-color] duration-150 ease-[var(--ease-out-soft)] motion-reduce:transition-none ${
+                          row.valid ? 'hover:bg-muted/60' : 'bg-blush/40 hover:bg-blush/60'
+                        }`}
+                      >
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center gap-3">
+                            {row.cardArt ? (
+                              // Same-origin catalog art at its 4:5 card ratio; decorative next to the theme's name.
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={row.cardArt}
+                                alt=""
+                                width={40}
+                                height={50}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-[50px] w-10 shrink-0 rounded border border-border object-cover"
+                              />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className="h-[50px] w-10 shrink-0 rounded border border-dashed border-border bg-muted"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <Link
+                                href={detailHref(row.slug)}
+                                className={themeLink}
+                                aria-label={copy.inspect(row.name)}
+                              >
+                                <span>{row.name}</span>
+                                <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">
+                                  #{row.id} {row.slug}
+                                </span>
+                              </Link>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 text-foreground">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span>{templateCategoryLabels[row.category] ?? row.category}</span>
+                            {isExcludedCategory(row.category) && (
+                              <ConsoleStatusBadge tone="caution">{copy.excluded}</ConsoleStatusBadge>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 text-foreground">
+                          <span>{copy.tiers[row.tier]}</span>
+                          {row.entitlement ? (
+                            <span className="block text-xs text-muted-foreground">
+                              {copy.entitlement[row.entitlement]}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <div className="flex flex-col gap-1">
+                            <SwatchRow palette={row.swatches} />
+                            <span className="font-mono text-xs text-muted-foreground">
+                              {row.paletteId}
+                              {row.paletteTier === 'premium' ? ` (${copy.paletteTier.premium})` : ''}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 text-foreground">
+                          <span className="font-mono text-xs">{row.artPool ?? '—'}</span>
+                          <p className="text-xs tabular-nums text-muted-foreground">{copy.files(row.review.files)}</p>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <ReviewBadge review={row.review} copy={copy} />
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <SeededLabel seeded={row.seeded} copy={copy} />
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <StatusBadge valid={row.valid} problems={row.problems.length} copy={copy} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </ConsoleSectionCard>
 
         {summary.orphanRows.length > 0 && (
-          <section className="mt-6 rounded-xl border bg-white p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">{copy.orphanHeading}</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">{copy.orphanLead}</p>
-            <ul className="mt-3 flex flex-col gap-1 font-mono text-xs text-slate-700">
+          <ConsoleSectionCard title={copy.orphanHeading} subtitle={copy.orphanLead} count={summary.orphanRows.length}>
+            <ul className="flex flex-col gap-1 p-4 font-mono text-xs tabular-nums text-foreground sm:p-5">
               {summary.orphanRows.map((row) => (
                 <li key={row.id}>{copy.orphanRow(row.id, row.name, row.isPremium)}</li>
               ))}
             </ul>
-          </section>
+          </ConsoleSectionCard>
         )}
       </div>
     </section>

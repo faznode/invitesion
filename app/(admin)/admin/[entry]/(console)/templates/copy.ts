@@ -34,7 +34,16 @@ type Copy = {
     empty: string;
     showing: (shown: number, total: number) => string;
   };
-  columns: { theme: string; category: string; tier: string; palette: string; art: string; review: string; database: string; status: string };
+  columns: {
+    theme: string;
+    category: string;
+    tier: string;
+    palette: string;
+    art: string;
+    review: string;
+    database: string;
+    status: string;
+  };
   status: { valid: string; invalid: (problems: number) => string };
   review: Record<OwnerReviewStatus, string>;
   database: { row: (id: number) => string; notSeeded: string; premiumDiffers: string };
@@ -129,9 +138,10 @@ type Copy = {
 export const CATALOG_ADMIN_COPY: Copy = {
   kicker: 'Catalog',
   title: 'Themes',
-  lead: 'Each catalog theme’s manifest, derived from the theme registry, the palette tokens and the art register.',
+  lead: 'Each catalog theme manifest, built from the theme registry, palette tokens, and art register.',
   gate: { before: 'The release gate ', after: ' checks the same manifests and every art file byte for byte.' },
-  readOnly: 'Read-only. This console changes no theme, preset or invitation. Publishing themes from the console is not available yet: it needs a recorded owner review.',
+  readOnly:
+    'Read-only view. This screen never modifies themes, presets, or invitations. Publishing from the console stays off until an owner review is recorded.',
   summary: {
     label: 'Catalog summary',
     entries: 'Entries',
@@ -151,13 +161,22 @@ export const CATALOG_ADMIN_COPY: Copy = {
     label: 'Filter templates by category',
     all: 'All',
     search: 'Search templates',
-    placeholder: 'Name or slug…',
+    placeholder: 'Name or slug',
     submit: 'Search',
     reset: 'Reset filters',
     empty: 'No templates match these filters.',
     showing: (shown, total) => `Showing ${shown} of ${total} templates.`,
   },
-  columns: { theme: 'Theme', category: 'Category', tier: 'Tier → entitlement', palette: 'Palette', art: 'Art', review: 'Review', database: 'Database', status: 'Status' },
+  columns: {
+    theme: 'Theme',
+    category: 'Category',
+    tier: 'Tier and entitlement',
+    palette: 'Palette',
+    art: 'Art',
+    review: 'Review',
+    database: 'Database',
+    status: 'Status',
+  },
   status: { valid: 'Valid', invalid: (problems) => `Invalid (${problems} ${problems === 1 ? 'problem' : 'problems'})` },
   review: { pending: 'Owner: pending', approved: 'Owner: approved', unrecorded: 'No review record', 'no-files': 'No files' },
   database: { row: (id) => `Row #${id}`, notSeeded: 'Not synced', premiumDiffers: 'Premium flag differs' },
@@ -167,16 +186,17 @@ export const CATALOG_ADMIN_COPY: Copy = {
   entitlement: { standard: 'Standard', premium: 'Premium' },
   paletteTier: { standard: 'Standard palette', premium: 'Premium palette' },
   orphanHeading: 'Database rows without a catalog entry',
-  orphanLead: 'Invitations that reference these rows keep rendering from their stored configuration.',
+  orphanLead: 'Invitations referencing these rows keep rendering from their stored configuration.',
   orphanRow: (id, name, premium) => `#${id} ${name} (${premium ? 'premium' : 'free'})`,
   inspect: (name) => `Inspect ${name}`,
   detail: {
     back: 'All themes',
-    publicPreview: 'Open the public preview',
+    publicPreview: 'Open public preview',
     newTab: '(new tab)',
-  noPublicPage: 'Excluded category: this theme has no public page and cannot start a new invitation. Invitations already made with it keep working.',
+    noPublicPage:
+      'Excluded category: this theme has no public page and cannot start a new invitation. Invitations already created with it keep working.',
     problemsHeading: 'Validation problems',
-    problemsLead: 'This manifest is refused and left out of the catalog manifests. Its derived candidate is shown as is below.',
+    problemsLead: 'This manifest was refused and left out of the catalog manifests. Its derived candidate is shown below.',
     candidate: 'Manifest candidate (JSON)',
     identity: 'Identity',
     fields: {
@@ -193,9 +213,9 @@ export const CATALOG_ADMIN_COPY: Copy = {
     tierHeading: 'Tier and entitlement',
     tier: 'Tier',
     entitlement: 'Invitation entitlement',
-    entitlementNote: 'The entitlement follows the tier, exactly as checkout prices it.',
+    entitlementNote: 'The entitlement follows the tier, matching checkout pricing.',
     database: 'Database row',
-    databaseAgrees: 'premium flag agrees with the tier',
+    databaseAgrees: 'Premium flag agrees with the tier',
     paletteHeading: 'Palette',
     paletteId: 'Palette',
     tokens: 'Guest-page tokens (palettes.ts)',
@@ -203,7 +223,7 @@ export const CATALOG_ADMIN_COPY: Copy = {
     cardAccentNote: 'The card accent draws keylines and ornaments only, never text.',
     sectionsHeading: 'Preset sections',
     choicesHeading: 'Appearance choices (G-041)',
-    choicesLead: 'The choices an invitation started from this theme may make; the writers refuse anything else.',
+    choicesLead: 'Choices an invitation started from this theme may use; writers reject anything else.',
     families: 'Design families',
     legacyDefault: 'Layout without a family',
     legacyDefaultValue: 'Classic (default)',
@@ -218,7 +238,7 @@ export const CATALOG_ADMIN_COPY: Copy = {
     selfHostedValue: 'Same origin (/theme-art/)',
     roles: { card: 'card', cover: 'cover', gallery: 'gallery' },
     altFor: (roles, name) => `${roles.charAt(0).toUpperCase()}${roles.slice(1)} art for the ${name} theme`,
-    size: (width, height, bytes) => `${width} × ${height} px · ${bytes.toLocaleString('en-US')} bytes`,
+    size: (width, height, bytes) => `${width} x ${height} px, ${bytes.toLocaleString('en-US')} bytes`,
     sha256: 'File SHA-256',
     sourceId: 'Register entry',
     prompt: 'Generator prompt',
@@ -246,7 +266,7 @@ export const CATALOG_ADMIN_COPY: Copy = {
           : 'No owner review is recorded for these files.',
     reviewPublishing: 'Publishing from the console needs a recorded owner review and is not available yet.',
     manifestHeading: 'Manifest',
-    manifestToggle: 'Show the manifest (JSON)',
+    manifestToggle: 'Show manifest (JSON)',
   },
   orders: { standard: 'Default order', 'story-first': 'Story & gallery first', 'photos-last': 'Gallery last' },
   pairings: { 'serif-display': 'Serif headings', sans: 'Sans for all text' },

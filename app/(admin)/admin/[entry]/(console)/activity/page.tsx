@@ -6,6 +6,13 @@ import { invitations, orders, users } from '@/lib/db/schema';
 import { assertAuthorizedAdmin } from '@/lib/auth/admin-access';
 import { rupiah } from '@/lib/invitation/host-logs';
 import { ConsoleFilterBar, readConsoleQuery } from '@/components/admin/console-filter-bar';
+import {
+  ConsoleEmptyState,
+  ConsolePageHeader,
+  ConsoleSectionCard,
+  ConsoleStatusBadge,
+  type ConsoleStatusTone,
+} from '@/components/admin/console-primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,18 +20,23 @@ const PER_SOURCE = 25;
 const FEED_LIMIT = 60;
 const TIME_ZONE = 'Asia/Jakarta';
 
-const KIND = {
-  signup: { label: 'New customer', tone: 'bg-sky-50 text-sky-700 ring-sky-200' },
-  invitation: { label: 'Invitation created', tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
-  published: { label: 'Invitation published', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  order: { label: 'Order created', tone: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  paid: { label: 'Payment received', tone: 'bg-brand-100 text-brand-700 ring-brand-100' },
-} as const;
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+const KIND: Record<string, { label: string; tone: ConsoleStatusTone }> = {
+  signup: { label: 'New customer', tone: 'info' },
+  invitation: { label: 'Invitation created', tone: 'neutral' },
+  published: { label: 'Invitation published', tone: 'positive' },
+  order: { label: 'Order created', tone: 'caution' },
+  paid: { label: 'Payment received', tone: 'positive' },
+};
+
+type ActivityKind = 'signup' | 'invitation' | 'published' | 'order' | 'paid';
 
 // `href` is relative to this page (`orders?q=…`), so each event opens its filtered list under the private admin path.
-type ActivityEvent = { key: string; at: Date; kind: keyof typeof KIND; title: string; detail: string; href: string };
+type ActivityEvent = { key: string; at: Date; kind: ActivityKind; title: string; detail: string; href: string };
 
-const listHref = (list: 'customers' | 'invitations' | 'orders', q: string | null) => (q ? `${list}?q=${encodeURIComponent(q)}` : list);
+const listHref = (list: 'customers' | 'invitations' | 'orders', q: string | null) =>
+  q ? `${list}?q=${encodeURIComponent(q)}` : list;
 
 const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -97,7 +109,16 @@ async function loadActivity(): Promise<ActivityEvent[]> {
     })),
     ...published.flatMap((row) =>
       row.at
-        ? [{ key: `published-${row.id}`, at: row.at, kind: 'published' as const, title: `/${row.slug}`, detail: 'Guests can open it', href: listHref('invitations', row.slug) }]
+        ? [
+            {
+              key: `published-${row.id}`,
+              at: row.at,
+              kind: 'published' as const,
+              title: `/${row.slug}`,
+              detail: 'Guests can open it now',
+              href: listHref('invitations', row.slug),
+            },
+          ]
         : [],
     ),
     ...placed.map((row) => ({
@@ -105,12 +126,21 @@ async function loadActivity(): Promise<ActivityEvent[]> {
       at: row.at,
       kind: 'order' as const,
       title: row.reference ?? `Order #${row.id}`,
-      detail: `Package ${row.tier ?? '—'} · ${rupiah(row.amount)}`,
+      detail: row.tier ? `${row.tier} package, ${rupiah(row.amount)}` : rupiah(row.amount),
       href: listHref('orders', row.reference),
     })),
     ...paid.flatMap((row) =>
       row.at
-        ? [{ key: `paid-${row.id}`, at: row.at, kind: 'paid' as const, title: row.reference ?? `Order #${row.id}`, detail: rupiah(row.amount), href: listHref('orders', row.reference) }]
+        ? [
+            {
+              key: `paid-${row.id}`,
+              at: row.at,
+              kind: 'paid' as const,
+              title: row.reference ?? `Order #${row.id}`,
+              detail: rupiah(row.amount),
+              href: listHref('orders', row.reference),
+            },
+          ]
         : [],
     ),
   ];
@@ -121,79 +151,95 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   assertAuthorizedAdmin(await getUser());
   const query = await searchParams;
   const events = await loadActivity();
-  const kinds = Object.keys(KIND) as (keyof typeof KIND)[];
+  const kinds: ActivityKind[] = ['signup', 'invitation', 'published', 'order', 'paid'];
   const kind = kinds.find((value) => value === query.kind) ?? null;
   const q = readConsoleQuery(query.q);
   const needle = q.toLowerCase();
   // Filter before the cap, so choosing one kind shows up to its own 25 latest events rather than what survived the merge.
-  const searched = events.filter((event) => !needle || event.title.toLowerCase().includes(needle) || event.detail.toLowerCase().includes(needle));
+  const searched = events.filter(
+    (event) => !needle || event.title.toLowerCase().includes(needle) || event.detail.toLowerCase().includes(needle),
+  );
   const visible = searched.filter((event) => !kind || event.kind === kind).slice(0, FEED_LIMIT);
   const chips = [
     { value: null, label: 'All', count: searched.length },
-    ...kinds.map((value) => ({ value, label: KIND[value].label, count: searched.filter((event) => event.kind === value).length })),
+    ...kinds.map((value) => ({
+      value,
+      label: KIND[value].label,
+      count: searched.filter((event) => event.kind === value).length,
+    })),
   ];
   const groups = groupByDay(visible, new Date());
 
   return (
     <section className="p-4 lg:p-8">
-      <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-medium text-brand-600">Workspace</p>
-        <h1 className="mt-1 text-2xl font-semibold">Activity</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The latest events across the system: customer sign-ups, invitations, orders and payments. Times are in WIB.
-        </p>
+      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+        <ConsolePageHeader
+          title="Activity"
+          description="Recent customer sign-ups, invitations, orders, and payments. Times are in WIB."
+        />
 
-        <div className="mt-6">
-          <ConsoleFilterBar
-            label="Filter by kind of activity"
-            param="kind"
-            chips={chips}
-            active={kind}
-            q={q}
-            searchId="activity-q"
-            searchLabel="Search activity"
-            searchPlaceholder="Slug, reference or email…"
-          />
-        </div>
+        <ConsoleFilterBar
+          label="Filter by kind of activity"
+          param="kind"
+          chips={chips}
+          active={kind}
+          q={q}
+          searchId="activity-q"
+          searchLabel="Search activity"
+          searchPlaceholder="Slug, reference, or email"
+        />
 
         {groups.length === 0 ? (
-          <p className="mt-8 rounded-xl border border-dashed bg-white p-10 text-center text-sm text-muted-foreground">
-            {kind || q ? 'No activity matches this filter.' : 'No activity yet.'}
-          </p>
+          <ConsoleEmptyState
+            message={kind || q ? 'No activity matches this filter.' : 'No activity yet.'}
+            action={
+              kind || q ? (
+                <Link
+                  href="?"
+                  className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/25 hover:bg-muted active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none ${focusRing}`}
+                >
+                  Clear filter
+                </Link>
+              ) : undefined
+            }
+          />
         ) : (
-          <div className="mt-8 flex flex-col gap-8">
+          <div className="flex flex-col gap-6">
             {groups.map((group) => (
-              <section key={group.key} aria-labelledby={`day-${group.key}`}>
-                <h2 id={`day-${group.key}`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  {group.label}
-                </h2>
-                <ol className="mt-3 divide-y overflow-hidden rounded-xl border bg-white shadow-sm">
+              <ConsoleSectionCard key={group.key} title={group.label} count={group.events.length}>
+                <ol className="divide-y divide-border">
                   {group.events.map((event) => (
-                    <li key={event.key} className="flex items-start gap-3 px-4 py-3 sm:gap-4 sm:px-5">
-                      <time dateTime={event.at.toISOString()} className="w-11 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-slate-500">
-                        {timeLabel.format(event.at)}
-                      </time>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-900">
-                          <Link href={event.href} className="hover:text-brand-700 hover:underline">
+                    <li key={event.key}>
+                      <Link
+                        href={event.href}
+                        className={`flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/70 motion-reduce:transition-none sm:flex-nowrap sm:px-5 ${focusRing} focus-visible:-outline-offset-2`}
+                      >
+                        <time
+                          dateTime={event.at.toISOString()}
+                          className="w-11 shrink-0 font-mono text-xs tabular-nums text-muted-foreground"
+                        >
+                          {timeLabel.format(event.at)}
+                        </time>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-foreground" dir="auto">
                             {event.title}
-                          </Link>
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">{event.detail}</p>
-                      </div>
-                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${KIND[event.kind].tone}`}>
-                        {KIND[event.kind].label}
-                      </span>
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-muted-foreground" dir="auto">
+                            {event.detail}
+                          </p>
+                        </div>
+                        <ConsoleStatusBadge tone={KIND[event.kind].tone}>{KIND[event.kind].label}</ConsoleStatusBadge>
+                      </Link>
                     </li>
                   ))}
                 </ol>
-              </section>
+              </ConsoleSectionCard>
             ))}
           </div>
         )}
 
-        <p className="mt-6 text-xs text-muted-foreground">
-          Each kind loads up to {PER_SOURCE} of its latest events; at most {FEED_LIMIT} are shown.
+        <p className="text-xs text-muted-foreground">
+          Loads up to {PER_SOURCE} recent events per kind; shows at most {FEED_LIMIT}.
         </p>
       </div>
     </section>

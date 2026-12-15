@@ -1,7 +1,16 @@
 import { and, count, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChevronLeft, Eye, EyeOff, MessageSquareReply, Settings2, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, MessageSquareReply, Settings2 } from 'lucide-react';
+import { ConfirmActionForm } from '@/components/dashboard/confirm-action-form';
+import {
+  DashboardEmptyState,
+  DashboardNotice,
+  DashboardPageHeader,
+  DashboardStatusBadge,
+  DashboardSurface,
+  type DashboardTone,
+} from '@/components/dashboard/dashboard-primitives';
 import { getUser } from '@/lib/db/queries';
 import { db } from '@/lib/db/drizzle';
 import { guestMessages } from '@/lib/db/schema';
@@ -25,23 +34,24 @@ const FILTERS = [
 ] as const;
 type Filter = (typeof FILTERS)[number][0];
 
-const STATE_LABEL: Record<WishState, string> = { VISIBLE: 'Shown', PENDING: 'Waiting for approval', HIDDEN: 'Hidden' };
-const STATE_STYLE: Record<WishState, string> = {
-  VISIBLE: 'bg-emerald-50 text-emerald-700',
-  PENDING: 'bg-amber-50 text-amber-800',
-  HIDDEN: 'bg-slate-100 text-slate-600',
+const STATE_META: Record<WishState, { label: string; tone: DashboardTone }> = {
+  VISIBLE: { label: 'Shown', tone: 'yes' },
+  PENDING: { label: 'Waiting for approval', tone: 'maybe' },
+  HIDDEN: { label: 'Hidden', tone: 'neutral' },
 };
+
 const DONE: Record<string, string> = {
-  show: 'The wish is shown on the invitation.',
-  hide: 'The wish is hidden from the invitation.',
-  delete: 'The wish is deleted.',
-  reply: 'The reply is saved.',
-  unreply: 'The reply is deleted.',
+  show: 'Wish is now shown on your invitation.',
+  hide: 'Wish is hidden from your invitation.',
+  delete: 'Wish deleted.',
+  reply: 'Reply saved.',
+  unreply: 'Reply removed.',
 };
+
 const ERROR: Record<string, string> = {
-  invalid: 'A reply has at most 1,000 characters.',
-  notfound: 'The wish was not found. It may already have been deleted.',
-  unconfirmed: 'The change could not be confirmed as saved because the connection was disturbed. Check the list, then repeat it if nothing changed.',
+  invalid: 'Replies can be up to 1,000 characters.',
+  notfound: 'That wish was not found. It may already have been deleted.',
+  unconfirmed: 'We could not confirm that save because the connection dropped. Refresh the list and try again if needed.',
 };
 
 export default async function WishesPage({
@@ -85,108 +95,139 @@ export default async function WishesPage({
   const counts: Record<Filter, number> = { all: tally.VISIBLE + tally.PENDING + tally.HIDDEN, pending: tally.PENDING, visible: tally.VISIBLE, hidden: tally.HIDDEN };
 
   return (
-    <section className="min-h-full bg-slate-50 p-4 lg:p-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <header>
-          <Link href={owner ? `/dashboard/invitations/${id}/manage` : '/dashboard'} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {owner ? 'Control center' : 'Dashboard'}
-          </Link>
-          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-700">/{inv.slug}</p>
-          <h1 className="mt-1 text-2xl font-bold text-balance text-slate-950">Wishes & prayers</h1>
-          <p className="mt-2 text-sm leading-relaxed text-pretty text-slate-500">
-            Approve, hide, delete or reply to the wishes of guests. Your reply appears under a wish that is shown on the invitation.
-          </p>
-        </header>
+    <section className="min-h-full bg-muted/45 p-4 lg:p-8">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+        <DashboardPageHeader
+          backHref={owner ? `/dashboard/invitations/${id}/manage` : '/dashboard'}
+          backLabel={owner ? 'Control center' : 'Dashboard'}
+          slug={inv.slug}
+          title="Wishes & prayers"
+          description="Approve, hide, delete, or reply to guest wishes. Your reply appears beneath any shown wish on the invitation."
+        />
 
-        <div className="flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-center">
-          <Settings2 className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
-          <p className="flex-1 text-sm leading-relaxed text-slate-700">
+        <DashboardSurface className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+          <Settings2 className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-sm leading-6 text-foreground">
             {!rules.enabled
-              ? 'The guestbook is closed: guests cannot send new wishes.'
-              : `${rules.moderation ? 'A new wish waits for your approval before it is shown.' : 'A new wish is shown at once.'} ${
-                  rules.visibility === 'host' ? 'Only you can read the wishes; the invitation does not show the list.' : 'Every guest can read the wishes that are shown.'
+              ? 'Guestbook is closed right now, so guests cannot send new wishes.'
+              : `${rules.moderation ? 'New wishes wait for your approval before appearing.' : 'New wishes appear right away.'} ${
+                  rules.visibility === 'host'
+                    ? 'Only you can read them; the list is hidden from guests.'
+                    : 'Every guest can read shown wishes.'
                 }`}
           </p>
           {owner && (
-            <Link href={`/dashboard/invitations/${id}/edit`} className="inline-flex min-h-10 shrink-0 items-center rounded-lg border px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
-              Change it in the editor (Guestbook)
+            <Link
+              href={`/dashboard/invitations/${id}/edit`}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+            >
+              Guestbook settings
             </Link>
           )}
-        </div>
+        </DashboardSurface>
 
         {/* I-22 (D-060): the wishes book is the owner's alone, as its route is. */}
         {owner && isFlagOn('WISHES_BOOK') && <WishesBookCard invitationId={id} visible={tally.VISIBLE} />}
 
-        {q.done && DONE[q.done] && (
-          <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-            {DONE[q.done]}
-          </p>
-        )}
+        {q.done && DONE[q.done] && <DashboardNotice tone="yes">{DONE[q.done]}</DashboardNotice>}
         {q.error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {ERROR[q.error] ?? 'The request is not valid.'}
-          </p>
+          <DashboardNotice tone="no">{ERROR[q.error] ?? 'That request was not valid.'}</DashboardNotice>
         )}
 
         <nav aria-label="Filter wishes" className="flex flex-wrap gap-2">
-          {FILTERS.map(([value, label]) => (
-            <Link
-              key={value}
-              href={`/dashboard/invitations/${id}/wishes${value === 'all' ? '' : `?filter=${value}`}`}
-              aria-current={filter === value ? 'page' : undefined}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${
-                filter === value ? 'border-brand-600 bg-brand-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {label}
-              <span className={filter === value ? 'text-white' : 'text-slate-500'}>{counts[value]}</span>
-            </Link>
-          ))}
+          {FILTERS.map(([value, label]) => {
+            const active = filter === value;
+            return (
+              <Link
+                key={value}
+                href={`/dashboard/invitations/${id}/wishes${value === 'all' ? '' : `?filter=${value}`}`}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-spring)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none ${
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card text-foreground hover:border-foreground/20 hover:bg-muted'
+                }`}
+              >
+                <span>{label}</span>
+                <span className={`tabular-nums ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
+                  {counts[value]}
+                </span>
+              </Link>
+            );
+          })}
         </nav>
 
         {rows.length ? (
           <ul className="flex flex-col gap-3">
             {rows.map((wish) => {
               const state = wishState(wish);
+              const meta = STATE_META[state];
               return (
-                <li key={wish.id} className="rounded-xl border bg-white p-4 sm:p-5">
-                  <article aria-labelledby={`wish-${wish.id}-from`}>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <h2 id={`wish-${wish.id}-from`} className="font-bold text-slate-900">
+                <li key={wish.id}>
+                  <DashboardSurface as="article" aria-labelledby={`wish-${wish.id}-from`} className="p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <h2
+                        id={`wish-${wish.id}-from`}
+                        dir="auto"
+                        className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]"
+                      >
                         {wish.name}
                       </h2>
-                      <time dateTime={wish.createdAt.toISOString()} className="text-xs text-slate-500">
+                      <time
+                        dateTime={wish.createdAt.toISOString()}
+                        className="text-xs text-muted-foreground tabular-nums"
+                      >
                         {wish.createdAt.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })} WIB
                       </time>
-                      <span className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ${STATE_STYLE[state]}`}>{STATE_LABEL[state]}</span>
+                      <DashboardStatusBadge tone={meta.tone} className="ml-auto">
+                        {meta.label}
+                      </DashboardStatusBadge>
                     </div>
-                    <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">{wish.message}</p>
+                    <p
+                      dir="auto"
+                      className="mt-3 whitespace-pre-line text-sm leading-6 text-foreground [overflow-wrap:anywhere]"
+                    >
+                      {wish.message}
+                    </p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       {state !== 'VISIBLE' && (
-                        <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="show" label={state === 'PENDING' ? 'Approve' : 'Show again'} icon="show" />
+                        <ModerationButton
+                          invitationId={id}
+                          wishId={wish.id}
+                          filter={filter}
+                          action="show"
+                          label={state === 'PENDING' ? 'Approve' : 'Show again'}
+                          icon="show"
+                          srName={wish.name}
+                        />
                       )}
                       {state !== 'HIDDEN' && (
-                        <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="hide" label="Hide" icon="hide" />
+                        <ModerationButton
+                          invitationId={id}
+                          wishId={wish.id}
+                          filter={filter}
+                          action="hide"
+                          label="Hide"
+                          icon="hide"
+                          srName={wish.name}
+                        />
                       )}
-                      <details className="group">
-                        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-bold text-red-700 hover:bg-red-50">
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Delete
-                        </summary>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-red-50 p-3">
-                          <span className="text-xs text-red-800">Delete the wish from {wish.name} for good?</span>
-                          <ModerationButton invitationId={id} wishId={wish.id} filter={filter} action="delete" label="Yes, delete" icon="delete" />
-                        </div>
-                      </details>
+                      <ConfirmActionForm
+                        action={moderateWish}
+                        fields={{ invitationId: id, wishId: wish.id, filter, action: 'delete' }}
+                        triggerLabel="Delete"
+                        confirmLabel="Yes, delete"
+                        srContext={`wish from ${wish.name}`}
+                        tone="destructive"
+                      />
                     </div>
 
-                    <form action={replyToWish} className="mt-4 flex flex-col gap-2 border-t pt-4">
+                    <form action={replyToWish} className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
                       <input type="hidden" name="invitationId" value={id} />
                       <input type="hidden" name="wishId" value={wish.id} />
                       <input type="hidden" name="filter" value={filter} />
-                      <label htmlFor={`reply-${wish.id}`} className="text-xs font-semibold text-slate-700">
+                      <label htmlFor={`reply-${wish.id}`} className="text-xs font-semibold text-foreground">
                         {wish.hostReply ? 'Your reply' : 'Reply to this wish'}
                       </label>
                       <textarea
@@ -196,28 +237,49 @@ export default async function WishesPage({
                         maxLength={REPLY_MAX_LENGTH}
                         defaultValue={wish.hostReply ?? ''}
                         placeholder="Thank you for your kind wishes…"
-                        className="w-full rounded-lg border p-3 text-sm leading-relaxed outline-none focus:border-brand-600"
+                        dir="auto"
+                        className="w-full rounded-lg border border-input bg-card p-3 text-sm leading-6 text-foreground placeholder:text-muted-foreground transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                       />
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-xs font-bold text-white hover:bg-brand-700">
-                          <MessageSquareReply className="h-3.5 w-3.5" aria-hidden="true" />
-                          Save the reply
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="submit"
+                          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                        >
+                          <MessageSquareReply className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          Save reply
                         </button>
-                        {wish.hostReply && <span className="text-xs text-slate-500">Empty it and save to delete the reply.</span>}
+                        {wish.hostReply && (
+                          <span className="text-xs text-muted-foreground">Clear the text and save to remove your reply.</span>
+                        )}
                       </div>
                     </form>
-                  </article>
+                  </DashboardSurface>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="rounded-xl border bg-white p-8 text-center text-sm text-slate-500">
-            {filter === 'all' ? 'No wishes for this invitation yet.' : 'No wishes in this section.'}
-          </p>
+          <DashboardEmptyState
+            title={filter === 'all' ? 'No wishes yet' : 'No wishes in this filter'}
+            description={
+              filter === 'all'
+                ? 'When guests leave wishes on your invitation, they will show up here.'
+                : 'Switch back to All to see wishes in other states.'
+            }
+            action={
+              filter !== 'all' ? (
+                <Link
+                  href={`/dashboard/invitations/${id}/wishes`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+                >
+                  Show all wishes
+                </Link>
+              ) : undefined
+            }
+          />
         )}
         {counts[filter] > rows.length && (
-          <p className="text-center text-sm text-slate-500">
+          <p className="text-center text-sm text-muted-foreground tabular-nums">
             Showing the newest {rows.length} of {counts[filter]} wishes.
           </p>
         )}
@@ -233,25 +295,30 @@ function ModerationButton({
   action,
   label,
   icon,
+  srName,
 }: {
   invitationId: number;
   wishId: number;
   filter: Filter;
-  action: 'show' | 'hide' | 'delete';
+  action: 'show' | 'hide';
   label: string;
-  icon: 'show' | 'hide' | 'delete';
+  icon: 'show' | 'hide';
+  srName: string;
 }) {
-  const Icon = icon === 'show' ? Eye : icon === 'hide' ? EyeOff : Trash2;
-  const tone = action === 'delete' ? 'border-red-300 bg-white text-red-700 hover:bg-red-100' : 'text-slate-700 hover:bg-slate-50';
+  const Icon = icon === 'show' ? Eye : EyeOff;
   return (
     <form action={moderateWish}>
       <input type="hidden" name="invitationId" value={invitationId} />
       <input type="hidden" name="wishId" value={wishId} />
       <input type="hidden" name="filter" value={filter} />
       <input type="hidden" name="action" value={action} />
-      <button className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold ${tone}`}>
-        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      <button
+        type="submit"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+      >
+        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {label}
+        <span className="sr-only">: wish from {srName}</span>
       </button>
     </form>
   );

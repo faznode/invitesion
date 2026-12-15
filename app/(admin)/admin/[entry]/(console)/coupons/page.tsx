@@ -1,6 +1,15 @@
-import { TicketPercent } from 'lucide-react';
-import { getUser } from '@/lib/db/queries';
+import { ConsoleCopyButton } from '@/components/admin/console-copy-button';
+import {
+  ConsoleEmptyState,
+  ConsoleKpiStrip,
+  ConsolePageHeader,
+  ConsoleSectionCard,
+  ConsoleStatusBadge,
+  type ConsoleKpiItem,
+  type ConsoleStatusTone,
+} from '@/components/admin/console-primitives';
 import { assertAuthorizedAdmin } from '@/lib/auth/admin-access';
+import { getUser } from '@/lib/db/queries';
 import { isFlagOn } from '@/lib/flags';
 import { listCouponsWithUsage, type CouponListing } from '@/lib/payment/coupon-admin';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
@@ -20,12 +29,15 @@ const ERRORS: Record<string, string> = {
   window: 'The period is not valid: it must start before it ends.',
   max: 'The quota must be a whole number of 1 or more, or left empty.',
   per_customer: 'The limit per customer must be a whole number of 1 or more.',
-  partner: 'The partner name has at most 64 characters: letters, digits, spaces and . , & @ _ \' -',
+  partner: "The partner name has at most 64 characters: letters, digits, spaces and . , & @ _ ' -",
   duplicate: 'Another coupon already uses that code (retired coupons included).',
   notfound: 'The coupon was not found or is retired for good.',
 };
 
 const wib = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const tactileButton =
+  'transition-[background-color,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none';
 
 function discountLabel(row: CouponListing): string {
   if (row.kind === 'percent') return `${row.percentOff}%`;
@@ -48,119 +60,223 @@ function windowLabel(row: CouponListing): string {
   return `${from} – ${to} WIB`;
 }
 
-function StatusBadge({ row }: { row: CouponListing }) {
-  const [label, tone] = row.disabledAt
-    ? ['Retired', 'bg-slate-100 text-slate-600']
-    : row.active
-      ? ['Active', 'bg-emerald-50 text-emerald-800']
-      : ['Not active yet', 'bg-amber-50 text-amber-800'];
-  return <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}>{label}</span>;
+function couponStatus(row: CouponListing): { label: string; tone: ConsoleStatusTone } {
+  if (row.disabledAt) return { label: 'Retired', tone: 'neutral' };
+  if (row.active) return { label: 'Active', tone: 'positive' };
+  return { label: 'Not active yet', tone: 'caution' };
 }
 
 function Feedback({ feedback }: { feedback: Search }) {
   if (feedback.error) {
     return (
-      <p role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+      <p role="alert" className="rounded-xl border border-no/30 bg-blush px-4 py-3 text-sm text-no">
         {ERRORS[feedback.error] ?? 'The request could not be processed.'}
       </p>
     );
   }
   const message = feedback.created
-    ? `Coupon ${feedback.created} was created inactive. Activate it when it is ready.`
+    ? `Coupon ${feedback.created} was created inactive. Activate it when you are ready.`
     : feedback.activated
       ? 'Coupon activated.'
       : feedback.paused
-        ? 'Coupon paused. Orders already created keep their amount.'
+        ? 'Coupon paused. Orders already created keep their discounted amount.'
         : feedback.disabled
-          ? 'Coupon retired for good. Its code cannot be used again.'
+          ? 'Coupon retired for good. Its code cannot be reused.'
           : null;
   if (!message) return null;
   return (
-    <p role="status" className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+    <p role="status" className="rounded-xl border border-yes/30 bg-mint px-4 py-3 text-sm text-foreground">
       {message}
     </p>
   );
 }
 
-const field = 'mt-1.5 block min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500';
-const label = 'text-sm font-medium text-slate-800';
+const field = `mt-1.5 block min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground transition-[border-color,background-color] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/30 motion-reduce:transition-none ${focusRing}`;
+const fieldLabel = 'text-sm font-medium text-foreground';
+
+function CouponRowActions({ row }: { row: CouponListing }) {
+  if (row.disabledAt) {
+    return (
+      <span className="text-xs text-muted-foreground" aria-label="No actions available">
+        —
+      </span>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-2">
+      <form action={setCouponActiveAction}>
+        <input type="hidden" name="id" value={row.id} />
+        {!row.active && <input type="hidden" name="active" value="on" />}
+        <button
+          type="submit"
+          className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:border-foreground/25 hover:bg-muted ${tactileButton} ${focusRing}`}
+        >
+          {row.active ? 'Pause' : 'Activate'}
+        </button>
+      </form>
+      <form action={disableCouponAction}>
+        <input type="hidden" name="id" value={row.id} />
+        <button
+          type="submit"
+          aria-label={`Retire coupon ${row.code} for good`}
+          className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-no/30 bg-blush/50 px-3.5 text-xs font-semibold text-no hover:bg-blush ${tactileButton} ${focusRing}`}
+        >
+          Retire for good
+        </button>
+      </form>
+    </div>
+  );
+}
 
 function CreateForm() {
   return (
-    <form action={createCouponAction} className="mt-6 rounded-xl border bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">Create a coupon</h2>
-      <p className="mt-1 text-sm leading-6 text-slate-600">
-        A new coupon always starts inactive. The discount is computed on the server from the package price; the customer only enters the code.
-      </p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="code" className={label}>Code</label>
-          <input id="code" name="code" required maxLength={32} autoComplete="off" spellCheck={false} className={`${field} font-mono uppercase`} />
-        </div>
-        <fieldset>
-          <legend className={label}>Kind of discount</legend>
-          <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-800">
-            <label className="flex items-center gap-2"><input type="radio" name="kind" value="percent" defaultChecked /> Persentase</label>
-            <label className="flex items-center gap-2"><input type="radio" name="kind" value="fixed" /> Nominal</label>
-          </div>
-        </fieldset>
-        <div>
-          <label htmlFor="percent" className={label}>Percentage (1–99, for the percentage kind)</label>
-          <input id="percent" name="percent" inputMode="numeric" className={field} />
-        </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+    <ConsoleSectionCard
+      title="Create a coupon"
+      subtitle="New coupons always start inactive. Discounts are calculated on the server from the package price; customers only type the code."
+    >
+      <form action={createCouponAction} className="p-4 sm:p-5">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="amount" className={label}>Amount (for the fixed-amount kind)</label>
-            <input id="amount" name="amount" inputMode="decimal" className={field} />
+            <label htmlFor="code" className={fieldLabel}>
+              Code
+            </label>
+            <input
+              id="code"
+              name="code"
+              required
+              maxLength={32}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="LAUNCH25"
+              className={`${field} font-mono uppercase`}
+            />
           </div>
+
+          <fieldset>
+            <legend className={fieldLabel}>Kind of discount</legend>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <label
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-input bg-card px-3.5 text-sm text-foreground transition-[background-color,border-color] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/30 hover:bg-muted/50 motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring`}
+              >
+                <input type="radio" name="kind" value="percent" defaultChecked className="h-4 w-4 accent-primary" />
+                <span>Percentage</span>
+              </label>
+              <label
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-input bg-card px-3.5 text-sm text-foreground transition-[background-color,border-color] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/30 hover:bg-muted/50 motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring`}
+              >
+                <input type="radio" name="kind" value="fixed" className="h-4 w-4 accent-primary" />
+                <span>Fixed amount</span>
+              </label>
+            </div>
+          </fieldset>
+
           <div>
-            <label htmlFor="currency" className={label}>Currency</label>
-            <select id="currency" name="currency" defaultValue="IDR" className={field}>
-              <option value="IDR">IDR</option>
-              <option value="USD">USD</option>
+            <label htmlFor="percent" className={fieldLabel}>
+              Percentage (1–99, for percentage discounts)
+            </label>
+            <input id="percent" name="percent" inputMode="numeric" placeholder="15" className={`${field} tabular-nums`} />
+          </div>
+
+          <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+            <div>
+              <label htmlFor="amount" className={fieldLabel}>
+                Amount (for fixed discounts)
+              </label>
+              <input id="amount" name="amount" inputMode="decimal" placeholder="25000" className={`${field} tabular-nums`} />
+            </div>
+            <div>
+              <label htmlFor="currency" className={fieldLabel}>
+                Currency
+              </label>
+              <select id="currency" name="currency" defaultValue="IDR" className={field}>
+                <option value="IDR">IDR</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="tier" className={fieldLabel}>
+              Package
+            </label>
+            <select id="tier" name="tier" defaultValue="" className={field}>
+              <option value="">All packages</option>
+              <option value="standard">Standard</option>
+              <option value="premium">Premium</option>
             </select>
           </div>
+
+          <div>
+            <label htmlFor="maxRedemptions" className={fieldLabel}>
+              Redemption quota (leave blank for unlimited)
+            </label>
+            <input
+              id="maxRedemptions"
+              name="maxRedemptions"
+              inputMode="numeric"
+              placeholder="100"
+              className={`${field} tabular-nums`}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="startsAt" className={fieldLabel}>
+              Valid from (WIB, optional)
+            </label>
+            <input id="startsAt" name="startsAt" type="datetime-local" className={field} />
+          </div>
+
+          <div>
+            <label htmlFor="endsAt" className={fieldLabel}>
+              Ends (WIB, optional)
+            </label>
+            <input id="endsAt" name="endsAt" type="datetime-local" className={field} />
+          </div>
+
+          <div>
+            <label htmlFor="perCustomer" className={fieldLabel}>
+              Limit per customer
+            </label>
+            <input
+              id="perCustomer"
+              name="perCustomer"
+              inputMode="numeric"
+              defaultValue="1"
+              className={`${field} tabular-nums`}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="partner" className={fieldLabel}>
+              Affiliate partner (optional)
+            </label>
+            <input
+              id="partner"
+              name="partner"
+              maxLength={64}
+              autoComplete="off"
+              aria-describedby="partnerHelp"
+              className={field}
+            />
+            <p id="partnerHelp" className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Shown in the console only to track partner code usage. Payouts are settled outside the app.
+            </p>
+          </div>
+
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 self-end rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-[background-color,border-color] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/30 hover:bg-muted/50 motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring sm:col-span-2 sm:w-fit">
+            <input type="checkbox" name="stackable" className="h-4 w-4 shrink-0 accent-primary" />
+            <span>Allow combining with other stackable coupons</span>
+          </label>
         </div>
-        <div>
-          <label htmlFor="tier" className={label}>Package</label>
-          <select id="tier" name="tier" defaultValue="" className={field}>
-            <option value="">All packages</option>
-            <option value="standard">Standard</option>
-            <option value="premium">Premium</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="maxRedemptions" className={label}>Redemption quota (empty = no limit)</label>
-          <input id="maxRedemptions" name="maxRedemptions" inputMode="numeric" className={field} />
-        </div>
-        <div>
-          <label htmlFor="startsAt" className={label}>Valid from (WIB, optional)</label>
-          <input id="startsAt" name="startsAt" type="datetime-local" className={field} />
-        </div>
-        <div>
-          <label htmlFor="endsAt" className={label}>Ends (WIB, optional)</label>
-          <input id="endsAt" name="endsAt" type="datetime-local" className={field} />
-        </div>
-        <div>
-          <label htmlFor="perCustomer" className={label}>Limit per customer</label>
-          <input id="perCustomer" name="perCustomer" inputMode="numeric" defaultValue="1" className={field} />
-        </div>
-        <div>
-          <label htmlFor="partner" className={label}>Affiliate partner (optional)</label>
-          <input id="partner" name="partner" maxLength={64} autoComplete="off" aria-describedby="partnerHelp" className={field} />
-          <p id="partnerHelp" className="mt-1.5 text-xs leading-5 text-slate-600">
-            Shown in the console only, to record the use of a partner code. The commission and its payment are handled outside the system.
-          </p>
-        </div>
-        <label className="flex items-start gap-2 self-end text-sm text-slate-800">
-          <input type="checkbox" name="stackable" className="mt-1" />
-          <span>May be combined with other coupons that may be combined</span>
-        </label>
-      </div>
-      <button type="submit" className="mt-5 inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
-        Create the coupon (inactive)
-      </button>
-    </form>
+
+        <button
+          type="submit"
+          className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 ${tactileButton} ${focusRing}`}
+        >
+          Create coupon (inactive)
+        </button>
+      </form>
+    </ConsoleSectionCard>
   );
 }
 
@@ -170,96 +286,193 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
   const rows = await listCouponsWithUsage();
   const enabled = isFlagOn('COUPONS');
 
+  const activeCount = rows.filter((row) => row.active && !row.disabledAt).length;
+  const totalPaidRedemptions = rows.reduce((sum, row) => sum + row.paid, 0);
+  const kpiItems: ConsoleKpiItem[] = [
+    { label: 'Total coupons', value: rows.length },
+    { label: 'Active now', value: activeCount },
+    { label: 'Paid redemptions', value: totalPaidRedemptions },
+  ];
+
   return (
-    <section className="p-4 lg:p-8">
-      <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-700">Transactions</p>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold">
-          <TicketPercent className="h-6 w-6 text-brand-700" aria-hidden />
-          Coupons
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          A redemption counts while its order is paid, or is still pending and inside its payment deadline. An order that
-          failed or expired returns its quota. Manual QRIS has no payment deadline: its order holds the quota
-          until it is marked as paid or closed without payment on the Orders page.
-        </p>
-        <p className={`mt-3 inline-flex rounded-lg px-3 py-2 text-sm ${enabled ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
-          {enabled
-            ? 'The coupon field is shown on the checkout page (FLAG_COUPONS on).'
-            : 'The coupon field is not shown on the checkout page yet (FLAG_COUPONS off). Coupons can be prepared ahead.'}
-        </p>
+    <section className="p-4 lg:p-6">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5">
+        <ConsolePageHeader
+          title="Coupons"
+          description="Redemptions count while an order is paid or still inside its payment deadline. Manual QRIS orders hold their quota until marked paid or closed on the Orders page."
+        />
+
+        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
+          <ConsoleStatusBadge tone={enabled ? 'positive' : 'caution'}>
+            {enabled ? 'Checkout field on' : 'Checkout field off'}
+          </ConsoleStatusBadge>
+          <span className="text-muted-foreground">
+            {enabled
+              ? 'Customers can enter coupon codes at checkout (FLAG_COUPONS is on).'
+              : 'The coupon box is hidden at checkout right now (FLAG_COUPONS is off). You can still prepare codes ahead.'}
+          </span>
+        </div>
+
+        <ConsoleKpiStrip items={kpiItems} label="Coupon summary" />
 
         <Feedback feedback={feedback} />
         <CreateForm />
 
-        <div className="mt-6 overflow-x-auto rounded-xl border bg-white shadow-sm">
-          <table className="w-full min-w-[60rem] text-left text-sm">
-            <caption className="sr-only">List of coupons</caption>
-            <thead className="border-b bg-slate-50 text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-medium">Code</th>
-                <th scope="col" className="px-5 py-3 font-medium">Discount</th>
-                <th scope="col" className="px-5 py-3 font-medium">Valid</th>
-                <th scope="col" className="px-5 py-3 font-medium">Redemptions</th>
-                <th scope="col" className="px-5 py-3 font-medium">Status</th>
-                <th scope="col" className="px-5 py-3 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-5 py-6 text-center text-muted-foreground">No coupons yet.</td>
-                </tr>
-              )}
-              {rows.map((row) => (
-                <tr key={row.id} className="align-top hover:bg-slate-50">
-                  <td className="px-5 py-4">
-                    <span className="font-mono text-xs font-semibold">{row.code}</span>
-                    {row.partner && <span className="block text-xs text-muted-foreground">Partner: {row.partner}</span>}
-                  </td>
-                  <td className="px-5 py-4">
-                    {discountLabel(row)}
-                    <span className="block text-xs text-muted-foreground">
-                      {row.tier ? `Package ${row.tier}` : 'All packages'}
-                      {row.stackable ? ' · combinable' : ''}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-muted-foreground">{windowLabel(row)}</td>
-                  <td className="px-5 py-4">
-                    {row.live}
-                    {row.maxRedemptions !== null ? ` / ${row.maxRedemptions}` : ''} terpakai
-                    <span className="block text-xs text-muted-foreground">
-                      {row.paid} paid · at most {row.perCustomer} per customer
-                    </span>
-                    {paidRevenueLabel(row) && <span className="block text-xs text-muted-foreground">{paidRevenueLabel(row)}</span>}
-                  </td>
-                  <td className="px-5 py-4"><StatusBadge row={row} /></td>
-                  <td className="px-5 py-4">
-                    {row.disabledAt ? (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        <form action={setCouponActiveAction}>
-                          <input type="hidden" name="id" value={row.id} />
-                          {!row.active && <input type="hidden" name="active" value="on" />}
-                          <button type="submit" className="min-h-9 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100">
-                            {row.active ? 'Pause' : 'Activate'}
-                          </button>
-                        </form>
-                        <form action={disableCouponAction}>
-                          <input type="hidden" name="id" value={row.id} />
-                          <button type="submit" aria-label={`Retire coupon ${row.code} for good`} className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-800 hover:bg-rose-50">
-                            Retire for good
-                          </button>
-                        </form>
+        <ConsoleSectionCard title="All coupons" count={rows.length}>
+          {rows.length === 0 ? (
+            <div className="p-4 sm:p-5">
+              <ConsoleEmptyState message="No coupons yet. Use the form above to prepare your first code." />
+            </div>
+          ) : (
+            <>
+              {/* Stacked rows below 768px so all columns stay readable with zero horizontal overflow. */}
+              <ul className="divide-y divide-border md:hidden">
+                {rows.map((row) => {
+                  const status = couponStatus(row);
+                  const revenueNote = paidRevenueLabel(row);
+                  return (
+                    <li key={row.id} className="flex flex-col gap-3 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-mono text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
+                            {row.code}
+                          </p>
+                          {row.partner && (
+                            <p className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]" dir="auto">
+                              Partner: {row.partner}
+                            </p>
+                          )}
+                        </div>
+                        <ConsoleStatusBadge tone={status.tone}>{status.label}</ConsoleStatusBadge>
                       </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <span className="block text-muted-foreground">Discount</span>
+                          <span className="mt-0.5 block font-semibold text-foreground tabular-nums">
+                            {discountLabel(row)}
+                          </span>
+                          <span className="block text-muted-foreground">
+                            {row.tier ? `${row.tier} package` : 'All packages'}
+                            {row.stackable ? ', combinable' : ''}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-muted-foreground">Redemptions</span>
+                          <span className="mt-0.5 block font-semibold text-foreground tabular-nums">
+                            {row.live}
+                            {row.maxRedemptions !== null ? ` / ${row.maxRedemptions}` : ''} used
+                          </span>
+                          <span className="block text-muted-foreground tabular-nums">
+                            {row.paid} paid, max {row.perCustomer} per customer
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-muted-foreground tabular-nums">{windowLabel(row)}</p>
+                      {revenueNote && <p className="text-xs text-muted-foreground tabular-nums">{revenueNote}</p>}
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <ConsoleCopyButton
+                          value={row.code}
+                          label="Copy code"
+                          copiedLabel="Copied"
+                          ariaLabel={`Copy coupon code ${row.code}`}
+                        />
+                        <CouponRowActions row={row} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Desktop hairline table (>=768px). */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <caption className="sr-only">List of coupons</caption>
+                  <thead className="border-b border-border text-xs text-muted-foreground">
+                    <tr>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Code
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Discount
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Valid
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Redemptions
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Status
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {rows.map((row) => {
+                      const status = couponStatus(row);
+                      const revenueNote = paidRevenueLabel(row);
+                      return (
+                        <tr
+                          key={row.id}
+                          className="align-top transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/50 motion-reduce:transition-none"
+                        >
+                          <td className="px-5 py-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs font-semibold text-foreground">{row.code}</span>
+                              <ConsoleCopyButton
+                                value={row.code}
+                                label="Copy"
+                                copiedLabel="Copied"
+                                ariaLabel={`Copy coupon code ${row.code}`}
+                              />
+                            </div>
+                            {row.partner && (
+                              <span
+                                className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]"
+                                dir="auto"
+                              >
+                                Partner: {row.partner}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-5 py-4">
+                            <span className="font-medium text-foreground tabular-nums">{discountLabel(row)}</span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                              {row.tier ? `${row.tier} package` : 'All packages'}
+                              {row.stackable ? ', combinable' : ''}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4 text-xs text-muted-foreground tabular-nums">{windowLabel(row)}</td>
+                          <td className="px-5 py-4 tabular-nums">
+                            <span className="font-medium text-foreground">
+                              {row.live}
+                              {row.maxRedemptions !== null ? ` / ${row.maxRedemptions}` : ''} used
+                            </span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                              {row.paid} paid, max {row.perCustomer} per customer
+                            </span>
+                            {revenueNote && <span className="block text-xs text-muted-foreground">{revenueNote}</span>}
+                          </td>
+                          <td className="px-5 py-4">
+                            <ConsoleStatusBadge tone={status.tone}>{status.label}</ConsoleStatusBadge>
+                          </td>
+                          <td className="px-5 py-4">
+                            <CouponRowActions row={row} />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </ConsoleSectionCard>
       </div>
     </section>
   );

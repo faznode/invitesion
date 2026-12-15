@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import { getUser } from '@/lib/db/queries';
 import { assertAuthorizedAdmin } from '@/lib/auth/admin-access';
 import { isFixtureMode } from '@/lib/dev/fixture-mode';
+import { ConsolePageHeader } from '@/components/admin/console-primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,27 +26,25 @@ export default async function SecurityPage() {
 
   return (
     <section className="p-4 lg:p-8">
-      <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-medium text-brand-600">Security</p>
-        <h1 className="mt-1 text-2xl font-semibold">Account &amp; security</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Password, email verification, two-factor authentication and active sessions.
-        </p>
+      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+        <ConsolePageHeader
+          title="Account & security"
+          description="Password, email verification, two-factor sign-in, and active sessions."
+        />
 
-        <p className="mt-6 flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600 shadow-sm">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+        <p className="flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-sm leading-relaxed text-muted-foreground">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
           <span>
-            Admin access is <strong>not</strong> set here, nor in Clerk. A role is given
-            directly on the database row, so that the boundary of access stays inside our own
-            system.
+            Admin access is <strong className="font-semibold text-foreground">not</strong> set here or in Clerk. Roles
+            stay on the database row so access control stays inside our own system.
           </span>
         </p>
 
-        <div className="mt-6">
+        <div>
           {isFixtureMode() ? (
-            <p className="rounded-2xl bg-butter px-4 py-3 text-sm leading-6">
-              Preview mode: there&apos;s no Clerk account behind this made-up admin, so password, two-step sign-in and
-              session controls only show on a real deployment.
+            <p className="rounded-xl border border-border bg-butter px-4 py-3.5 text-sm leading-relaxed text-foreground">
+              Preview mode: there&apos;s no Clerk account behind this sample admin, so password, two-step sign-in, and
+              session controls only appear on a live deployment.
             </p>
           ) : (
             <UserProfile routing="hash" />

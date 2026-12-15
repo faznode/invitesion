@@ -1,17 +1,40 @@
 import { and, count, desc, eq, ilike } from 'drizzle-orm';
-import { CheckCircle2, QrCode, CreditCard, XCircle } from 'lucide-react';
+import { CheckCircle2, CreditCard, QrCode, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import { getUser } from '@/lib/db/queries';
-import { db } from '@/lib/db/drizzle';
-import { orders } from '@/lib/db/schema';
+import type { ReactNode } from 'react';
+import { ConsoleCopyButton } from '@/components/admin/console-copy-button';
+import {
+  ConsoleFilterBar,
+  likePattern,
+  readConsoleQuery,
+  type ConsoleFilterChip,
+} from '@/components/admin/console-filter-bar';
+import {
+  ConsoleEmptyState,
+  ConsolePageHeader,
+  ConsoleSectionCard,
+  ConsoleStatusBadge,
+  type ConsoleStatusTone,
+} from '@/components/admin/console-primitives';
 import { assertAuthorizedAdmin } from '@/lib/auth/admin-access';
+import { db } from '@/lib/db/drizzle';
+import { getUser } from '@/lib/db/queries';
+import { orders } from '@/lib/db/schema';
 import { formatMoney, isCurrency, money } from '@/lib/payment/money';
 import { railStatus } from '@/lib/payment/registry';
 import { closeOrderUnpaid, confirmOrderPaid } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-type Search = { confirmed?: string; activated?: string; closed?: string; notice?: string; error?: string; status?: string; q?: string };
+type Search = {
+  confirmed?: string;
+  activated?: string;
+  closed?: string;
+  notice?: string;
+  error?: string;
+  status?: string;
+  q?: string;
+};
 
 const ORDER_FILTERS = [
   { status: 'PENDING', label: 'Pending' },
@@ -20,179 +43,283 @@ const ORDER_FILTERS = [
   { status: 'EXPIRED', label: 'Expired' },
 ] as const;
 
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const tactileButton =
+  'transition-[background-color,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out-soft)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none';
+
+function orderStatusMeta(status: string): { label: string; tone: ConsoleStatusTone } {
+  switch (status) {
+    case 'PAID':
+      return { label: 'Paid', tone: 'positive' };
+    case 'PENDING':
+      return { label: 'Pending', tone: 'caution' };
+    case 'FAILED':
+      return { label: 'Failed', tone: 'negative' };
+    case 'EXPIRED':
+      return { label: 'Expired', tone: 'neutral' };
+    default:
+      return { label: status, tone: 'neutral' };
+  }
+}
+
+function railDisplay(rail: string): string {
+  if (rail === 'qris') return 'QRIS';
+  if (rail === 'stripe') return 'Stripe';
+  return rail;
+}
+
+function OrderManualActions({ reference, awaitingManual }: { reference: string; awaitingManual: boolean }) {
+  return (
+    <>
+      {awaitingManual ? (
+        <div className="flex flex-wrap gap-2">
+          <form action={confirmOrderPaid}>
+            <input type="hidden" name="reference" value={reference} />
+            <button
+              type="submit"
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-yes px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 ${tactileButton} ${focusRing}`}
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Mark as paid
+            </button>
+          </form>
+          {/* G-053: an abandoned manual order would otherwise hold its coupon redemption for good. */}
+          <form action={closeOrderUnpaid}>
+            <input type="hidden" name="reference" value={reference} />
+            <button
+              type="submit"
+              aria-label={`Close without payment: order ${reference}`}
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:border-foreground/25 hover:bg-muted ${tactileButton} ${focusRing}`}
+            >
+              <XCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              Close without payment
+            </button>
+          </form>
+        </div>
+      ) : (
+        <span className="text-xs text-muted-foreground" aria-label="No actions available">
+          —
+        </span>
+      )}
+    </>
+  );
+}
+
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Search> }) {
   assertAuthorizedAdmin(await getUser());
   const feedback = await searchParams;
 
   // Filters live in the URL (shareable, back-button friendly) and only narrow the query; both values are bound parameters.
   const statusFilter = ORDER_FILTERS.find((filter) => filter.status === feedback.status)?.status ?? null;
-  const q = typeof feedback.q === 'string' ? feedback.q.trim().slice(0, 64) : '';
+  const q = readConsoleQuery(feedback.q);
   const rows = await db
     .select()
     .from(orders)
-    .where(and(statusFilter ? eq(orders.status, statusFilter) : undefined, q ? ilike(orders.reference, `%${q}%`) : undefined))
+    .where(and(statusFilter ? eq(orders.status, statusFilter) : undefined, q ? ilike(orders.reference, likePattern(q)) : undefined))
     .orderBy(desc(orders.createdAt));
   const counts = new Map(
-    (await db.select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status)).map((row) => [String(row.status), row.n]),
+    (await db.select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status)).map((row) => [
+      String(row.status),
+      row.n,
+    ]),
   );
   const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
-  const chips = [{ status: null, label: 'All', n: total }, ...ORDER_FILTERS.map((filter) => ({ ...filter, n: counts.get(filter.status) ?? 0 }))];
+  const chips: ConsoleFilterChip[] = [
+    { value: null, label: 'All', count: total },
+    ...ORDER_FILTERS.map((filter) => ({
+      value: filter.status,
+      label: filter.label,
+      count: counts.get(filter.status) ?? 0,
+    })),
+  ];
 
   // Surfaced rather than assumed: an operator needs to know whether QRIS orders
   // will settle on their own or are waiting on them.
   const qris = railStatus('qris');
   const stripe = railStatus('stripe');
+  const filtered = Boolean(statusFilter || q);
 
   return (
-    <section className="p-4 lg:p-8">
-      <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-medium text-brand-700">Transactions</p>
-        <h1 className="mt-1 text-2xl font-semibold">Orders &amp; payments</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          QRIS for local payments (IDR), Stripe for international ones.
-        </p>
+    <section className="p-4 lg:p-6">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5">
+        <ConsolePageHeader
+          title="Orders"
+          description="Local QRIS (IDR) and international Stripe payments. Confirm manual QRIS transfers here or close abandoned orders to free up coupons."
+        />
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <RailCard icon={<QrCode className="h-4 w-4" />} label="QRIS · local (IDR)" status={qris} />
-          <RailCard icon={<CreditCard className="h-4 w-4" />} label="Stripe · international" status={stripe} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <RailCard icon={<QrCode className="h-4 w-4" aria-hidden="true" />} label="QRIS (IDR)" status={qris} />
+          <RailCard
+            icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
+            label="Stripe (USD)"
+            status={stripe}
+          />
         </div>
 
         <Feedback feedback={feedback} />
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="Filter by order status" className="flex flex-wrap gap-2">
-            {chips.map((chip) => {
-              const active = chip.status === statusFilter;
-              const params = new URLSearchParams();
-              if (chip.status) params.set('status', chip.status);
-              if (q) params.set('q', q);
-              const query = params.toString();
-              return (
-                <Link
-                  key={chip.label}
-                  href={query ? `?${query}` : '?'}
-                  aria-current={active ? 'page' : undefined}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ring-1 transition ${
-                    active ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  {chip.label}
-                  <span className={`tabular-nums ${active ? 'text-white/80' : 'text-slate-500'}`}>{chip.n}</span>
-                </Link>
-              );
-            })}
-          </nav>
-          <form method="get" role="search" className="flex gap-2">
-            {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
-            <label htmlFor="order-q" className="sr-only">
-              Search by order reference
-            </label>
-            <input
-              id="order-q"
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder="Search a reference…"
-              maxLength={64}
-              className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:w-56"
-            />
-            <button type="submit" className="min-h-9 shrink-0 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700">
-              Search
-            </button>
-          </form>
-        </div>
+        <ConsoleFilterBar
+          label="Filter by order status"
+          chips={chips}
+          active={statusFilter}
+          q={q}
+          searchId="order-q"
+          searchLabel="Search by order reference"
+          searchPlaceholder="Search by reference…"
+        />
 
-        <div className="mt-6 overflow-x-auto rounded-xl border bg-white shadow-sm">
-          <table className="min-w-[56rem] w-full text-left text-sm">
-            <thead className="border-b bg-slate-50 text-xs text-muted-foreground">
-              <tr>
-                <th className="px-5 py-3 font-medium">Reference</th>
-                <th className="px-5 py-3 font-medium">Rail</th>
-                <th className="px-5 py-3 font-medium">Package</th>
-                <th className="px-5 py-3 font-medium">Amount</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">Created</th>
-                <th className="px-5 py-3 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {rows.map((row) => {
-                const currency = isCurrency(row.currency) ? row.currency : 'IDR';
-                const awaitingManual = row.status === 'PENDING' && row.rail === 'qris';
-                return (
-                  <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-4 font-mono text-xs font-medium">{row.reference}</td>
-                    <td className="px-5 py-4 uppercase text-muted-foreground">{row.rail}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{row.tier || '—'}</td>
-                    <td className="px-5 py-4">
-                      {formatMoney(money(row.amount, currency), 'id')}
-                      {row.listAmount !== null && (
-                        <span className="block text-xs text-muted-foreground">
-                          coupon · from {formatMoney(money(row.listAmount, currency), 'id')}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs ${
-                          row.status === 'PAID'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : row.status === 'PENDING'
-                              ? 'bg-amber-50 text-amber-700'
-                              : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {row.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-muted-foreground">{row.createdAt.toLocaleDateString('en-GB')}</td>
-                    <td className="px-5 py-4">
-                      {awaitingManual ? (
-                        <div className="flex flex-wrap gap-2">
-                          <form action={confirmOrderPaid}>
-                            <input type="hidden" name="reference" value={row.reference} />
-                            <button
-                              type="submit"
-                              className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800"
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                              Mark as paid
-                            </button>
-                          </form>
-                          {/* G-053: an abandoned manual order would otherwise hold its coupon redemption for good. */}
-                          <form action={closeOrderUnpaid}>
-                            <input type="hidden" name="reference" value={row.reference} />
-                            <button
-                              type="submit"
-                              aria-label={`Close without payment: order ${row.reference}`}
-                              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-300 px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
-                            >
-                              <XCircle className="h-3.5 w-3.5" aria-hidden />
-                              Close without payment
-                            </button>
-                          </form>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-sm text-muted-foreground">
-                    No order matches.{' '}
-                    <Link href="?" className="font-semibold text-brand-700 underline underline-offset-2">
-                      Show all
+        <ConsoleSectionCard title="Order history" count={rows.length}>
+          {rows.length === 0 ? (
+            <div className="p-4 sm:p-5">
+              <ConsoleEmptyState
+                message={
+                  filtered
+                    ? 'No orders match this filter or search.'
+                    : 'No orders yet. Customer checkouts will show up here.'
+                }
+                action={
+                  filtered ? (
+                    <Link
+                      href="?"
+                      className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted ${tactileButton} ${focusRing}`}
+                    >
+                      Show all orders
                     </Link>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-          {rows.length === 0 && <p className="p-12 text-center text-sm text-muted-foreground">No orders yet.</p>}
-        </div>
+                  ) : undefined
+                }
+              />
+            </div>
+          ) : (
+            <>
+              {/* Phone stacked rows (<640px): keeps every field readable with zero horizontal scroll. */}
+              <ul className="divide-y divide-border sm:hidden">
+                {rows.map((row) => {
+                  const currency = isCurrency(row.currency) ? row.currency : 'IDR';
+                  const awaitingManual = row.status === 'PENDING' && row.rail === 'qris';
+                  const statusMeta = orderStatusMeta(row.status);
+                  return (
+                    <li key={row.id} className="flex flex-col gap-3 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-mono text-xs font-semibold text-foreground [overflow-wrap:anywhere]">
+                            {row.reference}
+                          </p>
+                          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                            {railDisplay(row.rail)}, {row.tier || 'No package'},{' '}
+                            {row.createdAt.toLocaleDateString('en-GB')}
+                          </p>
+                        </div>
+                        <ConsoleStatusBadge tone={statusMeta.tone}>{statusMeta.label}</ConsoleStatusBadge>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-base font-semibold text-foreground tabular-nums">
+                            {formatMoney(money(row.amount, currency), 'id')}
+                          </p>
+                          {row.listAmount !== null && (
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              Coupon applied, down from {formatMoney(money(row.listAmount, currency), 'id')}
+                            </p>
+                          )}
+                        </div>
+                        <ConsoleCopyButton
+                          value={row.reference}
+                          label="Copy ref"
+                          copiedLabel="Copied"
+                          ariaLabel={`Copy order reference ${row.reference}`}
+                        />
+                      </div>
+
+                      {awaitingManual && (
+                        <div className="pt-1">
+                          <OrderManualActions reference={row.reference} awaitingManual={awaitingManual} />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Tablet/desktop hairline table (>=640px). */}
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-border text-xs text-muted-foreground">
+                    <tr>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Reference
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Rail
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Package
+                      </th>
+                      <th scope="col" className="px-5 py-3 text-right font-medium">
+                        Amount
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Status
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Created
+                      </th>
+                      <th scope="col" className="px-5 py-3 font-medium">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {rows.map((row) => {
+                      const currency = isCurrency(row.currency) ? row.currency : 'IDR';
+                      const awaitingManual = row.status === 'PENDING' && row.rail === 'qris';
+                      const statusMeta = orderStatusMeta(row.status);
+                      return (
+                        <tr
+                          key={row.id}
+                          className="transition-[background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/50 motion-reduce:transition-none"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-medium text-foreground">{row.reference}</span>
+                              <ConsoleCopyButton
+                                value={row.reference}
+                                label="Copy"
+                                copiedLabel="Copied"
+                                ariaLabel={`Copy order reference ${row.reference}`}
+                              />
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-muted-foreground">{railDisplay(row.rail)}</td>
+                          <td className="px-5 py-3.5 capitalize text-muted-foreground">{row.tier || '—'}</td>
+                          <td className="px-5 py-3.5 text-right tabular-nums">
+                            <span className="font-medium text-foreground">
+                              {formatMoney(money(row.amount, currency), 'id')}
+                            </span>
+                            {row.listAmount !== null && (
+                              <span className="block text-xs text-muted-foreground">
+                                Coupon applied, from {formatMoney(money(row.listAmount, currency), 'id')}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <ConsoleStatusBadge tone={statusMeta.tone}>{statusMeta.label}</ConsoleStatusBadge>
+                          </td>
+                          <td className="px-5 py-3.5 text-muted-foreground tabular-nums">
+                            {row.createdAt.toLocaleDateString('en-GB')}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <OrderManualActions reference={row.reference} awaitingManual={awaitingManual} />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </ConsoleSectionCard>
       </div>
     </section>
   );
@@ -203,23 +330,29 @@ function RailCard({
   label,
   status,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   status: { available: true; note?: string } | { available: false; reason: string };
 }) {
   return (
-    <div className="rounded-lg border bg-white p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <span className="text-brand-600">{icon}</span>
-        {label}
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <span className="text-muted-foreground">{icon}</span>
+          <span>{label}</span>
+        </div>
+        <ConsoleStatusBadge tone={status.available ? 'positive' : 'negative'}>
+          {status.available ? 'Active' : 'Not active'}
+        </ConsoleStatusBadge>
       </div>
       {status.available ? (
-        <>
-          <p className="mt-2 text-xs font-medium text-emerald-700">Active</p>
-          {status.note && <p className="mt-1 text-[11px] leading-5 text-amber-700">{status.note}</p>}
-        </>
+        status.note ? (
+          <p className="text-xs leading-relaxed text-maybe">{status.note}</p>
+        ) : (
+          <p className="text-xs leading-relaxed text-muted-foreground">Ready to accept incoming payments.</p>
+        )
       ) : (
-        <p className="mt-2 text-[11px] leading-5 text-rose-700">Not active — {status.reason}</p>
+        <p className="text-xs leading-relaxed text-no">{status.reason}</p>
       )}
     </div>
   );
@@ -228,53 +361,55 @@ function RailCard({
 function Feedback({ feedback }: { feedback: Search }) {
   if (feedback.confirmed) {
     return (
-      <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-        Order {feedback.confirmed} was marked as paid.{' '}
+      <p role="status" className="rounded-xl border border-yes/30 bg-mint px-4 py-3 text-sm text-foreground">
+        Order <span className="font-mono font-medium">{feedback.confirmed}</span> was marked as paid.{' '}
         {feedback.activated === '0'
-          ? 'Its invitation was not published automatically (it is already live, was deleted, or has another theme); the owner can publish it.'
-          : 'Its invitation was published.'}
+          ? 'Its invitation was not published automatically (it is already live, was deleted, or uses another theme); the host can publish it.'
+          : 'Its invitation is now live.'}
       </p>
     );
   }
   if (feedback.closed) {
     return (
-      <p role="status" className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800">
-        Order {feedback.closed} was closed without payment. The coupon it used is available again, and the customer can start
-        a new payment. If the transfer arrives after all, this order can no longer be marked as paid: handle it by hand.
+      <p role="status" className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
+        Order <span className="font-mono font-medium">{feedback.closed}</span> was closed without payment. Any coupon it
+        held is free again, and the customer can start a fresh checkout. If a transfer still arrives later, handle it
+        manually.
       </p>
     );
   }
   if (feedback.error === 'unconfirmed') {
     return (
-      <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        The result is not confirmed yet. Reload this list; if the order is still pending, confirm once more (it is safe: nothing is recorded twice).
+      <p role="alert" className="rounded-xl border border-maybe/30 bg-butter px-4 py-3 text-sm text-foreground">
+        The result is not confirmed yet. Reload this page; if the order is still pending, you can confirm it again
+        safely without recording a duplicate.
       </p>
     );
   }
   if (feedback.error === 'rail') {
     return (
-      <p className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        The payment rail does not match the order. Not marked as paid — check by hand.
+      <p role="alert" className="rounded-xl border border-no/30 bg-blush px-4 py-3 text-sm text-no">
+        The payment rail does not match this order. Nothing was marked as paid; check the order details manually.
       </p>
     );
   }
   if (feedback.notice === 'duplicate' || feedback.notice === 'already-final') {
     return (
-      <p className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+      <p role="status" className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
         That order was already processed. Nothing changed.
       </p>
     );
   }
   if (feedback.error === 'amount') {
     return (
-      <p className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        The amount does not match the order. Not marked as paid — check by hand.
+      <p role="alert" className="rounded-xl border border-no/30 bg-blush px-4 py-3 text-sm text-no">
+        The amount does not match this order. Nothing was marked as paid; check the order details manually.
       </p>
     );
   }
   if (feedback.error) {
     return (
-      <p className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+      <p role="alert" className="rounded-xl border border-no/30 bg-blush px-4 py-3 text-sm text-no">
         That action could not be completed.
       </p>
     );
