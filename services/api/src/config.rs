@@ -9,6 +9,8 @@ use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
 use crate::limits::{Limit, Limits};
 use crate::owner_auth::OwnerTokenConfig;
+use crate::payment::mayar::{MIN_WEBHOOK_TOKEN_BYTES, MayarConfig};
+use crate::payment::mayar_client::MayarEnvironment;
 use crate::service_auth::MIN_SECRET_BYTES;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -30,6 +32,9 @@ pub struct Config {
     /// set secret must be strong, and a previous one needs a current one.
     pub guest_pass_secrets: Vec<Vec<u8>>,
     pub owner_tokens: Option<OwnerTokenConfig>,
+    /// Optional Mayar QRIS acquirer configuration (`MAYAR_ENV`, `MAYAR_API_KEY`, `MAYAR_WEBHOOK_TOKEN`,
+    /// `MAYAR_REDIRECT_URL`). Unset until enabled; partial or weak configuration fails closed at startup.
+    pub mayar: Option<MayarConfig>,
     /// AR-58: the address the standalone server binds (`BIND_ADDRESS`). Unset it is every interface, which a
     /// container's port mapping needs; beside the web application on one server it is loopback, so the port never
     /// answers from outside.
@@ -95,6 +100,32 @@ impl Config {
             (Some(_), None) => return Err(ConfigError::Missing("OWNER_TOKEN_JWKS_URL")),
         };
 
+        let mayar_env = non_empty(env, "MAYAR_ENV");
+        let mayar_api_key = non_empty(env, "MAYAR_API_KEY");
+        let mayar_webhook_token = non_empty(env, "MAYAR_WEBHOOK_TOKEN");
+        let mayar_redirect_url = non_empty(env, "MAYAR_REDIRECT_URL");
+        let mayar = if mayar_env.is_some()
+            || mayar_api_key.is_some()
+            || mayar_webhook_token.is_some()
+            || mayar_redirect_url.is_some()
+        {
+            let env_raw = mayar_env.ok_or(ConfigError::Missing("MAYAR_ENV"))?;
+            let environment = MayarEnvironment::parse(&env_raw).ok_or(ConfigError::Invalid("MAYAR_ENV"))?;
+            let api_key = mayar_api_key.ok_or(ConfigError::Missing("MAYAR_API_KEY"))?;
+            let webhook_token = mayar_webhook_token.ok_or(ConfigError::Missing("MAYAR_WEBHOOK_TOKEN"))?;
+            if webhook_token.len() < MIN_WEBHOOK_TOKEN_BYTES {
+                return Err(ConfigError::WeakSecret("MAYAR_WEBHOOK_TOKEN"));
+            }
+            let return_to_checkout = match mayar_redirect_url.as_deref() {
+                None | Some("off") => false,
+                Some("on") => true,
+                Some(_) => return Err(ConfigError::Invalid("MAYAR_REDIRECT_URL")),
+            };
+            Some(MayarConfig { environment, api_key, webhook_token, return_to_checkout })
+        } else {
+            None
+        };
+
         let bind_address = match non_empty(env, "BIND_ADDRESS") {
             Some(raw) => raw.parse().map_err(|_| ConfigError::Invalid("BIND_ADDRESS"))?,
             None => IpAddr::V4(Ipv4Addr::UNSPECIFIED),
@@ -127,6 +158,7 @@ impl Config {
             service_secrets,
             guest_pass_secrets,
             owner_tokens,
+            mayar,
             bind_address,
             port,
             statement_cache_capacity,
@@ -146,4 +178,68 @@ impl Config {
 /// rustls needs one process-wide crypto provider (ring: no C toolchain beyond `cc`, no cmake). Idempotent.
 pub fn install_crypto_provider() {
     let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lookup<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
+        move |name| pairs.iter().find(|(k, _)| *k == name).map(|(_, v)| (*v).to_string())
+    }
+
+    const BASE: [(&str, &str); 2] = [
+        ("DATABASE_URL", "postgres://user:pass@localhost:5432/invitesion"),
+        ("INTERNAL_API_SECRET", "0123456789abcdef0123456789abcdef"),
+    ];
+
+    #[test]
+    fn mayar_config_is_optional_and_fails_closed_when_partial_or_weak() {
+        let base = Config::from_lookup(&lookup(&BASE)).expect("base config valid without Mayar");
+        assert!(base.mayar.is_none());
+
+        let mut valid = BASE.to_vec();
+        valid.extend([
+            ("MAYAR_ENV", "sandbox"),
+            ("MAYAR_API_KEY", "fictional-key"),
+            ("MAYAR_WEBHOOK_TOKEN", "0123456789abcdef0123456789abcdef"),
+            ("MAYAR_REDIRECT_URL", "on"),
+        ]);
+        let parsed = Config::from_lookup(&lookup(&valid)).expect("valid Mayar config");
+        let mayar = parsed.mayar.expect("mayar populated");
+        assert_eq!(mayar.environment, MayarEnvironment::Sandbox);
+        assert!(mayar.return_to_checkout);
+
+        let mut weak = BASE.to_vec();
+        weak.extend([
+            ("MAYAR_ENV", "production"),
+            ("MAYAR_API_KEY", "fictional-key"),
+            ("MAYAR_WEBHOOK_TOKEN", "short"),
+        ]);
+        assert_eq!(Config::from_lookup(&lookup(&weak)).unwrap_err(), ConfigError::WeakSecret("MAYAR_WEBHOOK_TOKEN"));
+
+        let mut bad_env = BASE.to_vec();
+        bad_env.extend([
+            ("MAYAR_ENV", "staging"),
+            ("MAYAR_API_KEY", "fictional-key"),
+            ("MAYAR_WEBHOOK_TOKEN", "0123456789abcdef0123456789abcdef"),
+        ]);
+        assert_eq!(Config::from_lookup(&lookup(&bad_env)).unwrap_err(), ConfigError::Invalid("MAYAR_ENV"));
+
+        let mut partial = BASE.to_vec();
+        partial.push(("MAYAR_ENV", "sandbox"));
+        assert_eq!(Config::from_lookup(&lookup(&partial)).unwrap_err(), ConfigError::Missing("MAYAR_API_KEY"));
+
+        let mut bad_redirect = BASE.to_vec();
+        bad_redirect.extend([
+            ("MAYAR_ENV", "sandbox"),
+            ("MAYAR_API_KEY", "fictional-key"),
+            ("MAYAR_WEBHOOK_TOKEN", "0123456789abcdef0123456789abcdef"),
+            ("MAYAR_REDIRECT_URL", "yes"),
+        ]);
+        assert_eq!(
+            Config::from_lookup(&lookup(&bad_redirect)).unwrap_err(),
+            ConfigError::Invalid("MAYAR_REDIRECT_URL")
+        );
+    }
 }

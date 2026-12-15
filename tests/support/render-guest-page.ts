@@ -135,6 +135,15 @@ export const withoutReadingToggle = (html: string) => html.replace(/<div data-re
  */
 export const withoutMapFacade = (html: string) => html.replace(/<div data-map-facade="" class="mt-3 w-full"><\/div>/g, '');
 
+/**
+ * F.1: a guest page without the UU PDP footer privacy notice added in F.1 (and the `space-y-2` spacing class added to
+ * the legacy footer beside it). Digests pinned before F.1 compare the page without it, proving nothing else changed.
+ */
+export const withoutLegalFooterNotice = (html: string) =>
+  html
+    .replace(/<footer class="space-y-2 (px-6 pb-12 pt-4 text-center text-xs [^"]+)">/g, '<footer class="$1">')
+    .replace(/<p class="[^"]*max-w-md text-pretty">[^<]*<a href="\/privacy" class="underline underline-offset-4">Privacy Policy<\/a>\.<\/p>/g, '');
+
 const unescapeAttribute = (value: string) => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 
 /** Values of the hidden inputs with this name, in document order (what every form on the page posts). */

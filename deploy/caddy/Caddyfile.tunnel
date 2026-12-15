@@ -1,0 +1,40 @@
+# Loopback-only reverse proxy for Cloudflare Tunnel (`cloudflared`), closing Q-O26 / AR-59 with ZERO open public
+# web ports on the server. Install as /etc/caddy/Caddyfile when choosing Cloudflare Tunnel over Authenticated
+# Origin Pulls (deploy/caddy/Caddyfile.behind-cdn).
+#
+# How traffic flows:
+#   Browser -> Cloudflare edge (TLS termination + Managed Transform CF-IPCountry)
+#           -> outbound authenticated cloudflared tunnel on this server
+#           -> Caddy on loopback (127.0.0.1:8000, auto_https off, ports 80/443 never opened)
+#           -> Next.js web application on loopback (127.0.0.1:3000)
+#
+# Required companion settings:
+#   1. Firewall (UFW): keep ports 80 and 443 CLOSED (`ufw default deny incoming`, `ufw allow OpenSSH` only).
+#      cloudflared makes outbound connections only; no public HTTP/HTTPS ingress port is exposed.
+#   2. cloudflared ingress rule (in /etc/cloudflared/config.yml):
+#        ingress:
+#          - hostname: invitesion.com
+#            service: http://127.0.0.1:8000
+#            originRequest:
+#              httpHostHeader: invitesion.com
+#          - service: http_status:404
+#   3. web.env:
+#        TRUSTED_PROXY_HOPS=2
+#        GEO_COUNTRY_HEADER=cf-ipcountry
+#   4. The Rust engine is not named here either; only the web application calls it on loopback.
+{
+	auto_https off
+	servers {
+		trusted_proxies static 127.0.0.1/32 ::1/128
+	}
+}
+
+http://invitesion.com:8000, http://127.0.0.1:8000 {
+	bind 127.0.0.1 ::1
+	encode zstd gzip
+
+	@direct not remote_ip 127.0.0.1/32 ::1/128
+	request_header @direct -CF-IPCountry
+
+	reverse_proxy 127.0.0.1:3000
+}

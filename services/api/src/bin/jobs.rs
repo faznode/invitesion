@@ -6,11 +6,16 @@
 //! `INVITATION_DELETION_WINDOW_DAYS` and `INVITATION_RETENTION_DAYS_AFTER_EXPIRY` are set. `--plan-purge <id>` is the
 //! purge's dry run: it prints what the `invitation_purge` job would remove for that invitation now, as JSON, changes
 //! nothing and runs no job.
+//!
+//! Phase D (M5–M7): each pass also runs the periodic order-expiry sweep (`ORDER_EXPIRY_SWEEP`, enabled by default;
+//! `ORDER_EXPIRY_GRACE_SECONDS`, default `0`) to transition overdue `PENDING` orders to `EXPIRED` and release held
+//! coupon reservations, and `run_due` dispatches `order_expiry` and `order_reconcile` jobs alongside `image_variants`,
+//! `payment_settled` (receipts), and `invitation_purge`.
 
 use std::time::Duration;
 
 use invitesion_api::config::install_crypto_provider;
-use invitesion_api::jobs::run_due;
+use invitesion_api::jobs::{OrderExpiryConfig, OrderExpirySummary, run_due, sweep_expired_orders};
 use invitesion_api::retention::{RetentionConfig, plan_purge, sweep_retention};
 use invitesion_api::storage::Storage;
 use invitesion_api::telemetry;
@@ -56,10 +61,16 @@ async fn main() {
 
     if let Some(invitation_id) = plan_target {
         match plan_purge(&pool, &storage, invitation_id, utc_now()).await {
-            Ok(Some(plan)) => {
-                println!("{}", serde_json::to_string(&plan).expect("plans serialise"));
-                return;
-            }
+            Ok(Some(plan)) => match serde_json::to_string(&plan) {
+                Ok(json) => {
+                    println!("{json}");
+                    return;
+                }
+                Err(error) => {
+                    tracing::error!(%error, "failed to serialise purge plan");
+                    std::process::exit(1);
+                }
+            },
             Ok(None) => refuse("no invitation with that id"),
             Err(error) => {
                 tracing::error!(%error, "purge plan failed");
@@ -69,6 +80,7 @@ async fn main() {
     }
 
     let retention = RetentionConfig::from_env();
+    let order_expiry = OrderExpiryConfig::from_env();
     loop {
         let now = utc_now();
         let swept = match sweep_retention(&pool, now, &retention, batch).await {
@@ -81,14 +93,26 @@ async fn main() {
                 0
             }
         };
+        let expiry = match sweep_expired_orders(&pool, now, &order_expiry, batch).await {
+            Ok(expiry) => expiry,
+            Err(error) => {
+                tracing::error!(%error, "order expiry sweep failed");
+                if !watch {
+                    std::process::exit(1);
+                }
+                OrderExpirySummary::default()
+            }
+        };
         match run_due(&pool, &storage, now, batch).await {
             Ok(summary) => println!(
-                "{{\"claimed\":{},\"done\":{},\"retried\":{},\"gaveUp\":{},\"swept\":{},\"storage\":\"{}\"}}",
+                "{{\"claimed\":{},\"done\":{},\"retried\":{},\"gaveUp\":{},\"swept\":{},\"expiredOrders\":{},\"couponsReleased\":{},\"storage\":\"{}\"}}",
                 summary.claimed,
                 summary.done,
                 summary.retried,
                 summary.gave_up,
                 swept,
+                expiry.expired,
+                expiry.coupons_released,
                 storage.name()
             ),
             Err(error) => {

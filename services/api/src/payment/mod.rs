@@ -7,10 +7,13 @@
 //! provider's handle) stays in Next.js with the provider adapters until a PJP adapter moves.
 //!
 //! `decision` holds the rules both writers share (`contracts/vectors/payment-settlement.json`), `http` the endpoint and
-//! its one transaction, `outbox` the job that delivers the entitlement row, and `receipt` what that delivery issues
-//! (G-050: one receipt per paid order, numbered without gaps).
+//! its one transaction, `mayar_client` and `mayar` the offline-testable Mayar Headless API V2 client and QRIS-only
+//! acquirer (Phase D, ADR-O14, Q-O20), `outbox` the job that delivers the entitlement row, and `receipt` what that
+//! delivery issues (G-050: one receipt per paid order, numbered without gaps).
 
 pub mod decision;
 pub mod http;
+pub mod mayar;
+pub mod mayar_client;
 pub mod outbox;
 pub mod receipt;

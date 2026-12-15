@@ -44,8 +44,66 @@ const DEFAULTS = {
 export type Backend = 'next' | 'rust';
 export type BackendDomain = keyof typeof DEFAULTS;
 
-/** An unknown value selects the domain's default, never the other writer. */
+export const BACKEND_DOMAINS = Object.freeze(Object.keys(DEFAULTS) as BackendDomain[]);
+
+const TRUE_VALUES = new Set(['true', '1', 'on']);
+
+/**
+ * Step C7 production cutover guard: returns true only when running in production (`NODE_ENV=production`)
+ * and `BACKEND_REQUIRE_RUST` is explicitly enabled (`true`, `1`, or `on`).
+ */
+export function isRustRequiredInProduction(env: Record<string, string | undefined> = process.env): boolean {
+  if (env.NODE_ENV?.trim().toLowerCase() !== 'production') return false;
+  const raw = env.BACKEND_REQUIRE_RUST?.trim().toLowerCase();
+  return raw !== undefined && TRUE_VALUES.has(raw);
+}
+
+/**
+ * Raised in production when `BACKEND_REQUIRE_RUST` is enabled and one or more migrated domains are still
+ * configured to use the legacy Next.js writer (`next`, unset, or invalid). There is never a silent fallback
+ * to TypeScript writers once C7 is active.
+ */
+export class ProductionRustWriterRequiredError extends Error {
+  readonly domain: BackendDomain;
+  readonly domains: readonly BackendDomain[];
+  readonly configured: string | undefined;
+
+  constructor(domain: BackendDomain, configured: string | undefined, domains: readonly BackendDomain[] = [domain]) {
+    const list = domains.map((name) => `BACKEND_${name}`).join(', ');
+    super(
+      `BACKEND_REQUIRE_RUST is enabled in production (step C7): ${list} must be set to "rust" (no fallback to Next.js TypeScript writers).`,
+    );
+    this.name = 'ProductionRustWriterRequiredError';
+    this.domain = domain;
+    this.domains = domains;
+    this.configured = configured;
+  }
+}
+
+/**
+ * Select the single writer for a migrated domain.
+ *
+ * When `BACKEND_REQUIRE_RUST=true` (or `1` / `on`) in production (`NODE_ENV=production`), any domain that
+ * does not resolve to `rust` throws `ProductionRustWriterRequiredError` instead of falling back to `next`.
+ * Otherwise, an unset or unknown value selects the domain's default (`next`), never the other writer.
+ */
 export function backendFor(domain: BackendDomain, env: Record<string, string | undefined> = process.env): Backend {
   const raw = env[`BACKEND_${domain}`]?.trim().toLowerCase();
-  return raw === 'rust' || raw === 'next' ? raw : DEFAULTS[domain];
+  const selected: Backend = raw === 'rust' || raw === 'next' ? raw : DEFAULTS[domain];
+  if (selected !== 'rust' && isRustRequiredInProduction(env)) {
+    throw new ProductionRustWriterRequiredError(domain, env[`BACKEND_${domain}`]);
+  }
+  return selected;
+}
+
+/**
+ * Startup assertion for step C7: when `BACKEND_REQUIRE_RUST` is enabled in production, verify every migrated
+ * domain is explicitly set to `rust` and throw once naming every domain that is not.
+ */
+export function assertProductionRustWriters(env: Record<string, string | undefined> = process.env): void {
+  if (!isRustRequiredInProduction(env)) return;
+  const nonRust = BACKEND_DOMAINS.filter((domain) => env[`BACKEND_${domain}`]?.trim().toLowerCase() !== 'rust');
+  if (nonRust.length > 0) {
+    throw new ProductionRustWriterRequiredError(nonRust[0], env[`BACKEND_${nonRust[0]}`], nonRust);
+  }
 }

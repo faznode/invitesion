@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 // First: the harness installs the `server-only` and POSTGRES_URL stand-ins the renderer needs at import time.
-import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily, withoutReadingToggle, withoutSectionMarkers, withoutShareActions } from './support/render-guest-page';
+import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily, withoutLegalFooterNotice, withoutReadingToggle, withoutSectionMarkers, withoutShareActions } from './support/render-guest-page';
 import type { MediaAsset } from '../lib/db/schema';
 import type { DetailConfig } from '../lib/invitation/detail-config';
 import {
@@ -138,8 +138,8 @@ test('B-019: without variants every page is byte-identical to the renderer befor
     for (const content of ['wedding', 'corporate'] as const) {
       for (const audience of ['personal', 'link'] as const) {
         const key = `${layout.label}/${content}/${audience}`;
-        // B-030's section markers and G-035's share actions are the only markup added since; the digests pin the page without them.
-        const pinned = (html: string) => sha(withoutReadingToggle(withoutShareActions(withoutSectionMarkers(html))));
+        // B-030's section markers, G-035's share actions, G-036's reading toggle, and F.1's footer privacy notice are the only markup added since; the digests pin the page without them.
+        const pinned = (html: string) => sha(withoutLegalFooterNotice(withoutReadingToggle(withoutShareActions(withoutSectionMarkers(html)))));
         assert.equal(pinned(render(layout, content, audience)), BEFORE_B019[key], `${key} (no variants)`);
         assert.equal(pinned(render(layout, content, audience, { imageVariants: NO_IMAGE_VARIANTS, saveData: true })), BEFORE_B019[key], `${key} (Save-Data, no variants)`);
       }
@@ -152,7 +152,7 @@ test('B-019 / D-041: the legacy layout keeps its originals even when variants ex
   for (const content of ['wedding', 'corporate'] as const) {
     for (const audience of ['personal', 'link'] as const) {
       const html = render(legacy, content, audience, { imageVariants: everyVariant });
-      assert.equal(sha(html), BEFORE_B019[`legacy/${content}/${audience}`]);
+      assert.equal(sha(withoutLegalFooterNotice(html)), BEFORE_B019[`legacy/${content}/${audience}`]);
       assert.ok(!html.includes('<picture') && !html.includes('/media/variants/'));
     }
   }

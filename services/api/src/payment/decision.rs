@@ -181,6 +181,26 @@ pub fn decide_activation(
     Activation::Activated { published_at, expires_at }
 }
 
+/// Q-O20: only an explicit QRIS payment method is accepted on the QRIS rail.
+/// Any missing, empty or alternative payment method (such as virtual account or card) must be held for operator review
+/// and never silently activated.
+pub fn is_qris_payment_method(method: Option<&str>) -> bool {
+    method.is_some_and(|m| m.trim().eq_ignore_ascii_case("qris"))
+}
+
+/// Defense-in-depth Q-O20 guard for settlement requests arriving from Mayar on the QRIS rail.
+/// Non-Mayar rails and non-PAID events pass through unchanged; Mayar PAID events must explicitly carry QRIS.
+pub fn mayar_qris_method_allowed(rail: &str, status: EventStatus, raw: &serde_json::Value) -> bool {
+    if rail != "qris" || status != EventStatus::Paid {
+        return true;
+    }
+    let is_mayar = raw.get("provider").and_then(serde_json::Value::as_str) == Some("mayar");
+    if !is_mayar {
+        return true;
+    }
+    is_qris_payment_method(raw.get("paymentMethod").and_then(serde_json::Value::as_str))
+}
+
 pub fn decide_settlement(
     recorded: bool,
     event: &EventInput,
@@ -230,5 +250,37 @@ mod tests {
     fn an_unsupported_stored_currency_reads_as_idr() {
         assert_eq!(order_currency("USD"), "USD");
         assert_eq!(order_currency("XXX"), "IDR");
+    }
+
+    #[test]
+    fn qris_only_channel_guard_rejects_non_qris_and_missing_methods() {
+        use serde_json::json;
+
+        assert!(is_qris_payment_method(Some("QRIS")));
+        assert!(is_qris_payment_method(Some("qris")));
+        assert!(is_qris_payment_method(Some("  Qris ")));
+        for bad in
+            [None, Some(""), Some("VIRTUAL_ACCOUNT"), Some("CREDIT_CARD"), Some("BANK_TRANSFER"), Some("QRIS_VA")]
+        {
+            assert!(!is_qris_payment_method(bad), "{bad:?}");
+        }
+
+        assert!(mayar_qris_method_allowed(
+            "qris",
+            EventStatus::Paid,
+            &json!({ "provider": "mayar", "paymentMethod": "QRIS" })
+        ));
+        assert!(!mayar_qris_method_allowed(
+            "qris",
+            EventStatus::Paid,
+            &json!({ "provider": "mayar", "paymentMethod": "VIRTUAL_ACCOUNT" })
+        ));
+        assert!(!mayar_qris_method_allowed("qris", EventStatus::Paid, &json!({ "provider": "mayar" })));
+        assert!(mayar_qris_method_allowed("qris", EventStatus::Paid, &json!({ "source": "manual" })));
+        assert!(mayar_qris_method_allowed(
+            "stripe",
+            EventStatus::Paid,
+            &json!({ "provider": "mayar", "paymentMethod": "CARD" })
+        ));
     }
 }

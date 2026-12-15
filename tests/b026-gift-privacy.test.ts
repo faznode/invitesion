@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 // First: the harness installs the `server-only` and POSTGRES_URL stand-ins that `guest-blocks` (through the guest
 // actions) and `lib/storage` need at import time.
-import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily } from './support/render-guest-page';
+import { fixtureGuest, LAYOUTS, renderGuestPage, withFamily, withoutLegalFooterNotice } from './support/render-guest-page';
 import { writeClipboard } from '../components/invitation/gift-copy';
 import { GIFT_WITHHELD_TEXT } from '../components/invitation/guest-blocks';
 import { detailConfigSchema, type DetailConfig } from '../lib/invitation/detail-config';
@@ -127,9 +127,9 @@ test('B-026 / D-041: a legacy page with gift accounts and no new setting renders
   // 2026-12-11 (B.17): paired all three pages before and after translating the fixture. Only those literals changed.
   // 2026-12-09 (B.17): every value below moved once, when the guest page's words became English only (the owner's
   // word; ADR-O25). The markup and the classes these pins guard did not change; only the text nodes and labels did.
-  assert.equal(sha(renderGuestPage({ config: legacy, guest: fixtureGuest() })), '661af2ddce4d58aded7169c28704a61d8dfc8bfabc9c8c08d6c75d2a6ce285c4');
-  assert.equal(sha(renderGuestPage({ config: legacy })), 'eeeb8e2e61f8a5ddb04f499047256d5a9597ebc5fd954ef1fdec181cf47650e6');
-  assert.equal(sha(renderGuestPage({ config: legacy, preview: true })), 'eeeb8e2e61f8a5ddb04f499047256d5a9597ebc5fd954ef1fdec181cf47650e6');
+  assert.equal(sha(withoutLegalFooterNotice(renderGuestPage({ config: legacy, guest: fixtureGuest() }))), '661af2ddce4d58aded7169c28704a61d8dfc8bfabc9c8c08d6c75d2a6ce285c4');
+  assert.equal(sha(withoutLegalFooterNotice(renderGuestPage({ config: legacy }))), 'eeeb8e2e61f8a5ddb04f499047256d5a9597ebc5fd954ef1fdec181cf47650e6');
+  assert.equal(sha(withoutLegalFooterNotice(renderGuestPage({ config: legacy, preview: true }))), 'eeeb8e2e61f8a5ddb04f499047256d5a9597ebc5fd954ef1fdec181cf47650e6');
 });
 
 test('B-026: only this invitation\u2019s protected upload renders or is delivered as its QRIS', () => {

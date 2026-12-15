@@ -195,6 +195,24 @@ function checkWeb(web: Settings): Finding[] {
     else if (writer !== null && writer !== 'next') refuse(`BACKEND_${domain}`, 'A writer is exactly "next" or "rust"; there is no fallback between them.');
   }
 
+  // Step C7 production cutover guard: when BACKEND_REQUIRE_RUST is enabled, every migrated domain must be on rust.
+  const requireRustRaw = web.BACKEND_REQUIRE_RUST;
+  if (requireRustRaw !== undefined) {
+    const requireRust = parseFlagOverride(requireRustRaw);
+    if (requireRust === undefined) {
+      refuse('BACKEND_REQUIRE_RUST', 'Use true, false, 1, 0, on or off, or leave BACKEND_REQUIRE_RUST unset.');
+    } else if (requireRust) {
+      for (const domain of BACKEND_DOMAINS) {
+        if (!moved.includes(domain)) {
+          refuse(
+            `BACKEND_${domain}`,
+            'BACKEND_REQUIRE_RUST is enabled (step C7): production refuses the Next.js writer for this domain; set it to "rust".',
+          );
+        }
+      }
+    }
+  }
+
   CUTOVER_ORDER.forEach((step, at) => {
     const waiting = CUTOVER_ORDER.slice(0, at).flat().filter((domain) => !moved.includes(domain));
     if (waiting.length === 0) return;

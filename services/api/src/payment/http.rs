@@ -25,7 +25,7 @@ use utoipa::ToSchema;
 
 use super::decision::{
     Activation, ActivationKind, Decision, EventInput, EventStatus, InvitationInput, OrderInput, Paid,
-    decide_activation, decide_settlement, settled_transaction_id,
+    decide_activation, decide_settlement, mayar_qris_method_allowed, settled_transaction_id,
 };
 use super::outbox::{PAYMENT_SETTLED_JOB, PAYMENT_SETTLED_MAX_ATTEMPTS, dedupe_key};
 use crate::app::AppState;
@@ -41,7 +41,7 @@ const REFERENCE_MAX: usize = 120;
 const PROVIDER_ID_MAX: usize = 200;
 
 /// A settlement event the rail adapter verified and normalised (`SettlementEvent` in `lib/payment/types.ts`).
-#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SettlementRequest {
     /// `qris` or `stripe`: the rail whose adapter verified the event.
@@ -143,7 +143,7 @@ fn validate(request: &SettlementRequest) -> Result<(), ApiError> {
         (status = 400, description = "Malformed body, rail (`payment.invalid_rail`), event (`payment.invalid_event`) or idempotency key", body = Problem, content_type = "application/problem+json"),
         (status = 401, description = "Missing or invalid service signature", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No order for the reference (`payment.order_not_found`); nothing was kept", body = Problem, content_type = "application/problem+json"),
-        (status = 409, description = "The event disagrees with its order: another rail (`payment.rail_mismatch`), a PAID event without an amount (`payment.amount_unverifiable`) or with another amount or currency (`payment.amount_mismatch`); nothing was kept and the order is unchanged", body = Problem, content_type = "application/problem+json"),
+        (status = 409, description = "The event disagrees with its order: another rail (`payment.rail_mismatch`), a non-QRIS payment method on Mayar (`payment.method_mismatch`), a PAID event without an amount (`payment.amount_unverifiable`) or with another amount or currency (`payment.amount_mismatch`); nothing was kept and the order is unchanged", body = Problem, content_type = "application/problem+json"),
         (status = 422, description = "`idempotency.key_reused`", body = Problem, content_type = "application/problem+json"),
     )
 )]
@@ -241,6 +241,12 @@ async fn apply(
             }
         }
         Decision::Paid(_) => {
+            if !mayar_qris_method_allowed(&request.rail, request.status, &request.raw) {
+                return Err(ApiError::Conflict(
+                    "payment.method_mismatch",
+                    Some("QRIS payment method required for operator review".into()),
+                ));
+            }
             let request_id = order.provider_request_id.as_deref();
             let activation = pay(&mut tx, order.id, &order_input, request_id, request, now).await?;
             SettlementResult {

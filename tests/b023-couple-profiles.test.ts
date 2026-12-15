@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 // First: the harness installs the `server-only` and POSTGRES_URL stand-ins the renderer needs at import time.
-import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily, withoutReadingToggle, withoutSectionMarkers, withoutShareActions } from './support/render-guest-page';
+import { fixtureGuest, fixtureInvitation, LAYOUTS, renderGuestPage, withFamily, withoutLegalFooterNotice, withoutReadingToggle, withoutSectionMarkers, withoutShareActions } from './support/render-guest-page';
 import { buildGuestView } from '../components/invitation/guest-view';
 import type { Guest } from '../lib/db/schema';
 import { RENDER_CAPABILITIES } from '../lib/invitation/content-contract';
@@ -112,18 +112,18 @@ test('B-023 / D-041: the legacy layout renders every couple byte-identically', (
   } as const;
   for (const [name, [personal, link]] of Object.entries(before)) {
     const config = configs[name as keyof typeof before];
-    assert.equal(sha(renderGuestPage({ config, guest: fixtureGuest() })), personal, `${name}: personal link`);
-    assert.equal(sha(renderGuestPage({ config })), link, `${name}: invitation link`);
+    assert.equal(sha(withoutLegalFooterNotice(renderGuestPage({ config, guest: fixtureGuest() }))), personal, `${name}: personal link`);
+    assert.equal(sha(withoutLegalFooterNotice(renderGuestPage({ config }))), link, `${name}: invitation link`);
   }
   assert.ok(!renderGuestPage({ config: configs.noPhoto }).includes('>The Couple<'), 'legacy keeps its photo-only section');
 });
 
 test('B-023: family pages with both photos or nicknames alone are unchanged', () => {
-  // B-030's section markers and G-035's share actions are the only markup added since; the digests pin the pages without them.
+  // B-030's section markers, G-035's share actions, G-036's reading toggle, and F.1's footer privacy notice are the only markup added since; the digests pin the pages without them.
   const digest = (config: DetailConfig) =>
     sha(
       FAMILY_IDS.flatMap((familyId) => [renderGuestPage({ config: withFamily(config, familyId), guest: fixtureGuest() }), renderGuestPage({ config: withFamily(config, familyId) })])
-        .map((page) => sha(withoutReadingToggle(withoutShareActions(withoutSectionMarkers(page)))))
+        .map((page) => sha(withoutLegalFooterNotice(withoutReadingToggle(withoutShareActions(withoutSectionMarkers(page))))))
         .join('\n'),
     );
   assert.equal(digest(configs.bothPhotos), '283550a47d650b31a9d01b62dad32fed5f0a061cf75bf185884b44bd903f3599');
