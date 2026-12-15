@@ -15,7 +15,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 
-use super::rules::{ContentDecision, ContentWriteInput, Tier, content_decision, content_needs_tier};
+use super::rules::{
+    ContentDecision, ContentWriteInput, Tier, content_decision, content_needs_tier, strip_cleared_optional_fields,
+};
 use crate::app::AppState;
 use crate::idempotency::{self, replay};
 use crate::identity::{Owner, resolve_owner};
@@ -166,11 +168,12 @@ pub async fn write_content(
     .map_err(db("content_version"))?;
 
     let stored = row.config.unwrap_or_else(|| Value::Object(Default::default()));
+    let config = strip_cleared_optional_fields(&request.config);
     let input = ContentWriteInput {
         invitation_id,
         event_type: &row.event_type,
         stored_config: &stored,
-        config: &request.config,
+        config: &config,
         touched_sections: &request.touched_sections,
         base_version: request.base_version,
         current_version,
@@ -214,14 +217,10 @@ pub async fn write_content(
         return replay(&state.pool, &scope, key, &hash).await?.ok_or(ApiError::Internal);
     }
     // The row is locked above with the same condition; repeated here so every statement on invitations carries it.
-    sqlx::query!(
-        "update invitations set config = $1 where id = $2 and deleted_at is null",
-        request.config,
-        invitation_id
-    )
-    .execute(&mut *tx)
-    .await
-    .map_err(db("content_update"))?;
+    sqlx::query!("update invitations set config = $1 where id = $2 and deleted_at is null", config, invitation_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(db("content_update"))?;
     // Only the live row changes: rows already off stay off.
     sqlx::query!("update invitation_versions set is_live = false where invitation_id = $1 and is_live", invitation_id)
         .execute(&mut *tx)
@@ -232,7 +231,7 @@ pub async fn write_content(
          values ($1, $2, $3, 'customer', true)",
         invitation_id,
         next_version,
-        request.config
+        config
     )
     .execute(&mut *tx)
     .await

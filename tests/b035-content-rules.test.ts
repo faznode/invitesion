@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { contentDecision, contentNeedsTier, type ContentWriteInput } from '../lib/invitation/content-rules';
 import { DESIGN_LOCK_REASON, LOCKED_DESIGN_PATHS, templatePaletteId } from '../lib/invitation/design-lock';
+import { CLEARABLE_RSVP_FIELDS, mergeDetailConfig } from '../lib/invitation/detail-config';
 import { FAMILY_IDS } from '../lib/invitation/families';
 import { isProtectedMediaPath, isUploadedMediaPath, mediaPathInvitationId } from '../lib/invitation/image-url';
 import { childPhotoField, GIFT_QRIS_FIELD } from '../lib/invitation/media-ownership';
@@ -31,6 +32,8 @@ type Vectors = {
   giftQrisField: string;
   mediaPaths: { value: string; uploaded: boolean; protected: boolean; invitation: number | null }[];
   decisions: { name: string; input: ContentWriteInput; tier: 'standard' | 'premium'; needsTier: boolean; expect: unknown }[];
+  clearableRsvpFields: string[];
+  mergeCases: { name: string; current: Record<string, unknown>; patch: Record<string, unknown>; expect: Record<string, unknown> }[];
 };
 
 const vectors = JSON.parse(readFileSync(join(process.cwd(), 'contracts/vectors/content-rules.json'), 'utf8')) as Vectors;
@@ -121,4 +124,12 @@ test('a stale base is refused whatever the content, and the next version is the 
   };
   assert.deepEqual(contentDecision(input, 'standard'), { kind: 'conflict', currentVersion: 9 });
   assert.deepEqual(contentDecision({ ...input, config: {}, baseVersion: 9 }, 'standard'), { kind: 'write', nextVersion: 10 });
+});
+
+test('AR-55: clearable optional RSVP fields and merge/clear behavior match the shared vectors', () => {
+  assert.deepEqual(vectors.clearableRsvpFields, [...CLEARABLE_RSVP_FIELDS]);
+  assert.ok(vectors.mergeCases.length >= 6, `merge/clear vectors are covered (${vectors.mergeCases.length} cases)`);
+  for (const { name, current, patch, expect } of vectors.mergeCases) {
+    assert.deepEqual(mergeDetailConfig(current, patch), expect, name);
+  }
 });

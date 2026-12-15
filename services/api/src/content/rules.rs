@@ -521,6 +521,57 @@ pub fn schedule_issues(config: &Value, touched: &[String]) -> Vec<ProblemIssue> 
     issues
 }
 
+/// AR-55: optional RSVP fields a section save may explicitly clear by sending `null`.
+pub const CLEARABLE_RSVP_FIELDS: &[&str] = &["deadline", "maxGuestsPerRsvp"];
+
+/// Deep-merge a partial detail update into an existing config, matching TypeScript `mergeDetailConfig`
+/// (`lib/invitation/detail-config.ts`). Objects merge recursively; arrays and scalars replace wholesale; `null`
+/// explicitly clears (removes) the key so the merged object holds no such property (AR-55).
+pub fn merge_detail_config(current: &Value, patch: &Value) -> Value {
+    let mut base = current.as_object().cloned().unwrap_or_default();
+    let Some(entries) = patch.as_object() else {
+        return Value::Object(base);
+    };
+    for (key, value) in entries {
+        match value {
+            Value::Null => {
+                base.remove(key);
+            }
+            Value::Object(_) => {
+                let merged = merge_detail_config(base.get(key).unwrap_or(&Value::Null), value);
+                base.insert(key.clone(), merged);
+            }
+            _ => {
+                base.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    Value::Object(base)
+}
+
+/// AR-55: removes `null` clear sentinels for optional RSVP fields so a direct API write cannot persist `null`
+/// instead of omitting the key.
+pub fn strip_cleared_optional_fields(config: &Value) -> Value {
+    let Some(root) = config.as_object() else {
+        return config.clone();
+    };
+    let Some(rsvp) = root.get("rsvp").and_then(Value::as_object) else {
+        return config.clone();
+    };
+    if !CLEARABLE_RSVP_FIELDS.iter().any(|key| rsvp.get(*key).is_some_and(Value::is_null)) {
+        return config.clone();
+    }
+    let mut next_rsvp = rsvp.clone();
+    for key in CLEARABLE_RSVP_FIELDS {
+        if next_rsvp.get(*key).is_some_and(Value::is_null) {
+            next_rsvp.remove(*key);
+        }
+    }
+    let mut next_root = root.clone();
+    next_root.insert("rsvp".to_string(), Value::Object(next_rsvp));
+    Value::Object(next_root)
+}
+
 /// One write as the decision sees it, under the lock. The purchased theme is not an input: the writer reads it only for
 /// the tier lookup (D-054).
 pub struct ContentWriteInput<'a> {

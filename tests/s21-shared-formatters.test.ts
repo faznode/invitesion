@@ -18,10 +18,8 @@ function referenceResolve(value: string | null | undefined, fallbackZone?: strin
     const key = `${offset[1]}:${offset[2]}`;
     const zone = BY_OFFSET[key];
     if (zone) return { date, timeZone: zone, label: ZONES[zone] };
-    const minutes = (Math.abs(Number(offset[1])) * 60 + Number(offset[2])) * (offset[1].startsWith('-') ? -1 : 1);
-    return { date: new Date(date.getTime() + minutes * 60_000), timeZone: 'UTC', label: `UTC${key}` };
   }
-  // The international extension changes only UTC instants in this matrix: show the named venue, not Jakarta.
+  // AR-134 (Option B): UTC ("Z") and non-Indonesian offsets convert to the configured venue clock, defaulting to Jakarta.
   if (fallbackZone === 'Europe/Berlin') return { date, timeZone: fallbackZone, label: 'UTC+01:00' };
   const zone = fallbackZone && Object.prototype.hasOwnProperty.call(ZONES, fallbackZone) ? fallbackZone : 'Asia/Jakarta';
   return { date, timeZone: zone, label: ZONES[zone] };

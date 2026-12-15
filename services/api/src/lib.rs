@@ -6,6 +6,7 @@
 mod app;
 pub mod config;
 pub mod content;
+pub mod event_time;
 pub mod guest_link;
 pub mod health;
 pub mod idempotency;

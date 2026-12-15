@@ -181,3 +181,42 @@ fn every_decision_matches_the_typescript_writer() {
         assert_eq!(decision_json(content_decision(&write, tier)), case["expect"], "{name}");
     }
 }
+
+/// AR-55: both writers share the exact merge/clear semantics for optional RSVP fields (`null` removes the key so
+/// stored config holds no such property, omitted keys preserve stored values).
+#[test]
+fn clearable_rsvp_fields_and_merge_cases_match_typescript() {
+    let vectors = vectors();
+    let expected_fields: Vec<String> = vectors["clearableRsvpFields"]
+        .as_array()
+        .expect("clearableRsvpFields")
+        .iter()
+        .map(|value| value.as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(rules::CLEARABLE_RSVP_FIELDS.iter().map(|field| field.to_string()).collect::<Vec<_>>(), expected_fields);
+
+    let cases = vectors["mergeCases"].as_array().expect("mergeCases");
+    assert!(cases.len() >= 6, "merge/clear vectors are covered ({} cases)", cases.len());
+    for case in cases {
+        let name = case["name"].as_str().unwrap_or("?");
+        let actual = rules::merge_detail_config(&case["current"], &case["patch"]);
+        assert_eq!(actual, case["expect"], "{name}");
+    }
+
+    let direct = json!({
+        "quote": { "enabled": true, "text": "Welcome" },
+        "rsvp": { "enabled": true, "deadline": null, "maxGuestsPerRsvp": null }
+    });
+    assert_eq!(
+        rules::strip_cleared_optional_fields(&direct),
+        json!({
+            "quote": { "enabled": true, "text": "Welcome" },
+            "rsvp": { "enabled": true }
+        }),
+    );
+
+    let kept = json!({
+        "rsvp": { "enabled": true, "deadline": "2026-07-01T23:59:00+07:00", "maxGuestsPerRsvp": 4 }
+    });
+    assert_eq!(rules::strip_cleared_optional_fields(&kept), kept);
+}

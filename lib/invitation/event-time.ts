@@ -1,10 +1,14 @@
 /**
- * Event dates and times in the event's own zone, whatever zone the server runs in (B-004, QA-002).
+ * Event dates and times in the event's own zone, whatever zone the server runs in (B-004, QA-002, AR-134).
  *
- * `startAt` / `endAt` are ISO strings with an offset (`detail-config.ts` requires `{ offset: true }`). The offset
- * the host saved fixes the wall time. A matching foreign venue uses its UTC offset, not an Indonesian abbreviation.
- * A UTC ("Z") value follows the named venue or the Jakarta default. Preserve the original Indonesian offset rules
- * for local and mixed-zone schedules.
+ * `startAt` / `endAt` are ISO strings with an offset (`detail-config.ts` requires `{ offset: true }`).
+ * Shared zone rule (AR-134, Option B — use the configured venue clock):
+ * 1. A matching foreign venue wins first so an overseas city sharing an Indonesian offset (e.g. Asia/Tokyo at +09:00)
+ *    keeps its venue zone and UTC offset label rather than an Indonesian abbreviation.
+ * 2. Explicit Indonesian offsets (+07:00 WIB, +08:00 WITA, +09:00 WIT) keep their own zone for local and mixed-zone
+ *    schedules.
+ * 3. UTC ("Z") and any non-Indonesian offset (including one saved under an earlier foreign venue) convert the stored
+ *    instant to the configured venue timezone (`namedTimeZone(fallbackZone)`), or Asia/Jakarta when none is configured.
  */
 
 export const INDONESIAN_ZONES = {
@@ -15,6 +19,8 @@ export const INDONESIAN_ZONES = {
 } as const;
 
 export type IndonesianZone = keyof typeof INDONESIAN_ZONES;
+
+export const DEFAULT_EVENT_ZONE: IndonesianZone = 'Asia/Jakarta';
 
 const ZONE_BY_OFFSET: Record<string, IndonesianZone> = {
   '+07:00': 'Asia/Jakarta',
@@ -64,7 +70,7 @@ export function eventZoneLabel(zone: string) {
   return isIndonesianZone(zone) ? INDONESIAN_ZONES[zone] : zone.replaceAll('_', ' ');
 }
 
-/** A foreign venue can share an Indonesian offset. Keep the stored wall time when they disagree. */
+/** A foreign venue can share an Indonesian offset; match it before Indonesian offsets claim the timestamp. */
 export function matchingInternationalZone(value?: string | null, zoneName?: string | null): string | undefined {
   const zone = namedTimeZone(zoneName);
   if (!zone || isIndonesianZone(zone) || !value) return;
@@ -73,6 +79,14 @@ export function matchingInternationalZone(value?: string | null, zoneName?: stri
   if (value.endsWith('Z')) return zone;
   const offset = value.match(/([+-]\d\d):?(\d\d)$/);
   if (offset && zoneOffset(instant, zone) === `${offset[1]}:${offset[2]}`) return zone;
+}
+
+/**
+ * The single display and editing zone for an event timestamp (AR-134, Option B):
+ * matching foreign venue -> explicit Indonesian offset -> configured venue clock -> Asia/Jakarta.
+ */
+export function resolveEventZone(value?: string | null, venueZone?: string | null): string {
+  return matchingInternationalZone(value, venueZone) ?? indonesianZoneOf(value) ?? namedTimeZone(venueZone) ?? DEFAULT_EVENT_ZONE;
 }
 
 function zoneOffset(date: Date, zone: string): string {
@@ -84,19 +98,9 @@ function resolve(value: string | undefined | null, fallbackZone?: string | null)
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  const international = matchingInternationalZone(value, fallbackZone);
-  if (international) return { date, timeZone: international, label: `UTC${zoneOffset(date, international)}` };
-  const offset = value.match(/([+-]\d{2}):?(\d{2})$/);
-  if (offset) {
-    const key = `${offset[1]}:${offset[2]}`;
-    const zone = ZONE_BY_OFFSET[key];
-    if (zone) return { date, timeZone: zone, label: INDONESIAN_ZONES[zone] };
-    const minutes = (Math.abs(Number(offset[1])) * 60 + Number(offset[2])) * (offset[1].startsWith('-') ? -1 : 1);
-    return { date: new Date(date.getTime() + minutes * 60_000), timeZone: 'UTC', label: `UTC${key}` };
-  }
-  const configured = namedTimeZone(fallbackZone);
-  const zone = isIndonesianZone(configured) ? configured : 'Asia/Jakarta';
-  return { date, timeZone: zone, label: INDONESIAN_ZONES[zone] };
+  const timeZone = resolveEventZone(value, fallbackZone);
+  const label = isIndonesianZone(timeZone) ? INDONESIAN_ZONES[timeZone] : `UTC${zoneOffset(date, timeZone)}`;
+  return { date, timeZone, label };
 }
 
 const FORMATS = {

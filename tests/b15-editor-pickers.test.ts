@@ -7,7 +7,7 @@
 // 2. What a picker emits is a value the strict schema accepts.
 // 3. An emptied field never shows one thing and stores another. An event may have no start, and its array is replaced
 //    whole, so an emptied start is removed for real. The save merge keeps every key a save leaves out, so an RSVP
-//    deadline that was simply left out would stay in force while the editor showed none: that one is refused in words.
+//    deadline or guest limit sends an explicit `null` when emptied (AR-55), which deletes the key from stored config.
 // Fictional data only.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -110,12 +110,14 @@ test('an empty field carries a hint, or a problem where the save refuses it; an 
   assert.match(unreadable, /aria-invalid="true"/);
 });
 
-test('why an emptied RSVP deadline is refused rather than left out: the save merge keeps a key a save leaves out', () => {
+test('an emptied RSVP deadline clears via explicit null while an omitted key stays preserved (AR-55)', () => {
   const stored = { rsvp: { enabled: true, deadline: '2026-07-01T23:59:00+07:00' } };
   const leftOut = mergeDetailConfig(stored, { rsvp: { enabled: true } }) as typeof stored;
-  assert.equal(leftOut.rsvp.deadline, '2026-07-01T23:59:00+07:00', 'a save without the key does not remove the deadline');
-  assert.equal(detailConfigSchema.partial().safeParse({ rsvp: { enabled: true, deadline: '' } }).success, false, 'an empty deadline is refused');
-  assert.equal(detailConfigSchema.partial().safeParse({ rsvp: { enabled: true, deadline: null } }).success, false, 'and the contract has no way to say "none" yet');
+  assert.equal(leftOut.rsvp.deadline, '2026-07-01T23:59:00+07:00', 'a save without the key still keeps the stored deadline');
+  assert.equal(detailConfigSchema.partial().safeParse({ rsvp: { enabled: true, deadline: '' } }).success, false, 'an empty string deadline is still refused');
+  assert.equal(detailConfigSchema.partial().safeParse({ rsvp: { enabled: true, deadline: null } }).success, true, 'explicit null clears the optional deadline');
+  const cleared = mergeDetailConfig(stored, { rsvp: { enabled: true, deadline: null } }) as { rsvp: Record<string, unknown> };
+  assert.equal('deadline' in cleared.rsvp, false, 'the cleared key is removed from the merged object');
 });
 
 test('an emptied start is removed for real: an event may have none, and a save replaces the events array whole', () => {
@@ -139,10 +141,14 @@ test('the editor uses the picker for both fields, with the invitation\u2019s zon
     editor,
     /<DateTimeInput label="Start time" value=\{e\.startAt\} zone=\{zone\} note=\{e\.startAt\?undefined:START_EMPTY_NOTE\} onChange=\{\(x\?:string\)=>patch\('events',arr\.map\(\(a:any,j:number\)=>j===i\?\{\.\.\.a,startAt:x\}:a\)\)\}\/>/,
   );
-  // The RSVP deadline: an emptied picker keeps an empty string, so the save is refused instead of keeping the old one unseen.
+  // AR-55: emptying the RSVP deadline or guest limit sends `null`, which removes the key on save.
   assert.match(
     editor,
-    /<DateTimeInput label="RSVP deadline" value=\{v\.deadline\} zone=\{zone\} invalid note=\{v\.deadline===''\?DEADLINE_EMPTY_NOTE:undefined\} onChange=\{\(x\?:string\)=>patch\('rsvp',\{\.\.\.v,deadline:x\?\?''\}\)\}\/>/,
+    /<DateTimeInput label="RSVP deadline" value=\{v\.deadline\} zone=\{zone\} onChange=\{\(x\?:string\)=>patch\('rsvp',\{\.\.\.v,deadline:x\?\?null\}\)\}\/>/,
+  );
+  assert.match(
+    editor,
+    /<Input label="Max\. guests per RSVP" type="number" value=\{v\.maxGuestsPerRsvp\} onChange=\{\(x:string\)=>patch\('rsvp',\{\.\.\.v,maxGuestsPerRsvp:x\?Number\(x\):null\}\)\}\/>/,
   );
   // An event's end (ADR-O31: a guest page shows it, so the host sets it): optional, and an emptied picker removes it.
   assert.match(

@@ -156,7 +156,8 @@ test('B-004: times render in the event zone with the right label on a UTC server
   assert.equal(formatEventTime('2026-11-21T10:30:00+09:00'), '10:30 WIT');
   assert.equal(formatEventTime('2026-11-21T01:00:00Z'), '08:00 WIB');
   assert.equal(formatEventTime('2026-11-21T01:00:00Z', 'Asia/Makassar'), '09:00 WITA');
-  assert.equal(formatEventTime('2026-11-21T09:15:00+01:00'), '09:15 UTC+01:00');
+  assert.equal(formatEventTime('2026-11-21T09:15:00+01:00', 'Europe/Berlin'), '09:15 UTC+01:00');
+  assert.equal(formatEventTime('2026-11-21T09:15:00+01:00'), '15:15 WIB');
 });
 
 test('B-004: dates do not slip a day across the UTC boundary', () => {

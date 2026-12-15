@@ -15,5 +15,9 @@ export function GuestWhatsAppAction({ action, className, children }: { action: G
     );
   }
   if (action.hint === 'missing') return null;
-  return <span className="inline-flex min-h-10 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">Invalid WhatsApp number</span>;
+  return (
+    <span className="inline-flex min-h-11 items-center rounded-lg border border-maybe/30 bg-butter/60 px-3 text-xs font-semibold text-maybe">
+      Invalid WhatsApp number
+    </span>
+  );
 }

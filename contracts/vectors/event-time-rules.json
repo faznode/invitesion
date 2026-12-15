@@ -1,0 +1,478 @@
+{
+  "description": "AR-134 (Option B — use the configured venue clock): shared event-time vectors exercised by TypeScript (tests/ar134-event-time-vectors.test.ts) and Rust (services/api/tests/event_time_vectors.rs). Priority: matching foreign venue -> explicit Indonesian offset (+07/+08/+09) -> configured venue clock -> Asia/Jakarta.",
+  "rule": "venue-clock",
+  "resolve": [
+    {
+      "name": "AR-134 primary case: +00:00 offset with WIT venue converts across midnight to Sunday WIT",
+      "stored": "2027-04-10T16:59:00+00:00",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Jayapura",
+        "offsetMinutes": 540,
+        "label": "WIT",
+        "localDate": "2027-04-11",
+        "guestDate": "Sunday, 11 April 2027",
+        "datetimeLocal": "2027-04-11T01:59",
+        "formattedTime": "01:59 WIT",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 year rollover: -03:30 offset on 31 Dec with WIT venue converts to 1 January WIT",
+      "stored": "2027-12-31T23:30:00-03:30",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Jayapura",
+        "offsetMinutes": 540,
+        "label": "WIT",
+        "localDate": "2028-01-01",
+        "guestDate": "Saturday, 1 January 2028",
+        "datetimeLocal": "2028-01-01T12:00",
+        "formattedTime": "12:00 WIT",
+        "icsUtc": "20280101T030000Z",
+        "utcInstantMs": 1830308400000
+      }
+    },
+    {
+      "name": "AR-134 foreign venue switch: +00:00 offset with America/New_York venue converts to EDT",
+      "stored": "2027-04-10T16:59:00+00:00",
+      "venueZone": "America/New_York",
+      "venueOffsetMinutes": -240,
+      "expect": {
+        "zone": "America/New_York",
+        "offsetMinutes": -240,
+        "label": "UTC-04:00",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T12:59",
+        "formattedTime": "12:59 UTC-04:00",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 foreign venue switch across midnight: -05:00 saved in New York with Europe/Berlin venue converts to CET",
+      "stored": "2027-01-15T18:00:00-05:00",
+      "venueZone": "Europe/Berlin",
+      "venueOffsetMinutes": 60,
+      "expect": {
+        "zone": "Europe/Berlin",
+        "offsetMinutes": 60,
+        "label": "UTC+01:00",
+        "localDate": "2027-01-16",
+        "guestDate": "Saturday, 16 January 2027",
+        "datetimeLocal": "2027-01-16T00:00",
+        "formattedTime": "00:00 UTC+01:00",
+        "icsUtc": "20270115T230000Z",
+        "utcInstantMs": 1800054000000
+      }
+    },
+    {
+      "name": "AR-134 fractional foreign venue: +00:00 offset with Australia/Eucla (+08:45) converts across midnight",
+      "stored": "2027-04-10T18:30:00+00:00",
+      "venueZone": "Australia/Eucla",
+      "venueOffsetMinutes": 525,
+      "expect": {
+        "zone": "Australia/Eucla",
+        "offsetMinutes": 525,
+        "label": "UTC+08:45",
+        "localDate": "2027-04-11",
+        "guestDate": "Sunday, 11 April 2027",
+        "datetimeLocal": "2027-04-11T03:15",
+        "formattedTime": "03:15 UTC+08:45",
+        "icsUtc": "20270410T183000Z",
+        "utcInstantMs": 1807381800000
+      }
+    },
+    {
+      "name": "AR-134 legacy alias: +00:00 offset with Asia/Ujung_Pandang resolves to Asia/Makassar (WITA)",
+      "stored": "2027-04-10T16:59:00+00:00",
+      "venueZone": "Asia/Ujung_Pandang",
+      "venueOffsetMinutes": 480,
+      "expect": {
+        "zone": "Asia/Makassar",
+        "offsetMinutes": 480,
+        "label": "WITA",
+        "localDate": "2027-04-11",
+        "guestDate": "Sunday, 11 April 2027",
+        "datetimeLocal": "2027-04-11T00:59",
+        "formattedTime": "00:59 WITA",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 Pontianak: +00:00 offset with Asia/Pontianak keeps Pontianak zone and WIB label",
+      "stored": "2027-04-10T16:59:00+00:00",
+      "venueZone": "Asia/Pontianak",
+      "venueOffsetMinutes": 420,
+      "expect": {
+        "zone": "Asia/Pontianak",
+        "offsetMinutes": 420,
+        "label": "WIB",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T23:59",
+        "formattedTime": "23:59 WIB",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 negative-zero offset: -00:00 with UTC venue renders canonical UTC+00:00",
+      "stored": "2027-04-10T16:59:00-00:00",
+      "venueZone": "UTC",
+      "venueOffsetMinutes": 0,
+      "expect": {
+        "zone": "UTC",
+        "offsetMinutes": 0,
+        "label": "UTC+00:00",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T16:59",
+        "formattedTime": "16:59 UTC+00:00",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 colonless offset: +0000 with WIT venue converts to Sunday WIT",
+      "stored": "2027-04-10T16:59:00+0000",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Jayapura",
+        "offsetMinutes": 540,
+        "label": "WIT",
+        "localDate": "2027-04-11",
+        "guestDate": "Sunday, 11 April 2027",
+        "datetimeLocal": "2027-04-11T01:59",
+        "formattedTime": "01:59 WIT",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 colonless negative offset: -0330 with Asia/Tokyo venue converts to 1 January UTC+09:00",
+      "stored": "2027-12-31T23:30:00-0330",
+      "venueZone": "Asia/Tokyo",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Tokyo",
+        "offsetMinutes": 540,
+        "label": "UTC+09:00",
+        "localDate": "2028-01-01",
+        "guestDate": "Saturday, 1 January 2028",
+        "datetimeLocal": "2028-01-01T12:00",
+        "formattedTime": "12:00 UTC+09:00",
+        "icsUtc": "20280101T030000Z",
+        "utcInstantMs": 1830308400000
+      }
+    },
+    {
+      "name": "AR-134 unset venue: +00:00 with null venue falls back to Asia/Jakarta (WIB)",
+      "stored": "2027-04-10T16:59:00+00:00",
+      "venueZone": null,
+      "venueOffsetMinutes": null,
+      "expect": {
+        "zone": "Asia/Jakarta",
+        "offsetMinutes": 420,
+        "label": "WIB",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T23:59",
+        "formattedTime": "23:59 WIB",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 unrecognized venue: +00:00 with CST falls back to Asia/Jakarta (WIB)",
+      "stored": "2027-04-10T16:59:00+00:00",
+      "venueZone": "CST",
+      "venueOffsetMinutes": null,
+      "expect": {
+        "zone": "Asia/Jakarta",
+        "offsetMinutes": 420,
+        "label": "WIB",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T23:59",
+        "formattedTime": "23:59 WIB",
+        "icsUtc": "20270410T165900Z",
+        "utcInstantMs": 1807376340000
+      }
+    },
+    {
+      "name": "AR-134 unset venue year rollover: -03:30 with empty venue converts to 1 January WIB",
+      "stored": "2027-12-31T23:30:00-03:30",
+      "venueZone": "",
+      "venueOffsetMinutes": null,
+      "expect": {
+        "zone": "Asia/Jakarta",
+        "offsetMinutes": 420,
+        "label": "WIB",
+        "localDate": "2028-01-01",
+        "guestDate": "Saturday, 1 January 2028",
+        "datetimeLocal": "2028-01-01T10:00",
+        "formattedTime": "10:00 WIB",
+        "icsUtc": "20280101T030000Z",
+        "utcInstantMs": 1830308400000
+      }
+    },
+    {
+      "name": "AR-134 matching foreign venue keeps UTC+01:00 when venue is Europe/Berlin",
+      "stored": "2026-11-21T09:15:00+01:00",
+      "venueZone": "Europe/Berlin",
+      "venueOffsetMinutes": 60,
+      "expect": {
+        "zone": "Europe/Berlin",
+        "offsetMinutes": 60,
+        "label": "UTC+01:00",
+        "localDate": "2026-11-21",
+        "guestDate": "Saturday, 21 November 2026",
+        "datetimeLocal": "2026-11-21T09:15",
+        "formattedTime": "09:15 UTC+01:00",
+        "icsUtc": "20261121T081500Z",
+        "utcInstantMs": 1795248900000
+      }
+    },
+    {
+      "name": "Preserved Indonesian offset: +07:00 stays WIB even when venue is WIT",
+      "stored": "2027-04-10T22:30:00+07:00",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Jakarta",
+        "offsetMinutes": 420,
+        "label": "WIB",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T22:30",
+        "formattedTime": "22:30 WIB",
+        "icsUtc": "20270410T153000Z",
+        "utcInstantMs": 1807371000000
+      }
+    },
+    {
+      "name": "Preserved Indonesian offset: +08:00 stays WITA even when venue is Asia/Jakarta",
+      "stored": "2026-08-01T10:00:00+08:00",
+      "venueZone": "Asia/Jakarta",
+      "venueOffsetMinutes": 420,
+      "expect": {
+        "zone": "Asia/Makassar",
+        "offsetMinutes": 480,
+        "label": "WITA",
+        "localDate": "2026-08-01",
+        "guestDate": "Saturday, 1 August 2026",
+        "datetimeLocal": "2026-08-01T10:00",
+        "formattedTime": "10:00 WITA",
+        "icsUtc": "20260801T020000Z",
+        "utcInstantMs": 1785549600000
+      }
+    },
+    {
+      "name": "Preserved Indonesian colonless offset: +0700 stays WIB when venue is Europe/Berlin",
+      "stored": "2027-04-10T22:30:00+0700",
+      "venueZone": "Europe/Berlin",
+      "venueOffsetMinutes": 120,
+      "expect": {
+        "zone": "Asia/Jakarta",
+        "offsetMinutes": 420,
+        "label": "WIB",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T22:30",
+        "formattedTime": "22:30 WIB",
+        "icsUtc": "20270410T153000Z",
+        "utcInstantMs": 1807371000000
+      }
+    },
+    {
+      "name": "Preserved matching foreign venue sharing +09:00: Asia/Tokyo keeps UTC+09:00, not WIT",
+      "stored": "2027-07-01T09:10:00+09:00",
+      "venueZone": "Asia/Tokyo",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Tokyo",
+        "offsetMinutes": 540,
+        "label": "UTC+09:00",
+        "localDate": "2027-07-01",
+        "guestDate": "Thursday, 1 July 2027",
+        "datetimeLocal": "2027-07-01T09:10",
+        "formattedTime": "09:10 UTC+09:00",
+        "icsUtc": "20270701T001000Z",
+        "utcInstantMs": 1814400600000
+      }
+    },
+    {
+      "name": "Preserved matching foreign venue sharing +07:00: Etc/GMT-7 keeps UTC+07:00, not WIB",
+      "stored": "2027-04-10T22:30:00+07:00",
+      "venueZone": "Etc/GMT-7",
+      "venueOffsetMinutes": 420,
+      "expect": {
+        "zone": "Etc/GMT-7",
+        "offsetMinutes": 420,
+        "label": "UTC+07:00",
+        "localDate": "2027-04-10",
+        "guestDate": "Saturday, 10 April 2027",
+        "datetimeLocal": "2027-04-10T22:30",
+        "formattedTime": "22:30 UTC+07:00",
+        "icsUtc": "20270410T153000Z",
+        "utcInstantMs": 1807371000000
+      }
+    },
+    {
+      "name": "Preserved UTC Z: 15:30Z with WIT venue converts across midnight to 00:30 WIT",
+      "stored": "2027-04-10T15:30:00Z",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Jayapura",
+        "offsetMinutes": 540,
+        "label": "WIT",
+        "localDate": "2027-04-11",
+        "guestDate": "Sunday, 11 April 2027",
+        "datetimeLocal": "2027-04-11T00:30",
+        "formattedTime": "00:30 WIT",
+        "icsUtc": "20270410T153000Z",
+        "utcInstantMs": 1807371000000
+      }
+    },
+    {
+      "name": "Preserved UTC Z: 01:20Z with America/Los_Angeles venue converts to previous day",
+      "stored": "2027-02-01T01:20:00Z",
+      "venueZone": "America/Los_Angeles",
+      "venueOffsetMinutes": -480,
+      "expect": {
+        "zone": "America/Los_Angeles",
+        "offsetMinutes": -480,
+        "label": "UTC-08:00",
+        "localDate": "2027-01-31",
+        "guestDate": "Sunday, 31 January 2027",
+        "datetimeLocal": "2027-01-31T17:20",
+        "formattedTime": "17:20 UTC-08:00",
+        "icsUtc": "20270201T012000Z",
+        "utcInstantMs": 1801444800000
+      }
+    },
+    {
+      "name": "DST repeated hour earlier occurrence keeps America/New_York UTC-04:00",
+      "stored": "2027-11-07T01:30:00-04:00",
+      "venueZone": "America/New_York",
+      "venueOffsetMinutes": -240,
+      "expect": {
+        "zone": "America/New_York",
+        "offsetMinutes": -240,
+        "label": "UTC-04:00",
+        "localDate": "2027-11-07",
+        "guestDate": "Sunday, 7 November 2027",
+        "datetimeLocal": "2027-11-07T01:30",
+        "formattedTime": "01:30 UTC-04:00",
+        "icsUtc": "20271107T053000Z",
+        "utcInstantMs": 1825565400000
+      }
+    },
+    {
+      "name": "DST repeated hour later occurrence keeps America/New_York UTC-05:00",
+      "stored": "2027-11-07T01:30:00-05:00",
+      "venueZone": "America/New_York",
+      "venueOffsetMinutes": -300,
+      "expect": {
+        "zone": "America/New_York",
+        "offsetMinutes": -300,
+        "label": "UTC-05:00",
+        "localDate": "2027-11-07",
+        "guestDate": "Sunday, 7 November 2027",
+        "datetimeLocal": "2027-11-07T01:30",
+        "formattedTime": "01:30 UTC-05:00",
+        "icsUtc": "20271107T063000Z",
+        "utcInstantMs": 1825569000000
+      }
+    },
+    {
+      "name": "DST repeated hour switched to WIT venue converts exact earlier instant to 14:30 WIT",
+      "stored": "2027-11-07T01:30:00-04:00",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "expect": {
+        "zone": "Asia/Jayapura",
+        "offsetMinutes": 540,
+        "label": "WIT",
+        "localDate": "2027-11-07",
+        "guestDate": "Sunday, 7 November 2027",
+        "datetimeLocal": "2027-11-07T14:30",
+        "formattedTime": "14:30 WIT",
+        "icsUtc": "20271107T053000Z",
+        "utcInstantMs": 1825565400000
+      }
+    }
+  ],
+  "invalid": [
+    "",
+    "not a date",
+    "2026-11-06T18:00:00+24:00",
+    "2027-13-40T99:99:00+07:00"
+  ],
+  "hostTimeZone": [
+    {
+      "name": "configured WIT venue wins over +00:00 event offset and buckets into Sunday",
+      "venueZone": "WIT",
+      "venueOffsetMinutes": 540,
+      "eventStarts": ["2027-04-10T16:59:00+00:00"],
+      "expectZone": "Asia/Jayapura",
+      "expectReportDay": "2027-04-11"
+    },
+    {
+      "name": "configured America/New_York venue wins over +00:00 event offset and buckets into Saturday",
+      "venueZone": "America/New_York",
+      "venueOffsetMinutes": -240,
+      "eventStarts": ["2027-04-10T16:59:00+00:00"],
+      "expectZone": "America/New_York",
+      "expectReportDay": "2027-04-10"
+    },
+    {
+      "name": "empty venue with -03:30 event falls back to Asia/Jakarta and buckets into 1 January",
+      "venueZone": "",
+      "venueOffsetMinutes": null,
+      "eventStarts": ["2027-12-31T23:30:00-03:30"],
+      "expectZone": "Asia/Jakarta",
+      "expectReportDay": "2028-01-01"
+    },
+    {
+      "name": "invalid venue with +09:00 event falls back to Asia/Jayapura",
+      "venueZone": "Invalid/Zone",
+      "venueOffsetMinutes": null,
+      "eventStarts": ["2026-12-01T10:00:00+09:00"],
+      "expectZone": "Asia/Jayapura",
+      "expectReportDay": "2026-12-01"
+    },
+    {
+      "name": "missing venue with colonless +0800 event falls back to Asia/Makassar",
+      "venueZone": null,
+      "venueOffsetMinutes": null,
+      "eventStarts": ["not a date", "2026-12-01T10:00:00+0800"],
+      "expectZone": "Asia/Makassar",
+      "expectReportDay": "2026-12-01"
+    },
+    {
+      "name": "configured UTC venue keeps UTC day",
+      "venueZone": "UTC",
+      "venueOffsetMinutes": 0,
+      "eventStarts": ["2027-04-10T16:59:00+00:00"],
+      "expectZone": "UTC",
+      "expectReportDay": "2027-04-10"
+    },
+    {
+      "name": "configured Asia/Pontianak keeps Pontianak zone",
+      "venueZone": "Asia/Pontianak",
+      "venueOffsetMinutes": 420,
+      "eventStarts": ["2027-04-10T16:59:00+00:00"],
+      "expectZone": "Asia/Pontianak",
+      "expectReportDay": "2027-04-10"
+    }
+  ]
+}

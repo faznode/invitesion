@@ -4009,6 +4009,348 @@
         "kind": "conflict",
         "currentVersion": 3
       }
+    },
+    {
+      "name": "clear: removing rsvp.deadline and rsvp.maxGuestsPerRsvp writes the next version",
+      "input": {
+        "invitationId": 7,
+        "eventType": "wedding",
+        "storedConfig": {
+          "theme": {
+            "paletteId": "sage",
+            "templateId": 103
+          },
+          "rsvp": {
+            "enabled": true,
+            "deadline": "2026-07-01T23:59:00+07:00",
+            "maxGuestsPerRsvp": 4
+          }
+        },
+        "config": {
+          "theme": {
+            "paletteId": "sage",
+            "templateId": 103
+          },
+          "rsvp": {
+            "enabled": true
+          }
+        },
+        "touchedSections": [
+          "rsvp"
+        ],
+        "baseVersion": 3,
+        "currentVersion": 3
+      },
+      "tier": "standard",
+      "needsTier": false,
+      "expect": {
+        "kind": "write",
+        "nextVersion": 4
+      }
+    },
+    {
+      "name": "clear: removing rsvp.deadline alone preserves maxGuestsPerRsvp and writes the next version",
+      "input": {
+        "invitationId": 7,
+        "eventType": "wedding",
+        "storedConfig": {
+          "rsvp": {
+            "enabled": true,
+            "deadline": "2026-07-01T23:59:00+07:00",
+            "maxGuestsPerRsvp": 4
+          }
+        },
+        "config": {
+          "rsvp": {
+            "enabled": true,
+            "maxGuestsPerRsvp": 4
+          }
+        },
+        "touchedSections": [
+          "rsvp"
+        ],
+        "baseVersion": 3,
+        "currentVersion": 3
+      },
+      "tier": "standard",
+      "needsTier": false,
+      "expect": {
+        "kind": "write",
+        "nextVersion": 4
+      }
+    },
+    {
+      "name": "clear: removing rsvp.maxGuestsPerRsvp alone preserves deadline and writes the next version",
+      "input": {
+        "invitationId": 7,
+        "eventType": "wedding",
+        "storedConfig": {
+          "rsvp": {
+            "enabled": true,
+            "deadline": "2026-07-01T23:59:00+07:00",
+            "maxGuestsPerRsvp": 4
+          }
+        },
+        "config": {
+          "rsvp": {
+            "enabled": true,
+            "deadline": "2026-07-01T23:59:00+07:00"
+          }
+        },
+        "touchedSections": [
+          "rsvp"
+        ],
+        "baseVersion": 3,
+        "currentVersion": 3
+      },
+      "tier": "standard",
+      "needsTier": false,
+      "expect": {
+        "kind": "write",
+        "nextVersion": 4
+      }
+    },
+    {
+      "name": "clear: clearing rsvp fields while changing a locked design path is refused by the design lock",
+      "input": {
+        "invitationId": 7,
+        "eventType": "wedding",
+        "storedConfig": {
+          "theme": {
+            "paletteId": "sage",
+            "templateId": 103
+          },
+          "rsvp": {
+            "enabled": true,
+            "deadline": "2026-07-01T23:59:00+07:00"
+          }
+        },
+        "config": {
+          "theme": {
+            "paletteId": "midnight",
+            "templateId": 103
+          },
+          "rsvp": {
+            "enabled": true
+          }
+        },
+        "touchedSections": [
+          "rsvp"
+        ],
+        "baseVersion": 3,
+        "currentVersion": 3
+      },
+      "tier": "standard",
+      "needsTier": false,
+      "expect": {
+        "kind": "design",
+        "issues": [
+          {
+            "path": "theme.paletteId",
+            "reason": "design-locked"
+          }
+        ]
+      }
+    }
+  ],
+  "clearableRsvpFields": [
+    "deadline",
+    "maxGuestsPerRsvp"
+  ],
+  "mergeCases": [
+    {
+      "name": "null clears rsvp.deadline while keeping rsvp.maxGuestsPerRsvp and other sections",
+      "current": {
+        "quote": {
+          "enabled": true,
+          "text": "Welcome"
+        },
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-07-01T23:59:00+07:00",
+          "maxGuestsPerRsvp": 4
+        }
+      },
+      "patch": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": null
+        }
+      },
+      "expect": {
+        "quote": {
+          "enabled": true,
+          "text": "Welcome"
+        },
+        "rsvp": {
+          "enabled": true,
+          "maxGuestsPerRsvp": 4
+        }
+      }
+    },
+    {
+      "name": "null clears rsvp.maxGuestsPerRsvp while keeping rsvp.deadline",
+      "current": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-07-01T23:59:00+07:00",
+          "maxGuestsPerRsvp": 4
+        }
+      },
+      "patch": {
+        "rsvp": {
+          "enabled": true,
+          "maxGuestsPerRsvp": null
+        }
+      },
+      "expect": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-07-01T23:59:00+07:00"
+        }
+      }
+    },
+    {
+      "name": "null clears both rsvp.deadline and rsvp.maxGuestsPerRsvp so neither key remains",
+      "current": {
+        "rsvp": {
+          "enabled": true,
+          "perEvent": true,
+          "deadline": "2026-07-01T23:59:00+07:00",
+          "maxGuestsPerRsvp": 6
+        }
+      },
+      "patch": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": null,
+          "maxGuestsPerRsvp": null
+        }
+      },
+      "expect": {
+        "rsvp": {
+          "enabled": true,
+          "perEvent": true
+        }
+      }
+    },
+    {
+      "name": "omitting rsvp.deadline and rsvp.maxGuestsPerRsvp preserves both stored keys",
+      "current": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-07-01T23:59:00+07:00",
+          "maxGuestsPerRsvp": 4
+        }
+      },
+      "patch": {
+        "rsvp": {
+          "enabled": false
+        }
+      },
+      "expect": {
+        "rsvp": {
+          "enabled": false,
+          "deadline": "2026-07-01T23:59:00+07:00",
+          "maxGuestsPerRsvp": 4
+        }
+      }
+    },
+    {
+      "name": "clearing rsvp.deadline when stored config has no rsvp section leaves no deadline key",
+      "current": {},
+      "patch": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": null
+        }
+      },
+      "expect": {
+        "rsvp": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "clearing rsvp.maxGuestsPerRsvp when absent is a no-op with no null stored",
+      "current": {
+        "rsvp": {
+          "enabled": true
+        }
+      },
+      "patch": {
+        "rsvp": {
+          "enabled": true,
+          "maxGuestsPerRsvp": null
+        }
+      },
+      "expect": {
+        "rsvp": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "updating rsvp.deadline while clearing rsvp.maxGuestsPerRsvp updates one and removes the other",
+      "current": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-07-01T23:59:00+07:00",
+          "maxGuestsPerRsvp": 5
+        }
+      },
+      "patch": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-08-15T18:00:00+07:00",
+          "maxGuestsPerRsvp": null
+        }
+      },
+      "expect": {
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-08-15T18:00:00+07:00"
+        }
+      }
+    },
+    {
+      "name": "clearing rsvp.deadline alongside an events array update replaces events wholesale",
+      "current": {
+        "events": [
+          {
+            "id": "e1",
+            "title": "Ceremony",
+            "startAt": "2026-08-01T10:00:00+07:00"
+          }
+        ],
+        "rsvp": {
+          "enabled": true,
+          "deadline": "2026-07-01T23:59:00+07:00"
+        }
+      },
+      "patch": {
+        "events": [
+          {
+            "id": "e1",
+            "title": "Ceremony"
+          }
+        ],
+        "rsvp": {
+          "enabled": true,
+          "deadline": null
+        }
+      },
+      "expect": {
+        "events": [
+          {
+            "id": "e1",
+            "title": "Ceremony"
+          }
+        ],
+        "rsvp": {
+          "enabled": true
+        }
+      }
     }
   ]
 }

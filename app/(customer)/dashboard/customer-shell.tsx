@@ -3,13 +3,12 @@
 import Link from 'next/link';
 import { Wordmark } from '@/components/brand/wordmark';
 import { useModalDrawer } from '@/hooks/use-modal-drawer';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Briefcase, FileText, LayoutDashboard, LogOut, Mail, Menu, Palette, ReceiptText, UserRound, Users, X, type LucideIcon } from 'lucide-react';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { AnnouncementPopup, DashboardAnnouncementStrip } from '@/components/site/announcements';
 import type { Locale } from '@/lib/i18n';
-
 
 type CustomerShellProps = {
   children: React.ReactNode;
@@ -23,9 +22,8 @@ type CustomerShellProps = {
   fixture?: boolean;
 };
 
-export function CustomerShell({ children, locale, user, receiptsEnabled = false, workspacesEnabled = false, fixture = false }: CustomerShellProps) {
+export function CustomerShell({ children, locale: _locale, user, receiptsEnabled = false, workspacesEnabled = false, fixture = false }: CustomerShellProps) {
   const path = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
 
   const items: ReadonlyArray<readonly [string, LucideIcon, string]> = [
@@ -47,7 +45,7 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
   useEffect(() => { setOpen(false); }, [path]);
 
   const avatar = (
-    <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+    <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-janur/35 bg-accent text-xs font-bold text-accent-foreground">
       {user?.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" /> : initials}
     </span>
   );
@@ -62,10 +60,25 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`group flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${active ? 'bg-brand-600 text-white dark:bg-brand-100 dark:text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'}`}
+            className={`group relative flex min-h-11 items-center gap-3 rounded-lg pl-4 pr-3 text-sm transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-soft)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none ${
+              active
+                ? 'bg-muted font-semibold text-foreground'
+                : 'font-medium text-muted-foreground hover:bg-muted/65 hover:text-foreground'
+            }`}
           >
-            <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-brand-100 dark:text-brand-700' : 'text-slate-400 group-hover:text-brand-500 dark:text-slate-500 dark:group-hover:text-slate-300'}`} aria-hidden />
-            {label}
+            <span
+              aria-hidden="true"
+              className={`absolute left-1.5 top-2.5 bottom-2.5 w-1 origin-center rounded-full bg-janur transition-[opacity,transform] duration-200 ease-[var(--ease-spring)] motion-reduce:transition-none motion-reduce:transform-none ${
+                active ? 'scale-y-100 opacity-100' : 'scale-y-0 opacity-0'
+              }`}
+            />
+            <Icon
+              className={`h-4 w-4 shrink-0 transition-colors duration-150 motion-reduce:transition-none ${
+                active ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{label}</span>
           </Link>
         );
       })}
@@ -73,62 +86,78 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
   );
 
   const account = (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-2 dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-xl border border-border bg-muted/55 p-2">
       <Link
         href="/dashboard/profile"
         aria-current={profileActive ? 'page' : undefined}
-        className={`flex items-center gap-3 rounded-lg p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${profileActive ? 'bg-white ring-1 ring-brand-200 dark:bg-slate-800 dark:ring-brand-800' : 'hover:bg-white dark:hover:bg-slate-800'}`}
+        className={`flex min-h-11 items-center gap-3 rounded-lg p-2 transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none ${
+          profileActive ? 'bg-card ring-1 ring-border' : 'hover:bg-card'
+        }`}
       >
         {avatar}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{displayName}</span>
-          <span className="flex items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400"><Mail className="h-3 w-3 shrink-0" aria-hidden />{'Profile & account'}</span>
+          <span className="block truncate text-sm font-semibold text-foreground" dir="auto">{displayName}</span>
+          <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+            <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
+            {'Profile & account'}
+          </span>
         </span>
-        <UserRound className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+        <UserRound className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Link>
       {/* Clerk clears its own session (`redirectUrl` lets it finish teardown); fixture mode clears the preview cookie. */}
       <SignOutButton
         fixture={fixture}
         redirectUrl="/sign-in"
-        className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-blush/50 hover:text-destructive active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
       >
-        <LogOut className="h-4 w-4" aria-hidden />
+        <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
         Sign out
       </SignOutButton>
     </div>
   );
 
   const brand = (
-    <Link href="/dashboard" className="flex min-h-11 items-center gap-2.5 rounded-lg px-1 py-1 text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 lg:px-2 lg:py-1.5">
+    <Link href="/dashboard" className="flex min-h-11 items-center gap-2.5 rounded-lg px-1.5 py-1 text-sm font-bold tracking-tight text-foreground transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none lg:px-2 lg:py-1.5">
       <Wordmark href={null} size="sm" />
     </Link>
   );
 
   return (
-    <div data-app-shell="customer" className="min-h-dvh bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block print:min-h-0 print:bg-white">
-      {/* Mobile top bar with burger */}
-      <header inert={open} className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2.5 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 lg:hidden print:hidden">
+    <div data-app-shell="customer" className="min-h-dvh bg-muted text-foreground lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block print:min-h-0 print:bg-background">
+      <a
+        href="#dashboard-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-primary focus:px-4 focus:text-sm focus:font-semibold focus:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Skip to content
+      </a>
+
+      {/* Mobile top bar with menu button */}
+      <header inert={open} className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 lg:hidden print:hidden">
         <button
           ref={drawer.triggerRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-label={'Open menu'}
           aria-expanded={open}
-          className="grid h-11 w-11 place-items-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-card text-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
         >
-          <Menu className="h-5 w-5" aria-hidden />
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
-        <span aria-hidden className="flex-1" />
-        <Link href="/dashboard/profile" aria-label={'Profile & account'} className="grid h-11 w-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+        {brand}
+        <Link
+          href="/dashboard/profile"
+          aria-label={'Profile & account'}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform duration-150 ease-[var(--ease-out-soft)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+        >
           {avatar}
         </Link>
       </header>
 
       {/* Desktop sidebar */}
-      <aside inert={open} className="hidden min-h-dvh flex-col border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-950 lg:flex print:hidden">
-        <div className="mb-8">{brand}</div>
+      <aside inert={open} className="hidden min-h-dvh flex-col border-r border-border bg-card px-3.5 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto print:hidden">
+        <div className="mb-7">{brand}</div>
         {nav}
-        <div className="mt-auto border-t border-slate-100 pt-4 dark:border-slate-800">{account}</div>
+        <div className="mt-auto border-t border-border pt-4">{account}</div>
       </aside>
 
       {/* Mobile drawer */}
@@ -136,32 +165,33 @@ export function CustomerShell({ children, locale, user, receiptsEnabled = false,
       <div className={`fixed inset-0 z-40 lg:hidden print:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open} inert={!open}>
         <div
           onClick={drawer.close}
-          className={`absolute inset-0 bg-slate-900/40 transition-opacity duration-200 ${open ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 bg-foreground/35 transition-opacity duration-200 ease-[var(--ease-out-soft)] motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`}
         />
         <div
           role="dialog"
           aria-modal="true"
           aria-label={'Menu'}
-          className={`absolute inset-y-0 left-0 flex w-[17rem] max-w-[82%] flex-col border-r border-slate-200 bg-white px-4 py-4 shadow-xl transition-transform duration-200 ease-out dark:border-slate-800 dark:bg-slate-950 ${open ? 'translate-x-0' : '-translate-x-full'}`}
+          className={`absolute inset-y-0 left-0 flex w-[17.5rem] max-w-[85%] flex-col border-r border-border bg-card px-4 py-4 shadow-xl transition-transform duration-200 ease-[var(--ease-out-soft)] motion-reduce:transition-none ${open ? 'translate-x-0' : '-translate-x-full'}`}
         >
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-6 flex items-center justify-between gap-2">
             {brand}
             <button
               ref={drawer.initialFocusRef}
               type="button"
               onClick={drawer.close}
               aria-label={'Close menu'}
-              className="grid h-11 w-11 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
             >
-              <X className="h-5 w-5" aria-hidden />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           {nav}
-          <div className="mt-auto border-t border-slate-100 pt-4 dark:border-slate-800">{account}</div>
+          <div className="mt-auto border-t border-border pt-4">{account}</div>
         </div>
       </div>
 
       {/* Announcements of the console (ADR-O40): the strip above the page, the pop-up as a modal; a host closes either. */}
+      <span id="dashboard-content" tabIndex={-1} className="sr-only" />
       <main inert={open} className="min-w-0">
         <DashboardAnnouncementStrip />
         {children}

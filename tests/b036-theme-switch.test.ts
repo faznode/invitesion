@@ -104,7 +104,8 @@ test('the picker shows locked Premium themes as unavailable and the chosen theme
 
 test('a switch writes the config only: neither writer touches invitations.template_id, and payment keys on it', () => {
   const next = source('lib/invitation/content-next.ts');
-  assert.match(next, /\.update\(invitations\)\.set\(\{ config: input\.config \}\)/);
+  assert.match(next, /const config = stripClearedOptionalFields\(input\.config\);/);
+  assert.match(next, /\.update\(invitations\)\.set\(\{ config \}\)/);
   assert.equal((next.match(/\.update\(invitations\)/g) ?? []).length, 1);
   const rust = source('services/api/src/content/http.rs');
   assert.match(rust, /"update invitations set config = \$1 where id = \$2 and deleted_at is null"/);

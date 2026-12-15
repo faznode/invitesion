@@ -5,6 +5,7 @@ import { db } from '@/lib/db/drizzle';
 import { invitations, invitationVersions, orders, templates } from '@/lib/db/schema';
 import type { Tier } from '@/lib/pricing';
 import { contentDecision, contentNeedsTier, type ContentWriteOutcome, type ContentWriteRequest } from './content-rules';
+import { stripClearedOptionalFields } from './detail-config';
 
 /**
  * B-035: the TypeScript content writer (`BACKEND_CONTENT=next`, the default). Reached only through `content.ts`. One
@@ -31,11 +32,12 @@ export async function writeContentNext(input: ContentWriteRequest & { userId: nu
       .from(invitationVersions)
       .where(eq(invitationVersions.invitationId, row.id));
 
+    const config = stripClearedOptionalFields(input.config);
     const judged = {
       invitationId: row.id,
       eventType: row.eventType,
       storedConfig: row.config ?? {},
-      config: input.config,
+      config,
       touchedSections: input.touchedSections,
       baseVersion: input.baseVersion,
       currentVersion: lastNo ?? 0,
@@ -45,7 +47,7 @@ export async function writeContentNext(input: ContentWriteRequest & { userId: nu
     const decision = contentDecision(judged, tier);
     if (decision.kind !== 'write') return decision;
 
-    await tx.update(invitations).set({ config: input.config }).where(eq(invitations.id, row.id));
+    await tx.update(invitations).set({ config }).where(eq(invitations.id, row.id));
     // Only the live row changes: rows already off stay off, so a save no longer rewrites the whole history.
     await tx
       .update(invitationVersions)
@@ -54,7 +56,7 @@ export async function writeContentNext(input: ContentWriteRequest & { userId: nu
     await tx.insert(invitationVersions).values({
       invitationId: row.id,
       versionNo: decision.nextVersion,
-      config: input.config,
+      config,
       createdBy: 'customer',
       isLive: true,
     });

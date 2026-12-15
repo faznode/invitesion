@@ -11,9 +11,15 @@
  * `tests/b15-datetime-local.test.ts` holds every result against the schema; `tests/b15-editor-pickers.test.ts` holds
  * the zone a picker works in.
  */
-import { INDONESIAN_ZONES, indonesianZoneOf, isIndonesianZone, matchingInternationalZone, namedTimeZone, type IndonesianZone } from './event-time';
+import {
+  DEFAULT_EVENT_ZONE,
+  INDONESIAN_ZONES,
+  isIndonesianZone,
+  namedTimeZone,
+  resolveEventZone,
+} from './event-time';
 
-export const DEFAULT_EVENT_ZONE: IndonesianZone = 'Asia/Jakarta';
+export { DEFAULT_EVENT_ZONE };
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -40,12 +46,12 @@ export function pickerZone(name?: string | null): string {
 }
 
 /**
- * An explicit matching overseas venue wins first. Otherwise a local offset keeps its own zone, which is the zone the guest
- * page shows it in (`event-time.ts`): a WITA event stays a WITA event when its time is moved, whatever the invitation's
- * zone says. Every other value, and an empty field, use the invitation's zone as `pickerZone` reads it.
+ * Uses the shared AR-134 zone rule (`resolveEventZone`): a matching overseas venue wins first, then an explicit
+ * Indonesian offset keeps its own zone (so a WITA event stays a WITA event when moved), and every other value
+ * (UTC, a non-Indonesian offset saved under an earlier venue, or an empty field) uses the configured venue clock.
  */
 export function pickerZoneFor(stored: string | null | undefined, zoneName?: string | null): string {
-  return matchingInternationalZone(stored, zoneName) ?? indonesianZoneOf(stored) ?? pickerZone(zoneName);
+  return resolveEventZone(stored, zoneName);
 }
 
 /** What a picker calls its zone beside its label: WIB, WITA or WIT, and the zone's own name for any other. */

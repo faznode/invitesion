@@ -20,6 +20,13 @@ const idText = trimmed(80).regex(/^[a-zA-Z0-9_-]+$/, 'Only letters, numbers, und
 const dateTime = z.string().datetime({ offset: true });
 
 /**
+ * AR-55: optional fields a section patch may explicitly clear by sending `null`. `mergeDetailConfig` removes any key
+ * patched with `null`, so the stored config holds no such property and readers see `T | undefined`.
+ */
+const clearableOptional = <T extends z.ZodTypeAny>(schema: T) =>
+  schema.nullable().optional() as unknown as z.ZodType<z.infer<T> | undefined, z.ZodTypeDef, z.infer<T> | null | undefined>;
+
+/**
  * An image field the editor fills with `ImageUpload`. The upload route answers with the relative `/media/<key>` path,
  * which `.url()` refused, so every save after an upload failed. This takes that path plus everything `.url()` took, and
  * reports anything else with the same issue as before.
@@ -426,8 +433,8 @@ export const detailConfigSchema = z
     rsvp: z
       .object({
         enabled: z.boolean().default(true),
-        deadline: z.string().datetime({ offset: true }).optional(),
-        maxGuestsPerRsvp: z.number().int().min(1).max(50).optional(),
+        deadline: clearableOptional(z.string().datetime({ offset: true })),
+        maxGuestsPerRsvp: clearableOptional(z.number().int().min(1).max(50)),
         // B-027 slice 2c (D-036): guests answer each event on its own once there are two or more events.
         perEvent: z.boolean().optional(),
       })
@@ -515,10 +522,30 @@ export const detailConfigSchema = z
 
 export type DetailConfig = z.infer<typeof detailConfigSchema>;
 
+export const CLEARABLE_RSVP_FIELDS = ['deadline', 'maxGuestsPerRsvp'] as const;
+
+/**
+ * Removes `null` clear sentinels for optional RSVP fields so a direct writer call cannot persist `null` instead of
+ * omitting the key. Returns a new object only when a clearable key is actually `null`.
+ */
+export function stripClearedOptionalFields<T extends Record<string, unknown>>(config: T): T {
+  const rsvp = config.rsvp;
+  if (!rsvp || typeof rsvp !== 'object' || Array.isArray(rsvp)) return config;
+  const record = rsvp as Record<string, unknown>;
+  if (!CLEARABLE_RSVP_FIELDS.some((key) => record[key] === null)) return config;
+  const nextRsvp: Record<string, unknown> = { ...record };
+  for (const key of CLEARABLE_RSVP_FIELDS) {
+    if (nextRsvp[key] === null) delete nextRsvp[key];
+  }
+  return { ...config, rsvp: nextRsvp };
+}
+
 /**
  * Deep-merge a partial detail update into an existing config. Objects merge
  * recursively; arrays and scalars replace wholesale (arrays represent an
  * ordered set the caller owns, so partial array merges would be ambiguous).
+ * Omitted/`undefined` keys preserve existing values; `null` explicitly clears
+ * (deletes) the key so the merged object holds no such property (AR-55).
  * Preserves any unrelated keys already present on the stored config.
  */
 export function mergeDetailConfig(
@@ -528,19 +555,17 @@ export function mergeDetailConfig(
   const base: Record<string, unknown> = { ...(current ?? {}) };
   for (const [key, value] of Object.entries(patch)) {
     if (value === undefined) continue;
+    if (value === null) {
+      delete base[key];
+      continue;
+    }
     const existing = base[key];
-    if (
-      value &&
-      typeof value === 'object' &&
-      !Array.isArray(value) &&
-      existing &&
-      typeof existing === 'object' &&
-      !Array.isArray(existing)
-    ) {
-      base[key] = mergeDetailConfig(
-        existing as Record<string, unknown>,
-        value as Record<string, unknown>,
-      );
+    if (typeof value === 'object' && !Array.isArray(value)) {
+      const existingObj =
+        existing && typeof existing === 'object' && !Array.isArray(existing)
+          ? (existing as Record<string, unknown>)
+          : {};
+      base[key] = mergeDetailConfig(existingObj, value as Record<string, unknown>);
     } else {
       base[key] = value;
     }

@@ -15,10 +15,10 @@ export type SentFilter = (typeof SENT_FILTERS)[number];
 const SENT_LABEL: Record<SentFilter, string> = { unsent: 'Not sent yet', sent: 'Sent' };
 
 const RSVP_TONE: Record<string, string> = {
-  CONFIRMED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  MAYBE: 'bg-amber-50 text-amber-800 ring-amber-200',
-  DECLINED: 'bg-rose-50 text-rose-700 ring-rose-200',
-  PENDING: 'bg-slate-100 text-slate-600 ring-slate-200',
+  CONFIRMED: 'bg-mint/55 text-yes ring-yes/25',
+  MAYBE: 'bg-butter/65 text-maybe ring-maybe/30',
+  DECLINED: 'bg-blush/60 text-no ring-no/25',
+  PENDING: 'bg-muted text-muted-foreground ring-border',
 };
 
 export function rsvpTone(status: string): string {
@@ -71,6 +71,11 @@ export function guestFilterHref(
   const query = params.toString();
   return query ? `${basePath}?${query}` : basePath;
 }
+
+const CHIP_BASE =
+  'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold ring-1 transition-[background-color,color,transform] duration-150 ease-[var(--ease-spring)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none';
+const CHIP_ACTIVE = 'bg-primary text-primary-foreground ring-primary';
+const CHIP_IDLE = 'bg-card text-foreground ring-border hover:bg-muted hover:ring-foreground/20';
 
 /**
  * Search plus answer chips for one invitation's list, and the two sending chips when their counts are passed. Every link
@@ -132,9 +137,12 @@ export function GuestFilters({
           defaultValue={q}
           maxLength={64}
           placeholder="Name, number, or category…"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-[border-color] duration-150 focus-visible:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
         />
-        <button type="submit" className="h-10 shrink-0 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <button
+          type="submit"
+          className="h-11 min-h-11 shrink-0 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-foreground/20 hover:bg-muted active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
+        >
           Search
         </button>
       </form>
@@ -146,12 +154,10 @@ export function GuestFilters({
               key={chip.label}
               href={href(chip.value)}
               aria-current={isActive ? 'page' : undefined}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ring-1 transition ${
-                isActive ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
-              }`}
+              className={`${CHIP_BASE} ${isActive ? CHIP_ACTIVE : CHIP_IDLE}`}
             >
               {chip.label}
-              <span className={`tabular-nums ${isActive ? 'text-white/80' : 'text-slate-500'}`}>{chip.n}</span>
+              <span className={`tabular-nums ${isActive ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{chip.n}</span>
             </Link>
           );
         })}
@@ -163,18 +169,18 @@ export function GuestFilters({
               key={chip.value}
               href={chip.href}
               aria-current={chip.isActive ? 'true' : undefined}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ring-1 transition ${
-                chip.isActive ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
-              }`}
+              className={`${CHIP_BASE} ${chip.isActive ? CHIP_ACTIVE : CHIP_IDLE}`}
             >
               {chip.label}
-              <span className={`tabular-nums ${chip.isActive ? 'text-white/80' : 'text-slate-500'}`}>{chip.n}</span>
+              <span className={`tabular-nums ${chip.isActive ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{chip.n}</span>
             </Link>
           ))}
         </nav>
       )}
       {(active || sent || q) && (
-        <p className="text-xs text-slate-500">{`Showing ${shown} of ${total} guests`}</p>
+        <p role="status" className="text-xs font-medium text-muted-foreground tabular-nums">
+          {`Showing ${shown} of ${total} guests`}
+        </p>
       )}
     </div>
   );
