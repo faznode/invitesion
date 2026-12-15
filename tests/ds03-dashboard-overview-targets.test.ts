@@ -28,7 +28,7 @@ const targets: ReadonlyArray<readonly [string, string]> = [
   ['Open invitation', 'href={`/dashboard/invitations/${id}/manage`}'],
   ['See all', 'href="/dashboard/invitations"'],
   ['Browse the guides', 'href="/resources/help-center"'],
-  ['support email', 'href="mailto:hello@invitesion.id"'],
+  ['support email', 'href="mailto:hello@invitesion.com"'],
 ];
 
 for (const [label, marker] of targets) {

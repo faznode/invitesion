@@ -29,7 +29,7 @@ import { HOME_CURRENCY, activationPrice, priceFor } from '../lib/pricing';
 
 const ROOT = process.cwd();
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
-const ORIGIN = 'https://invitesion.id';
+const ORIGIN = 'https://invitesion.com';
 
 test('SEO: serializeJsonLd escapes script breakout characters and round-trips as valid JSON', () => {
   const payload = {
@@ -48,14 +48,14 @@ test('SEO: serializeJsonLd escapes script breakout characters and round-trips as
 });
 
 test('SEO: configuredPublicOrigin and absoluteUrl handle valid, trailing-slash, empty, and invalid values', () => {
-  assert.equal(configuredPublicOrigin({ NEXT_PUBLIC_APP_URL: 'https://invitesion.id/' }), 'https://invitesion.id');
-  assert.equal(configuredPublicOrigin({ NEXT_PUBLIC_APP_URL: 'https://invitesion.id/subpath' }), 'https://invitesion.id');
+  assert.equal(configuredPublicOrigin({ NEXT_PUBLIC_APP_URL: 'https://invitesion.com/' }), 'https://invitesion.com');
+  assert.equal(configuredPublicOrigin({ NEXT_PUBLIC_APP_URL: 'https://invitesion.com/subpath' }), 'https://invitesion.com');
   assert.equal(configuredPublicOrigin({ NEXT_PUBLIC_APP_URL: '   ' }), '');
   assert.equal(configuredPublicOrigin({ NEXT_PUBLIC_APP_URL: 'not-a-url' }), '');
   assert.equal(configuredPublicOrigin({}), '');
 
-  assert.equal(absoluteUrl('https://invitesion.id/', '/pricing'), 'https://invitesion.id/pricing');
-  assert.equal(absoluteUrl('https://invitesion.id', 'templates'), 'https://invitesion.id/templates');
+  assert.equal(absoluteUrl('https://invitesion.com/', '/pricing'), 'https://invitesion.com/pricing');
+  assert.equal(absoluteUrl('https://invitesion.com', 'templates'), 'https://invitesion.com/templates');
   assert.equal(absoluteUrl('', '/pricing'), '/pricing');
 });
 

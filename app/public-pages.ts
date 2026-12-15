@@ -14,7 +14,7 @@ import { buildMarketingPages, marketingIndexPaths, type MarketingCategory } from
 type Env = Record<string, string | undefined>;
 
 /** Pages written by hand, with no registry behind them. `/resources/help-center` is a route of its own (G-061). */
-const STATIC_PAGES = ['/', '/templates', '/pricing', '/resources/help-center'] as const;
+const STATIC_PAGES = ['/', '/templates', '/pricing', '/resources/help-center', '/privacy', '/terms'] as const;
 const MARKETING_CATEGORIES: readonly MarketingCategory[] = ['event-types', 'features', 'resources'];
 
 /**

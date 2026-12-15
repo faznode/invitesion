@@ -3,6 +3,7 @@ import { ChevronLeft, Download, MessageCircle, Send } from 'lucide-react';
 import { DashboardCopyButton } from '@/components/dashboard/copy-button';
 import { GuestWhatsAppAction } from '@/components/dashboard/guest-whatsapp-action';
 import { eventZoneLabel } from '@/lib/invitation/event-time';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH } from '@/lib/marketing/legal-notices';
 import type { AnalyticsTotals, DailyOpens, FollowUpItem, FollowUpKind, GroupRow } from '@/lib/invitation/host-analytics';
 import type { EventRsvpSummary } from '@/lib/invitation/rsvp-events';
 
@@ -90,6 +91,13 @@ export function HostInsights(props: HostInsightsProps) {
             </h1>
             <p className="max-w-3xl text-sm leading-6 text-muted-foreground text-pretty">
               Numbers from the guest list and the visits of this invitation only. Repeated visits from the same link within 30 minutes count once; days are counted in {zoneLabel}.
+            </p>
+            <p className="max-w-3xl text-xs leading-5 text-muted-foreground text-pretty">
+              {LEGAL_NOTICES.hostGuestTracking}{' '}
+              <Link href={LEGAL_PRIVACY_PATH} className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+                Privacy Policy
+              </Link>
+              .
             </p>
           </div>
         </header>

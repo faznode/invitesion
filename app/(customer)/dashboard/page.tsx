@@ -286,10 +286,10 @@ export default async function CustomerDashboardPage({
                 />
               </Link>
               <a
-                href="mailto:hello@invitesion.id"
+                href="mailto:hello@invitesion.com"
                 className="inline-flex min-h-11 items-center justify-between gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted hover:text-foreground active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:transform-none"
               >
-                hello@invitesion.id
+                hello@invitesion.com
                 <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </div>

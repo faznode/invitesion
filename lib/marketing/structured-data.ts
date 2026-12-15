@@ -12,7 +12,7 @@ import { HOME_CURRENCY, activationPrice, priceFor } from '@/lib/pricing';
  */
 
 export const SITE_NAME = 'Invitesion';
-export const SITE_EMAIL = 'hello@invitesion.id';
+export const SITE_EMAIL = 'hello@invitesion.com';
 export const SITE_LOCALE = 'en_US';
 export const DEFAULT_SHARE_IMAGE = {
   url: '/site/covers/wedding.webp',

@@ -1,4 +1,5 @@
 import { InvitationIcon } from '@/components/invitation/icons';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH } from '@/lib/marketing/legal-notices';
 import { Countdown } from '@/components/invitation/countdown';
 import { CoverAudio, type CoverGateContent } from '@/components/invitation/cover-audio';
 import { GapuraLayout } from '@/components/invitation/families/gapura';
@@ -307,8 +308,15 @@ function LegacyLayout({ props, view }: LayoutProps) {
         </Section>
       )}
 
-      <footer className={`px-6 pb-12 pt-4 text-center text-xs ${tone.muted}`}>
+      <footer className={`space-y-2 px-6 pb-12 pt-4 text-center text-xs ${tone.muted}`}>
         <p>Digital invitation by Invitesion</p>
+        <p className="mx-auto max-w-md text-pretty">
+          {LEGAL_NOTICES.guestFooter}{' '}
+          <a href={LEGAL_PRIVACY_PATH} className="underline underline-offset-4">
+            Privacy Policy
+          </a>
+          .
+        </p>
       </footer>
     </main>
   );

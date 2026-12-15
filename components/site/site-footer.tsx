@@ -17,8 +17,10 @@ export function SiteFooter() {
         </span>
         <div className={s.footerGrid}>
           <div className={s.footerPlaces}>
-            <a href="mailto:hello@invitesion.id">hello@invitesion.id</a>
+            <a href="mailto:hello@invitesion.com">hello@invitesion.com</a>
             <Link href="/resources/help-center">Help centre</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms of Service</Link>
           </div>
           <div className={s.footerCols}>
             <div>

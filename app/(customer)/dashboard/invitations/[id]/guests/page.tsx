@@ -42,6 +42,7 @@ import { rsvpCounts } from '@/lib/invitation/rsvp-rules';
 import { eventStandings, waitingWithoutStanding } from '@/lib/invitation/rsvp-standing';
 import { guestWhatsApp, whatsAppMessage } from '@/lib/invitation/whatsapp';
 import { occasionOfInvitation, selfRegistrationEntry } from '@/lib/occasions/profiles';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH } from '@/lib/marketing/legal-notices';
 import { addScopedGuest, updateGuestOperation } from './actions';
 import { AnswerOverview, GuestAnswers } from './answer-summary';
 import { AddGuestInvites, GuestEventAnswers, GuestInvites, InviteOnlyPanel } from './event-access';
@@ -198,6 +199,14 @@ export default async function Page({
             </div>
           ))}
         </div>
+
+        <p className="text-xs leading-5 text-muted-foreground text-pretty">
+          {LEGAL_NOTICES.hostGuestTracking}{' '}
+          <Link href={LEGAL_PRIVACY_PATH} className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+            Privacy Policy
+          </Link>
+          .
+        </p>
 
         {registrationOn&&registrationLeads&&registrationPanel()}
         <AnswerOverview questions={questionSummary} events={eventSummary} />

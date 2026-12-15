@@ -25,7 +25,7 @@ export function CommunityLinks() {
       <div className="flex flex-col gap-3">
         <div className={v.publicLink}>
           <b>Public page</b>
-          <code>invitesion.id/i/kampung-fest</code>
+          <code>invitesion.com/i/kampung-fest</code>
           <span className="text-sm opacity-80">Anyone with the link can read it.</span>
         </div>
         <div className={v.links}>
@@ -36,7 +36,7 @@ export function CommunityLinks() {
               </span>
               <span>
                 <b className="block">{vip.name}</b>
-                <code>invitesion.id/i/kampung-fest/{vip.slug}</code>
+                <code>invitesion.com/i/kampung-fest/{vip.slug}</code>
               </span>
               <span className={`${s.tag} ${vip.reply === 'Maybe' ? s.tagMaybe : s.tagYes}`}>{vip.reply}</span>
             </span>
@@ -86,7 +86,7 @@ export function CommunityShare() {
                 <span className={st.linkText}>
                   <b>Kampung Fest</b>
                   <span>Sun 25 July, from 7 am</span>
-                  <span>invitesion.id</span>
+                  <span>invitesion.com</span>
                 </span>
               </span>
             </div>

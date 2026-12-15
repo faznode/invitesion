@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { InvitationIcon } from '@/components/invitation/icons';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH } from '@/lib/marketing/legal-notices';
 import { Countdown } from '@/components/invitation/countdown';
 import { PostEventMemory } from '@/components/invitation/post-event-memory';
 import { GiftCopyButton } from '@/components/invitation/gift-copy';
@@ -357,6 +358,13 @@ export function KartuLayout({ props, view }: { props: GuestPageProps; view: Gues
           </div>
         )}
         <p>{view.copy.footer}</p>
+        <p className="mt-2 max-w-md text-pretty">
+          {LEGAL_NOTICES.guestFooter}{' '}
+          <a href={LEGAL_PRIVACY_PATH} className="underline underline-offset-4">
+            Privacy Policy
+          </a>
+          .
+        </p>
       </footer>
     ),
   };

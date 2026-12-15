@@ -20,6 +20,7 @@ import { getLocale } from '@/lib/locale-server';
 import { activationPrice } from '@/lib/pricing';
 import { getVisitorCurrency } from '@/lib/pricing-server';
 import { checkoutJourney } from '@/lib/payment/checkout-journey';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH, LEGAL_TERMS_PATH } from '@/lib/marketing/legal-notices';
 import { formatReceiptNumber } from '@/lib/payment/receipt-format';
 import { ownerReceiptNumberForOrder } from '@/lib/payment/receipts';
 import { OwnershipError, requireOwnedInvitation } from '@/lib/invitation/service';
@@ -374,6 +375,17 @@ export default async function CheckoutPage({ params, searchParams }: Params) {
                 >
                   {attemptOver ? 'Start a new payment' : 'Continue to payment'}
                 </button>
+                <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                  {LEGAL_NOTICES.checkoutPayment} By continuing, you agree to our{' '}
+                  <Link href={LEGAL_TERMS_PATH} className="font-medium text-foreground underline underline-offset-4">
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link href={LEGAL_PRIVACY_PATH} className="font-medium text-foreground underline underline-offset-4">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
               </form>
             ) : (
               <>

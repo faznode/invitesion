@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH } from '@/lib/marketing/legal-notices';
 import { notFound } from 'next/navigation';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
@@ -110,6 +111,12 @@ export default async function RegistrationPage({ params, searchParams }: { param
                 <input name="guestCount" type="number" min={1} max={ROSTER_LIMITS.maxRegistrationSeats} defaultValue={1} required className="h-11 w-28 rounded-lg border px-3 text-base font-normal outline-none focus:border-brand-600" />
               </label>
               <button className="mt-2 min-h-12 rounded-lg bg-brand-600 px-5 text-sm font-bold text-white">Send registration</button>
+              <p className="text-xs leading-5 text-slate-600">
+                {LEGAL_NOTICES.selfRegistration}{' '}
+                <Link href={LEGAL_PRIVACY_PATH} className="font-medium text-slate-900 underline underline-offset-4">
+                  Privacy Policy
+                </Link>
+              </p>
             </form>
           </>
         )}

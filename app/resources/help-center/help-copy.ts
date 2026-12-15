@@ -9,7 +9,7 @@ const ENGLISH = {
   empty: 'No guide has been published yet.',
   contactTitle: 'Still need help?',
   contactLead: 'Still need help? Write to',
-  contactLink: 'hello@invitesion.id',
+  contactLink: 'hello@invitesion.com',
   contactNote: 'A person reads every message.',
   breadcrumbLabel: 'Breadcrumb',
   resources: 'Resources',
@@ -26,4 +26,4 @@ export const HELP_COPY: Record<Locale, typeof ENGLISH> = {
   en: ENGLISH,
 };
 
-export const SUPPORT_MAILTO = 'mailto:hello@invitesion.id';
+export const SUPPORT_MAILTO = 'mailto:hello@invitesion.com';

@@ -1,6 +1,7 @@
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { removeGuestPhoto } from '@/app/i/[slug]/actions';
 import type { GuestPageProps, GuestView } from '@/components/invitation/guest-view';
+import { LEGAL_NOTICES, LEGAL_PRIVACY_PATH } from '@/lib/marketing/legal-notices';
 
 /**
  * I-21 (D-070): the post-event memory on a design family's page: the host's thank-you, the photos this audience may see
@@ -95,6 +96,13 @@ export function PostEventMemory({ props, view, className = '' }: { props: GuestP
           >
             {copy.submit}
           </button>
+          <p className="text-pretty text-xs leading-5">
+            {LEGAL_NOTICES.postEventPhotoUpload}{' '}
+            <a href={LEGAL_PRIVACY_PATH} className="underline underline-offset-4">
+              Privacy Policy
+            </a>
+            .
+          </p>
         </form>
       ) : null}
     </section>

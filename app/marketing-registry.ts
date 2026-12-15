@@ -36,7 +36,7 @@ const EYEBROWS: Record<MarketingCategory, string> = {
 };
 
 const NOT_PLANNED = 'Not available, and not planned.';
-const contactHighlight: HighlightCopy = { title: 'Contact the team', text: 'Send your question to hello@invitesion.id.', needs: ['supportEmail'] };
+const contactHighlight: HighlightCopy = { title: 'Contact the team', text: 'Send your question to hello@invitesion.com.', needs: ['supportEmail'] };
 const csvHighlight = (text: string): HighlightCopy => ({ title: 'CSV export', text, needs: ['guestCsvExport'] });
 const notPublished = (summary: string): PageCopy => ({ availability: 'unsupported', summary, summaryNeeds: [], highlights: [contactHighlight] });
 
@@ -695,7 +695,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
     },
     'event-roi-calculator': notPublished('An event ROI calculator is not available yet.'),
     sales: {
-      summary: 'Planning a special event or a large order for your team? Email hello@invitesion.id and our team will help you get set up.',
+      summary: 'Planning a special event or a large order for your team? Email hello@invitesion.com and our team will help you get set up.',
       summaryNeeds: ['supportEmail'],
       highlights: [
         contactHighlight,
@@ -724,7 +724,7 @@ const handWritten: Record<MarketingCategory, Record<string, PageCopy>> = {
       ],
     },
     contact: {
-      summary: 'Have a question about an invitation, pricing or your account? Email the Invitesion team directly at hello@invitesion.id.',
+      summary: 'Have a question about an invitation, pricing or your account? Email the Invitesion team directly at hello@invitesion.com.',
       summaryNeeds: ['supportEmail'],
       highlights: [contactHighlight],
     },
@@ -838,7 +838,7 @@ export function slugifyMarketingTitle(title: string) {
   return title.toLowerCase().replace(/–/g, '-').replace(/&/g, ' and ').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 export function marketingHref(category: MarketingCategory, title: string) {
-  if (category === 'resources' && title === 'Contact') return 'mailto:hello@invitesion.id';
+  if (category === 'resources' && title === 'Contact') return 'mailto:hello@invitesion.com';
   return `${marketingIndexPaths[category]}/${slugifyMarketingTitle(title)}`;
 }
 

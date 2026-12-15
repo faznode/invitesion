@@ -47,7 +47,7 @@ export function PersonalLinks() {
                   </span>
                   <span>
                     <b>Sari & Raka</b>
-                    <span>invitesion.id/i/sari-raka/dewi</span>
+                    <span>invitesion.com/i/sari-raka/dewi</span>
                   </span>
                 </div>
                 <div className={m.bubbleMeta}>
@@ -148,8 +148,8 @@ export function CapabilitiesMenu() {
     <EnvelopeSuite
       guests={items.filter((item) => item.group === 'guests')}
       hosts={items.filter((item) => item.group === 'hosts')}
-      giftQr={qrMatrix('https://invitesion.id/pricing')}
-      passQr={qrMatrix('https://invitesion.id')}
+      giftQr={qrMatrix('https://invitesion.com/pricing')}
+      passQr={qrMatrix('https://invitesion.com')}
     />
   );
 }
